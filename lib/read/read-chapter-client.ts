@@ -1,7 +1,10 @@
+import { joinVerseRangeText, scriptureXrefSnippetKey } from "@/lib/bible/join-verse-range-text";
 import type { LoadedChapter } from "@/lib/bible/load-chapter-from-default-translation";
 import { LOCAL_SUBSTITUTE_TRANSLATION_IDS } from "@/lib/bible/local-substitute-translation-ids";
+import { normalizeVerseTextForHomeDisplay } from "@/lib/bible/normalize-verse-text-for-home-display";
 import { scriptureBooks } from "@/lib/bible/scripture-books";
-import type { ScriptureVerseXrefs } from "@/lib/bible/scripture-xref-types";
+import type { ScriptureVerseXrefs, ScriptureXrefTarget } from "@/lib/bible/scripture-xref-types";
+import { stripZhVerseDisplayNotes } from "@/lib/bible/strip-zh-verse-display-notes";
 import {
   isSafeStaticScriptureIds,
   staticScriptureBookUrlPath,
@@ -186,4 +189,80 @@ export async function loadReadChapterXrefsClient(
   });
   if (!file) return null;
   return file.c[String(chapter)] ?? [];
+}
+
+function normalizeXrefSnippetClientText(text: string, locale: AppLocale): string {
+  let out = normalizeVerseTextForHomeDisplay(text);
+  if (locale === "zh-CN") {
+    out = stripZhVerseDisplayNotes(out);
+  }
+  return out.trim() || text.trim();
+}
+
+/**
+ * 浏览器端批量解析交叉引用目标经文预览：
+ * 优先复用按卷静态 JSON（/scripture/{译本}/{卷}.json，CDN 缓存且不依赖服务端 fs），
+ * 仅当远程译本不在静态产物中时回落 /api/read/verse-snippets。
+ */
+export async function loadReadXrefSnippetsClient(
+  translationId: string,
+  refs: ScriptureXrefTarget[],
+  locale: AppLocale,
+): Promise<Record<string, string>> {
+  const tid = translationId.trim();
+  if (!tid || refs.length === 0) return {};
+
+  const out: Record<string, string> = {};
+  const dataId = LOCAL_SUBSTITUTE_TRANSLATION_IDS[tid] ?? tid;
+  const unresolved: ScriptureXrefTarget[] = [];
+
+  const uniqueBooks = Array.from(
+    new Set(refs.map((r) => r.bookId.trim().toUpperCase()).filter((b) => isSafeStaticScriptureIds(dataId, b))),
+  );
+  const bookFiles = new Map<string, StaticScriptureBookFile | null>();
+  await Promise.all(
+    uniqueBooks.map(async (b) => {
+      bookFiles.set(b, await fetchBookFile(dataId, b));
+    }),
+  );
+
+  for (const ref of refs) {
+    const key = scriptureXrefSnippetKey(ref);
+    if (out[key]) continue;
+    const bookId = ref.bookId.trim().toUpperCase();
+    const entries = bookFiles.get(bookId)?.c[String(ref.chapter)];
+    if (entries && entries.length > 0) {
+      const verses = staticScriptureEntriesToLoadedVerses(entries);
+      const raw = joinVerseRangeText(verses, ref.verseStart, ref.verseEnd ?? ref.verseStart);
+      if (raw) {
+        out[key] = normalizeXrefSnippetClientText(raw, locale);
+        continue;
+      }
+    }
+    unresolved.push(ref);
+  }
+
+  if (unresolved.length > 0) {
+    try {
+      const res = await fetch("/api/read/verse-snippets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          translationId: tid,
+          locale,
+          refs: unresolved,
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { snippets?: Record<string, string> };
+        if (data.snippets) {
+          Object.assign(out, data.snippets);
+        }
+      }
+    } catch {
+      /* ignore fallback error */
+    }
+  }
+
+  return out;
 }

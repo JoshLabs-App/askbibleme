@@ -91,7 +91,7 @@ private fun XrefSection(
                      color = theme.parchmentAccent.toColor(), fontSize = (fs * 0.9f).sp,
                      fontWeight = FontWeight.SemiBold)
                 snippet(ref)?.let {
-                    Text(it, color = theme.muted.toColor(), fontSize = Math.round(fs * 0.81f).sp, maxLines = 3)
+                    Text(it, color = theme.muted.toColor(), fontSize = Math.round(fs * 0.81f).sp, fontWeight = FontWeight.Medium, maxLines = 3)
                 }
             }
         }

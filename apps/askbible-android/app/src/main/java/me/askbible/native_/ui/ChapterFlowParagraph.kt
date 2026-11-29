@@ -369,7 +369,7 @@ fun ChapterFlowParagraph(
             },
         fontSize = metrics.verseFontSize.sp,
         lineHeight = metrics.verseLineHeight.sp,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.SemiBold,
         onTextLayout = { layout = it },
     )
 }

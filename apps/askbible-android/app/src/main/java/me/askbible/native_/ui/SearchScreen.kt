@@ -364,7 +364,7 @@ fun SearchScreen(
                             }
                         }
                     }, color = theme.inkSoft.toColor(), fontSize = size.metrics.verseFontSize.sp, lineHeight = size.metrics.verseLineHeight.sp,
-                       fontWeight = FontWeight.Medium, maxLines = 4, overflow = TextOverflow.Ellipsis, onTextLayout = { layout = it })
+                       fontWeight = FontWeight.SemiBold, maxLines = 4, overflow = TextOverflow.Ellipsis, onTextLayout = { layout = it })
                     Spacer(Modifier.height(sx(12f).dp))
                 }
             }

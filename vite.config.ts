@@ -1,14 +1,26 @@
-import { defineConfig } from "vite";
+import { defineConfig, searchForWorkspaceRoot } from "vite";
 import vinext from "vinext";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { createHash } from "node:crypto";
 import { patchCssModules } from "vite-css-modules";
+import fs from "node:fs";
 import path from "node:path";
-import { askbibleJsxSourcePlugin } from "./tools/askbible-jsx-source-plugin.mjs";
+
+const realNodeModules = (() => {
+  try {
+    return fs.realpathSync(path.join(import.meta.dirname, "node_modules"));
+  } catch {
+    return path.join(import.meta.dirname, "node_modules");
+  }
+})();
 
 export default defineConfig({
+  server: {
+    fs: {
+      allow: [searchForWorkspaceRoot(import.meta.dirname), realNodeModules],
+    },
+  },
   plugins: [
-    askbibleJsxSourcePlugin(import.meta.dirname),
     patchCssModules({ exportMode: "default" }),
     vinext(),
     cloudflare({

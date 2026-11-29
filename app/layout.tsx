@@ -12,8 +12,6 @@ import "./(app-shell)/read/read-parchment-background.css";
 import "./(app-shell)/read/read-parchment-shell-chrome.css";
 import { AppUpdateNotifier } from "@/components/app-shell/AppUpdateNotifier";
 import { AskBibleAgentBridge } from "@/components/app-shell/AskBibleAgentBridge";
-import { CodeProbeProvider } from "@/components/app-shell/AskBibleCodeProbe";
-import { MobileModelStage } from "@/components/app-shell/MobileModelStage";
 import { TvAutoMode } from "@/components/app-shell/TvAutoMode";
 import { EndpointsBoot } from "@/components/shell/EndpointsBoot";
 import { AppImmersiveProvider } from "@/components/app-shell/AppImmersiveProvider";
@@ -140,12 +138,8 @@ export default async function RootLayout({
               <CuvChapterAudioVoiceProvider>
                 <MusicShellPlaybackProvider>
                   <MediaPlaybackCoordinatorProvider>
-                    <CodeProbeProvider>
-                      <MobileModelStage>
-                        <ParchmentShellRouteEffect />
-                        {children}
-                      </MobileModelStage>
-                    </CodeProbeProvider>
+                    <ParchmentShellRouteEffect />
+                    {children}
                     <PwaServiceWorkerRegistration />
                     <EndpointsBoot />
                     <AppUpdateNotifier />

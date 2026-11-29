@@ -210,6 +210,9 @@ struct NativeChapterText: UIViewRepresentable {
         let popover = UIHostingController(rootView: AnyView(EmptyView()))
         var lastVisibleVerses: [Int] = []
         private var initialLong: UILongPressGestureRecognizer!
+        private var singleTap: UITapGestureRecognizer!
+        private var doubleTap: UITapGestureRecognizer!
+        private var lastSingleTap: (verse: Int, time: CFTimeInterval)?
         /// 整节点选（JOSHUA 2026-11-29「整节点选」）：不用系统逐字选区和拖动手柄，
         /// 点一节选中整节、再点别的节加入 / 去掉，弹窗固定在可视区底部不跟字跳
         var selectedVerses: Set<Int> = [] { didSet { if oldValue != selectedVerses { selectionChanged() } } }
@@ -243,10 +246,17 @@ struct NativeChapterText: UIViewRepresentable {
             initialLong.delegate = self
             addGestureRecognizer(initialLong)
 
-            let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
-            tap.delegate = self
-            tap.cancelsTouchesInView = false
-            addGestureRecognizer(tap)
+            doubleTap = UITapGestureRecognizer(target: self, action: #selector(handleDoubleTap(_:)))
+            doubleTap.numberOfTapsRequired = 2
+            doubleTap.delegate = self
+            doubleTap.cancelsTouchesInView = false
+            addGestureRecognizer(doubleTap)
+
+            singleTap = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
+            singleTap.require(toFail: doubleTap)
+            singleTap.delegate = self
+            singleTap.cancelsTouchesInView = false
+            addGestureRecognizer(singleTap)
         }
         required init?(coder: NSCoder) { fatalError() }
 
@@ -361,17 +371,42 @@ struct NativeChapterText: UIViewRepresentable {
             DispatchQueue.main.async { callback(numbers) }
         }
 
+        private func isXrefNumberHit(_ point: CGPoint) -> Bool {
+            guard configuration != nil, !configuration.xrefs.isEmpty, !numberRanges.isEmpty else { return false }
+            layoutManager.ensureLayout(for: textContainer)
+            let p = CGPoint(x: point.x - textContainerInset.left, y: point.y - textContainerInset.top)
+            for (verse, range) in numberRanges where configuration.xrefs.contains(verse) && range.length > 0 && NSMaxRange(range) <= textStorage.length {
+                let glyphs = layoutManager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+                let glyphRect = layoutManager.boundingRect(forGlyphRange: glyphs, in: textContainer)
+                if !glyphRect.isEmpty, glyphRect.insetBy(dx: -14, dy: -8).contains(p) { return true }
+            }
+            return false
+        }
+
         override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            let point = gestureRecognizer.location(in: self)
+            if !popover.view.isHidden, popoverFrameInSelf.insetBy(dx: -8, dy: -8).contains(point) {
+                return false
+            }
             if gestureRecognizer === initialLong {
-                let point = gestureRecognizer.location(in: self)
-                if !popover.view.isHidden, popoverFrameInSelf.insetBy(dx: -8, dy: -8).contains(point) { return false }
                 return verse(at: point) != nil
+            }
+            if gestureRecognizer === doubleTap {
+                if isXrefNumberHit(point) { return false }
+                guard let (number, _) = verse(at: point) else { return false }
+                if !selectedVerses.isEmpty && selectedVerses != [number] { return false }
+                return true
             }
             return true
         }
 
         func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
-            gestureRecognizer !== initialLong && otherGestureRecognizer !== initialLong
+            if gestureRecognizer === initialLong || otherGestureRecognizer === initialLong { return false }
+            if (gestureRecognizer === singleTap && otherGestureRecognizer === doubleTap) ||
+               (gestureRecognizer === doubleTap && otherGestureRecognizer === singleTap) {
+                return false
+            }
+            return true
         }
 
         private func character(at point: CGPoint) -> Int? {
@@ -392,32 +427,62 @@ struct NativeChapterText: UIViewRepresentable {
             selectedVerses.insert(number)
         }
 
+        @objc private func handleDoubleTap(_ gesture: UITapGestureRecognizer) {
+            guard gesture.state == .ended else { return }
+            let pt = gesture.location(in: self)
+            if !popover.view.isHidden, popoverFrameInSelf.insetBy(dx: -6, dy: -6).contains(pt) {
+                return
+            }
+            if isXrefNumberHit(pt) { return }
+            guard let (number, _) = verse(at: pt) else { return }
+            lastSingleTap = nil
+            clearSelection()
+            configuration.onBookmark([number])
+        }
+
         @objc private func handleTap(_ gesture: UITapGestureRecognizer) {
             let pt = gesture.location(in: self)
             // 点在底部操作条内部：交给 SwiftUI 按钮自己响应
             if !popover.view.isHidden, popoverFrameInSelf.insetBy(dx: -6, dy: -6).contains(pt) {
                 return
             }
+            let now = CACurrentMediaTime()
             let index = character(at: pt)
             let hit = index.flatMap { i in verseRanges.first(where: { NSLocationInRange(i, $0.1) }) }
+            if let index,
+               let number = numberRanges.first(where: { NSLocationInRange(index, $0.1) })?.0,
+               configuration.xrefs.contains(number) {
+                lastSingleTap = nil
+                clearSelection()
+                configuration.onTapNumber(number)
+                return
+            }
+            // 兼容 Mac 触控板轻点在模拟器内间隔略超系统双击阈值（~300–480ms）的同节连续双击收藏
+            if let (number, _) = hit,
+               let prev = lastSingleTap,
+               prev.verse == number,
+               now - prev.time <= 0.48,
+               (selectedVerses.isEmpty || selectedVerses == [number]) {
+                lastSingleTap = nil
+                clearSelection()
+                configuration.onBookmark([number])
+                return
+            }
             // 已在选择中：点经文 = 加入 / 去掉这一节；点空白 = 收起
             if !selectedVerses.isEmpty {
+                lastSingleTap = nil
                 guard let (number, _) = hit else { clearSelection(); return }
                 UIImpactFeedbackGenerator(style: .soft).impactOccurred()
                 if selectedVerses.contains(number) { selectedVerses.remove(number) } else { selectedVerses.insert(number) }
                 return
             }
-            guard let index else { return }
-            // 点在带串珠的节号上 → 开经文关联弹层
-            if let number = numberRanges.first(where: { NSLocationInRange(index, $0.1) })?.0,
-               configuration.xrefs.contains(number) {
-                configuration.onTapNumber(number)
-                return
-            }
             // 轻点一节正文 → 选中整节，底部浮出染色 / 复制条
             if let (number, _) = hit {
+                lastSingleTap = (verse: number, time: now)
                 UIImpactFeedbackGenerator(style: .soft).impactOccurred()
                 selectedVerses.insert(number)
+            } else {
+                lastSingleTap = nil
             }
         }
 

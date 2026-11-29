@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { AskBibleBottomUtilityBar } from "@/components/app-shell/AskBibleBottomUtilityBar";
 import { ReadChapterActionChrome } from "@/components/bible/ReadChapterActionChrome";
 import { ReadChapterCatalogQuickPicker } from "@/components/bible/ReadChapterCatalogQuickPicker";
 import { ReadScriptureAudioDockStrip } from "@/components/bible/ReadScriptureAudioDockStrip";
@@ -323,9 +322,6 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
       >
         {navItems.map(renderIconLink)}
       </nav>
-      {shellRoot !== "/tv" ? (
-        <AskBibleBottomUtilityBar variant={isVideoStage ? "scenery" : "parchment"} />
-      ) : null}
       {readCatalogSheet}
     </div>
   );

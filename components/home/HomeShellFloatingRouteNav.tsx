@@ -341,6 +341,12 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
     ) : null;
 
   const isVideoStage = placement === "videoStage";
+  const onScenerySurface =
+    isVideoStage ||
+    pathname === "/music" ||
+    pathname.startsWith("/music/") ||
+    pathname === "/scenes" ||
+    pathname.startsWith("/scenes/");
 
   return (
     <div className={outer}>
@@ -356,7 +362,7 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
       <nav
         className={[
           "home-bottom-nav__bar pointer-events-auto",
-          isVideoStage ? "home-bottom-nav__bar--scenery" : "home-bottom-nav__bar--parchment",
+          onScenerySurface ? "home-bottom-nav__bar--scenery" : "home-bottom-nav__bar--parchment",
         ].join(" ")}
         aria-label={t("nav.mainLabel")}
       >

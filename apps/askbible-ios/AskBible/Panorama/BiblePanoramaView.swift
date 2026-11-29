@@ -23,7 +23,7 @@ struct BiblePanoramaView: View {
 
     private var subtitleText: String {
         if let bookId = currentBook,
-           let book = BibleCatalog.book(bookId),
+           let book = BibleCatalog.book(id: bookId),
            let loc = currentLocation,
            BiblePanorama.shared.acts.indices.contains(loc.0) {
             let act = BiblePanorama.shared.acts[loc.0]
@@ -144,7 +144,7 @@ struct BiblePanoramaView: View {
                                     let filteredSpans = section.spans.filter { span in
                                         let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
                                         guard !q.isEmpty else { return true }
-                                        guard let b = BibleCatalog.book(span.bookId) else { return false }
+                                        guard let b = BibleCatalog.book(id: span.bookId) else { return false }
                                         return b.name(locale).lowercased().contains(q)
                                             || b.id.lowercased().contains(q)
                                             || secTitle.lowercased().contains(q)
@@ -159,14 +159,14 @@ struct BiblePanoramaView: View {
                                                 .foregroundStyle(theme.muted)
                                             LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 6)], alignment: .leading, spacing: 6) {
                                                 ForEach(Array(filteredSpans.enumerated()), id: \.offset) { _, span in
-                                                    if let b = BibleCatalog.book(span.bookId) {
+                                                    if let b = BibleCatalog.book(id: span.bookId) {
                                                         let isHere = b.id == currentBook && (span.first...span.last).contains(currentChapter)
                                                         Button {
                                                             onRead(b.id, span.first)
                                                         } label: {
                                                             Text(b.name(locale))
                                                                 .askFont(size: 12.5, weight: isHere ? .semibold : .medium)
-                                                                .foregroundStyle(isHere ? Color(hex: 0xFFFBF4) : theme.ink)
+                                                                .foregroundStyle(isHere ? Color(rgb: 0xFFFBF4) : theme.ink)
                                                                 .padding(.horizontal, 10)
                                                                 .padding(.vertical, 5)
                                                                 .background(Capsule().fill(isHere ? theme.accentOt : theme.surface))

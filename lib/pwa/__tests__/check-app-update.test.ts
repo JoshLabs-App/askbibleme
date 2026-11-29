@@ -15,13 +15,13 @@ describe("check-app-update", () => {
   });
 
   it("formats short build labels with timestamp cleanly", () => {
-    expect(formatShortBuildId("development")).toBe("Web · dev");
-    expect(formatShortBuildId("4a249f1bc91274dde6b6cbef84642dcec95fda38")).toBe("Web · 4a249f1b");
+    expect(formatShortBuildId("development")).toBe("v2.0 · dev");
+    expect(formatShortBuildId("4a249f1bc91274dde6b6cbef84642dcec95fda38")).toBe("v2.0 · 4a249f1b");
     const withTime = formatBuildVersionWithTime(
       "4a249f1bc91274dde6b6cbef84642dcec95fda38",
       "2026-11-21T01:30:00.000Z",
     );
-    expect(withTime).toMatch(/^Web · 4a249f1b · \d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
+    expect(withTime).toMatch(/^v2\.0 · 4a249f1b · \d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
   });
 
   it("detects when a newer production build is live", async () => {

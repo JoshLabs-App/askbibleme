@@ -43,9 +43,9 @@ export function shouldSkipBuildId(id: string | null | undefined): boolean {
 
 export function formatShortBuildId(raw: string | null | undefined): string {
   const id = (raw ?? "").trim();
-  if (!id || id === "development" || id === "unknown") return "Web · dev";
-  if (id.length <= 10) return `Web · ${id}`;
-  return `Web · ${id.slice(0, 8)}`;
+  if (!id || id === "development" || id === "unknown") return "v2.0 · dev";
+  if (id.length <= 10) return `v2.0 · ${id}`;
+  return `v2.0 · ${id.slice(0, 8)}`;
 }
 
 export function formatLocalDateTime(input?: string | Date | null): string {

@@ -77,8 +77,8 @@ struct ShellTabBar: View {
         .background(
             Capsule()
                 .fill(theme.isDark
-                      ? Color(red: 34 / 255, green: 28 / 255, blue: 22 / 255).opacity(onScenery ? 0.92 : 0.96)
-                      : Color(red: 238 / 255, green: 227 / 255, blue: 208 / 255).opacity(onScenery ? 0.92 : 0.96))
+                      ? Color(red: 34 / 255, green: 28 / 255, blue: 22 / 255).opacity(onScenery ? 0.94 : 1.0)
+                      : Color(red: 238 / 255, green: 227 / 255, blue: 208 / 255).opacity(onScenery ? 0.94 : 1.0))
         )
         .overlay(
             Capsule()
@@ -93,23 +93,18 @@ struct ShellTabBar: View {
         let activeColor = theme.isDark ? Brand.logo : Color(red: 181 / 255, green: 93 / 255, blue: 8 / 255)
         let inactiveColor = theme.ink.opacity(0.76)
         return Button(action: action) {
-            VStack(spacing: 2) {
-                Image(systemName: tab.sfSymbol)
-                    .font(.system(size: 18, weight: active ? .semibold : .regular))
-                Text(tab.label(locale))
-                    .askFont(size: 10.5, weight: active ? .bold : .medium)
-                    .lineLimit(1)
-            }
-            .foregroundStyle(active ? activeColor : inactiveColor)
-            .frame(maxWidth: .infinity)
-            .frame(height: 50)
-            .background {
-                if active {
-                    Capsule()
-                        .fill(activeColor.opacity(0.16))
+            Image(systemName: tab.sfSymbol)
+                .font(.system(size: 24, weight: active ? .semibold : .medium))
+                .foregroundStyle(active ? activeColor : inactiveColor)
+                .frame(maxWidth: .infinity)
+                .frame(height: 50)
+                .background {
+                    if active {
+                        Capsule()
+                            .fill(activeColor.opacity(0.16))
+                    }
                 }
-            }
-            .contentShape(Rectangle())
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(tab.label(locale))

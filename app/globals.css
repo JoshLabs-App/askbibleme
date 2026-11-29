@@ -469,12 +469,12 @@ html[data-app-immersive] .app-pwa-install-prompt {
 }
 
 .home-bottom-nav__bar--parchment {
-  background: rgba(238, 227, 208, 0.96);
+  background: rgba(238, 227, 208, 1);
   border: 1px solid rgba(120, 90, 52, 0.24);
 }
 
 .dark .home-bottom-nav__bar--parchment {
-  background: rgba(36, 30, 24, 0.96);
+  background: rgba(36, 30, 24, 1);
   border: 1px solid rgba(220, 198, 166, 0.18);
 }
 
@@ -517,9 +517,9 @@ html[data-app-immersive] .app-pwa-install-prompt {
 
 .home-bottom-nav__tab-icon {
   display: block;
-  width: 22px;
-  height: 22px;
-  font-size: 22px;
+  width: 27px;
+  height: 27px;
+  font-size: 27px;
   text-shadow: none;
 }
 

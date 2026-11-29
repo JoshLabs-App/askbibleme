@@ -495,9 +495,9 @@ struct NativeChapterText: UIViewRepresentable {
             let rects = selectionRects(for: selectedTextRange).map(\.rect).filter { !$0.isEmpty }
             let anchor = rects.first ?? caretRect(for: selectedTextRange.start)
             let maxW = max(240, bounds.width - 24)
-            let size = popover.sizeThatFits(in: CGSize(width: maxW, height: 120))
+            let size = popover.sizeThatFits(in: CGSize(width: maxW, height: 160))
             let popW = min(maxW, max(252, size.width))
-            let popH = max(72, size.height)
+            let popH = max(100, size.height)
 
             let minVisibleY = contentOffset.y + adjustedContentInset.top + 54
             let x = min(max(12, anchor.midX - popW / 2), bounds.width - popW - 12)
@@ -617,7 +617,9 @@ private struct SelectionHighlightPopover: View {
     var onShareCard: () -> Void
 
     var body: some View {
-        VStack(spacing: 9) {
+        // 上排颜色、下排操作分两层：中间留空 + 一条分隔线，操作键做成 ≥36pt 高的独立小按钮
+        // （JOSHUA 2026-11-29「复制 收藏 书签与上面的色彩连在一起，容易点错」）
+        VStack(spacing: 0) {
             HStack(spacing: 16) {
                 ForEach(VerseHighlightRules.palette, id: \.self) { hex in
                     let isCurrent = activeColor == hex
@@ -641,9 +643,14 @@ private struct SelectionHighlightPopover: View {
                 }
             }
 
-            HStack(spacing: 14) {
+            .padding(.bottom, 12)
+
+            Rectangle()
+                .fill(Color.white.opacity(0.16))
+                .frame(height: 0.75)
+
+            HStack(spacing: 8) {
                 actionText(AppLocale.pick("复制", "Copy", locale), action: onCopy)
-                dot
                 actionText(
                     isBookmarked
                     ? AppLocale.pick("取消收藏", "Saved", locale)
@@ -651,12 +658,13 @@ private struct SelectionHighlightPopover: View {
                     highlight: isBookmarked,
                     action: onBookmark
                 )
-                dot
                 actionText(AppLocale.pick("书签图", "Card", locale), highlight: true, action: onShareCard)
             }
+            .padding(.top, 8)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 11)
+        .padding(.horizontal, 14)
+        .padding(.top, 12)
+        .padding(.bottom, 8)
         .background(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .fill(Color(rgb: 0x241A13, opacity: 0.96))
@@ -668,18 +676,17 @@ private struct SelectionHighlightPopover: View {
         .shadow(color: .black.opacity(0.28), radius: 12, y: 5)
     }
 
-    private var dot: some View {
-        Text("·")
-            .font(.system(size: 12, weight: .bold))
-            .foregroundStyle(.white.opacity(0.35))
-    }
-
     private func actionText(_ title: String, highlight: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 12.5, weight: .semibold))
+                .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(highlight ? Color(rgb: 0xFFB103) : Color(rgb: 0xF4EBE1))
-                .padding(.vertical, 2)
+                .frame(minWidth: 60, minHeight: 36)
+                .padding(.horizontal, 6)
+                .background(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(Color.white.opacity(0.08))
+                )
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

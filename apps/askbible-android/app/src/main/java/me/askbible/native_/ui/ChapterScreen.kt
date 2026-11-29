@@ -323,7 +323,7 @@ fun ChapterScreen(
             }
             itemsIndexed(groups, key = { _, g -> g.first().number }) { gi, group ->
                 ParagraphBlock(group, gi, meta, locale, m, theme, xrefVerses, activeVerse, activeVerseProgress, contrast,
-                    bookmarked = if (selectedVerses.isNotEmpty()) selectedVerses else bookmarked, searchFocus = searchFocus,
+                    bookmarked = bookmarked, selected = selectedVerses, searchFocus = searchFocus,
                     searchKeyword = focusKeyword,
                     tapWholeVerse = selectedVerses.isNotEmpty(),
                     highlights = highlights, paintColor = paintColor, eraseMode = eraseMode, onPaint = onPaint,
@@ -449,6 +449,7 @@ private fun ParagraphBlock(
     onPaint: (Int, IntRange) -> Unit = { _, _ -> },
     paintDispatch: MutableMap<Int, (Offset) -> Unit>? = null,
     searchKeyword: String? = null,
+    selected: Set<Int> = emptySet(),
 ) {
     val headings = (meta.headings[group.first().number] ?: emptyList()).map { locale.zh(it) }
     Column(Modifier.fillMaxWidth().padding(bottom = 14.dp)) {  // verseParagraphBlock.marginBottom
@@ -480,7 +481,7 @@ private fun ParagraphBlock(
                                  onTapVerseNumber, onDoubleTapVerse, onLongPressVerse, onVerseBounds,
                                  tapWholeVerse = tapWholeVerse,
                                  highlights = highlights, paintColor = paintColor, eraseMode = eraseMode, onPaint = onPaint,
-                                 paintDispatch = paintDispatch, searchKeyword = searchKeyword)
+                                 paintDispatch = paintDispatch, searchKeyword = searchKeyword, selected = selected)
         if (group.none { contrast[it.number] != null }) {
             flow(group)
         } else {

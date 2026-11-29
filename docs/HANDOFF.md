@@ -1,7 +1,7 @@
 # AskBible.me — AI 交接开发文档
 
 **用途**：AI / Agent 接手本仓库时的**唯一启动地图**。先读本文，再按需下钻；不要通读全库。  
-**基线更新**：2026-11-24（对齐 D-44~D-46；一期治理标配 `1823761c`/`44f14bd8` 落地 `AskBible-TEMP` 外置、`CODE_MAP.md` 自动门禁、单一色彩总表与底栏版本/探针/手机模型；二期 `5bbc3aad` 完成首批超千行巨石拆分与野色收编并已上线 `askbible-web`）  
+**基线更新**：2026-11-27（已定案 **D-47**：10% 原生骨架触感壳 + 90% 纯 Vite 静态内核 + 文件级 SHA-256 无感热更 + 去 Next.js + 清退 Studio，多线程并行契约见 `docs/UNIFIED-KERNEL-PARALLEL-PLAN.md`；前期基线 `5bbc3aad` 线上运行中）  
 **仓库**：`/Users/joshua/Desktop/APP/圣经项目/01AskBible`（重缓存软链外置至 `/Users/joshua/Desktop/APP/TEMP/AskBible-TEMP/`）  
 **对外名称**：**AskBible.me**（域名 `askbible.me`）。内部名 `selah-*`、包名 `me.askbible` **不得**出现在用户界面。
 
@@ -28,7 +28,7 @@
 - **云端单栈（零 Vercel / 零 Supabase / 零 Render）**：
   - **Web 主站 Worker**：`askbible-web`（`vinext` + Cloudflare Workers，配置见 `cloudflare.config.ts`，通过 Service Binding 内网直连 `ASKBIBLE_SYNC`）。
   - **认证与同步 Worker**：`workers/askbible-sync`（纯 JS + Cloudflare D1；6 位邮箱 OTP + Apple/Google 原生 ID Token JWKS 公钥直验；服务端单点执行同步合并）。
-  - **媒体与离线包**：Cloudflare R2 `askbible-media`（自定义域 `askbible-media.joshlabs.app` + 永久兼容旧公开域 `pub-f30fb48025d841f09c37bb9b52df5354.r2.dev`）。
+  - **媒体与离线包**：Cloudflare R2 `askbible-media`（自定义域 `media.askbible.me` + 永久兼容旧公开域 `pub-f30fb48025d841f09c37bb9b52df5354.r2.dev`）。
   - **离线包热更与自动升级（D-46）**：`PackStore` 校验 `v2/catalog.json` 的 `SHA-256` 与 SQLite 100 字节页头静默原子热更；侧边抽屉内置「检查更新」与客户端版本自检。
 - **Studio**：本机产品大脑（`/studio`，仅 `npm run dev` 本地使用，线上生产环境默认 `404`）。
 
@@ -98,5 +98,6 @@ npm run ship:sync            # 部署 workers/askbible-sync
 - **当前状态**（代码与线上基线 `5bbc3aad`，`askbible-web` Worker Version `3713f957-9c2e-41cb-b00c-123a51e0b896`，`/api/app-build` 与 `/read/JHN/10` 浅/深色探活通过）：
   - **一期治理标配已上线（`1823761c`、`44f14bd8`）**：`AskBible-TEMP` 外置软链与 `clean-temp.mjs`、`docs/CODE_MAP.md` 自动钩子门禁、单一色彩总表 `lib/theme-palette.ts` → `app/tokens.css` 与 `check-hardcoded-colors.mjs`、底栏版本戳 + 静默热更（`AskBibleBottomUtilityBar.tsx`）、`Alt+Shift+C` 定位探针（`AskBibleCodeProbe.tsx`）、桌面 ⇄ 390×844 手机模型（`MobileModelStage.tsx`），以及 `MusicShellPlaybackContext.tsx`（1643 → 513 行）拆解。
   - **二期首批超千行巨石拆分与野色清零已审查 PASS 并上线（`5bbc3aad`）**：`read-chapter-surfaces.css`（3817 → 17 行 + `surfaces/01..09*.css` 13 个 ≤427 行模块，清零 498 处野生色值）、`studio-ai-discussion-panel.tsx`（1363 → 87 行 + 4 个 ≤378 行模块，清零野色）、`studio-workspace.tsx`（1285 → 270 行 + 5 个 ≤402 行模块）；`check:colors` 业务层存量冻结降至 109 文件 / 2261 处；`tsc --noEmit` 与 27 文件 / 140 项单测全绿（`npm run build` 已于发布前验证通过）。
+  - **安卓读经多选复制改冷蓝底 + 底线（2026-11-29）**：原先多选借用收藏黄底，和划重点分不开；现在 `ParchmentPalette.verseSelectFill/Line` 独立着色，`ChapterFlowParagraph(selected=)` 单独绘制，收藏底在多选时照常显示。已编译 + core 单测通过，未真机看过，随下次 AAB 上架。
 - **下一步**：
   - 按 `docs/ARCHITECTURE.md` 排期继续拆解下一批超千行与 >800 行源码/样式模块：`ReadChapterVersesClient.tsx`（1172 行）、`NatureVideoExperience.tsx`（1197 行）、原生壳层 `MainActivity.kt`（1435 行）与 `AskBibleApp.swift`（1236 行），以及 `bible-catalog.css`（1226 行）、`music-home.css`（1188 行）等。

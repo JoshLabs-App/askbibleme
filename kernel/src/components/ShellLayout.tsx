@@ -81,10 +81,12 @@ export function ShellLayout({
                   type="button"
                   className={active ? "ab-tab-item ab-tab-item--active" : "ab-tab-item"}
                   aria-current={active ? "page" : undefined}
+                  aria-label={t.label}
+                  title={t.label}
+                  style={{ minHeight: 46 }}
                   onClick={() => onSelectTab(t.id)}
                 >
-                  <SfIcon name={t.icon} size={20} />
-                  <span>{t.label}</span>
+                  <SfIcon name={t.icon} size={26} />
                 </button>
               );
             })}

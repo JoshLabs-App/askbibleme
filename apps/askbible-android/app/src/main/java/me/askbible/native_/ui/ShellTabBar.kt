@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,10 +23,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import me.askbible.native_.data.AppLocale
 import me.askbible.native_.data.Brand
 import me.askbible.native_.data.Parchment
@@ -58,9 +55,9 @@ fun ShellTabBar(
     val dark = theme == Parchment.dark
     val onHomeSurface = selected == ShellTab.HOME || selected == ShellTab.MUSIC
     val pillBg = when {
-        onHomeSurface -> Color(0xB8DDE6E4).let { if (dark) Color(0xC21D1A16) else it }
-        dark -> Color(0xEB262019)
-        else -> Color(0xEBEADEC8)
+        onHomeSurface -> Color(0xD9DDE6E4).let { if (dark) Color(0xD91D1A16) else it }
+        dark -> Color(0xFF262019)
+        else -> Color(0xFFEADEC8)
     }
     val pillBorder = when {
         onHomeSurface -> Color.White.copy(alpha = if (dark) 0.16f else 0.45f)
@@ -162,14 +159,6 @@ private fun TabPillItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        MaterialIcon(glyph, 22f, if (active) activeInk else inactiveInk)
-        Text(
-            label,
-            color = if (active) activeInk else inactiveInk,
-            fontSize = 10.5.sp,
-            lineHeight = 12.sp,
-            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-            maxLines = 1,
-        )
+        MaterialIcon(glyph, 27f, if (active) activeInk else inactiveInk)
     }
 }

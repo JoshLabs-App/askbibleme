@@ -199,13 +199,11 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
       <>
         <ShellMaterialIcon
           name={item.materialIcon}
-          size={22}
+          size={27}
           color={color}
           className="home-bottom-nav__tab-icon"
         />
-        <span className="mt-0.5 text-[10.5px] leading-tight font-semibold tracking-tight">
-          {itemLabel(item)}
-        </span>
+        <span className="sr-only">{itemLabel(item)}</span>
       </>
     );
   };

@@ -217,6 +217,30 @@ fun ChapterFlowParagraph(
         val offset = l.getOffsetForPosition(pos)
         return list.firstOrNull { offset in it.second }?.first
     }
+    fun numberVerseAt(pos: Offset, padLeftPx: Float, padRightPx: Float, padVertPx: Float): Int? {
+        val l = layout ?: return null
+        var bestVerse: Int? = null
+        var bestDist = Float.MAX_VALUE
+        for ((verse, range) in numberRanges) {
+            if (range.isEmpty() || range.last >= shownText.length) continue
+            val firstBox = l.getBoundingBox(range.first)
+            val lastBox = l.getBoundingBox(range.last)
+            val left = minOf(firstBox.left, lastBox.left)
+            val right = maxOf(firstBox.right, lastBox.right)
+            val top = minOf(firstBox.top, lastBox.top)
+            val bottom = maxOf(firstBox.bottom, lastBox.bottom)
+            if (pos.x in (left - padLeftPx)..(right + padRightPx) && pos.y in (top - padVertPx)..(bottom + padVertPx)) {
+                val dx = pos.x - (left + right) * 0.5f
+                val dy = pos.y - (top + bottom) * 0.5f
+                val d = dx * dx + dy * dy
+                if (d < bestDist) {
+                    bestDist = d
+                    bestVerse = verse
+                }
+            }
+        }
+        return bestVerse
+    }
     // 向外层 Box 注册本段落的 paint 回调：SideEffect 每次 recompose 后刷新（保持 paintAt / textRootPos 最新），
     // DisposableEffect 在段落离开 composition 时清除，避免悬空引用
     val firstVerse = verses.first().number
@@ -327,8 +351,18 @@ fun ChapterFlowParagraph(
             }
             .pointerInput(text, paintColor, eraseMode) {
                 if (paintColor != null || eraseMode) return@pointerInput
+                val padLeftPx = 14.dp.toPx()
+                val padRightPx = 10.dp.toPx()
+                val padVertPx = 8.dp.toPx()
                 detectTapGestures(
-                    onTap = { pos -> verseAt(pos, if (currentTapWholeVerse.value) ranges else numberRanges)?.let(currentOnTapVerseNumber.value) },
+                    onTap = { pos ->
+                        val hit = if (currentTapWholeVerse.value) {
+                            verseAt(pos, ranges)
+                        } else {
+                            numberVerseAt(pos, padLeftPx, padRightPx, padVertPx)
+                        }
+                        hit?.let(currentOnTapVerseNumber.value)
+                    },
                     onDoubleTap = { pos -> verseAt(pos, ranges)?.let(currentOnDoubleTapVerse.value) },
                     onLongPress = { pos -> verseAt(pos, ranges)?.let(currentOnLongPressVerse.value) },
                 )

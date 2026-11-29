@@ -8,6 +8,7 @@ import type { AppLocale } from "@/lib/i18n/config";
 import { formatScriptureXrefLabel } from "@/lib/bible/format-scripture-xref-label";
 import { scriptureXrefSnippetKey } from "@/lib/bible/join-verse-range-text";
 import type { ScriptureVerseXrefs, ScriptureXrefTarget } from "@/lib/bible/scripture-xref-types";
+import { loadReadXrefSnippetsClient } from "@/lib/read/read-chapter-client";
 import { getAppShellPortalRoot } from "@/lib/shell/app-shell-portal-root";
 
 const EMPTY_XREF_TARGETS: ScriptureXrefTarget[] = [];
@@ -140,19 +141,10 @@ export function ReadChapterVerseXrefSheet({
     }
     let cancelled = false;
     setLoadingSnippets(true);
-    void fetch("/api/read/verse-snippets", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        translationId,
-        locale,
-        refs: allRefs,
-      }),
-    })
-      .then((res) => (res.ok ? res.json() : { snippets: {} }))
-      .then((data: { snippets?: Record<string, string> }) => {
+    void loadReadXrefSnippetsClient(translationId, allRefs, locale)
+      .then((nextSnippets) => {
         if (!cancelled) {
-          setSnippets(data.snippets ?? {});
+          setSnippets(nextSnippets);
           setLoadingSnippets(false);
         }
       })

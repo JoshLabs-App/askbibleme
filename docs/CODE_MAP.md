@@ -17,7 +17,7 @@
 | **账号认证（OTP / Apple / Google）& 读经云同步（D-44）** | 登录页：`app/(narrow-auth)/login/page.tsx`<br>用户态：`components/auth/AskbibleUserProvider.tsx`<br>Web 代理：`app/api/sync/[...path]/route.ts` | 同步 Worker：`workers/askbible-sync/src/index.js`<br>JWKS 直验：`workers/askbible-sync/src/jwks.js`<br>单点合并：`workers/askbible-sync/src/merge.js`<br>Web 本地同步：`lib/member-reading-sync/*` | `lib/askbible-web-auth-client.test.ts` |
 | **双端极薄原生壳 & 离线包热更（D-44 / D-46）** | Android：`apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`<br>iOS：`apps/askbible-ios/AskBible/AskBibleApp.swift` | 离线包构建：`tools/build-web-pack.mjs`<br>多域名选线：`tools/endpoints-sync.mjs`（`data/endpoints.json`）<br>CF 直发：`scripts/deploy-direct.sh` | `npm run check:native`<br>`npm run check:web-pack` |
 
-- **`components/*` 模块分布**：`components/about/`(2) · `components/achievements/`(6) · `components/app-shell/`(15) · `components/auth/`(5) · `components/bible/`(62) · `components/calm/`(1) · `components/content-correction/`(1) · `components/explore/`(28) · `components/feedback/`(1) · `components/figures/`(0) · `components/home/`(16) · `components/i18n/`(3) · `components/install/`(2) · `components/legacy/`(3) · `components/media/`(1) · `components/member/`(2) · `components/music/`(18) · `components/nature/`(17) · `components/onboarding/`(2) · `components/panorama/`(2) · `components/pwa/`(3) · `components/relax/`(1) · `components/scripture/`(2) · `components/shell/`(18) · `components/site/`(5) · `components/tv/`(0) · `components/tvscreen/`(2) · `components/ui/`(3) · `components/verse/`(7)
+- **`components/*` 模块分布**：`components/about/`(2) · `components/achievements/`(6) · `components/app-shell/`(12) · `components/auth/`(5) · `components/bible/`(62) · `components/calm/`(1) · `components/content-correction/`(1) · `components/explore/`(28) · `components/feedback/`(1) · `components/figures/`(0) · `components/home/`(16) · `components/i18n/`(3) · `components/install/`(2) · `components/legacy/`(3) · `components/media/`(1) · `components/member/`(2) · `components/music/`(18) · `components/nature/`(17) · `components/onboarding/`(2) · `components/panorama/`(2) · `components/pwa/`(3) · `components/relax/`(1) · `components/scripture/`(2) · `components/shell/`(18) · `components/site/`(5) · `components/tv/`(0) · `components/tvscreen/`(2) · `components/ui/`(3) · `components/verse/`(7)
 - **`lib/*` 模块分布**：`lib/__tests__/`(1) · `lib/achievements/`(4) · `lib/admin/`(6) · `lib/ai/`(11) · `lib/auth/`(5) · `lib/bible/`(165) · `lib/content-corrections/`(2) · `lib/daily-verse/`(2) · `lib/devotional/`(2) · `lib/dom/`(3) · `lib/endpoints/`(3) · `lib/explore/`(93) · `lib/feedback/`(1) · `lib/figures/`(5) · `lib/generated/`(0) · `lib/golden-verses/`(2) · `lib/home/`(14) · `lib/home-listening/`(3) · `lib/home-prayer-pools/`(18) · `lib/http/`(1) · `lib/i18n/`(9) · `lib/media/`(1) · `lib/member-reading-sync/`(15) · `lib/music/`(14) · `lib/music-companion/`(11) · `lib/nature/`(25) · `lib/notifications/`(3) · `lib/onboarding/`(4) · `lib/prayer/`(1) · `lib/pwa/`(8) · `lib/read/`(76) · `lib/relax/`(3) · `lib/scripture/`(13) · `lib/shell/`(13) · `lib/ui/`(2) · `lib/verse/`(3) · `lib/widget/`(2)
 
 ---
@@ -69,6 +69,21 @@
 - `L594` — `func bookLabel`
 - `L878` — `func checkUpdatesManually`
 
+### `components/bible/ReadChapterVersesClient.tsx`（共 1204 行）
+- `L56` — `function useVerseLongPress`
+- `L125` — `export function ReadChapterVersesClient`
+- `L402` — `scrollVerseIntoReadableCenter` (callback/handler)
+- `L464` — `runToggleBookmarkFromMenu` (callback/handler)
+- `L505` — `runInstantPickColor` (callback/handler)
+- `L523` — `openShareCardFromMenu` (callback/handler)
+- `L565` — `cancelVerseSelectionMode` (callback/handler)
+- `L570` — `toggleSelectedVerse` (callback/handler)
+- `L576` — `copySelectedVerses` (callback/handler)
+- `L600` — `shareCurrentVerse` (callback/handler)
+- `L951` — `function ReadChapterInlineVerseChunk`
+- `L1078` — `function ReadChapterVerseParagraph`
+- `L1201` — `function verseHasSearchKeyword`
+
 ### `components/nature/NatureVideoExperience.tsx`（共 1197 行）
 - `L72` — `const NATURE_SCENE_DWELL_MS`
 - `L75` — `const NATURE_VERSE_FIT_COMPRESS_MIN`
@@ -91,21 +106,6 @@
 - `L836` — `onNatureVideoBlankClick` (callback/handler)
 - `L863` — `onNatureHomePrefsChanged` (callback/handler)
 - `L868` — `onToggleLiveVideo` (callback/handler)
-
-### `components/bible/ReadChapterVersesClient.tsx`（共 1172 行）
-- `L56` — `function useVerseLongPress`
-- `L125` — `export function ReadChapterVersesClient`
-- `L402` — `scrollVerseIntoReadableCenter` (callback/handler)
-- `L464` — `runToggleBookmarkFromMenu` (callback/handler)
-- `L505` — `runInstantPickColor` (callback/handler)
-- `L523` — `openShareCardFromMenu` (callback/handler)
-- `L565` — `cancelVerseSelectionMode` (callback/handler)
-- `L570` — `toggleSelectedVerse` (callback/handler)
-- `L576` — `copySelectedVerses` (callback/handler)
-- `L600` — `shareCurrentVerse` (callback/handler)
-- `L945` — `function ReadChapterInlineVerseChunk`
-- `L1048` — `function ReadChapterVerseParagraph`
-- `L1169` — `function verseHasSearchKeyword`
 
 ### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1158 行）
 - `L72` — `class NativeMediaBridge`
@@ -363,7 +363,6 @@
 
 | 脚本路径 | 行数 | 职责摘要 |
 | :--- | :--- | :--- |
-| `tools/askbible-jsx-source-plugin.mjs` | 125 | const HOST_TAGS = new Set([ |
 | `tools/askbible-mcp-stdio.mjs` | 104 | AskBible.me · Local Stdio MCP Server（供 Claude Desktop / Cursor / Codex / |
 | `tools/book-catalog-parity.mjs` | 102 | 圣经目录三端对拍：书卷号 / id / 中文名 / 章数。 |
 | `tools/build-app-pack.mjs` | 427 | D-47 同源纯静态内核热更包清单生成器与校验门禁（pack-manifest.json） |

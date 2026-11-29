@@ -236,6 +236,35 @@ struct ChapterFlowParagraph: UIViewRepresentable {
             return list.first { NSLocationInRange(idx, $0.range) }?.verse
         }
 
+        private func numberVerse(at p: CGPoint) -> Int? {
+            guard !numberRanges.isEmpty else { return nil }
+            container.size = CGSize(width: bounds.width, height: .greatestFiniteMagnitude)
+            layoutManager.ensureLayout(for: container)
+            var bestVerse: Int?
+            var bestDist = CGFloat.greatestFiniteMagnitude
+            for (verse, range) in numberRanges where range.length > 0 && NSMaxRange(range) <= storage.length {
+                let glyphs = layoutManager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+                let glyphRect = layoutManager.boundingRect(forGlyphRange: glyphs, in: container)
+                guard !glyphRect.isEmpty else { continue }
+                let hitRect = CGRect(
+                    x: glyphRect.minX - 14,
+                    y: glyphRect.minY - 8,
+                    width: glyphRect.width + 14 + 9,
+                    height: glyphRect.height + 16
+                )
+                if hitRect.contains(p) {
+                    let dx = p.x - glyphRect.midX
+                    let dy = p.y - glyphRect.midY
+                    let d = dx * dx + dy * dy
+                    if d < bestDist {
+                        bestDist = d
+                        bestVerse = verse
+                    }
+                }
+            }
+            return bestVerse
+        }
+
         /// 某段字符区间在版面上占的矩形（逐行），供收藏底色
         private func rects(for range: NSRange) -> [CGRect] {
             let glyphs = layoutManager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
@@ -391,7 +420,12 @@ struct ChapterFlowParagraph: UIViewRepresentable {
         }
 
         @objc private func tapped(_ g: UITapGestureRecognizer) {
-            if let v = verse(at: g.location(in: self), in: tapRanges.isEmpty ? numberRanges : tapRanges) { onTapVerseNumber(v) }
+            let pt = g.location(in: self)
+            if tapRanges.count == ranges.count && !ranges.isEmpty && tapRanges.first?.range == ranges.first?.range {
+                if let v = verse(at: pt, in: tapRanges) { onTapVerseNumber(v) }
+            } else if let v = numberVerse(at: pt) {
+                onTapVerseNumber(v)
+            }
         }
 
         @objc private func doubleTapped(_ g: UITapGestureRecognizer) {

@@ -784,6 +784,7 @@ export function ReadChapterVersesClient({
                         highlightModeActive={highlightModeActive}
                         highlightedIndexes={activeHighlightMap.get(v.verse) ?? null}
                         activeHighlightColor={activeHighlightColor}
+                        xrefBundle={xrefsByVerse?.get(v.verse)}
                         selectionMode={verseSelectionMode}
                         selected={selectedVerses.includes(v.verse)}
                         onToggleSelected={() => toggleSelectedVerse(v.verse)}
@@ -801,6 +802,8 @@ export function ReadChapterVersesClient({
                         }
                         onDoubleClick={() => onVerseDoubleClick(v)}
                         onOpenActionMenu={() => openVerseActionMenu(v)}
+                        onOpenXref={() => setXrefSheetVerse(v.verse)}
+                        t={t}
                         enableLongPress={!isWideScreen}
                       />
                     );
@@ -933,12 +936,15 @@ type ReadChapterInlineVerseChunkProps = {
   selectionMode: boolean;
   highlightedIndexes: VerseHighlightMap | null;
   activeHighlightColor: string;
+  xrefBundle: ScriptureVerseXrefsSerialized | undefined;
   selected: boolean;
   onToggleSelected: () => void;
   onToggleHighlightUnit: (start: number, end: number, color: string) => void;
   onPaintHighlightUnit: (start: number, end: number, mode: "add" | "remove", color: string) => void;
   onDoubleClick: () => void;
   onOpenActionMenu: () => void;
+  onOpenXref: () => void;
+  t: (path: string, vars?: Record<string, string>) => string;
   enableLongPress: boolean;
 };
 
@@ -957,15 +963,19 @@ function ReadChapterInlineVerseChunk({
   selectionMode,
   highlightedIndexes,
   activeHighlightColor,
+  xrefBundle,
   selected,
   onToggleSelected,
   onToggleHighlightUnit,
   onPaintHighlightUnit,
   onDoubleClick,
   onOpenActionMenu,
+  onOpenXref,
+  t,
   enableLongPress,
 }: ReadChapterInlineVerseChunkProps) {
   const longPressHandlers = useVerseLongPress(onOpenActionMenu);
+  const hasXref = Boolean(xrefBundle);
   const parts = resolveVerseSpeechParts(v, {
     translationId,
     bookId,
@@ -996,7 +1006,27 @@ function ReadChapterInlineVerseChunk({
             }
       }
     >
-      <sup className="read-chapter-verse-inline-num">{v.verse}</sup>
+      {hasXref ? (
+        <button
+          type="button"
+          className={`read-chapter-verse-inline-num read-chapter-verse-inline-num--xref${selected ? " read-chapter-verse-num--selected" : ""}`}
+          aria-label={`${v.verse}. ${t("pages.read.verseXrefMarkerA11y")}`}
+          onPointerDown={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (selectionMode) {
+              onToggleSelected();
+            } else {
+              onOpenXref();
+            }
+          }}
+        >
+          {v.verse}
+        </button>
+      ) : (
+        <sup className="read-chapter-verse-inline-num">{v.verse}</sup>
+      )}
       <ReadChapterVerseText
         audioFollowRange={audioFollowRange}
         text={v.text}
@@ -1124,6 +1154,8 @@ function ReadChapterVerseParagraph({
             type="button"
             className={`read-chapter-verse-num read-chapter-verse-num--xref${selected ? " read-chapter-verse-num--selected" : ""}`}
             aria-label={`${v.verse}. ${t("pages.read.verseXrefMarkerA11y")}`}
+            onPointerDown={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();
               if (selectionMode) {

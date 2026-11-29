@@ -221,7 +221,14 @@ struct NativeChapterText: UIViewRepresentable {
         private let contrastBarLayer = CAShapeLayer()
 
         init() {
-            super.init(frame: .zero, textContainer: nil)
+            let storage = NSTextStorage()
+            let lm = NSLayoutManager()
+            storage.addLayoutManager(lm)
+            let container = NSTextContainer(size: .zero)
+            container.widthTracksTextView = true
+            container.heightTracksTextView = false
+            lm.addTextContainer(container)
+            super.init(frame: .zero, textContainer: container)
             isEditable = false
             isSelectable = false
             backgroundColor = .clear
@@ -372,15 +379,7 @@ struct NativeChapterText: UIViewRepresentable {
         }
 
         private func isXrefNumberHit(_ point: CGPoint) -> Bool {
-            guard configuration != nil, !configuration.xrefs.isEmpty, !numberRanges.isEmpty else { return false }
-            layoutManager.ensureLayout(for: textContainer)
-            let p = CGPoint(x: point.x - textContainerInset.left, y: point.y - textContainerInset.top)
-            for (verse, range) in numberRanges where configuration.xrefs.contains(verse) && range.length > 0 && NSMaxRange(range) <= textStorage.length {
-                let glyphs = layoutManager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
-                let glyphRect = layoutManager.boundingRect(forGlyphRange: glyphs, in: textContainer)
-                if !glyphRect.isEmpty, glyphRect.insetBy(dx: -14, dy: -8).contains(p) { return true }
-            }
-            return false
+            xrefVerseNumber(at: point) != nil
         }
 
         override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
@@ -427,6 +426,38 @@ struct NativeChapterText: UIViewRepresentable {
             selectedVerses.insert(number)
         }
 
+        /// 命中带串珠（交叉引用）的节号热区：
+        /// 单数字节号字形仅约 6.5pt 宽，手指轻点极易落到左侧页边距或右侧 en-space 空白而误入整节点选；
+        /// 这里按节号字形真实矩形向左右上下适度外扩（左含页边距、右含节号间隔、不侵入正文字形），确保一按即开。
+        private func xrefVerseNumber(at point: CGPoint) -> Int? {
+            guard configuration != nil, !configuration.xrefs.isEmpty, !numberRanges.isEmpty else { return nil }
+            layoutManager.ensureLayout(for: textContainer)
+            let p = CGPoint(x: point.x - textContainerInset.left, y: point.y - textContainerInset.top)
+            var bestVerse: Int?
+            var bestDist = CGFloat.greatestFiniteMagnitude
+            for (verse, range) in numberRanges where configuration.xrefs.contains(verse) && range.length > 0 && NSMaxRange(range) <= textStorage.length {
+                let glyphs = layoutManager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+                let glyphRect = layoutManager.boundingRect(forGlyphRange: glyphs, in: textContainer)
+                guard !glyphRect.isEmpty else { continue }
+                let hitRect = CGRect(
+                    x: glyphRect.minX - 14,
+                    y: glyphRect.minY - 8,
+                    width: glyphRect.width + 14 + 9,
+                    height: glyphRect.height + 16
+                )
+                if hitRect.contains(p) {
+                    let dx = p.x - glyphRect.midX
+                    let dy = p.y - glyphRect.midY
+                    let d = dx * dx + dy * dy
+                    if d < bestDist {
+                        bestDist = d
+                        bestVerse = verse
+                    }
+                }
+            }
+            return bestVerse
+        }
+
         @objc private func handleDoubleTap(_ gesture: UITapGestureRecognizer) {
             guard gesture.state == .ended else { return }
             let pt = gesture.location(in: self)
@@ -446,17 +477,16 @@ struct NativeChapterText: UIViewRepresentable {
             if !popover.view.isHidden, popoverFrameInSelf.insetBy(dx: -6, dy: -6).contains(pt) {
                 return
             }
+            // 点在带串珠的节号热区上 → 收起可能存在的选中态并直接打开经文关联弹层
+            if let xrefNumber = xrefVerseNumber(at: pt) {
+                lastSingleTap = nil
+                clearSelection()
+                configuration.onTapNumber(xrefNumber)
+                return
+            }
             let now = CACurrentMediaTime()
             let index = character(at: pt)
             let hit = index.flatMap { i in verseRanges.first(where: { NSLocationInRange(i, $0.1) }) }
-            if let index,
-               let number = numberRanges.first(where: { NSLocationInRange(index, $0.1) })?.0,
-               configuration.xrefs.contains(number) {
-                lastSingleTap = nil
-                clearSelection()
-                configuration.onTapNumber(number)
-                return
-            }
             // 兼容 Mac 触控板轻点在模拟器内间隔略超系统双击阈值（~300–480ms）的同节连续双击收藏
             if let (number, _) = hit,
                let prev = lastSingleTap,

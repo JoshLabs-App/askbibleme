@@ -15,27 +15,52 @@ button.read-chapter-verse-num {
   cursor: pointer;
 }
 
-button.read-chapter-verse-num--xref:hover {
-  color: color-mix(in srgb, var(--ab-read-sepia) 98%, currentColor);
+button.read-chapter-verse-inline-num {
+  position: relative;
+  top: -0.28em;
+  display: inline-block;
+  margin: -0.28em 0.06em -0.28em -0.16em;
+  padding: 0.24em 0.2em;
+  border: none;
+  border-radius: 0.25rem;
+  background: transparent;
+  font: inherit;
+  font-size: 0.76em;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  vertical-align: baseline;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
-.dark button.read-chapter-verse-num--xref:hover {
-  color: color-mix(in srgb, var(--ab-read-sand-gold) 96%, currentColor);
+button.read-chapter-verse-num--xref:hover,
+button.read-chapter-verse-inline-num--xref:hover {
+  color: var(--ab-read-ot-gold);
+}
+
+.dark button.read-chapter-verse-num--xref:hover,
+.dark button.read-chapter-verse-inline-num--xref:hover {
+  color: var(--ab-logo-gold);
 }
 
 .dark button.read-chapter-verse-num {
   color: color-mix(in srgb, var(--ab-read-sand-light) 72%, transparent);
 }
 
-/* 有交叉引用的节号：琥珀色强调（弱于金句/书签） */
+/* 有交叉引用的节号：琥珀色强调（对齐 iOS/Android verseNum，弱于整节书签底） */
 .read-chapter-verse-num--xref,
-button.read-chapter-verse-num--xref {
-  color: color-mix(in srgb, var(--ab-read-sepia) 90%, currentColor);
+button.read-chapter-verse-num--xref,
+.read-chapter-verse-inline-num--xref,
+button.read-chapter-verse-inline-num--xref {
+  color: color-mix(in srgb, var(--ab-read-ot-gold) 88%, var(--ab-read-sepia));
 }
 
 .dark .read-chapter-verse-num--xref,
-.dark button.read-chapter-verse-num--xref {
-  color: color-mix(in srgb, var(--ab-read-sand-gold) 92%, currentColor);
+.dark button.read-chapter-verse-num--xref,
+.dark .read-chapter-verse-inline-num--xref,
+.dark button.read-chapter-verse-inline-num--xref {
+  color: var(--ab-logo-gold);
 }
 
 .read-chapter-xref-sheet-backdrop {

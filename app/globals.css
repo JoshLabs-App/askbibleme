@@ -386,13 +386,66 @@ select,
   transition: opacity 0.4s ease;
 }
 
-/* 读经播放坞显示时：对齐安卓 MainActivity bottomScrim，整宽贴底铺实色羊皮底，不用悬浮胶囊或毛玻璃（D-45） */
-.home-bottom-nav--docked {
-  background-color: var(--bc-read-surface-solid, #ecd9b9);
-  background-image: url("/images/parchment-bg.jpg");
-  background-size: 100vw 100vh;
+/* 读经播放坞显示时：对齐 iOS AskTabShell + ParchmentPinnedBottom，整宽贴底铺同一张羊皮底纹 + 顶部细分割线，不用悬浮卡片框 */
+.home-bottom-nav--docked,
+.read-parchment-pinned-bottom {
+  background-color: var(--read-parchment-bg-canvas, var(--ab-bg));
+  background-image: var(--read-parchment-bg-image);
+  background-repeat: no-repeat;
+  background-size: 100vw 100dvh;
   background-position: bottom center;
-  border-top: 0.5px solid var(--bc-read-border, rgba(92, 64, 48, 0.22));
+  border-top: 1px solid var(--ab-read-control-border);
+}
+
+html.dark .home-bottom-nav--docked,
+html.dark .read-parchment-pinned-bottom {
+  background-color: var(--ab-read-dark-canvas);
+  background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--ab-read-dark-canvas) 42%, transparent),
+      color-mix(in srgb, var(--ab-read-obsidian) 78%, transparent)
+    ),
+    var(--read-parchment-bg-image);
+  background-blend-mode: multiply, normal;
+  border-top-color: var(--ab-read-control-border);
+}
+
+.read-scripture-dock__track {
+  background-color: color-mix(in srgb, var(--ab-ink-secondary) 22%, transparent);
+}
+
+html.dark .read-scripture-dock__track {
+  background-color: color-mix(in srgb, var(--ab-ink) 24%, transparent);
+}
+
+.read-scripture-dock__play--playing {
+  background-color: var(--ab-logo-gold);
+  color: var(--ab-read-espresso);
+}
+
+.read-scripture-dock__play--paused {
+  background-color: var(--ab-ink);
+  color: var(--ab-surface-elevated);
+}
+
+html.dark .read-scripture-dock__play--paused {
+  background-color: var(--ab-ink);
+  color: var(--ab-read-espresso);
+}
+
+.read-scripture-dock__loop--active {
+  background-color: color-mix(in srgb, var(--ab-ink-secondary) 12%, transparent);
+  color: var(--ab-ink);
+}
+
+html.dark .read-scripture-dock__loop--active {
+  background-color: color-mix(in srgb, var(--ab-ink) 16%, transparent);
+  color: var(--ab-ink);
+}
+
+.read-scripture-dock__loop--idle {
+  background-color: transparent;
+  color: var(--ab-ink-secondary);
 }
 
 

@@ -256,6 +256,7 @@ fun UnifiedNotesBlock(
                                     color = ink,
                                     fontSize = 15.sp,
                                     lineHeight = 23.sp,
+                                    fontWeight = FontWeight.Medium,
                                     maxLines = 3,
                                     overflow = TextOverflow.Ellipsis,
                                 )

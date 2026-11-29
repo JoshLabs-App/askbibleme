@@ -287,8 +287,8 @@ fun ChapterScreen(
             modifier = Modifier.fillMaxSize().parchmentFade(ParchmentFadePreset.CHAPTER),
             contentPadding = PaddingValues(
                 start = 20.dp, end = 20.dp, top = 59.dp + statusBarTop,
-                bottom = (ShellMetrics.tabRowHeight + ShellMetrics.tabBarDockGap +
-                          ShellMetrics.dockContentHeight + 24f).dp,
+                bottom = shellTabBarBottomInset() + (ShellMetrics.tabRowHeight + ShellMetrics.tabBarDockGap +
+                          ShellMetrics.dockContentHeight + 44f).dp,
             ),
         ) {
             item(key = "header") {
@@ -469,7 +469,7 @@ private fun ParagraphBlock(
                 color = Color(0xFF70451F).copy(alpha = 0.92f),
                 fontSize = (m.verseFontSize + 1).sp,
                 lineHeight = (m.verseLineHeight + 2).sp,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 letterSpacing = 0.3.sp,
                 textAlign = TextAlign.Center,
             )
@@ -506,6 +506,7 @@ private fun ParagraphBlock(
                         },
                     color = theme.muted.toColor(),
                     fontSize = cfs.sp,
+                    fontWeight = FontWeight.Medium,
                     lineHeight = maxOf(m.verseLineHeight * 0.80f, cfs * 1.32f).sp,
                 )
             }

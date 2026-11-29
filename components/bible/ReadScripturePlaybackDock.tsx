@@ -99,16 +99,15 @@ export function ReadScripturePlaybackDock({
     <div
       data-shell-swipe-nav-exclude
       className={[
-        "pointer-events-auto w-full min-w-0 max-w-[min(100%,var(--read-parchment-column-max,28rem))]",
-        "rounded-2xl border border-[#DFD0B8] bg-[#F4EBDD] px-4 pt-2 pb-1.5 text-[#1C1410] shadow-[0_6px_22px_rgba(24,16,10,0.14)] dark:border-[#3A3026] dark:bg-[#1E1914] dark:text-[#F4EBE1] dark:shadow-[0_8px_26px_rgba(0,0,0,0.42)]",
+        "read-scripture-dock pointer-events-auto w-full min-w-0 max-w-[min(100%,var(--read-parchment-column-max,28rem))] px-5 pt-1 pb-0.5 text-[var(--ab-ink)]",
         className,
       ]
         .filter(Boolean)
         .join(" ")}
       aria-label={t("playback.scriptureDockLabel")}
     >
-      {/* 进度行：对齐安卓 PlaybackDock.kt（左时间 · 3px 细进度轨 · 右总时长） */}
-      <div className="flex min-h-[23px] items-center gap-2 px-1 text-[12px] font-medium tabular-nums text-[#5C4030] dark:text-[#D8C8B4]">
+      {/* 进度行：对齐 iOS PlaybackDock.swift（左时间 · 3px 细进度轨 44px 触控高 · 右总时长） */}
+      <div className="flex min-h-[23px] items-center gap-2 px-1 pb-0.5 text-[12px] font-medium tabular-nums text-[var(--ab-ink-secondary)]">
         <span className="min-w-[36px] shrink-0">{formatClock(currentSec)}</span>
 
         <div
@@ -153,13 +152,13 @@ export function ReadScripturePlaybackDock({
             }
           }}
           className={[
-            "flex h-6 flex-1 items-center",
+            "flex h-9 flex-1 items-center",
             durOk ? "cursor-pointer touch-none" : "cursor-default",
           ].join(" ")}
         >
-          <div className="h-[3px] w-full overflow-hidden rounded-full bg-[rgba(92,64,48,0.22)] dark:bg-[rgba(237,226,207,0.28)]">
+          <div className="read-scripture-dock__track h-[3px] w-full overflow-hidden rounded-full">
             <div
-              className="h-full rounded-full bg-[#FFB101]"
+              className="h-full rounded-full bg-[var(--ab-logo-gold)]"
               style={{ width: `${fraction * 100}%` }}
             />
           </div>
@@ -170,12 +169,12 @@ export function ReadScripturePlaybackDock({
         </span>
       </div>
 
-      {/* 传输行：对齐安卓 PlaybackDock.kt 经典 5 键对称布局 */}
+      {/* 传输行：对齐 iOS PlaybackDock.swift 经典 5 键对称布局 */}
       <div className="mt-0.5 flex items-center justify-between px-1">
         {onRead ? (
           <button
             type="button"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-[#1C1410] outline-none transition active:scale-95 disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-amber-700/50 dark:text-[#F4EBE1]"
+            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--ab-ink)] outline-none transition active:scale-95 disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-amber-700/50"
             disabled={disabled}
             aria-label={readAccessibilityLabel ?? t("pages.read.planPlayReadChapter")}
             onClick={onRead}
@@ -183,13 +182,13 @@ export function ReadScripturePlaybackDock({
             <ShellMaterialIcon name={readIconName} size={24} color="currentColor" />
           </button>
         ) : (
-          <div className="h-11 w-11 shrink-0" aria-hidden />
+          <div className="h-12 w-12 shrink-0" aria-hidden />
         )}
 
-        <div className="flex items-center justify-center gap-5 sm:gap-7">
+        <div className="flex items-center justify-center gap-6 sm:gap-7">
           <button
             type="button"
-            className="inline-flex min-h-[44px] min-w-[56px] shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-[#1C1410] outline-none transition active:scale-95 disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-amber-700/50 dark:text-[#F4EBE1]"
+            className="inline-flex min-h-[48px] min-w-[56px] shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--ab-ink)] outline-none transition active:scale-95 disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-amber-700/50"
             disabled={disabled}
             aria-label={`语音速度 ${scripturePlaybackRate}x`}
             onClick={onCycleRate}
@@ -200,10 +199,10 @@ export function ReadScripturePlaybackDock({
           <button
             type="button"
             className={[
-              "inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-0 p-0 outline-none transition active:scale-[0.97] disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-amber-700/50",
+              "read-scripture-dock__play inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-0 p-0 outline-none transition active:scale-[0.97] disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-amber-700/50",
               playing
-                ? "bg-[#FFB101] text-[#1C1410]"
-                : "bg-[#1C1410] text-[#FAF5EC] dark:bg-[#F4EBE1] dark:text-[#1C1410]",
+                ? "read-scripture-dock__play--playing"
+                : "read-scripture-dock__play--paused",
             ].join(" ")}
             disabled={playLocked}
             aria-label={
@@ -231,10 +230,10 @@ export function ReadScripturePlaybackDock({
           <button
             type="button"
             className={[
-              "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-0 p-0 outline-none transition active:scale-95 focus-visible:ring-2 focus-visible:ring-amber-700/50",
+              "read-scripture-dock__loop inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-0 p-0 outline-none transition active:scale-95 focus-visible:ring-2 focus-visible:ring-amber-700/50",
               loopMode !== "off"
-                ? "bg-[rgba(92,64,48,0.10)] text-[#1C1410] dark:bg-[rgba(237,226,207,0.18)] dark:text-[#F4EBE1]"
-                : "bg-transparent text-[#5C4030] dark:text-[#D8C8B4]",
+                ? "read-scripture-dock__loop--active"
+                : "read-scripture-dock__loop--idle",
             ].join(" ")}
             aria-pressed={loopMode !== "off"}
             aria-label={loopLabel}
@@ -246,7 +245,7 @@ export function ReadScripturePlaybackDock({
 
         <button
           type="button"
-          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-[#1C1410] outline-none transition active:scale-95 disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-amber-700/50 dark:text-[#F4EBE1]"
+          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--ab-ink)] outline-none transition active:scale-95 disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-amber-700/50"
           disabled={playLocked}
           aria-label={t("pages.read.planPlayNextChapter")}
           onClick={onNext}

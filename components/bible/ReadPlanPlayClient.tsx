@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import {
   ReadDevotionalPlaybackDock,
   ReadPlanDevotional,
@@ -720,7 +721,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
         ) : null}
       </div>
 
-      <div className="read-plan-play-screen__dock pointer-events-none sticky bottom-0 z-20 flex justify-center px-3">
+      <PlanPlayPinnedBottomDock active={Boolean(activeDevotionalMd) || hasQueue}>
         {activeDevotionalMd ? (
           <ReadDevotionalPlaybackDock
             md={activeDevotionalMd}
@@ -755,7 +756,44 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
             }}
           />
         )}
-      </div>
+      </PlanPlayPinnedBottomDock>
     </div>
+  );
+}
+
+function PlanPlayPinnedBottomDock({
+  active,
+  children,
+}: {
+  active: boolean;
+  children: React.ReactNode;
+}) {
+  const [slotEl, setSlotEl] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setSlotEl(document.getElementById("askbible-shell-dock-slot"));
+  }, [active]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (active) {
+      root.setAttribute("data-plan-play-dock", "1");
+    } else {
+      root.removeAttribute("data-plan-play-dock");
+    }
+    window.dispatchEvent(new Event("askbible:plan-dock-change"));
+    return () => {
+      root.removeAttribute("data-plan-play-dock");
+      window.dispatchEvent(new Event("askbible:plan-dock-change"));
+    };
+  }, [active]);
+
+  if (!active || !slotEl) return null;
+
+  return createPortal(
+    <div className="read-plan-play-screen__dock read-plan-play-screen__dock--active flex w-full justify-center">
+      {children}
+    </div>,
+    slotEl,
   );
 }

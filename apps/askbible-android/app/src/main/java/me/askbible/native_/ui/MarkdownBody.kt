@@ -137,27 +137,27 @@ fun MarkdownBody(markdown: String, size: ReadSize, theme: Parchment, onLink: (St
                     else -> Inline(b.text, sx(16f), FontWeight.SemiBold, accent, sx(27f), onLink,
                                    Modifier.padding(top = sx(22f).dp, bottom = sx(10f).dp))
                 }
-                is MarkdownBlock.Paragraph -> Inline(b.text, sx(16f), FontWeight.Normal, body, sx(30f), onLink,
+                is MarkdownBlock.Paragraph -> Inline(b.text, sx(16f), FontWeight.Medium, body, sx(30f), onLink,
                                                      Modifier.padding(bottom = sx(18f).dp))
                 // RN bullet_list_icon 宽 0：条目不带圆点，逐条成段（间距 10）
                 is MarkdownBlock.Bullets -> Column(Modifier.padding(top = sx(6f).dp, bottom = sx(18f).dp),
                                                    verticalArrangement = Arrangement.spacedBy(sx(10f).dp)) {
-                    for (item in b.items) Inline(item, sx(16f), FontWeight.Normal, body, sx(30f), onLink)
+                    for (item in b.items) Inline(item, sx(16f), FontWeight.Medium, body, sx(30f), onLink)
                 }
                 is MarkdownBlock.Ordered -> Column(Modifier.padding(top = sx(6f).dp, bottom = sx(18f).dp),
                                                    verticalArrangement = Arrangement.spacedBy(sx(10f).dp)) {
                     b.items.forEachIndexed { i, item ->
                         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(sx(4f).dp)) {
                             Text("${i + 1}.", color = accent, fontSize = sx(15f).sp, lineHeight = sx(30f).sp,
-                                 fontWeight = FontWeight.Medium, modifier = Modifier.widthIn(min = sx(18f).dp))
-                            Inline(item, sx(16f), FontWeight.Normal, body, sx(30f), onLink)
+                                 fontWeight = FontWeight.SemiBold, modifier = Modifier.widthIn(min = sx(18f).dp))
+                            Inline(item, sx(16f), FontWeight.Medium, body, sx(30f), onLink)
                         }
                     }
                 }
                 // 引用左线要跟文字一样高：Row 用 IntrinsicSize.Min 量高，再让左线 fillMaxHeight
                 is MarkdownBlock.Quote -> Row(Modifier.padding(vertical = sx(16f).dp).height(IntrinsicSize.Min)) {
                     Box(Modifier.width(3.dp).fillMaxHeight().background(accent))
-                    Inline(b.text, sx(16f), FontWeight.Normal, theme.muted.toColor(), sx(30f), onLink, Modifier.padding(start = sx(14f).dp))
+                    Inline(b.text, sx(16f), FontWeight.Medium, theme.muted.toColor(), sx(30f), onLink, Modifier.padding(start = sx(14f).dp))
                 }
                 // RN hr：高 0、透明 —— 分隔线不画
                 MarkdownBlock.Rule -> Unit

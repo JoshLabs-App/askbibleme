@@ -3,11 +3,11 @@
 }
 
 .read-plan-play-screen__scroll {
-  padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
 }
 
 .read-plan-play-screen__dock {
-  margin: 1rem 0;
+  margin: 0;
 }
 
 .read-plan-play-screen__row--active {

@@ -180,14 +180,51 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
       scripturePreparing: loading && (scriptureActive || onChapterPage),
     });
 
+  const [planDockPresent, setPlanDockPresent] = useState(false);
+
+  useEffect(() => {
+    if (!isPlanPlay) setPlanDockPresent(false);
+  }, [isPlanPlay]);
+
+  useEffect(() => {
+    const syncPlanDock = () => {
+      setPlanDockPresent(
+        document.documentElement.getAttribute("data-plan-play-dock") === "1",
+      );
+    };
+    syncPlanDock();
+    window.addEventListener("askbible:plan-dock-change", syncPlanDock);
+    return () => window.removeEventListener("askbible:plan-dock-change", syncPlanDock);
+  }, []);
+
+  const anyFullDock = showFullScriptureDock || (isPlanPlay && planDockPresent);
+
   useEffect(() => {
     if (readChapterRoute === null) setReadCatalogOpen(false);
   }, [readChapterRoute]);
 
+  useEffect(() => {
+    if (placement !== "fixedShell") return;
+    const root = document.documentElement;
+    if (anyFullDock) {
+      root.setAttribute("data-shell-scripture-dock", "1");
+    } else {
+      root.removeAttribute("data-shell-scripture-dock");
+    }
+    return () => {
+      root.removeAttribute("data-shell-scripture-dock");
+    };
+  }, [placement, anyFullDock]);
+
   const outer =
     placement === "fixedShell"
-      ? "home-bottom-nav pointer-events-none fixed inset-x-0 bottom-0 z-30 flex flex-col items-center justify-end gap-1 px-4 pb-[max(0.35rem,env(safe-area-inset-bottom,0px))] pt-0"
-      : "pointer-events-none absolute inset-x-0 bottom-0 z-[18] flex flex-col items-center justify-end gap-1 px-4 pb-[max(0.35rem,env(safe-area-inset-bottom,0px))] pt-0";
+      ? [
+          "home-bottom-nav fixed inset-x-0 bottom-0 z-30 flex flex-col items-center justify-end gap-1.5 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] pt-0",
+          anyFullDock
+            ? "home-bottom-nav--docked pointer-events-auto"
+            : "pointer-events-none",
+        ].join(" ")
+      : "pointer-events-none absolute inset-x-0 bottom-0 z-[18] flex flex-col items-center justify-end gap-1.5 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] pt-0";
 
   const itemLabel = (item: NavItemDef) =>
     locale === "en" ? item.enLabel : item.zhLabel;
@@ -307,11 +344,14 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
 
   return (
     <div className={outer}>
+      {placement === "fixedShell" ? (
+        <div id="askbible-shell-dock-slot" className="flex w-full justify-center" />
+      ) : null}
       {showFullScriptureDock ? (
         <ReadScriptureAudioDockStrip placement={placement} />
-      ) : (
+      ) : !isPlanPlay ? (
         <ScriptureAudioDockStrip placement={placement} />
-      )}
+      ) : null}
       <ReadChapterActionChrome />
       <nav
         className={[

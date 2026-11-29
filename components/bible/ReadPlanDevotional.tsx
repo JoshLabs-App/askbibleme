@@ -794,7 +794,7 @@ export function ReadDevotionalPlaybackDock({
   const src = day ? devotionalAudioUrl(day) : null;
 
   return (
-    <div className="pointer-events-auto w-full max-w-[440px] rounded-2xl border border-[#DFD0B8] bg-[#FAF5EC] px-4 py-3 shadow-[0_6px_22px_rgba(24,16,10,0.14)] dark:border-[#3A3026] dark:bg-[#221C16] dark:shadow-[0_8px_26px_rgba(0,0,0,0.42)]">
+    <div className="pointer-events-auto w-full max-w-[min(100%,var(--read-parchment-column-max,28rem))] px-5 pt-2 pb-1">
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"

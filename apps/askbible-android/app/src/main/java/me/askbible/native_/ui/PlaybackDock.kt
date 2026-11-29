@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,8 +44,10 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.askbible.native_.audio.ChapterAudioPlayer
@@ -73,7 +76,10 @@ fun PlaybackDock(
     // RN 右侧显示总时长（formatClock(durationSec)），没有时长时是 "—:—"
     val total = if (audio.duration > 0) ChapterAudioPlayer.timeLabel(audio.duration) else "—:—"
     val ink = theme.ink.toColor()
+    val density = LocalDensity.current
 
+    // 限制播放坞内时间字号上限，避免全局特大字号下 0:00 / 5:19 比经文正文还大（对齐 iOS PlaybackDock）
+    CompositionLocalProvider(LocalDensity provides Density(density.density, minOf(density.fontScale, 1.15f))) {
     // 底色由 MainActivity 连坞带底栏一起铺（bottomScrim）；这里不再单独铺一层，两层羊皮纹错位会在坞底露出一条接缝
     Column(modifier.fillMaxWidth()) {
         // RN wrap.borderTop 是 hairline（1 物理像素）的 border 色 —— 在羊皮纹上几乎看不见
@@ -91,20 +97,18 @@ fun PlaybackDock(
                 Text(it, color = theme.divineSpeech.toColor(), fontSize = 11.sp, maxLines = 1)
             }
 
-            // 进度行（scrubberMarginBottom 2）
+            // 进度行：紧凑 28dp 高度，消除上下空洞并保留舒适拖动热区（对齐 iOS PlaybackDock）
             Row(
                 Modifier.fillMaxWidth()
                     .defaultMinSize(minHeight = ShellMetrics.scrubberRowHeight.dp)
-                    .padding(start = 4.dp, end = 4.dp, bottom = ShellMetrics.dockMarginBottom.dp),
+                    .padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(ShellMetrics.scrubberTimeGap.dp),
             ) {
                 Text(elapsed, color = theme.muted.toColor(), fontSize = ShellMetrics.timeFontSize.sp,
                      fontWeight = FontWeight.Medium,
-                     softWrap = false, modifier = Modifier.widthIn(min = ShellMetrics.timeLabelMinWidth.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale))
+                     softWrap = false, modifier = Modifier.widthIn(min = ShellMetrics.timeLabelMinWidth.dp * LocalDensity.current.fontScale))
                 // MinimalProgressBar：轨 rgba(92,64,48,.22) / 填充 LOGO 黄，高 3 圆角 1.5
-                // 可拖动（Josh 2026-09-19「播放条需要可以拉动」）：轨道只有 3dp 点不中，
-                // 外面套一个 44dp 高的透明触控框；拖动中显示本地值，避免松手时先弹回旧位置。
                 var dragFraction by remember { mutableStateOf<Float?>(null) }
                 var trackWidthPx by remember { mutableStateOf(0f) }
                 val fraction = dragFraction ?: audio.progress.toFloat().coerceIn(0f, 1f)
@@ -114,7 +118,7 @@ fun PlaybackDock(
                     }
                 }
                 Box(
-                    Modifier.weight(1f).height(44.dp)
+                    Modifier.weight(1f).height(28.dp)
                         .onSizeChanged { trackWidthPx = it.width.toFloat() }
                         .pointerInput(Unit) {
                             detectHorizontalDragGestures(
@@ -214,6 +218,7 @@ fun PlaybackDock(
                 }
             }
         }
+    }
     }
 }
 

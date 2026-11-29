@@ -30,7 +30,6 @@ struct PlaybackDock: View {
                         .lineLimit(1)
                 }
                 scrubber
-                    .padding(.bottom, ShellMetrics.dockMarginBottom)
                 transport
                     .padding(.top, ShellMetrics.dockMarginBottom)
             }
@@ -62,7 +61,7 @@ struct PlaybackDock: View {
 
     private func timeText(_ s: String) -> some View {
         Text(s)
-            .askFont(size: ShellMetrics.timeFontSize, weight: .medium)
+            .askFont(size: ShellMetrics.timeFontSize, weight: .medium, maxScale: 1.15)
             .monospacedDigit()
             .foregroundStyle(theme.muted)
     }
@@ -241,6 +240,6 @@ struct SeekableProgressBar: View {
                     }
             )
         }
-        .frame(height: 44)
+        .frame(height: 28)
     }
 }

@@ -206,7 +206,7 @@ struct ReaderTypographySheet: View {
                     .padding(.top, 10)
 
                 Text("Aa")
-                    .askFont(size: 22, weight: .bold)
+                    .askFont(size: 22, weight: .bold, maxScale: 1.1)
                     .foregroundStyle(theme.ink)
 
                 // 7 档圆点字号滑杆
@@ -216,7 +216,7 @@ struct ReaderTypographySheet: View {
                         size = Self.steps[nextIdx]
                     } label: {
                         Text("A-")
-                            .askFont(size: 15, weight: .semibold)
+                            .askFont(size: 15, weight: .semibold, maxScale: 1.1)
                             .foregroundStyle(theme.ink)
                             .frame(width: 38, height: 38)
                             .contentShape(Rectangle())
@@ -264,7 +264,7 @@ struct ReaderTypographySheet: View {
                         size = Self.steps[nextIdx]
                     } label: {
                         Text("A+")
-                            .askFont(size: 18, weight: .bold)
+                            .askFont(size: 18, weight: .bold, maxScale: 1.1)
                             .foregroundStyle(theme.ink)
                             .frame(width: 38, height: 38)
                             .contentShape(Rectangle())
@@ -293,12 +293,12 @@ struct ReaderTypographySheet: View {
                 )) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(AppLocale.pick("双语对照夹注", "Bilingual Marginalia", locale))
-                            .askFont(size: 15.5, weight: .semibold)
+                            .askFont(size: 15.5, weight: .semibold, maxScale: 1.15)
                             .foregroundStyle(theme.ink)
                         Text(bilingualOn
                              ? "\(store.translation.label(locale)) + \(store.secondary?.label(locale) ?? "")"
                              : AppLocale.pick("在段落下方以琥珀细线并列第二译本", "Show secondary translation with amber marginalia", locale))
-                            .askFont(size: 12)
+                            .askFont(size: 12, maxScale: 1.15)
                             .foregroundStyle(theme.muted)
                     }
                 }
@@ -314,7 +314,7 @@ struct ReaderTypographySheet: View {
                                 if store.secondary?.id == tr.id { store.secondary = nil }
                             } label: {
                                 Text(tr.shortBadgeLabel(locale))
-                                    .askFont(size: 12.5, weight: .semibold)
+                                    .askFont(size: 12.5, weight: .semibold, maxScale: 1.1)
                                     .foregroundStyle(active ? theme.ink : theme.muted)
                                     .lineLimit(1)
                                     .frame(maxWidth: .infinity)
@@ -332,7 +332,7 @@ struct ReaderTypographySheet: View {
                         onOpenMoreTranslations()
                     } label: {
                         Text(AppLocale.pick("更多 ›", "More ›", locale))
-                            .askFont(size: 12.5, weight: .semibold)
+                            .askFont(size: 12.5, weight: .semibold, maxScale: 1.1)
                             .foregroundStyle(theme.accentOt)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 8)
@@ -348,7 +348,7 @@ struct ReaderTypographySheet: View {
                         onClose(); onOpenSearch()
                     } label: {
                         Label(AppLocale.pick("搜索经文", "Search", locale), systemImage: "magnifyingglass")
-                            .askFont(size: 13.5, weight: .semibold)
+                            .askFont(size: 13.5, weight: .semibold, maxScale: 1.1)
                             .foregroundStyle(theme.ink)
                             .frame(maxWidth: .infinity)
                             .frame(height: 40)
@@ -361,7 +361,7 @@ struct ReaderTypographySheet: View {
                         onClose(); onOpenFavorites()
                     } label: {
                         Label(AppLocale.pick("摘录与印记", "Notes & Highlights", locale), systemImage: "bookmark")
-                            .askFont(size: 13.5, weight: .semibold)
+                            .askFont(size: 13.5, weight: .semibold, maxScale: 1.1)
                             .foregroundStyle(theme.ink)
                             .frame(maxWidth: .infinity)
                             .frame(height: 40)

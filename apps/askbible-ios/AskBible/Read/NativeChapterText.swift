@@ -48,8 +48,8 @@ struct NativeChapterText: UIViewRepresentable {
     func updateUIView(_ view: ChapterTextView, context: Context) {
         let changedChapter = view.chapterIdentity != identity
         view.configuration = self
-        view.header.rootView = AnyView(header.environment(\.parchment, theme))
-        view.footer.rootView = AnyView(footer.environment(\.parchment, theme))
+        view.header.rootView = AnyView(header.environment(\.parchment, theme).environment(\.appTextSize, "standard"))
+        view.footer.rootView = AnyView(footer.environment(\.parchment, theme).environment(\.appTextSize, "standard"))
         let built = buildDocument()
         let offset = view.contentOffset
 
@@ -113,13 +113,13 @@ struct NativeChapterText: UIViewRepresentable {
         var textRanges: [(Int, NSRange)] = []
         var contrastRanges: [NSRange] = []
 
-        for group in groups {
+        for (groupIdx, group) in groups.enumerated() {
             let headings = group.first.flatMap { meta.headings[$0.number] } ?? []
             for heading in headings {
                 let style = NSMutableParagraphStyle()
                 style.alignment = .center
-                style.paragraphSpacingBefore = 18
-                style.paragraphSpacing = 16
+                style.paragraphSpacingBefore = groupIdx == 0 ? 10 : 18
+                style.paragraphSpacing = 12
                 out.append(NSAttributedString(string: locale.zh(heading) + "\n", attributes: [
                     .font: UIFont.systemFont(ofSize: (metrics.verseFontSize + 1) * textScale, weight: .semibold),
                     .foregroundColor: UIColor(Color(parchment: 0x70451F)),
@@ -285,6 +285,12 @@ struct NativeChapterText: UIViewRepresentable {
             let bottom = footer.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude)).height
             let inset = UIEdgeInsets(top: top, left: 20, bottom: bottom + 24, right: 20)
             if textContainerInset != inset { textContainerInset = inset }
+            let dockClearance = ShellMetrics.dockContentHeight
+                + ShellMetrics.dockBottomPad(safeBottom: window?.safeAreaInsets.bottom ?? 0)
+            if abs(contentInset.bottom - dockClearance) > 0.5 {
+                contentInset.bottom = dockClearance
+                verticalScrollIndicatorInsets.bottom = dockClearance
+            }
             super.layoutSubviews()
             header.view.frame = CGRect(x: 20, y: 0, width: width, height: top)
             layoutManager.ensureLayout(for: textContainer)

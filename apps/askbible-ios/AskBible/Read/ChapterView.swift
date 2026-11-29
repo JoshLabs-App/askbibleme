@@ -113,40 +113,57 @@ struct ChapterView: View {
                 if reportedEnd != tag { reportedEnd = tag; onReachedEnd() }
             }
         )
-        .padding(.bottom, ShellMetrics.dockContentHeight)
         .parchmentFade(.chapter)
+    }
+
+    /// 避免中文「第10章」在数字与「章」之间断开造成单字「章」落单
+    private var displayChapterTitle: String {
+        let raw = ReadChrome.chapterTitle(bookName: bookName, chapter: chapter, locale: chromeLocale)
+        return raw.replacingOccurrences(of: "第\(chapter)章", with: "第\u{2060}\(chapter)\u{2060}章")
     }
 
     private var chapterHeader: some View {
         VStack(spacing: 0) {
             if let (i, s) = BiblePanorama.shared.location(bookId, chapter) {
                 Button(AppLocale.pick(BiblePanorama.shared.acts[i].zh, BiblePanorama.shared.acts[i].en, uiLocale) + " › " + AppLocale.pick(s.zh, s.en, uiLocale)) { onOpenPanorama() }
-                    .askFont(size: 12).foregroundStyle(theme.ink.opacity(0.7)).padding(.bottom, 12)
+                    .askFont(size: 12.5, weight: .medium, maxScale: 1.0)
+                    .foregroundStyle(theme.ink.opacity(0.68))
+                    .padding(.bottom, 6)
             }
-            Text(ReadChrome.chapterTitle(bookName: bookName, chapter: chapter, locale: chromeLocale))
-                .askFont(size: size.metrics.chapterTitleSize, weight: .semibold)
-                .foregroundStyle(theme.ink).multilineTextAlignment(.center)
+            Text(displayChapterTitle)
+                .askFont(size: size.metrics.chapterTitleSize, weight: .semibold, maxScale: 1.0)
+                .foregroundStyle(theme.ink)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
                 .overlay {
-                    Text(ReadChrome.chapterTitle(bookName: bookName, chapter: chapter, locale: chromeLocale))
-                        .askFont(size: size.metrics.chapterTitleSize, weight: .semibold)
-                        .foregroundStyle(Color(rgb: 0xFFB101)).opacity(chapterDoneGlow)
+                    Text(displayChapterTitle)
+                        .askFont(size: size.metrics.chapterTitleSize, weight: .semibold, maxScale: 1.0)
+                        .foregroundStyle(Color(rgb: 0xFFB101))
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
+                        .opacity(chapterDoneGlow)
                         .allowsHitTesting(false)
                 }
-                .padding(.horizontal, 42).padding(.top, 4).padding(.bottom, 24)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 8)
+                .padding(.top, 2)
+                .padding(.bottom, 16)
             Rectangle().fill(theme.border).frame(height: 1 / UIScreen.main.scale)
                 .overlay(Color(rgb: 0xFFB101).opacity(chapterDoneGlow))
             if let message = store.lastError {
-                Text(message).askFont(size: 14).foregroundStyle(theme.muted).padding(.vertical, 12)
+                Text(message).askFont(size: 14, maxScale: 1.0).foregroundStyle(theme.muted).padding(.vertical, 12)
             }
             chapterStatus
         }
-        .padding(.top, 59).padding(.bottom, 12)
+        .padding(.top, 56).padding(.bottom, 6)
     }
 
     private var chapterFooter: some View {
         VStack(spacing: 0) {
             if let copyright = RemoteTranslations.attribution(store.translation.id, chromeLocale) {
-                Text(copyright).askFont(size: 12).lineSpacing(4).foregroundStyle(theme.faint)
+                Text(copyright).askFont(size: 12, maxScale: 1.0).lineSpacing(4).foregroundStyle(theme.faint)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 18)
             }
             endingSection()
@@ -174,36 +191,42 @@ struct ChapterView: View {
             ScrollViewReader { proxy in
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 0) {
-                        // 换章滚回顶部的锚点：放在最顶上的零高视图上，锚在标题上会把标题顶到视口边缘（把 59 的顶距滚没了）
+                        // 换章滚回顶部的锚点：放在最顶上的零高视图上，锚在标题上会把标题顶到视口边缘（把 56 的顶距滚没了）
                         Color.clear.frame(height: 0).id("chapter-top")
-                        // header：paddingTop 4 / paddingBottom 24 / 细线 / marginBottom 12（readChapterScreenLayoutStyles.header）
                         VStack(spacing: 0) {
                             if let (i,s) = BiblePanorama.shared.location(bookId,chapter) {
-                                Button(AppLocale.pick(BiblePanorama.shared.acts[i].zh,BiblePanorama.shared.acts[i].en,uiLocale) + " › " + AppLocale.pick(s.zh,s.en,uiLocale)) { onOpenPanorama() }.askFont(size:12).foregroundStyle(theme.ink.opacity(0.7)).padding(.bottom,12)
+                                Button(AppLocale.pick(BiblePanorama.shared.acts[i].zh,BiblePanorama.shared.acts[i].en,uiLocale) + " › " + AppLocale.pick(s.zh,s.en,uiLocale)) { onOpenPanorama() }
+                                    .askFont(size: 12.5, weight: .medium, maxScale: 1.0)
+                                    .foregroundStyle(theme.ink.opacity(0.68))
+                                    .padding(.bottom, 6)
                             }
-                            Text(ReadChrome.chapterTitle(bookName: bookName, chapter: chapter, locale: chromeLocale))
-                                .askFont(size: m.chapterTitleSize, weight: .semibold)
+                            Text(displayChapterTitle)
+                                .askFont(size: m.chapterTitleSize, weight: .semibold, maxScale: 1.0)
                                 .foregroundStyle(theme.ink)
+                                .multilineTextAlignment(.center)
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.85)
                                 .overlay {
                                     // 金色那层叠在上面淡入淡出，不用 Color.mix（那是 iOS 18 才有的）
-                                    Text(ReadChrome.chapterTitle(bookName: bookName, chapter: chapter, locale: chromeLocale))
-                                        .askFont(size: m.chapterTitleSize, weight: .semibold)
+                                    Text(displayChapterTitle)
+                                        .askFont(size: m.chapterTitleSize, weight: .semibold, maxScale: 1.0)
                                         .foregroundStyle(Color(rgb: 0xFFB101))
                                         .multilineTextAlignment(.center)
+                                        .lineLimit(2)
+                                        .minimumScaleFactor(0.85)
                                         .opacity(chapterDoneGlow)
                                         .allowsHitTesting(false)
                                 }
-                                .multilineTextAlignment(.center)
                                 .frame(maxWidth: .infinity)
-                                .padding(.horizontal, 42)
-                                .padding(.top, 4)
-                                .padding(.bottom, 24)
+                                .padding(.horizontal, 8)
+                                .padding(.top, 2)
+                                .padding(.bottom, 16)
                             Rectangle().fill(theme.border)
                                 .frame(height: 1 / UIScreen.main.scale)
                                 .overlay(Color(rgb: 0xFFB101).opacity(chapterDoneGlow))
                         }
-                        .padding(.top, 59)
-                        .padding(.bottom, 12)
+                        .padding(.top, 56)
+                        .padding(.bottom, 6)
 
                         if let message = store.lastError {
                             Text(message)
@@ -433,9 +456,9 @@ struct ChapterView: View {
                 }
             }
             ForEach(headings.indices, id: \.self) { i in
-                // segmentHeading：字号 +1、行高 +2、#70451F、600、字距 0.3、居中、上 18 下 16
+                // segmentHeading：字号 +1、行高 +2、#70451F、600、字距 0.3、居中、首段上 10 其余上 18 下 12
                 Text(locale.zh(headings[i]))
-                    .askFont(size: m.verseFontSize + 1, weight: .semibold)
+                    .askFont(size: m.verseFontSize + 1, weight: .semibold, maxScale: 1.0)
                     .tracking(0.3)
                     .foregroundStyle(Color(parchment: 0x70451F))
                     .opacity(0.92)
@@ -443,8 +466,8 @@ struct ChapterView: View {
                     .lineSpacing(max(0, m.verseLineHeight + 2 - (m.verseFontSize + 1)))
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal, 12)
-                    .padding(.top, 18)
-                    .padding(.bottom, 16)
+                    .padding(.top, index == 0 ? 10 : 18)
+                    .padding(.bottom, 12)
             }
             if group.allSatisfy({ contrast[$0.number] == nil }) {
                 flowParagraph(group, metrics: m)
@@ -469,7 +492,7 @@ struct ChapterView: View {
         let lineHeight: CGFloat = max(m.verseLineHeight * 0.78, fontSize * 1.2)
         let body: String = contrast[v.number] ?? ""
         return Text("\(v.number)\u{2002}\(body)")
-            .askFont(size: fontSize)
+            .askFont(size: fontSize, maxScale: 1.0)
             .foregroundStyle(theme.muted)
             .lineSpacing(max(0, lineHeight - fontSize))
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -487,7 +510,7 @@ struct ChapterView: View {
                             // RN：MaterialIcons chevron-left 16 + 13/500，颜色 breadcrumbColor = faint
                             HStack(spacing: 2) {
                                 MaterialIcon(glyph: MI.chevronLeft, size: 16, color: theme.faint)
-                                Text(ReadChrome.chapterLabel(p.chapter, locale: chromeLocale)).askFont(size: 13, weight: .medium)
+                                Text(ReadChrome.chapterLabel(p.chapter, locale: chromeLocale)).askFont(size: 13, weight: .medium, maxScale: 1.0)
                             }
                             .foregroundStyle(theme.faint)
                         }
@@ -497,13 +520,13 @@ struct ChapterView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Button(action: onOpenCatalog) {
                     Text(bookName)
-                        .askFont(size: 16, weight: .semibold)
+                        .askFont(size: 16, weight: .semibold, maxScale: 1.0)
                         .foregroundStyle(theme.ink)
                         // 章末这块也跟着亮：完成是「滚到章末」触发的，那一刻标题早滚出屏幕了，
                         // 只亮标题的话用户根本看不见（2026-09-23 安卓模拟器实测发现，iOS 同构）
                         .overlay {
                             Text(bookName)
-                                .askFont(size: 16, weight: .semibold)
+                                .askFont(size: 16, weight: .semibold, maxScale: 1.0)
                                 .foregroundStyle(Color(rgb: 0xFFB101))
                                 .lineLimit(1)
                                 .opacity(chapterDoneGlow)
@@ -518,7 +541,7 @@ struct ChapterView: View {
                     if let nx = n.next {
                         Button { onNavigate(nx.bookId, nx.chapter) } label: {
                             HStack(spacing: 2) {
-                                Text(ReadChrome.chapterLabel(nx.chapter, locale: chromeLocale)).askFont(size: 13, weight: .medium)
+                                Text(ReadChrome.chapterLabel(nx.chapter, locale: chromeLocale)).askFont(size: 13, weight: .medium, maxScale: 1.0)
                                 MaterialIcon(glyph: MI.chevronRight, size: 16, color: theme.faint)
                             }
                             .foregroundStyle(theme.faint)
@@ -572,7 +595,7 @@ struct ChapterView: View {
                     Button(action: onOpenChapterPicker) {
                         HStack(spacing: 4) {
                             Text("\(bookName) \(chapter)")
-                                .askFont(size: 13.5, weight: .semibold)
+                                .askFont(size: 13.5, weight: .semibold, maxScale: 1.08)
                                 .foregroundStyle(theme.ink)
                                 .lineLimit(1)
                             Image(systemName: "chevron.down")
@@ -585,6 +608,7 @@ struct ChapterView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .layoutPriority(1)
                     .accessibilityLabel(AppLocale.pick("切换书卷与章节", "Choose Book & Chapter", uiLocale))
 
                     Rectangle()
@@ -594,7 +618,7 @@ struct ChapterView: View {
                     Button(action: onOpenSettings) {
                         HStack(spacing: 4) {
                             Text(shortTranslationTitle)
-                                .askFont(size: 12.5, weight: .semibold)
+                                .askFont(size: 12.5, weight: .semibold, maxScale: 1.08)
                                 .foregroundStyle(theme.muted)
                                 .lineLimit(1)
                             Image(systemName: "chevron.down")
@@ -618,7 +642,7 @@ struct ChapterView: View {
                     withAnimation(.easeInOut(duration: 0.22)) { showTypographySheet = true }
                 } label: {
                     Text("Aa")
-                        .askFont(size: 14, weight: .bold)
+                        .askFont(size: 14, weight: .bold, maxScale: 1.0)
                         .foregroundStyle(theme.ink.opacity(0.86))
                         .frame(width: 38, height: 38)
                         .background(Circle().fill(theme.surface.opacity(0.86)))
@@ -635,7 +659,7 @@ struct ChapterView: View {
                         Image(systemName: "arrow.uturn.backward")
                             .font(.system(size: 10.5, weight: .bold))
                         Text(AppLocale.pick("回 \(backLabel)", "Back to \(backLabel)", uiLocale))
-                            .askFont(size: 12, weight: .semibold)
+                            .askFont(size: 12, weight: .semibold, maxScale: 1.1)
                             .lineLimit(1)
                     }
                     .foregroundStyle(theme.ink)
@@ -655,7 +679,12 @@ struct ChapterView: View {
         if let sec = store.secondary {
             return AppLocale.pick("对照", "Dual", uiLocale) + "(\(sec.id.uppercased().prefix(3)))"
         }
-        return store.translation.label(uiLocale)
+        let short = store.translation.shortLabel(uiLocale).trimmingCharacters(in: .whitespacesAndNewlines)
+        if !short.isEmpty { return short }
+        let full = store.translation.label(uiLocale)
+        return full.components(separatedBy: "（").first?
+            .components(separatedBy: "(").first?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? full
     }
 }
 

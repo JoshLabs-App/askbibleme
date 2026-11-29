@@ -11,9 +11,8 @@ import UIKit
 struct ChapterFlowParagraph: UIViewRepresentable {
     let verses: [LoadedVerse]
     let metrics: ReadTypographyMetrics
-    @Environment(\.appTextSize) private var appSize
-    @ScaledMetric(relativeTo: .body) private var systemScale = 1.0
-    private var textScale: CGFloat { appTextScale(appSize, system: systemScale) }
+    /// 与 NativeChapterText 对齐：阅读正文统一由 Aa 档位控制，不叠乘全局 appTextSize
+    private var textScale: CGFloat { 1.0 }
     let theme: Parchment
     let xrefVerses: Set<Int>
     let activeVerse: Int?

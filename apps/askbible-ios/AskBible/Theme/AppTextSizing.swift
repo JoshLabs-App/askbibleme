@@ -12,16 +12,18 @@ private struct AskScaledFont: ViewModifier {
     let size: CGFloat
     let weight: Font.Weight
     let design: Font.Design
+    let maxScale: CGFloat?
     @Environment(\.appTextSize) private var choice
     @ScaledMetric(relativeTo:.body) private var systemScale = 1.0
     func body(content: Content) -> some View {
-        let scale: CGFloat = choice == "standard" ? 1 : choice == "large" ? 1.3 : choice == "extra" ? 1.6 : systemScale
+        let raw: CGFloat = choice == "standard" ? 1 : choice == "large" ? 1.3 : choice == "extra" ? 1.6 : systemScale
+        let scale = maxScale.map { min(raw, $0) } ?? raw
         content.font(.system(size:size*scale,weight:weight,design:design))
     }
 }
 extension View {
-    func askFont(size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> some View {
-        modifier(AskScaledFont(size:size,weight:weight,design:design))
+    func askFont(size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default, maxScale: CGFloat? = nil) -> some View {
+        modifier(AskScaledFont(size:size,weight:weight,design:design,maxScale:maxScale))
     }
 }
 struct AppTextSizePicker: View {

@@ -512,13 +512,32 @@ html[data-app-immersive] .app-pwa-install-prompt {
 }
 
 .home-bottom-nav__bar--scenery {
-  background: rgba(235, 223, 202, 0.94);
-  border: 1px solid rgba(120, 90, 52, 0.24);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 .dark .home-bottom-nav__bar--scenery {
-  background: rgba(34, 28, 22, 0.94);
-  border: 1px solid rgba(220, 198, 166, 0.18);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.home-bottom-nav__bar--scenery .home-bottom-nav__tab,
+.dark .home-bottom-nav__bar--scenery .home-bottom-nav__tab {
+  color: color-mix(in srgb, var(--ab-read-white) 88%, transparent);
+}
+
+.home-bottom-nav__bar--scenery .home-bottom-nav__tab--active,
+.dark .home-bottom-nav__bar--scenery .home-bottom-nav__tab--active {
+  background: transparent;
+  color: var(--ab-logo-gold);
+}
+
+.home-bottom-nav__bar--scenery .home-bottom-nav__tab-icon {
+  text-shadow:
+    0 1px 6px color-mix(in srgb, var(--ab-read-black) 55%, transparent),
+    0 1px 2px color-mix(in srgb, var(--ab-read-black) 35%, transparent);
 }
 
 .home-bottom-nav__bar--parchment {

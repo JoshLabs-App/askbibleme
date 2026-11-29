@@ -96,6 +96,7 @@ npm run ship:sync            # 部署 workers/askbible-sync
 ## 5. 附：2026-11-24 一期治理标配与二期首批超千行巨石拆分交接
 
 - **当前状态**（代码与线上基线 `5bbc3aad`，`askbible-web` Worker Version `3713f957-9c2e-41cb-b00c-123a51e0b896`，`/api/app-build` 与 `/read/JHN/10` 浅/深色探活通过）：
+  - **2026-11-29 已撤掉底部「版本戳 · 定位 · 1:1 手机模型」工具栏（D-47，仅 Cabinet-X 保留）**；静默热更新与抽屉「检查更新」保留。
   - **一期治理标配已上线（`1823761c`、`44f14bd8`）**：`AskBible-TEMP` 外置软链与 `clean-temp.mjs`、`docs/CODE_MAP.md` 自动钩子门禁、单一色彩总表 `lib/theme-palette.ts` → `app/tokens.css` 与 `check-hardcoded-colors.mjs`、底栏版本戳 + 静默热更（`AskBibleBottomUtilityBar.tsx`）、`Alt+Shift+C` 定位探针（`AskBibleCodeProbe.tsx`）、桌面 ⇄ 390×844 手机模型（`MobileModelStage.tsx`），以及 `MusicShellPlaybackContext.tsx`（1643 → 513 行）拆解。
   - **二期首批超千行巨石拆分与野色清零已审查 PASS 并上线（`5bbc3aad`）**：`read-chapter-surfaces.css`（3817 → 17 行 + `surfaces/01..09*.css` 13 个 ≤427 行模块，清零 498 处野生色值）、`studio-ai-discussion-panel.tsx`（1363 → 87 行 + 4 个 ≤378 行模块，清零野色）、`studio-workspace.tsx`（1285 → 270 行 + 5 个 ≤402 行模块）；`check:colors` 业务层存量冻结降至 109 文件 / 2261 处；`tsc --noEmit` 与 27 文件 / 140 项单测全绿（`npm run build` 已于发布前验证通过）。
 - **下一步**：

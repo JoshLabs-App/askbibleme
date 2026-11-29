@@ -32,11 +32,6 @@
   --ab-pigment-olive: #A3B565;
   --ab-pigment-slate: #4E86A0;
   --ab-pigment-garnet: #C0625F;
-  --ab-utility-bar-bg: rgba(238, 227, 208, 0.88);
-  --ab-utility-bar-scenery-bg: rgba(28, 20, 16, 0.56);
-  --ab-utility-bar-scenery-ink: rgba(247, 243, 233, 0.88);
-  --ab-utility-bar-scenery-muted: rgba(247, 243, 233, 0.48);
-  --ab-utility-bar-scenery-border: rgba(247, 243, 233, 0.20);
   --ab-probe-accent: #B55D08;
   --ab-probe-frame-bg: rgba(181, 93, 8, 0.12);
   --ab-probe-hud-bg: rgba(36, 27, 19, 0.96);
@@ -136,7 +131,6 @@ html.dark {
   --ab-status-warn: #E8952C;
   --ab-status-danger: #D9705E;
   --ab-status-disabled: rgba(244, 235, 225, 0.28);
-  --ab-utility-bar-bg: rgba(36, 30, 24, 0.90);
   --ab-probe-accent: #FFB103;
   --ab-probe-frame-bg: rgba(255, 177, 3, 0.14);
   --ab-stage-bg: #110D0A;

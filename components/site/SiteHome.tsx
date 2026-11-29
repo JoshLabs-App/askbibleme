@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { ABOUT_PAGE_COPY } from "@/components/about/about-page-copy";
-import { AskBibleBottomUtilityBar } from "@/components/app-shell/AskBibleBottomUtilityBar";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { SITE_HOME_COPY, type SiteHomeVersionCopy } from "@/components/site/site-home-copy";
 import { SiteLogoMark } from "@/components/site/SiteLogoMark";
@@ -493,7 +492,6 @@ export function SiteHome() {
             <Link href="/privacy">{about.footerPrivacy}</Link>
           </nav>
           <span>© {ASKBIBLE_PRODUCT_NAME}</span>
-          <AskBibleBottomUtilityBar variant="inline" />
         </footer>
       </div>
     </div>

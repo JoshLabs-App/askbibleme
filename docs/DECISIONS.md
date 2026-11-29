@@ -1645,3 +1645,9 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
      - iOS（`NavDrawer.swift`）、Android（`NavDrawer.kt`）、Web（`ShellNavDrawerContent.tsx`，替换原先只弹固定 `window.alert` 的假占位项）统一提供「检查更新 / 檢查更新 / Check for updates」行，并支持点按抽屉底部版本号直接触发。
      - 手动触发时强制绕过 6 小时静默节流与已跳过版本抑制（`force = true`），同时检查客户端新版本与离线内容包更新：有新客户端版本则直接拉起升级流程；内容包有更新则立即热更并刷新当前章；已是最新则在行内与羊皮轻提示回显当前最新版本号。
 - **日期**：2026-11-20
+
+## D-47 去掉底部「版本戳 · 定位 · 1:1 手机模型」工具栏（2026-11-29）
+
+- **决定了什么**：撤掉 2026-11-21 一期治理标配里的底部胶囊工具栏（`AskBibleBottomUtilityBar` 版本号戳、`AskBibleCodeProbe` `Alt+Shift+C` 定位探针及其编译期 `data-ab-src` 注入插件、`MobileModelStage` 桌面 ⇄ 390×844 手机模型）。网页首页底部导航和官网页脚都不再挂这条栏。后台静默热更新（`AppUpdateNotifier` / `isPageSafeForSilentReload`）和左侧抽屉的版本号、「检查更新」（D-46）照旧保留。
+- **为什么**：JOSHUA 2026-11-29「全面查所有的软件，都不要这个1:1 定位 版本号，只有X需要」——这条栏只在 Cabinet-X 保留，全局规则（`~/Desktop/APP/AGENTS.md`、`CLAUDE.md`）已同步改为「仅 Cabinet-X」。官网首屏的展示用手机框（D-15 / D-22）是另一回事，不受影响。
+- **日期**：2026-11-29

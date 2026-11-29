@@ -51,7 +51,6 @@ struct NativeChapterText: UIViewRepresentable {
         view.header.rootView = AnyView(header.environment(\.parchment, theme))
         view.footer.rootView = AnyView(footer.environment(\.parchment, theme))
         let built = buildDocument()
-        let selected = view.selectedRange
         let offset = view.contentOffset
 
         if view.attributedText != built.text {
@@ -65,8 +64,7 @@ struct NativeChapterText: UIViewRepresentable {
                 }
             }
             view.textStorage.endEditing()
-            if !changedChapter, NSMaxRange(selected) <= built.text.length {
-                view.selectedRange = selected
+            if !changedChapter {
                 view.setContentOffset(offset, animated: false)
             }
         }
@@ -79,8 +77,7 @@ struct NativeChapterText: UIViewRepresentable {
 
         if changedChapter {
             view.chapterIdentity = identity
-            view.selectedRange = NSRange(location: 0, length: 0)
-            view.resignFirstResponder()
+            view.selectedVerses = []
             view.hidePopover()
             view.lastFocus = nil
             view.lastActive = nil
@@ -98,7 +95,7 @@ struct NativeChapterText: UIViewRepresentable {
         }
         if let activeVerse, view.lastActive != activeVerse {
             view.lastActive = activeVerse
-            if view.selectedRange.length == 0 { view.pendingVerse = activeVerse }
+            if view.selectedVerses.isEmpty { view.pendingVerse = activeVerse }
         }
         view.refreshPopoverContent()
     }
@@ -213,17 +210,21 @@ struct NativeChapterText: UIViewRepresentable {
         let popover = UIHostingController(rootView: AnyView(EmptyView()))
         var lastVisibleVerses: [Int] = []
         private var initialLong: UILongPressGestureRecognizer!
-        private var pendingMenu: DispatchWorkItem?
+        /// 整节点选（JOSHUA 2026-11-29「整节点选」）：不用系统逐字选区和拖动手柄，
+        /// 点一节选中整节、再点别的节加入 / 去掉，弹窗固定在可视区底部不跟字跳
+        var selectedVerses: Set<Int> = [] { didSet { if oldValue != selectedVerses { selectionChanged() } } }
         private let selectionFill = CAShapeLayer()
+        private let selectionLine = CAShapeLayer()
         private let contrastBarLayer = CAShapeLayer()
 
         init() {
             super.init(frame: .zero, textContainer: nil)
             isEditable = false
-            isSelectable = true
+            isSelectable = false
             backgroundColor = .clear
             layer.insertSublayer(contrastBarLayer, at: 0)
             layer.insertSublayer(selectionFill, at: 1)
+            layer.insertSublayer(selectionLine, at: 2)
             textContainer.lineFragmentPadding = 0
             showsVerticalScrollIndicator = false
             alwaysBounceVertical = true
@@ -236,7 +237,6 @@ struct NativeChapterText: UIViewRepresentable {
             popover.view.isHidden = true
             addSubview(header.view)
             addSubview(footer.view)
-            addSubview(popover.view)
 
             initialLong = UILongPressGestureRecognizer(target: self, action: #selector(beginSelection(_:)))
             initialLong.minimumPressDuration = 0.42
@@ -247,10 +247,6 @@ struct NativeChapterText: UIViewRepresentable {
             tap.delegate = self
             tap.cancelsTouchesInView = false
             addGestureRecognizer(tap)
-
-            for gesture in gestureRecognizers ?? [] where gesture !== initialLong && gesture is UILongPressGestureRecognizer {
-                gesture.require(toFail: initialLong)
-            }
         }
         required init?(coder: NSCoder) { fatalError() }
 
@@ -315,15 +311,41 @@ struct NativeChapterText: UIViewRepresentable {
             contrastBarLayer.path = path.cgPath
         }
 
+        /// 选中节的范围（按正文顺序）
+        private var selectedVerseRanges: [(Int, NSRange)] {
+            verseRanges.filter { selectedVerses.contains($0.0) }
+        }
+
         private func updateSelectionFill() {
             selectionFill.frame = CGRect(origin: .zero, size: contentSize)
-            guard selectedRange.length > 0, let selectedTextRange else { selectionFill.path = nil; return }
-            let path = UIBezierPath()
-            for selection in selectionRects(for: selectedTextRange) where !selection.rect.isEmpty {
-                path.append(UIBezierPath(roundedRect: selection.rect.insetBy(dx: -1, dy: 0), cornerRadius: 4))
+            selectionLine.frame = selectionFill.frame
+            guard configuration != nil, !selectedVerses.isEmpty else {
+                selectionFill.path = nil; selectionLine.path = nil; return
             }
-            selectionFill.fillColor = tintColor.withAlphaComponent(0.18).cgColor
-            selectionFill.path = path.cgPath
+            let fill = UIBezierPath()
+            let line = UIBezierPath()
+            for (_, range) in selectedVerseRanges where range.length > 0 && NSMaxRange(range) <= textStorage.length {
+                // 节末的空格不算，免得底线拖到下一节开头
+                var r = range
+                let ns = textStorage.string as NSString
+                while r.length > 0, ns.character(at: NSMaxRange(r) - 1) == 0x20 || ns.character(at: NSMaxRange(r) - 1) == 0x0A { r.length -= 1 }
+                let glyphs = layoutManager.glyphRange(forCharacterRange: r, actualCharacterRange: nil)
+                layoutManager.enumerateEnclosingRects(forGlyphRange: glyphs, withinSelectedGlyphRange: NSRange(location: NSNotFound, length: 0), in: textContainer) { rect, _ in
+                    guard rect.width > 1 else { return }
+                    let box = rect.offsetBy(dx: self.textContainerInset.left, dy: self.textContainerInset.top).insetBy(dx: -2, dy: 0)
+                    fill.append(UIBezierPath(roundedRect: box, cornerRadius: 4))
+                    line.append(UIBezierPath(roundedRect: CGRect(x: box.minX, y: box.maxY - 2, width: box.width, height: 2), cornerRadius: 1))
+                }
+            }
+            selectionFill.fillColor = UIColor(configuration.theme.verseSelectFill).cgColor
+            selectionFill.path = fill.cgPath
+            selectionLine.fillColor = UIColor(configuration.theme.verseSelectLine).cgColor
+            selectionLine.path = line.cgPath
+        }
+
+        private func selectionChanged() {
+            updateSelectionFill()
+            if selectedVerses.isEmpty { hidePopover() } else { showPopoverNow() }
         }
 
         private func reportVisibleVerses() {
@@ -342,13 +364,8 @@ struct NativeChapterText: UIViewRepresentable {
         override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
             if gestureRecognizer === initialLong {
                 let point = gestureRecognizer.location(in: self)
-                if !popover.view.isHidden, popover.view.frame.insetBy(dx: -8, dy: -8).contains(point) { return false }
-                guard verse(at: point) != nil else { return false }
-                guard selectedRange.length > 0, let selectedTextRange else { return true }
-                let start = caretRect(for: selectedTextRange.start).insetBy(dx: -24, dy: -24)
-                let end = caretRect(for: selectedTextRange.end).insetBy(dx: -24, dy: -24)
-                guard !start.contains(point), !end.contains(point), let index = character(at: point) else { return false }
-                return !NSLocationInRange(index, selectedRange)
+                if !popover.view.isHidden, popoverFrameInSelf.insetBy(dx: -8, dy: -8).contains(point) { return false }
+                return verse(at: point) != nil
             }
             return true
         }
@@ -368,47 +385,44 @@ struct NativeChapterText: UIViewRepresentable {
             return verseRanges.first { NSLocationInRange(index, $0.1) }
         }
 
+        /// 长按：和轻点一样整节加入（长按时手指不动，不会误触节号串珠）
         @objc private func beginSelection(_ gesture: UILongPressGestureRecognizer) {
-            guard gesture.state == .began, let (_, range) = verse(at: gesture.location(in: self)) else { return }
+            guard gesture.state == .began, let (number, _) = verse(at: gesture.location(in: self)) else { return }
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            becomeFirstResponder()
-            selectedRange = range
-            showPopoverNow()
+            selectedVerses.insert(number)
         }
 
         @objc private func handleTap(_ gesture: UITapGestureRecognizer) {
             let pt = gesture.location(in: self)
-            // 点在浮动染色胶囊内部：交给 SwiftUI 按钮自己响应
-            if !popover.view.isHidden, popover.view.frame.insetBy(dx: -6, dy: -6).contains(pt) {
+            // 点在底部操作条内部：交给 SwiftUI 按钮自己响应
+            if !popover.view.isHidden, popoverFrameInSelf.insetBy(dx: -6, dy: -6).contains(pt) {
                 return
             }
-            // 已有选区时轻点正文空白或其他地方：收起选区与胶囊
-            if selectedRange.length > 0 {
-                clearSelection()
+            let index = character(at: pt)
+            let hit = index.flatMap { i in verseRanges.first(where: { NSLocationInRange(i, $0.1) }) }
+            // 已在选择中：点经文 = 加入 / 去掉这一节；点空白 = 收起
+            if !selectedVerses.isEmpty {
+                guard let (number, _) = hit else { clearSelection(); return }
+                UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+                if selectedVerses.contains(number) { selectedVerses.remove(number) } else { selectedVerses.insert(number) }
                 return
             }
-            guard let index = character(at: pt) else { return }
+            guard let index else { return }
             // 点在带串珠的节号上 → 开经文关联弹层
             if let number = numberRanges.first(where: { NSLocationInRange(index, $0.1) })?.0,
                configuration.xrefs.contains(number) {
                 configuration.onTapNumber(number)
                 return
             }
-            // 轻点单节经文正文 → 直接选中该节并浮出 1 步染色胶囊（媲美 Apple Books 丝滑点选）
-            if let (_, vRange) = verseRanges.first(where: { NSLocationInRange(index, $0.1) }) {
+            // 轻点一节正文 → 选中整节，底部浮出染色 / 复制条
+            if let (number, _) = hit {
                 UIImpactFeedbackGenerator(style: .soft).impactOccurred()
-                becomeFirstResponder()
-                selectedRange = vRange
-                showPopoverNow()
+                selectedVerses.insert(number)
             }
         }
 
         func clearSelection() {
-            pendingMenu?.cancel()
-            selectedRange = NSRange(location: 0, length: 0)
-            resignFirstResponder()
-            hidePopover()
-            updateSelectionFill()
+            selectedVerses = []
         }
 
         func hidePopover() {
@@ -416,36 +430,18 @@ struct NativeChapterText: UIViewRepresentable {
         }
 
         func stopSelection() {
-            pendingMenu?.cancel()
             hidePopover()
-            resignFirstResponder()
+            popover.view.removeFromSuperview()
         }
 
-        private func schedulePopover() {
-            pendingMenu?.cancel()
-            guard selectedRange.length > 0 else {
-                hidePopover()
-                return
-            }
-            let work = DispatchWorkItem { [weak self] in
-                guard let self, self.selectedRange.length > 0 else { return }
-                if self.hasActiveGesture(self) || self.isDragging || self.isDecelerating {
-                    self.schedulePopover()
-                } else {
-                    self.showPopoverNow()
-                }
-            }
-            pendingMenu = work
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.18, execute: work)
-        }
-
-        private func hasActiveGesture(_ view: UIView) -> Bool {
-            (view.gestureRecognizers ?? []).contains { $0.state == .began || $0.state == .changed }
-                || view.subviews.contains { hasActiveGesture($0) }
+        /// 操作条挂在外层容器上（不在 UITextView 里：TextKit 的文字层会画到子视图上面，经文会透过操作条）
+        private var popoverFrameInSelf: CGRect {
+            guard let host = popover.view.superview else { return .null }
+            return host.convert(popover.view.frame, to: self)
         }
 
         func refreshPopoverContent() {
-            guard configuration != nil, selectedRange.length > 0 else {
+            guard configuration != nil, !selectedVerses.isEmpty else {
                 hidePopover()
                 return
             }
@@ -464,7 +460,7 @@ struct NativeChapterText: UIViewRepresentable {
                     },
                     onCopy: { [weak self] in
                         guard let self else { return }
-                        self.copy(nil)
+                        self.copyVerses()
                         c.onCopiedToast()
                         self.clearSelection()
                     },
@@ -483,35 +479,37 @@ struct NativeChapterText: UIViewRepresentable {
         }
 
         private func showPopoverNow() {
-            guard window != nil, selectedRange.length > 0 else { hidePopover(); return }
+            guard window != nil, !selectedVerses.isEmpty else { hidePopover(); return }
             refreshPopoverContent()
+            if let host = superview, popover.view.superview !== host { host.addSubview(popover.view) }
             popover.view.isHidden = false
-            bringSubviewToFront(popover.view)
+            popover.view.superview?.bringSubviewToFront(popover.view)
             positionPopoverIfVisible()
         }
 
+        /// 固定在可视区底部居中，不跟选中的字走，也就不会挡住要点的下一节或来回跳
         private func positionPopoverIfVisible() {
-            guard !popover.view.isHidden, selectedRange.length > 0, let selectedTextRange else { return }
-            let rects = selectionRects(for: selectedTextRange).map(\.rect).filter { !$0.isEmpty }
-            let anchor = rects.first ?? caretRect(for: selectedTextRange.start)
+            guard !popover.view.isHidden else { return }
             let maxW = max(240, bounds.width - 24)
             let size = popover.sizeThatFits(in: CGSize(width: maxW, height: 160))
             let popW = min(maxW, max(252, size.width))
             let popH = max(100, size.height)
-
-            let minVisibleY = contentOffset.y + adjustedContentInset.top + 54
-            let x = min(max(12, anchor.midX - popW / 2), bounds.width - popW - 12)
-            var y = anchor.minY - popH - 10
-            if y < minVisibleY {
-                let bottomAnchor = rects.last ?? anchor
-                y = bottomAnchor.maxY + 12
+            let x = (bounds.width - popW) / 2
+            // 正文会滚到播放坞 + 底栏后面，所以按窗口算：贴在播放坞上沿
+            var y = contentOffset.y + bounds.height - adjustedContentInset.bottom - popH - 12
+            if let window {
+                let dockTop = window.bounds.height - ShellMetrics.dockContentHeight
+                    - ShellMetrics.dockBottomPad(safeBottom: window.safeAreaInsets.bottom)
+                y = min(y, convert(CGPoint(x: 0, y: dockTop), from: window).y - popH - 22)
             }
-            popover.view.frame = CGRect(x: x, y: y, width: popW, height: popH)
+            let rect = CGRect(x: x, y: max(contentOffset.y + adjustedContentInset.top, y), width: popW, height: popH)
+            guard let host = popover.view.superview else { return }
+            popover.view.frame = convert(rect, to: host)
         }
 
         /// 判断当前选中区域是否整段已经是同一种高亮色（若是则再点该色即擦除）
         private func dominantSelectedColor() -> String? {
-            guard configuration != nil, selectedRange.length > 0 else { return nil }
+            guard configuration != nil, !selectedVerses.isEmpty else { return nil }
             var found: String?
             var count = 0
             for (verse, bodyRange) in textRanges {
@@ -529,19 +527,10 @@ struct NativeChapterText: UIViewRepresentable {
             return count > 0 ? found : nil
         }
 
+        /// 选中整节 → 该节正文全部字符
         private func bodyIntersection(verse: Int, bodyRange: NSRange) -> ClosedRange<Int>? {
-            let inter = NSIntersectionRange(selectedRange, bodyRange)
-            if inter.length > 0 {
-                let s = max(0, inter.location - bodyRange.location)
-                let e = min(max(0, bodyRange.length - 1), s + inter.length - 1)
-                return s <= e ? (s...e) : nil
-            }
-            if let full = verseRanges.first(where: { $0.0 == verse })?.1,
-               NSIntersectionRange(selectedRange, full).length > 0,
-               bodyRange.length > 0 {
-                return 0...(bodyRange.length - 1)
-            }
-            return nil
+            guard selectedVerses.contains(verse), bodyRange.length > 0 else { return nil }
+            return 0...(bodyRange.length - 1)
         }
 
         private func applyInstantHighlight(_ pickedHex: String) {
@@ -557,44 +546,33 @@ struct NativeChapterText: UIViewRepresentable {
             clearSelection()
         }
 
-        func textViewDidChangeSelection(_ textView: UITextView) {
-            updateSelectionFill()
-            schedulePopover()
-        }
-
         private var selectedNumbers: [Int] {
-            verseRanges.filter { NSIntersectionRange($0.1, selectedRange).length > 0 }.map { $0.0 }
+            selectedVerses.sorted()
         }
 
         private var selectedSnapshot: (ref: String, body: String)? {
             let source = text as NSString
-            guard selectedRange.length > 0, NSMaxRange(selectedRange) <= source.length,
-                  let first = selectedNumbers.first, let last = selectedNumbers.last else { return nil }
-            let reference = first == last ? "\(first)" : "\(first)–\(last)"
+            let nums = selectedNumbers
+            guard let first = nums.first, let last = nums.last else { return nil }
+            // 连续的写 3–5，跳着选的写 3,5,8
+            let contiguous = last - first + 1 == nums.count
+            let reference = first == last ? "\(first)" : (contiguous ? "\(first)–\(last)" : nums.map(String.init).joined(separator: ","))
             let body = textRanges.compactMap { entry -> String? in
-                let overlap = NSIntersectionRange(entry.1, selectedRange)
-                if overlap.length > 0 {
-                    return source.substring(with: overlap).trimmingCharacters(in: .whitespacesAndNewlines)
-                }
-                if let full = verseRanges.first(where: { $0.0 == entry.0 })?.1,
-                   NSIntersectionRange(selectedRange, full).length > 0,
-                   NSMaxRange(entry.1) <= source.length {
-                    return source.substring(with: entry.1).trimmingCharacters(in: .whitespacesAndNewlines)
-                }
-                return nil
+                guard selectedVerses.contains(entry.0), NSMaxRange(entry.1) <= source.length else { return nil }
+                return source.substring(with: entry.1).trimmingCharacters(in: .whitespacesAndNewlines)
             }.filter { !$0.isEmpty }.joined(separator: "\n")
             guard !body.isEmpty else { return nil }
             return ("\(configuration.bookName) \(configuration.chapter):\(reference)", body)
         }
 
-        override func copy(_ sender: Any?) {
+        private func copyVerses() {
             guard let snap = selectedSnapshot else { return }
             UIPasteboard.general.string = "\(snap.ref) \(snap.body)"
         }
 
         func scrollViewDidScroll(_ scrollView: UIScrollView) {
             guard configuration != nil, !verseRanges.isEmpty else { return }
-            if selectedRange.length > 0 {
+            if !selectedVerses.isEmpty {
                 positionPopoverIfVisible()
             }
             reportVisibleVerses()
@@ -667,7 +645,7 @@ private struct SelectionHighlightPopover: View {
         .padding(.bottom, 8)
         .background(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(Color(rgb: 0x241A13, opacity: 0.96))
+                .fill(Color(rgb: 0x241A13))
                 .overlay(
                     RoundedRectangle(cornerRadius: 18, style: .continuous)
                         .strokeBorder(Color.white.opacity(0.14), lineWidth: 0.75)

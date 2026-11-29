@@ -113,6 +113,9 @@ struct Parchment {
     let divineSpeech: Color
     let humanSpeech: Color
     let verseBookmarkMarker: Color
+    /// 整节点选（复制 / 收藏 / 书签图）：冷蓝底 + 底线，和暖黄划重点 / 收藏分开（JOSHUA 2026-11-29，与安卓同值）
+    let verseSelectFill: Color
+    let verseSelectLine: Color
     let parchmentAccent: Color
     let parchmentAccentGlow: Color
 
@@ -145,6 +148,8 @@ struct Parchment {
         divineSpeech: Color(rgb: 0x994812, opacity: 0.95),
         humanSpeech: Color(rgb: 0x38486C),
         verseBookmarkMarker: Color(rgb: 0xFFB103),
+        verseSelectFill: Color(rgb: 0x3B6FB6, opacity: 0.14),
+        verseSelectLine: Color(rgb: 0x2F5E9E, opacity: 0.90),
         parchmentAccent: Color(rgb: 0xD97707),
         parchmentAccentGlow: Color(rgb: 0xD97707, opacity: 0.24)
     )
@@ -179,6 +184,8 @@ struct Parchment {
         // RN 的暗色板这里照抄了浅色 #38486C（RN 从没启用暗色，没被发现），深底上几乎看不见
         humanSpeech: Color(rgb: 0x9DB2DE),
         verseBookmarkMarker: Color(rgb: 0xFFB103),
+        verseSelectFill: Color(rgb: 0x7FA6E0, opacity: 0.20),
+        verseSelectLine: Color(rgb: 0x9DBBEA, opacity: 0.95),
         parchmentAccent: Color(rgb: 0xD97707),
         parchmentAccentGlow: Color(rgb: 0xD97707, opacity: 0.28)
     )

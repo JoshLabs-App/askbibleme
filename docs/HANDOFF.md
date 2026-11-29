@@ -99,5 +99,6 @@ npm run ship:sync            # 部署 workers/askbible-sync
   - **一期治理标配已上线（`1823761c`、`44f14bd8`）**：`AskBible-TEMP` 外置软链与 `clean-temp.mjs`、`docs/CODE_MAP.md` 自动钩子门禁、单一色彩总表 `lib/theme-palette.ts` → `app/tokens.css` 与 `check-hardcoded-colors.mjs`、底栏版本戳 + 静默热更（`AskBibleBottomUtilityBar.tsx`）、`Alt+Shift+C` 定位探针（`AskBibleCodeProbe.tsx`）、桌面 ⇄ 390×844 手机模型（`MobileModelStage.tsx`），以及 `MusicShellPlaybackContext.tsx`（1643 → 513 行）拆解。
   - **二期首批超千行巨石拆分与野色清零已审查 PASS 并上线（`5bbc3aad`）**：`read-chapter-surfaces.css`（3817 → 17 行 + `surfaces/01..09*.css` 13 个 ≤427 行模块，清零 498 处野生色值）、`studio-ai-discussion-panel.tsx`（1363 → 87 行 + 4 个 ≤378 行模块，清零野色）、`studio-workspace.tsx`（1285 → 270 行 + 5 个 ≤402 行模块）；`check:colors` 业务层存量冻结降至 109 文件 / 2261 处；`tsc --noEmit` 与 27 文件 / 140 项单测全绿（`npm run build` 已于发布前验证通过）。
   - **安卓读经多选复制改冷蓝底 + 底线（2026-11-29）**：原先多选借用收藏黄底，和划重点分不开；现在 `ParchmentPalette.verseSelectFill/Line` 独立着色，`ChapterFlowParagraph(selected=)` 单独绘制，收藏底在多选时照常显示。已编译 + core 单测通过，未真机看过，随下次 AAB 上架。
+  - **iOS 读经整节点选（2026-11-29，D-48）**：去掉拖动手柄，点节增删；操作条固定在播放坞上方，底色不透明；模拟器已验证多选和复制格式。随下次 iOS 提审上架。
 - **下一步**：
   - 按 `docs/ARCHITECTURE.md` 排期继续拆解下一批超千行与 >800 行源码/样式模块：`ReadChapterVersesClient.tsx`（1172 行）、`NatureVideoExperience.tsx`（1197 行）、原生壳层 `MainActivity.kt`（1435 行）与 `AskBibleApp.swift`（1236 行），以及 `bible-catalog.css`（1226 行）、`music-home.css`（1188 行）等。

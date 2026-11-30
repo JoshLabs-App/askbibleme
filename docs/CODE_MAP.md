@@ -354,7 +354,7 @@
 | `/llms-full.txt` | `GET` | `app/llms-full.txt/route.ts` |
 | `/llms.txt` | `GET` | `app/llms.txt/route.ts` |
 | `/manifest.webmanifest` | `GET` | `app/manifest.webmanifest/route.ts` |
-| `/mcp` | `OPTIONS` `GET` `POST` | `app/mcp/route.ts` |
+| `/mcp` | `OPTIONS` `DELETE` `GET` `POST` | `app/mcp/route.ts` |
 | `/sitemap.xml` | `GET` | `app/sitemap.xml/route.ts` |
 
 ---

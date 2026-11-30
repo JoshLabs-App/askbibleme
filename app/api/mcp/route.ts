@@ -1,1 +1,1 @@
-export { GET, POST, OPTIONS } from "@/app/mcp/route";
+export { GET, POST, DELETE, OPTIONS } from "@/app/mcp/route";

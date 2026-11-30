@@ -24,8 +24,10 @@ const NO_STORE_HEADERS = {
 
 const MCP_CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization, Mcp-Session-Id, Accept",
+  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+  "Access-Control-Allow-Headers":
+    "Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID, Accept",
+  "Access-Control-Expose-Headers": "Mcp-Session-Id, MCP-Protocol-Version",
 };
 
 function jsonResponse(payload, status = 200, extraHeaders = {}) {
@@ -227,11 +229,25 @@ export default {
     if ((request.method === "GET" || request.method === "HEAD") && pathname === "/.well-known/mcp.json") {
       return jsonResponse(buildMcpDiscoveryJson(publicOrigin), 200, MCP_CORS_HEADERS);
     }
-    if (pathname === "/mcp" || pathname === "/api/mcp") {
-      if (request.method === "OPTIONS") {
+    if (
+      pathname === "/mcp" ||
+      pathname === "/api/mcp" ||
+      (pathname === "/" &&
+        request.method === "POST" &&
+        (request.headers.get("content-type") || "").toLowerCase().includes("application/json"))
+    ) {
+      if (request.method === "OPTIONS" || request.method === "DELETE") {
         return new Response(null, { status: 204, headers: MCP_CORS_HEADERS });
       }
       if (request.method === "GET") {
+        const accept = (request.headers.get("accept") || "").toLowerCase();
+        if (accept.includes("text/event-stream") && !accept.includes("text/html") && !accept.includes("application/json")) {
+          return jsonResponse(
+            { ok: true, transport: "Streamable HTTP POST (JSON-RPC 2.0)", hint: "Send JSON-RPC 2.0 POST requests to /mcp" },
+            405,
+            { Allow: "POST, DELETE, OPTIONS", ...MCP_CORS_HEADERS },
+          );
+        }
         return jsonResponse(buildMcpDiscoveryJson(publicOrigin), 200, MCP_CORS_HEADERS);
       }
       if (request.method === "POST") {

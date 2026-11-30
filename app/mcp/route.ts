@@ -5,8 +5,10 @@ import { createWebMcpProvider } from "@/lib/ai/web-mcp-provider";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization, Mcp-Session-Id, Accept",
+  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+  "Access-Control-Allow-Headers":
+    "Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID, Accept",
+  "Access-Control-Expose-Headers": "Mcp-Session-Id, MCP-Protocol-Version",
 };
 
 function resolveOrigin(request: Request): string {
@@ -24,7 +26,33 @@ export async function OPTIONS() {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
 
+export async function DELETE() {
+  return new Response(null, { status: 204, headers: CORS_HEADERS });
+}
+
 export async function GET(request: Request) {
+  const accept = (request.headers.get("accept") || "").toLowerCase();
+  // Streamable HTTP 规范：客户端发送 GET + Accept: text/event-stream 探测独立 SSE 通道时，
+  // 若服务端走纯无状态 JSON-RPC POST 响应，须返回 405 Method Not Allowed 供客户端平滑跳过。
+  if (accept.includes("text/event-stream") && !accept.includes("text/html") && !accept.includes("application/json")) {
+    return new Response(
+      JSON.stringify({
+        ok: true,
+        transport: "Streamable HTTP POST (JSON-RPC 2.0)",
+        hint: "Send JSON-RPC 2.0 POST requests to /mcp",
+      }),
+      {
+        status: 405,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          Allow: "POST, DELETE, OPTIONS",
+          "Cache-Control": "no-store",
+          ...CORS_HEADERS,
+        },
+      },
+    );
+  }
+
   return new Response(JSON.stringify(buildMcpDiscoveryJson(resolveOrigin(request)), null, 2), {
     status: 200,
     headers: {

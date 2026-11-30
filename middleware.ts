@@ -18,6 +18,18 @@ export async function middleware(request: NextRequest) {
     return new NextResponse(null, { status: 404 });
   }
 
+  // 兼容将根域名 https://askbible.me 直接填为自定义连接器地址的 MCP 客户端（POST JSON-RPC 转发至 /mcp）
+  if (
+    pathname === "/" &&
+    request.method === "POST" &&
+    !request.headers.has("next-action") &&
+    (request.headers.get("content-type") || "").toLowerCase().includes("application/json")
+  ) {
+    const mcpUrl = request.nextUrl.clone();
+    mcpUrl.pathname = "/mcp";
+    return NextResponse.rewrite(mcpUrl);
+  }
+
   // AI Agent Markdown 内容协商：支持 /read/PSA/23.md 或 Accept: text/markdown
   const mdSuffixMatch = pathname.match(/^\/read\/([A-Za-z0-9]+)\/(\d+)\.md$/);
   const acceptHeader = (request.headers.get("accept") || "").toLowerCase();
@@ -41,7 +53,7 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|api/health|api/sync|health|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|mp3|mp4|webm|json|css|js)).*)",
+    "/((?!_next/static|_next/image|favicon.ico|api/health|api/sync|api/mcp|mcp|health|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|mp3|mp4|webm|json|css|js)).*)",
     "/admin/:path*",
     "/api/admin/:path*",
   ],

@@ -137,6 +137,22 @@ describe("AskBible AI discovery & Remote MCP engine", () => {
 
     const init = (await handleMcpJsonRpc({ jsonrpc: "2.0", id: 1, method: "initialize" }, { provider })) as Record<string, any>;
     expect(init.result.serverInfo.name).toBe("AskBible.me");
+    expect(init.result.protocolVersion).toBe("2025-03-26");
+
+    const init20250618 = (await handleMcpJsonRpc(
+      { jsonrpc: "2.0", id: 11, method: "initialize", params: { protocolVersion: "2025-06-18" } },
+      { provider },
+    )) as Record<string, any>;
+    expect(init20250618.result.protocolVersion).toBe("2025-06-18");
+
+    const notif = await handleMcpJsonRpc({ jsonrpc: "2.0", method: "notifications/roots/list_changed" }, { provider });
+    expect(notif).toBeNull();
+
+    const templates = (await handleMcpJsonRpc({ jsonrpc: "2.0", id: 12, method: "resources/templates/list" }, { provider })) as Record<
+      string,
+      any
+    >;
+    expect(templates.result.resourceTemplates).toEqual([]);
 
     const list = (await handleMcpJsonRpc({ jsonrpc: "2.0", id: 2, method: "tools/list" }, { provider })) as Record<string, any>;
     expect(list.result.tools.length).toBeGreaterThanOrEqual(9);

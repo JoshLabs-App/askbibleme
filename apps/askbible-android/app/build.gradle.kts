@@ -19,6 +19,9 @@ android {
         versionCode = 267
         versionName = "1.0.69"
         buildConfigField("long", "BUILD_EPOCH_MS", "${System.currentTimeMillis()}L")
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
     }
 
     // 上传签名凭据：优先读本目录 keystore.properties，回退 00 保险箱（gitignore，不入库）
@@ -44,7 +47,12 @@ android {
             buildConfigField("boolean", "SELF_UPDATE", "false")
         }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             signingConfigs.findByName("upload")?.let { signingConfig = it }
             // Play 版严禁自带「下载 APK 就地安装」，会被下架；商店渠道由 Play 自己推更新
             buildConfigField("boolean", "SELF_UPDATE", "false")
@@ -84,9 +92,6 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true; buildConfig = true }
-
-    // 圣经库不能被压缩 —— SQLiteDatabase 要按文件随机读，压缩过的 asset 打不开
-    androidResources { noCompress += listOf("sqlite") }
 }
 
 // core 为了 JVM 对拍带了 org.json；Android 框架自带同名类，这里排除掉避免重复
@@ -97,7 +102,6 @@ dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.01.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.media3:media3-exoplayer:1.5.1")

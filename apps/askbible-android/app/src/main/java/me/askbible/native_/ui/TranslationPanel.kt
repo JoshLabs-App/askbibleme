@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -96,8 +95,7 @@ fun TranslationPanel(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Icon(Icons.Filled.MenuBook, contentDescription = null,
-                     tint = theme.ink.toColor(), modifier = Modifier.size(26.dp))
+                MaterialIcon(MI.MENU_BOOK, 26f, theme.ink.toColor())
                 Dropdown(current.label(locale), if (theme == Parchment.dark) Color(0xFFF3E6D0) else theme.parchmentAccent.toColor(), expanded, theme,
                          Modifier.weight(1f)) { expanded = !expanded; if (expanded) expandedSecondary = false }
             }

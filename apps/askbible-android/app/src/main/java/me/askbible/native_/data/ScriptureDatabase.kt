@@ -52,18 +52,33 @@ class ScriptureDatabase private constructor(
             return null
         }
 
-        /** assets 里的库拷到 filesDir；已存在且大小一致就不重复拷 */
+        /** assets 里的压缩 sqlite 原子解压拷到 filesDir；同版本已就绪则直接 0ms 复用 */
+        @Synchronized
         fun ensureOnDisk(context: Context, assetName: String): File? {
-            val dest = File(context.filesDir, assetName)
+            val appCtx = context.applicationContext
+            val dest = File(appCtx.filesDir, assetName)
+            val prefs = appCtx.getSharedPreferences("bundled_sqlite_stamps", Context.MODE_PRIVATE)
+            val stampKey = "stamp:$assetName"
+            val currentVer = me.askbible.native_.BuildConfig.VERSION_CODE
             return try {
-                val expected = context.assets.openFd(assetName).use { it.length }
-                if (dest.exists() && dest.length() == expected) return dest
-                context.assets.open(assetName).use { input ->
-                    dest.outputStream().use { output -> input.copyTo(output, 1 shl 16) }
+                if (dest.exists() && dest.length() > 4096L &&
+                    prefs.getString(stampKey, null) == "$currentVer:${dest.length()}" &&
+                    SQLiteDownload.isComplete(dest)
+                ) {
+                    return dest
                 }
+                val tmp = File(appCtx.filesDir, "$assetName.tmp")
+                appCtx.assets.open(assetName).use { input ->
+                    tmp.outputStream().use { output -> input.copyTo(output, 1 shl 16) }
+                }
+                if (!tmp.renameTo(dest)) {
+                    tmp.copyTo(dest, overwrite = true)
+                    tmp.delete()
+                }
+                prefs.edit().putString(stampKey, "$currentVer:${dest.length()}").apply()
                 dest
             } catch (_: Exception) {
-                if (dest.exists()) dest else null
+                if (dest.exists() && SQLiteDownload.isComplete(dest)) dest else null
             }
         }
     }

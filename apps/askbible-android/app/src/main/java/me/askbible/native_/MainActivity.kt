@@ -574,9 +574,14 @@ private fun RootScreen() {
     }
     val ambient = remember { AmbientPlayer(context, scope) }
     val devotional = remember { me.askbible.native_.audio.DevotionalPlayer(context, scope) }
-    // 外部音频打断监听：永久失焦后外部声音一停 / 回到前台就把朗读 / 音乐叫回来
+    // 外部音频打断监听：永久失焦后外部声音一停 / 回到前台就把朗读 / 音乐 / 讲道叫回来；
+    // 严禁在自家另一路正在缓冲或想播（wantsPlayback）时反抢焦点，否则会在 700ms 缓冲期把刚点开的讲道掐断。
     LaunchedEffect(Unit) {
-        me.askbible.native_.audio.AudioInterruptionMonitor.addRecoverer { audio.recoverAfterInterruption(); music.recoverAfterInterruption() }
+        me.askbible.native_.audio.AudioInterruptionMonitor.addRecoverer {
+            if (!devotional.wantsPlayback) audio.recoverAfterInterruption()
+            if (!audio.wantsPlayback && !devotional.wantsPlayback) music.recoverAfterInterruption()
+            if (!audio.wantsPlayback) devotional.recoverAfterInterruption()
+        }
         me.askbible.native_.audio.AudioInterruptionMonitor.start(context)
     }
     val setSleepTimerAll: (Int) -> Unit = { m ->
@@ -603,10 +608,10 @@ private fun RootScreen() {
                 if (day?.audio != null) devotional.play(day.md, day.audio, "${day.dateLabel} ${day.title}")
             }
         }
-        music.onWillPlay = { music.setDucked(audio.isPlaying || devotional.isPlaying); if (home.voiceOn && ambient.isOn) ambient.stop() }
+        music.onWillPlay = { devotional.pause(); music.setDucked(audio.isPlaying); if (home.voiceOn && ambient.isOn) ambient.stop() }
         home.player.onWillPlay = { audio.pause(); devotional.stop(); if (music.isPlaying && ambient.isOn) ambient.stop() }
-        // 灵修朗读也是人声：和整章朗读 / 金句互斥，音乐压低
-        devotional.onWillPlay = { audio.pause(); home.stopVoice(); music.setDucked(true) }
+        // 讲道与灵修朗读（长人声）：与整章朗读 / 金句 / 背景音乐互斥，先暂停释放同进程 AudioFocus 防抢焦点掐断首点播放
+        devotional.onWillPlay = { audio.pause(); home.stopVoice(); music.pause() }
         devotional.onStopped = { music.setDucked(audio.isPlaying) }
         ambient.onWillPlay = { if ((home.voiceOn || audio.isPlaying || devotional.isPlaying) && music.isPlaying) music.pause() }
         music.restorePlaybackIfNeeded()

@@ -313,6 +313,11 @@ export function MusicShellPlaybackProvider({ children }: { children: ReactNode }
       return;
     }
     if (shellPlaybackUrlsEqual(lastBoundEffectiveSrcRef.current, bindSrc) && !a.error) {
+      a.muted = shellAudioMuted;
+      if (playAfterNextBindRef.current) {
+        playAfterNextBindRef.current = false;
+        void attemptShellPlay(a);
+      }
       return;
     }
     lastBoundEffectiveSrcRef.current = bindSrc;

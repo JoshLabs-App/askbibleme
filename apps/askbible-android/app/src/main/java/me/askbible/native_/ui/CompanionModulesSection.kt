@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,8 +41,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import me.askbible.native_.audio.AudioFastStart
 import me.askbible.native_.audio.DevotionalPlayer
 import me.askbible.native_.data.AppLocale
+import me.askbible.native_.data.MusicAudioSource
 import me.askbible.native_.data.Parchment
 import org.json.JSONObject
 import java.io.File
@@ -368,6 +371,19 @@ fun CompanionModulesSection(
         }
     }
 
+    LaunchedEffect(tingdaoOn, data) {
+        if (!tingdaoOn) return@LaunchedEffect
+        // 讲道 m4a 首部 moov 约 270KB，提前静默预热前 3 篇首段 384KB 进本地 SimpleCache，点一下即刻出声
+        data?.tingdao?.lessons?.take(3)?.forEach { lesson ->
+            AudioFastStart.prefetchHead(
+                ctx,
+                lesson.audioUrl,
+                MusicAudioSource.USER_AGENT,
+                maxBytes = 393_216L,
+            )
+        }
+    }
+
     val ink = theme.ink.toColor()
     val muted = theme.muted.toColor()
     val faint = theme.faint.toColor()
@@ -531,6 +547,10 @@ fun CompanionModulesSection(
                         val pKey = "td:${lesson.key}"
                         val isCurrent = sermonPlayer?.currentKey == pKey
                         val isPlayingNow = isCurrent && sermonPlayer?.isPlaying == true
+                        val isWantsPlay = isCurrent && sermonPlayer?.wantsPlayback == true
+                        val isActive = isPlayingNow || isWantsPlay
+                        val isBuffering = isWantsPlay && !isPlayingNow && sermonPlayer?.failed != true
+                        val isFailed = isCurrent && sermonPlayer?.failed == true
                         val seekSec = if (isCurrent && (sermonPlayer?.positionMs ?: 0L) > 3000L) {
                             "&t=${(sermonPlayer?.positionMs ?: 0L) / 1000L}"
                         } else ""
@@ -541,7 +561,11 @@ fun CompanionModulesSection(
                         val metaParts = buildList {
                             if (lesson.speaker.isNotBlank()) add(locale.zh(lesson.speaker))
                             if (!lesson.badge.isNullOrBlank()) add(locale.zh(lesson.badge))
-                            if (isCurrent && (sermonPlayer?.durationMs ?: 0L) > 0L) {
+                            if (isBuffering) {
+                                add(AppLocale.pick("正在加载音频…", "Loading audio…", locale))
+                            } else if (isFailed) {
+                                add(AppLocale.pick("加载失败，点击重试", "Failed, tap to retry", locale))
+                            } else if (isCurrent && (sermonPlayer?.durationMs ?: 0L) > 0L) {
                                 add("${formatSecClock(sermonPlayer?.positionMs ?: 0L)} / ${formatSecClock(sermonPlayer?.durationMs ?: 0L)}")
                             } else if (lesson.hasTranscript) {
                                 add(AppLocale.pick("附文字版", "Transcript", locale))
@@ -549,7 +573,7 @@ fun CompanionModulesSection(
                         }
 
                         val toggleLessonPlay = {
-                            if (isPlayingNow) {
+                            if (isActive) {
                                 sermonPlayer?.pause()
                             } else {
                                 sermonPlayer?.play(
@@ -574,16 +598,24 @@ fun CompanionModulesSection(
                                 Modifier
                                     .size(36.dp)
                                     .clip(CircleShape)
-                                    .background(if (isPlayingNow) ink else accent.copy(alpha = 0.16f))
-                                    .border(1.dp, if (isPlayingNow) ink else theme.borderStrong.toColor(), CircleShape)
+                                    .background(if (isActive) ink else accent.copy(alpha = 0.16f))
+                                    .border(1.dp, if (isActive) ink else theme.borderStrong.toColor(), CircleShape)
                                     .clickableNoRipple { toggleLessonPlay() },
                                 contentAlignment = Alignment.Center,
                             ) {
-                                MaterialIcon(
-                                    if (isPlayingNow) MI.PAUSE else MI.PLAY_ARROW,
-                                    18f,
-                                    if (isPlayingNow) theme.surface.toColor() else accent,
-                                )
+                                if (isBuffering) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(16.dp),
+                                        color = theme.surface.toColor(),
+                                        strokeWidth = 1.8.dp,
+                                    )
+                                } else {
+                                    MaterialIcon(
+                                        if (isActive) MI.PAUSE else MI.PLAY_ARROW,
+                                        18f,
+                                        if (isActive) theme.surface.toColor() else accent,
+                                    )
+                                }
                             }
                             Spacer(Modifier.width(10.dp))
                             Column(

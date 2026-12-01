@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
 import { toZhTwText } from "@/lib/i18n/zh-tw-text";
@@ -146,7 +147,9 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
       bookId,
       chapter,
     });
-    setPlaybackSrc(src, { autoPlay: true });
+    flushSync(() => {
+      setPlaybackSrc(src, { autoPlay: true });
+    });
   };
 
   const refParam = `${bookId}.${chapter}`;

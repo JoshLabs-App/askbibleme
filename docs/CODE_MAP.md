@@ -9,7 +9,7 @@
 
 | 业务域 | 前端视图与状态（`app/*` / `components/*` / `hooks/*`） | 数据逻辑与后端（`lib/*` / `workers/*` / `tools/*`） | 验证命令 / 单测 |
 | :--- | :--- | :--- | :--- |
-| **三路音频与壳层播放（音乐 · 读经 · 金句）** | 壳层播放核：`components/music/music-shell-playback-types.ts`(161L) · `components/music/MusicShellPlaybackContext.tsx`(515L) · `components/music/use-music-shell-audio-events.ts`(162L) · `components/music/use-music-shell-media-session.ts`(216L) · `components/music/use-music-shell-persistence.ts`(354L) · `components/music/use-music-shell-scripture-and-ended.ts`(647L) · `components/music/use-music-shell-sleep-and-hooks.ts`(131L)<br>全屏音乐页：`components/music/AmbientBackdrop.tsx`(168L) · `components/music/DeviceMusicLibrarySection.tsx`(256L) · `components/music/music-home-album-theme.ts`(39L) · `components/music/MusicAlbumGlyph.tsx`(35L) · `components/music/MusicHomeBackdropScene.tsx`(279L) · `components/music/MusicHomeClient.tsx`(947L) · `components/music/MusicHomeIcons.tsx`(92L) · `components/music/MusicHomeProgressBar.tsx`(81L) · `components/music/MusicHomeQueue.tsx`(229L) · `components/music/MusicHomeTransportButtonRow.tsx`(93L) · `components/music/MusicHomeVisuals.tsx`(567L) | 默认「安静」曲池：`lib/music-companion/*`<br>专辑推进：`lib/music/album-playback.ts` · `lib/music/shell-music-advance.ts`<br>媒体锁屏桥：`lib/music/shell-media-session-web.ts` | `npm test`<br>`npm run check:chapter-audio` |
+| **三路音频与壳层播放（音乐 · 读经 · 金句）** | 壳层播放核：`components/music/music-shell-playback-types.ts`(161L) · `components/music/MusicShellPlaybackContext.tsx`(520L) · `components/music/use-music-shell-audio-events.ts`(162L) · `components/music/use-music-shell-media-session.ts`(216L) · `components/music/use-music-shell-persistence.ts`(354L) · `components/music/use-music-shell-scripture-and-ended.ts`(647L) · `components/music/use-music-shell-sleep-and-hooks.ts`(131L)<br>全屏音乐页：`components/music/AmbientBackdrop.tsx`(168L) · `components/music/DeviceMusicLibrarySection.tsx`(256L) · `components/music/music-home-album-theme.ts`(39L) · `components/music/MusicAlbumGlyph.tsx`(35L) · `components/music/MusicHomeBackdropScene.tsx`(279L) · `components/music/MusicHomeClient.tsx`(947L) · `components/music/MusicHomeIcons.tsx`(92L) · `components/music/MusicHomeProgressBar.tsx`(81L) · `components/music/MusicHomeQueue.tsx`(229L) · `components/music/MusicHomeTransportButtonRow.tsx`(93L) · `components/music/MusicHomeVisuals.tsx`(567L) | 默认「安静」曲池：`lib/music-companion/*`<br>专辑推进：`lib/music/album-playback.ts` · `lib/music/shell-music-advance.ts`<br>媒体锁屏桥：`lib/music/shell-media-session-web.ts` | `npm test`<br>`npm run check:chapter-audio` |
 | **圣经阅读 · 双语对照 · 译本与搜经** | 章页阅读：`app/(app-shell)/read/[bookId]/[chapter]/page.tsx`<br>经文渲染：`components/bible/ReadChapterVersesClient.tsx`<br>目录大纲：`components/bible/BibleCatalogReadOutline.tsx` | 译本选择：`lib/bible/pick-translation-for-locale.ts`<br>章节音频：`lib/bible/read-chapter-audio.ts`<br>静态分包：`scripts/build-static-scripture.ts` | `npm run check:scripture-data`<br>`npm run check:book-catalog` |
 | **读经计划 · 今日跟读 · 灵修（Solid Joys）** | 计划总览：`app/(app-shell)/read/plans/page.tsx`<br>跟读播放：`components/bible/ReadPlanPlayClient.tsx`<br>灵修视图：`components/bible/ReadPlanDevotional.tsx` | 计划队列：`lib/read/reading-plan-chapter-queue.ts`<br>灵修交接：`lib/devotional/solid-joys.ts`<br>跟读时间轴：`tools/build-verse-timings-db.mjs` | `npm run check:reading-plan`<br>`npm run check:verse-timings` |
 | **自然首页 · 金句轮播 · 羊皮卷五栏壳层（D-45）** | 首页/自然页：`components/nature/NatureVideoExperience.tsx`<br>首页仪表盘：`components/home/HomeDashboard.tsx`<br>金句轮播：`components/home/HomeVerseRotator.tsx` | 场景生成：`tools/gen-nature-scenes.mjs`<br>金句池：`lib/daily-verse/*` · `lib/golden-verses/*` | `npm run check:endpoints` |
@@ -25,7 +25,7 @@
 
 ## 2. >800 行源码文件精确行号目录（严禁整读，按 `L<N>` 直达）
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1485 行）
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1490 行）
 - `L143` — `object VerseDeepLinkBus`
 - `L145` — `fun deliver`
 - `L153` — `class MainActivity`
@@ -37,12 +37,12 @@
 - `L421` — `fun loadChapterAudioNow`
 - `L458` — `fun openPlanChapter`
 - `L468` — `fun listenPlanChapter`
-- `L738` — `fun markPlanListened`
-- `L744` — `fun planPlay`
-- `L755` — `fun planRead`
-- `L766` — `fun planTogglePlay`
-- `L771` — `fun planNext`
-- `L1482` — `fun copyText`
+- `L743` — `fun markPlanListened`
+- `L749` — `fun planPlay`
+- `L760` — `fun planRead`
+- `L771` — `fun planTogglePlay`
+- `L776` — `fun planNext`
+- `L1487` — `fun copyText`
 
 ### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1273 行）
 - `L4` — `struct AskBibleApp`

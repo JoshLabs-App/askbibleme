@@ -28,6 +28,7 @@ class DevotionalPlayer(context: Context, private val scope: CoroutineScope) {
     private val appContext = context.applicationContext
     var isPlaying by mutableStateOf(false); private set
     var isLoading by mutableStateOf(false); private set
+    var wantsPlayback by mutableStateOf(false); private set
     var failed by mutableStateOf(false); private set
     /** 当前装载的是哪一篇（md），界面据此判断播放条属不属于正在看的那天 */
     var currentKey by mutableStateOf<String?>(null); private set
@@ -37,6 +38,8 @@ class DevotionalPlayer(context: Context, private val scope: CoroutineScope) {
     var onWillPlay: (() -> Unit)? = null
     var onStopped: (() -> Unit)? = null
 
+    private var focusLost = false
+
     private val player: ExoPlayer = ExoPlayer.Builder(context)
         .setLoadControl(AudioFastStart.loadControl())
         .setMediaSourceFactory(
@@ -44,7 +47,7 @@ class DevotionalPlayer(context: Context, private val scope: CoroutineScope) {
         )
         .build()
     private val mediaSession = PlaybackSessions.createSession(context, player, "devotional")
-        .also { PlaybackSessions.register(it) { player.playWhenReady } }
+        .also { PlaybackSessions.register(it) { wantsPlayback } }
     private var ticker: Job? = null
     private var sleepJob: Job? = null
 
@@ -57,24 +60,47 @@ class DevotionalPlayer(context: Context, private val scope: CoroutineScope) {
         player.addListener(object : Player.Listener {
             override fun onIsPlayingChanged(playing: Boolean) {
                 isPlaying = playing
-                if (playing) startTicker() else { tick(); if (!player.playWhenReady) onStopped?.invoke() }
+                if (playing) startTicker() else { tick(); if (!wantsPlayback) onStopped?.invoke() }
+            }
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                if (playWhenReady) {
+                    focusLost = false
+                } else if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS && wantsPlayback) {
+                    focusLost = true
+                }
+                if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST ||
+                    reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY) {
+                    wantsPlayback = playWhenReady
+                    if (!playWhenReady) onStopped?.invoke()
+                }
             }
             override fun onPlaybackStateChanged(state: Int) {
                 isLoading = state == Player.STATE_BUFFERING
                 if (state == Player.STATE_READY) durationMs = player.duration.coerceAtLeast(0)
-                if (state == Player.STATE_ENDED) { player.playWhenReady = false; player.seekTo(0); tick() }
+                if (state == Player.STATE_ENDED) {
+                    wantsPlayback = false
+                    focusLost = false
+                    player.playWhenReady = false
+                    player.seekTo(0)
+                    tick()
+                    onStopped?.invoke()
+                }
             }
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                 // 对方网站改了路径或打不开：只停音频，文字照常能读
-                failed = true; isPlaying = false; isLoading = false
+                failed = true; isPlaying = false; isLoading = false; wantsPlayback = false; focusLost = false
                 player.playWhenReady = false
+                onStopped?.invoke()
             }
         })
     }
 
     /** 点播放：同一篇就续播，换了一篇从头 */
     fun play(key: String, url: String, title: String, artist: String? = null) {
+        wantsPlayback = true
+        focusLost = false
         onWillPlay?.invoke()
+        val needPrepare = currentKey != key || failed || player.playbackState == Player.STATE_IDLE
         if (currentKey != key) {
             currentKey = key; failed = false; positionMs = 0; durationMs = 0
             val resolvedArtist = artist?.takeIf { it.isNotBlank() }
@@ -84,23 +110,41 @@ class DevotionalPlayer(context: Context, private val scope: CoroutineScope) {
                     .setMediaMetadata(MediaMetadata.Builder().setTitle(title).setArtist(resolvedArtist).build())
                     .build()
             )
+        }
+        if (needPrepare) {
+            failed = false
+            isLoading = true
             player.prepare()
-        } else if (failed) {
-            failed = false; player.prepare()
         }
         player.playWhenReady = true
         PlaybackSessions.ensureStarted(appContext)
     }
 
-    fun pause() { player.playWhenReady = false }
+    fun pause() {
+        wantsPlayback = false
+        focusLost = false
+        player.playWhenReady = false
+        onStopped?.invoke()
+    }
+
+    fun recoverAfterInterruption() {
+        if (!focusLost || !wantsPlayback || isPlaying) return
+        if (AudioInterruptionMonitor.callLike || AudioInterruptionMonitor.foreignAudioActive) return
+        focusLost = false
+        if (player.playbackState == Player.STATE_IDLE) player.prepare()
+        player.playWhenReady = true
+    }
 
     fun seekTo(ms: Long) { player.seekTo(ms.coerceIn(0, maxOf(durationMs, 0))); tick() }
 
     fun stop() {
+        wantsPlayback = false
+        focusLost = false
         player.playWhenReady = false
         player.stop()
         player.clearMediaItems()
         currentKey = null; isPlaying = false; isLoading = false; positionMs = 0; durationMs = 0
+        onStopped?.invoke()
     }
 
     private fun tick() {

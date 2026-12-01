@@ -13,8 +13,8 @@ const STORE_META = "meta";
 
 const MEDIA_CANDIDATES = [
   "",
-  "https://pub-f30fb48025d841f09c37bb9b52df5354.r2.dev",
   "https://media.askbible.me",
+  "https://pub-f30fb48025d841f09c37bb9b52df5354.r2.dev",
 ];
 
 export const DEFAULT_TRANSLATIONS: BibleTranslationInfo[] = [

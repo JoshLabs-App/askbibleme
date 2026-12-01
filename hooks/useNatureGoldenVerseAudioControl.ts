@@ -9,6 +9,7 @@ import { buildGoldenVerseAudioRemoteSrc, type GoldenVerseAudioTranslationId } fr
 import { useEndpointBase } from "@/lib/endpoints/use-endpoint-base";
 import { isCuvChapterAudioEffectiveSrc } from "@/lib/bible/parse-cuv-chapter-audio-src";
 import { addHomeListeningSeconds } from "@/lib/home-listening/progress";
+import { warmAudioMetadata } from "@/lib/media/web-audio-fast-start";
 
 function normalizeAudioSrc(src: string): string {
   try {
@@ -21,6 +22,7 @@ function normalizeAudioSrc(src: string): string {
 export function useNatureGoldenVerseAudioControl(verseKey?: string | null) {
   const {
     activeIndex,
+    verseKeys,
     advanceVerseAudioNow,
     onVerseAudioCompleted,
     setVerseAudioSequenceActive,
@@ -52,6 +54,14 @@ export function useNatureGoldenVerseAudioControl(verseKey?: string | null) {
   useEffect(() => {
     setReady(true);
   }, []);
+
+  useEffect(() => {
+    if (!active || !verseKeys?.length) return;
+    const nextKey = verseKeys[(activeIndex + 1) % verseKeys.length];
+    if (!nextKey) return;
+    const nextSrc = buildGoldenVerseAudioRemoteSrc(nextKey, audioTranslationId, mediaBase);
+    if (nextSrc) warmAudioMetadata(nextSrc);
+  }, [active, activeIndex, audioTranslationId, mediaBase, verseKeys]);
 
   const flushListeningTime = useCallback(() => {
     const seconds = unflushedListeningSecondsRef.current;

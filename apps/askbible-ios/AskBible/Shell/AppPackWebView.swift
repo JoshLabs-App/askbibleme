@@ -1,0 +1,332 @@
+import SwiftUI
+import UIKit
+import WebKit
+
+/// D-47 / D-50 统一纯静态内核 10% 原生轻壳容器（`askbible-pack://app/index.html?route=<encoded>`）。
+struct AppPackWebView: View {
+    let initialRoute: String
+    let locale: AppLocale
+    var topInset: Double = 48
+    var bottomInset: Double = 92
+    var extraState: [String: Any] = [:]
+    var appPackStore: AppPackStore = .shared
+    var chapterAudio: ChapterAudioPlayer? = nil
+    var musicPlayer: MusicPlayer? = nil
+    var homeController: HomeVerseController? = nil
+    var ambientPlayer: AmbientPlayer? = nil
+    var authStore: MemberAuthStore? = nil
+    var scriptureStore: ScriptureStore? = nil
+    var onLoadChapterAudio: ((String, Int, Bool) -> Void)? = nil
+    var onSetSleepTimer: ((Int) -> Void)? = nil
+    var onSetTheme: ((String) -> Void)? = nil
+    var onOpenAuth: (() -> Void)? = nil
+    var onSignOut: (() async -> Void)? = nil
+    var onOpenChapter: (String, Int) -> Void = { _, _ in }
+    var onSelectTab: (String) -> Void = { _ in }
+    var onBack: () -> Void = {}
+    var onResumeReading: () -> Void = {}
+
+    @Environment(\.parchment) private var theme
+
+    static var isAvailable: Bool {
+        AppPackStore.shared.hasAvailablePack()
+    }
+
+    var isAvailable: Bool {
+        appPackStore.hasAvailablePack()
+    }
+
+    var body: some View {
+        if isAvailable {
+            ZStack {
+                ParchmentBackground(theme: theme)
+                    .ignoresSafeArea()
+
+                AppPackWebViewRepresentable(
+                    initialRoute: Self.normalizedRoute(initialRoute),
+                    locale: locale,
+                    isDark: theme.isDark,
+                    underPageColor: UIColor(theme.canvas),
+                    topInset: topInset,
+                    bottomInset: bottomInset,
+                    extraState: extraState,
+                    appPackStore: appPackStore,
+                    chapterAudio: chapterAudio,
+                    musicPlayer: musicPlayer,
+                    homeController: homeController,
+                    ambientPlayer: ambientPlayer,
+                    authStore: authStore,
+                    scriptureStore: scriptureStore,
+                    onLoadChapterAudio: onLoadChapterAudio,
+                    onSetSleepTimer: onSetSleepTimer,
+                    onSetTheme: onSetTheme,
+                    onOpenAuth: onOpenAuth,
+                    onSignOut: onSignOut,
+                    onOpenChapter: onOpenChapter,
+                    onSelectTab: onSelectTab,
+                    onBack: onBack,
+                    onResumeReading: onResumeReading
+                )
+                .ignoresSafeArea()
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    static func normalizedRoute(_ raw: String) -> String {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty { return "/" }
+        return trimmed.hasPrefix("/") ? trimmed : "/\(trimmed)"
+    }
+}
+
+private struct AppPackWebViewRepresentable: UIViewRepresentable {
+    let initialRoute: String
+    let locale: AppLocale
+    let isDark: Bool
+    let underPageColor: UIColor
+    let topInset: Double
+    let bottomInset: Double
+    let extraState: [String: Any]
+    let appPackStore: AppPackStore
+    let chapterAudio: ChapterAudioPlayer?
+    let musicPlayer: MusicPlayer?
+    let homeController: HomeVerseController?
+    let ambientPlayer: AmbientPlayer?
+    let authStore: MemberAuthStore?
+    let scriptureStore: ScriptureStore?
+    let onLoadChapterAudio: ((String, Int, Bool) -> Void)?
+    let onSetSleepTimer: ((Int) -> Void)?
+    let onSetTheme: ((String) -> Void)?
+    let onOpenAuth: (() -> Void)?
+    let onSignOut: (() async -> Void)?
+    let onOpenChapter: (String, Int) -> Void
+    let onSelectTab: (String) -> Void
+    let onBack: () -> Void
+    let onResumeReading: () -> Void
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(
+            appPackStore: appPackStore,
+            onOpenChapter: onOpenChapter,
+            onSelectTab: onSelectTab,
+            onBack: onBack,
+            onResumeReading: onResumeReading
+        )
+    }
+
+    func makeUIView(context: Context) -> WKWebView {
+        let coord = context.coordinator
+        bindNativeServices(coord)
+
+        let config = coord.bridge.makeWebViewConfiguration(appPackStore: appPackStore)
+        let stateJSON = encodeStateJSON()
+        coord.lastStateJSON = stateJSON
+        coord.lastLocale = locale
+        coord.lastIsDark = isDark
+
+        let preloadJS = Self.makeSyncScript(stateJSON: stateJSON, locale: locale.rawValue, isDark: isDark)
+        config.userContentController.addUserScript(
+            WKUserScript(source: preloadJS, injectionTime: .atDocumentStart, forMainFrameOnly: false)
+        )
+
+        let webView = WKWebView(frame: .zero, configuration: config)
+        NativeMediaBridge.hardenWebView(webView)
+        webView.underPageBackgroundColor = underPageColor
+        webView.navigationDelegate = coord
+        coord.webView = webView
+
+        let queryItems = [
+            URLQueryItem(name: "locale", value: locale.rawValue),
+            URLQueryItem(name: "theme", value: isDark ? "dark" : "light"),
+            URLQueryItem(name: "dark", value: isDark ? "1" : "0"),
+            URLQueryItem(name: "embedded", value: "1"),
+        ]
+        coord.bridge.loadAppPack(in: webView, route: initialRoute, queryItems: queryItems)
+        return webView
+    }
+
+    func updateUIView(_ webView: WKWebView, context: Context) {
+        let coord = context.coordinator
+        bindNativeServices(coord)
+        coord.onOpenChapter = onOpenChapter
+        coord.onSelectTab = onSelectTab
+        coord.onBack = onBack
+        coord.onResumeReading = onResumeReading
+        webView.underPageBackgroundColor = underPageColor
+
+        let stateJSON = encodeStateJSON()
+        let changed = stateJSON != coord.lastStateJSON
+            || locale != coord.lastLocale
+            || isDark != coord.lastIsDark
+        guard changed else { return }
+
+        coord.lastStateJSON = stateJSON
+        coord.lastLocale = locale
+        coord.lastIsDark = isDark
+        if coord.didFinishInitialLoad {
+            coord.pushStateToWeb(webView, stateJSON: stateJSON, locale: locale.rawValue, isDark: isDark)
+        }
+    }
+
+    private func bindNativeServices(_ coord: Coordinator) {
+        coord.bridge.chapterAudio = chapterAudio
+        coord.bridge.musicPlayer = musicPlayer
+        coord.bridge.homeController = homeController
+        coord.bridge.ambientPlayer = ambientPlayer
+        coord.bridge.authStore = authStore
+        coord.bridge.scriptureStore = scriptureStore
+        coord.bridge.onLoadChapterAudio = onLoadChapterAudio
+        coord.bridge.onSetSleepTimer = onSetSleepTimer
+        coord.bridge.onSetTheme = onSetTheme
+        coord.bridge.onOpenAuth = onOpenAuth
+        coord.bridge.onSignOut = onSignOut
+    }
+
+    static func dismantleUIView(_ webView: WKWebView, coordinator: Coordinator) {
+        coordinator.teardown(webView: webView)
+    }
+
+    private func encodeStateJSON() -> String {
+        var dict = extraState
+        dict["route"] = initialRoute
+        dict["locale"] = locale.rawValue
+        dict["theme"] = isDark ? "dark" : "light"
+        dict["dark"] = isDark
+        dict["topInset"] = Int(topInset.rounded())
+        dict["bottomInset"] = Int(bottomInset.rounded())
+        guard JSONSerialization.isValidJSONObject(dict),
+              let data = try? JSONSerialization.data(withJSONObject: dict, options: [.sortedKeys]),
+              let json = String(data: data, encoding: .utf8) else {
+            return "{}"
+        }
+        return json
+    }
+
+    private static func makeSyncScript(stateJSON: String, locale: String, isDark: Bool) -> String {
+        let safeLocale = locale.replacingOccurrences(of: "'", with: "\\'")
+        let themeMode = isDark ? "dark" : "light"
+        let isDarkLiteral = isDark ? "true" : "false"
+        return """
+        (function(){
+          var root = document.documentElement;
+          var next = \(stateJSON);
+          if (root) {
+            root.classList.toggle('dark', \(isDarkLiteral));
+            root.dataset.theme = '\(themeMode)';
+            root.lang = '\(safeLocale)';
+            root.style.colorScheme = '\(themeMode)';
+            if (typeof next.topInset === 'number') {
+              root.style.setProperty('--askbible-top-inset', next.topInset + 'px');
+            }
+            if (typeof next.bottomInset === 'number') {
+              root.style.setProperty('--askbible-bottom-inset', next.bottomInset + 'px');
+            }
+          }
+          window.__ASKBIBLE_INIT__ = next;
+          window.__lastNativeRoute = next.route || '/';
+        })();
+        """
+    }
+
+    @MainActor
+    final class Coordinator: NSObject, WKNavigationDelegate {
+        let bridge = NativeMediaBridge()
+        let appPackStore: AppPackStore
+        weak var webView: WKWebView?
+        var onOpenChapter: (String, Int) -> Void
+        var onSelectTab: (String) -> Void
+        var onBack: () -> Void
+        var onResumeReading: () -> Void
+        var lastStateJSON = "{}"
+        var lastLocale: AppLocale = .zhCN
+        var lastIsDark = false
+        var didFinishInitialLoad = false
+        private var customStoreObserver: NSObjectProtocol?
+
+        init(
+            appPackStore: AppPackStore,
+            onOpenChapter: @escaping (String, Int) -> Void,
+            onSelectTab: @escaping (String) -> Void,
+            onBack: @escaping () -> Void,
+            onResumeReading: @escaping () -> Void
+        ) {
+            self.appPackStore = appPackStore
+            self.onOpenChapter = onOpenChapter
+            self.onSelectTab = onSelectTab
+            self.onBack = onBack
+            self.onResumeReading = onResumeReading
+            super.init()
+
+            bridge.onOpenChapter = { [weak self] bookId, chapter in self?.onOpenChapter(bookId, chapter) }
+            bridge.onSetTab = { [weak self] tab in self?.onSelectTab(tab) }
+            bridge.onBack = { [weak self] in self?.onBack() }
+            bridge.onResumeReading = { [weak self] in self?.onResumeReading() }
+
+            if appPackStore !== AppPackStore.shared {
+                customStoreObserver = NotificationCenter.default.addObserver(
+                    forName: AppPackStore.readyToSwapNotification,
+                    object: appPackStore,
+                    queue: .main
+                ) { [weak self] note in
+                    guard let bundleId = note.userInfo?["bundleId"] as? String else { return }
+                    Task { @MainActor [weak self] in
+                        self?.bridge.dispatcher.emit(event: "pack.readyToSwap", payload: ["bundleId": bundleId])
+                    }
+                }
+            }
+        }
+
+        func teardown(webView: WKWebView) {
+            if let token = customStoreObserver {
+                NotificationCenter.default.removeObserver(token)
+                customStoreObserver = nil
+            }
+            bridge.detach(from: webView)
+            webView.navigationDelegate = nil
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            didFinishInitialLoad = true
+            pushStateToWeb(webView, stateJSON: lastStateJSON, locale: lastLocale.rawValue, isDark: lastIsDark)
+            bridge.dispatcher.emitAudioState()
+            if let pendingBundleId = appPackStore.status().pendingBundleId, !pendingBundleId.isEmpty {
+                bridge.dispatcher.emit(event: "pack.readyToSwap", payload: ["bundleId": pendingBundleId])
+            }
+        }
+
+        func pushStateToWeb(_ webView: WKWebView, stateJSON: String, locale: String, isDark: Bool) {
+            let safeLocale = locale.replacingOccurrences(of: "'", with: "\\'")
+            let themeMode = isDark ? "dark" : "light"
+            let isDarkLiteral = isDark ? "true" : "false"
+            let js = """
+            (function(){
+              var root = document.documentElement;
+              var next = \(stateJSON);
+              if (root) {
+                root.classList.toggle('dark', \(isDarkLiteral));
+                root.dataset.theme = '\(themeMode)';
+                root.lang = '\(safeLocale)';
+                root.style.colorScheme = '\(themeMode)';
+                if (typeof next.topInset === 'number') {
+                  root.style.setProperty('--askbible-top-inset', next.topInset + 'px');
+                }
+                if (typeof next.bottomInset === 'number') {
+                  root.style.setProperty('--askbible-bottom-inset', next.bottomInset + 'px');
+                }
+              }
+              window.__ASKBIBLE_INIT__ = next;
+              if (window.askbibleUpdateState) window.askbibleUpdateState(next);
+              if (window.__askbibleEmit) {
+                window.__askbibleEmit('shell.stateChanged', next);
+                if (next && next.route && window.__lastNativeRoute !== next.route) {
+                  window.__lastNativeRoute = next.route;
+                  window.__askbibleEmit('shell.tabSelected', { tab: 'read', route: next.route });
+                }
+              }
+            })();
+            """
+            webView.evaluateJavaScript(js)
+        }
+    }
+}

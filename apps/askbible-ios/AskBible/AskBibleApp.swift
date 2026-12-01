@@ -510,8 +510,8 @@ struct RootView: View {
                 await Endpoints.refresh()
                 await auth.verifyRemote()
                 await sync.flushNow(reason: "foreground")
-                _ = await updateChecker.check(force: false)
                 _ = await PackStore.refreshInstalledPacksIfNeeded(force: false)
+                _ = await AppPackStore.shared.refreshIfNeeded(force: false)
             }
             .onChange(of: scenePhase) { _, phase in
                 // 听读 XP 只在前台给（A 方案防刷：后台放整夜不算）
@@ -522,8 +522,8 @@ struct RootView: View {
                     Task {
                         await Endpoints.refresh()
                         await sync.flushNow(reason: "foreground")
-                        _ = await updateChecker.check(force: false)
                         _ = await PackStore.refreshInstalledPacksIfNeeded(force: false)
+                        _ = await AppPackStore.shared.refreshIfNeeded(force: false)
                     }
                 } else {
                     music.saveResume()
@@ -543,6 +543,7 @@ struct RootView: View {
                 if usageTicks % 3 == 0 { sync.schedule(reason: "poll") }
             }
             .onAppear {
+                AppPackStore.shared.startPeriodicChecks()
                 Task { await store.refreshRemoteCatalog() }
                 home.setSource(store.translation)
                 achievements.attach(activity: activity, plans: plans, bookmarks: bookmarks, highlights: highlights)
@@ -677,95 +678,6 @@ struct RootView: View {
                     )
                 }
             }
-            if let book = openedBook {
-                ChapterPickerSheet(
-                    book: book,
-                    chapterCount: store.chapterCount(
-                        translationId: store.translation.id, bookId: book.id),
-                    currentChapter: openedChapter?.book.id == book.id ? openedChapter?.chapter : nil,
-                    initialShowBooks: pickerStartInBooks,
-                    chapterCountForBook: { b in
-                        store.chapterCount(translationId: store.translation.id, bookId: b.id)
-                    },
-                    onPick: { chapter in
-                        xrefReturnOrigin = nil
-                        openedChapter = (book, chapter)
-                        pickerStartInBooks = false
-                        openedBook = nil
-                    },
-                    onPickBookChapter: { pickedBook, chapter in
-                        xrefReturnOrigin = nil
-                        planFlowActive = false
-                        listenChapter = nil
-                        chapterFromPlan = false
-                        chapterFromHome = false
-                        openedChapter = (pickedBook, chapter)
-                        pickerStartInBooks = false
-                        openedBook = nil
-                    },
-                    onClose: {
-                        pickerStartInBooks = false
-                        openedBook = nil
-                    },
-                    locale: titleLocale,
-                    bookLabel: bookLabel
-                )
-                .zIndex(21)
-            }
-
-            if showTranslationPanel {
-                // 界面文案目前只有中文：面板里的译本名与分组名按中文界面走（系统英文时不混一行英文），繁体系统给繁体
-                TranslationPanel(locale: appLocale, onClose: { showTranslationPanel = false })
-                    .zIndex(22)
-            }
-
-            if let v = xrefVerse, let opened = openedChapter {
-                VerseXrefSheet(
-                    bookName: opened.book.name(displayLocale),
-                    chapter: opened.chapter,
-                    xrefs: store.verseXrefs(bookId: opened.book.id, chapter: opened.chapter, verse: v),
-                    size: readSize,
-                    snippet: { ref in
-                        store.verseText(translationId: store.translation.id,
-                                        bookId: ref.bookId, chapter: ref.chapter, verse: ref.verseStart)
-                    },
-                    onOpen: { ref in
-                        xrefVerse = nil
-                        if let b = BibleCatalog.book(id: ref.bookId) {
-                            xrefReturnOrigin = (opened.book, opened.chapter, v)
-                            focusKeyword = nil
-                            focusVerse = ref.verseStart
-                            openedChapter = (b, ref.chapter)
-                        }
-                    },
-                    onClose: { xrefVerse = nil },
-                    locale: displayLocale
-                )
-                .zIndex(22)
-            }
-
-            if let payload = shareCardPayload {
-                VerseShareCardSheet(
-                    payload: payload,
-                    locale: appLocale,
-                    onCopied: { showToast(SiteCopy.t("pages.read.verseCopied", appLocale)) },
-                    onClose: { shareCardPayload = nil }
-                )
-                .zIndex(28)
-            }
-
-            if let v = actionVerse, let opened = openedChapter {
-                VerseActionSheet(
-                    verse: v.number,
-                    bookmarked: bookmarks.isBookmarked(translationId: store.translation.id, bookId: opened.book.id, chapter: opened.chapter, verse: v.number),
-                    size: readSize,
-                    onCopy: { copyVerse(v, in: opened); actionVerse = nil },
-                    onBookmark: { toggleBookmark(v, in: opened); actionVerse = nil },
-                    onShare: { shareVerse(v, in: opened); actionVerse = nil },
-                    onHighlight: { highlighting = true; erasing = false; actionVerse = nil },
-                    onClose: { actionVerse = nil }
-                )
-            }
             if let route = authRoute {
                 switch route {
                 case .login:
@@ -783,7 +695,7 @@ struct RootView: View {
                     translationLabel: store.translation.label(appLocale),
                     syncDetail: auth.user == nil ? nil : syncDetailText,
                     onSetLocale: { applyLocaleChoice($0) },
-                    onOpenTranslations: { showMenu = false; showTranslationPanel = true },
+                    onOpenTranslations: { showMenu = false; tab = .read },
                     onLogin: { showMenu = false; authRoute = .login },
                     onRegister: { showMenu = false; authRoute = .register },
                     onLogout: { showMenu = false; Task { if await sync.prepareSignOut() { auth.signOut() } } },
@@ -876,10 +788,10 @@ struct RootView: View {
                     onClose: { showSleepSheet = false })
             }
 
-            // 版本对照：有新版就弹羊皮卡片（放顶层，对齐安卓 UpdateGate.kt）
-            AppUpdateGate(checker: updateChecker, locale: appLocale)
+            // 五端无感静默热更铁律（D-47 / D-50）：严禁启动时自动弹出客户端更新提示卡片，仅保留设置/抽屉内手动检查更新入口
+            Color.clear
+                .frame(width: 0, height: 0)
                 .onAppear { RatePrompt.noteLaunch() }
-                .zIndex(28)
         }
         // +XP 飘字：读 / 听的时候几秒跳一次（Josh 2026-09-18「要感觉到 XP 一直在增加」）
         .overlay(alignment: .top) {
@@ -905,7 +817,8 @@ struct RootView: View {
             await Endpoints.refresh()
             async let appCheck = updateChecker.check(force: true)
             async let packCheck = PackStore.refreshInstalledPacksIfNeeded(force: true)
-            let (appOutcome, packOutcome) = await (appCheck, packCheck)
+            async let kernelCheck = AppPackStore.shared.refreshIfNeeded(force: true)
+            let (appOutcome, packOutcome, _) = await (appCheck, packCheck, kernelCheck)
             let checkedAt = NavDrawerView.formatTimestamp()
             checkingUpdates = false
             switch appOutcome {
@@ -945,14 +858,6 @@ struct RootView: View {
     @ViewBuilder
     private func screen(for which: ShellTab) -> some View {
         switch which {
-        case .panorama:
-            BiblePanoramaView(locale: appLocale, currentBook: openedChapter?.book.id, currentChapter: openedChapter?.chapter ?? 1, locateRequest: panoramaLocate, onResume: { tab = .read }, onRead: { bookId, chapter in
-                guard let b = BibleCatalog.book(id: bookId) else { return }
-                planFlowActive = false; listenChapter = nil; chapterFromPlan = false; openedBook = nil
-                showSearch = false; showFavorites = false; focusVerse = nil; focusKeyword = nil; searchReturnQuery = nil
-                if openedChapter?.book.id != bookId || openedChapter?.chapter != chapter { openedChapter = (b,chapter) }
-                tab = .read
-            })
         case .home:
             if showHomeMusic {
                 MusicView(player: music, sleepActive: audio.sleepDeadline != nil || music.sleepDeadline != nil || home.sleepDeadline != nil || ambient.sleepDeadline != nil, onSleepTimer: { showSleepSheet = true })
@@ -974,300 +879,124 @@ struct RootView: View {
                         .accessibilityIdentifier("home.music.back")
                     }
             } else {
-            HomeView(
-                home: home, music: music, ambient: ambient, prefs: naturePrefs,
-                sleepTimerMinutes: sleepTimerMinutes,
-                // 环境音关闭时换景保持静音；用户开启后才跟随场景。
-                onSelectScene: { id in
-                    guard id != naturePrefs.sceneId else { return }
-                    naturePrefs.bumpUsage(id)
-                    naturePrefs.selectScene(id)
-                    if ambient.isOn, let slot = NatureScenes.scene(id: id)?.defaultAmbient { ambient.start(slotId: slot) }
-                },
-                onToggleAmbient: { id in ambient.slotId == id ? ambient.stop() : ambient.start(slotId: id) },
-                onCycleSleepTimer: { setSleepTimerAll(NatureScenes.cycleSleepTimer(sleepTimerMinutes)) },
-                // 点已在放的专辑 → 停；点另一张 → 切过去起播（homeNatureAlbumPress）
-                onPressAlbum: { album in
-                    if music.isPlaying, music.track?.album == album {
-                        music.pause()
-                    } else {
-                        let wasPlaying = music.isPlaying
-                        music.selectAlbum(album)
-                        if !wasPlaying { music.toggle() }
-                    }
-                },
-                onOpenMenu: { showMenu = true },
-                onOpenMusic: { homeChromeHidden = false; showHomeMusic = true },
-                onOpenVerseContext: { openVerseByKey(home.verseKey, fromHome: true) },
-                onBookmarkVerse: {
-                    if let loc = GoldenVerseAudioSource.parseVerseKey(home.verseKey),
-                       let b = BibleCatalog.book(id: loc.bookId) {
-                        let added = bookmarks.toggle(
-                            bookId: b.id,
-                            bookName: b.name(displayLocale),
-                            chapter: loc.chapter,
-                            verse: loc.verse,
-                            translationId: store.translation.id,
-                            text: home.verse.text
-                        )
-                        if added {
-                            UIPasteboard.general.string = "\(home.verse.reference) \(home.verse.text)"
+                HomeView(
+                    home: home, music: music, ambient: ambient, prefs: naturePrefs,
+                    sleepTimerMinutes: sleepTimerMinutes,
+                    onSelectScene: { id in
+                        guard id != naturePrefs.sceneId else { return }
+                        naturePrefs.bumpUsage(id)
+                        naturePrefs.selectScene(id)
+                        if ambient.isOn, let slot = NatureScenes.scene(id: id)?.defaultAmbient { ambient.start(slotId: slot) }
+                    },
+                    onToggleAmbient: { id in ambient.slotId == id ? ambient.stop() : ambient.start(slotId: id) },
+                    onCycleSleepTimer: { setSleepTimerAll(NatureScenes.cycleSleepTimer(sleepTimerMinutes)) },
+                    onPressAlbum: { album in
+                        if music.isPlaying, music.track?.album == album {
+                            music.pause()
+                        } else {
+                            let wasPlaying = music.isPlaying
+                            music.selectAlbum(album)
+                            if !wasPlaying { music.toggle() }
                         }
-                        UINotificationFeedbackGenerator().notificationOccurred(added ? .success : .warning)
-                        showToast(SiteCopy.t(added ? "pages.read.verseBookmarkSaved" : "pages.read.verseBookmarkRemoved", appLocale))
-                    }
-                },
-                onChromeHidden: { hidden in withAnimation(.easeInOut(duration: 0.3)) { homeChromeHidden = hidden } },
-                onLandscape: { homeLandscape = $0 }
-            )
+                    },
+                    onOpenMenu: { showMenu = true },
+                    onOpenMusic: { homeChromeHidden = false; showHomeMusic = true },
+                    onOpenVerseContext: { openVerseByKey(home.verseKey, fromHome: true) },
+                    onBookmarkVerse: {
+                        if let loc = GoldenVerseAudioSource.parseVerseKey(home.verseKey),
+                           let b = BibleCatalog.book(id: loc.bookId) {
+                            let added = bookmarks.toggle(
+                                bookId: b.id,
+                                bookName: b.name(displayLocale),
+                                chapter: loc.chapter,
+                                verse: loc.verse,
+                                translationId: store.translation.id,
+                                text: home.verse.text
+                            )
+                            if added {
+                                UIPasteboard.general.string = "\(home.verse.reference) \(home.verse.text)"
+                            }
+                            UINotificationFeedbackGenerator().notificationOccurred(added ? .success : .warning)
+                            showToast(SiteCopy.t(added ? "pages.read.verseBookmarkSaved" : "pages.read.verseBookmarkRemoved", appLocale))
+                        }
+                    },
+                    onChromeHidden: { hidden in withAnimation(.easeInOut(duration: 0.3)) { homeChromeHidden = hidden } },
+                    onLandscape: { homeLandscape = $0 }
+                )
             }
         case .music:
             MusicView(player: music,
                       sleepActive: audio.sleepDeadline != nil || music.sleepDeadline != nil || home.sleepDeadline != nil || ambient.sleepDeadline != nil,
                       onSleepTimer: { showSleepSheet = true },
                       onChromeHidden: { hidden in withAnimation(.easeInOut(duration: 0.3)) { musicChromeHidden = hidden } })
-        case .read:
-            if showSearch {
-                SearchView(prefs: searchPrefs, size: readSize, chapterRef: searchRef, locale: displayLocale,
-                           onBack: { showSearch = false },
-                           onOpenHit: { hit, keyword in
-                               showSearch = false
-                               guard let b = BibleCatalog.book(id: hit.bookId) else { return }
-                               planFlowActive = false; listenChapter = nil; chapterFromPlan = false; chapterFromHome = false; xrefReturnOrigin = nil; openedBook = nil
-                               focusVerse = hit.verse; focusKeyword = keyword.isEmpty ? nil : keyword; searchReturnQuery = keyword.isEmpty ? nil : keyword
-                               openedChapter = (b, hit.chapter)
-                           })
-                .edgeSwipeBack { showSearch = false }
-            } else if showFavorites {
-                FavoritesView(bookmarks: bookmarks, highlights: highlights, size: readSize, locale: displayLocale,
-                              onBack: { showFavorites = false },
-                              onOpenVerse: { bookId, ch, vs in
-                                  showFavorites = false
-                                  guard let b = BibleCatalog.book(id: bookId) else { return }
-                                  planFlowActive = false; listenChapter = nil; chapterFromPlan = false; chapterFromHome = false; xrefReturnOrigin = nil; openedBook = nil
-                                  focusVerse = vs; focusKeyword = nil
-                                  searchReturnQuery = nil; openedChapter = (b, ch)
-                              })
-                .edgeSwipeBack { showFavorites = false }
-            } else if let opened = openedChapter {
-                ChapterView(
-                    bookId: opened.book.id,
-                    bookName: bookLabel(opened.book),
-                    locale: displayLocale,
-                    uiLocale: appLocale,
-                    foreignText: ReadDisplayLocale.isForeign(store.translation.language),
-                    bookNumber: opened.book.number,
-                    chapter: opened.chapter,
-                    size: $readSize,
-                    onBack: {
-                        highlighting = false
-                        xrefReturnOrigin = nil
-                        openedChapter = nil
-                        if chapterFromHome {
-                            chapterFromHome = false
-                            tab = .home
-                            return
-                        }
-                        // 从计划页进来的章页：回计划 Tab、不停播（RN 返回上一页仍在放）
-                        if chapterFromPlan {
-                            chapterFromPlan = false; planFlowHost = .listen; tab = .plan
-                            if !planFlowActive { listenChapter = nil }
-                        } else {
-                            planFlowActive = false; listenChapter = nil
-                        }
-                        // 从搜索结果进来的：回到搜索页，关键词和结果原样恢复
-                        if let q = searchReturnQuery {
-                            searchReturnQuery = nil
-                            searchPrefs.resumeQuery = q
-                            showSearch = true
-                        }
-                    },
-                    onOpenSettings: { showTranslationPanel = true },
-                    onOpenPanorama: { panoramaLocate += 1; tab = .panorama },
-                    audio: audio,
-                    bookmarks: bookmarks,
-                    focusVerse: focusVerse,
-                    focusKeyword: focusKeyword,
-                    onTapVerse: { xrefVerse = $0 },
-                    onOpenSearch: { searchRef = SearchChapterRef(bookId: opened.book.id, chapter: opened.chapter); showSearch = true },
-                    onOpenFavorites: { showFavorites = true },
-                    onDoubleTapVerse: { v in toggleBookmark(v, in: opened) },
-                    onLongPressVerse: { v in actionVerse = v },
-                    onStartHighlight: { highlighting = true; erasing = false },
-                    highlights: chapterHighlights(opened),
-                    paintColor: highlighting && !erasing ? highlightColor : nil,
-                    eraseMode: highlighting && erasing,
-                    onPaint: { verse, range in
-                        highlights.paint(translationId: store.translation.id, bookId: opened.book.id,
-                                         chapter: opened.chapter, verse: verse, range: range,
-                                         color: erasing ? nil : highlightColor)
-                    },
-                    onInstantPaint: { verse, range, hex in
-                        highlights.paint(translationId: store.translation.id, bookId: opened.book.id,
-                                         chapter: opened.chapter, verse: verse, range: range, color: hex)
-                    },
-                    onOpenShareCard: { ref, bodyText in
-                        shareCardPayload = VerseSharePayload(
-                            reference: ref,
-                            translationName: store.translation.label(appLocale),
-                            text: bodyText
-                        )
-                    },
-                    onCopiedToast: { showToast(SiteCopy.t("pages.read.verseCopied", appLocale)) },
-                    xrefReturnLabel: xrefReturnOrigin.map { "\($0.book.name(displayLocale)) \($0.chapter):\($0.verse)" },
-                    onReturnXrefOrigin: {
-                        if let orig = xrefReturnOrigin {
-                            xrefReturnOrigin = nil
-                            focusKeyword = nil
-                            focusVerse = orig.verse
-                            openedChapter = (orig.book, orig.chapter)
-                        }
-                    },
-                    onOpenChapterPicker: { pickerStartInBooks = false; openedBook = opened.book },
-                    onOpenCatalog: { searchReturnQuery = nil; xrefReturnOrigin = nil; chapterFromHome = false; openedChapter = nil; openedBook = nil; planFlowActive = false; listenChapter = nil; chapterFromPlan = false },
-                    onNavigate: { id, ch in
-                        // 结尾的上一章 / 下一章：手动翻页就退出计划流
-                        guard let b = BibleCatalog.book(id: id) else { return }
-                        planFlowActive = false; listenChapter = nil; chapterFromPlan = false; chapterFromHome = false; xrefReturnOrigin = nil
-                        openedChapter = (b, ch)
-                    },
-                    onReachedEnd: {
-                        achievements.noteChapterRead(bookId: opened.book.id, chapter: opened.chapter)
-                        // 读完一章之后才问好评 —— 条件不够时 maybeAsk 自己什么都不做
-                        RatePrompt.maybeAsk(chaptersRead: achievements.chaptersReadCount)
-                    },
-                    onVersesRead: { achievements.noteVersesRead($0) }
-                )
-                .onChange(of: "\(opened.book.id):\(opened.chapter)", initial: true) { _, _ in
-                    // RN writeLastReadPosition + pushReadRecentChapter：最后位置 + 探索页「最近阅读」
-                    activity.recordOpened(bookId: opened.book.id, chapter: opened.chapter, bookName: opened.book.name(displayLocale))
-                    achievements.noteChapterOpened(bookId: opened.book.id, chapter: opened.chapter)
-                }
-            } else {
-                CatalogView(
-                    size: $readSize,
-                    locale: titleLocale,
-                    translationLabel: store.translation.label(appLocale),
-                    lastReadTitle: activity.lastPosition.flatMap { last in
-                        BibleCatalog.book(id: last.bookId).map { b in
-                            ReadChrome.chapterTitle(bookName: bookLabel(b), chapter: last.chapter, locale: titleLocale)
-                        }
-                    },
-                    bookLabel: bookLabel,
-                    onOpenBook: { openedBook = $0 },
-                    onOpenSettings: { showTranslationPanel = true },
-                    onOpenSearch: { searchRef = nil; showSearch = true },
-                    onOpenFavorites: { showFavorites = true },
-                    onLastRead: activity.lastPosition.flatMap { last in
-                        BibleCatalog.book(id: last.bookId).map { b in
-                            {
-                                planFlowActive = false; listenChapter = nil; chapterFromPlan = false; chapterFromHome = false; xrefReturnOrigin = nil
-                                focusVerse = nil; focusKeyword = nil
-                                openedBook = nil
-                                searchReturnQuery = nil; openedChapter = (b, last.chapter)
-                            }
-                        }
+        case .panorama, .plan, .read, .explore:
+            let activeBookId = openedChapter?.book.id ?? activity.lastPosition?.bookId ?? "JHN"
+            let activeChap = openedChapter?.chapter ?? activity.lastPosition?.chapter ?? 1
+            let kernelRoute: String = {
+                switch which {
+                case .panorama: return "/panorama"
+                case .plan: return "/plan"
+                case .read: return "/read/\(activeBookId)/\(activeChap)"
+                case .explore:
+                    if let slug = exploreArticle?.slug, !slug.isEmpty {
+                        return "/explore/\(slug)"
                     }
-                )
-            }
-        case .plan:
-            if showSearch {
-                // 播放页坞的搜索键：搜到的章在读经 Tab 打开，返回回计划页
-                SearchView(prefs: searchPrefs, size: readSize, chapterRef: searchRef, locale: displayLocale,
-                           onBack: { showSearch = false },
-                           onOpenHit: { hit, keyword in
-                               showSearch = false
-                               guard let b = BibleCatalog.book(id: hit.bookId) else { return }
-                               planFlowActive = false; listenChapter = nil; openedBook = nil; xrefReturnOrigin = nil; chapterFromHome = false
-                               chapterFromPlan = true; planFlowHost = .chapter
-                               focusVerse = hit.verse; focusKeyword = keyword.isEmpty ? nil : keyword; searchReturnQuery = keyword.isEmpty ? nil : keyword
-                               openedChapter = (b, hit.chapter)
-                               tab = .read
-                           })
-                .edgeSwipeBack { showSearch = false }
-            } else {
-                switch planRoute {
-                case .play:
-                    PlanPlayView(store: plans, devotionals: devotionals, devotionalPlayer: devotional,
-                                 showDevotional: SolidJoys.available(locale: appLocale, isAdmin: auth.isAdmin), audio: audio, locale: appLocale, queue: planPageQueue,
-                                 activeIndex: planActiveIndex, activePlaying: planActivePlaying,
-                                 viewAhead: $planViewAhead, cursor: $planCursor,
-                                 onPlayChapter: { planPlay(at: $0) }, onReadChapter: { planRead(at: $0) },
-                                 onOpenPlans: { planRoute = .plans },
-                                 onOpenDevotional: { planRoute = .devotional($0) },
-                                 bookLabel: bookLabel, habitDates: activity.completedDateSet,
-                                 onConfirmDay: { plans.setAheadDays(planContentAhead); planViewAhead = 0 },
-                                 onStageSet: { planViewAhead = 0; planCursor = 0 })
-                case .devotional(let date):
-                    DevotionalCatalogView(
-                        content: devotionals,
-                        player: devotional,
-                        initialDate: date,
-                        size: readSize,
-                        locale: appLocale,
-                        onBack: { planRoute = .play },
-                        onOpenChapter: { bookId, ch in
-                            guard let b = BibleCatalog.book(id: bookId) else { return }
-                            planFlowActive = false; listenChapter = nil; openedBook = nil; xrefReturnOrigin = nil; chapterFromHome = false
-                            chapterFromPlan = true; planFlowHost = .chapter
-                            focusVerse = nil; focusKeyword = nil; searchReturnQuery = nil
-                            openedChapter = (b, ch)
-                            tab = .read
-                        }
-                    )
-                    .edgeSwipeBack { planRoute = .play }
-                case .plans:
-                    PlansListView(store: plans, onOpenPlan: { planRoute = .planDetail($0) }, onBack: { planRoute = .play },
-                                  onOpenArticle: { slug in exploreArticle = ExploreArticles.article(slug); tab = .explore })
-                    .edgeSwipeBack { planRoute = .play }
-                case .planDetail(let id):
-                    PlanDetailView(store: plans, planId: id,
-                                   onBack: { planRoute = .plans },
-                                   onOpenPlan: { planRoute = .planDetail($0) },
-                                   onOpenChapter: { p in
-                                       chapterFromPlan = true; chapterFromHome = false; xrefReturnOrigin = nil; planFlowHost = .chapter; planFlowActive = false; listenChapter = nil
-                                       openPlanChapter(p, autoPlay: false)
-                                       tab = .read
-                                   },
-                                   onGoHome: { planRoute = .play })
-                    .edgeSwipeBack { planRoute = .plans }
+                    return "/explore"
+                default: return "/"
                 }
-            }
-        case .explore:
-            ExploreView(article: $exploreArticle, auth: auth, activity: activity, locale: appLocale, onOpenLogin: { authRoute = .login },
-                        onSignOut: { Task { if await sync.prepareSignOut() { auth.signOut() } } },
-                        onOpenSettings: { showMenu = true },
-                        size: readSize,
-                        bookmarks: bookmarks,
-                        highlights: highlights,
-                        onOpenVerse: { id, ch, verse in
-                            guard let b = BibleCatalog.book(id: id) else { return }
-                            planFlowActive = false; listenChapter = nil; chapterFromPlan = false; chapterFromHome = false; xrefReturnOrigin = nil
-                            openedBook = nil
-                            focusVerse = verse; focusKeyword = nil
-                            searchReturnQuery = nil; openedChapter = (b, ch)
-                            tab = .read
-                        },
-                        onOpenFavorites: { showFavorites = true; tab = .read },
-                        onOpenChapter: { id, ch in
-                guard let b = BibleCatalog.book(id: id) else { return }
-                planFlowActive = false; listenChapter = nil; chapterFromPlan = false; chapterFromHome = false; xrefReturnOrigin = nil
-                openedBook = nil
-                searchReturnQuery = nil; openedChapter = (b, ch)
-                tab = .read
-            },
-                        onOpenAchievements: { showAchievements = true })
-            .sheet(isPresented: $showAchievements) {
-                NavigationStack {
-                    AchievementsView()
-                        .environmentObject(achievements)
-                        .toolbar {
-                            ToolbarItem(placement: .topBarTrailing) {
-                                Button(SiteCopy.t("native.done", appLocale)) { showAchievements = false }
-                            }
-                        }
-                }
-            }
+            }()
+            let bottomPad = Double(ShellMetrics.tabRowHeight + (readDockActive ? ShellMetrics.dockContentHeight : 0) + 20)
+            AppPackWebView(
+                initialRoute: kernelRoute,
+                locale: appLocale,
+                topInset: 50,
+                bottomInset: bottomPad,
+                extraState: [
+                    "book": activeBookId,
+                    "ch": activeChap,
+                    "locateRequest": panoramaLocate,
+                ],
+                chapterAudio: audio,
+                musicPlayer: music,
+                homeController: home,
+                ambientPlayer: ambient,
+                authStore: auth,
+                scriptureStore: store,
+                onLoadChapterAudio: { bookId, ch, autoPlay in
+                    if let b = BibleCatalog.book(id: bookId) {
+                        openedChapter = (b, ch)
+                        loadChapterAudioNow(book: b, chapter: ch, autoPlay: autoPlay)
+                    }
+                },
+                onSetSleepTimer: { mins in setSleepTimerAll(mins) },
+                onSetTheme: { mode in
+                    UserDefaults.standard.set(mode, forKey: "askbible.appearance")
+                },
+                onOpenAuth: { authRoute = .login },
+                onSignOut: {
+                    if await sync.prepareSignOut() { auth.signOut() }
+                },
+                onOpenChapter: { bookId, ch in
+                    if let b = BibleCatalog.book(id: bookId) {
+                        openedChapter = (b, ch)
+                        activity.recordOpened(bookId: b.id, chapter: ch, bookName: b.name(displayLocale))
+                        achievements.noteChapterOpened(bookId: b.id, chapter: ch)
+                    }
+                    if tab != .read { tab = .read }
+                },
+                onSelectTab: { tabId in
+                    switch tabId {
+                    case "home": tab = .home
+                    case "panorama": tab = .panorama
+                    case "plan": tab = .plan
+                    case "read": tab = .read
+                    case "explore": tab = .explore
+                    default: break
+                    }
+                },
+                onBack: { tab = .home },
+                onResumeReading: { tab = .read }
+            )
         }
     }
 }

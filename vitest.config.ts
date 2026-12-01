@@ -21,6 +21,7 @@ export default defineConfig({
       "**/.worktrees/**",
       "**/ios/**",
       "**/android/**",
+      "workers/askbible-edge/**",
     ],
   },
 });

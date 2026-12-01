@@ -150,8 +150,6 @@ fun NavDrawer(
                             SheetHairline(theme)
                             SheetRow(SiteCopy.t("native.bibleVersion", locale), translationLabel, theme, onOpenTranslations, showChevron = true)
                             SheetHairline(theme)
-                            CompanionDrawerRow(locale, theme)
-                            SheetHairline(theme)
                             Row(
                                 Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically,

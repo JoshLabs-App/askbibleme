@@ -93,6 +93,10 @@ tmp-*
 /public/read/open-usfm-chapter-segments.story.t1.zh.json
 /public/read/generation-roles.json
 /public/read/companion/
+/public/read/info-edition/
+/kernel/dist-pack/
+/kernel/node_modules/
+/dist-edge-assets/
 /scripts/whisper-env/
 
 # 本机全本导读/引导版批量进度（见 npm run info-edition:batch）

@@ -24,8 +24,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.statusBarsPadding
 import me.askbible.native_.data.Parchment
 import me.askbible.native_.data.Endpoints
+import me.askbible.native_.data.AppPackStore
 import me.askbible.native_.update.AppUpdater
-import me.askbible.native_.update.UpdateGate
 import me.askbible.native_.update.PlayUpdateGate
 import me.askbible.native_.update.MigrateGate
 import me.askbible.native_.update.RatePrompt
@@ -83,9 +83,7 @@ import me.askbible.native_.ui.openSupportMail
 import me.askbible.native_.ui.syncDetailText
 import me.askbible.native_.audio.LoopMode
 import me.askbible.native_.data.MemberAuthRules
-import me.askbible.native_.ui.PlansListScreen
-import me.askbible.native_.ui.PlanDetailScreen
-import me.askbible.native_.ui.PlanPlayScreen
+import me.askbible.native_.ui.AppPackWebView
 import me.askbible.native_.ui.RegisterScreen
 import me.askbible.native_.ui.LoginScreen
 import kotlinx.coroutines.launch
@@ -104,8 +102,6 @@ import me.askbible.native_.ui.VerseSharePayload
 import me.askbible.native_.ui.InstantVerseHighlightBar
 import me.askbible.native_.ui.VerseFeedbackToast
 import me.askbible.native_.ui.VerseActionSheet
-import me.askbible.native_.ui.FavoritesScreen
-import me.askbible.native_.ui.SearchScreen
 import me.askbible.native_.data.VerseBookmarkStore
 import me.askbible.native_.data.SearchPrefs
 import me.askbible.native_.data.SearchChapterRef
@@ -120,11 +116,7 @@ import me.askbible.native_.data.ScriptureTranslation
 import me.askbible.native_.data.TranslationPrefs
 import me.askbible.native_.data.ShellMetrics
 import me.askbible.native_.data.XrefDatabase
-import me.askbible.native_.ui.CatalogScreen
 import me.askbible.native_.ui.ChapterPickerSheet
-import me.askbible.native_.ui.ChapterScreen
-import me.askbible.native_.ui.ExploreScreen
-import me.askbible.native_.ui.DevotionalScreen
 import me.askbible.native_.ui.DevotionalDock
 import me.askbible.native_.ui.HomeScreen
 import me.askbible.native_.ui.MusicScreen
@@ -159,28 +151,26 @@ class MainActivity : ComponentActivity() {
         // 全量在线译本目录先读盘：记住的远端译本要在 TranslationPrefs 解析之前就认得
         me.askbible.native_.data.RemoteTranslations.attach(cacheDir)
         VerseDeepLinkBus.deliver(intent?.dataString)
-        // 商店版：Play 官方的应用内更新（web 变体里是空操作）
-        PlayUpdateGate.start(this)
+        AppPackStore.startPeriodicPolling(this)
         // 记下「首次运行」时间，好评邀请要用（装机满 3 天才问）
         RatePrompt.noteLaunch(this)
         setContent {
             me.askbible.native_.ui.AppAppearance { me.askbible.native_.ui.AppTextSizingHost {
             RootScreen()
-            // 站外分发版的自助更新弹窗；Play / sideload 变体里是空操作
-            UpdateGate()
+            // 五端无感静默热更铁律（D-47 / D-50）：严禁自动弹更新弹窗或安装确认框，仅保留设置/抽屉深处手动检查更新入口
             // 商店版 → 站外版的迁移提示；默认关，开关在远端 migrate.json
             MigrateGate.Host()
             } }
         }
     }
 
-    /** 回前台重探一次线路，并后台检查客户端升级与离线包 SHA-256 静默热更 */
+    /** 回前台重探一次线路，并后台检查离线包与静态内核 SHA-256 静默热更 */
     override fun onStart() {
         super.onStart()
         EndpointsStore.refreshInBackground()
         PackStore.refreshInstalledPacksInBackground(this)
+        AppPackStore.refreshInBackground(this)
         AppUpdater.checkInBackground(this)
-        PlayUpdateGate.start(this)
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
@@ -778,317 +768,142 @@ private fun RootScreen() {
     }
 
     Box(Modifier.fillMaxSize()) {
-        tabState.SaveableStateProvider(tab.name) {
-        when (tab) {
-            ShellTab.MAP -> me.askbible.native_.ui.BiblePanoramaScreen(
-                locale = appLocale, currentBook = openedBook?.id, currentChapter = chapter,
-                locateRequest = panoramaLocate, onReturnReading = { tab = ShellTab.READ },
-                onRead = { id, ch -> BibleCatalog.book(id)?.let { b ->
-                    if (openedBook?.id != id || chapter != ch) {
-                        planFlowActive = false; listenBook = null; chapterFromPlan = false
-                        focusVerse = null; focusKeyword = null; chapter = ch; openedBook = b
-                    }
-                    pickingBook = null; showSearch = false; showFavorites = false; searchReturnQuery = null
-                    tab = ShellTab.READ
-                } }, musicPlaying = music.isPlaying, onToggleMusic = { music.toggle() },
-            )
-            ShellTab.HOME -> HomeScreen(
-                verse = home.verse,
-                textScale = naturePrefs.textScale,
-                sceneId = naturePrefs.sceneId,
-                scenes = NatureScenes.sortedByUsage(naturePrefs.usage),
-                liveVideo = naturePrefs.liveVideo,
-                ambientSlotId = ambient.slotId,
-                voiceOn = home.voiceOn,
-                voiceAvailable = home.voiceAvailable,
-                playingAlbum = if (music.isPlaying) music.track?.album else null,
-                selectedAlbum = music.album,
-                ambientVolume = ambient.volume, onAmbientVolume = { ambient.volume = it },
-                onChooseAlbum = { music.selectAlbum(it) },
-                onOpenMusic = { homeChromeHidden = false; tab = ShellTab.MUSIC },
-                onNextMusic = { music.next() },
-                sleepTimerMinutes = sleepTimerMinutes,
-                // 点选场景：记次数、存档、跟场景默认环境音（RN selectScene source=user）
-                onSelectScene = { id ->
-                    if (id != naturePrefs.sceneId) {
-                        naturePrefs.bumpUsage(id)
-                        naturePrefs.selectScene(id)
-                        if (ambient.isOn) NatureScenes.scene(id)?.defaultAmbient?.let { ambient.start(it) }
-                    }
-                },
-                // 上下滑换场景：按固定顺序循环，不记点选次数（免得场景条跟着乱跳）；
-                // 环境音开着才跟到新场景的默认音，没开就不出声（首页打开不打扰）
-                onSwipeScene = { step ->
-                    val all = NatureScenes.scenes
-                    if (all.size > 1) {
-                        val i = all.indexOfFirst { it.id == naturePrefs.sceneId }.coerceAtLeast(0)
-                        val next = all[Math.floorMod(i + step, all.size)]
-                        naturePrefs.selectScene(next.id)
-                        if (ambient.slotId != null) next.defaultAmbient?.let { ambient.start(it) }
-                    }
-                },
-                onToggleLiveVideo = { naturePrefs.toggleLiveVideo(!naturePrefs.liveVideo) },
-                onToggleAmbient = { id -> if (ambient.slotId == id) ambient.stop() else ambient.start(id) },
-                onBumpTextScale = { naturePrefs.bumpTextScale(it) },
-                onCycleSleepTimer = { setSleepTimerAll(NatureScenes.cycleSleepTimer(sleepTimerMinutes)) },
-                onToggleVoice = { home.toggleVoice() },
-                // 点已在放的专辑 → 停；点另一张 → 切过去起播（homeNatureAlbumPress）
-                onPressAlbum = { album ->
-                    if (music.isPlaying && music.track?.album == album) music.pause()
-                    else { val wasPlaying = music.isPlaying; music.selectAlbum(album); if (!wasPlaying) music.toggle() }
-                },
-                onOpenMenu = { showMenu = true },
-                onOpenVerseContext = {
-                    val loc = me.askbible.native_.data.GoldenVerseAudioSource.parseVerseKey(home.verseKey)
-                    val b = loc?.let { BibleCatalog.book(it.bookId) }
-                    if (loc != null && b != null) {
-                        planFlowActive = false; listenBook = null; chapterFromPlan = false; chapterFromHome = true; xrefReturnOrigin = null
-                        pickingBook = null; showSearch = false; showFavorites = false; searchReturnQuery = null
-                        focusKeyword = null; focusVerse = loc.verse; chapter = loc.chapter; openedBook = b; tab = ShellTab.READ
-                    }
-                },
-                onBookmarkVerse = {
-                    val loc = me.askbible.native_.data.GoldenVerseAudioSource.parseVerseKey(home.verseKey)
-                    val b = loc?.let { BibleCatalog.book(it.bookId) }
-                    if (loc != null && b != null) {
-                        val added = bookmarks.toggle(b.id, b.name(displayLocale), loc.chapter, loc.verse, translation.id, home.verse.text)
-                        if (added) copyText(context, "${home.verse.reference} ${home.verse.text}")
-                        toast = SiteCopy.t(if (added) "pages.read.verseBookmarkSaved" else "pages.read.verseBookmarkRemoved", appLocale)
-                    }
-                },
-                chromeHidden = homeChromeHidden,
-                onChromeHidden = { homeChromeHidden = it },
-                immersiveLandscape = homeLandscape,
-            )
-            ShellTab.MUSIC -> MusicScreen(player = music, onChromeHidden = { musicChromeHidden = it },
-                onBackHome = { musicChromeHidden = false; tab = ShellTab.HOME },
-                sleepActive = audio.sleepDeadlineMs != null || music.sleepDeadlineMs != null || home.sleepDeadlineMs != null || ambient.sleepDeadlineMs != null,
-                onSleepTimer = { showSleepSheet = true })
-            ShellTab.EXPLORE -> ExploreScreen(
-                size = size, article = exploreArticle, onOpenArticle = { exploreArticle = it },
-                auth = auth, locale = appLocale, onOpenLogin = { authRoute = "login" },
-                onOpenSettings = { showMenu = true },
-                activity = activity, onSignOut = { scope.launch { syncEngine.prepareSignOut(); auth.signOut() } },
-                achievements = achievements, onOpenAchievements = { showAchievements = true },
-                favorites = bookmarks.list,
-                bookmarks = bookmarks,
-                highlights = highlights,
-                onOpenVerse = { id, ch, v ->
-                    BibleCatalog.book(id)?.let { b ->
-                        planFlowActive = false; listenBook = null; chapterFromPlan = false; chapterFromHome = false; xrefReturnOrigin = null; pickingBook = null
-                        focusVerse = v; focusKeyword = null; chapter = ch; searchReturnQuery = null; openedBook = b; tab = ShellTab.READ
-                    }
-                },
-                onOpenFavorites = { showFavorites = true; tab = ShellTab.READ },
-                onOpenChapter = { id, ch ->
-                    BibleCatalog.book(id)?.let { b ->
-                        planFlowActive = false; listenBook = null; chapterFromPlan = false; chapterFromHome = false; xrefReturnOrigin = null; pickingBook = null; chapter = ch; searchReturnQuery = null; openedBook = b; tab = ShellTab.READ
-                    }
-                })
-            ShellTab.PLAN -> if (showSearch) SearchScreen(
-                locale = displayLocale,
-                prefs = searchPrefs, translationId = translation.id, size = size, chapterRef = searchRef,
-                onBack = { showSearch = false },
-                onOpenHit = { hit, keyword ->
-                    // 播放页坞的搜索键：搜到的章在读经 Tab 打开，返回回计划页
-                    showSearch = false
-                    BibleCatalog.book(hit.bookId)?.let { b ->
-                        planFlowActive = false; listenBook = null; pickingBook = null; chapterFromPlan = true; planFlowListen = false
-                        focusVerse = hit.verse; focusKeyword = keyword; searchReturnQuery = keyword; chapter = hit.chapter; openedBook = b; tab = ShellTab.READ
-                    }
-                })
-            else when (planRoute) {
-                "devotional" -> DevotionalScreen(
-                    date = devotionalDate, onDate = { devotionalDate = it }, player = devotional, size = size,
-                    theme = me.askbible.native_.ui.LocalParchment.current, onBack = { planRoute = "play" },
-                    onOpenChapter = { id, ch ->
-                        // 出处 → 读经 Tab 开那一章；返回回到灵修页（chapterFromPlan 让返回键回计划 Tab）
-                        BibleCatalog.book(id)?.let { b ->
-                            planFlowActive = false; listenBook = null; pickingBook = null; chapterFromPlan = true; planFlowListen = false
-                            focusVerse = null; focusKeyword = null; chapter = ch; searchReturnQuery = null; openedBook = b; tab = ShellTab.READ
-                        }
-                    })
-                "plans" -> PlansListScreen(plans, onOpenPlan = { planDetailId = it; planRoute = "detail" }, onBack = { planRoute = "play" },
-                    onOpenArticle = { slug -> exploreArticle = ExploreArticles.article(context, slug); tab = ShellTab.EXPLORE })
-                "detail" -> PlanDetailScreen(plans, planDetailId,
-                    onBack = { planRoute = "plans" }, onOpenPlan = { planDetailId = it },
-                    onOpenChapter = { chapterFromPlan = true; planFlowListen = false; planFlowActive = false; listenBook = null; openPlanChapter(it, false); tab = ShellTab.READ },
-                    onGoHome = { planRoute = "play" })
-                else -> PlanPlayScreen(plans, audio, appLocale, planPageQueue, planActiveIndex, planActivePlaying,
-                    viewAhead = planViewAhead, onViewAhead = { planViewAhead = it }, cursor = planCursor, onCursor = { planCursor = it },
-                    onPlayChapter = { planPlay(it) }, onReadChapter = { planRead(it) },
-                    onOpenPlans = { planRoute = "plans" },
-                    bookLabel = bookLabel,
-                    onConfirmDay = { plans.setAheadDays(planContentAhead); planViewAhead = 0 },
-                    onStageSet = { planViewAhead = 0; planCursor = 0 }, habitDates = activity.completedDateSet,
-                    autoReadDevotional = autoReadDevotional,
-                    onAutoReadDevotional = { autoReadDevotional = it; devotionalPrefs.edit().putBoolean("after-reading", it).apply() },
-                    showDevotional = me.askbible.native_.data.SolidJoys.availableFor(appLocale, auth.isAdmin), devotionalPlayer = devotional,
-                    onOpenDevotional = { devotionalDate = it; planRoute = "devotional" },
-                    onRetryDevotional = { me.askbible.native_.data.SolidJoys.ensureLoaded(context, appLocale) })
-            }
-            ShellTab.READ -> if (showSearch) SearchScreen(
-                locale = displayLocale,
-                prefs = searchPrefs, translationId = translation.id, size = size, chapterRef = searchRef,
-                onBack = { showSearch = false },
-                onOpenHit = { hit, keyword ->
-                    showSearch = false
-                    BibleCatalog.book(hit.bookId)?.let { b ->
-                        planFlowActive = false; listenBook = null; chapterFromPlan = false; chapterFromHome = false; xrefReturnOrigin = null; pickingBook = null
-                        focusVerse = hit.verse
-                        focusKeyword = keyword.ifEmpty { null }
-                        searchReturnQuery = keyword.ifEmpty { null }
-                        chapter = hit.chapter; openedBook = b
-                    }
-                })
-            else if (showFavorites) FavoritesScreen(
-                locale = displayLocale,
-                bookmarks = bookmarks,
-                highlights = highlights,
-                size = size,
-                onBack = { showFavorites = false },
-                onOpen = { item ->
-                    showFavorites = false
-                    BibleCatalog.book(item.bookId)?.let { b ->
-                        planFlowActive = false; listenBook = null; chapterFromPlan = false; chapterFromHome = false; xrefReturnOrigin = null; pickingBook = null
-                        focusVerse = item.verse; focusKeyword = null; chapter = item.chapter; searchReturnQuery = null; openedBook = b
-                    }
-                },
-                onOpenVerse = { bid, ch, vs ->
-                    showFavorites = false
-                    BibleCatalog.book(bid)?.let { b ->
-                        planFlowActive = false; listenBook = null; chapterFromPlan = false; chapterFromHome = false; xrefReturnOrigin = null; pickingBook = null
-                        focusVerse = vs; focusKeyword = null; chapter = ch; searchReturnQuery = null; openedBook = b
-                    }
-                })
-            else if (book == null) CatalogScreen(
-                bookLabel = bookLabel,
-                locale = readChromeLocale,
-                translationLabel = translation.label(appLocale),
-                lastReadTitle = activity.lastPosition?.let { last ->
-                    BibleCatalog.book(last.bookId)?.let { b ->
-                        ReadChrome.chapterTitle(bookLabel(b), last.chapter, readChromeLocale)
-                    }
-                },
-                onLastRead = activity.lastPosition?.let { last ->
-                    BibleCatalog.book(last.bookId)?.let { b ->
-                        {
-                            planFlowActive = false; listenBook = null; chapterFromPlan = false; chapterFromHome = false; xrefReturnOrigin = null
-                            pickingBook = null; focusVerse = null; focusKeyword = null
-                            chapter = last.chapter; searchReturnQuery = null; openedBook = b
-                        }
-                    }
-                },
-                size = size,
-                onOpenBook = { pickerShowBooks = false; pickingBook = it },
-                onOpenSettings = { showTranslationPanel = true },
-                onSizeUp = { size.next?.let { size = it } },
-                onSizeDown = { size.previous?.let { size = it } },
-                onOpenSearch = { searchRef = null; showSearch = true },
-                onOpenFavorites = { showFavorites = true },
-            )
-            else {
-                LaunchedEffect(book.id, chapter) {
-                    activity.recordOpened(book.id, chapter, book.name(displayLocale))
-                    achievements.noteChapterOpened(book.id, chapter)
-                }
-                ChapterScreen(
-                    onReachedEnd = {
-                        achievements.noteChapterRead(book.id, chapter)
-                        RatePrompt.maybeAsk(context, achievements.chaptersReadCount)
-                    },
-                    sermonPlayer = devotional,
-                    onVersesRead = { achievements.noteVersesRead(it) },
-                    highlights = highlights.chapter(translation.id, book.id, chapter),
-                    paintColor = if (highlighting && !erasing) highlightColor else null,
-                    eraseMode = highlighting && erasing,
-                    onPaint = { verse, range ->
-                        highlights.paint(translation.id, book.id, chapter, verse, range,
-                                         if (erasing) null else highlightColor)
-                    },
-                    selectedVerses = selectedVerses,
-                    onToggleSelection = { v ->
-                        selectedVerses = if (v in selectedVerses) selectedVerses - v else selectedVerses + v
-                    },
-                    locale = displayLocale,
-                    uiLocale = appLocale,
-                    foreignText = ReadDisplayLocale.isForeign(translation.language),
-                    bookId = book.id,
-                    bookName = bookLabel(book),
-                    chapter = chapter,
-                    verses = data.verses,
-                    translationId = translation.id,
-                    translationLabel = translation.label(appLocale),
-                    secondaryLabel = secondary?.label(appLocale),
-                    onSelectSize = { size = it },
-                    onToggleBilingual = { on ->
-                        if (on) {
-                            val defaultSecId = if (translation.isZh) "web-en" else "cuv-simp"
-                            ScriptureTranslation.find(defaultSecId)?.let {
-                                secondary = it
-                                translationPrefs.write(translation, it)
-                            }
-                        } else {
-                            secondary = null
-                            translationPrefs.write(translation, null)
+        val stateKey = if (tab == ShellTab.HOME || tab == ShellTab.MUSIC) tab.name else "KERNEL_HOST"
+        tabState.SaveableStateProvider(stateKey) {
+            when (tab) {
+                ShellTab.HOME -> HomeScreen(
+                    verse = home.verse,
+                    textScale = naturePrefs.textScale,
+                    sceneId = naturePrefs.sceneId,
+                    scenes = NatureScenes.sortedByUsage(naturePrefs.usage),
+                    liveVideo = naturePrefs.liveVideo,
+                    ambientSlotId = ambient.slotId,
+                    voiceOn = home.voiceOn,
+                    voiceAvailable = home.voiceAvailable,
+                    playingAlbum = if (music.isPlaying) music.track?.album else null,
+                    selectedAlbum = music.album,
+                    ambientVolume = ambient.volume, onAmbientVolume = { ambient.volume = it },
+                    onChooseAlbum = { music.selectAlbum(it) },
+                    onOpenMusic = { homeChromeHidden = false; tab = ShellTab.MUSIC },
+                    onNextMusic = { music.next() },
+                    sleepTimerMinutes = sleepTimerMinutes,
+                    onSelectScene = { id ->
+                        if (id != naturePrefs.sceneId) {
+                            naturePrefs.bumpUsage(id)
+                            naturePrefs.selectScene(id)
+                            if (ambient.isOn) NatureScenes.scene(id)?.defaultAmbient?.let { ambient.start(it) }
                         }
                     },
-                    onOpenChapterPicker = { pickerShowBooks = false; pickingBook = book },
-                    xrefReturnLabel = xrefReturnOrigin?.let { (ob, oc, ov) -> "${ob.name(displayLocale)} $oc:$ov" },
-                    onReturnXrefOrigin = {
-                        xrefReturnOrigin?.let { (ob, oc, ov) ->
-                            xrefReturnOrigin = null
-                            focusKeyword = null
-                            focusVerse = ov
-                            chapter = oc
-                            openedBook = ob
+                    onSwipeScene = { step ->
+                        val all = NatureScenes.scenes
+                        if (all.size > 1) {
+                            val i = all.indexOfFirst { it.id == naturePrefs.sceneId }.coerceAtLeast(0)
+                            val next = all[Math.floorMod(i + step, all.size)]
+                            naturePrefs.selectScene(next.id)
+                            if (ambient.slotId != null) next.defaultAmbient?.let { ambient.start(it) }
                         }
                     },
-                    loading = data.loading, failed = data.failed, onRetry = { reloadToken += 1 },
-                    xrefVerses = data.xrefs,
-                    size = size,
-                    activeVerse = audio.activeVerse,
-                    activeVerseProgress = audio.activeVerseProgress,
-                    onBack = {
-                        xrefReturnOrigin = null
-                        openedBook = null
-                        if (chapterFromHome) {
-                            chapterFromHome = false
-                            tab = ShellTab.HOME
-                        } else {
-                            if (chapterFromPlan) { chapterFromPlan = false; planFlowListen = true; tab = ShellTab.PLAN; if (!planFlowActive) listenBook = null }
-                            else { audio.pause(); planFlowActive = false; listenBook = null }
-                            searchReturnQuery?.let { q -> searchReturnQuery = null; searchPrefs.resumeQuery = q; showSearch = true }
+                    onToggleLiveVideo = { naturePrefs.toggleLiveVideo(!naturePrefs.liveVideo) },
+                    onToggleAmbient = { id -> if (ambient.slotId == id) ambient.stop() else ambient.start(id) },
+                    onBumpTextScale = { naturePrefs.bumpTextScale(it) },
+                    onCycleSleepTimer = { setSleepTimerAll(NatureScenes.cycleSleepTimer(sleepTimerMinutes)) },
+                    onToggleVoice = { home.toggleVoice() },
+                    onPressAlbum = { album ->
+                        if (music.isPlaying && music.track?.album == album) music.pause()
+                        else { val wasPlaying = music.isPlaying; music.selectAlbum(album); if (!wasPlaying) music.toggle() }
+                    },
+                    onOpenMenu = { showMenu = true },
+                    onOpenVerseContext = {
+                        val loc = me.askbible.native_.data.GoldenVerseAudioSource.parseVerseKey(home.verseKey)
+                        val b = loc?.let { BibleCatalog.book(it.bookId) }
+                        if (loc != null && b != null) {
+                            planFlowActive = false; listenBook = null; chapterFromPlan = false; chapterFromHome = true; xrefReturnOrigin = null
+                            pickingBook = null; showSearch = false; showFavorites = false; searchReturnQuery = null
+                            focusKeyword = null; focusVerse = loc.verse; chapter = loc.chapter; openedBook = b; tab = ShellTab.READ
                         }
                     },
-                    onOpenPanorama = { panoramaLocate += 1; tab = ShellTab.MAP },
-                    onOpenSettings = { showTranslationPanel = true },
-                    onSizeUp = { size.next?.let { size = it } },
-                    onSizeDown = { size.previous?.let { size = it } },
-                    isPlaying = audio.isPlaying,
-                    contrast = data.contrast,
-                    onTapVerse = { xrefVerse = it },
-                    bookmarked = bookmarks.bookmarkedVerses(translation.id, book.id, chapter),
-                    focusVerse = focusVerse,
-                    focusKeyword = focusKeyword,
-                    onDoubleTapVerse = { v ->
-                        val added = bookmarks.toggle(book.id, book.name(displayLocale), chapter, v.number, translation.id, v.text)
-                        if (added) copyText(context, VerseShareText.clipboard(book.name(displayLocale), chapter, v.number, v.text))
-                        toast = SiteCopy.t(if (added) "pages.read.verseBookmarkSaved" else "pages.read.verseBookmarkRemoved", appLocale)
+                    onBookmarkVerse = {
+                        val loc = me.askbible.native_.data.GoldenVerseAudioSource.parseVerseKey(home.verseKey)
+                        val b = loc?.let { BibleCatalog.book(it.bookId) }
+                        if (loc != null && b != null) {
+                            val added = bookmarks.toggle(b.id, b.name(displayLocale), loc.chapter, loc.verse, translation.id, home.verse.text)
+                            if (added) copyText(context, "${home.verse.reference} ${home.verse.text}")
+                            toast = SiteCopy.t(if (added) "pages.read.verseBookmarkSaved" else "pages.read.verseBookmarkRemoved", appLocale)
+                        }
                     },
-                    onLongPressVerse = { actionVerse = it },
-                    onOpenSearch = { searchRef = SearchChapterRef(book.id, chapter); showSearch = true },
-                    onOpenFavorites = { showFavorites = true },
-                    onOpenCatalog = { searchReturnQuery = null; xrefReturnOrigin = null; chapterFromHome = false; openedBook = null; audio.pause(); planFlowActive = false; listenBook = null; chapterFromPlan = false },
-                    onNavigate = { id, ch ->
-                        BibleCatalog.book(id)?.let { b -> planFlowActive = false; listenBook = null; chapterFromPlan = false; chapterFromHome = false; xrefReturnOrigin = null; chapter = ch; openedBook = b }
-                    },
-                    achievements = achievements,
+                    chromeHidden = homeChromeHidden,
+                    onChromeHidden = { homeChromeHidden = it },
+                    immersiveLandscape = homeLandscape,
                 )
+                ShellTab.MUSIC -> MusicScreen(
+                    player = music,
+                    onChromeHidden = { musicChromeHidden = it },
+                    onBackHome = { musicChromeHidden = false; tab = ShellTab.HOME },
+                    sleepActive = audio.sleepDeadlineMs != null || music.sleepDeadlineMs != null || home.sleepDeadlineMs != null || ambient.sleepDeadlineMs != null,
+                    onSleepTimer = { showSleepSheet = true },
+                )
+                ShellTab.MAP, ShellTab.PLAN, ShellTab.READ, ShellTab.EXPLORE -> {
+                    val activeBookId = openedBook?.id ?: activity.lastPosition?.bookId ?: "JHN"
+                    val activeChap = if (openedBook != null) chapter else (activity.lastPosition?.chapter ?: 1)
+                    val kernelRoute = when (tab) {
+                        ShellTab.MAP -> "/panorama"
+                        ShellTab.PLAN -> "/plan"
+                        ShellTab.READ -> "/read/$activeBookId/$activeChap"
+                        ShellTab.EXPLORE -> exploreArticle?.slug?.takeIf { it.isNotEmpty() }?.let { "/explore/$it" } ?: "/explore"
+                        else -> "/"
+                    }
+                    val dockExtraDp = if (showDock || showPlanDock || showDevotionalDock) ShellMetrics.dockContentHeight.toInt() else 0
+                    val bottomPadDp = (ShellMetrics.tabRowHeight.dp + shellTabBarBottomInset()).value.toInt() + dockExtraDp + 20
+                    AppPackWebView(
+                        initialRoute = kernelRoute,
+                        locale = appLocale,
+                        currentBook = activeBookId,
+                        currentChapter = activeChap,
+                        locateRequest = panoramaLocate,
+                        bottomInsetDp = bottomPadDp,
+                        chapterAudio = audio,
+                        musicPlayer = music,
+                        homeController = home,
+                        ambientPlayer = ambient,
+                        authStore = auth,
+                        translationDownloader = downloader,
+                        onSetSleepTimer = { mins -> setSleepTimerAll(mins) },
+                        onPlayChapter = { bId, ch, _ ->
+                            BibleCatalog.book(bId)?.let { b ->
+                                openedBook = b
+                                chapter = ch
+                                loadChapterAudioNow(b, ch, autoPlay = true)
+                            }
+                        },
+                        onAuthSignIn = { authRoute = "login" },
+                        onAuthSignOut = { scope.launch { syncEngine.prepareSignOut(); auth.signOut() } },
+                        onSetTheme = { mode ->
+                            context.getSharedPreferences("askbible.appearance", android.content.Context.MODE_PRIVATE)
+                                .edit().putString("mode", mode).apply()
+                        },
+                        onOpenChapter = { bId, ch ->
+                            BibleCatalog.book(bId)?.let { b ->
+                                openedBook = b
+                                chapter = ch
+                                activity.recordOpened(b.id, ch, b.name(displayLocale))
+                                achievements.noteChapterOpened(b.id, ch)
+                            }
+                            if (tab != ShellTab.READ) tab = ShellTab.READ
+                        },
+                        onSelectTab = { tabId ->
+                            when (tabId) {
+                                "home" -> tab = ShellTab.HOME
+                                "panorama" -> tab = ShellTab.MAP
+                                "plan" -> tab = ShellTab.PLAN
+                                "read" -> tab = ShellTab.READ
+                                "explore" -> tab = ShellTab.EXPLORE
+                            }
+                        },
+                        onBack = { tab = ShellTab.HOME },
+                    )
+                }
             }
         }
-
-        } // retain each tab’s reading position and panorama expansion
 
         // RN：只有读经坞出现时才在坞 + 底栏后面铺羊皮（整屏图钉在屏幕底，与页面底图像素重合，看不出接缝）；
         // 其余羊皮页底栏透明，正文靠 parchmentFade 在底栏前渐隐 —— 之前整块铺一层会在坞顶露出一条硬边
@@ -1205,6 +1020,7 @@ private fun RootScreen() {
                             (context as? android.app.Activity)?.let { PlayUpdateGate.checkManual(it) }
                         } else null
                         val packOutcome = withContext(Dispatchers.IO) {
+                            runCatching { AppPackStore.refreshSync(context, force = true) }
                             PackStore.refreshInstalledPacksSync(context, force = true)
                         }
                         val checkedAt = formatLocalTimestamp()

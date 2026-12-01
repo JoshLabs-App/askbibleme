@@ -1,0 +1,22 @@
+# AskBible.me · 边缘薄 SEO 与唯一纯静态内核托管 Worker（正式站 askbible-web）
+# 部署：bash scripts/deploy-direct.sh
+
+name = "askbible-web"
+main = "src/index.js"
+compatibility_date = "2026-11-10"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = true
+
+routes = [{ pattern = "askbible.me", custom_domain = true }]
+
+[assets]
+directory = "../../dist-edge-assets"
+binding = "ASSETS"
+html_handling = "none"
+not_found_handling = "none"
+run_worker_first = true
+
+[[services]]
+binding = "ASKBIBLE_SYNC"
+service = "askbible-sync"

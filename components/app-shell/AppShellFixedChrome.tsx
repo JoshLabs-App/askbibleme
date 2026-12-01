@@ -77,19 +77,11 @@ export function AppShellFixedChrome({ children }: Props) {
   return (
     <div
       className={[
-        "app-shell-fixed-chrome-outer fixed inset-0 z-[1] flex w-full flex-col overflow-x-hidden overflow-y-visible isolate",
+        "app-shell-fixed-chrome-outer fixed inset-x-0 top-0 z-[1] flex w-full flex-col overflow-x-hidden overflow-y-visible isolate",
         parchmentShell || scenesSurface ? "" : "bg-canvas",
       ]
         .filter(Boolean)
         .join(" ")}
-      style={{
-        /**
-         * 须用 **动态** 视口高，勿单用 `lvh`：`lvh` 为地址栏收起后的「最大」高，首屏带 chrome 时
-         * 壳 `min-height` 会高于实际可视区，flex 底栏被顶到屏外（iOS / Android 常见只露底栏一小条）。
-         * `max(100dvh, 100svh)`：Android 上 `100dvh` 偶发小于可见区时，用 `svh` 抬高下限，减少顶缘露底。
-         */
-        minHeight: "max(100dvh, 100svh)",
-      }}
     >
       {parchmentShell ? (
         <div aria-hidden className="app-shell-parchment-backdrop pointer-events-none absolute inset-0 z-0" />

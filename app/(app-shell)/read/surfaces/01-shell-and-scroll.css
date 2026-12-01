@@ -26,7 +26,10 @@
   overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: max(
+    calc(5.75rem + env(safe-area-inset-bottom, 0px)),
+    calc(var(--shell-bottom-dock-clearance, 0px) + 1rem)
+  );
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0,
@@ -105,14 +108,20 @@
 .read-bible-parchment-scroll:has(.read-chapter-header) {
   --read-parchment-edge-fade-top: 56px;
   --read-parchment-edge-fade-bottom: 0px;
-  padding-bottom: calc(12.25rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: max(
+    calc(13.5rem + env(safe-area-inset-bottom, 0px)),
+    calc(var(--shell-bottom-dock-clearance, 0px) + 1.5rem)
+  );
 }
 
 html[data-shell-scripture-dock="1"] .read-bible-parchment-scroll,
 html[data-plan-play-dock="1"] .read-bible-parchment-scroll,
 .read-bible-parchment-scroll:has(.read-plan-play-screen__dock--active) {
   --read-parchment-edge-fade-bottom: 0px;
-  padding-bottom: calc(12.25rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: max(
+    calc(13.5rem + env(safe-area-inset-bottom, 0px)),
+    calc(var(--shell-bottom-dock-clearance, 0px) + 1.5rem)
+  );
 }
 
 html[data-plan-play-dock="1"] .read-bible-parchment-scroll {

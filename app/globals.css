@@ -74,6 +74,18 @@
    * 不设底栏槽占位；自然页路由叠在视频上，其它页为 fixed 浮层。回退 `calc(100dvh - slot)` 中 slot 多为 0。
    */
   --home-bottom-nav-slot: 0px;
+  --shell-bottom-dock-clearance: 0px;
+}
+
+/**
+ * 壳层外框严格锁在当前可视视口高度（`100dvh`；不支持 `dvh` 的旧电视回退 `100vh`）。
+ * 禁止使用 `bottom: 0` + `min-height`：安卓浏览器地址栏/底栏展开时 `inset: 0` 会按 `100lvh` 撑高外框，
+ * 导致内层羊皮卷滚动区底边伸入浏览器工具栏后方、章末内容被固定播放坞遮挡。
+ */
+.app-shell-fixed-chrome-outer {
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
 }
 
 /** Google Material Icons（与 App `ShellMaterialIcon` 同 ligature 名） */

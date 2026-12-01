@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ReadChapterActionChrome } from "@/components/bible/ReadChapterActionChrome";
 import { ReadChapterCatalogQuickPicker } from "@/components/bible/ReadChapterCatalogQuickPicker";
 import { ReadScriptureAudioDockStrip } from "@/components/bible/ReadScriptureAudioDockStrip";
@@ -21,6 +21,10 @@ import {
   shellTabMaterialIcon,
   type ShellTabMaterialIconName,
 } from "@/lib/shell/shell-chrome-icons";
+import {
+  computeShellBottomDockClearancePx,
+  SHELL_BOTTOM_DOCK_CLEARANCE_VAR,
+} from "@/lib/shell/shell-bottom-dock-clearance";
 import { WEB_APP_HOME_PATH, isWebAppHomePath } from "@/lib/web-app-home-path";
 
 type NavItemDef = {
@@ -198,6 +202,7 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
   }, []);
 
   const anyFullDock = showFullScriptureDock || (isPlanPlay && planDockPresent);
+  const outerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (readChapterRoute === null) setReadCatalogOpen(false);
@@ -215,6 +220,53 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
       root.removeAttribute("data-shell-scripture-dock");
     };
   }, [placement, anyFullDock]);
+
+  useLayoutEffect(() => {
+    if (placement !== "fixedShell") return;
+    const root = document.documentElement;
+    const navEl = outerRef.current;
+    if (!navEl) return;
+
+    const syncClearance = () => {
+      const navRect = navEl.getBoundingClientRect();
+      const scrollEl =
+        document.querySelector<HTMLElement>(".read-bible-parchment-scroll") ??
+        document.querySelector<HTMLElement>("[data-app-shell-scroll]");
+      const coveredPx = computeShellBottomDockClearancePx({
+        viewportHeight: window.innerHeight || 0,
+        scrollBottom: scrollEl ? scrollEl.getBoundingClientRect().bottom : 0,
+        navTop: navRect.top,
+        navBottom: navRect.bottom,
+        navHeight: navRect.height,
+      });
+      if (coveredPx > 0) {
+        root.style.setProperty(SHELL_BOTTOM_DOCK_CLEARANCE_VAR, `${coveredPx}px`);
+      } else {
+        root.style.removeProperty(SHELL_BOTTOM_DOCK_CLEARANCE_VAR);
+      }
+    };
+
+    syncClearance();
+    const raf = requestAnimationFrame(syncClearance);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncClearance) : null;
+    ro?.observe(navEl);
+    const scrollEl =
+      document.querySelector<HTMLElement>(".read-bible-parchment-scroll") ??
+      document.querySelector<HTMLElement>("[data-app-shell-scroll]");
+    if (scrollEl) ro?.observe(scrollEl);
+    window.addEventListener("resize", syncClearance);
+    window.visualViewport?.addEventListener("resize", syncClearance);
+    window.visualViewport?.addEventListener("scroll", syncClearance);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ro?.disconnect();
+      window.removeEventListener("resize", syncClearance);
+      window.visualViewport?.removeEventListener("resize", syncClearance);
+      window.visualViewport?.removeEventListener("scroll", syncClearance);
+      root.style.removeProperty(SHELL_BOTTOM_DOCK_CLEARANCE_VAR);
+    };
+  }, [placement, pathname, anyFullDock, scriptureActive]);
 
   const outer =
     placement === "fixedShell"
@@ -340,18 +392,10 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
       />
     ) : null;
 
-  const isVideoStage = placement === "videoStage";
-  const onScenerySurface =
-    isVideoStage ||
-    pathname === "/music" ||
-    pathname.startsWith("/music/") ||
-    pathname === "/scenes" ||
-    pathname.startsWith("/scenes/");
-
   return (
-    <div className={outer}>
+    <div ref={outerRef} className={outer}>
       {placement === "fixedShell" ? (
-        <div id="askbible-shell-dock-slot" className="flex w-full justify-center" />
+        <div id="askbible-shell-dock-slot" className="flex w-full justify-center empty:hidden" />
       ) : null}
       {showFullScriptureDock ? (
         <ReadScriptureAudioDockStrip placement={placement} />
@@ -360,10 +404,7 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
       ) : null}
       <ReadChapterActionChrome />
       <nav
-        className={[
-          "home-bottom-nav__bar pointer-events-auto",
-          onScenerySurface ? "home-bottom-nav__bar--scenery" : "home-bottom-nav__bar--parchment",
-        ].join(" ")}
+        className="home-bottom-nav__bar home-bottom-nav__bar--parchment pointer-events-auto"
         aria-label={t("nav.mainLabel")}
       >
         {navItems.map(renderIconLink)}

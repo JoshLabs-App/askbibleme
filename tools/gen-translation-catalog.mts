@@ -47,7 +47,7 @@ const catalogMod = pureModule("apps/askbible-mobile/src/api/fetchBibleTranslatio
   `const AsyncStorage: any = { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} };\n` +
   `const getAskBibleBaseUrl = () => "https://askbible.me"; const toAbsoluteUrl = (_b: string, s: string) => s; const isMobileBundledOnly = () => true;\n` +
   `const fetchWithTimeout = async () => { throw new Error("no network in generator"); };\n` +
-  `const BUNDLED_SCRIPTURE_TRANSLATION_IDS = ["cuv-simp", "cuv-trad", "web-en", "ust-en"];\ntype BibleTranslationMeta = any; type BibleTranslationsIndex = any;`);
+  `const BUNDLED_SCRIPTURE_TRANSLATION_IDS = ["cuv-simp", "cuv-trad", "web-en"];\ntype BibleTranslationMeta = any; type BibleTranslationsIndex = any;`);
 const constantsMod = pureModule("apps/askbible-mobile/src/read/readBibleSettingsPanelConstants.ts",
   `const toZhTwText = ${toZhTw.toString().replace(/^function toZhTw/, "function")};\n` +
   `const PHRASES: any = ${JSON.stringify(PHRASES)}; const CHAR_MAP: any = ${JSON.stringify(CHAR_MAP)}; const FIXUPS: any = ${JSON.stringify(FIXUPS)};`);
@@ -81,7 +81,7 @@ for (const t of index.translations as any[]) {
   const id = String(t.id);
   let delivery: Entry["delivery"] | null = null;
   const download = r2Url(id);
-  if (t.bundled && ["cuv-simp", "cuv-trad", "web-en", "ust-en"].includes(id)) delivery = "bundled";
+  if (t.bundled && ["cuv-simp", "cuv-trad", "web-en"].includes(id)) delivery = "bundled";
   else if (download) delivery = "download";
   else if (t.provider === "youversion" && (t.remoteId || versionInfo[id])) delivery = "online";
   if (!delivery) { skipped.push(id); continue; }

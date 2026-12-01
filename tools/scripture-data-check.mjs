@@ -28,7 +28,7 @@ execFileSync("swiftc", ["-O", "-swift-version", "5",
 const report = JSON.parse(execFileSync(bin, [RES], { encoding: "utf8" }));
 
 const problems = [...report.errors];
-const EXPECTED_IDS = ["cuv-simp", "cuv-trad", "web-en", "ust-en"];
+const EXPECTED_IDS = ["cuv-simp", "cuv-trad", "web-en"];
 
 if (report.translations.length !== EXPECTED_IDS.length) {
   problems.push(`只打开了 ${report.translations.length} / ${EXPECTED_IDS.length} 个译本`);

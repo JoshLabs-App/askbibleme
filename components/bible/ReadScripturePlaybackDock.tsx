@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
 import { ScriptureSpeedRateIcon } from "@/components/bible/ScriptureSpeedRateIcon";
@@ -67,9 +67,36 @@ export function ReadScripturePlaybackDock({
   readIconName = "menu-book",
   readAccessibilityLabel,
 }: Props) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [dragFraction, setDragFraction] = useState<number | null>(null);
+  const [firstTimeSetupDone, setFirstTimeSetupDone] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return window.localStorage.getItem("askbible:first-audio-prepared:v1") === "1";
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    if (playing && durationSec > 0 && !firstTimeSetupDone) {
+      setFirstTimeSetupDone(true);
+      try {
+        window.localStorage.setItem("askbible:first-audio-prepared:v1", "1");
+      } catch {
+        // Ignore storage error
+      }
+    }
+  }, [playing, durationSec, firstTimeSetupDone]);
+
+  const showFirstTimePreparing = Boolean((preparing || busy) && !firstTimeSetupDone);
+  const firstTimeLabel =
+    locale === "en"
+      ? "First-time setup: preparing audio data…"
+      : locale === "zh-TW"
+        ? "首次準備資料中…"
+        : "首次准备资料中…";
 
   const durOk = durationSec > 0.05 && Number.isFinite(durationSec);
   const prog = durOk ? clamp01(currentSec / durationSec) : 0;
@@ -106,6 +133,11 @@ export function ReadScripturePlaybackDock({
         .join(" ")}
       aria-label={t("playback.scriptureDockLabel")}
     >
+      {showFirstTimePreparing ? (
+        <p className="m-0 pb-0.5 text-center text-[11px] font-medium text-[var(--ab-ink-secondary)]">
+          {firstTimeLabel}
+        </p>
+      ) : null}
       {/* 进度行：对齐 iOS PlaybackDock.swift（左时间 · 3px 细进度轨 44px 触控高 · 右总时长） */}
       <div className="flex min-h-[23px] items-center gap-2 px-1 pb-0.5 text-[12px] font-medium tabular-nums text-[var(--ab-ink-secondary)]">
         <span className="min-w-[36px] shrink-0">{formatClock(currentSec)}</span>

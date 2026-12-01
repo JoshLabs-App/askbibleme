@@ -146,7 +146,8 @@ apps/askbible-android/.gradle
 /apps/askbible-ios/AskBible/Resources/track-*.mp3
 /apps/askbible-android/app/src/main/assets/music/
 
-# 原生 App 的跟读时间轴库（6.5MB 产物）：npm run build:verse-timings 从 RN 的 verse-timings-bundle.json 生成
+# 跟读时间轴库（6.5MB 产物，首次播放按需从 R2 拉取，不随安装包内置）：npm run build:verse-timings 生成
+/data/bible/sqlite/verse-timings.sqlite
 /apps/askbible-ios/AskBible/Resources/verse-timings.sqlite
 /apps/askbible-android/app/src/main/assets/verse-timings.sqlite
 

@@ -25,7 +25,13 @@ final class VerseTimingDatabase {
             let candidate = directory.appendingPathComponent("verse-timings.sqlite")
             resolved = FileManager.default.fileExists(atPath: candidate.path) ? candidate : nil
         } else {
-            resolved = Bundle.main.url(forResource: "verse-timings", withExtension: "sqlite")
+            let docCandidate = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+                .appendingPathComponent("verse-timings.sqlite")
+            if FileManager.default.fileExists(atPath: docCandidate.path) {
+                resolved = docCandidate
+            } else {
+                resolved = Bundle.main.url(forResource: "verse-timings", withExtension: "sqlite")
+            }
         }
         guard let url = resolved else { return nil }
         var db: OpaquePointer?

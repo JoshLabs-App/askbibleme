@@ -242,7 +242,6 @@ async function main() {
   copyDirShallow(path.join(cwd, "public", "branding"), path.join(cwd, "kernel", "public", "branding"));
   copyDirShallow(path.join(cwd, "public", "images"), path.join(cwd, "kernel", "public", "images"));
   copyDirShallow(path.join(cwd, "public", "auth"), path.join(cwd, "kernel", "public", "auth"));
-  copyDirShallow(path.join(cwd, "public", "jd"), path.join(cwd, "kernel", "public", "jd"), (_n, st) => st.size <= 350_000);
   copyDirShallow(path.join(cwd, "public", "read", "post-reading"), path.join(cwd, "kernel", "public", "read", "post-reading"));
   for (const bgName of [
     "parchment-scroll-bg.webp",

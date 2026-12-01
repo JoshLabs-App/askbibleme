@@ -20,7 +20,7 @@ struct TranslationReport: Encodable {
 let dir = URL(fileURLWithPath: CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : ".")
 var report = Report()
 
-for id in ["cuv-simp", "cuv-trad", "web-en", "ust-en"] {
+for id in ["cuv-simp", "cuv-trad", "web-en"] {
     do {
         let db = try ScriptureDatabase(translationId: id, directory: dir)
         let gen1 = try db.loadChapter(bookId: "GEN", chapter: 1)

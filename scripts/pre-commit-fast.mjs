@@ -52,6 +52,14 @@ if ((colorRes.status ?? 1) !== 0) {
   process.exit(colorRes.status ?? 1);
 }
 
+const sizeRes = spawnSync(process.execPath, [resolve(rootDir, 'tools/check-app-size.mjs')], {
+  cwd: rootDir,
+  stdio: 'inherit',
+});
+if ((sizeRes.status ?? 1) !== 0) {
+  process.exit(sizeRes.status ?? 1);
+}
+
 // 3. 暂存 TS/TSX/JS/MJS 秒级语法速检（esbuild transformSync + node --check）
 const tsFiles = stagedFiles.filter(
   (rel) => /\.(ts|tsx|mts)$/.test(rel) && !rel.endsWith('.d.ts') && existsSync(resolve(rootDir, rel)),

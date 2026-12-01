@@ -20,7 +20,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const IOS = path.join(ROOT, "apps/askbible-ios/AskBible");
-if (!existsSync(path.join(IOS, "Resources/verse-timings.sqlite"))) {
+const SQLITE_DIR = path.join(ROOT, "data/bible/sqlite");
+if (!existsSync(path.join(SQLITE_DIR, "verse-timings.sqlite"))) {
   execFileSync(process.execPath, [path.join(ROOT, "tools/build-verse-timings-db.mjs")], { stdio: "inherit" });
 }
 
@@ -30,7 +31,7 @@ execFileSync("swiftc", ["-O", "-swift-version", "5",
   path.join(ROOT, "tools/swift-harness/timing/main.swift"),
   "-o", bin], { stdio: "pipe" });
 
-const reports = JSON.parse(execFileSync(bin, [path.join(IOS, "Resources")], { encoding: "utf8" }));
+const reports = JSON.parse(execFileSync(bin, [SQLITE_DIR], { encoding: "utf8" }));
 const problems = [];
 
 /* ---------- 定位算法：iOS ↔ Android ---------- */

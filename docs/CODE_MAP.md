@@ -25,58 +25,6 @@
 
 ## 2. >800 行源码文件精确行号目录（严禁整读，按 `L<N>` 直达）
 
-### `apps/askbible-android/app/src/main/assets/app-pack/jd/app.js`（共 2268 行）
-- `L10` — `const STORAGE_KEY`
-- `L11` — `const LISTENED_KEY`
-- `L12` — `const CURRENT_KEY`
-- `L13` — `const DIRECTORY_KEY`
-- `L14` — `const CATEGORY_KEY`
-- `L15` — `const CATEGORY_SELECT_KEY`
-- `L16` — `const SPEAKER_KEY`
-- `L17` — `const RATE_KEY`
-- `L18` — `const FAVORITES_KEY`
-- `L19` — `const NOTES_KEY`
-- `L20` — `const SESSION_KEY`
-- `L21` — `const SUNDAY_BOOK_FILTER_KEY`
-- `L22` — `const SUNDAY_OCCASION_FILTER_KEY`
-- `L23` — `const SEARCH_QUERY_KEY`
-- `L24` — `const SHARE_QUERY_KEY`
-- `L26` — `const CATEGORY_ORDER`
-- `L27` — `const DEFAULT_CATEGORY`
-- `L28` — `const SPEAKERS`
-- `L34` — `const DEFAULT_SPEAKER`
-- `L35` — `const SPEEDS`
-- `L87` — `const AUDIO_SOURCE_HOSTS`
-- `L96` — `function loadJSON`
-- `L105` — `function saveJSON`
-- `L111` — `function saveCategorySelections`
-
-### `apps/askbible-ios/AskBible/Resources/app-pack.bundle/jd/app.js`（共 2268 行）
-- `L10` — `const STORAGE_KEY`
-- `L11` — `const LISTENED_KEY`
-- `L12` — `const CURRENT_KEY`
-- `L13` — `const DIRECTORY_KEY`
-- `L14` — `const CATEGORY_KEY`
-- `L15` — `const CATEGORY_SELECT_KEY`
-- `L16` — `const SPEAKER_KEY`
-- `L17` — `const RATE_KEY`
-- `L18` — `const FAVORITES_KEY`
-- `L19` — `const NOTES_KEY`
-- `L20` — `const SESSION_KEY`
-- `L21` — `const SUNDAY_BOOK_FILTER_KEY`
-- `L22` — `const SUNDAY_OCCASION_FILTER_KEY`
-- `L23` — `const SEARCH_QUERY_KEY`
-- `L24` — `const SHARE_QUERY_KEY`
-- `L26` — `const CATEGORY_ORDER`
-- `L27` — `const DEFAULT_CATEGORY`
-- `L28` — `const SPEAKERS`
-- `L34` — `const DEFAULT_SPEAKER`
-- `L35` — `const SPEEDS`
-- `L87` — `const AUDIO_SOURCE_HOSTS`
-- `L96` — `function loadJSON`
-- `L105` — `function saveJSON`
-- `L111` — `function saveCategorySelections`
-
 ### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1325 行）
 - `L136` — `object VerseDeepLinkBus`
 - `L138` — `fun deliver`
@@ -96,7 +44,7 @@
 - `L781` — `fun planNext`
 - `L1322` — `fun copyText`
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1263 行）
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1266 行）
 - `L76` — `class NativeMediaBridge`
 - `L199` — `fun configureWebView`
 - `L296` — `fun loadInlinePack`
@@ -411,9 +359,10 @@
 | `tools/book-catalog-parity.mjs` | 102 | 圣经目录三端对拍：书卷号 / id / 中文名 / 章数。 |
 | `tools/build-app-pack.mjs` | 427 | D-47 同源纯静态内核热更包清单生成器与校验门禁（pack-manifest.json） |
 | `tools/build-edge-assets.mjs` | 80 | 组装 Cloudflare Workers Static Assets 发布目录（dist-edge-assets/）： |
-| `tools/build-verse-timings-db.mjs` | 81 | 从真源 `public/verse-timings/`（cuv-v20 / cuv-simp 根级 / web-en）直接生成原生侧 SQLit |
+| `tools/build-verse-timings-db.mjs` | 78 | 从真源 `public/verse-timings/`（cuv-v20 / cuv-simp 根级 / web-en）直接生成原生侧 SQLit |
 | `tools/build-web-pack.mjs` | 766 | D-44 同源离线 UI 胶囊生成器（web-pack.json） |
 | `tools/chapter-audio-check.mjs` | 112 | 整章朗读音源自检。 |
+| `tools/check-app-size.mjs` | 134 | App 安装包与随包资源体积硬门禁（tools/check-app-size.mjs） |
 | `tools/check-contracts.mjs` | 405 | D-47 三端 NativeBridge 双向契约与热更协议静态门禁（tools/check-contracts.mjs） |
 | `tools/endpoints-live-check.mjs` | 58 | 防封换线的联网自检（docs/anti-block-endpoints.md）。要联网，所以不进 check:native。 |
 | `tools/endpoints-sync.mjs` | 91 | 防封换线的候选域表（docs/anti-block-endpoints.md、DECISIONS D-20）。 |
@@ -433,8 +382,8 @@
 | `tools/gen-translation-catalog.mts` | 148 | 译本目录 → 两端静态表。真源就是 RN 生产环境实际用的那份： |
 | `tools/reading-plan-check.mjs` | 97 | 读经计划三方对拍（TS 共享库 ↔ Swift ↔ Kotlin）。 |
 | `tools/reading-plan-expect.mts` | 101 | TS 侧期望值：直接调共享库 lib/bible/reading-plans/* 与 lib/read/*（tsx + tsconfig pat |
-| `tools/reading-plan-usability-check.mjs` | 82 | 读经计划可用性：12 个计划的每一天、每一段，逐章对着四个内置译本库核对—— |
+| `tools/reading-plan-usability-check.mjs` | 85 | 读经计划可用性：12 个计划的每一天、每一段，逐章对着四个内置译本库核对—— |
 | `tools/rebuild-post-reading-editions.mjs` | 306 | 重构 AskBible 读后两版（陪你探索 + 查找资料）全库 4,756 篇数据： |
 | `tools/scripture-data-check.mjs` | 60 | 原生数据层自检：四个内置译本 + xref 库能否打开、内容是否确实不同、章数是否正确。 |
 | `tools/upload-app-pack-r2.mjs` | 116 | 将 kernel/dist-pack/ 极速增量原子上传至 Cloudflare R2 (askbible-media/v3/app-pack/ |
-| `tools/verse-timing-check.mjs` | 104 | 跟读时间轴自检：SQLite 查询 + 由播放位置定位当前节的算法。 |
+| `tools/verse-timing-check.mjs` | 105 | 跟读时间轴自检：SQLite 查询 + 由播放位置定位当前节的算法。 |

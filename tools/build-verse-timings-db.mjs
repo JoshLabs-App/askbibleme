@@ -11,8 +11,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SRC_DIR = path.join(ROOT, "public/verse-timings");
-const OUT = path.join(ROOT, "apps/askbible-ios/AskBible/Resources/verse-timings.sqlite");
-const OUT_ANDROID = path.join(ROOT, "apps/askbible-android/app/src/main/assets/verse-timings.sqlite");
+const OUT = path.join(ROOT, "data/bible/sqlite/verse-timings.sqlite");
 const SCOPES = [
   ["cuv-v20", path.join(SRC_DIR, "cuv-v20")],
   ["cuv-simp", SRC_DIR],
@@ -44,7 +43,6 @@ for (const [scope, dir] of SCOPES) {
 }
 
 mkdirSync(path.dirname(OUT), { recursive: true });
-mkdirSync(path.dirname(OUT_ANDROID), { recursive: true });
 if (existsSync(OUT)) unlinkSync(OUT);
 
 const esc = (s) => `'${String(s).replace(/'/g, "''")}'`;
@@ -74,7 +72,6 @@ chunks.push("VACUUM;");
 writeFileSync(sqlPath, chunks.join("\n"));
 execFileSync("sqlite3", [OUT], { input: readFileSync(sqlPath, "utf8"), stdio: ["pipe", "pipe", "inherit"] });
 unlinkSync(sqlPath);
-copyFileSync(OUT, OUT_ANDROID);
 
 const size = (statSync(OUT).size / 1024 / 1024).toFixed(1);
 const perScope = scopeNames.map((s) => `${s} ${rows.filter((r) => r[0] === s).length}`).join(" · ");

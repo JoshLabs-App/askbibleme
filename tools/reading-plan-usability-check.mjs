@@ -21,10 +21,13 @@ const MUST_COVER = new Set(["cuv-simp", "cuv-trad", "web-en"]);
 // 每个译本库：book_id:chapter → 节数（两端的 sqlite 必须是同一份）
 const coverage = {};
 for (const t of TRANSLATIONS) {
-  const ios = readFileSync(path.join(RES, `${t}.sqlite`));
-  const and = readFileSync(path.join(AND, `${t}.sqlite`));
-  if (!ios.equals(and)) throw new Error(`${t}.sqlite 两端不是同一份`);
-  const rows = JSON.parse(execFileSync("sqlite3", ["-json", path.join(RES, `${t}.sqlite`), "select book_id as b, chapter as c, count(*) as n from verse group by 1,2"], { encoding: "utf8" }) || "[]");
+  if (MUST_COVER.has(t)) {
+    const ios = readFileSync(path.join(RES, `${t}.sqlite`));
+    const and = readFileSync(path.join(AND, `${t}.sqlite`));
+    if (!ios.equals(and)) throw new Error(`${t}.sqlite 两端不是同一份`);
+  }
+  const dbPath = MUST_COVER.has(t) ? path.join(RES, `${t}.sqlite`) : path.join(ROOT, "data/bible/sqlite", `${t}.sqlite`);
+  const rows = JSON.parse(execFileSync("sqlite3", ["-json", dbPath, "select book_id as b, chapter as c, count(*) as n from verse group by 1,2"], { encoding: "utf8" }) || "[]");
   coverage[t] = new Map(rows.map((r) => [`${r.b}:${r.c}`, r.n]));
 }
 // 参考章数：简体全本 66 卷 1189 章

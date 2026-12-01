@@ -96,6 +96,21 @@ fun PlaybackDock(
             audio.errorMessage?.let {
                 Text(it, color = theme.divineSpeech.toColor(), fontSize = 11.sp, maxLines = 1)
             }
+            if (audio.isPreparingFirstTimeData) {
+                val prepLabel = when (me.askbible.native_.data.AppLocale.current) {
+                    me.askbible.native_.data.AppLocale.EN -> "First-time setup: preparing audio data…"
+                    me.askbible.native_.data.AppLocale.ZH_TW -> "首次準備資料中…"
+                    else -> "首次准备资料中…"
+                }
+                Text(
+                    prepLabel,
+                    color = theme.muted.toColor(),
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp),
+                )
+            }
 
             // 进度行：紧凑 28dp 高度，消除上下空洞并保留舒适拖动热区（对齐 iOS PlaybackDock）
             Row(

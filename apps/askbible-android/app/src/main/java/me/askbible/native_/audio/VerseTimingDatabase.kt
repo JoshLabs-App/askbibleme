@@ -13,7 +13,12 @@ import me.askbible.native_.data.VerseTimingLookup
 class VerseTimingDatabase private constructor(private val db: SQLiteDatabase) {
     companion object {
         fun open(context: Context): VerseTimingDatabase? {
-            val file = ScriptureDatabase.ensureOnDisk(context, "verse-timings.sqlite") ?: return null
+            val downloaded = VerseTimingsDownloader.localFile(context)
+            val file = if (VerseTimingsDownloader.isInstalled(context)) {
+                downloaded
+            } else {
+                ScriptureDatabase.ensureOnDisk(context, "verse-timings.sqlite") ?: return null
+            }
             return try {
                 VerseTimingDatabase(
                     SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY))

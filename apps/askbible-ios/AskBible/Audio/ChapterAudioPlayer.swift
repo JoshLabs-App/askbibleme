@@ -80,10 +80,15 @@ final class ChapterAudioPlayer: ObservableObject {
 
     /// 用户点过播放：开章时预载会短暂 loading，没点播放前不该转圈（RN 开章不转）
     @Published private(set) var wantsPlayback = false
+    /// 首次播放正在后台拉取时间轴资料
+    @Published private(set) var isPreparingFirstTimeData = false
     /// 播放位置回调（累计听读时长：RN useFollowNativeProgress → noteScriptureListenProgress）
     var onProgress: ((Double, Bool) -> Void)?
-    private let timingDB = VerseTimingDatabase()
+    private var timingDB = VerseTimingDatabase()
     private var timings: [VerseTiming] = []
+    private var loadedTranslationId: String = ""
+    private var loadedBookId: String = ""
+    private var loadedChapter: Int = 0
 
     /// 开播前先让别的播放器（音乐）停下：两个播放器不能同时出声
     var onWillPlay: (() -> Void)?
@@ -197,7 +202,13 @@ final class ChapterAudioPlayer: ObservableObject {
         wantsPlayback = resumeAfter
 
         loadedKey = key
+        loadedTranslationId = translationId
+        loadedBookId = bookId
+        loadedChapter = chapter
         nowPlayingTitle = title
+        if timingDB == nil, VerseTimingsDownloader.isInstalled {
+            timingDB = VerseTimingDatabase()
+        }
         timings = bookId.isEmpty ? [] : (timingDB?.timings(
             translationId: translationId, bookId: bookId, chapter: chapter) ?? [])
         activeVerse = nil
@@ -295,6 +306,30 @@ final class ChapterAudioPlayer: ObservableObject {
     /// 用户点播放不看 `interrupted`（iOS 常不发「打断结束」，之前会把播放键点死；RN 只挡后台自动续播）
     func resume() {
         wantsPlayback = true
+        if timingDB == nil, VerseTimingDatabase.scope(for: loadedTranslationId) != nil {
+            if VerseTimingsDownloader.isInstalled {
+                timingDB = VerseTimingDatabase()
+                if !loadedBookId.isEmpty {
+                    timings = timingDB?.timings(translationId: loadedTranslationId, bookId: loadedBookId, chapter: loadedChapter) ?? []
+                }
+            } else {
+                isPreparingFirstTimeData = true
+                VerseTimingsDownloader.shared.downloadIfNeeded { [weak self] in
+                    Task { @MainActor in
+                        guard let self else { return }
+                        self.isPreparingFirstTimeData = false
+                        self.timingDB = VerseTimingDatabase()
+                        if !self.loadedBookId.isEmpty {
+                            self.timings = self.timingDB?.timings(
+                                translationId: self.loadedTranslationId,
+                                bookId: self.loadedBookId,
+                                chapter: self.loadedChapter
+                            ) ?? []
+                        }
+                    }
+                }
+            }
+        }
         guard player != nil else { return }  // 还在问代理拿地址：记住意图，拿到后自动起播
         interrupted = false
         onWillPlay?()
@@ -410,4 +445,55 @@ extension ChapterAudioPlayer: RemotePlayable {
     /// 朗读没有「上一章」的远程语义，上一曲键回到本章开头
     func remotePrevious() { seek(to: 0) }
     func remoteSeek(to seconds: Double) { seek(to: seconds) }
+}
+
+/// 整章朗读时间轴库（`verse-timings.sqlite`）首次播放按需下载器。
+final class VerseTimingsDownloader: NSObject, URLSessionDownloadDelegate {
+    static let shared = VerseTimingsDownloader()
+    private static var r2URL: URL { URL(string: Endpoints.mediaBase + "/bible/verse-timings.sqlite")! }
+    static var localFileURL: URL {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("verse-timings.sqlite")
+    }
+    static var isInstalled: Bool { PackStore.isValidSQLiteFile(localFileURL) }
+
+    private let lock = NSLock()
+    private var downloading = false
+    private var callbacks: [() -> Void] = []
+    private lazy var session: URLSession = URLSession(configuration: .default, delegate: self, delegateQueue: nil)
+
+    func downloadIfNeeded(_ onReady: (() -> Void)?) {
+        if Self.isInstalled {
+            onReady?()
+            return
+        }
+        lock.lock()
+        if let onReady { callbacks.append(onReady) }
+        guard !downloading else { lock.unlock(); return }
+        downloading = true
+        lock.unlock()
+        session.downloadTask(with: Self.r2URL).resume()
+    }
+
+    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
+        if let http = downloadTask.response as? HTTPURLResponse, (200...299).contains(http.statusCode) {
+            try? PackStore.installSQLiteAtomically(from: location, to: Self.localFileURL)
+        }
+        finish()
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        if error != nil { finish() }
+    }
+
+    private func finish() {
+        lock.lock()
+        downloading = false
+        let cbs = callbacks
+        callbacks.removeAll()
+        lock.unlock()
+        if Self.isInstalled {
+            DispatchQueue.main.async { cbs.forEach { $0() } }
+        }
+    }
 }

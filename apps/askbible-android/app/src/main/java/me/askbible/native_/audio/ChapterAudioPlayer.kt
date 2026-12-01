@@ -67,9 +67,16 @@ class ChapterAudioPlayer(context: Context, private val scope: CoroutineScope) {
     private var sleepJob: Job? = null
 
     private var loadedKey: String? = null
+    private var loadedTranslationId: String = ""
+    private var loadedBookId: String = ""
+    private var loadedChapter: Int = 1
     private var timings: List<VerseTiming> = emptyList()
     private var ticker: Job? = null
-    private val timingDb = VerseTimingDatabase.open(context)
+    private var timingDb: VerseTimingDatabase? = VerseTimingDatabase.open(context)
+
+    /** 首次播放正在后台准备时间轴资料 */
+    val isPreparingFirstTimeData: Boolean
+        get() = wantsPlayback && VerseTimingsDownloader.state is VerseTimingsDownloader.State.Downloading
 
     private val player: ExoPlayer = ExoPlayer.Builder(context)
         .setLoadControl(AudioFastStart.loadControl())
@@ -207,12 +214,18 @@ class ChapterAudioPlayer(context: Context, private val scope: CoroutineScope) {
         val shouldStart = autoPlay || (resolved && wantsPlayback)
         Log.i(TAG, "load key=$key autoPlay=$autoPlay shouldStart=$shouldStart")
         loadedKey = key
+        loadedTranslationId = translationId
+        loadedBookId = bookId
+        loadedChapter = chapter
         wantsPlayback = shouldStart
         errorMessage = null
         currentTime = 0.0
         duration = 0.0
         activeVerse = null
         activeVerseProgress = 0.0
+        if (timingDb == null && VerseTimingsDownloader.isInstalled(appContext)) {
+            timingDb = VerseTimingDatabase.open(appContext)
+        }
         timings = timingDb?.timings(translationId, bookId, chapter) ?: emptyList()
 
         player.setMediaItem(
@@ -243,6 +256,17 @@ class ChapterAudioPlayer(context: Context, private val scope: CoroutineScope) {
         onWillPlay?.invoke()
         PlaybackSessions.ensureStarted(appContext)
         wantsPlayback = true
+        if (timingDb == null && VerseTimingLookup.scopeFor(loadedTranslationId) != null) {
+            if (VerseTimingsDownloader.isInstalled(appContext)) {
+                timingDb = VerseTimingDatabase.open(appContext)
+                timings = timingDb?.timings(loadedTranslationId, loadedBookId, loadedChapter) ?: emptyList()
+            } else {
+                VerseTimingsDownloader.download(appContext) {
+                    timingDb = VerseTimingDatabase.open(appContext)
+                    timings = timingDb?.timings(loadedTranslationId, loadedBookId, loadedChapter) ?: emptyList()
+                }
+            }
+        }
         if (player.playbackState == Player.STATE_ENDED) {
             player.seekTo(0)
             currentTime = 0.0

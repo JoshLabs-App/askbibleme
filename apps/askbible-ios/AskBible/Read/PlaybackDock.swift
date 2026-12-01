@@ -29,6 +29,20 @@ struct PlaybackDock: View {
                         .foregroundStyle(theme.divineSpeech)
                         .lineLimit(1)
                 }
+                if audio.isPreparingFirstTimeData {
+                    let prepLabel: String = {
+                        switch AppLocale.current {
+                        case .en: return "First-time setup: preparing audio data…"
+                        case .zhTW: return "首次準備資料中…"
+                        default: return "首次准备资料中…"
+                        }
+                    }()
+                    Text(prepLabel)
+                        .askFont(size: 11)
+                        .foregroundStyle(theme.muted)
+                        .lineLimit(1)
+                        .padding(.bottom, 2)
+                }
                 scrubber
                     .padding(.bottom, ShellMetrics.dockMarginBottom)
                 transport

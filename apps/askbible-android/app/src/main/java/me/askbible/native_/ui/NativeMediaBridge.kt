@@ -1143,7 +1143,10 @@ class NativeMediaBridge(
             return jsonResponse(200, "OK", JSONObject().put("cues", JSONArray()))
         }
         val tdb = VerseTimingDatabase.open(appContext)
-            ?: return jsonResponse(200, "OK", JSONObject().put("cues", JSONArray()))
+        if (tdb == null) {
+            me.askbible.native_.audio.VerseTimingsDownloader.download(appContext)
+            return jsonResponse(200, "OK", JSONObject().put("cues", JSONArray()).put("preparing", true))
+        }
         return try {
             val arr = JSONArray()
             for (r in tdb.timings(translationId, bookId, chapter)) {

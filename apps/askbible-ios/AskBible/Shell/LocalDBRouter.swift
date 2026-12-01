@@ -310,9 +310,11 @@ final class LocalDBRouter: @unchecked Sendable {
     private func openTimingDatabase() -> VerseTimingDatabase? {
         lock.lock()
         defer { lock.unlock() }
-        if !timingLoaded {
-            timingLoaded = true
+        if timingDatabase == nil {
             timingDatabase = VerseTimingDatabase(directory: customDirectory)
+        }
+        if timingDatabase == nil, customDirectory == nil {
+            VerseTimingsDownloader.shared.downloadIfNeeded(nil)
         }
         return timingDatabase
     }

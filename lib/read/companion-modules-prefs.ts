@@ -1,0 +1,162 @@
+import { useSyncExternalStore } from "react";
+import { shellPlaybackUrlsEqual } from "@/lib/music-companion/shell-playback-storage";
+
+export type CompanionModulesPrefs = {
+  chadao: boolean;
+  tingdao: boolean;
+  discoverHintDismissed: boolean;
+};
+
+export type CompanionChadaoChapter = {
+  t: string;
+  qs: string[];
+};
+
+export type CompanionTingdaoLesson = {
+  k: string;
+  t: string;
+  s: string;
+  u: string;
+  ts?: number;
+  b?: string;
+};
+
+export type CompanionTingdaoChapter = {
+  bk: string;
+  total: number;
+  ls: CompanionTingdaoLesson[];
+};
+
+export type CompanionChapterEntry = {
+  cd?: CompanionChadaoChapter;
+  td?: CompanionTingdaoChapter;
+};
+
+const STORAGE_KEY = "selah-companion-modules-v1";
+const CHANGE_EVENT = "askbible:companion-modules-prefs-changed";
+
+const DEFAULT_PREFS: CompanionModulesPrefs = {
+  chadao: false,
+  tingdao: false,
+  discoverHintDismissed: false,
+};
+
+let cachedRaw: string | null | undefined;
+let cachedSnapshot: CompanionModulesPrefs = DEFAULT_PREFS;
+
+export function getCompanionModulesPrefsSnapshot(): CompanionModulesPrefs {
+  if (typeof window === "undefined") return DEFAULT_PREFS;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw === cachedRaw) return cachedSnapshot;
+    cachedRaw = raw;
+    if (!raw) {
+      cachedSnapshot = DEFAULT_PREFS;
+      return cachedSnapshot;
+    }
+    const parsed = JSON.parse(raw) as Partial<CompanionModulesPrefs>;
+    cachedSnapshot = {
+      chadao: Boolean(parsed.chadao),
+      tingdao: Boolean(parsed.tingdao),
+      discoverHintDismissed: Boolean(parsed.discoverHintDismissed),
+    };
+    return cachedSnapshot;
+  } catch {
+    return DEFAULT_PREFS;
+  }
+}
+
+export function getCompanionModulesPrefsServerSnapshot(): CompanionModulesPrefs {
+  return DEFAULT_PREFS;
+}
+
+export function writeCompanionModulesPrefs(patch: Partial<CompanionModulesPrefs>): void {
+  if (typeof window === "undefined") return;
+  const cur = getCompanionModulesPrefsSnapshot();
+  const next: CompanionModulesPrefs = {
+    chadao: patch.chadao ?? cur.chadao,
+    tingdao: patch.tingdao ?? cur.tingdao,
+    discoverHintDismissed: patch.discoverHintDismissed ?? cur.discoverHintDismissed,
+  };
+  try {
+    const serialized = JSON.stringify(next);
+    window.localStorage.setItem(STORAGE_KEY, serialized);
+    cachedRaw = serialized;
+    cachedSnapshot = next;
+  } catch {
+    cachedSnapshot = next;
+  }
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
+export function subscribeCompanionModulesPrefs(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const handler = () => onStoreChange();
+  window.addEventListener(CHANGE_EVENT, handler);
+  window.addEventListener("storage", handler);
+  return () => {
+    window.removeEventListener(CHANGE_EVENT, handler);
+    window.removeEventListener("storage", handler);
+  };
+}
+
+export function useCompanionModulesPrefs(): CompanionModulesPrefs {
+  return useSyncExternalStore(
+    subscribeCompanionModulesPrefs,
+    getCompanionModulesPrefsSnapshot,
+    getCompanionModulesPrefsServerSnapshot,
+  );
+}
+
+const bookCompanionCache = new Map<string, Promise<Record<string, CompanionChapterEntry> | null>>();
+
+export async function loadBookCompanionChapter(
+  bookId: string,
+  chapter: number,
+): Promise<CompanionChapterEntry | null> {
+  const normBook = String(bookId || "").trim().toUpperCase();
+  if (!normBook || !Number.isInteger(chapter) || chapter < 1) return null;
+  let pending = bookCompanionCache.get(normBook);
+  if (!pending) {
+    pending = fetch(`/read/companion/${encodeURIComponent(normBook)}.json`, { cache: "default" })
+      .then((res) => (res.ok ? (res.json() as Promise<Record<string, CompanionChapterEntry>>) : null))
+      .catch(() => null);
+    bookCompanionCache.set(normBook, pending);
+  }
+  const bookMap = await pending;
+  return bookMap?.[String(chapter)] ?? null;
+}
+
+export type CompanionSermonMeta = {
+  title: string;
+  speaker: string;
+  bookId: string;
+  chapter: number;
+};
+
+const sermonMetaByUrl = new Map<string, CompanionSermonMeta>();
+
+export function registerCompanionSermonAudio(src: string, meta: CompanionSermonMeta): void {
+  const clean = src.trim();
+  if (!clean) return;
+  sermonMetaByUrl.set(clean, meta);
+}
+
+export function getCompanionSermonMeta(src: string): CompanionSermonMeta | null {
+  const clean = src.trim();
+  if (!clean) return null;
+  const direct = sermonMetaByUrl.get(clean);
+  if (direct) return direct;
+  for (const [k, v] of sermonMetaByUrl.entries()) {
+    if (shellPlaybackUrlsEqual(k, clean)) return v;
+  }
+  return null;
+}
+
+export function isCompanionSermonAudio(src: string): boolean {
+  const clean = src.trim();
+  if (!clean) return false;
+  if (sermonMetaByUrl.has(clean)) return true;
+  if (/^https?:\/\/td-audio\.askbible\.me\//i.test(clean)) return true;
+  return getCompanionSermonMeta(clean) !== null;
+}

@@ -21,6 +21,7 @@ import {
 import { getShellDefaultAudioSrc } from "@/lib/music-companion/shell-default-audio-src";
 import { shellPlaybackUrlsEqual } from "@/lib/music-companion/shell-playback-storage";
 import type { MusicCompanionStore } from "@/lib/music-companion/types";
+import { getCompanionSermonMeta } from "@/lib/read/companion-modules-prefs";
 import type { DevicePlaybackCell } from "./music-shell-playback-types";
 
 export function useMusicShellMediaSession({
@@ -156,6 +157,7 @@ export function useMusicShellMediaSession({
     }
 
     const parsed = tryParseCuvChapterAudioEffectiveSrc(src);
+    const companionSermon = !parsed ? getCompanionSermonMeta(src) : null;
     let title: string = ASKBIBLE_PRODUCT_NAME;
     let artist: string = ASKBIBLE_PRODUCT_NAME;
     let album: string | undefined;
@@ -168,6 +170,12 @@ export function useMusicShellMediaSession({
       const meta = scriptureBooks.find((b) => b.bookId === parsed.bookId);
       title = meta ? `${meta.bookName} ${parsed.chapter}` : `${parsed.bookId} ${parsed.chapter}`;
       album = parsed.audioTranslationId ?? undefined;
+    } else if (companionSermon) {
+      kind = "scripture";
+      playbackRate = scripturePlaybackRate;
+      title = companionSermon.title || ASKBIBLE_PRODUCT_NAME;
+      artist = companionSermon.speaker || ASKBIBLE_PRODUCT_NAME;
+      album = locale === "en" ? "Tingdao Sermon" : "听到 · 讲道伴听";
     } else if (store) {
       const tracks = store.audioTracks.filter((track) => Boolean(track.src?.trim()));
       const idx = tracks.findIndex((track) =>

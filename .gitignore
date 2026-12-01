@@ -92,6 +92,7 @@ tmp-*
 /public/read/open-usfm-chapter-segments.zh.json
 /public/read/open-usfm-chapter-segments.story.t1.zh.json
 /public/read/generation-roles.json
+/public/read/companion/
 /scripts/whisper-env/
 
 # 本机全本导读/引导版批量进度（见 npm run info-edition:batch）

@@ -1,0 +1,261 @@
+#!/usr/bin/env node
+/**
+ * 构建跨端圣经伴读轻模块静态索引（data/companion/companion-index.json）
+ *
+ * 数据真源（仅本机存在同级仓库时重算；独立临时目录构建如 deploy-direct.sh 直接复用已提交真源）：
+ * - 01查到：../01查到/cd-site/public/data/lessons-index.json（1,189 章核心主题 + 零剧透观察/思考题）
+ * - 03听到：../03听到/public/data/v2/catalog-zh.json（按书卷 chapterView 精确对齐单章讲道 + R2 音频）
+ *
+ * 用法：
+ *   node scripts/gen-companion-index.mjs          # 生成/更新 data/companion/companion-index.json
+ *   node scripts/gen-companion-index.mjs --check  # 校验索引完整性
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+const OUT_FILE = path.join(ROOT, "data", "companion", "companion-index.json");
+
+function findSourceFile(relFromProjectsRoot) {
+  const candidates = [
+    path.resolve(ROOT, "..", relFromProjectsRoot),
+    process.env.BIBLE_PROJECTS_ROOT ? path.resolve(process.env.BIBLE_PROJECTS_ROOT, relFromProjectsRoot) : "",
+    path.resolve("/Users/joshua/Desktop/APP/圣经项目", relFromProjectsRoot),
+  ].filter(Boolean);
+  return candidates.find((p) => fs.existsSync(p)) || candidates[0];
+}
+
+const CHADAO_INDEX = findSourceFile("01查到/cd-site/public/data/lessons-index.json");
+const TINGDAO_CATALOG = findSourceFile("03听到/public/data/v2/catalog-zh.json");
+const TD_AUDIO_BASE = "https://td-audio.askbible.me/";
+
+const BOOK_NAME_TO_OSIS = {
+  创世记: "GEN", 出埃及记: "EXO", 利未记: "LEV", 民数记: "NUM", 申命记: "DEU",
+  约书亚记: "JOS", 士师记: "JDG", 路得记: "RUT", 撒母耳记上: "1SA", 撒母耳记下: "2SA",
+  列王纪上: "1KI", 列王纪下: "2KI", 历代志上: "1CH", 历代志下: "2CH", 以斯拉记: "EZR",
+  尼希米记: "NEH", 以斯帖记: "EST", 约伯记: "JOB", 诗篇: "PSA", 箴言: "PRO",
+  传道书: "ECC", 雅歌: "SNG", 以赛亚书: "ISA", 耶利米书: "JER", 耶利米哀歌: "LAM",
+  以西结书: "EZK", 但以理书: "DAN", 何西阿书: "HOS", 约珥书: "JOL", 阿摩司书: "AMO",
+  俄巴底亚书: "OBA", 约拿书: "JON", 弥迦书: "MIC", 那鸿书: "NAM", 哈巴谷书: "HAB",
+  西番雅书: "ZEP", 哈该书: "HAG", 撒迦利亚书: "ZEC", 玛拉基书: "MAL",
+  马太福音: "MAT", 马可福音: "MRK", 路加福音: "LUK", 约翰福音: "JHN", 使徒行传: "ACT",
+  罗马书: "ROM", 哥林多前书: "1CO", 哥林多后书: "2CO", 加拉太书: "GAL", 以弗所书: "EPH",
+  腓立比书: "PHP", 歌罗西书: "COL", 帖撒罗尼迦前书: "1TH", 帖撒罗尼迦后书: "2TH",
+  提摩太前书: "1TI", 提摩太后书: "2TI", 提多书: "TIT", 腓利门书: "PHM", 希伯来书: "HEB",
+  雅各书: "JAS", 彼得前书: "1PE", 彼得后书: "2PE", 约翰一书: "1JN", 约翰二书: "2JN",
+  约翰三书: "3JN", 犹大书: "JUD", 启示录: "REV",
+};
+
+function resolveAudioUrl(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  if (/^https?:\/\//i.test(s)) return s;
+  return `${TD_AUDIO_BASE}${s.replace(/^\/+/, "")}`;
+}
+
+function cleanLessonTitle(lesson, seriesTeacher) {
+  const raw = String(lesson.title || "").trim();
+  if (!raw || /^第\s*\d+\s*课$/.test(raw)) {
+    const st = String(seriesTeacher || lesson.teacherName || "").trim();
+    return st ? `${st} · ${raw || `第 ${lesson.idx || 1} 课`}` : raw || `第 ${lesson.idx || 1} 课`;
+  }
+  return raw;
+}
+
+function pickTopLessons(candidates, limit = 2) {
+  const valid = candidates.filter((c) => c.u);
+  if (valid.length <= limit) return valid;
+  // 优先有逐句文字稿（ts=1）且讲员不重复的代表课
+  const sorted = [...valid].sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  const picked = [];
+  const seenSpeakers = new Set();
+  for (const item of sorted) {
+    if (picked.length >= limit) break;
+    if (item.s && !seenSpeakers.has(item.s)) {
+      seenSpeakers.add(item.s);
+      picked.push(item);
+    }
+  }
+  for (const item of sorted) {
+    if (picked.length >= limit) break;
+    if (!picked.some((p) => p.k === item.k)) picked.push(item);
+  }
+  return picked;
+}
+
+function checkExistingIndex() {
+  if (!fs.existsSync(OUT_FILE)) {
+    console.error(`[companion-index] 缺少 ${OUT_FILE}`);
+    process.exit(1);
+  }
+  const parsed = JSON.parse(fs.readFileSync(OUT_FILE, "utf8"));
+  const count = Object.keys(parsed?.chapters || {}).length;
+  if (count < 1189) {
+    console.error(`[companion-index] 章节数量异常：${count} < 1189`);
+    process.exit(1);
+  }
+  console.log(`[companion-index] check PASS (${count} chapters)`);
+}
+
+function emitSplitPublicFromIndex() {
+  if (!fs.existsSync(OUT_FILE)) {
+    console.error(`[companion-index] 缺少 ${OUT_FILE}`);
+    process.exit(1);
+  }
+  const parsed = JSON.parse(fs.readFileSync(OUT_FILE, "utf8"));
+  const chapters = parsed?.chapters || {};
+  const byBook = new Map();
+  for (const [chKey, val] of Object.entries(chapters)) {
+    const dot = chKey.indexOf(".");
+    if (dot <= 0) continue;
+    const bookId = chKey.slice(0, dot);
+    const chNum = chKey.slice(dot + 1);
+    if (!byBook.has(bookId)) byBook.set(bookId, {});
+    byBook.get(bookId)[chNum] = val;
+  }
+  const outDir = path.join(ROOT, "public", "read", "companion");
+  fs.mkdirSync(outDir, { recursive: true });
+  for (const [bookId, data] of byBook.entries()) {
+    const target = path.join(outDir, `${bookId}.json`);
+    const next = `${JSON.stringify(data)}\n`;
+    if (fs.existsSync(target) && fs.readFileSync(target, "utf8") === next) continue;
+    fs.writeFileSync(target, next, "utf8");
+  }
+  console.log(`[companion-index] 已拆分 ${byBook.size} 卷按需轻索引 → public/read/companion/*.json`);
+}
+
+if (process.argv.includes("--check")) {
+  checkExistingIndex();
+  process.exit(0);
+}
+
+if (process.argv.includes("--emit-public")) {
+  checkExistingIndex();
+  emitSplitPublicFromIndex();
+  process.exit(0);
+}
+
+if (!fs.existsSync(CHADAO_INDEX) || !fs.existsSync(TINGDAO_CATALOG)) {
+  if (fs.existsSync(OUT_FILE)) {
+    console.log("[companion-index] 同级源仓库不在当前构建目录，直接复用已提交的 companion-index.json");
+    checkExistingIndex();
+    process.exit(0);
+  }
+  console.error("[companion-index] 未找到同级 01查到 / 03听到 数据文件且无存量索引");
+  process.exit(1);
+}
+
+const chadaoList = JSON.parse(fs.readFileSync(CHADAO_INDEX, "utf8"));
+const tingdaoData = JSON.parse(fs.readFileSync(TINGDAO_CATALOG, "utf8"));
+
+const lessonsByKey = new Map();
+for (const book of tingdaoData.books || []) {
+  for (const series of book.series || []) {
+    for (const lesson of series.lessons || []) {
+      if (lesson.key) {
+        lessonsByKey.set(lesson.key, {
+          lesson,
+          seriesTeacher: series.shortTeacher || series.teacher || lesson.speakerName || "",
+        });
+      }
+    }
+  }
+}
+
+const chapters = {};
+for (const row of chadaoList) {
+  const key = `${String(row.b).toUpperCase()}.${Number(row.c)}`;
+  const qs = Array.isArray(row.qs) ? row.qs.map((q) => String(q).trim()).filter(Boolean).slice(0, 3) : [];
+  chapters[key] = {
+    cd: {
+      t: String(row.t || "").trim(),
+      qs,
+    },
+  };
+}
+
+let tdMatchedChapters = 0;
+for (const book of tingdaoData.books || []) {
+  if (book.category !== "旧约" && book.category !== "新约") continue;
+  const osis = BOOK_NAME_TO_OSIS[book.name];
+  if (!osis) continue;
+
+  const cv = book.chapterView;
+  if (cv && Array.isArray(cv.chapters) && cv.chapters.length > 0) {
+    for (const [chNum, entries] of cv.chapters) {
+      const chKey = `${osis}.${Number(chNum)}`;
+      if (!chapters[chKey]) chapters[chKey] = {};
+      const mapped = [];
+      for (const entry of entries || []) {
+        const lk = entry[0];
+        const badge = entry[2] || null;
+        const hit = lessonsByKey.get(lk);
+        if (!hit) continue;
+        const { lesson, seriesTeacher } = hit;
+        const audioUrl = resolveAudioUrl(lesson.audioUrl);
+        if (!audioUrl) continue;
+        mapped.push({
+          k: lesson.key,
+          t: cleanLessonTitle(lesson, seriesTeacher),
+          s: String(lesson.speakerName || seriesTeacher || "").trim(),
+          u: audioUrl,
+          ...(lesson.tsv ? { ts: 1 } : {}),
+          ...(badge ? { b: String(badge) } : {}),
+        });
+      }
+      if (mapped.length > 0) {
+        chapters[chKey].td = {
+          bk: book.key,
+          total: mapped.length,
+          ls: pickTopLessons(mapped, 2),
+        };
+        tdMatchedChapters++;
+      }
+    }
+  } else {
+    // 无细分 chapterView 的书卷（如提多书、帖撒罗尼迦前后书等）：提供该卷首讲与书卷入口
+    const allBookLessons = [];
+    for (const series of book.series || []) {
+      for (const lesson of series.lessons || []) {
+        const audioUrl = resolveAudioUrl(lesson.audioUrl);
+        if (!audioUrl) continue;
+        allBookLessons.push({
+          k: lesson.key,
+          t: cleanLessonTitle(lesson, series.shortTeacher || series.teacher),
+          s: String(lesson.speakerName || series.shortTeacher || "").trim(),
+          u: audioUrl,
+          ...(lesson.tsv ? { ts: 1 } : {}),
+          b: "整卷讲道",
+        });
+      }
+    }
+    if (allBookLessons.length > 0) {
+      const top = pickTopLessons(allBookLessons, 1);
+      for (const chKey of Object.keys(chapters)) {
+        if (chKey.startsWith(`${osis}.`) && !chapters[chKey].td) {
+          chapters[chKey].td = {
+            bk: book.key,
+            total: allBookLessons.length,
+            ls: top,
+          };
+          tdMatchedChapters++;
+        }
+      }
+    }
+  }
+}
+
+const output = {
+  v: 1,
+  chapters,
+};
+
+fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
+const serialized = `${JSON.stringify(output)}\n`;
+fs.writeFileSync(OUT_FILE, serialized, "utf8");
+const kb = (Buffer.byteLength(serialized, "utf8") / 1024).toFixed(1);
+console.log(
+  `[companion-index] 已生成 ${OUT_FILE} (${kb} KB, 查到 ${Object.keys(chapters).length} 章, 听到覆盖 ${tdMatchedChapters} 章)`,
+);

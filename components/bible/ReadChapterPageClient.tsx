@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { ReadChapterCompletionSection } from "@/components/bible/ReadChapterCompletionSection";
+import { ReadChapterCompanionModules } from "@/components/bible/ReadChapterCompanionModules";
 import { ReadChapterEndNav } from "@/components/bible/ReadChapterEndNav";
 import { ReadChapterLastPositionSync } from "@/components/bible/ReadChapterLastPositionSync";
 import { ReadChapterPlanFlowSync } from "@/components/bible/ReadChapterPlanFlowSync";
@@ -184,6 +185,7 @@ function ReadChapterPageBody({ bookId, chapter }: Props) {
                   next={next}
                 />
                 <ReadChapterCompletionSection bookId={bookId} chapter={chapter} />
+                <ReadChapterCompanionModules bookId={bookId} chapter={chapter} />
               </div>
             </div>
             <div className="read-chapter-open-book-spine" aria-hidden="true" />

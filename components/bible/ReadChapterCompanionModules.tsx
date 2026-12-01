@@ -1,0 +1,327 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
+import { toZhTwText } from "@/lib/i18n/zh-tw-text";
+import { shellPlaybackUrlsEqual } from "@/lib/music-companion/shell-playback-storage";
+import {
+  loadBookCompanionChapter,
+  registerCompanionSermonAudio,
+  useCompanionModulesPrefs,
+  writeCompanionModulesPrefs,
+  type CompanionChapterEntry,
+  type CompanionTingdaoLesson,
+} from "@/lib/read/companion-modules-prefs";
+
+type Props = {
+  bookId: string;
+  chapter: number;
+};
+
+function SfPlusIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.95" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+function SfCheckIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.95" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+  );
+}
+
+function SfXmarkIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M18 6 6 18M6 6l12 12" />
+    </svg>
+  );
+}
+
+function SfPlayIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M8.2 5.4c-.7-.45-1.6.05-1.6.88v11.44c0 .83.9 1.33 1.6.88l9.4-5.72a1.03 1.03 0 0 0 0-1.76L8.2 5.4Z" />
+    </svg>
+  );
+}
+
+function SfPauseIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <rect x="6.5" y="5" width="4" height="14" rx="1.2" />
+      <rect x="13.5" y="5" width="4" height="14" rx="1.2" />
+    </svg>
+  );
+}
+
+function SfArrowUpRightIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7 17 17 7M9 7h8v8" />
+    </svg>
+  );
+}
+
+function formatClock(sec: number): string {
+  if (!Number.isFinite(sec) || sec < 0) return "0:00";
+  const total = Math.floor(sec);
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
+  const { locale } = useLocale();
+  const prefs = useCompanionModulesPrefs();
+  const {
+    effectiveSrc,
+    playing,
+    currentSec,
+    durationSec,
+    setPlaybackSrc,
+    pausePlayback,
+  } = useMusicShellPlayback();
+
+  const [entry, setEntry] = useState<CompanionChapterEntry | null>(null);
+  const anyEnabled = prefs.chadao || prefs.tingdao;
+
+  const zhText = useCallback(
+    (text: string) => (locale === "zh-TW" ? toZhTwText(text) : text),
+    [locale],
+  );
+
+  useEffect(() => {
+    if (!anyEnabled) return;
+    let cancelled = false;
+    void loadBookCompanionChapter(bookId, chapter).then((res) => {
+      if (!cancelled) setEntry(res);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [anyEnabled, bookId, chapter]);
+
+  const toggleChadao = () => writeCompanionModulesPrefs({ chadao: !prefs.chadao });
+  const toggleTingdao = () => writeCompanionModulesPrefs({ tingdao: !prefs.tingdao });
+
+  const handleToggleSermonPlay = (lesson: CompanionTingdaoLesson) => {
+    const src = lesson.u.trim();
+    if (!src) return;
+    const isCurrent = Boolean(effectiveSrc && shellPlaybackUrlsEqual(effectiveSrc, src));
+    if (isCurrent && playing) {
+      pausePlayback();
+      return;
+    }
+    registerCompanionSermonAudio(src, {
+      title: zhText(lesson.t),
+      speaker: zhText(lesson.s),
+      bookId,
+      chapter,
+    });
+    setPlaybackSrc(src, { autoPlay: true });
+  };
+
+  const refParam = `${bookId}.${chapter}`;
+  const chadaoDeepLink = `https://cd.askbible.me/app/#/${encodeURIComponent(bookId)}/${chapter}?tab=study&from=askbible&ref=${encodeURIComponent(refParam)}`;
+
+  if (!anyEnabled) {
+    if (prefs.discoverHintDismissed) return null;
+    return (
+      <section
+        className="read-companion-wrap"
+        aria-label={locale === "en" ? "Optional companion modules" : zhText("可选伴读轻模块")}
+      >
+        <div className="read-companion-quiet-optin">
+          <span className="read-companion-quiet-optin-label">
+            {locale === "en" ? "Companion modules (optional)" : zhText("自由组合伴读轻模块")}
+          </span>
+          <div className="read-companion-pill-group">
+            <button
+              type="button"
+              className="read-companion-toggle-pill"
+              aria-pressed={false}
+              onClick={toggleChadao}
+            >
+              <SfPlusIcon />
+              <span>{locale === "en" ? "Chadao Questions" : zhText("查到 · 查经提问")}</span>
+            </button>
+            <button
+              type="button"
+              className="read-companion-toggle-pill"
+              aria-pressed={false}
+              onClick={toggleTingdao}
+            >
+              <SfPlusIcon />
+              <span>{locale === "en" ? "Tingdao Sermons" : zhText("听到 · 讲道伴听")}</span>
+            </button>
+            <button
+              type="button"
+              className="read-companion-dismiss-btn"
+              aria-label={locale === "en" ? "Hide prompt" : zhText("收起提示")}
+              title={locale === "en" ? "Can be enabled anytime in Settings" : zhText("收起后仍可在左侧菜单随时开启")}
+              onClick={() => writeCompanionModulesPrefs({ discoverHintDismissed: true })}
+            >
+              <SfXmarkIcon />
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const cd = prefs.chadao ? entry?.cd : undefined;
+  const td = prefs.tingdao ? entry?.td : undefined;
+
+  return (
+    <section
+      className="read-companion-wrap"
+      aria-label={locale === "en" ? "Chapter companion modules" : zhText("本章伴读轻模块")}
+    >
+      <div className="read-companion-toolbar">
+        <span className="read-companion-toolbar-title">
+          {locale === "en" ? "Companion modules" : zhText("伴读轻模块")}
+        </span>
+        <div className="read-companion-pill-group">
+          <button
+            type="button"
+            className="read-companion-toggle-pill"
+            aria-pressed={prefs.chadao}
+            onClick={toggleChadao}
+          >
+            {prefs.chadao ? <SfCheckIcon /> : <SfPlusIcon />}
+            <span>{locale === "en" ? "Chadao" : zhText("查到 · 提问")}</span>
+          </button>
+          <button
+            type="button"
+            className="read-companion-toggle-pill"
+            aria-pressed={prefs.tingdao}
+            onClick={toggleTingdao}
+          >
+            {prefs.tingdao ? <SfCheckIcon /> : <SfPlusIcon />}
+            <span>{locale === "en" ? "Tingdao" : zhText("听到 · 讲道")}</span>
+          </button>
+        </div>
+      </div>
+
+      {prefs.chadao && cd && cd.qs.length > 0 ? (
+        <div className="read-companion-card" data-companion-module="chadao">
+          <div className="read-companion-card-head">
+            <span className="read-companion-card-kicker">
+              {locale === "en" ? "Chadao · Inductive Study" : zhText("查到 · 本章思考提问")}
+            </span>
+          </div>
+          {cd.t ? <p className="read-companion-card-theme">{zhText(cd.t)}</p> : null}
+          <ol className="read-companion-questions">
+            {cd.qs.map((q, idx) => (
+              <li key={idx}>{zhText(q)}</li>
+            ))}
+          </ol>
+          <div className="read-companion-card-foot">
+            <a
+              href={chadaoDeepLink}
+              className="read-companion-foot-link"
+            >
+              <span>
+                {locale === "en"
+                  ? "Open full study guide in Chadao"
+                  : zhText("去查到看完整讲义与小组带查")}
+              </span>
+              <SfArrowUpRightIcon />
+            </a>
+          </div>
+        </div>
+      ) : null}
+
+      {prefs.tingdao && td && td.ls.length > 0 ? (
+        <div className="read-companion-card" data-companion-module="tingdao">
+          <div className="read-companion-card-head">
+            <span className="read-companion-card-kicker">
+              {locale === "en" ? "Tingdao · Chapter Sermons" : zhText("听到 · 本章讲道伴听")}
+            </span>
+          </div>
+          <div className="read-companion-sermon-list">
+            {td.ls.map((lesson) => {
+              const isCurrent = Boolean(effectiveSrc && shellPlaybackUrlsEqual(effectiveSrc, lesson.u));
+              const isPlayingNow = isCurrent && playing;
+              const seekQuery = isCurrent && currentSec > 3 ? `&t=${Math.floor(currentSec)}` : "";
+              const transcriptHref = `https://td.askbible.me/?l=${encodeURIComponent(lesson.k)}&from=askbible&ref=${encodeURIComponent(refParam)}${seekQuery}&open=transcript`;
+              const metaParts = [
+                lesson.s ? zhText(lesson.s) : "",
+                lesson.b ? zhText(lesson.b) : "",
+                isCurrent && durationSec > 0
+                  ? `${formatClock(currentSec)} / ${formatClock(durationSec)}`
+                  : lesson.ts
+                    ? locale === "en"
+                      ? "Transcript available"
+                      : zhText("附文字版")
+                    : "",
+              ].filter(Boolean);
+
+              return (
+                <div key={lesson.k} className="read-companion-sermon-row">
+                  <button
+                    type="button"
+                    className="read-companion-play-btn"
+                    data-playing={isPlayingNow ? "true" : "false"}
+                    aria-label={
+                      isPlayingNow
+                        ? locale === "en"
+                          ? "Pause sermon"
+                          : zhText("暂停讲道")
+                        : locale === "en"
+                          ? "Play sermon"
+                          : zhText("播放本章讲道")
+                    }
+                    onClick={() => handleToggleSermonPlay(lesson)}
+                  >
+                    {isPlayingNow ? <SfPauseIcon /> : <SfPlayIcon />}
+                  </button>
+                  <div className="read-companion-sermon-main">
+                    <p className="read-companion-sermon-title">{zhText(lesson.t)}</p>
+                    {metaParts.length > 0 ? (
+                      <p className="read-companion-sermon-meta">{metaParts.join(" · ")}</p>
+                    ) : null}
+                  </div>
+                  <a
+                    href={transcriptHref}
+                    className="read-companion-ext-link"
+                    onClick={() => {
+                      if (playing) pausePlayback();
+                    }}
+                  >
+                    <span>{locale === "en" ? "Transcript & Notes" : zhText("文稿与笔记")}</span>
+                    <SfArrowUpRightIcon />
+                  </a>
+                </div>
+              );
+            })}
+          </div>
+          {td.total > td.ls.length ? (
+            <div className="read-companion-card-foot">
+              <a
+                href={`https://td.askbible.me/?b=${encodeURIComponent(td.bk)}&ch=${chapter}&from=askbible&ref=${encodeURIComponent(refParam)}`}
+                className="read-companion-foot-link"
+                onClick={() => {
+                  if (playing) pausePlayback();
+                }}
+              >
+                <span>
+                  {locale === "en"
+                    ? `All ${td.total} sermons for this chapter in Tingdao`
+                    : zhText(`在听到查看本章全部 ${td.total} 篇讲道`)}
+                </span>
+                <SfArrowUpRightIcon />
+              </a>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </section>
+  );
+}

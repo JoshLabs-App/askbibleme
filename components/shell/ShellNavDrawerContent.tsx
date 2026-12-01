@@ -11,6 +11,10 @@ import {
   ShellNavDrawerHomeTranslationSection,
 } from "@/components/shell/ShellNavDrawerHomeTranslationSection";
 import { ShellNavDrawerReadingSyncSection } from "@/components/shell/ShellNavDrawerReadingSyncSection";
+import {
+  useCompanionModulesPrefs,
+  writeCompanionModulesPrefs,
+} from "@/lib/read/companion-modules-prefs";
 import { readTranslationsHref } from "@/lib/read/read-translations-route";
 import type { AppLocale } from "@/lib/i18n/config";
 import { getLocalePickerLabel } from "@/lib/i18n/locale-display-labels";
@@ -233,6 +237,55 @@ function ShellNavDrawerVerseAdvanceGapRow() {
   );
 }
 
+function ShellNavDrawerCompanionModulesRow() {
+  const { locale } = useLocale();
+  const prefs = useCompanionModulesPrefs();
+  const label =
+    locale === "zh-CN"
+      ? "章末伴读轻模块"
+      : locale === "zh-TW"
+        ? "章末伴讀輕模組"
+        : "Companion modules";
+  const chadaoLabel =
+    locale === "zh-CN"
+      ? "查到 · 提问"
+      : locale === "zh-TW"
+        ? "查到 · 提問"
+        : "Chadao";
+  const tingdaoLabel =
+    locale === "zh-CN"
+      ? "听到 · 讲道"
+      : locale === "zh-TW"
+        ? "聽到 · 講道"
+        : "Tingdao";
+
+  return (
+    <div className="shell-nav-drawer-locale-row">
+      <div className="flex items-center justify-between gap-3">
+        <span className="shell-nav-drawer-row-text">{label}</span>
+      </div>
+      <div className="shell-nav-drawer-locale-chips pt-1" role="group" aria-label={label}>
+        <button
+          type="button"
+          className="shell-nav-drawer-locale-chip"
+          aria-pressed={prefs.chadao}
+          onClick={() => writeCompanionModulesPrefs({ chadao: !prefs.chadao })}
+        >
+          {chadaoLabel}
+        </button>
+        <button
+          type="button"
+          className="shell-nav-drawer-locale-chip"
+          aria-pressed={prefs.tingdao}
+          onClick={() => writeCompanionModulesPrefs({ tingdao: !prefs.tingdao })}
+        >
+          {tingdaoLabel}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function ShellNavDrawerContent({ onClose }: Props) {
   const router = useRouter();
   const { locale, t } = useLocale();
@@ -253,6 +306,8 @@ export function ShellNavDrawerContent({ onClose }: Props) {
           router.push(readTranslationsHref());
         }}
       />
+      <div className="h-1" aria-hidden />
+      <ShellNavDrawerCompanionModulesRow />
       <div className="h-1" aria-hidden />
       <ShellNavDrawerCheckUpdate onClose={onClose} />
       <div className="h-1" aria-hidden />

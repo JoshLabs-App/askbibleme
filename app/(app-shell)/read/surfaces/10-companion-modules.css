@@ -1,0 +1,240 @@
+/* 章末伴读轻模块（查到 · 本章思考 / 听到 · 本章讲道）— 100% 复用 tokens.css 令牌 */
+
+.read-companion-wrap {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.read-companion-quiet-optin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.75rem;
+  border: 1px dashed var(--ab-border);
+  background: var(--ab-read-control-fill-muted);
+  color: var(--ab-ink-secondary);
+}
+
+.read-companion-quiet-optin-label {
+  font-size: 0.8125rem;
+  color: var(--ab-ink-muted);
+}
+
+.read-companion-pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.read-companion-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid var(--ab-border);
+  background: var(--ab-surface-elevated);
+  color: var(--ab-ink-secondary);
+  font-size: 0.78rem;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.read-companion-toggle-pill[aria-pressed="true"] {
+  border-color: var(--ab-border-strong);
+  background: var(--ab-accent-soft);
+  color: var(--ab-ink);
+  font-weight: 600;
+}
+
+.read-companion-dismiss-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--ab-ink-faint);
+  cursor: pointer;
+}
+
+.read-companion-dismiss-btn:hover {
+  color: var(--ab-ink-secondary);
+  background: var(--ab-accent-soft);
+}
+
+.read-companion-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.read-companion-toolbar-title {
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+  color: var(--ab-ink-muted);
+}
+
+.read-companion-card {
+  padding: 1rem 1.05rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--ab-border);
+  background: var(--ab-surface-elevated);
+  color: var(--ab-ink);
+}
+
+.read-companion-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-bottom: 0.55rem;
+}
+
+.read-companion-card-kicker {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ab-accent-ink);
+}
+
+.read-companion-card-theme {
+  margin: 0 0 0.65rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ab-ink);
+}
+
+.read-companion-questions {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  font-size: 0.875rem;
+  line-height: 1.58;
+  color: var(--ab-ink-secondary);
+}
+
+.read-companion-sermon-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.read-companion-sermon-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.68rem;
+  border: 1px solid var(--ab-hairline);
+  background: var(--ab-surface);
+}
+
+.read-companion-play-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 999px;
+  border: 1px solid var(--ab-border-strong);
+  background: var(--ab-accent-soft);
+  color: var(--ab-accent-ink);
+  cursor: pointer;
+}
+
+.read-companion-play-btn[data-playing="true"] {
+  background: var(--ab-agarwood);
+  border-color: var(--ab-agarwood);
+  color: var(--ab-agarwood-ink);
+}
+
+.read-companion-sermon-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.read-companion-sermon-title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--ab-ink);
+  overflow-wrap: anywhere;
+}
+
+.read-companion-sermon-meta {
+  margin: 0.15rem 0 0;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: var(--ab-ink-muted);
+}
+
+.read-companion-ext-link {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.32rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid var(--ab-border);
+  background: var(--ab-surface-elevated);
+  color: var(--ab-ink-secondary);
+  font-size: 0.76rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.read-companion-ext-link:hover {
+  border-color: var(--ab-border-strong);
+  color: var(--ab-ink);
+}
+
+.read-companion-card-foot {
+  margin-top: 0.7rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--ab-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.read-companion-foot-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ab-accent-ink);
+  text-decoration: none;
+}
+
+.read-companion-foot-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 460px) {
+  .read-companion-sermon-row {
+    flex-wrap: wrap;
+  }
+  .read-companion-ext-link {
+    margin-left: 2.8rem;
+  }
+}

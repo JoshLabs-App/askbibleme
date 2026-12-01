@@ -37,6 +37,7 @@ import {
   readDevotionalAuto,
   shouldHandoffDevotional,
 } from "@/lib/devotional/solid-joys";
+import { isCompanionSermonAudio } from "@/lib/read/companion-modules-prefs";
 import type { AppLocale } from "@/lib/i18n/config";
 import type { MusicAlbumRepeatMode } from "@/lib/music/album-playback";
 import { resolveShellMusicEndedAction } from "@/lib/music/shell-music-advance";
@@ -193,7 +194,7 @@ export function useMusicShellScriptureAndEnded({
         return;
       }
       const cur = effectiveSrcRef.current.trim();
-      if (isDevotionalAudio(cur)) {
+      if (isDevotionalAudio(cur) || isCompanionSermonAudio(cur)) {
         setPlaying(false);
         return;
       }
@@ -584,7 +585,7 @@ export function useMusicShellScriptureAndEnded({
     const st = storeRef.current;
     const eff = effectiveSrcRef.current.trim();
 
-    if (eff && isCuvChapterAudioEffectiveSrc(eff)) {
+    if (eff && (isCuvChapterAudioEffectiveSrc(eff) || isCompanionSermonAudio(eff))) {
       if (!a.paused) {
         a.pause();
         setPlaying(false);

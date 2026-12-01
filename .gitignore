@@ -156,8 +156,18 @@ apps/askbible-android/.gradle
 *.bak
 *.bak-*
 
-# Cloudflare / vinext 构建期按书卷/按包拆出的静态数据（prebuild 自动生成）
+# Cloudflare / 静态内核构建期按书卷/按包生成的静态数据（prebuild 自动生成）
 /public/data/chapter-segments/
 /public/data/bible-reading-plans/
 /public/data/static-bundles/
 /public/data/resource-packs/
+/public/api-static/
+/kernel/src/generated/
+/kernel/public/api-static/
+/kernel/public/branding/
+/kernel/public/images/
+/kernel/public/auth/
+/kernel/public/jd/
+/kernel/public/read/
+/kernel/public/site/
+/kernel/public/endpoints.json

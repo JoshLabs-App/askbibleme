@@ -60,19 +60,39 @@ function packManifestPlugin(outDir: string, bundleId: string): Plugin {
 }
 
 const buildHash = process.env.ASKBIBLE_BUNDLE_ID || "";
-const shortVersion =
-  buildHash || `${formatUtcStamp(new Date())}-dev`;
+const shortVersion = buildHash || `${formatUtcStamp(new Date())}-dev`;
+const repoRoot = resolve(__dirname, "..");
 
 export default defineConfig({
   base: "/",
   define: {
     __ASKBIBLE_BUNDLE_ID__: JSON.stringify(shortVersion),
     __ASKBIBLE_BUILT_AT__: JSON.stringify(new Date().toISOString()),
+    "process.env.NODE_ENV": JSON.stringify(process.env.NODE_ENV || "production"),
+    "process.env.NEXT_PUBLIC_APP_BUILD_ID": JSON.stringify(process.env.NEXT_PUBLIC_APP_BUILD_ID || shortVersion),
   },
   plugins: [react(), packManifestPlugin("dist-pack", buildHash)],
   resolve: {
-    alias: {
-      "@": resolve(__dirname, "src"),
+    dedupe: ["react", "react-dom"],
+    alias: [
+      { find: "server-only", replacement: resolve(__dirname, "src/shims/server-only.ts") },
+      { find: "node:fs/promises", replacement: resolve(__dirname, "src/shims/node-empty.ts") },
+      { find: "fs/promises", replacement: resolve(__dirname, "src/shims/node-empty.ts") },
+      { find: "node:fs", replacement: resolve(__dirname, "src/shims/node-empty.ts") },
+      { find: "fs", replacement: resolve(__dirname, "src/shims/node-empty.ts") },
+      { find: "node:path", replacement: resolve(__dirname, "src/shims/node-empty.ts") },
+      { find: "path", replacement: resolve(__dirname, "src/shims/node-empty.ts") },
+      { find: "next/navigation", replacement: resolve(__dirname, "src/shims/next-navigation.tsx") },
+      { find: "next/link", replacement: resolve(__dirname, "src/shims/next-link.tsx") },
+      { find: "next/image", replacement: resolve(__dirname, "src/shims/next-image.tsx") },
+      { find: "next/dynamic", replacement: resolve(__dirname, "src/shims/next-dynamic.tsx") },
+      { find: "next/script", replacement: resolve(__dirname, "src/shims/next-script.tsx") },
+      { find: /^@\/(.*)$/, replacement: `${repoRoot}/$1` },
+    ],
+  },
+  server: {
+    fs: {
+      allow: [repoRoot],
     },
   },
   build: {
@@ -85,8 +105,37 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes("node_modules/react") || id.includes("node_modules/react-dom")) {
+          if (
+            id.includes("/react/") ||
+            id.includes("/react-dom/") ||
+            id.includes("/scheduler/")
+          ) {
             return "vendor-react";
+          }
+          if (id.includes("opencc-js")) {
+            return "vendor-opencc";
+          }
+          if (
+            id.includes("react-markdown") ||
+            id.includes("remark-") ||
+            id.includes("micromark") ||
+            id.includes("mdast") ||
+            id.includes("unist")
+          ) {
+            return "vendor-markdown";
+          }
+          if (id.includes("/lib/i18n/") || id.includes("/components/i18n/")) {
+            return "shell-i18n";
+          }
+          if (
+            id.includes("/lib/music-companion/") ||
+            id.includes("/components/music/") ||
+            id.includes("/lib/member-reading-sync/") ||
+            id.includes("/components/achievements/") ||
+            id.includes("/lib/achievements/") ||
+            id.includes("bootstrap-shell.json")
+          ) {
+            return "shell-services";
           }
           return undefined;
         },

@@ -1,7 +1,7 @@
 {
   "_note": "android_dir 相对于此文件所在目录（01AskBible/）",
   "app_name": "AskBible.me",
-  "version": "1.0.67",
+  "version": "1.0.68",
   "apk_prefix": "AskBible",
   "bucket": "askbible-media",
   "public_base": "https://media.askbible.me",
@@ -14,11 +14,11 @@
   "min_android": "Android 8.0+",
   "gradle_task": "assembleWeb",
   "apk_rel_path": "app/build/outputs/apk/web/app-web.apk",
-  "notes": "全面升级五端唯一纯静态内核（D-50）：精装书级经文排版、中英双语逐节水平对齐、0ms 预取翻章、温和逐节跟读（手滑即停）与后台 SHA-256 无感静默热更。",
+  "notes": "像素级还原 AskBible 经典羊皮卷排版与界面（99.1%–99.8% 像素一致），全面融合五端唯一纯静态内核（D-50）、精装书级现代排版、温和逐节跟读与 SHA-256 静默无感热更。",
   "changelog": [
-    "升级五端同源纯静态内核与 AppPackStore 文件级 SHA-256 静默无感热更（安装本版后日常更新免重装）",
-    "精装书级现代排版：中文标点挤压、悬挂标点、古典节号与双语逐节水平对齐",
-    "整章朗读支持温和逐节跟读底色与居中滚动（手指触屏立即让位，不抢手），冷蓝整节多选 + 4 色荧光笔 + 书签图生成"
+    "像素级对齐 AskBible 原有全站排版与界面（圣经对称双栏目录、连续段落经文、全景脉络、今日跟读、探索与人物馆）",
+    "升级五端同源纯静态内核与 AppPackStore 文件级 SHA-256 静默无感热更，全套图标替换为零字体的 SF 单色内联矢量",
+    "精装书级现代排版（中文标点挤压、悬挂标点、段落与标题均衡折行）与温和逐节跟读（手滑屏幕即停，不抢手）"
   ],
   "intro": "安静地读经、听读，在圣经全景中认识书卷与经文脉络。",
   "icon_image": "apps/askbible-ios/AskBible/Assets.xcassets/AppIcon.appiconset/App-Icon-1024x1024@1x.png"

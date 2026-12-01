@@ -20,6 +20,26 @@
     sans-serif
   );
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  text-spacing-trim: space-first;
+  hanging-punctuation: first allow-end;
+}
+
+/* 精装书级现代 CSS 排版增强（不改变任何原有字号、行高与间距度量） */
+.read-bible-typography p,
+.read-chapter-shell p {
+  text-wrap: pretty;
+  text-spacing-trim: space-first;
+  hanging-punctuation: first allow-end;
+}
+
+.read-bible-typography h1,
+.read-bible-typography h2,
+.read-bible-typography h3,
+.read-chapter-shell h1,
+.read-chapter-shell h2,
+.read-chapter-shell h3 {
+  text-wrap: balance;
 }
 
 .read-bible-parchment-shell :is(.font-serif, .font-sans),

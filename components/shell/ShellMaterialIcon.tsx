@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import { SHELL_ICON_TEXT_SHADOW } from "@/lib/shell/shell-chrome-icons";
+import { renderSfVectorGlyph } from "./sf-vector-glyphs";
 
 export type ShellMaterialIconName = string;
 
@@ -15,11 +16,7 @@ type Props = {
   legibilityShadow?: boolean;
 };
 
-function toMaterialLigature(name: string): string {
-  return name.replace(/-/g, "_");
-}
-
-/** 与 App `ShellMaterialIcon` 同名字体图标（Google Material Icons） */
+/** 苹果 SF Symbols 风格内联单色矢量图标（零外部图标字体、0ms 离线直绘） */
 export function ShellMaterialIcon({
   name,
   size,
@@ -32,7 +29,6 @@ export function ShellMaterialIcon({
     <span
       className={`shell-material-icon inline-flex select-none items-center justify-center ${className}`}
       style={{
-        fontSize: size,
         width: size,
         height: size,
         color,
@@ -41,7 +37,7 @@ export function ShellMaterialIcon({
       }}
       aria-hidden
     >
-      {toMaterialLigature(name)}
+      {renderSfVectorGlyph(name, size, "currentColor")}
     </span>
   );
 }

@@ -22,9 +22,9 @@
 
 - **核心方向**：一个让人**重新进入圣经的安静入口**（羊皮卷实底质感、低认知负荷、去工具化与游戏化）。
 - **90% 唯一纯静态内核（`kernel/`）**：
-  - 纯 Vite + React 19 + TS 构建（`~400ms` 出包，首屏主 JS gzip `~16.7 KB`），统一承载首页自然场景与金句、`/tv` 电视安静模式、救赎全景、读经计划与月历灵修、全功能圣经阅读器（现代标点挤压/行首悬挂/防孤字、双语 Subgrid 节级对齐、`0ms` 邻章预热 + View Transitions 零闪翻章、`verse-timings` 听经温和跟读、D-48 整节点选、D-49 读后双卡与听到讲道）、探索、人物馆方案 A、藏书票与设置。
-  - **唯一令牌与单色图标真源**：`kernel/src/tokens/tokens.css` + `kernel/src/components/SfIcons.tsx`（由 `tools/check-contracts.mjs` 静态门禁阻断野生色值、毛玻璃与系统 Emoji）。
-  - **全端同源离线数据库**：移动端通过 `/local-db/*` `0ms` 直查原生 C SQLite；Web 端通过后台 `/opfs-sqlite-worker.js`（OPFS + SQLite WASM）与按书卷静态分片实现全离线秒开与全文检索。
+  - 纯 Vite + React 19 + TS 构建（首屏主 JS gzip `~13.9 KB`），通过轻量 `kernel/src/shims/*` 与 `kernel/src/routes/*` 1:1 原样挂载 AskBible 全套原版客户端组件与样式（与 `27391cf3` 像素一致率 `99.1%–99.8%`），同时融合精装书级现代排版（`text-spacing-trim` / `hanging-punctuation` / `text-wrap: pretty & balance`）、`140ms` 原生 `View Transitions` 切页、温和逐节跟读（手滑屏幕即停不抢手）与零 `.woff2` 字体的 SF 单色矢量图标。
+  - **唯一令牌与单色图标真源**：`app/tokens.css`（同步 `kernel/src/tokens/tokens.css`）+ `components/shell/sf-vector-glyphs.tsx`（由 `tools/check-contracts.mjs` 静态门禁阻断野生色值与系统 Emoji）。
+  - **全端同源离线数据库**：移动端通过 `/local-db/*` `0ms` 直查原生 C SQLite；Web 端通过后台 `/opfs-sqlite-worker.js`（OPFS + SQLite WASM）与按书卷静态分片实现全离线秒开与邻章空闲预取。
 - **10% 原生轻壳（iOS `apps/askbible-ios` · Android `apps/askbible-android`）**：
   - 守牢底部 5 图标导航栏、贴底播放坞、后台三路音频与锁屏线控、硬件解码首页视频、桌面小组件、本地提醒、`AppPackStore` 文件级 `SHA-256` 静默无感热更与 `AppPackWebView` 常驻容器。
 - **云端单栈（Cloudflare Workers + D1 + R2）**：

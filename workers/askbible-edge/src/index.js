@@ -16,6 +16,12 @@ import {
   formatChapterMarkdown,
 } from "../../../lib/ai/askbible-ai-docs.mjs";
 import { handleMcpJsonRpc } from "../../../lib/ai/askbible-mcp-core.mjs";
+import {
+  handleChapterAudioRequest,
+  handleYouVersionBooksRequest,
+  handleYouVersionCatalogRequest,
+  handleYouVersionChapterRequest,
+} from "./legacy-mobile-api.js";
 
 const R2_MEDIA_ORIGIN = "https://media.askbible.me";
 
@@ -320,23 +326,59 @@ export default {
       return env.ASKBIBLE_SYNC.fetch(request);
     }
 
-    // 3.5 已上架旧客户端只读 JSON 兼容路由
-    if (pathname === "/api/home/bible-translations-catalog" && request.method === "GET") {
-      return jsonResponse(
-        {
-          version: 1,
-          defaultTranslationId: "cuv-simp",
-          translations: [
-            { id: "cuv-simp", labelZh: "和合本 (简体)", labelEn: "CUV Simplified", language: "zh-Hans", delivery: "bundled", enabled: true },
-            { id: "cuv-trad", labelZh: "和合本 (繁體)", labelEn: "CUV Traditional", language: "zh-Hant", delivery: "bundled", enabled: true },
-            { id: "web-en", labelZh: "World English Bible", labelEn: "World English Bible", language: "en", delivery: "bundled", enabled: true },
-            { id: "ust-en", labelZh: "UST Simplified English", labelEn: "UST Simplified English", language: "en", delivery: "download", enabled: true },
-            { id: "kjv", labelZh: "King James Version", labelEn: "King James Version", language: "en", delivery: "download", enabled: true },
-          ],
-        },
-        200,
-        { "Cache-Control": "public, max-age=300" },
-      );
+    // 3.5 前台与已上架旧客户端只读静态 JSON 路由
+    if (pathname === "/api/tv-report") {
+      return new Response(null, { status: 204 });
+    }
+    if (request.method === "GET" && pathname === "/api/read/chapter-audio") {
+      return handleChapterAudioRequest(url, env);
+    }
+    if (request.method === "GET" && pathname === "/api/mobile/bible/youversion/catalog") {
+      return handleYouVersionCatalogRequest(url, env);
+    }
+    if (request.method === "GET" && pathname === "/api/mobile/bible/youversion/books") {
+      return handleYouVersionBooksRequest(url, env);
+    }
+    if (request.method === "GET" && pathname === "/api/mobile/bible/youversion/chapter") {
+      const provider = createEdgeMcpProvider(env, url.origin);
+      return handleYouVersionChapterRequest(url, env, provider.loadChapter);
+    }
+
+    const staticApiAssetMap = {
+      "/api/music/companion": "/api-static/music-companion.json",
+      "/api/home/bible-translations-catalog": "/api-static/bible-translations-catalog.json",
+      "/api/nature/settings": "/api-static/nature-settings.json",
+      "/api/nature/prefetch-srcs": "/api-static/nature-prefetch-srcs.json",
+      "/api/golden-verses/backgrounds": "/api-static/golden-verse-backgrounds.json",
+      "/api/mobile/explore/modules": "/api-static/explore-modules.json",
+      "/api/mobile/explore/featured-articles": "/data/static-bundles/explore-featured-articles.json",
+      "/api/mobile/explore/legacy-figures": "/data/static-bundles/legacy-figures-mobile.json",
+    };
+
+    if (staticApiAssetMap[pathname] && request.method === "GET") {
+      if (env.ASSETS && typeof env.ASSETS.fetch === "function") {
+        const assetRes = await env.ASSETS.fetch(new Request(`${url.origin}${staticApiAssetMap[pathname]}`));
+        if (assetRes.ok) {
+          return withCacheControl(assetRes, "public, max-age=60, stale-while-revalidate=3600");
+        }
+      }
+      if (pathname === "/api/home/bible-translations-catalog") {
+        return jsonResponse(
+          {
+            version: 1,
+            defaultTranslationId: "cuv-simp",
+            translations: [
+              { id: "cuv-simp", labelZh: "和合本 (简体)", labelEn: "CUV Simplified", language: "zh-Hans", delivery: "bundled", enabled: true },
+              { id: "cuv-trad", labelZh: "和合本 (繁體)", labelEn: "CUV Traditional", language: "zh-Hant", delivery: "bundled", enabled: true },
+              { id: "web-en", labelZh: "World English Bible", labelEn: "World English Bible", language: "en", delivery: "bundled", enabled: true },
+              { id: "ust-en", labelZh: "UST Simplified English", labelEn: "UST Simplified English", language: "en", delivery: "download", enabled: true },
+              { id: "kjv", labelZh: "King James Version", labelEn: "King James Version", language: "en", delivery: "download", enabled: true },
+            ],
+          },
+          200,
+          { "Cache-Control": "public, max-age=300" },
+        );
+      }
     }
 
     if (pathname.startsWith("/api/")) {

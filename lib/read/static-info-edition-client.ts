@@ -111,19 +111,119 @@ function publishedChapterMatchesReaderRole(
   return isReaderGuideEditionRole(ch.roleId, ch.roleLabel);
 }
 
-/** 网页：从 public/read 静态 published JSON 取导读（不经 /api/read/info-edition-v1）。 */
+type BookShardChapter = {
+  exploreMarkdown?: string;
+  exploreEnMarkdown?: string;
+  infoMarkdown?: string;
+  infoEnMarkdown?: string;
+};
+
+const bookShardCache = new Map<string, Promise<Record<string, BookShardChapter> | null>>();
+
+function isNativePackRuntime(): boolean {
+  if (typeof window === "undefined") return false;
+  const proto = window.location.protocol;
+  const host = window.location.hostname;
+  return (
+    Boolean((window as unknown as { __ASKBIBLE_NATIVE_SHELL__?: boolean }).__ASKBIBLE_NATIVE_SHELL__) ||
+    proto === "askbible-pack:" ||
+    host === "appassets.androidplatform.net"
+  );
+}
+
+function loadBookShard(bookId: string): Promise<Record<string, BookShardChapter> | null> {
+  const norm = bookId.trim().toUpperCase();
+  const hit = bookShardCache.get(norm);
+  if (hit) return hit;
+  const p = fetchJson<Record<string, BookShardChapter>>(`/read/info-edition/${norm}.json`).then((res) => {
+    if (res === null) bookShardCache.delete(norm);
+    return res;
+  });
+  bookShardCache.set(norm, p);
+  return p;
+}
+
+/** 网页 & 原生壳同源：优先走 /local-db/info-edition（原生 0ms SQLite）与按卷分片 /read/info-edition/{BOOK}.json（~150KB），兜底整包 JSON。 */
 export async function fetchStaticInfoEditionChapter(
   bookId: string,
   chapter: number,
   variant: InfoEditionReaderVariant,
   opts?: { roleId?: string | null },
 ): Promise<InfoEditionV1PublishedChapter | null> {
+  const normBook = bookId.trim().toUpperCase();
+  const explicitRoleId = opts?.roleId?.trim() || "";
+  const wantEn = explicitRoleId === "info_edition_v1_en" || explicitRoleId === INFO_EDITION_GUIDE_V2_EN_ROLE_ID;
+
+  // 1. 原生壳 0ms SQLite 直查桥
+  if (isNativePackRuntime()) {
+    try {
+      const qs = new URLSearchParams({ book: normBook, ch: String(chapter) });
+      const res = await fetch(`/local-db/info-edition?${qs.toString()}`);
+      if (res.ok) {
+        const local = (await res.json()) as BookShardChapter;
+        const md =
+          variant === "guide"
+            ? wantEn
+              ? local.exploreEnMarkdown || local.exploreMarkdown
+              : local.exploreMarkdown
+            : wantEn
+              ? local.infoEnMarkdown || local.infoMarkdown
+              : local.infoMarkdown;
+        if (md?.trim()) {
+          const resolvedRole =
+            explicitRoleId || (variant === "guide" ? INFO_EDITION_GUIDE_V2_ROLE_ID : INFO_EDITION_V1_PUBLISH_ROLE_ID);
+          return {
+            bookId: normBook,
+            chapter,
+            roleId: resolvedRole,
+            roleLabel: variant === "guide" ? INFO_EDITION_GUIDE_V2_ROLE_LABEL : "基础版",
+            profileId: "static",
+            profileName: "static",
+            charCount: md.length,
+            markdown: md,
+            publishedAt: "",
+          };
+        }
+      }
+    } catch {
+      // Fall through to shard / published JSON
+    }
+  }
+
+  // 2. 按卷静态轻量分片（避免一次性拉取 18.1 MB 全库 JSON）
+  const shard = await loadBookShard(normBook);
+  const shardChap = shard?.[String(chapter)];
+  if (shardChap) {
+    const md =
+      variant === "guide"
+        ? wantEn
+          ? shardChap.exploreEnMarkdown || shardChap.exploreMarkdown
+          : shardChap.exploreMarkdown
+        : wantEn
+          ? shardChap.infoEnMarkdown || shardChap.infoMarkdown
+          : shardChap.infoMarkdown;
+    if (md?.trim()) {
+      const resolvedRole =
+        explicitRoleId || (variant === "guide" ? INFO_EDITION_GUIDE_V2_ROLE_ID : INFO_EDITION_V1_PUBLISH_ROLE_ID);
+      return {
+        bookId: normBook,
+        chapter,
+        roleId: resolvedRole,
+        roleLabel: variant === "guide" ? INFO_EDITION_GUIDE_V2_ROLE_LABEL : "基础版",
+        profileId: "static",
+        profileName: "static",
+        charCount: md.length,
+        markdown: md,
+        publishedAt: "",
+      };
+    }
+  }
+
   const [publishedFile, rolesFile] = await Promise.all([loadPublished(), loadRoles()]);
   const chapters = publishedFile?.chapters;
   if (!chapters) return null;
 
   const roles = Array.isArray(rolesFile?.roles) ? rolesFile.roles : [];
-  const explicitRoleId = opts?.roleId?.trim();
   const targetRoleId = explicitRoleId || readerVariantToRoleId(variant, roles);
   const readerKey = infoEditionReaderChapterKey(bookId, chapter, targetRoleId);
   const fromReaderKey = chapters[readerKey];

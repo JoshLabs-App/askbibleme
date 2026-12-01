@@ -1,25 +1,19 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./tokens/tokens.css";
-import "./tokens/base.css";
-import "./tokens/typography.css";
+import "@/app/tokens.css";
+import "@/app/globals.css";
+import "@/app/(app-shell)/read/read-parchment-background.css";
+import "@/app/(app-shell)/read/read-parchment-shell-chrome.css";
+import "./tokens/native-shell-overrides.css";
+import { installKernelRuntimePatches } from "./shims/native-api-shim";
 import { App } from "./App";
-import { isNativeShell } from "./bridge/platform-adapter";
-import { startSilentUpdater } from "./updater/silent-updater";
 
-startSilentUpdater();
-
-// 仅纯浏览器环境注册 Service Worker；原生轻壳内严禁重复注册
-if (!isNativeShell() && "serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(() => {
-      // Offline or dev preview without SW
-    });
-  });
-}
+installKernelRuntimePatches();
 
 const rootEl = document.getElementById("root");
 if (rootEl) {
+  document.body.classList.add("min-h-screen", "font-sans", "text-[15px]", "leading-relaxed");
   createRoot(rootEl).render(
     <StrictMode>
       <App />

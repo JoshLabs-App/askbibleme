@@ -1,0 +1,6 @@
+/* 原生轻壳内隐藏重复的 Web 底栏与 Web 播放坞（由原生 120fps ShellTabBar 与 PlaybackDock 承接），但保留选节操作槽与快选目录弹层 */
+html[data-native-shell="1"] .home-bottom-nav__bar,
+html[data-native-shell="1"] .read-scripture-dock,
+html[data-native-shell="1"] .scripture-audio-dock-strip {
+  display: none !important;
+}

@@ -15,15 +15,67 @@
 | **自然首页 · 金句轮播 · 羊皮卷五栏壳层（D-45）** | 首页/自然页：`components/nature/NatureVideoExperience.tsx`<br>首页仪表盘：`components/home/HomeDashboard.tsx`<br>金句轮播：`components/home/HomeVerseRotator.tsx` | 场景生成：`tools/gen-nature-scenes.mjs`<br>金句池：`lib/daily-verse/*` · `lib/golden-verses/*` | `npm run check:endpoints` |
 | **探索 · 人物馆 · 历史信经 · 去游戏化藏书票** | 探索入口：`app/(app-shell)/explore/page.tsx`<br>人物馆：`app/(app-shell)/explore/figures/page.tsx`<br>藏书票：`app/(app-shell)/explore/achievements/page.tsx` | 人物数据：`lib/figures/*` · `lib/legacy-figure-preview.ts`<br>信经链接：`lib/explore/historical-creeds-scripture-links.mjs`<br>藏书票生成：`tools/gen-medals.mjs` | `npm run check:medals`<br>`npm run check:explore-articles` |
 | **账号认证（OTP / Apple / Google）& 读经云同步（D-44）** | 登录页：`app/(narrow-auth)/login/page.tsx`<br>用户态：`components/auth/AskbibleUserProvider.tsx`<br>Web 代理：`app/api/sync/[...path]/route.ts` | 同步 Worker：`workers/askbible-sync/src/index.js`<br>JWKS 直验：`workers/askbible-sync/src/jwks.js`<br>单点合并：`workers/askbible-sync/src/merge.js`<br>Web 本地同步：`lib/member-reading-sync/*` | `lib/askbible-web-auth-client.test.ts` |
-| **唯一纯静态内核 & 边缘薄 SEO（D-50）** | 静态内核：`kernel/src/App.tsx` · `kernel/src/pages/ReaderPage.tsx`<br>单色图标：`kernel/src/components/SfIcons.tsx` | 边缘托管：`workers/askbible-edge/src/index.js`<br>热更清单：`tools/build-app-pack.mjs` · `tools/check-contracts.mjs` | `npm run check:contracts`<br>`npm run test:edge` |
+| **唯一纯静态内核 & 边缘薄 SEO（D-50）** | 静态内核：`kernel/src/App.tsx` · `kernel/src/routes/*` · `kernel/src/shims/*`<br>单色图标：`components/shell/sf-vector-glyphs.tsx` | 边缘托管：`workers/askbible-edge/src/index.js`<br>静态载荷：`scripts/gen-kernel-static-api.ts`<br>热更清单：`tools/build-app-pack.mjs` · `tools/check-contracts.mjs` | `npm run check:contracts`<br>`npm run test:edge` |
 | **双端极薄原生壳 & 离线包热更（D-44 / D-46）** | Android：`apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`<br>iOS：`apps/askbible-ios/AskBible/AskBibleApp.swift` | 离线包构建：`tools/build-web-pack.mjs`<br>多域名选线：`tools/endpoints-sync.mjs`（`data/endpoints.json`）<br>CF 直发：`scripts/deploy-direct.sh` | `npm run check:native`<br>`npm run check:web-pack` |
 
-- **`components/*` 模块分布**：`components/about/`(2) · `components/achievements/`(6) · `components/app-shell/`(12) · `components/auth/`(5) · `components/bible/`(63) · `components/calm/`(1) · `components/content-correction/`(1) · `components/explore/`(29) · `components/feedback/`(1) · `components/figures/`(0) · `components/home/`(16) · `components/i18n/`(3) · `components/install/`(2) · `components/legacy/`(3) · `components/media/`(1) · `components/member/`(2) · `components/music/`(18) · `components/nature/`(17) · `components/onboarding/`(2) · `components/panorama/`(2) · `components/pwa/`(3) · `components/relax/`(1) · `components/scripture/`(2) · `components/shell/`(18) · `components/site/`(5) · `components/tv/`(0) · `components/tvscreen/`(2) · `components/ui/`(3) · `components/verse/`(7)
+- **`components/*` 模块分布**：`components/about/`(2) · `components/achievements/`(6) · `components/app-shell/`(12) · `components/auth/`(5) · `components/bible/`(63) · `components/calm/`(1) · `components/content-correction/`(1) · `components/explore/`(29) · `components/feedback/`(1) · `components/figures/`(0) · `components/home/`(16) · `components/i18n/`(3) · `components/install/`(3) · `components/legacy/`(3) · `components/media/`(1) · `components/member/`(2) · `components/music/`(18) · `components/nature/`(17) · `components/onboarding/`(2) · `components/panorama/`(2) · `components/pwa/`(3) · `components/relax/`(1) · `components/scripture/`(2) · `components/shell/`(19) · `components/site/`(5) · `components/tv/`(0) · `components/tvscreen/`(2) · `components/ui/`(3) · `components/verse/`(7)
 - **`lib/*` 模块分布**：`lib/__tests__/`(1) · `lib/achievements/`(4) · `lib/admin/`(6) · `lib/ai/`(21) · `lib/auth/`(5) · `lib/bible/`(165) · `lib/content-corrections/`(2) · `lib/daily-verse/`(2) · `lib/devotional/`(2) · `lib/dom/`(3) · `lib/endpoints/`(3) · `lib/explore/`(93) · `lib/feedback/`(1) · `lib/figures/`(5) · `lib/generated/`(0) · `lib/golden-verses/`(2) · `lib/home/`(14) · `lib/home-listening/`(3) · `lib/home-prayer-pools/`(18) · `lib/http/`(1) · `lib/i18n/`(9) · `lib/media/`(3) · `lib/member-reading-sync/`(15) · `lib/music/`(14) · `lib/music-companion/`(11) · `lib/nature/`(25) · `lib/notifications/`(3) · `lib/onboarding/`(4) · `lib/prayer/`(1) · `lib/pwa/`(8) · `lib/read/`(78) · `lib/relax/`(3) · `lib/scripture/`(13) · `lib/shell/`(15) · `lib/studio/`(1) · `lib/ui/`(2) · `lib/verse/`(3) · `lib/widget/`(2)
 
 ---
 
 ## 2. >800 行源码文件精确行号目录（严禁整读，按 `L<N>` 直达）
+
+### `apps/askbible-android/app/src/main/assets/app-pack/jd/app.js`（共 2268 行）
+- `L10` — `const STORAGE_KEY`
+- `L11` — `const LISTENED_KEY`
+- `L12` — `const CURRENT_KEY`
+- `L13` — `const DIRECTORY_KEY`
+- `L14` — `const CATEGORY_KEY`
+- `L15` — `const CATEGORY_SELECT_KEY`
+- `L16` — `const SPEAKER_KEY`
+- `L17` — `const RATE_KEY`
+- `L18` — `const FAVORITES_KEY`
+- `L19` — `const NOTES_KEY`
+- `L20` — `const SESSION_KEY`
+- `L21` — `const SUNDAY_BOOK_FILTER_KEY`
+- `L22` — `const SUNDAY_OCCASION_FILTER_KEY`
+- `L23` — `const SEARCH_QUERY_KEY`
+- `L24` — `const SHARE_QUERY_KEY`
+- `L26` — `const CATEGORY_ORDER`
+- `L27` — `const DEFAULT_CATEGORY`
+- `L28` — `const SPEAKERS`
+- `L34` — `const DEFAULT_SPEAKER`
+- `L35` — `const SPEEDS`
+- `L87` — `const AUDIO_SOURCE_HOSTS`
+- `L96` — `function loadJSON`
+- `L105` — `function saveJSON`
+- `L111` — `function saveCategorySelections`
+
+### `apps/askbible-ios/AskBible/Resources/app-pack.bundle/jd/app.js`（共 2268 行）
+- `L10` — `const STORAGE_KEY`
+- `L11` — `const LISTENED_KEY`
+- `L12` — `const CURRENT_KEY`
+- `L13` — `const DIRECTORY_KEY`
+- `L14` — `const CATEGORY_KEY`
+- `L15` — `const CATEGORY_SELECT_KEY`
+- `L16` — `const SPEAKER_KEY`
+- `L17` — `const RATE_KEY`
+- `L18` — `const FAVORITES_KEY`
+- `L19` — `const NOTES_KEY`
+- `L20` — `const SESSION_KEY`
+- `L21` — `const SUNDAY_BOOK_FILTER_KEY`
+- `L22` — `const SUNDAY_OCCASION_FILTER_KEY`
+- `L23` — `const SEARCH_QUERY_KEY`
+- `L24` — `const SHARE_QUERY_KEY`
+- `L26` — `const CATEGORY_ORDER`
+- `L27` — `const DEFAULT_CATEGORY`
+- `L28` — `const SPEAKERS`
+- `L34` — `const DEFAULT_SPEAKER`
+- `L35` — `const SPEEDS`
+- `L87` — `const AUDIO_SOURCE_HOSTS`
+- `L96` — `function loadJSON`
+- `L105` — `function saveJSON`
+- `L111` — `function saveCategorySelections`
 
 ### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1307 行）
 - `L136` — `object VerseDeepLinkBus`

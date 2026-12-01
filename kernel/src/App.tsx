@@ -1,374 +1,347 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import type { AudioStateSnapshot, ShellTabId } from "./bridge/contracts";
+import { lazy, Suspense, useEffect, useMemo } from "react";
+import { AchievementFeedbackLayer } from "@/components/achievements/AchievementFeedbackLayer";
+import { AppImmersiveProvider } from "@/components/app-shell/AppImmersiveProvider";
+import { AskBibleAgentBridge } from "@/components/app-shell/AskBibleAgentBridge";
+import { AskbibleUserProvider } from "@/components/auth/AskbibleUserProvider";
+import { CuvChapterAudioVoiceProvider } from "@/components/bible/CuvChapterAudioVoiceContext";
+import { LocaleProvider } from "@/components/i18n/LocaleProvider";
+import { MediaPlaybackCoordinatorProvider } from "@/components/media/MediaPlaybackCoordinatorProvider";
+import { MemberReadingSyncBridge } from "@/components/member/MemberReadingSyncBridge";
+import { MusicShellPlaybackProvider } from "@/components/music/MusicShellPlaybackContext";
+import { EndpointsBoot } from "@/components/shell/EndpointsBoot";
+import { ParchmentShellRouteEffect } from "@/components/shell/ParchmentShellRouteEffect";
+import { PARCHMENT_SHELL_BOOT_SCRIPT } from "@/lib/read/parchment-shell-boot";
+import { SYNC_HTML_DARK_CLASS_BOOT_SCRIPT } from "@/lib/read/sync-html-dark-class";
+import { brandColorsToCssVars, logoBackgroundToCssVars } from "@/lib/site-branding-colors";
 import { registerKernelAgentBridge } from "./bridge/agent-bridge";
-import { scheduleWebOpfsWarmup } from "./bridge/opfs-sqlite-client";
-import { isNativeShell, platformBridge } from "./bridge/platform-adapter";
-import { ShellLayout } from "./components/ShellLayout";
+import { isNativeShell } from "./bridge/platform-adapter";
+import bootstrapShell from "./generated/bootstrap-shell.json";
 import {
-  consumeRestoredViewState,
-  setCurrentViewSnapshotProvider,
-} from "./updater/silent-updater";
-import { withPaperTransition } from "./utils/view-transition";
+  KernelNavigationProvider,
+  navigateSpa,
+  useKernelLocationSnapshot,
+} from "./shims/next-navigation";
+import { setCurrentViewSnapshotProvider, startSilentUpdater } from "./updater/silent-updater";
 
-const HomePage = lazy(() => import("./pages/HomePage"));
-const PanoramaPage = lazy(() => import("./pages/PanoramaPage"));
-const ReaderPage = lazy(() => import("./pages/ReaderPage"));
-const PlanPage = lazy(() => import("./pages/PlanPage"));
-const ExplorePage = lazy(() => import("./pages/ExplorePage"));
-const FiguresPage = lazy(() => import("./pages/FiguresPage"));
-const ExLibrisPage = lazy(() => import("./pages/ExLibrisPage"));
-const SettingsPage = lazy(() => import("./pages/SettingsPage"));
-const TvPage = lazy(() => import("./pages/TvPage"));
-const StaticInfoPage = lazy(() => import("./pages/StaticInfoPage"));
+const AppShellFrame = lazy(() => import("./routes/AppShellFrame"));
 
-type RouteState =
-  | { page: "home" }
-  | { page: "tv" }
-  | { page: "info"; kind: "app" | "privacy" | "about" | "feedback" }
-  | { page: "panorama" }
-  | { page: "plan" }
-  | { page: "read"; bookId: string; chapter: number }
-  | { page: "explore"; slug?: string }
-  | { page: "figures" }
-  | { page: "ex-libris" }
-  | { page: "settings" };
+const SiteHomeRoute = lazy(() =>
+  import("./routes/SiteRoutes").then((m) => ({ default: m.SiteHomeRoute })),
+);
+const AppDownloadRoute = lazy(() =>
+  import("./routes/SiteRoutes").then((m) => ({ default: m.AppDownloadRoute })),
+);
+const TvRoute = lazy(() =>
+  import("./routes/SiteRoutes").then((m) => ({ default: m.TvRoute })),
+);
+const LoginRoute = lazy(() =>
+  import("./routes/SiteRoutes").then((m) => ({ default: m.LoginRoute })),
+);
 
-const TAB_TO_PATH: Record<ShellTabId, string> = {
-  home: "/",
-  panorama: "/panorama",
-  plan: "/plan",
-  read: "/read/JHN/1",
-  explore: "/explore",
-};
+const ReadHomeRoute = lazy(() =>
+  import("./routes/ShellReadRoutes").then((m) => ({ default: m.ReadHomeRoute })),
+);
+const ReadStandaloneCatalogRoute = lazy(() =>
+  import("./routes/ShellReadRoutes").then((m) => ({ default: m.ReadStandaloneCatalogRoute })),
+);
+const ReadSearchRoute = lazy(() =>
+  import("./routes/ShellReadRoutes").then((m) => ({ default: m.ReadSearchRoute })),
+);
+const ReadFavoritesRoute = lazy(() =>
+  import("./routes/ShellReadRoutes").then((m) => ({ default: m.ReadFavoritesRoute })),
+);
+const ReadTranslationsRoute = lazy(() =>
+  import("./routes/ShellReadRoutes").then((m) => ({ default: m.ReadTranslationsRoute })),
+);
+const ReadPlanPlayRoute = lazy(() =>
+  import("./routes/ShellReadRoutes").then((m) => ({ default: m.ReadPlanPlayRoute })),
+);
+const ReadPlansListRoute = lazy(() =>
+  import("./routes/ShellReadRoutes").then((m) => ({ default: m.ReadPlansListRoute })),
+);
+const ReadPlanDetailRoute = lazy(() =>
+  import("./routes/ShellReadRoutes").then((m) => ({ default: m.ReadPlanDetailRoute })),
+);
+const ReadChapterRoute = lazy(() =>
+  import("./routes/ShellReadRoutes").then((m) => ({ default: m.ReadChapterRoute })),
+);
 
-function normalizeRoutePath(raw: string): string {
-  let clean = raw.trim();
-  if (!clean) return "/";
-  if (clean.startsWith("#")) clean = clean.slice(1);
-  const qIdx = clean.indexOf("?");
-  if (qIdx >= 0) {
-    const queryPart = clean.slice(qIdx + 1);
-    const params = new URLSearchParams(queryPart);
-    const nested = params.get("route");
-    if (nested) return normalizeRoutePath(nested);
-    clean = clean.slice(0, qIdx);
+const NatureHomeRoute = lazy(() =>
+  import("./routes/ShellExploreRoutes").then((m) => ({ default: m.NatureHomeRoute })),
+);
+const ScenesRoute = lazy(() =>
+  import("./routes/ShellExploreRoutes").then((m) => ({ default: m.ScenesRoute })),
+);
+const MusicRoute = lazy(() =>
+  import("./routes/ShellExploreRoutes").then((m) => ({ default: m.MusicRoute })),
+);
+const RelaxRoute = lazy(() =>
+  import("./routes/ShellExploreRoutes").then((m) => ({ default: m.RelaxRoute })),
+);
+const WelcomeRoute = lazy(() =>
+  import("./routes/ShellExploreRoutes").then((m) => ({ default: m.WelcomeRoute })),
+);
+const OfflineRoute = lazy(() =>
+  import("./routes/ShellExploreRoutes").then((m) => ({ default: m.OfflineRoute })),
+);
+const PanoramaRoute = lazy(() =>
+  import("./routes/ShellExploreRoutes").then((m) => ({ default: m.PanoramaRoute })),
+);
+const ExploreHomeRoute = lazy(() =>
+  import("./routes/ShellExploreRoutes").then((m) => ({ default: m.ExploreHomeRoute })),
+);
+const AchievementsRoute = lazy(() =>
+  import("./routes/ShellExploreRoutes").then((m) => ({ default: m.AchievementsRoute })),
+);
+const ExploreFiguresRoute = lazy(() =>
+  import("./routes/ShellExploreRoutes").then((m) => ({ default: m.ExploreFiguresRoute })),
+);
+const ExploreFigureDetailRoute = lazy(() =>
+  import("./routes/ShellExploreRoutes").then((m) => ({ default: m.ExploreFigureDetailRoute })),
+);
+const ExploreArticleRoute = lazy(() =>
+  import("./routes/ShellExploreRoutes").then((m) => ({ default: m.ExploreArticleRoute })),
+);
+const ExploreHistoricalCreedsRoute = lazy(() =>
+  import("./routes/ShellExploreRoutes").then((m) => ({ default: m.ExploreHistoricalCreedsRoute })),
+);
+const ExploreReadingPlannerRoute = lazy(() =>
+  import("./routes/ShellExploreRoutes").then((m) => ({ default: m.ExploreReadingPlannerRoute })),
+);
+const ExplorePoolSubpageRoute = lazy(() =>
+  import("./routes/ShellExploreRoutes").then((m) => ({ default: m.ExplorePoolSubpageRoute })),
+);
+const ExploreYearDayCountRoute = lazy(() =>
+  import("./routes/ShellExploreRoutes").then((m) => ({ default: m.ExploreYearDayCountRoute })),
+);
+const NarrowStaticRoute = lazy(() =>
+  import("./routes/ShellExploreRoutes").then((m) => ({ default: m.NarrowStaticRoute })),
+);
+
+type ResolvedRoute =
+  | { shell: false; node: React.ReactNode; params: Record<string, string> }
+  | { shell: true; node: React.ReactNode; params: Record<string, string> };
+
+function resolveKernelRoute(pathname: string): ResolvedRoute {
+  const clean = pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/";
+
+  // 1. Standalone routes (no AppShell fixed chrome)
+  if (clean === "/") {
+    if (isNativeShell()) {
+      return { shell: true, node: <ReadHomeRoute />, params: {} };
+    }
+    return { shell: false, node: <SiteHomeRoute />, params: {} };
   }
-  if (!clean.startsWith("/")) clean = `/${clean}`;
-  clean = clean.replace(/\/+$/, "") || "/";
-  return clean;
+  if (clean === "/app") {
+    return { shell: false, node: <AppDownloadRoute />, params: {} };
+  }
+  if (clean === "/tv") {
+    return { shell: false, node: <TvRoute />, params: {} };
+  }
+  if (clean === "/login") {
+    return { shell: false, node: <LoginRoute />, params: {} };
+  }
+
+  // 2. App-shell routes
+  if (clean === "/web" || clean === "/nature" || clean === "/index") {
+    return { shell: true, node: <NatureHomeRoute />, params: {} };
+  }
+  if (clean === "/scenes") {
+    return { shell: true, node: <ScenesRoute />, params: {} };
+  }
+  if (clean === "/music") {
+    return { shell: true, node: <MusicRoute />, params: {} };
+  }
+  if (clean === "/relax") {
+    return { shell: true, node: <RelaxRoute />, params: {} };
+  }
+  if (clean === "/welcome") {
+    return { shell: true, node: <WelcomeRoute />, params: {} };
+  }
+  if (clean === "/offline") {
+    return { shell: true, node: <OfflineRoute />, params: {} };
+  }
+  if (clean === "/panorama") {
+    return { shell: true, node: <PanoramaRoute />, params: {} };
+  }
+  if (clean === "/journey") {
+    return { shell: true, node: <PanoramaRoute withExploreChrome />, params: {} };
+  }
+
+  // Read routes
+  if (clean === "/read") {
+    return { shell: true, node: <ReadHomeRoute />, params: {} };
+  }
+  if (clean === "/read/read" || clean === "/read/catalog") {
+    return { shell: true, node: <ReadStandaloneCatalogRoute />, params: {} };
+  }
+  if (clean === "/read/search") {
+    return { shell: true, node: <ReadSearchRoute />, params: {} };
+  }
+  if (clean === "/read/favorites") {
+    return { shell: true, node: <ReadFavoritesRoute />, params: {} };
+  }
+  if (clean === "/read/translations" || clean === "/settings") {
+    return { shell: true, node: <ReadTranslationsRoute />, params: {} };
+  }
+  if (clean === "/read/plan-play" || clean === "/plan") {
+    return { shell: true, node: <ReadPlanPlayRoute />, params: {} };
+  }
+  if (clean === "/read/plans") {
+    return { shell: true, node: <ReadPlansListRoute />, params: {} };
+  }
+  const planDetailMatch = /^\/read\/plans\/([^/]+)$/.exec(clean);
+  if (planDetailMatch) {
+    const planId = decodeURIComponent(planDetailMatch[1]);
+    return {
+      shell: true,
+      node: <ReadPlanDetailRoute planId={planId} />,
+      params: { planId },
+    };
+  }
+  const chapterMatch = /^\/read\/([A-Za-z0-9]+)\/(\d+)$/.exec(clean);
+  if (chapterMatch) {
+    const bookId = chapterMatch[1].toUpperCase();
+    const chapter = Math.max(1, Number(chapterMatch[2]) || 1);
+    return {
+      shell: true,
+      node: <ReadChapterRoute bookId={bookId} chapter={chapter} />,
+      params: { bookId, chapter: String(chapter) },
+    };
+  }
+
+  // Explore routes
+  if (clean === "/explore") {
+    return { shell: true, node: <ExploreHomeRoute />, params: {} };
+  }
+  if (clean === "/explore/achievements" || clean === "/ex-libris") {
+    return { shell: true, node: <AchievementsRoute />, params: {} };
+  }
+  if (clean === "/explore/figures" || clean === "/figures") {
+    return { shell: true, node: <ExploreFiguresRoute />, params: {} };
+  }
+  const figureSlugMatch = /^\/explore\/figures\/([^/]+)$/.exec(clean);
+  if (figureSlugMatch) {
+    const slug = decodeURIComponent(figureSlugMatch[1]);
+    return {
+      shell: true,
+      node: <ExploreFigureDetailRoute slug={slug} />,
+      params: { slug },
+    };
+  }
+  const articleSlugMatch = /^\/explore\/articles\/([^/]+)$/.exec(clean);
+  if (articleSlugMatch) {
+    const slug = decodeURIComponent(articleSlugMatch[1]);
+    return {
+      shell: true,
+      node: <ExploreArticleRoute slug={slug} />,
+      params: { slug },
+    };
+  }
+  if (clean === "/explore/historical-creeds") {
+    return { shell: true, node: <ExploreHistoricalCreedsRoute />, params: {} };
+  }
+  if (clean === "/explore/reading-planner") {
+    return { shell: true, node: <ExploreReadingPlannerRoute />, params: {} };
+  }
+  if (clean === "/explore/narrow-gate") {
+    return { shell: true, node: <ExplorePoolSubpageRoute kind="narrow-gate" />, params: {} };
+  }
+  if (clean === "/explore/praise-worship") {
+    return { shell: true, node: <ExplorePoolSubpageRoute kind="praise-worship" />, params: {} };
+  }
+  if (clean === "/explore/prayer" || clean === "/prayer") {
+    return { shell: true, node: <ExplorePoolSubpageRoute kind="prayer" />, params: {} };
+  }
+  if (clean === "/explore/year-day-count" || clean === "/explore/years-days-eternity") {
+    return { shell: true, node: <ExploreYearDayCountRoute />, params: {} };
+  }
+
+  // Narrow parchment info routes
+  if (clean === "/about") {
+    return { shell: true, node: <NarrowStaticRoute kind="about" />, params: {} };
+  }
+  if (clean === "/feedback") {
+    return { shell: true, node: <NarrowStaticRoute kind="feedback" />, params: {} };
+  }
+  if (clean === "/install") {
+    return { shell: true, node: <NarrowStaticRoute kind="install" />, params: {} };
+  }
+  if (clean === "/privacy") {
+    return { shell: true, node: <NarrowStaticRoute kind="privacy" />, params: {} };
+  }
+
+  // Default fallback
+  return { shell: true, node: <NatureHomeRoute />, params: {} };
 }
 
-function resolveRouteFromLocation(): string {
-  if (typeof window === "undefined") return "/";
-  const params = new URLSearchParams(window.location.search);
-  const queryRoute = params.get("route");
-  if (queryRoute) return normalizeRoutePath(queryRoute);
-
-  if (window.location.hash && window.location.hash.length > 1) {
-    return normalizeRoutePath(window.location.hash);
+function applyRootBrandCssVars() {
+  if (typeof document === "undefined") return;
+  const html = document.documentElement;
+  const colorVars = brandColorsToCssVars(bootstrapShell.brandColors);
+  const logoVars = logoBackgroundToCssVars(bootstrapShell.logoBackground as Parameters<typeof logoBackgroundToCssVars>[0]);
+  for (const [k, v] of Object.entries({ ...colorVars, ...logoVars })) {
+    if (typeof v === "string") {
+      html.style.setProperty(k, v);
+    }
   }
-
-  return normalizeRoutePath(window.location.pathname || "/");
-}
-
-function parseRoute(pathname: string): RouteState {
-  const clean = normalizeRoutePath(pathname);
-  if (clean === "/tv") return { page: "tv" };
-  if (clean === "/app" || clean === "/install" || clean === "/welcome") {
-    return { page: "info", kind: "app" };
-  }
-  if (clean === "/privacy") return { page: "info", kind: "privacy" };
-  if (clean === "/about") return { page: "info", kind: "about" };
-  if (clean === "/feedback") return { page: "info", kind: "feedback" };
-  if (clean === "/panorama" || clean === "/index") return { page: "panorama" };
-  if (
-    clean === "/plan" ||
-    clean === "/read/plans" ||
-    clean === "/read/plan-play" ||
-    clean === "/journey"
-  ) {
-    return { page: "plan" };
-  }
-  if (clean === "/figures" || clean === "/explore/figures") return { page: "figures" };
-  if (clean === "/ex-libris" || clean === "/explore/achievements") {
-    return { page: "ex-libris" };
-  }
-  if (clean === "/settings" || clean === "/login") return { page: "settings" };
-  if (clean === "/explore" || clean.startsWith("/explore/")) {
-    const rest = clean.slice("/explore".length).replace(/^\/+/, "");
-    return rest ? { page: "explore", slug: decodeURIComponent(rest) } : { page: "explore" };
-  }
-  if (clean === "/read" || clean === "/read/catalog" || clean === "/read/search" || clean === "/read/favorites") {
-    return { page: "read", bookId: "JHN", chapter: 1 };
-  }
-  if (clean.startsWith("/read/")) {
-    const segs = clean.slice("/read/".length).split("/").filter(Boolean);
-    const bookId = (segs[0] || "JHN").toUpperCase();
-    const chapter = Math.max(1, Number(segs[1]) || 1);
-    return { page: "read", bookId, chapter };
-  }
-  return { page: "home" };
-}
-
-function routeToTab(route: RouteState): ShellTabId {
-  switch (route.page) {
-    case "home":
-    case "tv":
-    case "info":
-      return "home";
-    case "panorama":
-      return "panorama";
-    case "plan":
-      return "plan";
-    case "read":
-      return "read";
-    case "explore":
-    case "figures":
-    case "ex-libris":
-    case "settings":
-      return "explore";
+  try {
+    new Function(SYNC_HTML_DARK_CLASS_BOOT_SCRIPT)();
+    new Function(PARCHMENT_SHELL_BOOT_SCRIPT)();
+  } catch {
+    // Ignore boot script errors
   }
 }
+
+applyRootBrandCssVars();
 
 export function App() {
-  const isNative = isNativeShell();
-  const [routePath, setRoutePath] = useState<string>(() => resolveRouteFromLocation());
-  const [translationId, setTranslationId] = useState<string>(() => {
-    try {
-      return localStorage.getItem("askbible-primary-translation") || "cuv-simp";
-    } catch {
-      return "cuv-simp";
-    }
-  });
-  const [lastRead, setLastRead] = useState<{ bookId: string; chapter: number }>(() => {
-    try {
-      const raw = localStorage.getItem("askbible-last-read");
-      if (raw) return JSON.parse(raw) as { bookId: string; chapter: number };
-    } catch {
-      // Ignore
-    }
-    return { bookId: "JHN", chapter: 1 };
-  });
-  const [audioState, setAudioState] = useState<AudioStateSnapshot | null>(null);
-  const routeStackRef = useRef<string[]>([routePath]);
-
-  const route = parseRoute(routePath);
-  const activeTab = routeToTab(route);
-
-  const navigate = useCallback(
-    (nextPath: string, pushHistory = true) => {
-      const normalized = normalizeRoutePath(nextPath);
-      withPaperTransition(() => {
-        setRoutePath(normalized);
-      });
-      if (pushHistory && typeof window !== "undefined") {
-        routeStackRef.current.push(normalized);
-        if (isNative || window.location.protocol === "file:") {
-          window.location.hash = `#${normalized}`;
-        } else if (window.location.pathname !== normalized) {
-          window.history.pushState(null, "", normalized);
-        }
-      }
-      if (typeof window !== "undefined") {
-        window.scrollTo({ top: 0, behavior: "auto" });
-      }
-    },
-    [isNative],
-  );
-
-  // Web 环境空闲后台预热 OPFS + SQLite WASM 离线引擎
-  useEffect(() => {
-    if (!isNative) {
-      scheduleWebOpfsWarmup(translationId);
-    }
-  }, [isNative, translationId]);
-
-  useEffect(() => {
-    return registerKernelAgentBridge({
-      navigate: (path) => navigate(path),
-      getRoutePath: () => routePath,
-      getTranslationId: () => translationId,
-      setTranslationId: (id) => {
-        setTranslationId(id);
-        try {
-          localStorage.setItem("askbible-primary-translation", id);
-        } catch {
-          // Ignore
-        }
-      },
-    });
-  }, [navigate, routePath, translationId]);
-
-  // 静默无感热更前后的精确章节、译本与像素滚动位置原地恢复
-  useEffect(() => {
-    const restored = consumeRestoredViewState();
-    if (restored) {
-      if (restored.translationId) setTranslationId(restored.translationId);
-      if (restored.bookId && restored.chapter) {
-        setLastRead({ bookId: restored.bookId, chapter: restored.chapter });
-      }
-      if (restored.route) {
-        navigate(restored.route, false);
-      }
-      if (typeof restored.scrollY === "number" && restored.scrollY > 0) {
-        requestAnimationFrame(() => {
-          window.scrollTo(0, restored.scrollY);
-        });
-      }
-    }
-  }, [navigate]);
+  const snap = useKernelLocationSnapshot();
+  const resolved = useMemo(() => resolveKernelRoute(snap.pathname), [snap.pathname]);
 
   useEffect(() => {
     setCurrentViewSnapshotProvider(() => ({
-      tab: activeTab,
-      route: routePath,
-      bookId: route.page === "read" ? route.bookId : lastRead.bookId,
-      chapter: route.page === "read" ? route.chapter : lastRead.chapter,
-      translationId,
-      scrollY: typeof window !== "undefined" ? window.scrollY : 0,
-      savedAt: Date.now(),
+      route: window.location.pathname + window.location.search,
     }));
-  }, [activeTab, routePath, route, lastRead, translationId]);
-
-  useEffect(() => {
-    const onPop = () => setRoutePath(resolveRouteFromLocation());
-    window.addEventListener("popstate", onPop);
-    window.addEventListener("hashchange", onPop);
-
-    const unsubAudio = platformBridge.on("audio.state", (snap) => {
-      setAudioState(snap);
+    const stopUpdater = startSilentUpdater();
+    const stopAgent = registerKernelAgentBridge({
+      navigate: (path: string) => navigateSpa(path),
+      getRoutePath: () => window.location.pathname || "/",
+      getTranslationId: () => localStorage.getItem("selah-read-primary-translation") || "cuv-simp",
+      setTranslationId: (id: string) => localStorage.setItem("selah-read-primary-translation", id),
     });
-
-    const unsubTab = platformBridge.on("shell.tabSelected", ({ tab, route: explicitRoute }) => {
-      if (explicitRoute) {
-        navigate(explicitRoute);
-        return;
-      }
-      if (tab === "read") {
-        navigate(`/read/${lastRead.bookId}/${lastRead.chapter}`);
-      } else {
-        navigate(TAB_TO_PATH[tab] || "/");
-      }
-    });
-
-    const unsubBack = platformBridge.on("shell.backPressed", () => {
-      if (routeStackRef.current.length > 1) {
-        routeStackRef.current.pop();
-        const prev = routeStackRef.current[routeStackRef.current.length - 1] || "/";
-        navigate(prev, false);
-      }
-    });
-
     return () => {
-      window.removeEventListener("popstate", onPop);
-      window.removeEventListener("hashchange", onPop);
-      unsubAudio();
-      unsubTab();
-      unsubBack();
+      stopUpdater();
+      stopAgent();
     };
-  }, [lastRead.bookId, lastRead.chapter, navigate]);
-
-  function handleSelectTab(tab: ShellTabId) {
-    void platformBridge.call("shell.haptic", { style: "light" });
-    const nextPath =
-      tab === "read"
-        ? `/read/${lastRead.bookId}/${lastRead.chapter}`
-        : TAB_TO_PATH[tab];
-    if (isNative) {
-      void platformBridge.call("shell.setTab", { tab, route: nextPath });
-    }
-    navigate(nextPath);
-  }
-
-  function handleOpenReader(bookId: string, chapter: number, nextTranslation?: string) {
-    if (nextTranslation && nextTranslation !== translationId) {
-      setTranslationId(nextTranslation);
-      try {
-        localStorage.setItem("askbible-primary-translation", nextTranslation);
-      } catch {
-        // Ignore
-      }
-    }
-    const nextLast = { bookId: bookId.toUpperCase(), chapter };
-    setLastRead(nextLast);
-    try {
-      localStorage.setItem("askbible-last-read", JSON.stringify(nextLast));
-    } catch {
-      // Ignore
-    }
-    const targetPath = `/read/${nextLast.bookId}/${chapter}`;
-    if (isNative) {
-      void platformBridge.call("shell.setTab", { tab: "read", route: targetPath });
-    }
-    navigate(targetPath);
-  }
-
-  function handleToggleAudioPause(stream: "music" | "scripture" | "verse") {
-    void platformBridge.call("audio.intent", {
-      stream,
-      action: "pause",
-      origin: "shell-dock",
-    });
-  }
-
-  if (route.page === "tv") {
-    return (
-      <Suspense fallback={<div className="ab-loading">正在进入安静大屏…</div>}>
-        <TvPage audioState={audioState} onExit={() => navigate("/")} />
-      </Suspense>
-    );
-  }
+  }, []);
 
   return (
-    <ShellLayout
-      activeTab={activeTab}
-      isNative={isNative}
-      audioState={audioState}
-      onSelectTab={handleSelectTab}
-      onNavigate={navigate}
-      onToggleAudioPause={handleToggleAudioPause}
-    >
-      <Suspense fallback={<div className="ab-loading">正在安静展开…</div>}>
-        {route.page === "home" && (
-          <HomePage
-            audioState={audioState}
-            onOpenReader={handleOpenReader}
-            onNavigate={navigate}
-          />
-        )}
-        {route.page === "info" && (
-          <StaticInfoPage kind={route.kind} onNavigate={navigate} />
-        )}
-        {route.page === "panorama" && (
-          <PanoramaPage onOpenReader={handleOpenReader} />
-        )}
-        {route.page === "plan" && (
-          <PlanPage audioState={audioState} onOpenReader={handleOpenReader} />
-        )}
-        {route.page === "read" && (
-          <ReaderPage
-            bookId={route.bookId}
-            chapter={route.chapter}
-            translationId={translationId}
-            audioState={audioState}
-            onChangeChapter={handleOpenReader}
-          />
-        )}
-        {route.page === "explore" && (
-          <ExplorePage
-            selectedSlug={route.slug}
-            onNavigate={navigate}
-            onOpenReader={handleOpenReader}
-          />
-        )}
-        {route.page === "figures" && (
-          <FiguresPage onOpenReader={handleOpenReader} />
-        )}
-        {route.page === "ex-libris" && <ExLibrisPage />}
-        {route.page === "settings" && (
-          <SettingsPage onBack={() => navigate("/explore")} />
-        )}
-      </Suspense>
-    </ShellLayout>
+    <KernelNavigationProvider params={resolved.params}>
+      <AppImmersiveProvider>
+        <LocaleProvider>
+          <AskbibleUserProvider>
+            <MemberReadingSyncBridge />
+            <AchievementFeedbackLayer />
+            <CuvChapterAudioVoiceProvider>
+              <MusicShellPlaybackProvider>
+                <MediaPlaybackCoordinatorProvider>
+                  <ParchmentShellRouteEffect />
+                  <Suspense fallback={null}>
+                    {resolved.shell ? (
+                      <AppShellFrame>{resolved.node}</AppShellFrame>
+                    ) : (
+                      resolved.node
+                    )}
+                  </Suspense>
+                  <EndpointsBoot />
+                  <AskBibleAgentBridge />
+                </MediaPlaybackCoordinatorProvider>
+              </MusicShellPlaybackProvider>
+            </CuvChapterAudioVoiceProvider>
+          </AskbibleUserProvider>
+        </LocaleProvider>
+      </AppImmersiveProvider>
+    </KernelNavigationProvider>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
+import { renderSfVectorGlyph } from "./sf-vector-glyphs";
 
 export type ShellMaterialCommunityIconName = string;
 
@@ -12,7 +13,7 @@ type Props = {
   style?: CSSProperties;
 };
 
-/** 与 App `MaterialCommunityIcons` 同名图标（MDI Webfont） */
+/** 苹果 SF Symbols 风格内联单色矢量图标（零 MDI Webfont、0ms 离线直绘） */
 export function ShellMaterialCommunityIcon({
   name,
   size,
@@ -20,18 +21,5 @@ export function ShellMaterialCommunityIcon({
   className = "",
   style,
 }: Props) {
-  return (
-    <span
-      className={`mdi mdi-${name} inline-block select-none leading-none ${className}`}
-      style={{
-        fontSize: size,
-        width: size,
-        height: size,
-        lineHeight: `${size}px`,
-        color,
-        ...style,
-      }}
-      aria-hidden
-    />
-  );
+  return renderSfVectorGlyph(name, size, color, className, style);
 }

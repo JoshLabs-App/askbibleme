@@ -36,6 +36,7 @@ for (const [k, val] of Object.entries(entries)) {
   }
   if (!bookObj[chapter]) bookObj[chapter] = {};
   if (roleId === "role_356f0ffb") bookObj[chapter].exploreMarkdown = md;
+  else if (roleId === "role_guide_v2_en") bookObj[chapter].exploreEnMarkdown = md;
   else if (roleId === "info_edition_v1") bookObj[chapter].infoMarkdown = md;
   else if (roleId === "info_edition_v1_en") bookObj[chapter].infoEnMarkdown = md;
 }

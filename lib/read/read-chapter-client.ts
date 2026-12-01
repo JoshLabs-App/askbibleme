@@ -111,7 +111,89 @@ async function loadViaApi(translationId: string, bookId: string, chapter: number
   }
 }
 
-/** 读一章：先取静态按卷 JSON，没有（远程译本）再走 /api/read/chapter。 */
+function isNativePackRuntime(): boolean {
+  if (typeof window === "undefined") return false;
+  const proto = window.location.protocol;
+  const host = window.location.hostname;
+  return (
+    Boolean((window as unknown as { __ASKBIBLE_NATIVE_SHELL__?: boolean }).__ASKBIBLE_NATIVE_SHELL__) ||
+    proto === "askbible-pack:" ||
+    host === "appassets.androidplatform.net"
+  );
+}
+
+async function loadViaNativeLocalDb(
+  meta: TranslationMeta,
+  bookId: string,
+  chapter: number,
+  bookName: string,
+): Promise<LoadedChapter | null> {
+  if (!isNativePackRuntime()) return null;
+  const dataId = LOCAL_SUBSTITUTE_TRANSLATION_IDS[meta.id] ?? meta.id;
+  try {
+    const qs = new URLSearchParams({
+      translation: dataId,
+      book: bookId.toUpperCase(),
+      ch: String(chapter),
+    });
+    const res = await fetch(`/local-db/chapter?${qs.toString()}`);
+    if (!res.ok) return null;
+    const raw = (await res.json()) as {
+      verses?: Array<{ v?: number; verse?: number; number?: number; t?: string; text?: string }>;
+    };
+    if (!Array.isArray(raw?.verses) || raw.verses.length === 0) return null;
+    const entries = raw.verses
+      .map((row) => ({
+        v: Number(row.v ?? row.verse ?? row.number ?? 0),
+        t: String(row.t ?? row.text ?? "").trim(),
+      }))
+      .filter((row) => row.v > 0 && row.t.length > 0)
+      .map((row) => [row.v, row.t] as [number, string]);
+    const verses = staticScriptureEntriesToLoadedVerses(entries as unknown as StaticScriptureBookFile["c"][string]);
+    if (verses.length === 0) return null;
+    return {
+      translationId: meta.id,
+      labelZh: meta.labelZh,
+      labelEn: meta.labelEn,
+      bookId,
+      bookName,
+      chapter,
+      verses,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function scheduleIdleNeighborPrefetch(translationId: string, bookId: string, chapter: number) {
+  if (typeof window === "undefined" || isNativePackRuntime()) return;
+  const dataId = LOCAL_SUBSTITUTE_TRANSLATION_IDS[translationId] ?? translationId;
+  const run = () => {
+    const idx = scriptureBooks.findIndex((b) => b.bookId === bookId);
+    if (idx < 0) return;
+    const cur = scriptureBooks[idx];
+    if (isSafeStaticScriptureIds(dataId, bookId)) {
+      void fetchBookFile(dataId, bookId);
+    }
+    if (chapter <= 1 && idx > 0) {
+      const prevBook = scriptureBooks[idx - 1].bookId;
+      if (isSafeStaticScriptureIds(dataId, prevBook)) void fetchBookFile(dataId, prevBook);
+    }
+    if (chapter >= cur.chapters && idx + 1 < scriptureBooks.length) {
+      const nextBook = scriptureBooks[idx + 1].bookId;
+      if (isSafeStaticScriptureIds(dataId, nextBook)) void fetchBookFile(dataId, nextBook);
+    }
+  };
+  const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number })
+    .requestIdleCallback;
+  if (typeof ric === "function") {
+    ric(run, { timeout: 1200 });
+  } else {
+    setTimeout(run, 180);
+  }
+}
+
+/** 读一章：原生壳优先走 0ms /local-db/chapter SQLite，网页走按卷静态 JSON + 邻章预取，远程译本回落 /api/read/chapter。 */
 export async function loadReadChapterTranslationClient(
   index: BibleTranslationsIndex,
   translationId: string,
@@ -122,8 +204,13 @@ export async function loadReadChapterTranslationClient(
   if (!meta || meta.enabled === false) return null;
   const bookMeta = scriptureBooks.find((b) => b.bookId === bookId);
   if (!bookMeta) return null;
+  const fromNative = await loadViaNativeLocalDb(meta, bookId, chapter, bookMeta.bookName);
+  if (fromNative) return fromNative;
   const fromStatic = await loadViaStatic(meta, bookId, chapter, bookMeta.bookName);
-  if (fromStatic) return fromStatic;
+  if (fromStatic) {
+    scheduleIdleNeighborPrefetch(translationId, bookId, chapter);
+    return fromStatic;
+  }
   return loadViaApi(translationId, bookId, chapter);
 }
 
@@ -176,12 +263,32 @@ export async function loadReadChapterClient(args: {
   };
 }
 
-/** 本章交叉引用（静态按卷 JSON）。取不到返回 null，页面按「没有交叉引用」处理。 */
+/** 本章交叉引用：原生壳优先走 0ms /local-db/xrefs SQLite，网页取静态按卷 JSON。 */
 export async function loadReadChapterXrefsClient(
   bookId: string,
   chapter: number,
 ): Promise<ScriptureVerseXrefs[] | null> {
   if (!isSafeStaticXrefBookId(bookId)) return null;
+  if (isNativePackRuntime()) {
+    try {
+      const qs = new URLSearchParams({ book: bookId.toUpperCase(), ch: String(chapter) });
+      const res = await fetch(`/local-db/xrefs?${qs.toString()}`);
+      if (res.ok) {
+        const data = (await res.json()) as { xrefs?: Record<string, ScriptureXrefTarget[]> };
+        if (data?.xrefs && typeof data.xrefs === "object") {
+          return Object.entries(data.xrefs)
+            .map(([v, targets]) => ({
+              verse: Number(v),
+              incoming: [] as ScriptureXrefTarget[],
+              outgoing: Array.isArray(targets) ? targets : [],
+            }))
+            .filter((x) => x.verse > 0 && x.outgoing.length > 0);
+        }
+      }
+    } catch {
+      // Fall back to static JSON
+    }
+  }
   const file = await remember(xrefCache, bookId, async () => {
     const raw = (await fetchJson(staticXrefsBookUrlPath(bookId))) as Partial<StaticXrefsBookFile> | null;
     if (raw?.v !== 1 || !raw.c || typeof raw.c !== "object") return null;

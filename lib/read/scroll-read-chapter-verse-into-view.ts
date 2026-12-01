@@ -43,12 +43,29 @@ export function findReadChapterScrollContainer(from: HTMLElement): HTMLElement |
   return null;
 }
 
-/** 将经节滚到羊皮卷可读区垂直中心（避开顶栏与底栏音频条）。 */
+let lastUserManualScrollAt = 0;
+let manualListenersInstalled = false;
+
+function ensureManualScrollListeners() {
+  if (manualListenersInstalled || typeof window === "undefined") return;
+  manualListenersInstalled = true;
+  const mark = () => {
+    lastUserManualScrollAt = Date.now();
+  };
+  window.addEventListener("touchmove", mark, { passive: true });
+  window.addEventListener("wheel", mark, { passive: true });
+}
+
+/** 将经节滚到羊皮卷可读区垂直中心（避开顶栏与底栏音频条；用户手滑屏幕后 12 秒内自动让位不抢手）。 */
 export function scrollReadChapterVerseIntoView(
   verseEl: HTMLElement,
   opts?: ScrollReadChapterVerseOpts,
 ): void {
+  ensureManualScrollListeners();
   const behavior = opts?.behavior ?? "smooth";
+  if (behavior === "smooth" && Date.now() - lastUserManualScrollAt < 12_000) {
+    return;
+  }
   const container = findReadChapterScrollContainer(verseEl);
   if (!container) {
     verseEl.scrollIntoView({ block: "center", inline: "nearest", behavior });

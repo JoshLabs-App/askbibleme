@@ -1,7 +1,7 @@
 # AskBible.me — AI 交接开发文档
 
 **用途**：AI / Agent 接手本仓库时的**唯一启动地图**。先读本文，再按需下钻；不要通读全库。  
-**基线更新**：2026-11-27（已定案 **D-47**：10% 原生骨架触感壳 + 90% 纯 Vite 静态内核 + 文件级 SHA-256 无感热更 + 去 Next.js + 清退 Studio，多线程并行契约见 `docs/UNIFIED-KERNEL-PARALLEL-PLAN.md`；前期基线 `5bbc3aad` 线上运行中）  
+**基线更新**：2026-12-01（已完成全库探索版/资料版 4,756 章词条、人物馆 104 人方案 A 经文索引、探索寿命榜/精选文章与历代信经多 AI 神学及幻觉清零；已定案 **D-47**：10% 原生骨架触感壳 + 90% 纯 Vite 静态内核 + 文件级 SHA-256 无感热更）  
 **仓库**：`/Users/joshua/Desktop/APP/圣经项目/01AskBible`（重缓存软链外置至 `/Users/joshua/Desktop/APP/TEMP/AskBible-TEMP/`）  
 **对外名称**：**AskBible.me**（域名 `askbible.me`）。内部名 `selah-*`、包名 `me.askbible` **不得**出现在用户界面。
 

@@ -169,32 +169,6 @@
 - `L878` — `fun DevotionalDock`
 - `L928` — `fun clock`
 
-### `lib/legacy-figure-preview.ts`（共 883 行）
-- `L16` — `export type LegacyFigureArticle`
-- `L25` — `export type LegacyFigureProfile`
-- `L63` — `function readRoot`
-- `L69` — `export function readLegacyFigurePreviewStats`
-- `L73` — `export function readLegacyFigureProfiles`
-- `L77` — `export function readLegacyFigureOrphanArticles`
-- `L81` — `export function readLegacyFigureProfileBySlug`
-- `L97` — `export function readLegacyFigureOrphanArticleBySlug`
-- `L106` — `const ORPHAN_ARTICLE_PROFILE_BINDINGS`
-- `L123` — `function displayNameFromArticleTitle`
-- `L128` — `function profileFromOrphanArticle`
-- `L155` — `function makeLegacyFigureArticle`
-- `L171` — `const JUDAH_OT_ARTICLE`
-- `L212` — `const JUDE_AUTHOR_ARTICLE`
-- `L250` — `function isMergedJudahProfile`
-- `L254` — `function expandJudahProfiles`
-- `L334` — `function isMergedPharaohProfile`
-- `L338` — `function expandPharaohProfiles`
-- `L421` — `function isMergedJosephProfile`
-- `L425` — `const GOSPEL_JOSEPH_ARTICLE`
-- `L459` — `function expandJosephProfiles`
-- `L520` — `function isMergedZechariahProfile`
-- `L524` — `const ZECHARIAH_LUKE_ARTICLE`
-- `L543` — `function expandZechariahProfiles`
-
 ### `apps/askbible-ios/AskBible/Read/DevotionalView.swift`（共 868 行）
 - `L5` — `struct DevotionalCard`
 - `L156` — `struct DevotionalCatalogView`
@@ -390,5 +364,5 @@
 | `tools/reading-plan-expect.mts` | 101 | TS 侧期望值：直接调共享库 lib/bible/reading-plans/* 与 lib/read/*（tsx + tsconfig pat |
 | `tools/reading-plan-usability-check.mjs` | 82 | 读经计划可用性：12 个计划的每一天、每一段，逐章对着四个内置译本库核对—— |
 | `tools/scripture-data-check.mjs` | 60 | 原生数据层自检：四个内置译本 + xref 库能否打开、内容是否确实不同、章数是否正确。 |
-| `tools/sync-kernel-data.mjs` | 706 | D-47 真源数据同步：从仓库唯一真源 `data/` 提取并生成轻量化、标准化的 |
+| `tools/sync-kernel-data.mjs` | 714 | D-47 真源数据同步：从仓库唯一真源 `data/` 提取并生成轻量化、标准化的 |
 | `tools/verse-timing-check.mjs` | 104 | 跟读时间轴自检：SQLite 查询 + 由播放位置定位当前节的算法。 |

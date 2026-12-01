@@ -55,6 +55,8 @@ const outMobile = path.join(
 );
 
 fs.writeFileSync(outWeb, `${JSON.stringify(bundle, null, 2)}\n`);
-fs.writeFileSync(outMobile, `${JSON.stringify(bundle, null, 2)}\n`);
 console.log(`Wrote ${outWeb}`);
-console.log(`Wrote ${outMobile}`);
+if (fs.existsSync(path.join(repoRoot, "apps/askbible-mobile"))) {
+  fs.writeFileSync(outMobile, `${JSON.stringify(bundle, null, 2)}\n`);
+  console.log(`Wrote ${outMobile}`);
+}

@@ -455,9 +455,17 @@ const CANONICAL_ERAS = [
 
 function normalizeFigureEra(rawPeriod, primaryBookId) {
   const s = cleanText(rawPeriod);
-  if (s === "族长时代" || s === "族长时期") return "族长时期";
+  if (s === "族长时代" || s === "族长时期" || s === "起初与族长时期") return "族长时期";
   if (s === "出埃及与律法时代" || s === "出埃及时期") return "出埃及与律法时代";
-  if (s === "王国与史传时期" || s === "联合王国时期") return "王国与史传时期";
+  if (
+    s === "王国与史传时期" ||
+    s === "联合王国时期" ||
+    s === "分裂王国时期" ||
+    s === "士师时期" ||
+    s === "被掳归回时期"
+  ) {
+    return "王国与史传时期";
+  }
   if (s === "智慧文学时期") return "智慧文学时期";
   if (s === "大先知时期") return "大先知时期";
   if (s === "小先知时期") return "小先知时期";
@@ -478,11 +486,11 @@ function parseVerseLinesFromFigureBody(body, primaryBookId) {
   const text = String(body ?? "").replace(/\r\n/g, "\n");
   const candidates = [];
 
-  const sec10 = text.match(
-    /##\s*(?:十|10)[、.\s][^\n]*\n([\s\S]*?)(?=\n##\s*(?:十一|十二|[一二三四五六七八九十]+|11)|\s*$)/,
+  const indexSec = text.match(
+    /##\s*(?:核心经文索引|经文索引|(?:十|10)[、.\s][^\n]*)\n([\s\S]*?)(?=\n##\s*|\s*$)/,
   );
-  if (sec10) {
-    for (const raw of sec10[1].split("\n")) {
+  if (indexSec) {
+    for (const raw of indexSec[1].split("\n")) {
       const line = raw.replace(/^[-*•\d.\s]+/, "").trim();
       if (line) candidates.push({ line, defaultNote: "关键经文" });
     }
@@ -514,8 +522,8 @@ function parseVerseLinesFromFigureBody(body, primaryBookId) {
       book = CHINESE_BOOK_ALIASES.get(m[1]) || null;
       chapter = Number(m[2]);
       verseSpan = m[3] ? `:${cleanText(m[3]).replace(/\s+/g, "")}` : "";
-      const trailing = line.slice((m.index || 0) + m[0].length).replace(/^[章节\s:：\-–—]+/, "").trim();
-      if (trailing && trailing.length <= 28) {
+      const trailing = line.slice((m.index || 0) + m[0].length).replace(/^[章节篇\s:：\-–—]+/, "").trim();
+      if (trailing && trailing.length <= 48) {
         note = trailing;
       }
     } else {
@@ -578,7 +586,7 @@ function buildFigures() {
     const era = normalizeFigureEra(p.periodLabelZh, p.primaryBookId);
     usedEras.add(era);
 
-    const summary = truncateText(p.article?.summary || p.scripturePersonalityZh || "", 120);
+    const summary = truncateText(p.scripturePersonalityZh || p.article?.summary || "", 120);
     const verses = parseVerseLinesFromFigureBody(p.article?.body || "", p.primaryBookId);
 
     figures.push({

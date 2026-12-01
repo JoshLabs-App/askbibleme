@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "7243dfbd3e6862c9",
+  "contentVersion": "b89dd7f82a79518d",
   "bookRows": [
     {
       "bookNumber": 1,
@@ -17,7 +17,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-adam",
           "profileStatus": "legacy_imported",
-          "articleTitle": "亚当：人类始祖"
+          "articleTitle": "亚当"
         },
         {
           "id": "eve",
@@ -27,27 +27,27 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-eve",
           "profileStatus": "legacy_imported",
-          "articleTitle": "夏娃：人类之母的顺从与智慧"
+          "articleTitle": "夏娃"
         },
         {
           "id": "figure-cain",
           "slug": "cain",
           "displayNameZh": "该隐",
-          "englishName": "",
+          "englishName": "Cain",
           "characterRoleZh": "相关人物",
           "linkedArticleSlug": "figure-cain",
           "profileStatus": "article_only",
-          "articleTitle": "该隐：嫉妒与逃避责任的象征"
+          "articleTitle": "该隐"
         },
         {
           "id": "figure-abel",
           "slug": "abel",
           "displayNameZh": "亚伯",
-          "englishName": "",
+          "englishName": "Abel",
           "characterRoleZh": "相关人物",
           "linkedArticleSlug": "figure-abel",
           "profileStatus": "article_only",
-          "articleTitle": "亚伯：献祭蒙悦的忠实善良之人"
+          "articleTitle": "亚伯"
         },
         {
           "id": "noah",
@@ -57,7 +57,7 @@
           "characterRoleZh": "相关人物",
           "linkedArticleSlug": "figure-noah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "挪亚：义人顺从的方舟建造者"
+          "articleTitle": "挪亚"
         },
         {
           "id": "sarah",
@@ -67,7 +67,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-sarah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "撒拉：信心之母"
+          "articleTitle": "撒拉"
         },
         {
           "id": "abraham",
@@ -77,7 +77,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-abraham",
           "profileStatus": "seed",
-          "articleTitle": "亚伯拉罕：信心之父"
+          "articleTitle": "亚伯拉罕"
         },
         {
           "id": "lot",
@@ -87,7 +87,7 @@
           "characterRoleZh": "相关人物",
           "linkedArticleSlug": "figure-lot",
           "profileStatus": "legacy_imported",
-          "articleTitle": "罗得：义人和好客的典范"
+          "articleTitle": "罗得"
         },
         {
           "id": "hagar",
@@ -97,7 +97,7 @@
           "characterRoleZh": "相关人物",
           "linkedArticleSlug": "figure-hagar",
           "profileStatus": "legacy_imported",
-          "articleTitle": "夏甲：信靠与顺从的使女"
+          "articleTitle": "夏甲"
         },
         {
           "id": "ishmael",
@@ -107,7 +107,7 @@
           "characterRoleZh": "相关人物",
           "linkedArticleSlug": "figure-ishmael",
           "profileStatus": "legacy_imported",
-          "articleTitle": "以实玛利：艰难生命中的神的应许"
+          "articleTitle": "以实玛利"
         },
         {
           "id": "isaac",
@@ -117,17 +117,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-isaac",
           "profileStatus": "legacy_imported",
-          "articleTitle": "以撒：信心之子"
-        },
-        {
-          "id": "laban",
-          "slug": "figure-laban",
-          "displayNameZh": "拉班",
-          "englishName": "Laban",
-          "characterRoleZh": "相关人物",
-          "linkedArticleSlug": "figure-laban",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "拉班：狡诈的亲属"
+          "articleTitle": "以撒"
         },
         {
           "id": "rebekah",
@@ -137,7 +127,17 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-rebekah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "利百加：贤良能干的母亲"
+          "articleTitle": "利百加"
+        },
+        {
+          "id": "laban",
+          "slug": "figure-laban",
+          "displayNameZh": "拉班",
+          "englishName": "Laban",
+          "characterRoleZh": "相关人物",
+          "linkedArticleSlug": "figure-laban",
+          "profileStatus": "legacy_imported",
+          "articleTitle": "拉班"
         },
         {
           "id": "esau",
@@ -147,7 +147,7 @@
           "characterRoleZh": "相关人物",
           "linkedArticleSlug": "figure-esau",
           "profileStatus": "legacy_imported",
-          "articleTitle": "以扫：粗犷的长子与猎人"
+          "articleTitle": "以扫"
         },
         {
           "id": "jacob-patriarch",
@@ -160,16 +160,6 @@
           "articleTitle": "族长·雅各：以奋斗为名的族长"
         },
         {
-          "id": "leah",
-          "slug": "figure-leah",
-          "displayNameZh": "利亚",
-          "englishName": "Leah",
-          "characterRoleZh": "相关人物",
-          "linkedArticleSlug": "figure-leah",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "利亚：温柔与坚韧并存的女性"
-        },
-        {
           "id": "rachel",
           "slug": "figure-rachel",
           "displayNameZh": "拉结",
@@ -177,7 +167,17 @@
           "characterRoleZh": "相关人物",
           "linkedArticleSlug": "figure-rachel",
           "profileStatus": "legacy_imported",
-          "articleTitle": "拉结：美丽与诡计并存的母亲"
+          "articleTitle": "拉结"
+        },
+        {
+          "id": "leah",
+          "slug": "figure-leah",
+          "displayNameZh": "利亚",
+          "englishName": "Leah",
+          "characterRoleZh": "相关人物",
+          "linkedArticleSlug": "figure-leah",
+          "profileStatus": "legacy_imported",
+          "articleTitle": "利亚"
         },
         {
           "id": "judah-ot",
@@ -187,7 +187,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-judah-ot",
           "profileStatus": "legacy_imported",
-          "articleTitle": "旧约·犹大：雅各的儿子"
+          "articleTitle": "旧约·犹大"
         },
         {
           "id": "benjamin",
@@ -197,7 +197,7 @@
           "characterRoleZh": "相关人物",
           "linkedArticleSlug": "figure-benjamin",
           "profileStatus": "legacy_imported",
-          "articleTitle": "便雅悯：勇敢坚定的爱家之子"
+          "articleTitle": "便雅悯"
         },
         {
           "id": "joseph-genesis",
@@ -210,34 +210,34 @@
           "articleTitle": "创世·约瑟：有远见的忠诚者"
         },
         {
-          "id": "pharaoh-joseph",
-          "slug": "pharaoh-joseph",
-          "displayNameZh": "约瑟·法老",
-          "englishName": "Pharaoh of Joseph",
-          "characterRoleZh": "相关人物",
-          "linkedArticleSlug": "figure-pharaoh-670b",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "约瑟·法老：解梦与收留"
-        },
-        {
           "id": "figure-potiphar",
           "slug": "potiphar",
           "displayNameZh": "波提乏",
-          "englishName": "",
+          "englishName": "Potiphar",
           "characterRoleZh": "相关人物",
           "linkedArticleSlug": "figure-potiphar",
           "profileStatus": "article_only",
-          "articleTitle": "波提乏：忠诚与信任的官员"
+          "articleTitle": "波提乏"
         },
         {
           "id": "figure-potiphar-s-wife",
           "slug": "potiphar-s-wife",
           "displayNameZh": "波提乏的妻子",
-          "englishName": "",
+          "englishName": "Potiphar's Wife",
           "characterRoleZh": "相关人物",
           "linkedArticleSlug": "figure-potiphar-s-wife",
           "profileStatus": "article_only",
-          "articleTitle": "波提乏的妻子：诱惑与背叛的象征"
+          "articleTitle": "波提乏的妻子"
+        },
+        {
+          "id": "pharaoh-joseph",
+          "slug": "pharaoh-joseph",
+          "displayNameZh": "约瑟时代的法老",
+          "englishName": "Pharaoh (Joseph's Era)",
+          "characterRoleZh": "相关人物",
+          "linkedArticleSlug": "figure-pharaoh-670b",
+          "profileStatus": "legacy_imported",
+          "articleTitle": "约瑟时代的法老"
         }
       ]
     },
@@ -259,16 +259,6 @@
           "articleTitle": "出埃及·法老：傲慢无礼的压迫者"
         },
         {
-          "id": "miriam",
-          "slug": "figure-miriam",
-          "displayNameZh": "米利暗",
-          "englishName": "Miriam",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-miriam",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "米利暗：女先知与领导者"
-        },
-        {
           "id": "moses",
           "slug": "moses",
           "displayNameZh": "摩西",
@@ -276,7 +266,17 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-moses",
           "profileStatus": "seed",
-          "articleTitle": "摩西：伟大的领袖与代祷者"
+          "articleTitle": "摩西"
+        },
+        {
+          "id": "miriam",
+          "slug": "figure-miriam",
+          "displayNameZh": "米利暗",
+          "englishName": "Miriam",
+          "characterRoleZh": "主人物",
+          "linkedArticleSlug": "figure-miriam",
+          "profileStatus": "legacy_imported",
+          "articleTitle": "米利暗"
         },
         {
           "id": "aaron",
@@ -286,7 +286,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-aaron",
           "profileStatus": "legacy_imported",
-          "articleTitle": "亚伦：忠心顺服的大祭司"
+          "articleTitle": "亚伦"
         },
         {
           "id": "joshua",
@@ -296,7 +296,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-joshua",
           "profileStatus": "legacy_imported",
-          "articleTitle": "约书亚：神的勇敢领袖"
+          "articleTitle": "约书亚"
         }
       ]
     },
@@ -315,7 +315,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-moses",
           "profileStatus": "seed",
-          "articleTitle": "摩西：伟大的领袖与代祷者"
+          "articleTitle": "摩西"
         },
         {
           "id": "aaron",
@@ -325,7 +325,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-aaron",
           "profileStatus": "legacy_imported",
-          "articleTitle": "亚伦：忠心顺服的大祭司"
+          "articleTitle": "亚伦"
         }
       ]
     },
@@ -344,7 +344,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-aaron",
           "profileStatus": "legacy_imported",
-          "articleTitle": "亚伦：忠心顺服的大祭司"
+          "articleTitle": "亚伦"
         },
         {
           "id": "miriam",
@@ -354,7 +354,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-miriam",
           "profileStatus": "legacy_imported",
-          "articleTitle": "米利暗：女先知与领导者"
+          "articleTitle": "米利暗"
         },
         {
           "id": "caleb",
@@ -364,7 +364,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-caleb",
           "profileStatus": "legacy_imported",
-          "articleTitle": "迦勒：信靠与勇气的象征"
+          "articleTitle": "迦勒"
         },
         {
           "id": "joshua",
@@ -374,17 +374,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-joshua",
           "profileStatus": "legacy_imported",
-          "articleTitle": "约书亚：神的勇敢领袖"
-        },
-        {
-          "id": "moses",
-          "slug": "moses",
-          "displayNameZh": "摩西",
-          "englishName": "Moses",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-moses",
-          "profileStatus": "seed",
-          "articleTitle": "摩西：伟大的领袖与代祷者"
+          "articleTitle": "约书亚"
         },
         {
           "id": "balaam",
@@ -394,7 +384,17 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-balaam",
           "profileStatus": "legacy_imported",
-          "articleTitle": "巴兰：贪爱金银的占卜者"
+          "articleTitle": "巴兰"
+        },
+        {
+          "id": "moses",
+          "slug": "moses",
+          "displayNameZh": "摩西",
+          "englishName": "Moses",
+          "characterRoleZh": "主人物",
+          "linkedArticleSlug": "figure-moses",
+          "profileStatus": "seed",
+          "articleTitle": "摩西"
         }
       ]
     },
@@ -413,7 +413,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-moses",
           "profileStatus": "seed",
-          "articleTitle": "摩西：伟大的领袖与代祷者"
+          "articleTitle": "摩西"
         },
         {
           "id": "joshua",
@@ -423,7 +423,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-joshua",
           "profileStatus": "legacy_imported",
-          "articleTitle": "约书亚：神的勇敢领袖"
+          "articleTitle": "约书亚"
         }
       ]
     },
@@ -442,17 +442,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-amos",
           "profileStatus": "legacy_imported",
-          "articleTitle": "阿摩司：公义的先知"
-        },
-        {
-          "id": "daniel",
-          "slug": "figure-daniel",
-          "displayNameZh": "但以理",
-          "englishName": "Daniel",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-daniel",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "但以理：智慧与信仰的模范"
+          "articleTitle": "阿摩司"
         },
         {
           "id": "ezekiel",
@@ -462,7 +452,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-ezekiel",
           "profileStatus": "legacy_imported",
-          "articleTitle": "以西结：神的忠诚先知"
+          "articleTitle": "以西结"
         },
         {
           "id": "habakkuk",
@@ -472,7 +462,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-habakkuk",
           "profileStatus": "legacy_imported",
-          "articleTitle": "哈巴谷：宣告公义的信靠者"
+          "articleTitle": "哈巴谷"
         },
         {
           "id": "haggai",
@@ -482,7 +472,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-haggai",
           "profileStatus": "legacy_imported",
-          "articleTitle": "哈该：勇敢的重建先知"
+          "articleTitle": "哈该"
         },
         {
           "id": "hosea",
@@ -492,7 +482,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-hosea",
           "profileStatus": "legacy_imported",
-          "articleTitle": "何西阿：爱的先知"
+          "articleTitle": "何西阿"
         },
         {
           "id": "isaiah",
@@ -502,7 +492,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-isaiah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "以赛亚：伟大的先知"
+          "articleTitle": "以赛亚"
         },
         {
           "id": "james-apostle",
@@ -512,17 +502,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-james-apostle",
           "profileStatus": "legacy_imported",
-          "articleTitle": "雅各书·雅各：主的兄弟"
-        },
-        {
-          "id": "jeremiah",
-          "slug": "figure-jeremiah",
-          "displayNameZh": "耶利米",
-          "englishName": "Jeremiah",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-jeremiah",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "耶利米：忧伤之先知"
+          "articleTitle": "雅各书·雅各"
         },
         {
           "id": "joel",
@@ -532,7 +512,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-joel",
           "profileStatus": "legacy_imported",
-          "articleTitle": "约珥：忠诚先知的警醒之声"
+          "articleTitle": "约珥"
         },
         {
           "id": "jonah",
@@ -542,17 +522,17 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-jonah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "约拿：逃避的先知"
+          "articleTitle": "约拿"
         },
         {
-          "id": "joshua-the-high-priest",
-          "slug": "figure-joshua-the-high-priest",
-          "displayNameZh": "约书亚大祭司",
-          "englishName": "Joshua the High Priest",
+          "id": "joshua",
+          "slug": "figure-joshua",
+          "displayNameZh": "约书亚",
+          "englishName": "Joshua",
           "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-joshua-the-high-priest",
+          "linkedArticleSlug": "figure-joshua",
           "profileStatus": "legacy_imported",
-          "articleTitle": "约书亚大祭司：谦卑顺服的领袖"
+          "articleTitle": "约书亚"
         },
         {
           "id": "jude-author",
@@ -562,17 +542,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-jude-author",
           "profileStatus": "legacy_imported",
-          "articleTitle": "犹大书·犹大：短书的作者"
-        },
-        {
-          "id": "malachi",
-          "slug": "figure-malachi",
-          "displayNameZh": "玛拉基",
-          "englishName": "Malachi",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-malachi",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "玛拉基：神的先知"
+          "articleTitle": "犹大书·犹大"
         },
         {
           "id": "micah",
@@ -582,7 +552,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-micah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "弥迦：公义的先知，呼吁谦卑"
+          "articleTitle": "弥迦"
         },
         {
           "id": "nahum",
@@ -592,17 +562,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-nahum",
           "profileStatus": "legacy_imported",
-          "articleTitle": "那鸿：安慰的先知"
-        },
-        {
-          "id": "nebuchadnezzar",
-          "slug": "figure-nebuchadnezzar",
-          "displayNameZh": "尼布甲尼撒",
-          "englishName": "Nebuchadnezzar",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-nebuchadnezzar",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "尼布甲尼撒：骄傲刚愎，心中后悔，崇拜真神"
+          "articleTitle": "那鸿"
         },
         {
           "id": "obadiah",
@@ -612,17 +572,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-obadiah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "俄巴底亚：忠心仆人"
-        },
-        {
-          "id": "paul",
-          "slug": "paul",
-          "displayNameZh": "保罗",
-          "englishName": "Paul",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-paul",
-          "profileStatus": "seed",
-          "articleTitle": "保罗：外邦使徒"
+          "articleTitle": "俄巴底亚"
         },
         {
           "id": "zechariah-prophet",
@@ -642,7 +592,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-zephaniah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "西番雅：勇敢的公义先知"
+          "articleTitle": "西番雅"
         },
         {
           "id": "腓利门",
@@ -652,7 +602,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-腓利门",
           "profileStatus": "legacy_imported",
-          "articleTitle": "腓利门：被请求接纳的人"
+          "articleTitle": "腓利门"
         },
         {
           "id": "gomer",
@@ -662,37 +612,17 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-gomer",
           "profileStatus": "legacy_imported",
-          "articleTitle": "歌篾：不忠之妻的象征"
+          "articleTitle": "歌篾"
         },
         {
-          "id": "提摩太",
-          "slug": "figure-提摩太",
-          "displayNameZh": "提摩太",
-          "englishName": "Timothy",
+          "id": "jeremiah",
+          "slug": "figure-jeremiah",
+          "displayNameZh": "耶利米",
+          "englishName": "Jeremiah",
           "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-提摩太",
+          "linkedArticleSlug": "figure-jeremiah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "提摩太：年轻的同工"
-        },
-        {
-          "id": "阿尼西母",
-          "slug": "figure-阿尼西母",
-          "displayNameZh": "阿尼西母",
-          "englishName": "Onesimus",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-阿尼西母",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "阿尼西母：从逃奴到弟兄"
-        },
-        {
-          "id": "rahab",
-          "slug": "figure-rahab",
-          "displayNameZh": "喇合",
-          "englishName": "Rahab",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-rahab",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "喇合：信心与智慧的女英雄"
+          "articleTitle": "耶利米"
         },
         {
           "id": "提多",
@@ -702,7 +632,87 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-提多",
           "profileStatus": "legacy_imported",
-          "articleTitle": "提多：忠心的同工"
+          "articleTitle": "提多"
+        },
+        {
+          "id": "提摩太",
+          "slug": "figure-提摩太",
+          "displayNameZh": "提摩太",
+          "englishName": "Timothy",
+          "characterRoleZh": "主人物",
+          "linkedArticleSlug": "figure-提摩太",
+          "profileStatus": "legacy_imported",
+          "articleTitle": "提摩太"
+        },
+        {
+          "id": "malachi",
+          "slug": "figure-malachi",
+          "displayNameZh": "玛拉基",
+          "englishName": "Malachi",
+          "characterRoleZh": "主人物",
+          "linkedArticleSlug": "figure-malachi",
+          "profileStatus": "legacy_imported",
+          "articleTitle": "玛拉基"
+        },
+        {
+          "id": "daniel",
+          "slug": "figure-daniel",
+          "displayNameZh": "但以理",
+          "englishName": "Daniel",
+          "characterRoleZh": "主人物",
+          "linkedArticleSlug": "figure-daniel",
+          "profileStatus": "legacy_imported",
+          "articleTitle": "但以理"
+        },
+        {
+          "id": "阿尼西母",
+          "slug": "figure-阿尼西母",
+          "displayNameZh": "阿尼西母",
+          "englishName": "Onesimus",
+          "characterRoleZh": "主人物",
+          "linkedArticleSlug": "figure-阿尼西母",
+          "profileStatus": "legacy_imported",
+          "articleTitle": "阿尼西母"
+        },
+        {
+          "id": "joshua-the-high-priest",
+          "slug": "figure-joshua-the-high-priest",
+          "displayNameZh": "约书亚大祭司",
+          "englishName": "Joshua the High Priest",
+          "characterRoleZh": "主人物",
+          "linkedArticleSlug": "figure-joshua-the-high-priest",
+          "profileStatus": "legacy_imported",
+          "articleTitle": "约书亚大祭司"
+        },
+        {
+          "id": "nebuchadnezzar",
+          "slug": "figure-nebuchadnezzar",
+          "displayNameZh": "尼布甲尼撒",
+          "englishName": "Nebuchadnezzar",
+          "characterRoleZh": "主人物",
+          "linkedArticleSlug": "figure-nebuchadnezzar",
+          "profileStatus": "legacy_imported",
+          "articleTitle": "尼布甲尼撒"
+        },
+        {
+          "id": "rahab",
+          "slug": "figure-rahab",
+          "displayNameZh": "喇合",
+          "englishName": "Rahab",
+          "characterRoleZh": "主人物",
+          "linkedArticleSlug": "figure-rahab",
+          "profileStatus": "legacy_imported",
+          "articleTitle": "喇合"
+        },
+        {
+          "id": "paul",
+          "slug": "paul",
+          "displayNameZh": "保罗",
+          "englishName": "Paul",
+          "characterRoleZh": "主人物",
+          "linkedArticleSlug": "figure-paul",
+          "profileStatus": "seed",
+          "articleTitle": "保罗"
         },
         {
           "id": "zerubbabel",
@@ -712,17 +722,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-zerubbabel",
           "profileStatus": "legacy_imported",
-          "articleTitle": "所罗巴伯：重建圣殿的忠心领袖"
-        },
-        {
-          "id": "mary-mother-of-jesus",
-          "slug": "mary-mother-of-jesus",
-          "displayNameZh": "马利亚",
-          "englishName": "Mary",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-mary",
-          "profileStatus": "seed",
-          "articleTitle": "马利亚：耶稣之母"
+          "articleTitle": "所罗巴伯"
         },
         {
           "id": "约翰",
@@ -732,7 +732,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-约翰",
           "profileStatus": "legacy_imported",
-          "articleTitle": "约翰：耶稣所爱的门徒"
+          "articleTitle": "约翰"
         },
         {
           "id": "belshazzar",
@@ -742,37 +742,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-belshazzar",
           "profileStatus": "legacy_imported",
-          "articleTitle": "伯沙撒：骄傲的统治者"
-        },
-        {
-          "id": "job",
-          "slug": "figure-job",
-          "displayNameZh": "约伯",
-          "englishName": "Job",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-job",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "约伯：信心坚定的义人"
-        },
-        {
-          "id": "joshua",
-          "slug": "figure-joshua",
-          "displayNameZh": "约书亚",
-          "englishName": "Joshua",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-joshua",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "约书亚：神的勇敢领袖"
-        },
-        {
-          "id": "judas-iscariot",
-          "slug": "judas-iscariot",
-          "displayNameZh": "卖主的犹大",
-          "englishName": "Judas Iscariot",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-judah",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "卖主的犹大：背叛者的象征"
+          "articleTitle": "伯沙撒"
         },
         {
           "id": "gideon",
@@ -782,7 +752,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-gideon",
           "profileStatus": "legacy_imported",
-          "articleTitle": "基甸：以信心与勇气领导的士师"
+          "articleTitle": "基甸"
         },
         {
           "id": "caleb",
@@ -792,17 +762,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-caleb",
           "profileStatus": "legacy_imported",
-          "articleTitle": "迦勒：信靠与勇气的象征"
-        },
-        {
-          "id": "zedekiah",
-          "slug": "figure-zedekiah",
-          "displayNameZh": "西底家",
-          "englishName": "Zedekiah",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-zedekiah",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "西底家：犹大最后的王"
+          "articleTitle": "迦勒"
         },
         {
           "id": "baruch",
@@ -812,17 +772,17 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-baruch",
           "profileStatus": "legacy_imported",
-          "articleTitle": "巴录：忠心的书记与先知助手"
+          "articleTitle": "巴录"
         },
         {
-          "id": "hezekiah",
-          "slug": "figure-hezekiah",
-          "displayNameZh": "希西家",
-          "englishName": "Hezekiah",
+          "id": "zedekiah",
+          "slug": "figure-zedekiah",
+          "displayNameZh": "西底家",
+          "englishName": "Zedekiah",
           "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-hezekiah",
+          "linkedArticleSlug": "figure-zedekiah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "希西家：忠信的改革者"
+          "articleTitle": "西底家"
         }
       ]
     },
@@ -841,7 +801,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-deborah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "底波拉：智慧与勇气的女先知"
+          "articleTitle": "底波拉"
         },
         {
           "id": "gideon",
@@ -851,7 +811,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-gideon",
           "profileStatus": "legacy_imported",
-          "articleTitle": "基甸：以信心与勇气领导的士师"
+          "articleTitle": "基甸"
         },
         {
           "id": "samson",
@@ -861,7 +821,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-samson",
           "profileStatus": "legacy_imported",
-          "articleTitle": "参孙：力量与誓言的化身"
+          "articleTitle": "参孙"
         }
       ]
     },
@@ -880,7 +840,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-naomi",
           "profileStatus": "legacy_imported",
-          "articleTitle": "拿俄米：坚韧的婆婆"
+          "articleTitle": "拿俄米"
         },
         {
           "id": "ruth",
@@ -890,7 +850,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-ruth",
           "profileStatus": "legacy_imported",
-          "articleTitle": "路得：忠诚与善良的化身"
+          "articleTitle": "路得"
         },
         {
           "id": "boaz",
@@ -900,7 +860,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-boaz",
           "profileStatus": "legacy_imported",
-          "articleTitle": "波阿斯：仁慈与保护者"
+          "articleTitle": "波阿斯"
         }
       ]
     },
@@ -919,7 +879,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-samuel",
           "profileStatus": "legacy_imported",
-          "articleTitle": "撒母耳：先知与以色列的领袖"
+          "articleTitle": "撒母耳"
         },
         {
           "id": "saul",
@@ -929,7 +889,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-saul",
           "profileStatus": "legacy_imported",
-          "articleTitle": "扫罗：以色列第一任国王的悲剧"
+          "articleTitle": "扫罗"
         },
         {
           "id": "jonathan",
@@ -939,7 +899,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-jonathan",
           "profileStatus": "legacy_imported",
-          "articleTitle": "约拿单：忠诚的朋友与勇士"
+          "articleTitle": "约拿单"
         },
         {
           "id": "david",
@@ -949,7 +909,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-david",
           "profileStatus": "seed",
-          "articleTitle": "大卫：合神心意的人"
+          "articleTitle": "大卫"
         }
       ]
     },
@@ -968,7 +928,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-david",
           "profileStatus": "seed",
-          "articleTitle": "大卫：合神心意的人"
+          "articleTitle": "大卫"
         },
         {
           "id": "nathan",
@@ -978,7 +938,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-nathan",
           "profileStatus": "legacy_imported",
-          "articleTitle": "拿单：先知与王的忠诚顾问"
+          "articleTitle": "拿单"
         },
         {
           "id": "absalom",
@@ -988,7 +948,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-absalom",
           "profileStatus": "legacy_imported",
-          "articleTitle": "押沙龙：反叛的王子"
+          "articleTitle": "押沙龙"
         }
       ]
     },
@@ -1007,7 +967,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-solomon",
           "profileStatus": "legacy_imported",
-          "articleTitle": "所罗门：智慧之王"
+          "articleTitle": "所罗门"
         },
         {
           "id": "rehoboam",
@@ -1017,7 +977,17 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-rehoboam",
           "profileStatus": "legacy_imported",
-          "articleTitle": "罗波安：挥霍无道的王"
+          "articleTitle": "罗波安"
+        },
+        {
+          "id": "asa",
+          "slug": "figure-asa",
+          "displayNameZh": "亚撒",
+          "englishName": "Asa",
+          "characterRoleZh": "主人物",
+          "linkedArticleSlug": "figure-asa",
+          "profileStatus": "legacy_imported",
+          "articleTitle": "亚撒"
         },
         {
           "id": "ahab",
@@ -1027,7 +997,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-ahab",
           "profileStatus": "legacy_imported",
-          "articleTitle": "亚哈：邪恶的王"
+          "articleTitle": "亚哈"
         },
         {
           "id": "jezebel",
@@ -1037,7 +1007,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-jezebel",
           "profileStatus": "legacy_imported",
-          "articleTitle": "耶洗别：阴险大胆的以色列王后"
+          "articleTitle": "耶洗别"
         },
         {
           "id": "elijah",
@@ -1047,7 +1017,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-elijah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "以利亚：先知之父"
+          "articleTitle": "以利亚"
         },
         {
           "id": "elisha",
@@ -1057,7 +1027,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-elisha",
           "profileStatus": "legacy_imported",
-          "articleTitle": "以利沙：坚定的信心与神迹的先知"
+          "articleTitle": "以利沙"
         }
       ]
     },
@@ -1076,17 +1046,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-elisha",
           "profileStatus": "legacy_imported",
-          "articleTitle": "以利沙：坚定的信心与神迹的先知"
-        },
-        {
-          "id": "asa",
-          "slug": "figure-asa",
-          "displayNameZh": "亚撒",
-          "englishName": "Asa",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-asa",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "亚撒：忠诚的改革者"
+          "articleTitle": "以利沙"
         },
         {
           "id": "hezekiah",
@@ -1096,7 +1056,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-hezekiah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "希西家：忠信的改革者"
+          "articleTitle": "希西家"
         },
         {
           "id": "josiah",
@@ -1106,7 +1066,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-josiah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "约西亚：改革之王"
+          "articleTitle": "约西亚"
         }
       ]
     },
@@ -1125,7 +1085,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-david",
           "profileStatus": "seed",
-          "articleTitle": "大卫：合神心意的人"
+          "articleTitle": "大卫"
         }
       ]
     },
@@ -1144,7 +1104,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-solomon",
           "profileStatus": "legacy_imported",
-          "articleTitle": "所罗门：智慧之王"
+          "articleTitle": "所罗门"
         },
         {
           "id": "rehoboam",
@@ -1154,7 +1114,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-rehoboam",
           "profileStatus": "legacy_imported",
-          "articleTitle": "罗波安：挥霍无道的王"
+          "articleTitle": "罗波安"
         },
         {
           "id": "asa",
@@ -1164,7 +1124,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-asa",
           "profileStatus": "legacy_imported",
-          "articleTitle": "亚撒：忠诚的改革者"
+          "articleTitle": "亚撒"
         },
         {
           "id": "jehoshaphat",
@@ -1174,7 +1134,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-jehoshaphat",
           "profileStatus": "legacy_imported",
-          "articleTitle": "约沙法：公义的王"
+          "articleTitle": "约沙法"
         },
         {
           "id": "hezekiah",
@@ -1184,7 +1144,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-hezekiah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "希西家：忠信的改革者"
+          "articleTitle": "希西家"
         },
         {
           "id": "josiah",
@@ -1194,7 +1154,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-josiah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "约西亚：改革之王"
+          "articleTitle": "约西亚"
         }
       ]
     },
@@ -1213,7 +1173,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-zerubbabel",
           "profileStatus": "legacy_imported",
-          "articleTitle": "所罗巴伯：重建圣殿的忠心领袖"
+          "articleTitle": "所罗巴伯"
         },
         {
           "id": "ezra",
@@ -1223,7 +1183,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-ezra",
           "profileStatus": "legacy_imported",
-          "articleTitle": "以斯拉：宗教改革者与虔诚的文士"
+          "articleTitle": "以斯拉"
         }
       ]
     },
@@ -1242,7 +1202,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-nehemiah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "尼希米：重建耶路撒冷的忠心仆人"
+          "articleTitle": "尼希米"
         },
         {
           "id": "ezra",
@@ -1252,7 +1212,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-ezra",
           "profileStatus": "legacy_imported",
-          "articleTitle": "以斯拉：宗教改革者与虔诚的文士"
+          "articleTitle": "以斯拉"
         }
       ]
     },
@@ -1271,7 +1231,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-esther",
           "profileStatus": "legacy_imported",
-          "articleTitle": "以斯帖：果敢智慧的波斯女王"
+          "articleTitle": "以斯帖"
         },
         {
           "id": "mordecai",
@@ -1281,7 +1241,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-mordecai",
           "profileStatus": "legacy_imported",
-          "articleTitle": "末底改：忠心勇敢的犹太人"
+          "articleTitle": "末底改"
         },
         {
           "id": "haman",
@@ -1291,7 +1251,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-haman",
           "profileStatus": "legacy_imported",
-          "articleTitle": "哈曼：邪恶的阴谋家"
+          "articleTitle": "哈曼"
         }
       ]
     },
@@ -1310,7 +1270,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-job",
           "profileStatus": "legacy_imported",
-          "articleTitle": "约伯：信心坚定的义人"
+          "articleTitle": "约伯"
         }
       ]
     },
@@ -1329,7 +1289,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-david",
           "profileStatus": "seed",
-          "articleTitle": "大卫：合神心意的人"
+          "articleTitle": "大卫"
         }
       ]
     },
@@ -1348,7 +1308,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-solomon",
           "profileStatus": "legacy_imported",
-          "articleTitle": "所罗门：智慧之王"
+          "articleTitle": "所罗门"
         }
       ]
     },
@@ -1367,7 +1327,17 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-solomon",
           "profileStatus": "legacy_imported",
-          "articleTitle": "所罗门：智慧之王"
+          "articleTitle": "所罗门"
+        },
+        {
+          "id": "mary-mother-of-jesus",
+          "slug": "mary-mother-of-jesus",
+          "displayNameZh": "马利亚",
+          "englishName": "Mary",
+          "characterRoleZh": "主人物",
+          "linkedArticleSlug": "figure-mary",
+          "profileStatus": "seed",
+          "articleTitle": "马利亚"
         },
         {
           "id": "peter",
@@ -1377,7 +1347,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-peter",
           "profileStatus": "legacy_imported",
-          "articleTitle": "彼得：教会的磐石"
+          "articleTitle": "彼得"
         },
         {
           "id": "jesus",
@@ -1387,7 +1357,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-jesus",
           "profileStatus": "legacy_imported",
-          "articleTitle": "耶稣：仁爱与救赎之主"
+          "articleTitle": "耶稣"
         },
         {
           "id": "巴拿巴",
@@ -1397,7 +1367,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-巴拿巴",
           "profileStatus": "legacy_imported",
-          "articleTitle": "巴拿巴：劝子与同行者"
+          "articleTitle": "巴拿巴"
         },
         {
           "id": "司提反",
@@ -1407,7 +1377,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-司提反",
           "profileStatus": "legacy_imported",
-          "articleTitle": "司提反：首位殉道者"
+          "articleTitle": "司提反"
         },
         {
           "id": "腓利",
@@ -1417,7 +1387,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-腓利",
           "profileStatus": "legacy_imported",
-          "articleTitle": "腓利：传福音的执事"
+          "articleTitle": "腓利"
         }
       ]
     },
@@ -1436,7 +1406,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-solomon",
           "profileStatus": "legacy_imported",
-          "articleTitle": "所罗门：智慧之王"
+          "articleTitle": "所罗门"
         },
         {
           "id": "书拉密女",
@@ -1446,7 +1416,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-shulammite-woman",
           "profileStatus": "legacy_imported",
-          "articleTitle": "书拉密女：爱的象征与美丽姑娘"
+          "articleTitle": "书拉密女"
         }
       ]
     },
@@ -1465,7 +1435,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-isaiah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "以赛亚：伟大的先知"
+          "articleTitle": "以赛亚"
         },
         {
           "id": "hezekiah",
@@ -1475,7 +1445,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-hezekiah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "希西家：忠信的改革者"
+          "articleTitle": "希西家"
         }
       ]
     },
@@ -1494,17 +1464,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-jeremiah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "耶利米：忧伤之先知"
-        },
-        {
-          "id": "zedekiah",
-          "slug": "figure-zedekiah",
-          "displayNameZh": "西底家",
-          "englishName": "Zedekiah",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-zedekiah",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "西底家：犹大最后的王"
+          "articleTitle": "耶利米"
         },
         {
           "id": "baruch",
@@ -1514,7 +1474,17 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-baruch",
           "profileStatus": "legacy_imported",
-          "articleTitle": "巴录：忠心的书记与先知助手"
+          "articleTitle": "巴录"
+        },
+        {
+          "id": "zedekiah",
+          "slug": "figure-zedekiah",
+          "displayNameZh": "西底家",
+          "englishName": "Zedekiah",
+          "characterRoleZh": "主人物",
+          "linkedArticleSlug": "figure-zedekiah",
+          "profileStatus": "legacy_imported",
+          "articleTitle": "西底家"
         }
       ]
     },
@@ -1533,7 +1503,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-jeremiah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "耶利米：忧伤之先知"
+          "articleTitle": "耶利米"
         }
       ]
     },
@@ -1552,7 +1522,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-ezekiel",
           "profileStatus": "legacy_imported",
-          "articleTitle": "以西结：神的忠诚先知"
+          "articleTitle": "以西结"
         }
       ]
     },
@@ -1564,16 +1534,6 @@
       "eraAria": "约公元前605年",
       "figures": [
         {
-          "id": "daniel",
-          "slug": "figure-daniel",
-          "displayNameZh": "但以理",
-          "englishName": "Daniel",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-daniel",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "但以理：智慧与信仰的模范"
-        },
-        {
           "id": "nebuchadnezzar",
           "slug": "figure-nebuchadnezzar",
           "displayNameZh": "尼布甲尼撒",
@@ -1581,7 +1541,17 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-nebuchadnezzar",
           "profileStatus": "legacy_imported",
-          "articleTitle": "尼布甲尼撒：骄傲刚愎，心中后悔，崇拜真神"
+          "articleTitle": "尼布甲尼撒"
+        },
+        {
+          "id": "daniel",
+          "slug": "figure-daniel",
+          "displayNameZh": "但以理",
+          "englishName": "Daniel",
+          "characterRoleZh": "主人物",
+          "linkedArticleSlug": "figure-daniel",
+          "profileStatus": "legacy_imported",
+          "articleTitle": "但以理"
         },
         {
           "id": "belshazzar",
@@ -1591,7 +1561,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-belshazzar",
           "profileStatus": "legacy_imported",
-          "articleTitle": "伯沙撒：骄傲的统治者"
+          "articleTitle": "伯沙撒"
         }
       ]
     },
@@ -1603,16 +1573,6 @@
       "eraAria": "约公元前755年",
       "figures": [
         {
-          "id": "gomer",
-          "slug": "figure-gomer",
-          "displayNameZh": "歌篾",
-          "englishName": "Gomer",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-gomer",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "歌篾：不忠之妻的象征"
-        },
-        {
           "id": "hosea",
           "slug": "figure-hosea",
           "displayNameZh": "何西阿",
@@ -1620,7 +1580,17 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-hosea",
           "profileStatus": "legacy_imported",
-          "articleTitle": "何西阿：爱的先知"
+          "articleTitle": "何西阿"
+        },
+        {
+          "id": "gomer",
+          "slug": "figure-gomer",
+          "displayNameZh": "歌篾",
+          "englishName": "Gomer",
+          "characterRoleZh": "主人物",
+          "linkedArticleSlug": "figure-gomer",
+          "profileStatus": "legacy_imported",
+          "articleTitle": "歌篾"
         }
       ]
     },
@@ -1639,7 +1609,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-joel",
           "profileStatus": "legacy_imported",
-          "articleTitle": "约珥：忠诚先知的警醒之声"
+          "articleTitle": "约珥"
         }
       ]
     },
@@ -1658,7 +1628,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-amos",
           "profileStatus": "legacy_imported",
-          "articleTitle": "阿摩司：公义的先知"
+          "articleTitle": "阿摩司"
         }
       ]
     },
@@ -1677,7 +1647,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-obadiah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "俄巴底亚：忠心仆人"
+          "articleTitle": "俄巴底亚"
         }
       ]
     },
@@ -1696,7 +1666,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-jonah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "约拿：逃避的先知"
+          "articleTitle": "约拿"
         }
       ]
     },
@@ -1715,7 +1685,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-micah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "弥迦：公义的先知，呼吁谦卑"
+          "articleTitle": "弥迦"
         }
       ]
     },
@@ -1734,7 +1704,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-nahum",
           "profileStatus": "legacy_imported",
-          "articleTitle": "那鸿：安慰的先知"
+          "articleTitle": "那鸿"
         }
       ]
     },
@@ -1753,7 +1723,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-habakkuk",
           "profileStatus": "legacy_imported",
-          "articleTitle": "哈巴谷：宣告公义的信靠者"
+          "articleTitle": "哈巴谷"
         }
       ]
     },
@@ -1772,7 +1742,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-zephaniah",
           "profileStatus": "legacy_imported",
-          "articleTitle": "西番雅：勇敢的公义先知"
+          "articleTitle": "西番雅"
         }
       ]
     },
@@ -1791,17 +1761,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-haggai",
           "profileStatus": "legacy_imported",
-          "articleTitle": "哈该：勇敢的重建先知"
-        },
-        {
-          "id": "joshua-the-high-priest",
-          "slug": "figure-joshua-the-high-priest",
-          "displayNameZh": "约书亚大祭司",
-          "englishName": "Joshua the High Priest",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-joshua-the-high-priest",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "约书亚大祭司：谦卑顺服的领袖"
+          "articleTitle": "哈该"
         },
         {
           "id": "zerubbabel",
@@ -1811,7 +1771,17 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-zerubbabel",
           "profileStatus": "legacy_imported",
-          "articleTitle": "所罗巴伯：重建圣殿的忠心领袖"
+          "articleTitle": "所罗巴伯"
+        },
+        {
+          "id": "joshua-the-high-priest",
+          "slug": "figure-joshua-the-high-priest",
+          "displayNameZh": "约书亚大祭司",
+          "englishName": "Joshua the High Priest",
+          "characterRoleZh": "主人物",
+          "linkedArticleSlug": "figure-joshua-the-high-priest",
+          "profileStatus": "legacy_imported",
+          "articleTitle": "约书亚大祭司"
         }
       ]
     },
@@ -1840,7 +1810,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-joshua-the-high-priest",
           "profileStatus": "legacy_imported",
-          "articleTitle": "约书亚大祭司：谦卑顺服的领袖"
+          "articleTitle": "约书亚大祭司"
         },
         {
           "id": "zerubbabel",
@@ -1850,7 +1820,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-zerubbabel",
           "profileStatus": "legacy_imported",
-          "articleTitle": "所罗巴伯：重建圣殿的忠心领袖"
+          "articleTitle": "所罗巴伯"
         }
       ]
     },
@@ -1869,7 +1839,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-malachi",
           "profileStatus": "legacy_imported",
-          "articleTitle": "玛拉基：神的先知"
+          "articleTitle": "玛拉基"
         }
       ]
     },
@@ -1881,16 +1851,6 @@
       "eraAria": "约公元前4年",
       "figures": [
         {
-          "id": "jesus",
-          "slug": "figure-jesus",
-          "displayNameZh": "耶稣",
-          "englishName": "Jesus",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-jesus",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "耶稣：仁爱与救赎之主"
-        },
-        {
           "id": "joseph-gospel",
           "slug": "joseph-gospel",
           "displayNameZh": "福音·约瑟",
@@ -1898,17 +1858,7 @@
           "characterRoleZh": "相关人物",
           "linkedArticleSlug": "figure-joseph-gospel",
           "profileStatus": "legacy_imported",
-          "articleTitle": "福音·约瑟：马利亚的丈夫"
-        },
-        {
-          "id": "mary-mother-of-jesus",
-          "slug": "mary-mother-of-jesus",
-          "displayNameZh": "马利亚",
-          "englishName": "Mary",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-mary",
-          "profileStatus": "seed",
-          "articleTitle": "马利亚：耶稣之母"
+          "articleTitle": "福音·约瑟"
         },
         {
           "id": "john-the-baptist",
@@ -1918,17 +1868,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-john-the-baptist",
           "profileStatus": "legacy_imported",
-          "articleTitle": "施洗约翰：基督的先锋"
-        },
-        {
-          "id": "peter",
-          "slug": "figure-peter",
-          "displayNameZh": "彼得",
-          "englishName": "Peter",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-peter",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "彼得：教会的磐石"
+          "articleTitle": "施洗约翰"
         },
         {
           "id": "judas-iscariot",
@@ -1939,6 +1879,36 @@
           "linkedArticleSlug": "figure-judah",
           "profileStatus": "legacy_imported",
           "articleTitle": "卖主的犹大：背叛者的象征"
+        },
+        {
+          "id": "jesus",
+          "slug": "figure-jesus",
+          "displayNameZh": "耶稣",
+          "englishName": "Jesus",
+          "characterRoleZh": "主人物",
+          "linkedArticleSlug": "figure-jesus",
+          "profileStatus": "legacy_imported",
+          "articleTitle": "耶稣"
+        },
+        {
+          "id": "peter",
+          "slug": "figure-peter",
+          "displayNameZh": "彼得",
+          "englishName": "Peter",
+          "characterRoleZh": "主人物",
+          "linkedArticleSlug": "figure-peter",
+          "profileStatus": "legacy_imported",
+          "articleTitle": "彼得"
+        },
+        {
+          "id": "mary-mother-of-jesus",
+          "slug": "mary-mother-of-jesus",
+          "displayNameZh": "马利亚",
+          "englishName": "Mary",
+          "characterRoleZh": "主人物",
+          "linkedArticleSlug": "figure-mary",
+          "profileStatus": "seed",
+          "articleTitle": "马利亚"
         }
       ]
     },
@@ -1957,7 +1927,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-jesus",
           "profileStatus": "legacy_imported",
-          "articleTitle": "耶稣：仁爱与救赎之主"
+          "articleTitle": "耶稣"
         },
         {
           "id": "john-the-baptist",
@@ -1967,7 +1937,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-john-the-baptist",
           "profileStatus": "legacy_imported",
-          "articleTitle": "施洗约翰：基督的先锋"
+          "articleTitle": "施洗约翰"
         },
         {
           "id": "peter",
@@ -1977,7 +1947,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-peter",
           "profileStatus": "legacy_imported",
-          "articleTitle": "彼得：教会的磐石"
+          "articleTitle": "彼得"
         },
         {
           "id": "judas-iscariot",
@@ -1999,16 +1969,6 @@
       "eraAria": "约公元前4年",
       "figures": [
         {
-          "id": "zechariah-luke",
-          "slug": "zechariah-luke",
-          "displayNameZh": "路加·撒迦利亚",
-          "englishName": "Zechariah (father of John)",
-          "characterRoleZh": "相关人物",
-          "linkedArticleSlug": "figure-zechariah-luke",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "路加·撒迦利亚：施洗约翰的父亲"
-        },
-        {
           "id": "elizabeth",
           "slug": "figure-elizabeth",
           "displayNameZh": "伊利莎白",
@@ -2016,7 +1976,17 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-elizabeth",
           "profileStatus": "legacy_imported",
-          "articleTitle": "伊利莎白：信心的女性"
+          "articleTitle": "伊利莎白"
+        },
+        {
+          "id": "zechariah-luke",
+          "slug": "zechariah-luke",
+          "displayNameZh": "路加·撒迦利亚",
+          "englishName": "Zechariah (father of John)",
+          "characterRoleZh": "相关人物",
+          "linkedArticleSlug": "figure-zechariah-luke",
+          "profileStatus": "legacy_imported",
+          "articleTitle": "路加·撒迦利亚"
         },
         {
           "id": "mary-mother-of-jesus",
@@ -2026,7 +1996,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-mary",
           "profileStatus": "seed",
-          "articleTitle": "马利亚：耶稣之母"
+          "articleTitle": "马利亚"
         },
         {
           "id": "joseph-gospel",
@@ -2036,27 +2006,7 @@
           "characterRoleZh": "相关人物",
           "linkedArticleSlug": "figure-joseph-gospel",
           "profileStatus": "legacy_imported",
-          "articleTitle": "福音·约瑟：马利亚的丈夫"
-        },
-        {
-          "id": "john-the-baptist",
-          "slug": "figure-john-the-baptist",
-          "displayNameZh": "施洗约翰",
-          "englishName": "John the Baptist",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-john-the-baptist",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "施洗约翰：基督的先锋"
-        },
-        {
-          "id": "jesus",
-          "slug": "figure-jesus",
-          "displayNameZh": "耶稣",
-          "englishName": "Jesus",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-jesus",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "耶稣：仁爱与救赎之主"
+          "articleTitle": "福音·约瑟"
         },
         {
           "id": "peter",
@@ -2066,7 +2016,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-peter",
           "profileStatus": "legacy_imported",
-          "articleTitle": "彼得：教会的磐石"
+          "articleTitle": "彼得"
         },
         {
           "id": "judas-iscariot",
@@ -2079,6 +2029,16 @@
           "articleTitle": "卖主的犹大：背叛者的象征"
         },
         {
+          "id": "john-the-baptist",
+          "slug": "figure-john-the-baptist",
+          "displayNameZh": "施洗约翰",
+          "englishName": "John the Baptist",
+          "characterRoleZh": "主人物",
+          "linkedArticleSlug": "figure-john-the-baptist",
+          "profileStatus": "legacy_imported",
+          "articleTitle": "施洗约翰"
+        },
+        {
           "id": "martha",
           "slug": "figure-martha",
           "displayNameZh": "马大",
@@ -2086,7 +2046,17 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-martha",
           "profileStatus": "legacy_imported",
-          "articleTitle": "马大：忠实的仆人"
+          "articleTitle": "马大"
+        },
+        {
+          "id": "jesus",
+          "slug": "figure-jesus",
+          "displayNameZh": "耶稣",
+          "englishName": "Jesus",
+          "characterRoleZh": "主人物",
+          "linkedArticleSlug": "figure-jesus",
+          "profileStatus": "legacy_imported",
+          "articleTitle": "耶稣"
         }
       ]
     },
@@ -2105,7 +2075,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-jesus",
           "profileStatus": "legacy_imported",
-          "articleTitle": "耶稣：仁爱与救赎之主"
+          "articleTitle": "耶稣"
         },
         {
           "id": "john-the-baptist",
@@ -2115,7 +2085,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-john-the-baptist",
           "profileStatus": "legacy_imported",
-          "articleTitle": "施洗约翰：基督的先锋"
+          "articleTitle": "施洗约翰"
         },
         {
           "id": "peter",
@@ -2125,7 +2095,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-peter",
           "profileStatus": "legacy_imported",
-          "articleTitle": "彼得：教会的磐石"
+          "articleTitle": "彼得"
         },
         {
           "id": "mary-mother-of-jesus",
@@ -2135,7 +2105,27 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-mary",
           "profileStatus": "seed",
-          "articleTitle": "马利亚：耶稣之母"
+          "articleTitle": "马利亚"
+        },
+        {
+          "id": "lazarus",
+          "slug": "figure-lazarus",
+          "displayNameZh": "拉撒路",
+          "englishName": "Lazarus",
+          "characterRoleZh": "主人物",
+          "linkedArticleSlug": "figure-lazarus",
+          "profileStatus": "legacy_imported",
+          "articleTitle": "拉撒路"
+        },
+        {
+          "id": "martha",
+          "slug": "figure-martha",
+          "displayNameZh": "马大",
+          "englishName": "Martha",
+          "characterRoleZh": "主人物",
+          "linkedArticleSlug": "figure-martha",
+          "profileStatus": "legacy_imported",
+          "articleTitle": "马大"
         },
         {
           "id": "judas-iscariot",
@@ -2148,26 +2138,6 @@
           "articleTitle": "卖主的犹大：背叛者的象征"
         },
         {
-          "id": "lazarus",
-          "slug": "figure-lazarus",
-          "displayNameZh": "拉撒路",
-          "englishName": "Lazarus",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-lazarus",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "拉撒路：复活的朋友"
-        },
-        {
-          "id": "martha",
-          "slug": "figure-martha",
-          "displayNameZh": "马大",
-          "englishName": "Martha",
-          "characterRoleZh": "主人物",
-          "linkedArticleSlug": "figure-martha",
-          "profileStatus": "legacy_imported",
-          "articleTitle": "马大：忠实的仆人"
-        },
-        {
           "id": "约翰",
           "slug": "figure-约翰",
           "displayNameZh": "约翰",
@@ -2175,7 +2145,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-约翰",
           "profileStatus": "legacy_imported",
-          "articleTitle": "约翰：耶稣所爱的门徒"
+          "articleTitle": "约翰"
         }
       ]
     },
@@ -2204,7 +2174,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-peter",
           "profileStatus": "legacy_imported",
-          "articleTitle": "彼得：教会的磐石"
+          "articleTitle": "彼得"
         },
         {
           "id": "巴拿巴",
@@ -2214,7 +2184,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-巴拿巴",
           "profileStatus": "legacy_imported",
-          "articleTitle": "巴拿巴：劝子与同行者"
+          "articleTitle": "巴拿巴"
         },
         {
           "id": "司提反",
@@ -2224,7 +2194,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-司提反",
           "profileStatus": "legacy_imported",
-          "articleTitle": "司提反：首位殉道者"
+          "articleTitle": "司提反"
         },
         {
           "id": "腓利",
@@ -2234,7 +2204,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-腓利",
           "profileStatus": "legacy_imported",
-          "articleTitle": "腓利：传福音的执事"
+          "articleTitle": "腓利"
         },
         {
           "id": "paul",
@@ -2244,7 +2214,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-paul",
           "profileStatus": "seed",
-          "articleTitle": "保罗：外邦使徒"
+          "articleTitle": "保罗"
         },
         {
           "id": "james-apostle",
@@ -2254,7 +2224,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-james-apostle",
           "profileStatus": "legacy_imported",
-          "articleTitle": "雅各书·雅各：主的兄弟"
+          "articleTitle": "雅各书·雅各"
         }
       ]
     },
@@ -2273,7 +2243,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-paul",
           "profileStatus": "seed",
-          "articleTitle": "保罗：外邦使徒"
+          "articleTitle": "保罗"
         }
       ]
     },
@@ -2292,7 +2262,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-paul",
           "profileStatus": "seed",
-          "articleTitle": "保罗：外邦使徒"
+          "articleTitle": "保罗"
         }
       ]
     },
@@ -2311,7 +2281,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-paul",
           "profileStatus": "seed",
-          "articleTitle": "保罗：外邦使徒"
+          "articleTitle": "保罗"
         }
       ]
     },
@@ -2330,7 +2300,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-paul",
           "profileStatus": "seed",
-          "articleTitle": "保罗：外邦使徒"
+          "articleTitle": "保罗"
         }
       ]
     },
@@ -2349,7 +2319,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-paul",
           "profileStatus": "seed",
-          "articleTitle": "保罗：外邦使徒"
+          "articleTitle": "保罗"
         }
       ]
     },
@@ -2368,7 +2338,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-paul",
           "profileStatus": "seed",
-          "articleTitle": "保罗：外邦使徒"
+          "articleTitle": "保罗"
         }
       ]
     },
@@ -2387,7 +2357,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-paul",
           "profileStatus": "seed",
-          "articleTitle": "保罗：外邦使徒"
+          "articleTitle": "保罗"
         }
       ]
     },
@@ -2406,7 +2376,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-paul",
           "profileStatus": "seed",
-          "articleTitle": "保罗：外邦使徒"
+          "articleTitle": "保罗"
         }
       ]
     },
@@ -2425,7 +2395,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-paul",
           "profileStatus": "seed",
-          "articleTitle": "保罗：外邦使徒"
+          "articleTitle": "保罗"
         }
       ]
     },
@@ -2444,7 +2414,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-paul",
           "profileStatus": "seed",
-          "articleTitle": "保罗：外邦使徒"
+          "articleTitle": "保罗"
         },
         {
           "id": "提摩太",
@@ -2454,7 +2424,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-提摩太",
           "profileStatus": "legacy_imported",
-          "articleTitle": "提摩太：年轻的同工"
+          "articleTitle": "提摩太"
         }
       ]
     },
@@ -2473,7 +2443,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-paul",
           "profileStatus": "seed",
-          "articleTitle": "保罗：外邦使徒"
+          "articleTitle": "保罗"
         },
         {
           "id": "提摩太",
@@ -2483,7 +2453,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-提摩太",
           "profileStatus": "legacy_imported",
-          "articleTitle": "提摩太：年轻的同工"
+          "articleTitle": "提摩太"
         }
       ]
     },
@@ -2502,7 +2472,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-paul",
           "profileStatus": "seed",
-          "articleTitle": "保罗：外邦使徒"
+          "articleTitle": "保罗"
         },
         {
           "id": "提多",
@@ -2512,7 +2482,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-提多",
           "profileStatus": "legacy_imported",
-          "articleTitle": "提多：忠心的同工"
+          "articleTitle": "提多"
         }
       ]
     },
@@ -2531,7 +2501,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-paul",
           "profileStatus": "seed",
-          "articleTitle": "保罗：外邦使徒"
+          "articleTitle": "保罗"
         },
         {
           "id": "腓利门",
@@ -2541,7 +2511,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-腓利门",
           "profileStatus": "legacy_imported",
-          "articleTitle": "腓利门：被请求接纳的人"
+          "articleTitle": "腓利门"
         },
         {
           "id": "阿尼西母",
@@ -2551,7 +2521,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-阿尼西母",
           "profileStatus": "legacy_imported",
-          "articleTitle": "阿尼西母：从逃奴到弟兄"
+          "articleTitle": "阿尼西母"
         }
       ]
     },
@@ -2570,7 +2540,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-james-apostle",
           "profileStatus": "legacy_imported",
-          "articleTitle": "雅各书·雅各：主的兄弟"
+          "articleTitle": "雅各书·雅各"
         }
       ]
     },
@@ -2589,7 +2559,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-peter",
           "profileStatus": "legacy_imported",
-          "articleTitle": "彼得：教会的磐石"
+          "articleTitle": "彼得"
         }
       ]
     },
@@ -2608,7 +2578,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-peter",
           "profileStatus": "legacy_imported",
-          "articleTitle": "彼得：教会的磐石"
+          "articleTitle": "彼得"
         }
       ]
     },
@@ -2627,7 +2597,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-约翰",
           "profileStatus": "legacy_imported",
-          "articleTitle": "约翰：耶稣所爱的门徒"
+          "articleTitle": "约翰"
         }
       ]
     },
@@ -2646,7 +2616,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-约翰",
           "profileStatus": "legacy_imported",
-          "articleTitle": "约翰：耶稣所爱的门徒"
+          "articleTitle": "约翰"
         }
       ]
     },
@@ -2665,7 +2635,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-约翰",
           "profileStatus": "legacy_imported",
-          "articleTitle": "约翰：耶稣所爱的门徒"
+          "articleTitle": "约翰"
         }
       ]
     },
@@ -2684,7 +2654,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-jude-author",
           "profileStatus": "legacy_imported",
-          "articleTitle": "犹大书·犹大：短书的作者"
+          "articleTitle": "犹大书·犹大"
         }
       ]
     },
@@ -2703,7 +2673,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-jesus",
           "profileStatus": "legacy_imported",
-          "articleTitle": "耶稣：仁爱与救赎之主"
+          "articleTitle": "耶稣"
         },
         {
           "id": "约翰",
@@ -2713,7 +2683,7 @@
           "characterRoleZh": "主人物",
           "linkedArticleSlug": "figure-约翰",
           "profileStatus": "legacy_imported",
-          "articleTitle": "约翰：耶稣所爱的门徒"
+          "articleTitle": "约翰"
         }
       ]
     }

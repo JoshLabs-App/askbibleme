@@ -57,11 +57,15 @@ const mobileBundle = {
 };
 const mobileOut = path.join(repoRoot, "apps/askbible-mobile/src/legacy-figures/mobile-legacy-figures.json");
 const apiOut = path.join(repoRoot, "data/legacy-figures-mobile.json");
-fs.mkdirSync(path.dirname(mobileOut), { recursive: true });
 const mobileJson = `${JSON.stringify(mobileBundle)}\n`;
-fs.writeFileSync(mobileOut, mobileJson);
+if (fs.existsSync(path.join(repoRoot, "apps/askbible-mobile"))) {
+  fs.mkdirSync(path.dirname(mobileOut), { recursive: true });
+  fs.writeFileSync(mobileOut, mobileJson);
+  console.log(
+    `Wrote ${mobileOut} (${profiles.length} profiles, ${bookRows.length} book rows, ${(fs.statSync(mobileOut).size / 1024).toFixed(0)} KB)`,
+  );
+}
 fs.writeFileSync(apiOut, mobileJson);
 console.log(
-  `Wrote ${mobileOut} (${profiles.length} profiles, ${bookRows.length} book rows, ${(fs.statSync(mobileOut).size / 1024).toFixed(0)} KB)`,
+  `Wrote ${apiOut} (${profiles.length} profiles, ${bookRows.length} book rows, ${(fs.statSync(apiOut).size / 1024).toFixed(0)} KB)`,
 );
-console.log(`Wrote ${apiOut}`);

@@ -77,24 +77,24 @@
 - `L105` — `function saveJSON`
 - `L111` — `function saveCategorySelections`
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1307 行）
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1325 行）
 - `L136` — `object VerseDeepLinkBus`
 - `L138` — `fun deliver`
 - `L146` — `class MainActivity`
 - `L147` — `fun onCreate`
 - `L170` — `fun onStart`
-- `L177` — `fun onNewIntent`
-- `L184` — `fun hostActivity`
-- `L205` — `fun RootScreen`
-- `L412` — `fun loadChapterAudioNow`
-- `L449` — `fun openPlanChapter`
-- `L459` — `fun listenPlanChapter`
-- `L734` — `fun markPlanListened`
-- `L740` — `fun planPlay`
-- `L751` — `fun planRead`
-- `L762` — `fun planTogglePlay`
-- `L767` — `fun planNext`
-- `L1304` — `fun copyText`
+- `L179` — `fun onNewIntent`
+- `L186` — `fun hostActivity`
+- `L207` — `fun RootScreen`
+- `L426` — `fun loadChapterAudioNow`
+- `L463` — `fun openPlanChapter`
+- `L473` — `fun listenPlanChapter`
+- `L748` — `fun markPlanListened`
+- `L754` — `fun planPlay`
+- `L765` — `fun planRead`
+- `L776` — `fun planTogglePlay`
+- `L781` — `fun planNext`
+- `L1322` — `fun copyText`
 
 ### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1263 行）
 - `L76` — `class NativeMediaBridge`

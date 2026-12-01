@@ -125,6 +125,14 @@ async function executeSilentSwap(): Promise<void> {
 
   saveViewStateForSwap();
   await platformBridge.call("pack.commitSwap", pending ? { bundleId: pending } : undefined);
+  if (!isNativeShell() && "serviceWorker" in navigator) {
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      reg?.waiting?.postMessage({ type: "SELAH_SKIP_WAITING" });
+    } catch {
+      // Ignore SW error
+    }
+  }
   window.location.reload();
 }
 
@@ -149,18 +157,31 @@ function scheduleBlurSwapIfIdle(): void {
   }, DESKTOP_IDLE_SWAP_MS);
 }
 
-export async function manualCheckForUpdate(): Promise<UpdaterSnapshot> {
+export async function manualCheckForUpdate(forceImmediateReload = false): Promise<UpdaterSnapshot> {
   state = { ...state, checking: true };
   notifyListeners();
   try {
     const res = await platformBridge.call("pack.checkNow");
+    const hasNew = Boolean(res.hasUpdate || res.pendingBundleId);
     state = {
       ...state,
       checking: false,
       lastCheckedAt: new Date().toISOString(),
       pendingBundleId: res.pendingBundleId ?? state.pendingBundleId,
-      readyToSwap: Boolean(res.hasUpdate || res.pendingBundleId),
+      readyToSwap: hasNew,
     };
+    if (hasNew) {
+      await platformBridge
+        .call("pack.commitSwap", res.pendingBundleId ? { bundleId: res.pendingBundleId } : undefined)
+        .catch(() => {});
+      if (forceImmediateReload || canSwapSafely()) {
+        notifyListeners();
+        void executeSilentSwap();
+        return { ...state };
+      }
+    } else if (forceImmediateReload && !isNativeShell()) {
+      window.location.reload();
+    }
   } catch {
     state = { ...state, checking: false, lastCheckedAt: new Date().toISOString() };
   }
@@ -191,12 +212,18 @@ export function startSilentUpdater(): () => void {
       readyToSwap: true,
     };
     notifyListeners();
-    if (document.hidden && canSwapSafely()) {
+    void platformBridge.call("pack.commitSwap", { bundleId }).catch(() => {});
+    if (canSwapSafely()) {
       void executeSilentSwap();
     } else if (!document.hasFocus()) {
       scheduleBlurSwapIfIdle();
     }
   });
+
+  const onManualEvent = () => {
+    void manualCheckForUpdate(true);
+  };
+  window.addEventListener("askbible:manual-check-updates", onManualEvent);
 
   const onVisibilityChange = () => {
     if (document.hidden) {
@@ -246,10 +273,10 @@ export function startSilentUpdater(): () => void {
     }).catch(() => {});
   }
 
-  // 启动后延迟 3 秒静默巡检一次
+  // 启动后延迟 800ms 静默巡检一次
   const bootTimer = window.setTimeout(() => {
     void manualCheckForUpdate();
-  }, 3000);
+  }, 800);
 
   return () => {
     started = false;
@@ -257,6 +284,7 @@ export function startSilentUpdater(): () => void {
     clearBlurTimer();
     window.clearTimeout(bootTimer);
     window.clearInterval(pollId);
+    window.removeEventListener("askbible:manual-check-updates", onManualEvent);
     document.removeEventListener("visibilitychange", onVisibilityChange);
     window.removeEventListener("blur", onWindowBlur);
     window.removeEventListener("focus", onWindowFocus);

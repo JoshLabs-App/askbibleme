@@ -14,6 +14,7 @@ final class AppPackStore: @unchecked Sendable {
     static let manifestFileName = "pack-manifest.json"
     static let activeStateFileName = "active.json"
     static let checkInterval: TimeInterval = 30 * 60
+    static let foregroundCooldown: TimeInterval = 30
     static let readyToSwapNotification = Notification.Name("askbible.apppack.readyToSwap")
 
     private let rootDirectory: URL
@@ -251,7 +252,7 @@ final class AppPackStore: @unchecked Sendable {
             lock.unlock()
             return await existing.value
         }
-        if !force, now - defaults.double(forKey: lastCheckKey) < Self.checkInterval {
+        if !force, now - defaults.double(forKey: lastCheckKey) < Self.foregroundCooldown {
             lock.unlock()
             return .throttled
         }
@@ -308,6 +309,7 @@ final class AppPackStore: @unchecked Sendable {
         do {
             try await stageManifest(manifest, baseURLs: orderedBases)
             lock.lock(); pendingBundleId = manifest.bundleId; lastError = nil; lock.unlock()
+            _ = commitPendingSwap()
             notifyReadyToSwap(bundleId: manifest.bundleId)
             return .readyToSwap(manifest.bundleId)
         } catch {

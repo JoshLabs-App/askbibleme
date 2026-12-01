@@ -62,8 +62,8 @@ object AppUpdater {
     private const val PREFS = "app_update"
     private const val KEY_SKIPPED = "skipped_code"
     private const val KEY_LAST_CHECK = "last_check_at"
-    /** 用户点过「以后再说」的版本或自动轮询间隔：6 小时内不再打扰 */
-    private const val QUIET_MS = 6 * 60 * 60 * 1000L
+    /** 自动轮询节流：1 分钟（用户点过「以后再说」的版本仍由 KEY_SKIPPED 永久静默，互不干扰） */
+    private const val QUIET_MS = 60 * 1000L
 
     /** 启动或回前台时静默自检（受 6 小时节流与跳过版本约束） */
     fun checkInBackground(context: Context) {

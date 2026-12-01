@@ -16,8 +16,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // 必须大于 Play 上 RN 版已用过的 versionCode（RN android/app/build.gradle = 238）
-        versionCode = 266
-        versionName = "1.0.68"
+        versionCode = 267
+        versionName = "1.0.69"
         buildConfigField("long", "BUILD_EPOCH_MS", "${System.currentTimeMillis()}L")
     }
 

@@ -172,6 +172,8 @@ class MainActivity : ComponentActivity() {
         EndpointsStore.refreshInBackground()
         PackStore.refreshInstalledPacksInBackground(this)
         AppPackStore.refreshInBackground(this)
+        AppUpdater.checkInBackground(this)
+        PlayUpdateGate.start(this)
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
@@ -214,6 +216,18 @@ private fun RootScreen() {
     // 下载型译本（KJV）的下载器；在线译本逐章抓取见 RemoteChapterStore
     val downloader = remember { TranslationDownloader(context) }
     var reloadToken by remember { mutableIntStateOf(0) }
+    androidx.compose.runtime.DisposableEffect(context) {
+        val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+        val listener: (String) -> Unit = { _ ->
+            mainHandler.post {
+                if (tab == ShellTab.HOME || tab == ShellTab.MUSIC) {
+                    reloadToken += 1
+                }
+            }
+        }
+        AppPackStore.addReadyToSwapListener(listener)
+        onDispose { AppPackStore.removeReadyToSwapListener(listener) }
+    }
     val storedTranslation = remember { translationPrefs.read() }
     var translation by remember { mutableStateOf(storedTranslation.primary) }
     var showTranslationPanel by remember { mutableStateOf(false) }
@@ -849,12 +863,13 @@ private fun RootScreen() {
                     val kernelRoute = when (tab) {
                         ShellTab.MAP -> "/panorama"
                         ShellTab.PLAN -> "/plan"
-                        ShellTab.READ -> "/read/$activeBookId/$activeChap"
+                        ShellTab.READ -> if (openedBook != null) "/read/$activeBookId/$activeChap" else "/read"
                         ShellTab.EXPLORE -> exploreArticle?.slug?.takeIf { it.isNotEmpty() }?.let { "/explore/$it" } ?: "/explore"
                         else -> "/"
                     }
                     val dockExtraDp = if (showDock || showPlanDock || showDevotionalDock) ShellMetrics.dockContentHeight.toInt() else 0
                     val bottomPadDp = (ShellMetrics.tabRowHeight.dp + shellTabBarBottomInset()).value.toInt() + dockExtraDp + 20
+                    androidx.compose.runtime.key(reloadToken) {
                     AppPackWebView(
                         initialRoute = kernelRoute,
                         locale = appLocale,
@@ -902,6 +917,7 @@ private fun RootScreen() {
                         },
                         onBack = { tab = ShellTab.HOME },
                     )
+                    }
                 }
             }
         }
@@ -1020,10 +1036,12 @@ private fun RootScreen() {
                         val playOutcome = if (!BuildConfig.SELF_UPDATE) {
                             (context as? android.app.Activity)?.let { PlayUpdateGate.checkManual(it) }
                         } else null
-                        val packOutcome = withContext(Dispatchers.IO) {
-                            runCatching { AppPackStore.refreshSync(context, force = true) }
-                            PackStore.refreshInstalledPacksSync(context, force = true)
+                        val (appPackOutcome, packOutcome) = withContext(Dispatchers.IO) {
+                            val ap = runCatching { AppPackStore.refreshSync(context, force = true) }.getOrNull()
+                            runCatching { AppPackStore.commitPendingSwap(context) }
+                            ap to PackStore.refreshInstalledPacksSync(context, force = true)
                         }
+                        val totalUpdated = packOutcome.updatedCount + (if (appPackOutcome?.downloadedFiles ?: 0 > 0 || appPackOutcome?.readyToSwap == true) 1 else 0)
                         val checkedAt = formatLocalTimestamp()
                         checkingUpdates = false
                         when {
@@ -1036,11 +1054,11 @@ private fun RootScreen() {
                                 showMenu = false
                                 updateStatusDetail = "$ver · $checkedAt"
                             }
-                            packOutcome.updatedCount > 0 -> {
+                            totalUpdated > 0 -> {
                                 reloadToken += 1
                                 val appliedText = SiteCopy.f(
                                     "native.updatePacksApplied",
-                                    mapOf("count" to "${packOutcome.updatedCount}"),
+                                    mapOf("count" to "$totalUpdated"),
                                     appLocale,
                                 )
                                 updateStatusDetail = "$ver · $appliedText · $checkedAt"

@@ -42,11 +42,10 @@ export function ExploreSiblingAppsCard() {
 
   const heading =
     locale === "en"
-      ? "More Bible Apps"
+      ? "More Apps"
       : locale === "zh-TW"
-        ? "同系列軟體"
-        : "同系列软件";
-  const intro = pickLocalized(page.intro, locale);
+        ? "系列軟體"
+        : "系列软件";
   const iosLabel = pickLocalized(page.appStore, locale) || "App Store";
   const playLabel = pickLocalized(page.googlePlay, locale) || "Google Play";
   const androidLabel = pickLocalized(page.android, locale) || "Android";
@@ -56,7 +55,6 @@ export function ExploreSiblingAppsCard() {
     <section className="explore-light-module" aria-label={heading}>
       <div className="explore-light-module-head">
         <h2 className="explore-light-module-title">{heading}</h2>
-        {intro ? <p className="explore-light-module-sub">{intro}</p> : null}
       </div>
 
       <div className="explore-sibling-card">

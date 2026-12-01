@@ -33,12 +33,17 @@
 
 .read-scripture-search-input {
   box-sizing: border-box;
+  display: block;
   width: 100%;
+  min-height: 48px;
   border: 1px solid color-mix(in srgb, var(--ab-read-amber-bark) 28%, transparent);
-  border-radius: 0.65rem;
+  border-radius: 0.75rem;
   background: color-mix(in srgb, var(--ab-read-paper-bright) 88%, transparent);
-  padding: 0.7rem 0.85rem;
+  padding: 0.72rem 0.9rem;
   font-size: 1rem;
+  line-height: 1.45;
+  -webkit-appearance: none;
+  appearance: none;
   color: color-mix(in srgb, var(--ab-read-espresso) 94%, transparent);
 }
 

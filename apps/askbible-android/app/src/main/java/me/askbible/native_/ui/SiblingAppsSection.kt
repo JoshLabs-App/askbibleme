@@ -144,7 +144,7 @@ fun SiblingAppsSection(locale: AppLocale, theme: Parchment) {
                          fontSize = 13.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 Spacer(Modifier.width(8.dp))
-                Text("›", color = theme.faint.toColor().copy(alpha = 0.58f), fontSize = 24.sp, lineHeight = 24.sp)
+                MaterialIcon(MI.CHEVRON_RIGHT, 20f, theme.faint.toColor().copy(alpha = 0.65f))
             }
         }
     }

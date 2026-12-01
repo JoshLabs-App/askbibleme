@@ -44,6 +44,9 @@ data class Parchment(
     /** 深色模式标志：划重点铺色要按深浅换 alpha */
     val isDark: Boolean = false,
     val verseBookmarkMarker: Rgba,
+    /** 多节选择（复制 / 分享）：冷色铺底 + 底线，和暖黄的划重点 / 收藏分开 */
+    val verseSelectFill: Rgba,
+    val verseSelectLine: Rgba,
     val parchmentAccent: Rgba,
     val parchmentAccentGlow: Rgba,
 ) {
@@ -77,6 +80,8 @@ data class Parchment(
             divineSpeech = Rgba(0x994812, 0.95),
             humanSpeech = Rgba(0x38486C),
             verseBookmarkMarker = Rgba(0xFFB103),
+            verseSelectFill = Rgba(0x3B6FB6, 0.14),
+            verseSelectLine = Rgba(0x2F5E9E, 0.90),
             parchmentAccent = Rgba(0xD97707),
             parchmentAccentGlow = Rgba(0xD97707, 0.24),
         )
@@ -112,6 +117,8 @@ data class Parchment(
             humanSpeech = Rgba(0x9DB2DE),
             isDark = true,
             verseBookmarkMarker = Rgba(0xFFB103),
+            verseSelectFill = Rgba(0x7FA6E0, 0.20),
+            verseSelectLine = Rgba(0x9DBBEA, 0.95),
             parchmentAccent = Rgba(0xD97707),
             parchmentAccentGlow = Rgba(0xD97707, 0.28),
         )

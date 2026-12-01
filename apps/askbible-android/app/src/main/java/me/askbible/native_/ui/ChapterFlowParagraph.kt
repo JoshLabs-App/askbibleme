@@ -83,6 +83,8 @@ fun ChapterFlowParagraph(
     paintDispatch: MutableMap<Int, (Offset) -> Unit>? = null,
     /** 从搜索跳进来时的关键词 */
     searchKeyword: String? = null,
+    /** 多节选择态已选节号（冷蓝底 + 底线，不与暖黄收藏混淆） */
+    selected: Set<Int> = emptySet(),
 ) {
     val ranges = ArrayList<Pair<Int, IntRange>>(verses.size)
     val numberRanges = ArrayList<Pair<Int, IntRange>>(verses.size)
@@ -165,6 +167,9 @@ fun ChapterFlowParagraph(
     // 不会在两句中断开」——原来只铺正文段，节号和两节之间会露白
     val bookmarkRanges = ranges.filter { it.first in bookmarked }.map { it.second }
     val bookmarkFill = theme.verseBookmarkMarker.toColor()
+    val selectRanges = ranges.filter { it.first in selected }.map { it.second }
+    val selectFill = theme.verseSelectFill.toColor()
+    val selectLine = theme.verseSelectLine.toColor()
     val focusFill = theme.verseSearchFocusBg.toColor()
     // 划重点：把「节内字符下标 → 颜色」压成连续同色区间，换算到整段文本坐标，少画几次
     val highlightDark = theme.isDark
@@ -299,6 +304,23 @@ fun ChapterFlowParagraph(
                                       size = Size(right - left + 4.dp.toPx(), l.getLineBottom(line) - l.getLineTop(line) + 2.dp.toPx()),
                                       // RN 是圆角 2，真机上看还是方的；Josh 2026-09-09「四角要加弧边」→ 6
                                       cornerRadius = CornerRadius(6.dp.toPx()))
+                    }
+                }
+                for (r in selectRanges) {
+                    if (r.isEmpty()) continue
+                    val first = l.getLineForOffset(r.first); val last = l.getLineForOffset(r.last)
+                    for (line in first..last) {
+                        val left = if (line == first) l.getHorizontalPosition(r.first, true) else l.getLineLeft(line)
+                        val right = if (line == last) l.getHorizontalPosition(r.last + 1, true) else l.getLineRight(line)
+                        if (right <= left) continue
+                        val top = l.getLineTop(line); val bottom = l.getLineBottom(line)
+                        drawRoundRect(selectFill, topLeft = Offset(left - 2.dp.toPx(), top),
+                                      size = Size(right - left + 4.dp.toPx(), bottom - top),
+                                      cornerRadius = CornerRadius(4.dp.toPx()))
+                        val lineH = 2.dp.toPx()
+                        drawRoundRect(selectLine, topLeft = Offset(left - 2.dp.toPx(), bottom - lineH),
+                                      size = Size(right - left + 4.dp.toPx(), lineH),
+                                      cornerRadius = CornerRadius(lineH / 2))
                     }
                 }
             }

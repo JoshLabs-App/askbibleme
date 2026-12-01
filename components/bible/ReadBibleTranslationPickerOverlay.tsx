@@ -159,14 +159,14 @@ export function ReadBibleTranslationPickerOverlay({
           </div>
         </header>
 
-        <div className="border-b border-[rgba(120,53,15,0.16)] px-3 py-3 dark:border-[#3A3025]">
-          <label className="flex h-10 items-center gap-2 rounded-full border border-[rgba(120,53,15,0.25)] bg-[rgba(255,252,245,0.75)] px-3 text-[#8b6b55] dark:border-[#4A3E31] dark:bg-[#2C241D] dark:text-[#B9A896]">
+        <div className="shrink-0 border-b border-[rgba(120,53,15,0.16)] px-3 py-3 dark:border-[#3A3025]">
+          <label className="flex min-h-[46px] items-center gap-2 rounded-full border border-[rgba(120,53,15,0.25)] bg-[rgba(255,252,245,0.75)] px-3.5 py-2 text-[#8b6b55] dark:border-[#4A3E31] dark:bg-[#2C241D] dark:text-[#B9A896]">
             <ShellMaterialIcon name="search" size={18} color="currentColor" />
             <input
               value={searchText}
               onChange={(event) => setSearchText(event.target.value)}
               placeholder="搜索译本"
-              className="min-w-0 flex-1 bg-transparent text-[15px] text-[#1c1410] outline-none placeholder:text-[#8b6b55] dark:text-[#F4EBE1] dark:placeholder:text-[#9C8B78]"
+              className="min-w-0 flex-1 bg-transparent text-[16px] leading-[1.45] text-[#1c1410] outline-none placeholder:text-[#8b6b55] dark:text-[#F4EBE1] dark:placeholder:text-[#9C8B78]"
             />
             {searchText ? (
               <button type="button" onClick={() => setSearchText("")} aria-label="清除搜索" className="text-[#8b6b55] dark:text-[#B9A896]">

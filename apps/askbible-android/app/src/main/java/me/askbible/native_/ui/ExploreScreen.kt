@@ -16,16 +16,18 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,11 +37,20 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import me.askbible.native_.data.AchievementStore
@@ -111,25 +122,132 @@ fun ExploreScreen(
     }
 
     if (nameEditorOpen && auth != null) {
-        AlertDialog(
+        val nameFocus = remember { FocusRequester() }
+        val canSave = MemberAuthRules.isValidDisplayName(nameDraft)
+        val submitName = {
+            if (canSave) {
+                val n = nameDraft.trim()
+                nameEditorOpen = false
+                scope.launch { auth.updateDisplayName(n) }
+            }
+        }
+        LaunchedEffect(Unit) {
+            delay(80)
+            runCatching { nameFocus.requestFocus() }
+        }
+        Dialog(
             onDismissRequest = { nameEditorOpen = false },
-            title = { Text(SiteCopy.t("pages.explore.greetingEditTitle", locale)) },
-            text = {
-                OutlinedTextField(
-                    value = nameDraft,
-                    onValueChange = { nameDraft = it },
-                    singleLine = true,
-                    placeholder = { Text(SiteCopy.t("pages.explore.birthYearModalNamePlaceholder", locale)) },
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    enabled = MemberAuthRules.isValidDisplayName(nameDraft),
-                    onClick = { val n = nameDraft; nameEditorOpen = false; scope.launch { auth.updateDisplayName(n) } },
-                ) { Text(SiteCopy.t("native.save", locale)) }
-            },
-            dismissButton = { TextButton(onClick = { nameEditorOpen = false }) { Text(SiteCopy.t("native.cancel", locale)) } },
-        )
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(theme.modalBackdrop.toColor())
+                    .clickableNoRipple { nameEditorOpen = false }
+                    .padding(horizontal = 24.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(
+                    Modifier
+                        .widthIn(max = 360.dp)
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(theme.surfaceSolid.toColor())
+                        .border(1.dp, theme.borderStrong.toColor(), RoundedCornerShape(20.dp))
+                        .clickableNoRipple {}
+                        .padding(horizontal = 20.dp, vertical = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Text(
+                        SiteCopy.t("pages.explore.greetingEditTitle", locale),
+                        color = ink,
+                        fontSize = 18.sp,
+                        lineHeight = 25.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(theme.surface.toColor())
+                            .border(1.dp, theme.borderStrong.toColor(), RoundedCornerShape(12.dp))
+                            .padding(horizontal = 14.dp, vertical = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                            if (nameDraft.isEmpty()) {
+                                Text(
+                                    SiteCopy.t("pages.explore.birthYearModalNamePlaceholder", locale),
+                                    style = parchmentInputTextStyle(
+                                        color = faint,
+                                        fontSize = 15.5.sp,
+                                        lineHeight = 22.sp,
+                                    ),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            BasicTextField(
+                                value = nameDraft,
+                                onValueChange = { if (it.length <= 24) nameDraft = it },
+                                singleLine = true,
+                                textStyle = parchmentInputTextStyle(
+                                    color = ink,
+                                    fontSize = 16.sp,
+                                    lineHeight = 23.sp,
+                                ),
+                                cursorBrush = SolidColor(accent),
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                                keyboardActions = KeyboardActions(onDone = { submitName() }),
+                                modifier = Modifier.fillMaxWidth().focusRequester(nameFocus),
+                            )
+                        }
+                    }
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .heightIn(min = 44.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(theme.surface.toColor())
+                                .border(1.dp, theme.border.toColor(), RoundedCornerShape(12.dp))
+                                .clickableNoRipple { nameEditorOpen = false },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                SiteCopy.t("native.cancel", locale),
+                                color = muted,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Medium,
+                            )
+                        }
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .heightIn(min = 44.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(accent)
+                                .alpha(if (canSave) 1f else 0.45f)
+                                .clickableNoRipple { submitName() },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                SiteCopy.t("native.save", locale),
+                                color = Color(0xFFFFFBF4),
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 
     val insets = WindowInsets.systemBars.asPaddingValues()

@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
@@ -143,12 +145,12 @@ fun SearchScreen(
     Box(Modifier.fillMaxSize()) {
         ParchmentBackground(theme = theme)
         LazyColumn(
-            Modifier.fillMaxSize().parchmentFade(ParchmentFadePreset.TABBAR),
+            Modifier.fillMaxSize().imePadding().parchmentFade(ParchmentFadePreset.TABBAR),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 14.dp + insets.calculateTopPadding(),
                                            bottom = TAB_BAR_CLEARANCE.dp + 28.dp + insets.calculateBottomPadding() + 110.dp),
         ) {
             item {
-                // 置顶返回键 + 搜索输入框（带 × 一键清空，对齐 iOS SearchView）
+                // 置顶返回键 + 搜索输入框（最小高度 48dp + 23sp 舒适行高 + 大字号自适应撑高）
                 Row(
                     Modifier.fillMaxWidth().padding(bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -160,50 +162,62 @@ fun SearchScreen(
                     Row(
                         Modifier
                             .weight(1f)
-                            .height(44.dp)
+                            .heightIn(min = 48.dp)
                             .background(theme.surface.toColor(), RoundedCornerShape(12.dp))
                             .border(1.dp, theme.borderStrong.toColor(), RoundedCornerShape(12.dp))
-                            .padding(horizontal = 12.dp),
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        MaterialIcon(MI.SEARCH, 18f, theme.muted.toColor())
-                        BasicTextField(
-                            value = query, onValueChange = { query = it },
-                            modifier = Modifier.weight(1f).focusRequester(focus),
-                            textStyle = TextStyle(color = theme.ink.toColor(), fontSize = 16.sp),
-                            singleLine = true,
-                            cursorBrush = SolidColor(theme.ink.toColor()),
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrect = false),
-                            keyboardActions = KeyboardActions(onSearch = {
-                                parsedJump?.let { j ->
-                                    val q = ScriptureSearchRules.normalize(query)
-                                    prefs.push(q)
-                                    onOpenHit(ScriptureSearchHit(j.book.id, j.book.name(locale), j.chapter, j.verse ?: 1, jumpPreviewText), "")
-                                } ?: run(query)
-                            }),
-                            decorationBox = { inner ->
-                                if (query.isEmpty()) {
-                                    Text(
-                                        AppLocale.pick("搜索经文，或输入如 约 3:16 直达…", "Search text or jump e.g. John 3:16…", locale),
+                        MaterialIcon(MI.SEARCH, 19f, theme.muted.toColor())
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                            if (query.isEmpty()) {
+                                Text(
+                                    AppLocale.pick("搜索经文，或输入如 约 3:16 直达…", "Search text or jump e.g. John 3:16…", locale),
+                                    style = parchmentInputTextStyle(
                                         color = theme.faint.toColor(),
-                                        fontSize = 14.5.sp,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                                inner()
-                            },
-                        )
+                                        fontSize = 15.sp,
+                                        lineHeight = 22.sp,
+                                    ),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            BasicTextField(
+                                value = query, onValueChange = { query = it },
+                                modifier = Modifier.fillMaxWidth().focusRequester(focus),
+                                textStyle = parchmentInputTextStyle(
+                                    color = theme.ink.toColor(),
+                                    fontSize = 16.sp,
+                                    lineHeight = 23.sp,
+                                ),
+                                singleLine = true,
+                                cursorBrush = SolidColor(theme.accentOt.toColor()),
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrect = false),
+                                keyboardActions = KeyboardActions(onSearch = {
+                                    parsedJump?.let { j ->
+                                        val q = ScriptureSearchRules.normalize(query)
+                                        prefs.push(q)
+                                        onOpenHit(ScriptureSearchHit(j.book.id, j.book.name(locale), j.chapter, j.verse ?: 1, jumpPreviewText), "")
+                                    } ?: run(query)
+                                }),
+                            )
+                        }
                         if (query.isNotEmpty()) {
                             Box(
                                 Modifier
-                                    .size(22.dp)
-                                    .background(theme.faint.toColor().copy(alpha = 0.25f), CircleShape)
+                                    .size(28.dp)
                                     .clickableNoRipple { query = ""; results = emptyList(); searched = false; focus.requestFocus() },
                                 contentAlignment = Alignment.Center,
                             ) {
-                                MaterialIcon(MI.CLOSE, 13f, theme.surface.toColor())
+                                Box(
+                                    Modifier
+                                        .size(20.dp)
+                                        .background(theme.faint.toColor().copy(alpha = 0.25f), CircleShape),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    MaterialIcon(MI.CLOSE, 13f, theme.surfaceSolid.toColor())
+                                }
                             }
                         }
                     }

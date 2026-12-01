@@ -111,8 +111,11 @@ fun ExploreArticleScreen(
                                     Text(s.title, color = theme.parchmentAccent.toColor(), fontSize = 17.sp, lineHeight = 24.sp,
                                          fontWeight = FontWeight.Bold, maxLines = 3)
                                 }
-                                Text(if (expanded == s.id) "−" else "+", Modifier.width(18.dp), color = theme.parchmentAccent.toColor(),
-                                     fontSize = 22.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                                MaterialIcon(
+                                    if (expanded == s.id) MI.EXPAND_LESS else MI.EXPAND_MORE,
+                                    22f,
+                                    theme.parchmentAccent.toColor(),
+                                )
                             }
                             if (expanded == s.id) {
                                 Box(Modifier.padding(start = 10.dp, end = 10.dp, top = 2.dp, bottom = 12.dp)) {

@@ -296,11 +296,13 @@
 
 .prayer-on-parchment .explore-greeting-modal-input {
   width: 100%;
+  min-height: 48px;
   box-sizing: border-box;
-  padding: 10px 12px;
+  padding: 11px 14px;
   border: 1px solid rgba(120, 53, 15, 0.2);
-  border-radius: 10px;
+  border-radius: 12px;
   font-size: calc(16px * var(--app-text-scale, 1));
+  line-height: 1.45;
   background: transparent;
   color: inherit;
 }

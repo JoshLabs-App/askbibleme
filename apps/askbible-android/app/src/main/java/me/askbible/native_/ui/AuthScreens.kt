@@ -14,8 +14,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -189,10 +191,9 @@ fun EmailOtpForm(
                         error = null
                     }
                 },
-                color = theme.muted.toColor(),
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-                textDecoration = TextDecoration.Underline,
+                color = theme.accentOt.toColor(),
+                fontSize = 13.5.sp,
+                fontWeight = FontWeight.SemiBold,
             )
         }
     }
@@ -204,11 +205,23 @@ private fun AuthPage(locale: AppLocale, title: String, onBack: () -> Unit, theme
         ParchmentBackground(theme = theme)
         Column(
             Modifier.fillMaxSize().statusBarsPadding().imePadding().verticalScroll(rememberScrollState())
-                .padding(PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp)),
+                .padding(PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 28.dp)),
         ) {
-            Text(SiteCopy.t("pages.read.chapterChromeBack", locale), Modifier.padding(vertical = 8.dp).clickableNoRipple(onBack), color = theme.faint.toColor(), fontSize = 14.sp, fontWeight = FontWeight.Medium)
-            Text(locale.zh(title), Modifier.fillMaxWidth().padding(top = 8.dp), color = theme.ink.toColor(), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-            Text(SiteCopy.t("native.otpIntro", locale), Modifier.fillMaxWidth().padding(top = 10.dp), color = theme.muted.toColor(), fontSize = 14.sp, lineHeight = 21.sp, textAlign = TextAlign.Center)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier
+                        .size(38.dp)
+                        .clip(CircleShape)
+                        .background(theme.surface.toColor())
+                        .border(1.dp, theme.border.toColor(), CircleShape)
+                        .clickableNoRipple(onBack),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    MaterialIcon(MI.CHEVRON_LEFT, 22f, theme.ink.toColor())
+                }
+            }
+            Text(locale.zh(title), Modifier.fillMaxWidth().padding(top = 12.dp), color = theme.ink.toColor(), fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text(SiteCopy.t("native.otpIntro", locale), Modifier.fillMaxWidth().padding(top = 8.dp), color = theme.muted.toColor(), fontSize = 14.5.sp, lineHeight = 22.sp, textAlign = TextAlign.Center)
             Spacer(Modifier.height(24.dp))
             content()
         }
@@ -217,34 +230,52 @@ private fun AuthPage(locale: AppLocale, title: String, onBack: () -> Unit, theme
 
 @Composable
 fun AuthField(label: String, value: String, onChange: (String) -> Unit, locale: AppLocale, theme: Parchment, keyboard: KeyboardType, secure: Boolean = false) {
-    Text(locale.zh(label), Modifier.padding(top = 10.dp), color = theme.muted.toColor(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-    Spacer(Modifier.height(10.dp))
+    Text(locale.zh(label), Modifier.padding(top = 10.dp), color = theme.muted.toColor(), fontSize = 14.5.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
+    Spacer(Modifier.height(8.dp))
     BasicTextField(
         value = value, onValueChange = onChange, singleLine = true,
-        textStyle = TextStyle(color = theme.ink.toColor(), fontSize = 17.sp),
-        cursorBrush = SolidColor(theme.ink.toColor()),
+        textStyle = parchmentInputTextStyle(
+            color = theme.ink.toColor(),
+            fontSize = 17.sp,
+            lineHeight = 24.sp,
+        ),
+        cursorBrush = SolidColor(theme.accentOt.toColor()),
         keyboardOptions = KeyboardOptions(keyboardType = keyboard),
         visualTransformation = if (secure) PasswordVisualTransformation() else VisualTransformation.None,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(10.dp))
-            .background(Color(0x9EFFFCF5)).border(0.5.dp, theme.border.toColor(), RoundedCornerShape(10.dp)),
-        decorationBox = { inner -> Box(Modifier.padding(horizontal = 14.dp, vertical = 14.dp), contentAlignment = Alignment.CenterStart) { inner() } },
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 50.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(theme.surface.toColor())
+            .border(1.dp, theme.borderStrong.toColor(), RoundedCornerShape(12.dp)),
+        decorationBox = { inner ->
+            Box(
+                Modifier.padding(horizontal = 14.dp, vertical = 13.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) { inner() }
+        },
     )
 }
 
 @Composable
 fun AuthErrorText(text: String, locale: AppLocale) {
-    Text(SiteCopy.localizeKnown(text, locale), Modifier.fillMaxWidth().padding(top = 8.dp), color = Color(0xFFB42318), fontSize = 13.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
+    Text(SiteCopy.localizeKnown(text, locale), Modifier.fillMaxWidth().padding(top = 8.dp), color = Color(0xFFB42318), fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
 }
 
 @Composable
 fun AuthSubmit(title: String, pending: Boolean, locale: AppLocale, theme: Parchment, onClick: () -> Unit) {
     Box(
-        Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
-            .background(Color(0x38FFB101)).border(0.5.dp, theme.border.toColor(), RoundedCornerShape(12.dp))
-            .alpha(if (pending) 0.55f else 1f).clickableNoRipple(onClick),
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 18.dp)
+            .heightIn(min = 50.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(theme.accentOt.toColor())
+            .alpha(if (pending) 0.55f else 1f)
+            .clickableNoRipple(onClick),
         contentAlignment = Alignment.Center,
     ) {
-        if (pending) CircularProgressIndicator(color = theme.ink.toColor(), strokeWidth = 2.dp, modifier = Modifier.padding(12.dp).height(24.dp))
-        else Text(locale.zh(title), color = theme.ink.toColor(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        if (pending) CircularProgressIndicator(color = Color(0xFFFFFBF4), strokeWidth = 2.dp, modifier = Modifier.padding(12.dp).height(24.dp))
+        else Text(locale.zh(title), color = Color(0xFFFFFBF4), fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold)
     }
 }

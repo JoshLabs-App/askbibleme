@@ -41,8 +41,10 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.Density
 import me.askbible.native_.data.InfoEditionVariant
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
@@ -281,6 +283,8 @@ fun ChapterScreen(
     ) {
         ParchmentBackground(theme = theme)
 
+        // 阅读器正文与标题统一由 Aa 7 档控制，不再叠乘全局 fontScale 导致字号与排版比例失衡（对齐 iOS ChapterView / NativeChapterText）
+        CompositionLocalProvider(LocalDensity provides Density(density.density, 1f)) {
         LazyColumn(
             state = listState,
             // 划重点模式下禁止 LazyColumn 滚动，让 detectDragGestures 能抢到拖动事件（否则被 scroll 吃掉）
@@ -288,28 +292,43 @@ fun ChapterScreen(
             // 视口从屏幕顶开始（状态栏高度并进 contentPadding），顶部 70 渐隐才对得上 RN
             modifier = Modifier.fillMaxSize().parchmentFade(ParchmentFadePreset.CHAPTER),
             contentPadding = PaddingValues(
-                start = 20.dp, end = 20.dp, top = 59.dp + statusBarTop,
+                start = 20.dp, end = 20.dp, top = 56.dp + statusBarTop,
                 bottom = shellTabBarBottomInset() + (ShellMetrics.tabRowHeight + ShellMetrics.tabBarDockGap +
                           ShellMetrics.dockContentHeight + 44f).dp,
             ),
         ) {
             item(key = "header") {
-                // header：paddingTop 4 / paddingBottom 24 / 细线 / marginBottom 12（readChapterScreenLayoutStyles.header）
-                Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+                val displayTitle = ReadChrome.chapterTitle(bookName, chapter, chromeLocale)
+                    .replace("第${chapter}章", "第\u2060${chapter}\u2060章")
+                Column(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
                     me.askbible.native_.data.BiblePanorama.location(bookId, chapter)?.let { (act, section) ->
                         val a = me.askbible.native_.data.BiblePanorama.acts[act]
-                        Text(AppLocale.pick(a.zh + " › " + section.zh + "  ⌁", a.en + " › " + section.en + "  ⌁", uiLocale),
-                            Modifier.fillMaxWidth().clickableNoRipple(onOpenPanorama).padding(vertical = 12.dp),
-                            color = theme.ink.toColor().copy(alpha = .65f), fontSize = 12.sp, textAlign = TextAlign.Center)
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickableNoRipple(onOpenPanorama)
+                                .padding(bottom = 6.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                AppLocale.pick("${a.zh} · ${section.zh}", "${a.en} · ${section.en}", uiLocale),
+                                color = theme.ink.toColor().copy(alpha = 0.68f),
+                                fontSize = 12.5.sp,
+                                fontWeight = FontWeight.Medium,
+                            )
+                            MaterialIcon(MI.CHEVRON_RIGHT, 15f, theme.ink.toColor().copy(alpha = 0.62f))
+                        }
                     }
                     Text(
-                        ReadChrome.chapterTitle(bookName, chapter, chromeLocale),
-                        Modifier.fillMaxWidth().padding(start = 42.dp, end = 42.dp, top = 4.dp, bottom = 24.dp),
+                        displayTitle,
+                        Modifier.fillMaxWidth().padding(horizontal = 8.dp).padding(top = 2.dp, bottom = 16.dp),
                         color = androidx.compose.ui.graphics.lerp(
                             theme.ink.toColor(), androidx.compose.ui.graphics.Color(0xFFFFB101), glow),
                         fontSize = m.chapterTitleSize.sp,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center,
+                        maxLines = 2,
                     )
                     Box(
                         Modifier.fillMaxWidth().height(0.5.dp).background(
@@ -325,7 +344,7 @@ fun ChapterScreen(
             }
             itemsIndexed(groups, key = { _, g -> g.first().number }) { gi, group ->
                 ParagraphBlock(group, gi, meta, locale, m, theme, xrefVerses, activeVerse, activeVerseProgress, contrast,
-                    bookmarked = if (selectedVerses.isNotEmpty()) selectedVerses else bookmarked, searchFocus = searchFocus,
+                    bookmarked = bookmarked, selected = selectedVerses, searchFocus = searchFocus,
                     searchKeyword = focusKeyword,
                     tapWholeVerse = selectedVerses.isNotEmpty(),
                     highlights = highlights, paintColor = paintColor, eraseMode = eraseMode, onPaint = onPaint,
@@ -397,7 +416,10 @@ fun ChapterScreen(
                 )
             }
         }
+        }
 
+        // 顶栏固定高度胶囊与 Aa 圆钮限制最大字号倍率，避免特大字号截断书名/译本
+        CompositionLocalProvider(LocalDensity provides Density(density.density, minOf(density.fontScale, 1.08f))) {
         TopChrome(
             theme = theme,
             locale = uiLocale,
@@ -415,6 +437,7 @@ fun ChapterScreen(
             onOpenFavorites = onOpenFavorites,
             onOpenTypography = { showTypographySheet = true },
         )
+        }
 
         if (showTypographySheet) {
             ReaderTypographySheet(
@@ -460,6 +483,7 @@ private fun ParagraphBlock(
     onPaint: (Int, IntRange) -> Unit = { _, _ -> },
     paintDispatch: MutableMap<Int, (Offset) -> Unit>? = null,
     searchKeyword: String? = null,
+    selected: Set<Int> = emptySet(),
 ) {
     val headings = (meta.headings[group.first().number] ?: emptyList()).map { locale.zh(it) }
     Column(Modifier.fillMaxWidth().padding(bottom = 14.dp)) {  // verseParagraphBlock.marginBottom
@@ -473,10 +497,10 @@ private fun ParagraphBlock(
             }
         }
         for (h in headings) {
-            // segmentHeading：字号 +1、行高 +2、#70451F、600、字距 0.3、居中、上 18 下 16
+            // segmentHeading：字号 +1、行高 +2、#70451F、700、字距 0.3、居中、首段上 10 其余上 18 下 12
             Text(
                 h,
-                Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 18.dp, bottom = 16.dp),
+                Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = if (index == 0) 10.dp else 18.dp, bottom = 12.dp),
                 color = Color(0xFF70451F).copy(alpha = 0.92f),
                 fontSize = (m.verseFontSize + 1).sp,
                 lineHeight = (m.verseLineHeight + 2).sp,
@@ -491,7 +515,7 @@ private fun ParagraphBlock(
                                  onTapVerseNumber, onDoubleTapVerse, onLongPressVerse, onVerseBounds,
                                  tapWholeVerse = tapWholeVerse,
                                  highlights = highlights, paintColor = paintColor, eraseMode = eraseMode, onPaint = onPaint,
-                                 paintDispatch = paintDispatch, searchKeyword = searchKeyword)
+                                 paintDispatch = paintDispatch, searchKeyword = searchKeyword, selected = selected)
         if (group.none { contrast[it.number] != null }) {
             flow(group)
         } else {

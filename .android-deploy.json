@@ -1,7 +1,7 @@
 {
   "_note": "android_dir 相对于此文件所在目录（01AskBible/）",
   "app_name": "AskBible.me",
-  "version": "1.0.63",
+  "version": "1.0.64",
   "apk_prefix": "AskBible",
   "bucket": "askbible-media",
   "public_base": "https://media.askbible.me",
@@ -14,11 +14,11 @@
   "min_android": "Android 8.0+",
   "gradle_task": "assembleWeb",
   "apk_rel_path": "app/build/outputs/apk/web/app-web.apk",
-  "notes": "手机首页与音乐场景底部图标栏统一恢复实底羊皮纸胶囊填充，与全站其它页面底部导航栏视觉保持一致；包含章末「查到 / 听到」伴读轻模块。",
+  "notes": "救赎全景切换为 100% 原生羊皮卷页面，全面修复书卷速查、经文搜索、灵修、译本、称呼与登录输入框的行高挤压与网页感细节。",
   "changelog": [
-    "首页与音乐场景底部五栏图标栏统一改为实底羊皮纸胶囊填充，与其它页面底栏保持一致",
-    "新增章末伴读轻模块（偏好设置与章末均可自由开关）：组合「查到 · 查经提问」与「听到 · 讲道伴听」",
-    "扩充 51 卷单章讲道与 1,189 章查经思考题离线索引，弱网与离线同样秒开"
+    "救赎全景切换为纯原生羊皮卷页面，点「书卷速查」同屏展开 66 卷检索与选章，彻底告别内嵌网页感与软键盘压框",
+    "全面统一经文搜索、圣经目录、每日灵修、译本选择、称呼修改与登录页输入框为 48dp+ 舒适行高，兼容大字号无损撑高",
+    "修复读经页排版比例、章节标题单字断行、多选复制冷蓝底色及深色模式设置面板对比度"
   ],
   "intro": "安静地读经、听读，在圣经全景中认识书卷与经文脉络。",
   "icon_image": "apps/askbible-ios/AskBible/Assets.xcassets/AppIcon.appiconset/App-Icon-1024x1024@1x.png"

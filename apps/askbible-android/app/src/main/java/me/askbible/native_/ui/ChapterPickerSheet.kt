@@ -124,13 +124,17 @@ fun ChapterPickerSheet(
                     textAlign = TextAlign.Center,
                 )
 
-                Text(
-                    "\u00D7",
-                    Modifier.padding(horizontal = 6.dp).clickableNoRipple(onClose),
-                    color = theme.faint.toColor(),
-                    fontSize = 26.sp,
-                    lineHeight = 26.sp,
-                )
+                Box(
+                    Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(theme.surface.toColor())
+                        .border(0.8.dp, theme.border.toColor(), CircleShape)
+                        .clickableNoRipple(onClose),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    MaterialIcon(MI.CLOSE, 17f, theme.muted.toColor())
+                }
             }
 
             if (showBooks) {

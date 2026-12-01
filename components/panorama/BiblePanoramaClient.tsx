@@ -410,28 +410,34 @@ export function BiblePanoramaClient() {
           onClick={() => setFinderOpen(false)}
         >
           <div
-            className="flex max-h-[80vh] w-full max-w-[420px] flex-col rounded-2xl border border-[#D8C6AA] bg-[#FAF5EC] p-4 text-[#231A12] shadow-xl dark:border-[#3E3328] dark:bg-[#221C16] dark:text-[#F4EBE1]"
+            className="flex max-h-[82dvh] w-full max-w-[420px] flex-col rounded-2xl border border-[#D8C6AA] bg-[#FAF5EC] p-4 text-[#231A12] shadow-xl dark:border-[#3E3328] dark:bg-[#221C16] dark:text-[#F4EBE1]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="m-0 text-[18px] font-bold">
+            <div className="mb-3 flex shrink-0 items-center justify-between">
+              <h3 className="m-0 text-[18px] font-bold leading-snug">
                 {pickCopy("66 卷书都在写什么", "66 Books Overview", locale)}
               </h3>
               <button
                 type="button"
                 onClick={() => setFinderOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-full border-0 bg-transparent text-lg text-[#75614B] dark:text-[#B9A896]"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-0 bg-transparent text-[#75614B] dark:text-[#B9A896]"
                 aria-label="关闭"
               >
-                ×
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
               </button>
             </div>
             <input
-              type="search"
+              type="text"
+              inputMode="search"
+              enterKeyHint="search"
+              autoComplete="off"
               value={finderQuery}
               onChange={(e) => setFinderQuery(e.target.value)}
               placeholder={pickCopy("搜书名或主题关键词…", "Search book or theme…", locale)}
-              className="mb-3 h-10 w-full rounded-xl border border-[#D8C6AA] bg-white/80 px-3 text-[14px] text-[#231A12] outline-none placeholder:text-[#8B7760] dark:border-[#463A2E] dark:bg-[#2C241D] dark:text-[#F4EBE1] dark:placeholder:text-[#9C8B78]"
+              className="mb-3 block h-[46px] min-h-[46px] w-full shrink-0 appearance-none rounded-xl border border-[#D8C6AA] bg-white/80 px-3.5 py-2.5 text-[16px] leading-[1.45] text-[#231A12] outline-none placeholder:text-[#8B7760] dark:border-[#463A2E] dark:bg-[#2C241D] dark:text-[#F4EBE1] dark:placeholder:text-[#9C8B78]"
             />
             <div className="min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
               {filteredBooks.map((b) => {

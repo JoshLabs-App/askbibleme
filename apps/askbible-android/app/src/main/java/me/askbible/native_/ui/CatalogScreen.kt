@@ -121,25 +121,28 @@ fun CatalogScreen(
                     }
                 }
 
-                // 温润搜索入口条（支持输入 约 3:16 直达）
+                // 温润搜索入口条（与 SearchScreen 同高 48dp+，大字号自适应不裁切）
                 Row(
                     Modifier
                         .fillMaxWidth()
                         .padding(top = 14.dp)
-                        .height(42.dp)
+                        .heightIn(min = 48.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(theme.surface.toColor().copy(alpha = 0.86f))
-                        .border(1.dp, theme.border.toColor(), RoundedCornerShape(12.dp))
+                        .background(theme.surface.toColor())
+                        .border(1.dp, theme.borderStrong.toColor(), RoundedCornerShape(12.dp))
                         .clickableNoRipple(onOpenSearch)
-                        .padding(horizontal = 14.dp),
+                        .padding(horizontal = 14.dp, vertical = 11.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    MaterialIcon(MI.SEARCH, 18f, muted)
+                    MaterialIcon(MI.SEARCH, 19f, muted)
                     Text(
                         AppLocale.pick("搜索经文，或输入如 约 3:16 直达…", "Search scripture or jump e.g. John 3:16…", locale),
-                        color = faint,
-                        fontSize = 14.sp,
+                        style = parchmentInputTextStyle(
+                            color = faint,
+                            fontSize = 15.sp,
+                            lineHeight = 22.sp,
+                        ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

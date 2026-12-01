@@ -148,7 +148,7 @@ fun NavDrawer(
                                 }
                             }
                             SheetHairline(theme)
-                            SheetRow(SiteCopy.t("native.bibleVersion", locale), "$translationLabel ›", theme, onOpenTranslations)
+                            SheetRow(SiteCopy.t("native.bibleVersion", locale), translationLabel, theme, onOpenTranslations, showChevron = true)
                             SheetHairline(theme)
                             CompanionDrawerRow(locale, theme)
                             SheetHairline(theme)
@@ -170,7 +170,9 @@ fun NavDrawer(
                                     ) {
                                         Text(
                                             SiteCopy.t(if (reminderEnabled) "native.reminderOn" else "native.reminderOff", locale),
-                                            color = if (reminderEnabled) Color(0xFF784B1E) else theme.muted.toColor(),
+                                            color = if (reminderEnabled) {
+                                                if (theme.isDark) Color(0xFFFFC845) else Color(0xFF784B1E)
+                                            } else theme.muted.toColor(),
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.SemiBold,
                                         )
@@ -209,7 +211,7 @@ fun NavDrawer(
                                 SheetHairline(theme)
                                 SheetRow(SiteCopy.t("auth.drawerLogout", locale), null, theme, onLogout)
                             } else {
-                                SheetRow(SiteCopy.t("auth.pageTitle", locale), "›", theme, onLogin)
+                                SheetRow(SiteCopy.t("auth.pageTitle", locale), null, theme, onLogin, showChevron = true)
                             }
                         }
 
@@ -217,14 +219,16 @@ fun NavDrawer(
                         SheetGroupTitle(AppLocale.pick("全局字号与支持", "App Text Size & Support", locale), theme)
                         SheetCard(theme) {
                             Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)) {
-                                Text(AppLocale.pick("全局字号", "App text size", locale), color = theme.ink.toColor(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                                AppTextSize.entries.forEach { option ->
-                                    Text(
-                                        (if (textSizing.selected == option) "●  " else "○  ") + option.label(locale),
-                                        Modifier.fillMaxWidth().heightIn(min = 44.dp).clickableNoRipple { textSizing.select(option) }.padding(vertical = 8.dp),
-                                        color = theme.ink.toColor(),
-                                        fontSize = 14.5.sp,
-                                    )
+                                Text(AppLocale.pick("全局字号", "App text size", locale), color = theme.ink.toColor(), fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                                Spacer(Modifier.height(8.dp))
+                                FlowRow(
+                                    Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    AppTextSize.entries.forEach { option ->
+                                        DrawerLocaleChip(option.label(locale), textSizing.selected == option, theme) { textSizing.select(option) }
+                                    }
                                 }
                             }
                             SheetHairline(theme)
@@ -300,7 +304,9 @@ private fun DrawerLocaleChip(
     ) {
         Text(
             label,
-            color = if (on) Color(0xFF784B1E) else theme.ink.toColor().copy(alpha = 0.8f),
+            color = if (on) {
+                if (theme.isDark) Color(0xFFFFC845) else Color(0xFF784B1E)
+            } else theme.ink.toColor().copy(alpha = 0.82f),
             fontSize = 12.5.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -310,14 +316,24 @@ private fun DrawerLocaleChip(
 }
 
 @Composable
-private fun SheetRow(label: String, detail: String?, theme: Parchment, onClick: () -> Unit) {
+private fun SheetRow(
+    label: String,
+    detail: String?,
+    theme: Parchment,
+    onClick: () -> Unit,
+    showChevron: Boolean = false,
+) {
     Row(
         Modifier.fillMaxWidth().clickableNoRipple(onClick).heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(label, Modifier.weight(1f), color = theme.ink.toColor(), fontSize = 15.sp)
         if (detail != null) {
             Text(detail, color = theme.muted.toColor(), fontSize = 13.sp, maxLines = 1)
+        }
+        if (showChevron) {
+            MaterialIcon(MI.CHEVRON_RIGHT, 18f, theme.faint.toColor())
         }
     }
 }

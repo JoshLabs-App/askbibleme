@@ -530,7 +530,7 @@ export function ReadPlanDevotionalCatalog({
             ) : null}
 
             {/* 搜索栏 */}
-            <div className="mt-4 flex h-11 items-center gap-2 rounded-xl border border-[#D8C6AA] bg-[#FAF5EC] px-3 dark:border-[#3E3328] dark:bg-[#221C16]">
+            <div className="mt-4 flex min-h-[48px] shrink-0 items-center gap-2.5 rounded-xl border border-[#D8C6AA] bg-[#FAF5EC] px-3.5 py-2 dark:border-[#3E3328] dark:bg-[#221C16]">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -561,7 +561,7 @@ export function ReadPlanDevotionalCatalog({
                     ? "搜尋標題、內容簡要或經文（如：恩典、詩篇）…"
                     : "搜索标题、内容简要或经文（如：恩典、诗篇）…"
                 }
-                className="min-w-0 flex-1 border-0 bg-transparent text-[14.5px] text-[#231A12] outline-none placeholder:text-[#9B856B] dark:text-[#EDE2CF] dark:placeholder:text-[#867764]"
+                className="min-w-0 flex-1 border-0 bg-transparent text-[16px] leading-[1.45] text-[#231A12] outline-none placeholder:text-[#9B856B] dark:text-[#EDE2CF] dark:placeholder:text-[#867764]"
               />
               {query ? (
                 <button

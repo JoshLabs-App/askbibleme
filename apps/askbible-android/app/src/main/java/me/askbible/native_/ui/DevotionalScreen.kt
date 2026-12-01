@@ -522,25 +522,28 @@ fun DevotionalScreen(
             }
 
             item(key = "search-and-months") {
-                // 搜索栏
+                // 搜索栏（最小高度 48dp + 22sp 舒适行高，兼容大字号无损撑高）
                 Row(
                     Modifier
                         .fillMaxWidth()
                         .padding(top = 18.dp)
-                        .height(44.dp)
+                        .heightIn(min = 48.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .background(theme.surface.toColor())
-                        .border(1.dp, theme.border.toColor(), RoundedCornerShape(12.dp))
-                        .padding(horizontal = 12.dp),
+                        .border(1.dp, theme.borderStrong.toColor(), RoundedCornerShape(12.dp))
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     MaterialIcon(MI.SEARCH, 19f, muted)
-                    Box(Modifier.weight(1f).padding(start = 8.dp), contentAlignment = Alignment.CenterStart) {
+                    Box(Modifier.weight(1f).padding(start = 10.dp), contentAlignment = Alignment.CenterStart) {
                         if (query.isEmpty()) {
                             Text(
                                 zh("搜索标题、内容简要或经文（如：恩典、诗篇）…"),
-                                color = faint,
-                                fontSize = 14.5.sp,
+                                style = parchmentInputTextStyle(
+                                    color = faint,
+                                    fontSize = 15.sp,
+                                    lineHeight = 22.sp,
+                                ),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -554,7 +557,11 @@ fun DevotionalScreen(
                                 }
                             },
                             singleLine = true,
-                            textStyle = TextStyle(color = ink, fontSize = 15.sp),
+                            textStyle = parchmentInputTextStyle(
+                                color = ink,
+                                fontSize = 16.sp,
+                                lineHeight = 23.sp,
+                            ),
                             cursorBrush = SolidColor(accent),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                             modifier = Modifier.fillMaxWidth(),
@@ -570,7 +577,12 @@ fun DevotionalScreen(
                                 },
                             contentAlignment = Alignment.Center,
                         ) {
-                            MaterialIcon(MI.CLOSE, 18f, faint)
+                            Box(
+                                Modifier.size(20.dp).background(faint.copy(alpha = 0.24f), CircleShape),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                MaterialIcon(MI.CLOSE, 13f, theme.surfaceSolid.toColor())
+                            }
                         }
                     }
                 }

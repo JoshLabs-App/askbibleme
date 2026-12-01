@@ -42,7 +42,9 @@ import me.askbible.native_.data.Brand
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.lazy.LazyRow
@@ -165,29 +167,65 @@ private fun TranslationList(
     }
     Column(
         Modifier.padding(start = 40.dp)
-            .clip(RoundedCornerShape(9.dp))
-            .background(if (theme == Parchment.dark) Color(0xFF231D17) else Color(0xFFFFFDF8))
-            .border(1.dp, theme.border.toColor().copy(alpha = 0.6f), RoundedCornerShape(9.dp)),
+            .clip(RoundedCornerShape(12.dp))
+            .background(theme.surfaceSolid.toColor())
+            .border(1.dp, theme.border.toColor().copy(alpha = 0.7f), RoundedCornerShape(12.dp)),
     ) {
-        BasicTextField(
-            value = query, onValueChange = { query = it },
-            modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 4.dp)
-                .background(theme.surface.toColor(), RoundedCornerShape(9.dp))
-                .border(0.5.dp, theme.border.toColor(), RoundedCornerShape(9.dp))
-                .padding(horizontal = 12.dp, vertical = 9.dp),
-            textStyle = TextStyle(color = theme.ink.toColor(), fontSize = 14.sp),
-            singleLine = true,
-            cursorBrush = SolidColor(theme.ink.toColor()),
-            decorationBox = { inner ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    MaterialIcon(MI.SEARCH, 15f, theme.muted.toColor())
-                    Box(Modifier.weight(1f)) {
-                        if (query.isEmpty()) Text(SiteCopy.t("native.searchTranslation", locale), color = theme.faint.toColor(), fontSize = 14.sp)
-                        inner()
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 6.dp)
+                .heightIn(min = 46.dp)
+                .background(theme.surface.toColor(), RoundedCornerShape(11.dp))
+                .border(0.8.dp, theme.borderStrong.toColor(), RoundedCornerShape(11.dp))
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            MaterialIcon(MI.SEARCH, 17f, theme.muted.toColor())
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                if (query.isEmpty()) {
+                    Text(
+                        SiteCopy.t("native.searchTranslation", locale),
+                        style = parchmentInputTextStyle(
+                            color = theme.faint.toColor(),
+                            fontSize = 14.5.sp,
+                            lineHeight = 21.sp,
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                BasicTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    textStyle = parchmentInputTextStyle(
+                        color = theme.ink.toColor(),
+                        fontSize = 15.5.sp,
+                        lineHeight = 22.sp,
+                    ),
+                    singleLine = true,
+                    cursorBrush = SolidColor(theme.accentOt.toColor()),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrect = false),
+                )
+            }
+            if (query.isNotEmpty()) {
+                Box(
+                    Modifier
+                        .size(26.dp)
+                        .clickableNoRipple { query = "" },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        Modifier.size(19.dp).background(theme.faint.toColor().copy(alpha = 0.24f), CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        MaterialIcon(MI.CLOSE, 12f, theme.surfaceSolid.toColor())
                     }
                 }
-            },
-        )
+            }
+        }
         if (q.isEmpty()) {
             // 语言行打开时把当前语言滚到眼前（几百本时当前语言常在最右边）
             val chipState = rememberLazyListState()

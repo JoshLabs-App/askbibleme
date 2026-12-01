@@ -133,16 +133,20 @@
 - `L571` — `onMusicSwipe` (callback/handler)
 - `L585` — `cycleSleepTimer` (callback/handler)
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/DevotionalScreen.kt`（共 931 行）
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/DevotionalScreen.kt`（共 943 行）
 - `L75` — `fun zh`
 - `L78` — `fun minutesLabel`
 - `L85` — `fun DevotionalCard`
 - `L251` — `fun DevotionalScreen`
-- `L772` — `fun DevotionalMonthPill`
-- `L801` — `fun DevotionalAudioBar`
-- `L837` — `fun DevotionalProgress`
-- `L878` — `fun DevotionalDock`
-- `L928` — `fun clock`
+- `L784` — `fun DevotionalMonthPill`
+- `L813` — `fun DevotionalAudioBar`
+- `L849` — `fun DevotionalProgress`
+- `L890` — `fun DevotionalDock`
+- `L940` — `fun clock`
+
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/BiblePanoramaScreen.kt`（共 893 行）
+- `L61` — `fun BiblePanoramaScreen`
+- `L776` — `fun PanoramaFinderBookCard`
 
 ### `apps/askbible-ios/AskBible/Read/DevotionalView.swift`（共 868 行）
 - `L5` — `struct DevotionalCard`
@@ -164,6 +168,13 @@
 - `L250` — `scrollToTopCard` (callback/handler)
 - `L308` — `playDay` (callback/handler)
 - `L768` — `export function ReadDevotionalPlaybackDock`
+
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/ChapterScreen.kt`（共 822 行）
+- `L93` — `fun ChapterScreen`
+- `L460` — `fun ParagraphBlock`
+- `L555` — `fun ChapterStatus`
+- `L573` — `fun EndingSection`
+- `L641` — `fun TopChrome`
 
 ### `lib/bible/scripture-book-notes.ts`（共 810 行）
 - `L1` — `export type ScriptureBookSpiritualFrame`

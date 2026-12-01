@@ -62,7 +62,8 @@ npm run check                # check:colors + check:contracts + kernel/root tsc 
 npm run check:native         # endpoints / 藏书票 / 语言序 / 书卷目录 / 经文 / 音频 / 时间戳 / 计划全套对拍
 cd apps/askbible-android && ./gradlew :core:test :app:compileDebugKotlin
 cd apps/askbible-ios && xcodebuild -project AskBible.xcodeproj -scheme AskBible -configuration Debug -destination 'generic/platform=iOS Simulator' build
-npm run ship                 # bash scripts/deploy-direct.sh（本机构建推送 R2 v3/app-pack 并直发 askbible-web）
+npm run ship                 # 日常 90% 发版唯一入口（~12s 直发 askbible-web 并增量推送 R2 v3/app-pack，四端无感生效；未改原生层严禁重发 APK！）
+# 仅当修改 apps/askbible-android/ 原生 Kotlin/Gradle 底座（10%）时，才额外运行：python3 ~/bin/deploy_android.py（硬卡 <=18MB）
 ```
 
 ---

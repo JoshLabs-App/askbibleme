@@ -53,9 +53,27 @@ if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] && [ -f "$HOME/.config/cloudflare/token" ]
 fi
 
 echo "1/4 本机构建静态数据与唯一静态内核 $REF @ $SHA …"
-npm run prebuild
+STAMP="$(date -u +%Y%m%d)-${SHA:0:7}"
+# 若本地已生成过未变动的经文静态分片，APFS 0ms 瞬时克隆复用，免去每次重拆 69MB 经文与 22MB SQLite
+if [ -d "$ROOT/public/scripture" ] && [ -d "$ROOT/public/xrefs" ] && [ -d "$ROOT/public/read/info-edition" ] && [ "$(uname -s)" = Darwin ]; then
+  mkdir -p public/read public/data
+  cp -cR "$ROOT/public/scripture" public/scripture
+  cp -cR "$ROOT/public/xrefs" public/xrefs
+  [ -d "$ROOT/public/data/historical-creeds" ] && cp -cR "$ROOT/public/data/historical-creeds" public/data/historical-creeds
+  [ -d "$ROOT/public/data/chapter-segments" ] && cp -cR "$ROOT/public/data/chapter-segments" public/data/chapter-segments
+  [ -d "$ROOT/public/data/bible-reading-plans" ] && cp -cR "$ROOT/public/data/bible-reading-plans" public/data/bible-reading-plans
+  [ -d "$ROOT/public/data/static-bundles" ] && cp -cR "$ROOT/public/data/static-bundles" public/data/static-bundles
+  [ -d "$ROOT/public/data/resource-packs" ] && cp -cR "$ROOT/public/data/resource-packs" public/data/resource-packs
+  [ -d "$ROOT/public/read/info-edition" ] && cp -cR "$ROOT/public/read/info-edition" public/read/info-edition
+  [ -d "$ROOT/public/read/companion" ] && cp -cR "$ROOT/public/read/companion" public/read/companion
+  [ -d "$ROOT/public/v2" ] && cp -cR "$ROOT/public/v2" public/v2
+  node scripts/write-app-build-meta.mjs
+  npm run gen:kernel-api
+else
+  npm run prebuild
+fi
 (cd kernel && npm run build)
-node tools/build-app-pack.mjs --bundle-id "20261201-${SHA:0:7}"
+node tools/build-app-pack.mjs --bundle-id "$STAMP"
 node tools/build-app-pack.mjs --check
 node tools/build-edge-assets.mjs
 

@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ExploreGreetingNameModal } from "@/components/explore/ExploreGreetingNameModal";
 import { ExploreReadingHabitStats } from "@/components/explore/ExploreReadingHabitStats";
+import { ExploreSiblingAppsCard } from "@/components/explore/ExploreSiblingAppsCard";
+import "./explore-light-modules.css";
 import { ShellMaterialCommunityIcon } from "@/components/shell/ShellMaterialCommunityIcon";
 import { useAskbibleUser } from "@/components/auth/AskbibleUserProvider";
 import { useLocale } from "@/components/i18n/LocaleProvider";
@@ -132,11 +134,28 @@ export function ExploreHomeContent({ exploreModulesBundle, featuredByLocale }: P
 
       <ExploreReadingHabitStats />
 
-      <section className="explore-page-section">
-        <div className="explore-icon-grid">
+      <section className="explore-page-section px-4">
+        <div
+          className={[
+            "explore-icon-grid",
+            gridFeaturedArticles.length + 1 === 4 ? "explore-icon-grid--cols-4" : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        >
+          <Link href="/explore/figures" className="explore-icon-tile">
+            <span aria-hidden className="explore-icon-circle">
+              <ShellMaterialCommunityIcon name="account-group-outline" size={28} />
+            </span>
+            <span className="explore-icon-label">{t("pages.explore.figuresIconLabel")}</span>
+          </Link>
           {gridFeaturedArticles.map(renderFeaturedArticleTile)}
         </div>
       </section>
+
+      <div className="mx-auto mt-8 w-full max-w-[460px] px-4">
+        <ExploreSiblingAppsCard />
+      </div>
 
       {user ? (
         <ExploreGreetingNameModal

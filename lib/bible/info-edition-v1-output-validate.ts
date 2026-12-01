@@ -15,25 +15,21 @@ export type InfoEditionOutputValidation = {
   warnCount: number;
 };
 
-const INFO_MIN_CHARS = 400;
-const INFO_SOFT_MIN_CHARS = 900;
+const INFO_MIN_CHARS = 240;
+const INFO_SOFT_MIN_CHARS = 480;
 const GUIDE_MIN_CHARS = 300;
 const GUIDE_SOFT_MIN_CHARS = 600;
 
 const INFO_REQUIRED_HEADINGS = [
   "本章概览",
   "历史背景",
-  "神学解释",
-  "关键主题",
-  "今日默想",
+  "相关经文",
   "经文回应",
 ] as const;
 const INFO_REQUIRED_HEADINGS_EN = [
   "Chapter Overview",
   "Historical Background",
-  "Theological Insight",
-  "Key Themes",
-  "Today",
+  "Related Passages",
   "Scripture Response",
 ] as const;
 

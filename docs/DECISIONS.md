@@ -1651,3 +1651,12 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
 - **决定了什么**：撤掉 2026-11-21 一期治理标配里的底部胶囊工具栏（`AskBibleBottomUtilityBar` 版本号戳、`AskBibleCodeProbe` `Alt+Shift+C` 定位探针及其编译期 `data-ab-src` 注入插件、`MobileModelStage` 桌面 ⇄ 390×844 手机模型）。网页首页底部导航和官网页脚都不再挂这条栏。后台静默热更新（`AppUpdateNotifier` / `isPageSafeForSilentReload`）和左侧抽屉的版本号、「检查更新」（D-46）照旧保留。
 - **为什么**：JOSHUA 2026-11-29「全面查所有的软件，都不要这个1:1 定位 版本号，只有X需要」——这条栏只在 Cabinet-X 保留，全局规则（`~/Desktop/APP/AGENTS.md`、`CLAUDE.md`）已同步改为「仅 Cabinet-X」。官网首屏的展示用手机框（D-15 / D-22）是另一回事，不受影响。
 - **日期**：2026-11-29
+
+## D-49 读后两版去重换芯：左卡「陪你探索」换芯查到精修个人版，右卡「查找资料」去重纯留背景画面（2026-12-01）
+
+- **决定了什么**（JOSHUA「可以的，按你的建议全部做」）：
+  1. **维持章末「陪你探索 / 查找资料」左右书脊卡结构不变，彻底消除两卡间约 60% 的说教重复**。
+  2. **左卡中文「陪你探索」（`role_356f0ffb`，1,189 章）换芯升级**：由 `tools/rebuild-post-reading-editions.mjs` 从二次净源后的 `01查到` 1,189 课提纯生成个人安静研读版（本章脉络 + 精选 5–6 道核心观察/解释/神学综合题及参考线索 + 1–2 道具体应用题 + 全章主旨收束），剥离全部组长控场词与虚拟打样故事；Web 端 `ReadChapterInfoEditionBlock.tsx` 在 `zh-TW` 下自动经 `toZhTwText` 转繁体展示；同步刷新 `data/companion/companion-index.json`。
+  3. **右卡中英文「查找资料」（`info_edition_v1` / `info_edition_v1_en`，2,378 章）减半瘦身**：剥离与左卡撞车的「神学解释 / 关键主题 / 今日默想」三大段，纯留「本章概览 + 历史背景 + 经文画面（Key Images）+ 相关经文 + 经文回应」；同步更新 `validateInfoEditionOutput` 校验契约。
+  4. **原生端免发版静默热更接入**：在 `scripts/build-cf-static-assets.mjs` 的 `v2/catalog.json` 中登记 `companion.info-edition`（`bible/info-edition.sqlite`），同步上传 R2，使已上架 iOS / Android 客户端通过 `PackStore` SHA-256 巡检自动静默换新。
+- **日期**：2026-12-01

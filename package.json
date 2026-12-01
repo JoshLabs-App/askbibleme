@@ -12,7 +12,7 @@
     "prepare": "node scripts/install-git-hooks.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "prebuild": "node scripts/write-app-build-meta.mjs && node scripts/sync-web-static-read-content.mjs && node scripts/gen-companion-index.mjs --emit-public && node node_modules/tsx/dist/cli.mjs scripts/build-bible-sqlite-from-json.ts && node node_modules/tsx/dist/cli.mjs --tsconfig scripts/tsconfig.config-build.json scripts/build-static-scripture.ts && node node_modules/tsx/dist/cli.mjs --tsconfig scripts/tsconfig.config-build.json scripts/build-static-xrefs.ts && node node_modules/tsx/dist/cli.mjs scripts/build-static-creed-bodies.ts && node node_modules/tsx/dist/cli.mjs tools/build-web-pack.mjs && node scripts/build-cf-static-assets.mjs",
+    "prebuild": "node scripts/write-app-build-meta.mjs && node scripts/sync-web-static-read-content.mjs && node scripts/gen-companion-index.mjs --emit-public && node node_modules/tsx/dist/cli.mjs scripts/build-info-edition-sqlite.ts && node node_modules/tsx/dist/cli.mjs scripts/build-bible-sqlite-from-json.ts && node node_modules/tsx/dist/cli.mjs --tsconfig scripts/tsconfig.config-build.json scripts/build-static-scripture.ts && node node_modules/tsx/dist/cli.mjs --tsconfig scripts/tsconfig.config-build.json scripts/build-static-xrefs.ts && node node_modules/tsx/dist/cli.mjs scripts/build-static-creed-bodies.ts && node node_modules/tsx/dist/cli.mjs tools/build-web-pack.mjs && node scripts/build-cf-static-assets.mjs",
     "web:sync-static-read": "node scripts/sync-web-static-read-content.mjs",
     "dev": "node scripts/write-app-build-meta.mjs --dev && node scripts/write-next-devtools-config.mjs && next dev --turbopack -p 3450",
     "dev:fresh": "npm run clean && npm run dev",

@@ -358,6 +358,7 @@ const packSources = [
   { id: "bible.web-en", kind: "sqlite", src: "apps/askbible-ios/AskBible/Resources/web-en.sqlite", urlPath: "bible/web-en.sqlite" },
   { id: "bible.ust-en", kind: "sqlite", src: "apps/askbible-ios/AskBible/Resources/ust-en.sqlite", urlPath: "bible/ust-en.sqlite" },
   { id: "companion.xrefs", kind: "sqlite", src: "apps/askbible-ios/AskBible/Resources/scripture-xrefs.sqlite", urlPath: "bible/scripture-xrefs.sqlite" },
+  { id: "companion.info-edition", kind: "sqlite", src: "data/bible/sqlite/info-edition.sqlite", urlPath: "bible/info-edition.sqlite" },
   { id: "bundle.explore-articles", kind: "json", src: "public/data/static-bundles/explore-featured-articles.json", urlPath: "data/static-bundles/explore-featured-articles.json" },
   { id: "bundle.figures", kind: "json", src: "public/data/static-bundles/legacy-figures-mobile.json", urlPath: "data/static-bundles/legacy-figures-mobile.json" },
   { id: "ui.web-pack", kind: "web-pack", src: "public/v2/web-pack.json", urlPath: "v2/web-pack.json" },

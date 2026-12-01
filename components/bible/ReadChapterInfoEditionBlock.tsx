@@ -1,11 +1,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ContentCorrectionEntry } from "@/components/content-correction/ContentCorrectionEntry";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import type { InfoEditionReaderVariant } from "@/lib/bible/info-edition-v1-publish";
 import type { InfoEditionV1PublishedChapter } from "@/lib/bible/info-edition-v1-published-types";
+import { toZhTwText } from "@/lib/i18n/zh-tw-text";
 import { fetchStaticInfoEditionChapter } from "@/lib/read/static-info-edition-client";
 
 const ReadChapterInfoEditionMarkdown = dynamic(
@@ -57,7 +58,7 @@ export function ReadChapterInfoEditionBlock({
   initialPublished = null,
   onBack,
 }: Props) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const initialReady = hasPublishedMarkdown(initialPublished) && matchesRequestedRole(initialPublished, roleId);
   const [phase, setPhase] = useState<PanelPhase>(initialReady ? "ready" : "idle");
   const [published, setPublished] = useState<InfoEditionV1PublishedChapter | null>(
@@ -125,6 +126,14 @@ export function ReadChapterInfoEditionBlock({
     void loadPublished();
   }, [initialPublished, initialReady, isActive, loadPublished, phase]);
 
+  const displayMarkdown = useMemo(() => {
+    if (!published?.markdown) return "";
+    if (locale === "zh-TW" && !published.roleId?.endsWith("_en")) {
+      return toZhTwText(published.markdown);
+    }
+    return published.markdown;
+  }, [locale, published?.markdown, published?.roleId]);
+
   if (!isActive) return null;
 
   const showPanel = phase === "loading" || phase === "ready" || phase === "error";
@@ -173,8 +182,7 @@ export function ReadChapterInfoEditionBlock({
           {phase === "ready" && published ? (
             <div className="read-chapter-info-edition-panel">
               <ReadChapterInfoEditionMarkdown
-                content={published.markdown}
-                hideKeyScenes={variant === "info"}
+                content={displayMarkdown}
               />
               {onBack ? (
                 <button

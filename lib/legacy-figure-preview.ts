@@ -109,15 +109,15 @@ const ORPHAN_ARTICLE_PROFILE_BINDINGS: Record<string, string> = {
   "figure-david": "david",
 };
 
-/** 无 V2 档案的孤儿文章 → 归属书卷与主次。 */
+/** 无 V2 档案的孤儿文章 → 归属书卷、主次与基础时代/英文名。 */
 const ORPHAN_ARTICLE_BOOK_ASSIGNMENTS: Record<
   string,
-  { bookId: string; characterRoleZh: "主人物" | "相关人物" }
+  { bookId: string; characterRoleZh: "主人物" | "相关人物"; englishName: string; periodLabelZh: string }
 > = {
-  "figure-abel": { bookId: "GEN", characterRoleZh: "相关人物" },
-  "figure-cain": { bookId: "GEN", characterRoleZh: "相关人物" },
-  "figure-potiphar": { bookId: "GEN", characterRoleZh: "相关人物" },
-  "figure-potiphar-s-wife": { bookId: "GEN", characterRoleZh: "相关人物" },
+  "figure-abel": { bookId: "GEN", characterRoleZh: "相关人物", englishName: "Abel", periodLabelZh: "族长时期" },
+  "figure-cain": { bookId: "GEN", characterRoleZh: "相关人物", englishName: "Cain", periodLabelZh: "族长时期" },
+  "figure-potiphar": { bookId: "GEN", characterRoleZh: "相关人物", englishName: "Potiphar", periodLabelZh: "族长时期" },
+  "figure-potiphar-s-wife": { bookId: "GEN", characterRoleZh: "相关人物", englishName: "Potiphar's Wife", periodLabelZh: "族长时期" },
 };
 
 function displayNameFromArticleTitle(title: string) {
@@ -127,7 +127,7 @@ function displayNameFromArticleTitle(title: string) {
 
 function profileFromOrphanArticle(
   article: LegacyFigureArticle,
-  assignment: { bookId: string; characterRoleZh: "主人物" | "相关人物" },
+  assignment: { bookId: string; characterRoleZh: "主人物" | "相关人物"; englishName: string; periodLabelZh: string },
 ): LegacyFigureProfile {
   const bookId = assignment.bookId.trim().toUpperCase();
   const displayNameZh = displayNameFromArticleTitle(article.title);
@@ -135,7 +135,7 @@ function profileFromOrphanArticle(
     id: article.slug,
     slug: article.slug.replace(/^figure-/, ""),
     displayNameZh,
-    englishName: "",
+    englishName: assignment.englishName,
     aliasesZh: [],
     identityType: "article_only",
     importanceTier: "supporting",
@@ -144,7 +144,7 @@ function profileFromOrphanArticle(
     bookIds: [bookId],
     characterRoleZh: assignment.characterRoleZh,
     scripturePersonalityZh: article.summary || "",
-    periodLabelZh: "",
+    periodLabelZh: assignment.periodLabelZh,
     lifespanZh: "",
     managementNoteZh: "仅文章、无 V2 档案",
     linkedArticleSlug: article.slug,
@@ -164,87 +164,30 @@ function makeLegacyFigureArticle(
     summary,
     body,
     authorName: "AskBible",
-    updatedAt: "2026-06-10T00:00:00.000Z",
+    updatedAt: "2026-11-30T00:00:00.000Z",
   };
 }
 
 const JUDAH_OT_ARTICLE = makeLegacyFigureArticle(
   "figure-judah-ot",
-  "旧约·犹大：雅各的儿子",
-  "旧约中的犹大是雅各的儿子、犹大支派的始祖；在约瑟叙事与雅各临终祝福中占据重要位置。",
-  `## 一、人物概览
-旧约中的犹大是雅各与利亚所生的儿子，名列十二支派之一。他主要出现在《创世记》的家族叙事中，与约瑟的故事、他玛的事件，以及雅各对众子的祝福紧密相连。
-
-## 二、人物首次出现
-犹大首次在《创世记》29:35 出生时被命名；名字与「赞美」相关，表明利亚在他出生时向神感恩。
-
-## 三、身份与背景
-犹大是雅各的第四子，属以色列十二支派中的犹大支派。后来大卫王与弥赛亚的应许，都关联到犹大这一脉（创 49:10）。
-
-## 四、主要经历
-### 与弟兄们对待约瑟
-经文：创世记 37:26-27
-犹大曾提议把约瑟卖给以实玛利人，而非直接杀害，使约瑟被带到埃及。
-
-### 与他玛的事件
-经文：创世记 38 章
-这段叙事呈现犹大在公义与认过上的复杂经历，也显示神仍在他家族谱系中工作。
-
-### 在埃及护佑便雅悯
-经文：创世记 43-44 章
-犹大向约瑟陈情，愿意为便雅悯代求，显露出对父亲与弟弟的承担。
-
-### 雅各的祝福
-经文：创世记 49:8-12
-雅各预言犹大支派中将有掌权者，直到细罗来到；这成为日后王权与弥赛亚盼望的重要线索。
-
-## 五、属灵提醒
-- 人的软弱并不取消神对盟约家族的带领。
-- 家族中的责任与 repentance，会在经文中被真实呈现。
-- 读旧约犹大时，应与他后来支派、王权与应许的历史连起来看。
-
-## 六、相关重要经文
-- 创世记 29:35
-- 创世记 37、38、43-44 章
-- 创世记 49:8-12`,
+  "旧约·犹大",
+  "雅各的第四子、犹大支派始祖；与约瑟叙事、他玛事件及大卫与弥赛亚君王应许的谱系紧密相连。",
+  `## 核心经文索引
+- 创世记 29:35 — 利亚生犹大并归赞美于耶和华
+- 创世记 37:26-27 — 提议将约瑟卖给以实玛利人而免于流血
+- 创世记 38:1-30 — 与他玛的叙事及承认“她比我更有义”
+- 创世记 44:18-34 — 在埃及为便雅悯向宰相恳切代求、甘愿替罪作仆
+- 创世记 49:8-12 — 雅各临终预言圭必不离犹大，直等细罗来到`,
 );
 
 const JUDE_AUTHOR_ARTICLE = makeLegacyFigureArticle(
   "figure-jude-author",
-  "犹大书·犹大：短书的作者",
-  "《犹大书》的作者自称作「耶稣基督的仆人，雅各的兄弟」；这封短信以劝勉信徒为真道竭力争辩著称。",
-  `## 一、人物概览
-《犹大书》的作者在新约中写作「犹大」（希腊文 Judas / Jude），与旧约雅各的儿子、以及卖主的加略人犹大并非同一人。传统上常把他与「雅各的兄弟」这一身份联系起来。
-
-## 二、书信开头
-经文：犹大书 1:1
-作者表明自己是耶稣基督的仆人，也是雅各的兄弟，向蒙爱、被召、在父神里得保守的人写信。
-
-## 三、写作重点
-### 为真道竭力争辩
-经文：犹大书 1:3
-作者本要写关于救恩的信，却感到必须劝勉读者为从前一次交付圣徒的真道竭力争辩。
-
-### 警戒假教师与偏离
-经文：犹大书 1:4-16
-书信严厉指出潜入教会、否定主权、放纵不义之人的危险，并以历史例证提醒读者。
-
-### 保守与建造
-经文：犹大书 1:20-21
-作者劝勉读者在至圣的真道上造就自己，在神的爱中保守自己，等候 mercy。
-
-## 四、与其他「犹大」的分别
-- **旧约·犹大**：雅各的儿子，见《创世记》。
-- **卖主的犹大**：加略人犹大，见四福音书与使徒行传。
-- **犹大书·犹大**：仅见《犹大书》1:1 的作者署名。
-
-## 五、属灵提醒
-- 真道需要被保守，也需要被温柔而坚定地争辩。
-- 读《犹大书》时，先确认作者身份，再进入书信警戒与劝勉。
-
-## 六、相关重要经文
-- 犹大书 1:1-4
-- 犹大书 1:20-25`,
+  "犹大书·犹大",
+  "《犹大书》署名作者，自称耶稣基督的仆人、雅各的兄弟，劝勉信徒为一次交付圣徒的真道竭力争辩。",
+  `## 核心经文索引
+- 犹大书 1:1-4 — 自称耶稣基督的仆人、雅各的兄弟，劝勉为真道竭力争辩
+- 犹大书 1:5-16 — 引旧约鉴戒警示潜入教会、把恩典变作放纵机会的假师傅
+- 犹大书 1:20-25 — 在至圣真道上造就自己、保守在神爱中，归荣耀予独一救主神`,
 );
 
 function isMergedJudahProfile(profile: LegacyFigureProfile): boolean {
@@ -358,9 +301,9 @@ function expandPharaohProfiles(
     josephOrphan
     ?? makeLegacyFigureArticle(
       "figure-pharaoh-joseph",
-      "约瑟·法老：解梦与收留",
-      "约瑟·法老出现在《创世记》约瑟叙事中，因梦召约瑟解梦并立他为宰相，后在饥荒中收留雅各全家。",
-      "（见原 figure-pharaoh-670b 文章。）",
+      "约瑟时代的法老",
+      "《创世记》约瑟叙事中的埃及君王；因梦召约瑟解梦并立他为宰相，后在饥荒中收留雅各全家。",
+      "## 核心经文索引\n- 创世记 41:14-44 — 因河边肥瘦七牛与七穗之梦召约瑟出监，立他治理埃及全地\n- 创世记 47:1-10 — 接见雅各与约瑟众兄长，准以色列家寄居歌珊佳美之地",
     );
 
   const pharaohExodus: LegacyFigureProfile = {
@@ -392,8 +335,8 @@ function expandPharaohProfiles(
   const pharaohJoseph: LegacyFigureProfile = {
     id: "pharaoh-joseph",
     slug: "pharaoh-joseph",
-    displayNameZh: "约瑟·法老",
-    englishName: "Pharaoh of Joseph",
+    displayNameZh: "约瑟时代的法老",
+    englishName: "Pharaoh (Joseph's Era)",
     aliasesZh: ["法老"],
     identityType: "split",
     importanceTier: "supporting",
@@ -409,9 +352,9 @@ function expandPharaohProfiles(
     linkedArticleSlug: josephArticle.slug,
     article: {
       ...josephArticle,
-      title: "约瑟·法老：解梦与收留",
+      title: "约瑟时代的法老",
       summary:
-        "约瑟·法老出现在《创世记》约瑟叙事中，因梦召约瑟解梦并立他为宰相，后在饥荒中收留雅各全家。",
+        "《创世记》约瑟叙事中的埃及君王；因梦召约瑟解梦并立他为宰相，后在饥荒中收留雅各全家。",
     },
   };
 
@@ -424,36 +367,13 @@ function isMergedJosephProfile(profile: LegacyFigureProfile): boolean {
 
 const GOSPEL_JOSEPH_ARTICLE = makeLegacyFigureArticle(
   "figure-joseph-gospel",
-  "福音·约瑟：马利亚的丈夫",
-  "福音·约瑟是大卫家的后裔、马利亚的丈夫，在耶稣降生叙事中顺服神，抚养神子。",
-  `## 一、人物概览
-福音·约瑟是《马太福音》《路加福音》中的约瑟，与创世记里雅各的儿子并非同一人。他是大卫后裔，马利亚的丈夫，在道成肉身叙事里以安静顺服著称。
-
-## 二、人物首次出现
-马太福音 1:16-25 与路加福音 1:27、2:1-52 记载他与马利亚的婚约、天使显现，以及带婴孩耶稣下埃及、后归拿撒勒。
-
-## 三、身份与背景
-路加 1:27 称他为大卫家的后裔；马太 1 章家谱将他与弥赛亚应许的谱系相连。圣经未记载他后期公开事奉，重点在其家庭中的信实。
-
-## 四、主要经历
-### 迎娶马利亚与天使显现
-经文：马太 1:18-25
-得知马利亚有孕，他本欲暗中休她，天使在梦中指示他不要怕，娶过马利亚，并给婴孩起名叫耶稣。
-
-### 耶稣降生与逃往埃及
-经文：马太 2:13-23
-他遵 angel 吩咐带母子下埃及，后再迁往拿撒勒，保护婴孩脱离危害。
-
-## 五、与其他「约瑟」的分别
-- **创世·约瑟**：雅各的儿子，见《创世记》。
-- **约瑟·法老**：埃及君王，见《创世记》约瑟叙事。
-- **福音·约瑟**：马利亚的丈夫，见《马太》《路加》降生叙事。
-
-## 六、相关重要经文
-- 马太 1:18-25
-- 马太 2:13-23
-- 路加 1:27
-- 路加 2:1-52`,
+  "福音·约瑟",
+  "大卫家的后裔、马利亚的丈夫；在耶稣降生与童年叙事中安静顺服主的引导，护卫马利亚与婴孩耶稣。",
+  `## 核心经文索引
+- 马太福音 1:18-25 — 天使梦中指示娶过马利亚，并给婴孩起名叫耶稣
+- 马太福音 2:13-23 — 顺从梦中指示携母子避往埃及，后归居拿撒勒
+- 路加福音 2:1-7 — 自拿撒勒上大卫的城伯利恒报名上册，耶稣降生
+- 路加福音 2:21-52 — 按律法奉婴孩上圣殿献祭，并在逾越节带少年耶稣上耶路撒冷`,
 );
 
 function expandJosephProfiles(profiles: LegacyFigureProfile[]): LegacyFigureProfile[] {
@@ -523,21 +443,12 @@ function isMergedZechariahProfile(profile: LegacyFigureProfile): boolean {
 
 const ZECHARIAH_LUKE_ARTICLE = makeLegacyFigureArticle(
   "figure-zechariah-luke",
-  "路加·撒迦利亚：施洗约翰的父亲",
-  "路加·撒迦利亚是亚比雅班祭司，施洗约翰的父亲；在路加 1 章因不信受罚，后认信称颂神。",
-  `## 一、人物概览
-路加·撒迦利亚仅见于《路加福音》第 1 章，与《撒迦利亚书》先知并非同一人。他是祭司，与妻以利沙伯在年老时得子约翰。
-
-## 二、人物首次出现
-路加 1:5-25 记载他在圣殿事奉时，天使加百列预告约翰出生；他因不信暂时失语，直到孩子命名时恢复并预言。
-
-## 三、与其他「撒迦利亚」的分别
-- **先知·撒迦利亚**：《撒迦利亚书》作者，被掳归回后的先知。
-- **路加·撒迦利亚**：施洗约翰之父，仅见《路加福音》1 章。
-
-## 四、相关重要经文
-- 路加 1:5-25
-- 路加 1:57-80`,
+  "路加·撒迦利亚",
+  "亚比雅班的祭司、伊利莎白之夫与施洗约翰之父；在圣殿供职时蒙天使预告得子，后被圣灵充满发出撒迦利亚之颂。",
+  `## 核心经文索引
+- 路加福音 1:5-25 — 在圣殿烧香时天使加百列显现预告生约翰，因疑惑暂时失语
+- 路加福音 1:57-66 — 遵神指示写下孩子名字“约翰”，口舌立时舒展称颂神
+- 路加福音 1:67-79 — 被圣灵充满发出预言颂歌，称颂神眷顾救赎祂的百姓`,
 );
 
 function expandZechariahProfiles(profiles: LegacyFigureProfile[]): LegacyFigureProfile[] {
@@ -607,26 +518,14 @@ function isMergedJacobProfile(profile: LegacyFigureProfile): boolean {
 
 const JAMES_APOSTLE_ARTICLE = makeLegacyFigureArticle(
   "figure-james-apostle",
-  "雅各书·雅各：主的兄弟",
-  "雅各书·雅各是耶路撒冷教会领袖，《雅各书》作者；传统上视为耶稣的兄弟，亦见于使徒行传。",
-  `## 一、人物概览
-雅各书·雅各（英文 James）与创世记里的族长雅各并非同一人。新约中他是耶路撒冷教会的领袖，《雅各书》署名作者，并在使徒行传 15 章主持耶路撒冷大会。
-
-## 二、人物首次出现
-使徒行传 12:17 与 15:13 提到雅各在教会中的权威；雅各书 1:1 自称「神与主耶稣基督的仆人雅各」。
-
-## 三、身份与背景
-加拉太 1:19 提到「主的兄弟雅各」。其具体家世在圣经中未详述，传统上常与耶稣家族成员联系。
-
-## 四、与其他「雅各」的分别
-- **族长·雅各**：以撒的儿子、以色列始祖，见《创世记》。
-- **雅各书·雅各**：新约书信作者与耶路撒冷领袖，见《雅各书》《使徒行传》。
-
-## 五、相关重要经文
-- 雅各书 1:1
-- 使徒行传 12:17
-- 使徒行传 15:13-21
-- 加拉太 1:19`,
+  "雅各书·雅各",
+  "耶路撒冷教会柱石领袖，《雅各书》作者，主的兄弟；在耶路撒冷大会中见证外邦人因恩得救的真理。",
+  `## 核心经文索引
+- 马太福音 13:55 — 福音书记载耶稣肉身的弟兄雅各（参哥林多前书 15:7 复活主向雅各显现）
+- 使徒行传 12:17 — 彼得获救后嘱咐把消息报告给雅各和众弟兄
+- 使徒行传 15:13-21 — 在耶路撒冷大会引先知书总结陈词，见证神接纳外邦人归主
+- 加拉太书 1:19 — 保罗称其为“主的兄弟雅各”，与矶法、约翰同列教会柱石（加 2:9）
+- 雅各书 1:1-27 — 自称“神和主耶稣基督的仆人”，教导听道行道相称的信心`,
 );
 
 function expandJacobProfiles(profiles: LegacyFigureProfile[]): LegacyFigureProfile[] {

@@ -15,7 +15,7 @@ type FigureAppearanceProfile = {
 
 /** 各卷叙事中出现顺序（源自 AskOLD primaryCharactersByBook，已校正拆分后的犹大）。 */
 export const LEGACY_FIGURE_BOOK_APPEARANCE_ORDER: Partial<Record<string, readonly string[]>> = {
-  GEN: ["亚当", "夏娃", "亚伯拉罕", "撒拉", "以撒", "利百加", "族长·雅各", "旧约·犹大", "创世·约瑟", "约瑟·法老"],
+  GEN: ["亚当", "夏娃", "亚伯拉罕", "撒拉", "以撒", "利百加", "族长·雅各", "旧约·犹大", "创世·约瑟", "约瑟时代的法老"],
   EXO: ["摩西", "亚伦", "米利暗", "出埃及·法老"],
   LEV: ["摩西", "亚伦"],
   NUM: ["摩西", "亚伦", "米利暗", "约书亚", "迦勒", "巴兰"],
@@ -89,7 +89,7 @@ const LEGACY_FIGURE_ID_ORDER_ALIAS: Partial<Record<string, Partial<Record<string
     "judah-ot": "旧约·犹大",
     "jacob-patriarch": "族长·雅各",
     "joseph-genesis": "创世·约瑟",
-    "pharaoh-joseph": "约瑟·法老",
+    "pharaoh-joseph": "约瑟时代的法老",
   },
   EXO: { "pharaoh-exodus": "出埃及·法老" },
   ZEC: { "zechariah-prophet": "先知·撒迦利亚" },

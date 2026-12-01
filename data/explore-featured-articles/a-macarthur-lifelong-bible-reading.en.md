@@ -106,7 +106,7 @@ Correct interpretation requires crossing several gaps:
 
 We speak Chinese or English; the Bible was written in Hebrew, Greek, and Aramaic. Modern translations are excellent, yet none conveys everything in the original.
 
-In 1 Corinthians 4:1 Paul calls himself a "minister of Christ" and steward of God's mysteries. English *minister* suggests dignity—a prime minister or cabinet officer. The Greek *huperetes* originally meant a third-tier rower in a ship's hold—no prestige at all. Paul uses it to say he is Christ's lowly servant. English *minister* cannot carry that—you must cross the language gap.
+In 1 Corinthians 4:1 Paul calls himself a "minister of Christ" and steward of God's mysteries. English *minister* suggests dignity—a prime minister or cabinet officer. The Greek *hypēretēs* (*huperetes*) denotes a subordinate attendant or assistant acting under another's orders (rooted in an older word for an under-rower)—not a title of worldly prestige. Paul uses it to say he is Christ's humble servant under orders. Modern English *minister* alone misses that nuance—you must cross the language gap.
 
 Tools such as Vine's *Expository Dictionary of New Testament Words* and Strong's Concordance help trace word usage through Scripture.
 
@@ -116,7 +116,7 @@ Some books are four thousand years old. Without the culture of the original audi
 
 John 1:1 says, "In the beginning was the Word, and the Word was with God, and the Word was God." Why not simply "In the beginning was Jesus"? In that culture *logos* meant something profound to both Greeks (reason, cosmic order) and Jews (God's self-expression). By presenting Jesus as the personal Creator, John speaks to both audiences.
 
-Without knowing Pharisees, Sadducees, and Jewish customs, Matthew is opaque. Without some grasp of Gnosticism, Colossians is hard to follow.
+Without knowing Pharisees, Sadducees, and Jewish customs, Matthew is opaque. Without some grasp of early syncretistic and proto-Gnostic error, Colossians is hard to follow.
 
 #### Geography
 
@@ -124,7 +124,7 @@ Scripture is full of geography—"down" to Jericho, "up" to Jerusalem. In 1 Thes
 
 #### History
 
-Historical background enriches understanding. In John, Pilate's interaction with Jesus makes sense only if you know he had already provoked the Jews by forcing emperor worship and feared another riot that would ruin his career—hence he handed Jesus over to be crucified.
+Historical background enriches understanding. In John, Pilate's interaction with Jesus makes sense when you know he had previously provoked fierce Jewish protests by bringing Roman standards bearing imperial images and votive shields into Jerusalem, drawing scrutiny from Rome—hence he feared another accusation before Caesar and handed Jesus over to be crucified.
 
 Bible dictionaries and encyclopedias supply reliable historical context.
 

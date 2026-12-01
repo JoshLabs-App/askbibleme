@@ -25,24 +25,24 @@
 
 ## 2. >800 行源码文件精确行号目录（严禁整读，按 `L<N>` 直达）
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1306 行）
-- `L135` — `object VerseDeepLinkBus`
-- `L137` — `fun deliver`
-- `L145` — `class MainActivity`
-- `L146` — `fun onCreate`
-- `L168` — `fun onStart`
-- `L176` — `fun onNewIntent`
-- `L183` — `fun hostActivity`
-- `L204` — `fun RootScreen`
-- `L411` — `fun loadChapterAudioNow`
-- `L448` — `fun openPlanChapter`
-- `L458` — `fun listenPlanChapter`
-- `L733` — `fun markPlanListened`
-- `L739` — `fun planPlay`
-- `L750` — `fun planRead`
-- `L761` — `fun planTogglePlay`
-- `L766` — `fun planNext`
-- `L1303` — `fun copyText`
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1307 行）
+- `L136` — `object VerseDeepLinkBus`
+- `L138` — `fun deliver`
+- `L146` — `class MainActivity`
+- `L147` — `fun onCreate`
+- `L170` — `fun onStart`
+- `L177` — `fun onNewIntent`
+- `L184` — `fun hostActivity`
+- `L205` — `fun RootScreen`
+- `L412` — `fun loadChapterAudioNow`
+- `L449` — `fun openPlanChapter`
+- `L459` — `fun listenPlanChapter`
+- `L734` — `fun markPlanListened`
+- `L740` — `fun planPlay`
+- `L751` — `fun planRead`
+- `L762` — `fun planTogglePlay`
+- `L767` — `fun planNext`
+- `L1304` — `fun copyText`
 
 ### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1263 行）
 - `L76` — `class NativeMediaBridge`

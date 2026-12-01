@@ -1,6 +1,14 @@
+import { useEffect, useState } from "react";
 import { SfIcon } from "../components/SfIcons";
 
 export type StaticInfoKind = "app" | "privacy" | "about" | "feedback";
+
+const MEDIA_HOSTS = [
+  "https://media.askbible.me",
+  "https://askbible-media.joshlabs.app",
+  "https://pub-f30fb48025d841f09c37bb9b52df5354.r2.dev",
+];
+const DEFAULT_APK_URL = `${MEDIA_HOSTS[0]}/downloads/android/AskBible-latest.apk`;
 
 export default function StaticInfoPage({
   kind,
@@ -9,6 +17,35 @@ export default function StaticInfoPage({
   kind: StaticInfoKind;
   onNavigate: (path: string) => void;
 }) {
+  const [apkUrl, setApkUrl] = useState(DEFAULT_APK_URL);
+  const [apkNotes, setApkNotes] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (kind !== "app") return;
+    let cancelled = false;
+    (async () => {
+      for (const host of MEDIA_HOSTS) {
+        try {
+          const res = await fetch(`${host}/version.json`, { cache: "no-store" });
+          if (!res.ok) continue;
+          const info = (await res.json()) as { apkUrl?: string; notes?: string };
+          if (cancelled) return;
+          const resolved = info.apkUrl
+            ? info.apkUrl.replace(/^https:\/\/media\.askbible\.me/i, host)
+            : `${host}/downloads/android/AskBible-latest.apk`;
+          setApkUrl(resolved);
+          if (info.notes) setApkNotes(info.notes);
+          return;
+        } catch {
+          // Try next R2 endpoint
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [kind]);
+
   return (
     <div className="ab-stack">
       <div className="ab-parchment-backdrop" aria-hidden="true" />
@@ -27,6 +64,32 @@ export default function StaticInfoPage({
             全平台共用同一套羊皮卷阅读体验，内置核心圣经译本，飞行模式照常秒开阅读 · 免费使用。
           </p>
 
+          <div className="ab-card ab-stack">
+            <div className="ab-card-title">Android 安装包直接下载（覆盖升级保留进度）</div>
+            <div className="ab-muted">
+              无需商店账号，下载最新 APK 直接覆盖安装即可升级；安装本版后，日常界面与内容更新将在后台全自动静默生效。
+            </div>
+            {apkNotes && (
+              <div className="ab-muted" style={{ fontSize: 13 }}>
+                本版更新：{apkNotes}
+              </div>
+            )}
+            <div className="ab-row" style={{ gap: 10, flexWrap: "wrap" }}>
+              <a href={apkUrl} className="ab-btn ab-btn-primary">
+                <SfIcon name="download" size={16} />
+                <span>下载安卓最新版 APK</span>
+              </a>
+              <a
+                href="https://play.google.com/store/apps/details?id=me.askbible"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ab-btn"
+              >
+                <span>Google Play 商店版</span>
+              </a>
+            </div>
+          </div>
+
           <div className="ab-grid-2">
             <a
               href="https://apps.apple.com/app/askbible-me/id6749860081"
@@ -41,25 +104,12 @@ export default function StaticInfoPage({
               </span>
             </a>
 
-            <a
-              href="https://play.google.com/store/apps/details?id=me.askbible"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ab-card ab-stack"
-            >
-              <div className="ab-card-title">Android 版</div>
-              <div className="ab-muted">前往 Google Play 安装，内置离线经文库与后台持续朗读。</div>
-              <span className="ab-btn ab-btn-primary" style={{ alignSelf: "flex-start" }}>
-                Google Play 下载
-              </span>
-            </a>
-          </div>
-
-          <div className="ab-card">
-            <div className="ab-card-title">Mac / Windows 桌面离线窗口</div>
-            <p className="ab-muted" style={{ margin: "4px 0 0" }}>
-              在 Safari、Chrome 或 Edge 地址栏点击「安装应用 / 添加到程序坞」，即可作为独立桌面离线窗口运行，后台自动缓存整本圣经。
-            </p>
+            <div className="ab-card ab-stack">
+              <div className="ab-card-title">Mac / Windows 桌面离线窗口</div>
+              <div className="ab-muted">
+                在 Safari、Chrome 或 Edge 地址栏点击「安装应用 / 添加到程序坞」，即可作为独立桌面离线窗口运行，后台自动缓存整本圣经。
+              </div>
+            </div>
           </div>
         </section>
       )}

@@ -26,6 +26,7 @@ import me.askbible.native_.data.Parchment
 import me.askbible.native_.data.Endpoints
 import me.askbible.native_.data.AppPackStore
 import me.askbible.native_.update.AppUpdater
+import me.askbible.native_.update.UpdateGate
 import me.askbible.native_.update.PlayUpdateGate
 import me.askbible.native_.update.MigrateGate
 import me.askbible.native_.update.RatePrompt
@@ -157,20 +158,20 @@ class MainActivity : ComponentActivity() {
         setContent {
             me.askbible.native_.ui.AppAppearance { me.askbible.native_.ui.AppTextSizingHost {
             RootScreen()
-            // 五端无感静默热更铁律（D-47 / D-50）：严禁自动弹更新弹窗或安装确认框，仅保留设置/抽屉深处手动检查更新入口
+            // 仅当用户在抽屉/设置中手动点击「检查更新」发现原生壳升级时展示下载确认；启动与回前台严禁自动弹窗
+            UpdateGate()
             // 商店版 → 站外版的迁移提示；默认关，开关在远端 migrate.json
             MigrateGate.Host()
             } }
         }
     }
 
-    /** 回前台重探一次线路，并后台检查离线包与静态内核 SHA-256 静默热更 */
+    /** 回前台重探一次线路，并后台检查离线包与静态内核 SHA-256 静默热更（不触发 APK 弹窗） */
     override fun onStart() {
         super.onStart()
         EndpointsStore.refreshInBackground()
         PackStore.refreshInstalledPacksInBackground(this)
         AppPackStore.refreshInBackground(this)
-        AppUpdater.checkInBackground(this)
     }
 
     override fun onNewIntent(intent: android.content.Intent) {

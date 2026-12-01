@@ -1,7 +1,7 @@
 {
   "_note": "android_dir 相对于此文件所在目录（01AskBible/）",
   "app_name": "AskBible.me",
-  "version": "1.0.66",
+  "version": "1.0.67",
   "apk_prefix": "AskBible",
   "bucket": "askbible-media",
   "public_base": "https://media.askbible.me",
@@ -14,11 +14,11 @@
   "min_android": "Android 8.0+",
   "gradle_task": "assembleWeb",
   "apk_rel_path": "app/build/outputs/apk/web/app-web.apk",
-  "notes": "修复章末「听到」讲道第一次点击被后台音乐恢复回调抢回焦点导致需点两次的问题，并加入 384KB 首段预热与即时加载态反馈，点一下即刻播放。",
+  "notes": "全面升级五端唯一纯静态内核（D-50）：精装书级经文排版、中英双语逐节水平对齐、0ms 预取翻章、温和逐节跟读（手滑即停）与后台 SHA-256 无感静默热更。",
   "changelog": [
-    "修复讲道首次点击缓冲期间被后台音乐自动恢复抢回音频焦点的问题，确保单击一次稳定起播",
-    "章末前 3 篇讲道静默预热首段 384KB（含 m4a 索引头）并增加即时缓冲转圈提示，大幅缩短起播等待",
-    "保留前 3 篇默认展示 + 原地展开更多 + 文稿智能跳入「听到」App 或安装页"
+    "升级五端同源纯静态内核与 AppPackStore 文件级 SHA-256 静默无感热更（安装本版后日常更新免重装）",
+    "精装书级现代排版：中文标点挤压、悬挂标点、古典节号与双语逐节水平对齐",
+    "整章朗读支持温和逐节跟读底色与居中滚动（手指触屏立即让位，不抢手），冷蓝整节多选 + 4 色荧光笔 + 书签图生成"
   ],
   "intro": "安静地读经、听读，在圣经全景中认识书卷与经文脉络。",
   "icon_image": "apps/askbible-ios/AskBible/Assets.xcassets/AppIcon.appiconset/App-Icon-1024x1024@1x.png"

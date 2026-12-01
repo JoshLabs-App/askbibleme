@@ -1,68 +1,68 @@
 {
   "schemaVersion": 1,
-  "bundleId": "20261201-651fbca",
-  "builtAt": "2026-12-01T19:32:36Z",
+  "bundleId": "20261201-0ddc213",
+  "builtAt": "2026-12-01T20:28:35Z",
   "entry": "index.html",
   "files": {
     "assets/bookmark-card-CgR2-d3z.js": {
       "size": 1351,
       "sha256": "e43d0ffcbfc1f718e706c5ca17846f0aed108e75cd70f97766ab67a3f0836597"
     },
-    "assets/content-repo-9FHjAdL9.js": {
+    "assets/content-repo-5J468N1j.js": {
       "size": 36485,
-      "sha256": "93ab83e90a03c4fd7370466eb44f2acc310a71cd5b2a171a3e138dad44d12efa"
+      "sha256": "5fff61741e02aea68ee1fe91428cf4e1cc0dfb91e96c6cace5e68c8d996afcd6"
     },
-    "assets/ExLibrisPage-CCkaHfTX.js": {
+    "assets/ExLibrisPage-MPkwlc2q.js": {
       "size": 3407,
-      "sha256": "d4e8e600e52a2424db9b62b774ffe63d3bb6f61905d0689aa4cfec1ea9d5e8ea"
+      "sha256": "a0723aed1570cb80d1bb15fd4428459c7f39b1f87af24095028a6105bb65439f"
     },
-    "assets/ExplorePage-kn6NcUvD.js": {
+    "assets/ExplorePage-qAFkflDW.js": {
       "size": 6286,
-      "sha256": "9720a9643100e87f9dd52f86ce9a7a8ef7be319f63481112b7b43ef7f260a2fe"
+      "sha256": "8090c5205681b9045bb8c72d3089f325d83809c606d2ce7470dad8fdfd0f0b4f"
     },
-    "assets/FiguresPage-CkUpWNfa.js": {
+    "assets/FiguresPage-l0ymBTxY.js": {
       "size": 3198,
-      "sha256": "0d49dbf37258700dc2a57d2b1d6d40d2c05ed7b291eca8a1a5419a25b0c0ebe7"
+      "sha256": "1da5526d9b8f79ec8290bef2236e405c4faaaebe414aea6716e03c3dc7792042"
     },
-    "assets/HomePage-BPrHWDvO.js": {
+    "assets/HomePage-CEYqQt7i.js": {
       "size": 8262,
-      "sha256": "0b9540a69adcd269d1a994cfa456697fec8c4051c8a42759b8130b271cf2fac6"
+      "sha256": "1878aaeb0ee6d52ff6fe59d30dad9d9528f12c842cc779bbfc95b3089933a461"
     },
     "assets/index-FEGat46b.css": {
       "size": 25258,
       "sha256": "214b4c8c1288a5f6b35f59b3cc56d8be530a862cd4fe4470c567095d88e998fc"
     },
-    "assets/index-M2jZ2FUC.js": {
+    "assets/index-tBHnNoXl.js": {
       "size": 50263,
-      "sha256": "dab377fa41ebd43b5d6d9697316e63337e6a6cbb4518000b08afd7fe2cc23f9b"
+      "sha256": "4d1e9fdde8d79c7a353cacd476ea811fc132fb50432726439d2f7e76a7fa193a"
     },
-    "assets/PanoramaPage-BV_yOigm.js": {
+    "assets/PanoramaPage-B0WJ_hH9.js": {
       "size": 5869,
-      "sha256": "41dce16b856ab84056630d9c969e28abdada8baac7843101c4833db08137cf32"
+      "sha256": "ad309ff63daa77ce392ad3bf6c35f05c583666af756055efa563e6a9e60c5b90"
     },
-    "assets/PlanPage-nDAcQi9K.js": {
+    "assets/PlanPage-BkADkKOS.js": {
       "size": 9325,
-      "sha256": "04b810e0a6f91c9b994d87a36b92d49900aab1ad4b6a1f27042b67b246d0bd4a"
+      "sha256": "0226e33856bc94fe21a1aac4e938770734450e8938cf22890ed1fb66c1338c53"
     },
-    "assets/ReaderPage-5Dqk_Rn5.js": {
+    "assets/ReaderPage-7OLIxGIJ.js": {
       "size": 27760,
-      "sha256": "caf00a543b749b61d345bf3eb71b7dedb50b1ce1b5f81299e9ce760399f97104"
+      "sha256": "9dd22057c1277172f3388077e4a97e9b1396583f038aa41d4deacee823a271e2"
     },
-    "assets/SettingsPage-DF5yc-Ic.js": {
+    "assets/SettingsPage-BaYSHmBC.js": {
       "size": 8716,
-      "sha256": "a8ac8026bd5f2e69fa0d0fe2db5362a7613dad0c9974eb8203ec4ddd0923bf7f"
+      "sha256": "55125efe21a56950b05b73bd3bdf29b14a188f882ed1ef4d968b2d42d59918d3"
     },
     "assets/SimpleMarkdown-DUukbslk.js": {
       "size": 2893,
       "sha256": "c980cea5396b11e8b3a01fb40170cb42fccdedb1d702dc781b5b84a3511d8af8"
     },
-    "assets/StaticInfoPage-DpLkgYYX.js": {
-      "size": 3876,
-      "sha256": "f968ddb2edf4ae40e3ca20ebd149d72686ca9b2c454f7edd6a7cffc156fc3d70"
+    "assets/StaticInfoPage-CJffyoxI.js": {
+      "size": 4896,
+      "sha256": "74ffc91f86d0b22144a67a5016f457dc535fabd0eeab2e07542aa33ba60c6607"
     },
-    "assets/TvPage-iA8VNEI1.js": {
+    "assets/TvPage-DEJrFs3K.js": {
       "size": 2859,
-      "sha256": "9eb845bc8ac0b70d65b4f83c0e3fb57f43877e7daaa761c4d1e8b8100e1988b4"
+      "sha256": "3354b125405ad3e9f44281da365d0be602c672ab77ef867bcf0401f872566c7a"
     },
     "assets/vendor-react-CEfoZQ0_.js": {
       "size": 223046,
@@ -102,7 +102,7 @@
     },
     "index.html": {
       "size": 1276,
-      "sha256": "d2a0ad34c69739309accd77c5567e398de7d8e5f61f1ca26333a4089fd6ad8c3"
+      "sha256": "9d35dec2cd143a6cecdb792e09cdc87dd2494339b3f90e6049f84871fd1243e5"
     },
     "manifest.webmanifest": {
       "size": 568,

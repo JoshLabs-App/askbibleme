@@ -59,8 +59,14 @@ data class SiblingApp(
     val android: String?,
     val web: String?,
 ) {
-    /** 安卓上点这一行去哪：上了 Play 去 Play；没上的去网页版 / 官网，不直接给 APK 下载页（Play 政策） */
-    val androidTarget: String? get() = googlePlay ?: web ?: android
+    /** 安卓上点这一行去哪：上了 Play 去 Play；没上的去网页版 / 官网（附带 from=askbible 以触发对方端浮动下载引导） */
+    val androidTarget: String? get() {
+        val raw = googlePlay ?: web ?: android ?: return null
+        if ((id == "tingdao" || id == "chadao") && !raw.contains("play.google.com") && !raw.contains("from=")) {
+            return if (raw.contains("?")) "$raw&from=askbible" else "$raw?from=askbible"
+        }
+        return raw
+    }
 }
 
 class SiblingAppsCatalog(val page: Map<String, Map<String, String>>, val apps: List<SiblingApp>) {

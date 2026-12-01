@@ -1,7 +1,7 @@
 {
   "_note": "android_dir 相对于此文件所在目录（01AskBible/）",
   "app_name": "AskBible.me",
-  "version": "1.0.61",
+  "version": "1.0.62",
   "apk_prefix": "AskBible",
   "bucket": "askbible-media",
   "public_base": "https://media.askbible.me",
@@ -14,11 +14,11 @@
   "min_android": "Android 8.0+",
   "gradle_task": "assembleWeb",
   "apk_rel_path": "app/build/outputs/apk/web/app-web.apk",
-  "notes": "大幅加快音频起播速度：读经朗读、背景音乐与首页金句点开即响，支持本地缓存免流量秒开。",
+  "notes": "新增「查到 / 听到」可自由组合的章末伴读轻模块，读完一章可直接看查经思考题或边读边听单章讲道，一键跳转文稿与笔记。",
   "changelog": [
-    "读经朗读、背景音乐与首页金句起播缓冲大幅缩短，点开更快出声",
-    "新增本地音频缓存与下一首/下一句预热，听过的章节与曲目秒开",
-    "媒体线路默认切换至高速边缘缓存节点，弱网与跨区加载更稳"
+    "新增章末伴读轻模块（偏好设置与章末均可自由开关）：组合「查到 · 查经提问」与「听到 · 讲道伴听」",
+    "单章讲道支持在 AskBible 内直接伴听（自动与读经朗读/背景乐协调），点「文稿与笔记」直跳听到并带回跳与 App 下载提示",
+    "扩充 51 卷单章讲道与 1,189 章查经思考题离线索引，弱网与离线同样秒开"
   ],
   "intro": "安静地读经、听读，在圣经全景中认识书卷与经文脉络。",
   "icon_image": "apps/askbible-ios/AskBible/Assets.xcassets/AppIcon.appiconset/App-Icon-1024x1024@1x.png"

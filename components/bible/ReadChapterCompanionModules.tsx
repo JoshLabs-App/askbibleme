@@ -238,74 +238,96 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
         </div>
       ) : null}
 
-      {prefs.tingdao && td && td.ls.length > 0 ? (
+      {prefs.tingdao ? (
         <div className="read-companion-card" data-companion-module="tingdao">
           <div className="read-companion-card-head">
             <span className="read-companion-card-kicker">
               {locale === "en" ? "Tingdao · Chapter Sermons" : zhText("听到 · 本章讲道伴听")}
             </span>
           </div>
-          <div className="read-companion-sermon-list">
-            {td.ls.map((lesson) => {
-              const isCurrent = Boolean(effectiveSrc && shellPlaybackUrlsEqual(effectiveSrc, lesson.u));
-              const isPlayingNow = isCurrent && playing;
-              const seekQuery = isCurrent && currentSec > 3 ? `&t=${Math.floor(currentSec)}` : "";
-              const transcriptHref = `https://td.askbible.me/?l=${encodeURIComponent(lesson.k)}&from=askbible&ref=${encodeURIComponent(refParam)}${seekQuery}&open=transcript`;
-              const metaParts = [
-                lesson.s ? zhText(lesson.s) : "",
-                lesson.b ? zhText(lesson.b) : "",
-                isCurrent && durationSec > 0
-                  ? `${formatClock(currentSec)} / ${formatClock(durationSec)}`
-                  : lesson.ts
-                    ? locale === "en"
-                      ? "Transcript available"
-                      : zhText("附文字版")
-                    : "",
-              ].filter(Boolean);
-
-              return (
-                <div key={lesson.k} className="read-companion-sermon-row">
-                  <button
-                    type="button"
-                    className="read-companion-play-btn"
-                    data-playing={isPlayingNow ? "true" : "false"}
-                    aria-label={
-                      isPlayingNow
+          {td && td.ls.length > 0 ? (
+            <>
+              <div className="read-companion-sermon-list">
+                {td.ls.map((lesson) => {
+                  const isCurrent = Boolean(effectiveSrc && shellPlaybackUrlsEqual(effectiveSrc, lesson.u));
+                  const isPlayingNow = isCurrent && playing;
+                  const seekQuery = isCurrent && currentSec > 3 ? `&t=${Math.floor(currentSec)}` : "";
+                  const enQuery = lesson.b === "英文原声" ? "&en=1" : "";
+                  const transcriptHref = `https://td.askbible.me/?l=${encodeURIComponent(lesson.k)}&from=askbible&ref=${encodeURIComponent(refParam)}${seekQuery}${enQuery}&open=transcript`;
+                  const metaParts = [
+                    lesson.s ? zhText(lesson.s) : "",
+                    lesson.b ? zhText(lesson.b) : "",
+                    isCurrent && durationSec > 0
+                      ? `${formatClock(currentSec)} / ${formatClock(durationSec)}`
+                      : lesson.ts
                         ? locale === "en"
-                          ? "Pause sermon"
-                          : zhText("暂停讲道")
-                        : locale === "en"
-                          ? "Play sermon"
-                          : zhText("播放本章讲道")
-                    }
-                    onClick={() => handleToggleSermonPlay(lesson)}
-                  >
-                    {isPlayingNow ? <SfPauseIcon /> : <SfPlayIcon />}
-                  </button>
-                  <div className="read-companion-sermon-main">
-                    <p className="read-companion-sermon-title">{zhText(lesson.t)}</p>
-                    {metaParts.length > 0 ? (
-                      <p className="read-companion-sermon-meta">{metaParts.join(" · ")}</p>
-                    ) : null}
-                  </div>
+                          ? "Transcript available"
+                          : zhText("附文字版")
+                        : "",
+                  ].filter(Boolean);
+
+                  return (
+                    <div key={lesson.k} className="read-companion-sermon-row">
+                      <button
+                        type="button"
+                        className="read-companion-play-btn"
+                        data-playing={isPlayingNow ? "true" : "false"}
+                        aria-label={
+                          isPlayingNow
+                            ? locale === "en"
+                              ? "Pause sermon"
+                              : zhText("暂停讲道")
+                            : locale === "en"
+                              ? "Play sermon"
+                              : zhText("播放本章讲道")
+                        }
+                        onClick={() => handleToggleSermonPlay(lesson)}
+                      >
+                        {isPlayingNow ? <SfPauseIcon /> : <SfPlayIcon />}
+                      </button>
+                      <div className="read-companion-sermon-main">
+                        <p className="read-companion-sermon-title">{zhText(lesson.t)}</p>
+                        {metaParts.length > 0 ? (
+                          <p className="read-companion-sermon-meta">{metaParts.join(" · ")}</p>
+                        ) : null}
+                      </div>
+                      <a
+                        href={transcriptHref}
+                        className="read-companion-ext-link"
+                        onClick={() => {
+                          if (playing) pausePlayback();
+                        }}
+                      >
+                        <span>{locale === "en" ? "Transcript & Notes" : zhText("文稿与笔记")}</span>
+                        <SfArrowUpRightIcon />
+                      </a>
+                    </div>
+                  );
+                })}
+              </div>
+              {td.total > td.ls.length && td.bk ? (
+                <div className="read-companion-card-foot">
                   <a
-                    href={transcriptHref}
-                    className="read-companion-ext-link"
+                    href={`https://td.askbible.me/?b=${encodeURIComponent(td.bk)}&ch=${chapter}&from=askbible&ref=${encodeURIComponent(refParam)}`}
+                    className="read-companion-foot-link"
                     onClick={() => {
                       if (playing) pausePlayback();
                     }}
                   >
-                    <span>{locale === "en" ? "Transcript & Notes" : zhText("文稿与笔记")}</span>
+                    <span>
+                      {locale === "en"
+                        ? `All ${td.total} sermons for this chapter in Tingdao`
+                        : zhText(`在听到查看本章全部 ${td.total} 篇讲道`)}
+                    </span>
                     <SfArrowUpRightIcon />
                   </a>
                 </div>
-              );
-            })}
-          </div>
-          {td.total > td.ls.length ? (
-            <div className="read-companion-card-foot">
+              ) : null}
+            </>
+          ) : (
+            <div className="read-companion-card-foot" style={{ marginTop: 0, paddingTop: 0, borderTop: 0 }}>
               <a
-                href={`https://td.askbible.me/?b=${encodeURIComponent(td.bk)}&ch=${chapter}&from=askbible&ref=${encodeURIComponent(refParam)}`}
+                href={`https://td.askbible.me/?from=askbible&ref=${encodeURIComponent(refParam)}`}
                 className="read-companion-foot-link"
                 onClick={() => {
                   if (playing) pausePlayback();
@@ -313,13 +335,13 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
               >
                 <span>
                   {locale === "en"
-                    ? `All ${td.total} sermons for this chapter in Tingdao`
-                    : zhText(`在听到查看本章全部 ${td.total} 篇讲道`)}
+                    ? "Browse sermons by book & topic in Tingdao"
+                    : zhText("去听到按书卷与专题收听讲道")}
                 </span>
                 <SfArrowUpRightIcon />
               </a>
             </div>
-          ) : null}
+          )}
         </div>
       ) : null}
     </section>

@@ -157,6 +157,8 @@ fun ChapterScreen(
     onVersesRead: (Int) -> Unit = {},
     /** 成就账本：只用来接「读完这一章」那条事件，做标题亮金的专属动效 */
     achievements: AchievementStore? = null,
+    /** 章末「听到」单章讲道伴听（复用人声播放器与互斥焦点） */
+    sermonPlayer: me.askbible.native_.audio.DevotionalPlayer? = null,
 ) {
     val context = LocalContext.current
     // 章页上的界面小字（署名、上一章 / 下一章）：法语等版本用英文，别在法语经文下面写中文
@@ -371,6 +373,15 @@ fun ChapterScreen(
                     reportedEnd.value = tag
                     onReachedEnd()
                 }
+            }
+            if (!foreignText) item(key = "companion-modules") {
+                CompanionModulesSection(
+                    bookId = bookId,
+                    chapter = chapter,
+                    locale = uiLocale,
+                    theme = theme,
+                    sermonPlayer = sermonPlayer,
+                )
             }
             // 读后两版入口：陪你探索 / 查找资料（RN ReadChapterPostReadingEditions）。
             // 库里只有中英两套：读中文版本给中文那套，读英文版本（或英文界面）给英文那套；

@@ -67,7 +67,13 @@ export function ExploreSiblingAppsCard() {
           if (app.ios) links.push({ label: iosLabel, href: app.ios, primary: true });
           if (app.googlePlay) links.push({ label: playLabel, href: app.googlePlay, primary: links.length === 0 });
           if (app.android) links.push({ label: androidLabel, href: app.android, primary: links.length === 0 });
-          if (app.web) links.push({ label: webLabel, href: app.web, primary: links.length === 0 });
+          if (app.web) {
+            const webHref =
+              (app.id === "tingdao" || app.id === "chadao") && !app.web.includes("from=")
+                ? `${app.web}${app.web.includes("?") ? "&" : "?"}from=askbible`
+                : app.web;
+            links.push({ label: webLabel, href: webHref, primary: links.length === 0 });
+          }
 
           return (
             <div

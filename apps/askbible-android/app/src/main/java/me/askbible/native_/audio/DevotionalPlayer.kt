@@ -73,13 +73,15 @@ class DevotionalPlayer(context: Context, private val scope: CoroutineScope) {
     }
 
     /** 点播放：同一篇就续播，换了一篇从头 */
-    fun play(key: String, url: String, title: String) {
+    fun play(key: String, url: String, title: String, artist: String? = null) {
         onWillPlay?.invoke()
         if (currentKey != key) {
             currentKey = key; failed = false; positionMs = 0; durationMs = 0
+            val resolvedArtist = artist?.takeIf { it.isNotBlank() }
+                ?: me.askbible.native_.data.AppLocale.current.zh(me.askbible.native_.data.SolidJoys.TITLE)
             player.setMediaItem(
                 MediaItem.Builder().setUri(url)
-                    .setMediaMetadata(MediaMetadata.Builder().setTitle(title).setArtist(me.askbible.native_.data.AppLocale.current.zh(me.askbible.native_.data.SolidJoys.TITLE)).build())
+                    .setMediaMetadata(MediaMetadata.Builder().setTitle(title).setArtist(resolvedArtist).build())
                     .build()
             )
             player.prepare()

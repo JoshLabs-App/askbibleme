@@ -992,6 +992,7 @@ private fun RootScreen() {
                         achievements.noteChapterRead(book.id, chapter)
                         RatePrompt.maybeAsk(context, achievements.chaptersReadCount)
                     },
+                    sermonPlayer = devotional,
                     onVersesRead = { achievements.noteVersesRead(it) },
                     highlights = highlights.chapter(translation.id, book.id, chapter),
                     paintColor = if (highlighting && !erasing) highlightColor else null,

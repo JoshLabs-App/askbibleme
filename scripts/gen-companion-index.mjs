@@ -2,13 +2,15 @@
 /**
  * 构建跨端圣经伴读轻模块静态索引（data/companion/companion-index.json）
  *
- * 数据真源（仅本机存在同级仓库时重算；独立临时目录构建如 deploy-direct.sh 直接复用已提交真源）：
- * - 01查到：../01查到/cd-site/public/data/lessons-index.json（1,189 章核心主题 + 零剧透观察/思考题）
- * - 03听到：../03听到/public/data/v2/catalog-zh.json（按书卷 chapterView 精确对齐单章讲道 + R2 音频）
+ * 数据真源：
+ * - 01查到：01查到/cd-site/public/data/lessons-index.json（1,189 章核心主题 + 零剧透观察/思考题）
+ * - 03听到：03听到/public/data/v2/catalog-zh.json（书卷 chapterView + 主日/系列/笔记经文出处匹配）
+ *          + 03听到/public/data/v2/catalog-en.json（无中文单章讲道时补入麦克阿瑟英文原声单章讲道）
  *
  * 用法：
- *   node scripts/gen-companion-index.mjs          # 生成/更新 data/companion/companion-index.json
- *   node scripts/gen-companion-index.mjs --check  # 校验索引完整性
+ *   node scripts/gen-companion-index.mjs                # 生成 data/companion/companion-index.json（并同步安卓 assets）
+ *   node scripts/gen-companion-index.mjs --emit-public  # 拆分 66 卷至 public/read/companion/*.json
+ *   node scripts/gen-companion-index.mjs --check        # 校验索引完整性
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -17,6 +19,16 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const OUT_FILE = path.join(ROOT, "data", "companion", "companion-index.json");
+const ANDROID_ASSET_FILE = path.join(
+  ROOT,
+  "apps",
+  "askbible-android",
+  "app",
+  "src",
+  "main",
+  "assets",
+  "companion-index.json",
+);
 
 function findSourceFile(relFromProjectsRoot) {
   const candidates = [
@@ -28,7 +40,8 @@ function findSourceFile(relFromProjectsRoot) {
 }
 
 const CHADAO_INDEX = findSourceFile("01查到/cd-site/public/data/lessons-index.json");
-const TINGDAO_CATALOG = findSourceFile("03听到/public/data/v2/catalog-zh.json");
+const TINGDAO_CATALOG_ZH = findSourceFile("03听到/public/data/v2/catalog-zh.json");
+const TINGDAO_CATALOG_EN = findSourceFile("03听到/public/data/v2/catalog-en.json");
 const TD_AUDIO_BASE = "https://td-audio.askbible.me/";
 
 const BOOK_NAME_TO_OSIS = {
@@ -47,6 +60,33 @@ const BOOK_NAME_TO_OSIS = {
   雅各书: "JAS", 彼得前书: "1PE", 彼得后书: "2PE", 约翰一书: "1JN", 约翰二书: "2JN",
   约翰三书: "3JN", 犹大书: "JUD", 启示录: "REV",
 };
+
+const BOOK_ABBREV_PAIRS = [
+  ["撒母耳记上", "1SA"], ["撒母耳记下", "2SA"], ["列王纪上", "1KI"], ["列王纪下", "2KI"],
+  ["历代志上", "1CH"], ["历代志下", "2CH"], ["帖撒罗尼迦前书", "1TH"], ["帖撒罗尼迦后书", "2TH"],
+  ["哥林多前书", "1CO"], ["哥林多后书", "2CO"], ["提摩太前书", "1TI"], ["提摩太后书", "2TI"],
+  ["彼得前书", "1PE"], ["彼得后书", "2PE"], ["约翰一书", "1JN"], ["约翰二书", "2JN"], ["约翰三书", "3JN"],
+  ["耶利米哀歌", "LAM"], ["马太福音", "MAT"], ["马可福音", "MRK"], ["路加福音", "LUK"], ["约翰福音", "JHN"],
+  ["使徒行传", "ACT"], ["撒迦利亚书", "ZEC"], ["西番雅书", "ZEP"], ["哈巴谷书", "HAB"], ["俄巴底亚书", "OBA"],
+  ["以西结书", "EZK"], ["但以理书", "DAN"], ["何西阿书", "HOS"], ["阿摩司书", "AMO"], ["以赛亚书", "ISA"],
+  ["耶利米书", "JER"], ["约书亚记", "JOS"], ["以斯拉记", "EZR"], ["尼希米记", "NEH"], ["以斯帖记", "EST"],
+  ["创世记", "GEN"], ["出埃及记", "EXO"], ["利未记", "LEV"], ["民数记", "NUM"], ["申命记", "DEU"],
+  ["士师记", "JDG"], ["路得记", "RUT"], ["约伯记", "JOB"], ["传道书", "ECC"], ["约珥书", "JOL"],
+  ["约拿书", "JON"], ["弥迦书", "MIC"], ["那鸿书", "NAM"], ["哈该书", "HAG"], ["玛拉基书", "MAL"],
+  ["罗马书", "ROM"], ["加拉太书", "GAL"], ["以弗所书", "EPH"], ["腓立比书", "PHP"], ["歌罗西书", "COL"],
+  ["提多书", "TIT"], ["腓利门书", "PHM"], ["希伯来书", "HEB"], ["雅各书", "JAS"], ["犹大书", "JUD"], ["启示录", "REV"],
+  ["诗篇", "PSA"], ["箴言", "PRO"], ["雅歌", "SNG"],
+  ["撒上", "1SA"], ["撒下", "2SA"], ["王上", "1KI"], ["王下", "2KI"], ["代上", "1CH"], ["代下", "2CH"],
+  ["林前", "1CO"], ["林后", "2CO"], ["帖前", "1TH"], ["帖后", "2TH"], ["提前", "1TI"], ["提后", "2TI"],
+  ["彼前", "1PE"], ["彼后", "2PE"], ["约一", "1JN"], ["约二", "2JN"], ["约三", "3JN"],
+  ["创", "GEN"], ["出", "EXO"], ["利", "LEV"], ["民", "NUM"], ["申", "DEU"], ["书", "JOS"], ["士", "JDG"],
+  ["得", "RUT"], ["拉", "EZR"], ["尼", "NEH"], ["斯", "EST"], ["伯", "JOB"], ["诗", "PSA"], ["箴", "PRO"],
+  ["传", "ECC"], ["歌", "SNG"], ["赛", "ISA"], ["耶", "JER"], ["哀", "LAM"], ["结", "EZK"], ["但", "DAN"],
+  ["何", "HOS"], ["珥", "JOL"], ["摩", "AMO"], ["俄", "OBA"], ["拿", "JON"], ["弥", "MIC"], ["鸿", "NAM"],
+  ["哈", "HAB"], ["番", "ZEP"], ["该", "HAG"], ["亚", "ZEC"], ["玛", "MAL"], ["太", "MAT"], ["可", "MRK"],
+  ["路", "LUK"], ["约", "JHN"], ["徒", "ACT"], ["罗", "ROM"], ["加", "GAL"], ["弗", "EPH"], ["腓", "PHP"],
+  ["西", "COL"], ["多", "TIT"], ["门", "PHM"], ["来", "HEB"], ["雅", "JAS"], ["犹", "JUD"], ["启", "REV"],
+];
 
 function resolveAudioUrl(raw) {
   const s = String(raw || "").trim();
@@ -67,7 +107,6 @@ function cleanLessonTitle(lesson, seriesTeacher) {
 function pickTopLessons(candidates, limit = 2) {
   const valid = candidates.filter((c) => c.u);
   if (valid.length <= limit) return valid;
-  // 优先有逐句文字稿（ts=1）且讲员不重复的代表课
   const sorted = [...valid].sort((a, b) => (b.ts || 0) - (a.ts || 0));
   const picked = [];
   const seenSpeakers = new Set();
@@ -85,6 +124,17 @@ function pickTopLessons(candidates, limit = 2) {
   return picked;
 }
 
+function extractRefChapterFromTitle(title) {
+  const s = String(title || "");
+  for (const [label, osis] of BOOK_ABBREV_PAIRS) {
+    const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp(`(?:^|[（(\\[\\s·])${escaped}\\s*(\\d{1,3})\\s*(?:[:：章篇节\\-—~]|$)`);
+    const m = re.exec(s);
+    if (m) return `${osis}.${Number(m[1])}`;
+  }
+  return null;
+}
+
 function checkExistingIndex() {
   if (!fs.existsSync(OUT_FILE)) {
     console.error(`[companion-index] 缺少 ${OUT_FILE}`);
@@ -100,10 +150,6 @@ function checkExistingIndex() {
 }
 
 function emitSplitPublicFromIndex() {
-  if (!fs.existsSync(OUT_FILE)) {
-    console.error(`[companion-index] 缺少 ${OUT_FILE}`);
-    process.exit(1);
-  }
   const parsed = JSON.parse(fs.readFileSync(OUT_FILE, "utf8"));
   const chapters = parsed?.chapters || {};
   const byBook = new Map();
@@ -137,7 +183,7 @@ if (process.argv.includes("--emit-public")) {
   process.exit(0);
 }
 
-if (!fs.existsSync(CHADAO_INDEX) || !fs.existsSync(TINGDAO_CATALOG)) {
+if (!fs.existsSync(CHADAO_INDEX) || !fs.existsSync(TINGDAO_CATALOG_ZH)) {
   if (fs.existsSync(OUT_FILE)) {
     console.log("[companion-index] 同级源仓库不在当前构建目录，直接复用已提交的 companion-index.json");
     checkExistingIndex();
@@ -148,14 +194,18 @@ if (!fs.existsSync(CHADAO_INDEX) || !fs.existsSync(TINGDAO_CATALOG)) {
 }
 
 const chadaoList = JSON.parse(fs.readFileSync(CHADAO_INDEX, "utf8"));
-const tingdaoData = JSON.parse(fs.readFileSync(TINGDAO_CATALOG, "utf8"));
+const tingdaoZh = JSON.parse(fs.readFileSync(TINGDAO_CATALOG_ZH, "utf8"));
+const tingdaoEn = fs.existsSync(TINGDAO_CATALOG_EN)
+  ? JSON.parse(fs.readFileSync(TINGDAO_CATALOG_EN, "utf8"))
+  : null;
 
 const lessonsByKey = new Map();
-for (const book of tingdaoData.books || []) {
+for (const book of tingdaoZh.books || []) {
   for (const series of book.series || []) {
     for (const lesson of series.lessons || []) {
       if (lesson.key) {
         lessonsByKey.set(lesson.key, {
+          book,
           lesson,
           seriesTeacher: series.shortTeacher || series.teacher || lesson.speakerName || "",
         });
@@ -176,46 +226,45 @@ for (const row of chadaoList) {
   };
 }
 
-let tdMatchedChapters = 0;
-for (const book of tingdaoData.books || []) {
+// 1) 中文旧约/新约书卷精确 chapterView 与整卷回退
+const zhCandidatesByChapter = new Map();
+const zhBookKeyByOsis = new Map();
+
+function pushCandidate(map, chKey, item) {
+  if (!chapters[chKey]) return;
+  if (!map.has(chKey)) map.set(chKey, []);
+  const list = map.get(chKey);
+  if (!list.some((x) => x.k === item.k)) list.push(item);
+}
+
+for (const book of tingdaoZh.books || []) {
   if (book.category !== "旧约" && book.category !== "新约") continue;
   const osis = BOOK_NAME_TO_OSIS[book.name];
   if (!osis) continue;
+  zhBookKeyByOsis.set(osis, book.key);
 
   const cv = book.chapterView;
   if (cv && Array.isArray(cv.chapters) && cv.chapters.length > 0) {
     for (const [chNum, entries] of cv.chapters) {
       const chKey = `${osis}.${Number(chNum)}`;
-      if (!chapters[chKey]) chapters[chKey] = {};
-      const mapped = [];
       for (const entry of entries || []) {
         const lk = entry[0];
         const badge = entry[2] || null;
         const hit = lessonsByKey.get(lk);
         if (!hit) continue;
-        const { lesson, seriesTeacher } = hit;
-        const audioUrl = resolveAudioUrl(lesson.audioUrl);
+        const audioUrl = resolveAudioUrl(hit.lesson.audioUrl);
         if (!audioUrl) continue;
-        mapped.push({
-          k: lesson.key,
-          t: cleanLessonTitle(lesson, seriesTeacher),
-          s: String(lesson.speakerName || seriesTeacher || "").trim(),
+        pushCandidate(zhCandidatesByChapter, chKey, {
+          k: hit.lesson.key,
+          t: cleanLessonTitle(hit.lesson, hit.seriesTeacher),
+          s: String(hit.lesson.speakerName || hit.seriesTeacher || "").trim(),
           u: audioUrl,
-          ...(lesson.tsv ? { ts: 1 } : {}),
+          ...(hit.lesson.tsv ? { ts: 1 } : {}),
           ...(badge ? { b: String(badge) } : {}),
         });
       }
-      if (mapped.length > 0) {
-        chapters[chKey].td = {
-          bk: book.key,
-          total: mapped.length,
-          ls: pickTopLessons(mapped, 2),
-        };
-        tdMatchedChapters++;
-      }
     }
   } else {
-    // 无细分 chapterView 的书卷（如提多书、帖撒罗尼迦前后书等）：提供该卷首讲与书卷入口
     const allBookLessons = [];
     for (const series of book.series || []) {
       for (const lesson of series.lessons || []) {
@@ -231,20 +280,85 @@ for (const book of tingdaoData.books || []) {
         });
       }
     }
-    if (allBookLessons.length > 0) {
-      const top = pickTopLessons(allBookLessons, 1);
-      for (const chKey of Object.keys(chapters)) {
-        if (chKey.startsWith(`${osis}.`) && !chapters[chKey].td) {
-          chapters[chKey].td = {
-            bk: book.key,
-            total: allBookLessons.length,
-            ls: top,
-          };
-          tdMatchedChapters++;
-        }
+    for (const chKey of Object.keys(chapters)) {
+      if (chKey.startsWith(`${osis}.`)) {
+        for (const item of allBookLessons) pushCandidate(zhCandidatesByChapter, chKey, item);
       }
     }
   }
+}
+
+// 2) 主日 / 专题系列 / 听道笔记标题带明确章号出处的中文课补充（如登山宝训 太5-7、诗篇23 等）
+for (const book of tingdaoZh.books || []) {
+  if (book.category === "旧约" || book.category === "新约") continue;
+  for (const series of book.series || []) {
+    for (const lesson of series.lessons || []) {
+      const audioUrl = resolveAudioUrl(lesson.audioUrl);
+      if (!audioUrl) continue;
+      const chKey =
+        extractRefChapterFromTitle(lesson.title) ||
+        extractRefChapterFromTitle(`${book.name} ${lesson.title}`);
+      if (!chKey) continue;
+      pushCandidate(zhCandidatesByChapter, chKey, {
+        k: lesson.key,
+        t: cleanLessonTitle(lesson, series.shortTeacher || series.teacher),
+        s: String(lesson.speakerName || series.shortTeacher || "").trim(),
+        u: audioUrl,
+        ...(lesson.tsv ? { ts: 1 } : {}),
+        ...(book.category === "笔记" ? { b: "听道笔记" } : {}),
+      });
+    }
+  }
+}
+
+for (const [chKey, list] of zhCandidatesByChapter.entries()) {
+  const osis = chKey.split(".")[0];
+  chapters[chKey].td = {
+    bk: zhBookKeyByOsis.get(osis) || "",
+    total: list.length,
+    ls: pickTopLessons(list, 2),
+  };
+}
+
+// 3) 对尚无中文单章讲道的书卷/章节，补入麦克阿瑟英文原声讲道（catalog-en.json）
+if (tingdaoEn && Array.isArray(tingdaoEn.books) && Array.isArray(tingdaoEn.lessons)) {
+  const enBookOsis = (tingdaoEn.books || []).map((b) => {
+    const zhPart = String(b.title || "").split(/[–—-]/).pop()?.trim() || "";
+    return { osis: BOOK_NAME_TO_OSIS[zhPart] || null, key: b.key };
+  });
+  const enCandidatesByChapter = new Map();
+  for (const tuple of tingdaoEn.lessons) {
+    const [key, rawId, bookIdx, , title, , audioRaw] = tuple;
+    const bookMeta = enBookOsis[bookIdx];
+    if (!bookMeta?.osis || !key || !audioRaw) continue;
+    const chMatch = /第(\d+)章/.exec(String(rawId || "")) || /\b(\d{1,3}):\d+/.exec(String(title || ""));
+    if (!chMatch) continue;
+    const chKey = `${bookMeta.osis}.${Number(chMatch[1])}`;
+    if (chapters[chKey]?.td) continue;
+    pushCandidate(enCandidatesByChapter, chKey, {
+      k: String(key),
+      t: String(title || "").replace(/^\d+\.\s*/, "").trim(),
+      s: "John MacArthur",
+      u: resolveAudioUrl(audioRaw),
+      b: "英文原声",
+    });
+  }
+  for (const [chKey, list] of enCandidatesByChapter.entries()) {
+    if (chapters[chKey] && !chapters[chKey].td) {
+      const osis = chKey.split(".")[0];
+      const enBk = enBookOsis.find((x) => x.osis === osis)?.key || "";
+      chapters[chKey].td = {
+        bk: zhBookKeyByOsis.get(osis) || enBk,
+        total: list.length,
+        ls: pickTopLessons(list, 2),
+      };
+    }
+  }
+}
+
+let tdMatchedChapters = 0;
+for (const val of Object.values(chapters)) {
+  if (val.td?.ls?.length) tdMatchedChapters++;
 }
 
 const output = {
@@ -255,7 +369,10 @@ const output = {
 fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
 const serialized = `${JSON.stringify(output)}\n`;
 fs.writeFileSync(OUT_FILE, serialized, "utf8");
+if (fs.existsSync(path.dirname(ANDROID_ASSET_FILE))) {
+  fs.writeFileSync(ANDROID_ASSET_FILE, serialized, "utf8");
+}
 const kb = (Buffer.byteLength(serialized, "utf8") / 1024).toFixed(1);
 console.log(
-  `[companion-index] 已生成 ${OUT_FILE} (${kb} KB, 查到 ${Object.keys(chapters).length} 章, 听到覆盖 ${tdMatchedChapters} 章)`,
+  `[companion-index] 已生成 ${OUT_FILE} (${kb} KB, 查到 ${Object.keys(chapters).length} 章, 听到直接覆盖 ${tdMatchedChapters} 章, 已同步安卓 assets)`,
 );

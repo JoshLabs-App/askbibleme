@@ -1,7 +1,7 @@
 {
   "_note": "android_dir 相对于此文件所在目录（01AskBible/）",
   "app_name": "AskBible.me",
-  "version": "1.0.60",
+  "version": "1.0.61",
   "apk_prefix": "AskBible",
   "bucket": "askbible-media",
   "public_base": "https://media.askbible.me",
@@ -14,11 +14,11 @@
   "min_android": "Android 8.0+",
   "gradle_task": "assembleWeb",
   "apk_rel_path": "app/build/outputs/apk/web/app-web.apk",
-  "notes": "首页支持横屏全屏观看：手机转横，只留风景影片与经文，按钮自动隐去。",
+  "notes": "大幅加快音频起播速度：读经朗读、背景音乐与首页金句点开即响，支持本地缓存免流量秒开。",
   "changelog": [
-    "首页可以横屏全屏：转过手机，底栏和状态栏自动收起，只留影片与经文",
-    "横屏时轻点画面，右侧出现音乐、朗读、境况按钮，3 秒后自动隐去",
-    "旋转屏幕不再重新加载，影片与播放不中断"
+    "读经朗读、背景音乐与首页金句起播缓冲大幅缩短，点开更快出声",
+    "新增本地音频缓存与下一首/下一句预热，听过的章节与曲目秒开",
+    "媒体线路默认切换至高速边缘缓存节点，弱网与跨区加载更稳"
   ],
   "intro": "安静地读经、听读，在圣经全景中认识书卷与经文脉络。",
   "icon_image": "apps/askbible-ios/AskBible/Assets.xcassets/AppIcon.appiconset/App-Icon-1024x1024@1x.png"

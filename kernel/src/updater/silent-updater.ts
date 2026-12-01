@@ -171,13 +171,18 @@ export async function manualCheckForUpdate(forceImmediateReload = false): Promis
       readyToSwap: hasNew,
     };
     if (hasNew) {
+      // 立即在后台将新包原子写入 active.json，严禁在用户阅读中途强刷页面；
+      // 仅当用户在设置抽屉手动点击「检查更新」(forceImmediateReload) 或切入后台/下次打开时无感切换
       await platformBridge
         .call("pack.commitSwap", res.pendingBundleId ? { bundleId: res.pendingBundleId } : undefined)
         .catch(() => {});
-      if (forceImmediateReload || canSwapSafely()) {
+      if (forceImmediateReload || (document.hidden && canSwapSafely())) {
         notifyListeners();
         void executeSilentSwap();
         return { ...state };
+      }
+      if (!document.hasFocus()) {
+        scheduleBlurSwapIfIdle();
       }
     } else if (forceImmediateReload && !isNativeShell()) {
       window.location.reload();
@@ -212,8 +217,9 @@ export function startSilentUpdater(): () => void {
       readyToSwap: true,
     };
     notifyListeners();
+    // 立即落盘激活，下次打开或退到后台时 0ms 无感切换，当前屏幕绝不闪烁重载
     void platformBridge.call("pack.commitSwap", { bundleId }).catch(() => {});
-    if (canSwapSafely()) {
+    if (document.hidden && canSwapSafely()) {
       void executeSilentSwap();
     } else if (!document.hasFocus()) {
       scheduleBlurSwapIfIdle();

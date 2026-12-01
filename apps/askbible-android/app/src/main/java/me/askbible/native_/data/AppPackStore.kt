@@ -30,7 +30,8 @@ object AppPackStore {
     private const val KEY_LAST_ERROR = "last_error"
     private const val KEY_BAD_BUNDLES = "bad_bundle_ids"
     const val CHECK_INTERVAL_MS = 30L * 60L * 1000L
-    private const val FOREGROUND_COOLDOWN_MS = 30_000L
+    @Volatile
+    private var refreshing = false
     private const val BUILTIN_ASSET_DIR = "app-pack"
 
     private val lock = Any()
@@ -278,16 +279,19 @@ object AppPackStore {
 
         val sp = appCtx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
-        if (!force && now - sp.getLong(KEY_LAST_CHECK_MS, 0L) < FOREGROUND_COOLDOWN_MS) {
-            val pending = pendingBundleId(appCtx)
-            return RefreshResult(
-                reachable = true,
-                bundleId = activeSnapshot(appCtx)?.manifest?.bundleId,
-                downloadedFiles = 0,
-                reusedFiles = 0,
-                readyToSwap = pending != null,
-            )
+        synchronized(lock) {
+            if (refreshing) {
+                return RefreshResult(
+                    reachable = true,
+                    bundleId = activeSnapshot(appCtx)?.manifest?.bundleId,
+                    downloadedFiles = 0,
+                    reusedFiles = 0,
+                    readyToSwap = pendingBundleId(appCtx) != null,
+                )
+            }
+            refreshing = true
         }
+        try {
 
         val manifest = fetchManifest() ?: run {
             sp.edit().putString(KEY_LAST_ERROR, "manifest_unreachable").apply()
@@ -446,6 +450,9 @@ object AppPackStore {
             reusedFiles = reusedCount,
             readyToSwap = ok,
         )
+        } finally {
+            synchronized(lock) { refreshing = false }
+        }
     }
 
     /**

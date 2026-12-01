@@ -14,7 +14,7 @@ final class AppPackStore: @unchecked Sendable {
     static let manifestFileName = "pack-manifest.json"
     static let activeStateFileName = "active.json"
     static let checkInterval: TimeInterval = 30 * 60
-    static let foregroundCooldown: TimeInterval = 30
+    static let foregroundCooldown: TimeInterval = 0
     static let readyToSwapNotification = Notification.Name("askbible.apppack.readyToSwap")
 
     private let rootDirectory: URL

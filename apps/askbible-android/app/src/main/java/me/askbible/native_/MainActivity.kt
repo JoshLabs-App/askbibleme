@@ -216,17 +216,31 @@ private fun RootScreen() {
     // 下载型译本（KJV）的下载器；在线译本逐章抓取见 RemoteChapterStore
     val downloader = remember { TranslationDownloader(context) }
     var reloadToken by remember { mutableIntStateOf(0) }
-    androidx.compose.runtime.DisposableEffect(context) {
+    var pendingBackgroundReload by remember { mutableStateOf(false) }
+    val rootLifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(context, rootLifecycleOwner) {
         val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
         val listener: (String) -> Unit = { _ ->
             mainHandler.post {
                 if (tab == ShellTab.HOME || tab == ShellTab.MUSIC) {
                     reloadToken += 1
+                } else {
+                    pendingBackgroundReload = true
                 }
             }
         }
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP && pendingBackgroundReload) {
+                pendingBackgroundReload = false
+                reloadToken += 1
+            }
+        }
         AppPackStore.addReadyToSwapListener(listener)
-        onDispose { AppPackStore.removeReadyToSwapListener(listener) }
+        rootLifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            AppPackStore.removeReadyToSwapListener(listener)
+            rootLifecycleOwner.lifecycle.removeObserver(observer)
+        }
     }
     val storedTranslation = remember { translationPrefs.read() }
     var translation by remember { mutableStateOf(storedTranslation.primary) }

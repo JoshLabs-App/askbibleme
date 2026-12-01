@@ -264,6 +264,19 @@ private fun ArrowUpRightGlyph(color: Color) {
     }
 }
 
+@Composable
+private fun ChevronVerticalGlyph(up: Boolean, color: Color) {
+    Canvas(Modifier.size(13.dp)) {
+        val w = size.width
+        val h = size.height
+        val sw = 1.75.dp.toPx()
+        val yEdge = if (up) h * 0.66f else h * 0.34f
+        val yTip = if (up) h * 0.32f else h * 0.68f
+        drawLine(color, Offset(w * 0.2f, yEdge), Offset(w * 0.5f, yTip), strokeWidth = sw, cap = StrokeCap.Round)
+        drawLine(color, Offset(w * 0.5f, yTip), Offset(w * 0.8f, yEdge), strokeWidth = sw, cap = StrokeCap.Round)
+    }
+}
+
 private fun formatSecClock(ms: Long): String {
     val sec = (ms / 1000L).coerceAtLeast(0L)
     val m = sec / 60L
@@ -271,10 +284,64 @@ private fun formatSecClock(ms: Long): String {
     return "$m:${s.toString().padStart(2, '0')}"
 }
 
+private const val TINGDAO_PACKAGE = "app.joshlabs.tingdao"
+private const val TINGDAO_INSTALL_URL = "https://td-media.askbible.me/download.html"
+private const val CHADAO_PACKAGE = "app.joshlabs.chadao"
+private const val CHADAO_INSTALL_URL = "https://cd.askbible.me/download"
+
+private fun isPackageInstalled(ctx: Context, pkg: String): Boolean {
+    val foundByInfo = runCatching {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            ctx.packageManager.getPackageInfo(pkg, android.content.pm.PackageManager.PackageInfoFlags.of(0))
+        } else {
+            @Suppress("DEPRECATION")
+            ctx.packageManager.getPackageInfo(pkg, 0)
+        }
+        true
+    }.getOrDefault(false)
+    return foundByInfo || ctx.packageManager.getLaunchIntentForPackage(pkg) != null
+}
+
 private fun openExternalUrl(ctx: Context, url: String) {
     runCatching {
         ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
+}
+
+private fun openTingdaoOrInstall(
+    ctx: Context,
+    queryWithoutLeadingQuestionMark: String,
+) {
+    if (isPackageInstalled(ctx, TINGDAO_PACKAGE)) {
+        val deepUri = Uri.parse("tingdao://open?$queryWithoutLeadingQuestionMark")
+        val deepIntent = Intent(Intent.ACTION_VIEW, deepUri).apply {
+            setPackage(TINGDAO_PACKAGE)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        val openedDeep = runCatching { ctx.startActivity(deepIntent); true }.getOrDefault(false)
+        if (openedDeep) return
+        val launchIntent = ctx.packageManager.getLaunchIntentForPackage(TINGDAO_PACKAGE)?.apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            putExtra("tingdao_deep_url", "https://td.askbible.me/index.html?$queryWithoutLeadingQuestionMark")
+        }
+        if (launchIntent != null && runCatching { ctx.startActivity(launchIntent); true }.getOrDefault(false)) {
+            return
+        }
+    }
+    openExternalUrl(ctx, TINGDAO_INSTALL_URL)
+}
+
+private fun openChadaoOrInstall(ctx: Context, bookId: String, chapter: Int, refParam: String) {
+    if (isPackageInstalled(ctx, CHADAO_PACKAGE)) {
+        val launchIntent = ctx.packageManager.getLaunchIntentForPackage(CHADAO_PACKAGE)?.apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            putExtra("chadao_deep_hash", "#/${bookId.uppercase()}/$chapter?tab=study&from=askbible&ref=$refParam")
+        }
+        if (launchIntent != null && runCatching { ctx.startActivity(launchIntent); true }.getOrDefault(false)) {
+            return
+        }
+    }
+    openExternalUrl(ctx, CHADAO_INSTALL_URL)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -293,6 +360,7 @@ fun CompanionModulesSection(
     val tingdaoOn = CompanionModulesPrefs.tingdao
     val anyOn = chadaoOn || tingdaoOn
     var data by remember(bookId, chapter) { mutableStateOf<CompanionChapterData?>(null) }
+    var sermonsExpanded by remember(bookId, chapter) { mutableStateOf(false) }
 
     LaunchedEffect(bookId, chapter, anyOn) {
         if (anyOn) {
@@ -421,10 +489,7 @@ fun CompanionModulesSection(
                 Row(
                     Modifier
                         .clickableNoRipple {
-                            openExternalUrl(
-                                ctx,
-                                "https://cd.askbible.me/app/#/${bookId.uppercase()}/$chapter?tab=study&from=askbible&ref=$refParam",
-                            )
+                            openChadaoOrInstall(ctx, bookId, chapter, refParam)
                         }
                         .padding(top = 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -459,7 +524,10 @@ fun CompanionModulesSection(
                     fontWeight = FontWeight.SemiBold,
                 )
                 if (td != null && td.lessons.isNotEmpty()) {
-                    td.lessons.forEach { lesson ->
+                    val defaultCount = 3
+                    val hasMoreToExpand = td.lessons.size > defaultCount
+                    val visibleLessons = if (sermonsExpanded) td.lessons else td.lessons.take(defaultCount)
+                    visibleLessons.forEach { lesson ->
                         val pKey = "td:${lesson.key}"
                         val isCurrent = sermonPlayer?.currentKey == pKey
                         val isPlayingNow = isCurrent && sermonPlayer?.isPlaying == true
@@ -467,8 +535,8 @@ fun CompanionModulesSection(
                             "&t=${(sermonPlayer?.positionMs ?: 0L) / 1000L}"
                         } else ""
                         val enQuery = if (lesson.badge == "英文原声") "&en=1" else ""
-                        val transcriptUrl =
-                            "https://td.askbible.me/?l=${Uri.encode(lesson.key)}&from=askbible&ref=$refParam$seekSec$enQuery&open=transcript"
+                        val transcriptQuery =
+                            "l=${Uri.encode(lesson.key)}&from=askbible&ref=$refParam$seekSec$enQuery&open=transcript"
 
                         val metaParts = buildList {
                             if (lesson.speaker.isNotBlank()) add(locale.zh(lesson.speaker))
@@ -477,6 +545,19 @@ fun CompanionModulesSection(
                                 add("${formatSecClock(sermonPlayer?.positionMs ?: 0L)} / ${formatSecClock(sermonPlayer?.durationMs ?: 0L)}")
                             } else if (lesson.hasTranscript) {
                                 add(AppLocale.pick("附文字版", "Transcript", locale))
+                            }
+                        }
+
+                        val toggleLessonPlay = {
+                            if (isPlayingNow) {
+                                sermonPlayer?.pause()
+                            } else {
+                                sermonPlayer?.play(
+                                    key = pKey,
+                                    url = lesson.audioUrl,
+                                    title = locale.zh(lesson.title),
+                                    artist = locale.zh(lesson.speaker),
+                                )
                             }
                         }
 
@@ -495,18 +576,7 @@ fun CompanionModulesSection(
                                     .clip(CircleShape)
                                     .background(if (isPlayingNow) ink else accent.copy(alpha = 0.16f))
                                     .border(1.dp, if (isPlayingNow) ink else theme.borderStrong.toColor(), CircleShape)
-                                    .clickableNoRipple {
-                                        if (isPlayingNow) {
-                                            sermonPlayer?.pause()
-                                        } else {
-                                            sermonPlayer?.play(
-                                                key = pKey,
-                                                url = lesson.audioUrl,
-                                                title = locale.zh(lesson.title),
-                                                artist = locale.zh(lesson.speaker),
-                                            )
-                                        }
-                                    },
+                                    .clickableNoRipple { toggleLessonPlay() },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 MaterialIcon(
@@ -516,7 +586,11 @@ fun CompanionModulesSection(
                                 )
                             }
                             Spacer(Modifier.width(10.dp))
-                            Column(Modifier.weight(1f)) {
+                            Column(
+                                Modifier
+                                    .weight(1f)
+                                    .clickableNoRipple { toggleLessonPlay() },
+                            ) {
                                 Text(
                                     locale.zh(lesson.title),
                                     color = ink,
@@ -543,7 +617,7 @@ fun CompanionModulesSection(
                                     .border(1.dp, theme.border.toColor(), CircleShape)
                                     .clickableNoRipple {
                                         if (sermonPlayer?.isPlaying == true) sermonPlayer.pause()
-                                        openExternalUrl(ctx, transcriptUrl)
+                                        openTingdaoOrInstall(ctx, transcriptQuery)
                                     }
                                     .padding(horizontal = 10.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -559,14 +633,41 @@ fun CompanionModulesSection(
                             }
                         }
                     }
-                    if (td.total > td.lessons.size && td.bookKey.isNotBlank()) {
+                    if (hasMoreToExpand) {
+                        val remainCount = td.lessons.size - defaultCount
                         Box(Modifier.fillMaxWidth().height(0.5.dp).background(theme.border.toColor()))
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickableNoRipple { sermonsExpanded = !sermonsExpanded }
+                                .padding(vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            Text(
+                                if (sermonsExpanded) {
+                                    AppLocale.pick("收起更多讲道", "Show fewer sermons", locale)
+                                } else {
+                                    AppLocale.pick(
+                                        "展开更多讲道（还有 $remainCount 篇）",
+                                        "Show $remainCount more sermons",
+                                        locale,
+                                    )
+                                },
+                                color = accent,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
+                            )
+                            ChevronVerticalGlyph(up = sermonsExpanded, color = accent)
+                        }
+                    }
+                    if (sermonsExpanded && td.total > td.lessons.size && td.bookKey.isNotBlank()) {
                         Row(
                             Modifier.clickableNoRipple {
                                 if (sermonPlayer?.isPlaying == true) sermonPlayer.pause()
-                                openExternalUrl(
+                                openTingdaoOrInstall(
                                     ctx,
-                                    "https://td.askbible.me/?b=${Uri.encode(td.bookKey)}&ch=$chapter&from=askbible&ref=$refParam",
+                                    "b=${Uri.encode(td.bookKey)}&ch=$chapter&from=askbible&ref=$refParam",
                                 )
                             },
                             verticalAlignment = Alignment.CenterVertically,
@@ -589,7 +690,7 @@ fun CompanionModulesSection(
                     Row(
                         Modifier.clickableNoRipple {
                             if (sermonPlayer?.isPlaying == true) sermonPlayer.pause()
-                            openExternalUrl(ctx, "https://td.askbible.me/?from=askbible&ref=$refParam")
+                            openTingdaoOrInstall(ctx, "from=askbible&ref=$refParam")
                         },
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),

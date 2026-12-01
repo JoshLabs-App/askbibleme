@@ -68,6 +68,23 @@ function SfArrowUpRightIcon() {
   );
 }
 
+function SfChevronVerticalIcon({ up }: { up: boolean }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {up ? <path d="m18 15-6-6-6 6" /> : <path d="m6 9 6 6 6-6" />}
+    </svg>
+  );
+}
+
+const TINGDAO_ANDROID_INSTALL_URL = "https://td-media.askbible.me/download.html";
+
+function buildTingdaoWebOrIntentHref(queryWithoutLeadingQuestionMark: string): string {
+  if (typeof navigator !== "undefined" && /\bAndroid\b/i.test(navigator.userAgent)) {
+    return `intent://open?${queryWithoutLeadingQuestionMark}#Intent;scheme=tingdao;package=app.joshlabs.tingdao;S.browser_fallback_url=${encodeURIComponent(TINGDAO_ANDROID_INSTALL_URL)};end`;
+  }
+  return `https://td.askbible.me/?${queryWithoutLeadingQuestionMark}&install_if_missing=1`;
+}
+
 function formatClock(sec: number): string {
   if (!Number.isFinite(sec) || sec < 0) return "0:00";
   const total = Math.floor(sec);
@@ -89,12 +106,17 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
   } = useMusicShellPlayback();
 
   const [entry, setEntry] = useState<CompanionChapterEntry | null>(null);
+  const [sermonsExpanded, setSermonsExpanded] = useState(false);
   const anyEnabled = prefs.chadao || prefs.tingdao;
 
   const zhText = useCallback(
     (text: string) => (locale === "zh-TW" ? toZhTwText(text) : text),
     [locale],
   );
+
+  useEffect(() => {
+    setSermonsExpanded(false);
+  }, [bookId, chapter]);
 
   useEffect(() => {
     if (!anyEnabled) return;
@@ -248,12 +270,13 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
           {td && td.ls.length > 0 ? (
             <>
               <div className="read-companion-sermon-list">
-                {td.ls.map((lesson) => {
+                {(sermonsExpanded ? td.ls : td.ls.slice(0, 3)).map((lesson) => {
                   const isCurrent = Boolean(effectiveSrc && shellPlaybackUrlsEqual(effectiveSrc, lesson.u));
                   const isPlayingNow = isCurrent && playing;
                   const seekQuery = isCurrent && currentSec > 3 ? `&t=${Math.floor(currentSec)}` : "";
                   const enQuery = lesson.b === "英文原声" ? "&en=1" : "";
-                  const transcriptHref = `https://td.askbible.me/?l=${encodeURIComponent(lesson.k)}&from=askbible&ref=${encodeURIComponent(refParam)}${seekQuery}${enQuery}&open=transcript`;
+                  const transcriptQuery = `l=${encodeURIComponent(lesson.k)}&from=askbible&ref=${encodeURIComponent(refParam)}${seekQuery}${enQuery}&open=transcript`;
+                  const transcriptHref = `https://td.askbible.me/?${transcriptQuery}&install_if_missing=1`;
                   const metaParts = [
                     lesson.s ? zhText(lesson.s) : "",
                     lesson.b ? zhText(lesson.b) : "",
@@ -285,17 +308,26 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
                       >
                         {isPlayingNow ? <SfPauseIcon /> : <SfPlayIcon />}
                       </button>
-                      <div className="read-companion-sermon-main">
-                        <p className="read-companion-sermon-title">{zhText(lesson.t)}</p>
+                      <button
+                        type="button"
+                        className="read-companion-sermon-main read-companion-sermon-main-btn"
+                        onClick={() => handleToggleSermonPlay(lesson)}
+                      >
+                        <span className="read-companion-sermon-title">{zhText(lesson.t)}</span>
                         {metaParts.length > 0 ? (
-                          <p className="read-companion-sermon-meta">{metaParts.join(" · ")}</p>
+                          <span className="read-companion-sermon-meta">{metaParts.join(" · ")}</span>
                         ) : null}
-                      </div>
+                      </button>
                       <a
                         href={transcriptHref}
                         className="read-companion-ext-link"
-                        onClick={() => {
+                        onClick={(ev) => {
                           if (playing) pausePlayback();
+                          const targetHref = buildTingdaoWebOrIntentHref(transcriptQuery);
+                          if (targetHref !== transcriptHref) {
+                            ev.preventDefault();
+                            window.location.href = targetHref;
+                          }
                         }}
                       >
                         <span>{locale === "en" ? "Transcript & Notes" : zhText("文稿与笔记")}</span>
@@ -305,32 +337,63 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
                   );
                 })}
               </div>
-              {td.total > td.ls.length && td.bk ? (
+              {td.ls.length > 3 ? (
                 <div className="read-companion-card-foot">
-                  <a
-                    href={`https://td.askbible.me/?b=${encodeURIComponent(td.bk)}&ch=${chapter}&from=askbible&ref=${encodeURIComponent(refParam)}`}
-                    className="read-companion-foot-link"
-                    onClick={() => {
-                      if (playing) pausePlayback();
-                    }}
+                  <button
+                    type="button"
+                    className="read-companion-expand-btn"
+                    aria-expanded={sermonsExpanded}
+                    onClick={() => setSermonsExpanded((prev) => !prev)}
                   >
                     <span>
-                      {locale === "en"
-                        ? `All ${td.total} sermons for this chapter in Tingdao`
-                        : zhText(`在听到查看本章全部 ${td.total} 篇讲道`)}
+                      {sermonsExpanded
+                        ? locale === "en"
+                          ? "Show fewer sermons"
+                          : zhText("收起更多讲道")
+                        : locale === "en"
+                          ? `Show ${td.ls.length - 3} more sermons`
+                          : zhText(`展开更多讲道（还有 ${td.ls.length - 3} 篇）`)}
                     </span>
-                    <SfArrowUpRightIcon />
-                  </a>
+                    <SfChevronVerticalIcon up={sermonsExpanded} />
+                  </button>
+                  {sermonsExpanded && td.total > td.ls.length && td.bk ? (
+                    <a
+                      href={`https://td.askbible.me/?b=${encodeURIComponent(td.bk)}&ch=${chapter}&from=askbible&ref=${encodeURIComponent(refParam)}&install_if_missing=1`}
+                      className="read-companion-foot-link"
+                      onClick={(ev) => {
+                        if (playing) pausePlayback();
+                        const q = `b=${encodeURIComponent(td.bk)}&ch=${chapter}&from=askbible&ref=${encodeURIComponent(refParam)}`;
+                        const targetHref = buildTingdaoWebOrIntentHref(q);
+                        if (targetHref.startsWith("intent://")) {
+                          ev.preventDefault();
+                          window.location.href = targetHref;
+                        }
+                      }}
+                    >
+                      <span>
+                        {locale === "en"
+                          ? `All ${td.total} sermons in Tingdao`
+                          : zhText(`在听到查看本章全部 ${td.total} 篇讲道`)}
+                      </span>
+                      <SfArrowUpRightIcon />
+                    </a>
+                  ) : null}
                 </div>
               ) : null}
             </>
           ) : (
             <div className="read-companion-card-foot" style={{ marginTop: 0, paddingTop: 0, borderTop: 0 }}>
               <a
-                href={`https://td.askbible.me/?from=askbible&ref=${encodeURIComponent(refParam)}`}
+                href={`https://td.askbible.me/?from=askbible&ref=${encodeURIComponent(refParam)}&install_if_missing=1`}
                 className="read-companion-foot-link"
-                onClick={() => {
+                onClick={(ev) => {
                   if (playing) pausePlayback();
+                  const q = `from=askbible&ref=${encodeURIComponent(refParam)}`;
+                  const targetHref = buildTingdaoWebOrIntentHref(q);
+                  if (targetHref.startsWith("intent://")) {
+                    ev.preventDefault();
+                    window.location.href = targetHref;
+                  }
                 }}
               >
                 <span>

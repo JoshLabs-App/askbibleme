@@ -11,6 +11,12 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <!-- Android 11+ 包可见性声明：检测本机是否已安装「听到」「查到」，已装直调打开、未装直跳安装页 -->
+    <queries>
+        <package android:name="app.joshlabs.tingdao" />
+        <package android:name="app.joshlabs.chadao" />
+    </queries>
+
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"

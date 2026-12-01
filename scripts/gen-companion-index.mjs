@@ -316,7 +316,7 @@ for (const [chKey, list] of zhCandidatesByChapter.entries()) {
   chapters[chKey].td = {
     bk: zhBookKeyByOsis.get(osis) || "",
     total: list.length,
-    ls: pickTopLessons(list, 2),
+    ls: pickTopLessons(list, 24),
   };
 }
 
@@ -350,7 +350,7 @@ if (tingdaoEn && Array.isArray(tingdaoEn.books) && Array.isArray(tingdaoEn.lesso
       chapters[chKey].td = {
         bk: zhBookKeyByOsis.get(osis) || enBk,
         total: list.length,
-        ls: pickTopLessons(list, 2),
+        ls: pickTopLessons(list, 24),
       };
     }
   }

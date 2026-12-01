@@ -168,7 +168,19 @@
   min-width: 0;
 }
 
+.read-companion-sermon-main-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
 .read-companion-sermon-title {
+  display: block;
   margin: 0;
   font-size: 0.875rem;
   font-weight: 600;
@@ -178,6 +190,7 @@
 }
 
 .read-companion-sermon-meta {
+  display: block;
   margin: 0.15rem 0 0;
   font-size: 0.76rem;
   line-height: 1.35;
@@ -227,6 +240,23 @@
 }
 
 .read-companion-foot-link:hover {
+  text-decoration: underline;
+}
+
+.read-companion-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ab-accent-ink);
+  cursor: pointer;
+}
+
+.read-companion-expand-btn:hover {
   text-decoration: underline;
 }
 

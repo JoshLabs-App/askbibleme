@@ -130,6 +130,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
   }, [plan.prefs.planId]);
 
   useEffect(() => {
+    if (!plan.hydrated) return;
     let cancelled = false;
     if (browsePayloadRef.current == null) setBrowseLoading(true);
     void loadReadingPlanPayloadAtAhead(plan.prefs, contentAhead, {
@@ -146,7 +147,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [contentAhead, plan.calendarEpochDay, plan.dayCount, plan.prefs]);
+  }, [contentAhead, plan.calendarEpochDay, plan.dayCount, plan.hydrated, plan.prefs]);
 
   const queue = useMemo((): QueueItem[] => {
     const titleFor = (bookId: string, chapter: number) =>
@@ -423,7 +424,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
   );
 
   const weekStrip = useMemo(() => {
-    const today = new Date();
+    const today = plan.hydrated ? new Date() : new Date(2026, 0, 1);
     today.setHours(0, 0, 0, 0);
     const viewDate = new Date(today);
     viewDate.setDate(today.getDate() + viewAhead);
@@ -457,7 +458,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
         : `${viewDate.getFullYear()}年${viewDate.getMonth() + 1}月`;
 
     return { days, weekDoneCount, monthTitle };
-  }, [listenedDates, locale, viewAhead]);
+  }, [listenedDates, locale, plan.hydrated, viewAhead]);
 
   const trackMeta =
     queue.length > 0
@@ -496,8 +497,14 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
               {pickPlanCopy("今日同行", "Today's Walk", locale)}
             </h1>
             <p className="mt-0.5 truncate text-[12.5px] text-[#75614B] dark:text-[#A99A84]">
-              {planName}
-              {dayMeta ? ` · ${dayMeta}` : ""}
+              {plan.hydrated ? (
+                <>
+                  {planName}
+                  {dayMeta ? ` · ${dayMeta}` : ""}
+                </>
+              ) : (
+                "\u00A0"
+              )}
             </p>
           </div>
           <Link

@@ -170,6 +170,23 @@
 - `L7` — `export type ScriptureBookNote`
 - `L17` — `export const scriptureBookNotes`
 
+### `components/bible/ReadPlanPlayClient.tsx`（共 806 行）
+- `L68` — `function pickPlanCopy`
+- `L74` — `const WEEKDAY_LABELS_ZH`
+- `L75` — `const WEEKDAY_LABELS_EN`
+- `L78` — `export function ReadPlanPlayClient`
+- `L260` — `markViewDateListened` (callback/handler)
+- `L267` — `syncPlanPlayAudioSession` (callback/handler)
+- `L289` — `playAtIndex` (callback/handler)
+- `L334` — `onTogglePlay` (callback/handler)
+- `L361` — `onNext` (callback/handler)
+- `L370` — `onSelectCalendarAhead` (callback/handler)
+- `L375` — `openDevotionalCatalog` (callback/handler)
+- `L384` — `closeDevotionalCatalog` (callback/handler)
+- `L406` — `onConfirmDay` (callback/handler)
+- `L417` — `onReadChapter` (callback/handler)
+- `L771` — `function PlanPlayPinnedBottomDock`
+
 ---
 
 ## 3. Cloudflare Workers & D1 数据库全图

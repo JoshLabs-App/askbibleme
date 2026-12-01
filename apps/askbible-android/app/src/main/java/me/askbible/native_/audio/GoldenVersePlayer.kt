@@ -40,12 +40,9 @@ class GoldenVersePlayer(context: Context) {
     var wantsPlayback: () -> Boolean = { false }
 
     private val player: ExoPlayer = ExoPlayer.Builder(context)
+        .setLoadControl(AudioFastStart.loadControl())
         .setMediaSourceFactory(
-            DefaultMediaSourceFactory(
-                DefaultHttpDataSource.Factory()
-                    .setUserAgent(MusicAudioSource.USER_AGENT)
-                    .setAllowCrossProtocolRedirects(true)
-            )
+            AudioFastStart.mediaSourceFactory(context, MusicAudioSource.USER_AGENT)
         )
         .build()
     private val mediaSession = PlaybackSessions.createSession(context, player, "golden")

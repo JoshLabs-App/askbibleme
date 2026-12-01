@@ -66,6 +66,7 @@ class HomeVerseController(private val context: Context, private val scope: Corou
     private var rotation: Job? = null
     private var gap: Job? = null
     private var sleep: Job? = null
+    private var prefetchedNextKey: String? = null
 
     init {
         player.onEnded = { scheduleAdvanceAfterGap() }
@@ -138,9 +139,20 @@ class HomeVerseController(private val context: Context, private val scope: Corou
         player.play(url, verse.reference)
     }
 
+    private fun warmVerseAudio(key: String) {
+        val url = GoldenVerseAudioSource.remoteUrl(key, audioTranslationId) ?: return
+        me.askbible.native_.audio.AudioFastStart.prefetchHead(appContext, url, me.askbible.native_.data.MusicAudioSource.USER_AGENT)
+    }
+
     private fun scheduleAdvanceAfterGap() {
         if (!voiceOn) return
         gap?.cancel()
+        val now = System.currentTimeMillis().toDouble()
+        val upcoming = HomeVersePool.pickNext(entries, memory, now) { Random.nextDouble() }
+        if (upcoming.isNotEmpty()) {
+            prefetchedNextKey = upcoming
+            warmVerseAudio(upcoming)
+        }
         gap = scope.launch(Dispatchers.Main) {
             delay(GAP_MS)
             if (voiceOn) advance(play = true)
@@ -164,7 +176,8 @@ class HomeVerseController(private val context: Context, private val scope: Corou
     /** 选下一句、更新记忆、换显示；play 为 true 时接着朗读 */
     fun advance(play: Boolean) {
         val now = System.currentTimeMillis().toDouble()
-        val next = HomeVersePool.pickNext(entries, memory, now) { Random.nextDouble() }
+        val next = prefetchedNextKey?.also { prefetchedNextKey = null }
+            ?: HomeVersePool.pickNext(entries, memory, now) { Random.nextDouble() }
         if (next.isEmpty()) return
         HomeVersePool.advanceMemory(memory, next, now)
         saveMemory(memory)
@@ -172,7 +185,7 @@ class HomeVerseController(private val context: Context, private val scope: Corou
         verse = resolve(next) ?: GoldenVerse.SAMPLE
         me.askbible.native_.widget.DailyVerseWidget.push(appContext, verse.text, verse.reference, next)
         fetchRemoteIfNeeded(next)
-        if (play) playCurrent()
+        if (play) playCurrent() else warmVerseAudio(next)
     }
 
     private fun resolve(key: String): GoldenVerse? {

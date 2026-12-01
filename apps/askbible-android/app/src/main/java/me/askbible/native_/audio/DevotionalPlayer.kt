@@ -38,12 +38,9 @@ class DevotionalPlayer(context: Context, private val scope: CoroutineScope) {
     var onStopped: (() -> Unit)? = null
 
     private val player: ExoPlayer = ExoPlayer.Builder(context)
+        .setLoadControl(AudioFastStart.loadControl())
         .setMediaSourceFactory(
-            DefaultMediaSourceFactory(
-                DefaultHttpDataSource.Factory()
-                    .setUserAgent(MusicAudioSource.USER_AGENT)
-                    .setAllowCrossProtocolRedirects(true)
-            )
+            AudioFastStart.mediaSourceFactory(context, MusicAudioSource.USER_AGENT)
         )
         .build()
     private val mediaSession = PlaybackSessions.createSession(context, player, "devotional")

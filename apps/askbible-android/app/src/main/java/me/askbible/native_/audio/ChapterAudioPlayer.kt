@@ -72,13 +72,10 @@ class ChapterAudioPlayer(context: Context, private val scope: CoroutineScope) {
     private val timingDb = VerseTimingDatabase.open(context)
 
     private val player: ExoPlayer = ExoPlayer.Builder(context)
+        .setLoadControl(AudioFastStart.loadControl())
         .setMediaSourceFactory(
-            DefaultMediaSourceFactory(
-                DefaultHttpDataSource.Factory()
-                    // fhl.net 需要这个 UA，与 iOS / RN 侧一致
-                    .setUserAgent("AskBible.me/1.0 (Android ExoPlayer)")
-                    .setAllowCrossProtocolRedirects(true)
-            )
+            // fhl.net 需要这个 UA，与 iOS / RN 侧一致
+            AudioFastStart.mediaSourceFactory(context, "AskBible.me/1.0 (Android ExoPlayer)")
         )
         .build()
 

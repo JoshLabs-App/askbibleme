@@ -9,7 +9,7 @@
 
 | 业务域 | 前端视图与状态（`app/*` / `components/*` / `hooks/*`） | 数据逻辑与后端（`lib/*` / `workers/*` / `tools/*`） | 验证命令 / 单测 |
 | :--- | :--- | :--- | :--- |
-| **三路音频与壳层播放（音乐 · 读经 · 金句）** | 壳层播放核：`components/music/music-shell-playback-types.ts`(164L) · `components/music/MusicShellPlaybackContext.tsx`(513L) · `components/music/use-music-shell-audio-events.ts`(162L) · `components/music/use-music-shell-media-session.ts`(208L) · `components/music/use-music-shell-persistence.ts`(354L) · `components/music/use-music-shell-scripture-and-ended.ts`(606L) · `components/music/use-music-shell-sleep-and-hooks.ts`(131L)<br>全屏音乐页：`components/music/AmbientBackdrop.tsx`(168L) · `components/music/DeviceMusicLibrarySection.tsx`(256L) · `components/music/music-home-album-theme.ts`(39L) · `components/music/MusicAlbumGlyph.tsx`(35L) · `components/music/MusicHomeBackdropScene.tsx`(279L) · `components/music/MusicHomeClient.tsx`(947L) · `components/music/MusicHomeIcons.tsx`(92L) · `components/music/MusicHomeProgressBar.tsx`(81L) · `components/music/MusicHomeQueue.tsx`(229L) · `components/music/MusicHomeTransportButtonRow.tsx`(93L) · `components/music/MusicHomeVisuals.tsx`(567L) | 默认「安静」曲池：`lib/music-companion/*`<br>专辑推进：`lib/music/album-playback.ts` · `lib/music/shell-music-advance.ts`<br>媒体锁屏桥：`lib/music/shell-media-session-web.ts` | `npm test`<br>`npm run check:chapter-audio` |
+| **三路音频与壳层播放（音乐 · 读经 · 金句）** | 壳层播放核：`components/music/music-shell-playback-types.ts`(161L) · `components/music/MusicShellPlaybackContext.tsx`(515L) · `components/music/use-music-shell-audio-events.ts`(162L) · `components/music/use-music-shell-media-session.ts`(208L) · `components/music/use-music-shell-persistence.ts`(354L) · `components/music/use-music-shell-scripture-and-ended.ts`(646L) · `components/music/use-music-shell-sleep-and-hooks.ts`(131L)<br>全屏音乐页：`components/music/AmbientBackdrop.tsx`(168L) · `components/music/DeviceMusicLibrarySection.tsx`(256L) · `components/music/music-home-album-theme.ts`(39L) · `components/music/MusicAlbumGlyph.tsx`(35L) · `components/music/MusicHomeBackdropScene.tsx`(279L) · `components/music/MusicHomeClient.tsx`(947L) · `components/music/MusicHomeIcons.tsx`(92L) · `components/music/MusicHomeProgressBar.tsx`(81L) · `components/music/MusicHomeQueue.tsx`(229L) · `components/music/MusicHomeTransportButtonRow.tsx`(93L) · `components/music/MusicHomeVisuals.tsx`(567L) | 默认「安静」曲池：`lib/music-companion/*`<br>专辑推进：`lib/music/album-playback.ts` · `lib/music/shell-music-advance.ts`<br>媒体锁屏桥：`lib/music/shell-media-session-web.ts` | `npm test`<br>`npm run check:chapter-audio` |
 | **圣经阅读 · 双语对照 · 译本与搜经** | 章页阅读：`app/(app-shell)/read/[bookId]/[chapter]/page.tsx`<br>经文渲染：`components/bible/ReadChapterVersesClient.tsx`<br>目录大纲：`components/bible/BibleCatalogReadOutline.tsx` | 译本选择：`lib/bible/pick-translation-for-locale.ts`<br>章节音频：`lib/bible/read-chapter-audio.ts`<br>静态分包：`scripts/build-static-scripture.ts` | `npm run check:scripture-data`<br>`npm run check:book-catalog` |
 | **读经计划 · 今日跟读 · 灵修（Solid Joys）** | 计划总览：`app/(app-shell)/read/plans/page.tsx`<br>跟读播放：`components/bible/ReadPlanPlayClient.tsx`<br>灵修视图：`components/bible/ReadPlanDevotional.tsx` | 计划队列：`lib/read/reading-plan-chapter-queue.ts`<br>灵修交接：`lib/devotional/solid-joys.ts`<br>跟读时间轴：`tools/build-verse-timings-db.mjs` | `npm run check:reading-plan`<br>`npm run check:verse-timings` |
 | **自然首页 · 金句轮播 · 羊皮卷五栏壳层（D-45）** | 首页/自然页：`components/nature/NatureVideoExperience.tsx`<br>首页仪表盘：`components/home/HomeDashboard.tsx`<br>金句轮播：`components/home/HomeVerseRotator.tsx` | 场景生成：`tools/gen-nature-scenes.mjs`<br>金句池：`lib/daily-verse/*` · `lib/golden-verses/*` | `npm run check:endpoints` |
@@ -19,56 +19,56 @@
 | **双端极薄原生壳 & 离线包热更（D-44 / D-46）** | Android：`apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`<br>iOS：`apps/askbible-ios/AskBible/AskBibleApp.swift` | 离线包构建：`tools/build-web-pack.mjs`<br>多域名选线：`tools/endpoints-sync.mjs`（`data/endpoints.json`）<br>CF 直发：`scripts/deploy-direct.sh` | `npm run check:native`<br>`npm run check:web-pack` |
 
 - **`components/*` 模块分布**：`components/about/`(2) · `components/achievements/`(6) · `components/app-shell/`(12) · `components/auth/`(5) · `components/bible/`(62) · `components/calm/`(1) · `components/content-correction/`(1) · `components/explore/`(29) · `components/feedback/`(1) · `components/figures/`(0) · `components/home/`(16) · `components/i18n/`(3) · `components/install/`(2) · `components/legacy/`(3) · `components/media/`(1) · `components/member/`(2) · `components/music/`(18) · `components/nature/`(17) · `components/onboarding/`(2) · `components/panorama/`(2) · `components/pwa/`(3) · `components/relax/`(1) · `components/scripture/`(2) · `components/shell/`(18) · `components/site/`(5) · `components/tvscreen/`(2) · `components/ui/`(3) · `components/verse/`(7)
-- **`lib/*` 模块分布**：`lib/__tests__/`(1) · `lib/achievements/`(4) · `lib/admin/`(6) · `lib/ai/`(21) · `lib/auth/`(5) · `lib/bible/`(165) · `lib/content-corrections/`(2) · `lib/daily-verse/`(2) · `lib/devotional/`(2) · `lib/dom/`(3) · `lib/endpoints/`(3) · `lib/explore/`(93) · `lib/feedback/`(1) · `lib/figures/`(5) · `lib/generated/`(0) · `lib/golden-verses/`(2) · `lib/home/`(14) · `lib/home-listening/`(3) · `lib/home-prayer-pools/`(18) · `lib/http/`(1) · `lib/i18n/`(9) · `lib/media/`(1) · `lib/member-reading-sync/`(15) · `lib/music/`(14) · `lib/music-companion/`(11) · `lib/nature/`(25) · `lib/notifications/`(3) · `lib/onboarding/`(4) · `lib/prayer/`(1) · `lib/pwa/`(8) · `lib/read/`(76) · `lib/relax/`(3) · `lib/scripture/`(13) · `lib/shell/`(13) · `lib/studio/`(1) · `lib/ui/`(2) · `lib/verse/`(3) · `lib/widget/`(2)
+- **`lib/*` 模块分布**：`lib/__tests__/`(1) · `lib/achievements/`(4) · `lib/admin/`(6) · `lib/ai/`(21) · `lib/auth/`(5) · `lib/bible/`(165) · `lib/content-corrections/`(2) · `lib/daily-verse/`(2) · `lib/devotional/`(2) · `lib/dom/`(3) · `lib/endpoints/`(3) · `lib/explore/`(93) · `lib/feedback/`(1) · `lib/figures/`(5) · `lib/generated/`(0) · `lib/golden-verses/`(2) · `lib/home/`(14) · `lib/home-listening/`(3) · `lib/home-prayer-pools/`(18) · `lib/http/`(1) · `lib/i18n/`(9) · `lib/media/`(3) · `lib/member-reading-sync/`(15) · `lib/music/`(14) · `lib/music-companion/`(11) · `lib/nature/`(25) · `lib/notifications/`(3) · `lib/onboarding/`(4) · `lib/prayer/`(1) · `lib/pwa/`(8) · `lib/read/`(76) · `lib/relax/`(3) · `lib/scripture/`(13) · `lib/shell/`(13) · `lib/studio/`(1) · `lib/ui/`(2) · `lib/verse/`(3) · `lib/widget/`(2)
 
 ---
 
 ## 2. >800 行源码文件精确行号目录（严禁整读，按 `L<N>` 直达）
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1468 行）
-- `L142` — `object VerseDeepLinkBus`
-- `L144` — `fun deliver`
-- `L152` — `class MainActivity`
-- `L153` — `fun onCreate`
-- `L177` — `fun onStart`
-- `L185` — `fun onNewIntent`
-- `L192` — `fun hostActivity`
-- `L213` — `fun RootScreen`
-- `L420` — `fun loadChapterAudioNow`
-- `L442` — `fun openPlanChapter`
-- `L452` — `fun listenPlanChapter`
-- `L722` — `fun markPlanListened`
-- `L728` — `fun planPlay`
-- `L739` — `fun planRead`
-- `L750` — `fun planTogglePlay`
-- `L755` — `fun planNext`
-- `L1465` — `fun copyText`
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1484 行）
+- `L143` — `object VerseDeepLinkBus`
+- `L145` — `fun deliver`
+- `L153` — `class MainActivity`
+- `L154` — `fun onCreate`
+- `L178` — `fun onStart`
+- `L186` — `fun onNewIntent`
+- `L193` — `fun hostActivity`
+- `L214` — `fun RootScreen`
+- `L421` — `fun loadChapterAudioNow`
+- `L458` — `fun openPlanChapter`
+- `L468` — `fun listenPlanChapter`
+- `L738` — `fun markPlanListened`
+- `L744` — `fun planPlay`
+- `L755` — `fun planRead`
+- `L766` — `fun planTogglePlay`
+- `L771` — `fun planNext`
+- `L1481` — `fun copyText`
 
-### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1251 行）
+### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1273 行）
 - `L4` — `struct AskBibleApp`
 - `L17` — `struct RootView`
 - `L68` — `func openSupportMail`
 - `L73` — `func applyLocaleChoice`
 - `L185` — `func loadChapterAudioNow`
-- `L211` — `func skipToNextChapter`
-- `L252` — `func setSleepTimerAll`
-- `L263` — `func toggleBookmark`
-- `L271` — `func copyVerse`
-- `L277` — `func chapterHighlights`
-- `L286` — `func shareVerse`
-- `L295` — `func openVerseByKey`
-- `L314` — `func showToast`
-- `L325` — `func openToday`
-- `L330` — `func openPlanChapter`
-- `L340` — `func listenPlanChapter`
-- `L385` — `func markPlanListened`
-- `L392` — `func planPlay`
-- `L404` — `func planRead`
-- `L416` — `func planTogglePlay`
-- `L422` — `func planNext`
-- `L427` — `func startPlanFlow`
-- `L593` — `func bookLabel`
-- `L877` — `func checkUpdatesManually`
+- `L233` — `func skipToNextChapter`
+- `L274` — `func setSleepTimerAll`
+- `L285` — `func toggleBookmark`
+- `L293` — `func copyVerse`
+- `L299` — `func chapterHighlights`
+- `L308` — `func shareVerse`
+- `L317` — `func openVerseByKey`
+- `L336` — `func showToast`
+- `L347` — `func openToday`
+- `L352` — `func openPlanChapter`
+- `L362` — `func listenPlanChapter`
+- `L407` — `func markPlanListened`
+- `L414` — `func planPlay`
+- `L426` — `func planRead`
+- `L438` — `func planTogglePlay`
+- `L444` — `func planNext`
+- `L449` — `func startPlanFlow`
+- `L615` — `func bookLabel`
+- `L899` — `func checkUpdatesManually`
 
 ### `components/bible/ReadChapterVersesClient.tsx`（共 1204 行）
 - `L56` — `function useVerseLongPress`

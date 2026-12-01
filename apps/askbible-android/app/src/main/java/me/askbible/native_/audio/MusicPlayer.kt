@@ -75,16 +75,10 @@ class MusicPlayer(context: Context, private val scope: CoroutineScope) {
     private var ticker: Job? = null
 
     private val player: ExoPlayer = ExoPlayer.Builder(context)
+        .setLoadControl(AudioFastStart.loadControl())
         .setMediaSourceFactory(
-            DefaultMediaSourceFactory(
-                // DefaultDataSource 同时认 asset:///（内置曲）与 http(s)（R2 / Hymn Commons）
-                DefaultDataSource.Factory(
-                    context,
-                    DefaultHttpDataSource.Factory()
-                        .setUserAgent(MusicAudioSource.USER_AGENT)
-                        .setAllowCrossProtocolRedirects(true)
-                )
-            )
+            // DefaultDataSource + SimpleCache 同时认 asset:///（内置曲）与 http(s)（R2 / Hymn Commons）
+            AudioFastStart.mediaSourceFactory(context, MusicAudioSource.USER_AGENT)
         )
         .build()
 
@@ -261,6 +255,9 @@ class MusicPlayer(context: Context, private val scope: CoroutineScope) {
         player.volume = effectiveGain
         player.prepare()
         startTicker()
+        nextTrack?.takeIf { !it.bundled }?.let { nxt ->
+            AudioFastStart.prefetchHead(appContext, MusicAudioSource.uri(nxt), MusicAudioSource.USER_AGENT)
+        }
     }
 
     /** 播完一首：单曲循环回头；整专辑循环顺延（首尾相接）；不循环则顺延到队尾停下 */

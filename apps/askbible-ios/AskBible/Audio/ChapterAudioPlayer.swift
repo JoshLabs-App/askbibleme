@@ -207,15 +207,21 @@ final class ChapterAudioPlayer: ObservableObject {
         currentTime = 0
         duration = 0
 
-        // fhl.net 需要这个 UA，与 RN 版 StreamPlayer 一致
-        let asset = AVURLAsset(url: url, options: [
-            "AVURLAssetHTTPHeaderFieldsKey": ["User-Agent": "AskBible.me/1.0 (iOS AVPlayer)"]
-        ])
-        let item = AVPlayerItem(asset: asset)
+        // fhl.net 需要这个 UA，与 RN 版 StreamPlayer 一致；命中本地磁盘缓存时 0ms 直读
+        let ua = "AskBible.me/1.0 (iOS AVPlayer)"
+        let item = AudioFastStart.shared.makePlayerItem(url: url, userAgent: ua, forwardBufferDuration: 1.2)
+        if AudioFastStart.shared.cachedFileURL(for: url) != nil {
+            isLoading = false
+        }
         let avPlayer = AVPlayer(playerItem: item)
         avPlayer.automaticallyWaitsToMinimizeStalling = true
         player = avPlayer
-        if resumeAfter { resume() }
+        if resumeAfter {
+            resume()
+            AudioFastStart.shared.cacheInBackgroundIfEligible(url: url, userAgent: ua)
+        } else {
+            AudioFastStart.shared.warmHeadRange(url: url, userAgent: ua)
+        }
 
         statusObserver = item.observe(\.status, options: [.new]) { [weak self] item, _ in
             Task { @MainActor in

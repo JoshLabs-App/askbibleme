@@ -55,11 +55,15 @@ final class GoldenVersePlayer: ObservableObject {
         teardown()
         self.title = title
         onWillPlay?()
-        isLoading = true
-        let asset = AVURLAsset(url: url, options: [
-            "AVURLAssetHTTPHeaderFieldsKey": ["User-Agent": MusicAudioSource.userAgent]
-        ])
-        let item = AVPlayerItem(asset: asset)
+        let item = AudioFastStart.shared.makePlayerItem(
+            url: url,
+            userAgent: MusicAudioSource.userAgent,
+            forwardBufferDuration: 0.8
+        )
+        isLoading = !url.isFileURL && AudioFastStart.shared.cachedFileURL(for: url) == nil
+        if !url.isFileURL {
+            AudioFastStart.shared.cacheInBackgroundIfEligible(url: url, userAgent: MusicAudioSource.userAgent)
+        }
         let avPlayer = AVPlayer(playerItem: item)
         player = avPlayer
 

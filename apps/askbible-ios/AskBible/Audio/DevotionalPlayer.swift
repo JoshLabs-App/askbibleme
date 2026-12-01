@@ -28,9 +28,14 @@ final class DevotionalPlayer: ObservableObject, RemotePlayable {
         if currentKey == day.md, !failed { remotePlay(); return }
         stop()
         currentKey = day.md; title = "\(day.dateLabel) \(day.title)"
-        let item = AVPlayerItem(asset: AVURLAsset(url: url, options: ["AVURLAssetHTTPHeaderFieldsKey": ["User-Agent": MusicAudioSource.userAgent]]))
+        let item = AudioFastStart.shared.makePlayerItem(
+            url: url,
+            userAgent: MusicAudioSource.userAgent,
+            forwardBufferDuration: 1.2
+        )
+        AudioFastStart.shared.cacheInBackgroundIfEligible(url: url, userAgent: MusicAudioSource.userAgent)
         let av = AVPlayer(playerItem: item); player = av
-        isLoading = true; failed = false
+        isLoading = AudioFastStart.shared.cachedFileURL(for: url) == nil; failed = false
         status = item.observe(\.status, options: [.new]) { [weak self] item, _ in
             Task { @MainActor in
                 guard let self, self.player?.currentItem === item else { return }

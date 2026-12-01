@@ -18,6 +18,7 @@ import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useTodayPlanScriptureResumePersistence } from "@/hooks/useTodayPlanScriptureResumePersistence";
 import { isCuvChapterAudioEffectiveSrc } from "@/lib/bible/parse-cuv-chapter-audio-src";
 import { devotionalAvailable, loadDevotionalDays } from "@/lib/devotional/solid-joys";
+import { resolveDirectMediaAudioUrl } from "@/lib/media/web-audio-fast-start";
 import type { MusicAlbumRepeatMode } from "@/lib/music/album-playback";
 import { clearDevicePlaybackPersisted } from "@/lib/music/device-playback-storage";
 import { getShellDefaultAudioSrc } from "@/lib/music-companion/shell-default-audio-src";
@@ -287,8 +288,8 @@ export function MusicShellPlaybackProvider({ children }: { children: ReactNode }
   useLayoutEffect(() => {
     const a = audioRef.current;
     if (!a) return;
-    a.preload = shellPlaybackRestoreRef.current ? "metadata" : "none";
     const isHomeNature = pathname === "/" || isWebAppHomePath(pathname) || pathname === "/nature";
+    a.preload = shellPlaybackRestoreRef.current || !isHomeNature ? "metadata" : "none";
     const bindSrc = !effectiveSrc.trim() || !isHomeNature || shellAudioHomePrimed ? effectiveSrc.trim() : "";
 
     if (!bindSrc) {
@@ -301,7 +302,8 @@ export function MusicShellPlaybackProvider({ children }: { children: ReactNode }
       setDurationSec(0);
       return;
     }
-    if (audioUrlEquals(a, bindSrc) && !a.error) {
+    const networkBindSrc = resolveDirectMediaAudioUrl(bindSrc);
+    if (audioUrlEquals(a, networkBindSrc) && !a.error) {
       lastBoundEffectiveSrcRef.current = bindSrc;
       a.muted = shellAudioMuted;
       if (playAfterNextBindRef.current) {
@@ -318,7 +320,7 @@ export function MusicShellPlaybackProvider({ children }: { children: ReactNode }
     const playAfterAdvance = playAfterNextBindRef.current;
     setCurrentSec(0);
     setDurationSec(0);
-    a.src = bindSrc;
+    a.src = networkBindSrc;
     a.muted = shellAudioMuted;
     a.load();
     if (wasPlaying || playAfterAdvance) {

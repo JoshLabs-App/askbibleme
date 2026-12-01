@@ -43,6 +43,18 @@ export function readerChapterAudioSourceSameAs(audio: HTMLAudioElement, candidat
   }
 }
 
+export function resolveCuvChapterAudioPlayableSrcSync(args: {
+  bookId: string;
+  chapter: number;
+  voiceId?: CuvChapterAudioVoiceId;
+}): { ok: true; src: string } | { ok: false } | null {
+  const voice = effectiveVoiceForBook(args.voiceId ?? "mandarin", args.bookId);
+  if (teochewNtVoiceActive(voice)) return null;
+  if (!voiceSupportsBook(voice, args.bookId)) return { ok: false };
+  const remote = buildExternalCuvChapterAudioUrl(args.bookId, args.chapter);
+  return remote ? { ok: true, src: remote } : { ok: false };
+}
+
 export async function resolveCuvChapterAudioPlayableSrc(args: {
   bookName: string;
   bookId: string;

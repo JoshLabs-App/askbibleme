@@ -183,15 +183,19 @@ final class MusicPlayer: ObservableObject {
             errorMessage = SiteCopy.t("native.trackNoSource")
             return
         }
-        isLoading = !url.isFileURL
-        let asset = AVURLAsset(url: url, options: [
-            "AVURLAssetHTTPHeaderFieldsKey": ["User-Agent": MusicAudioSource.userAgent]
-        ])
-        let item = AVPlayerItem(asset: asset)
+        let item = AudioFastStart.shared.makePlayerItem(
+            url: url,
+            userAgent: MusicAudioSource.userAgent,
+            forwardBufferDuration: 1.2
+        )
+        isLoading = !url.isFileURL && AudioFastStart.shared.cachedFileURL(for: url) == nil
         let avPlayer = AVPlayer(playerItem: item)
         avPlayer.automaticallyWaitsToMinimizeStalling = true
         avPlayer.volume = effectiveGain
         player = avPlayer
+        if let nxt = nextTrack, !nxt.bundled, let nextURL = MusicAudioSource.url(for: nxt) {
+            AudioFastStart.shared.warmHeadRange(url: nextURL, userAgent: MusicAudioSource.userAgent)
+        }
 
         statusObserver = item.observe(\.status, options: [.new]) { [weak self] item, _ in
             Task { @MainActor in

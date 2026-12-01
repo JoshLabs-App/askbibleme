@@ -18,6 +18,7 @@ export default defineConfig({
       "**/.next/**",
       // 残留的 git worktree 副本没有 node_modules，不能当作本仓库的测试来跑
       "**/.claude/worktrees/**",
+      "**/.worktrees/**",
       "**/ios/**",
       "**/android/**",
     ],

@@ -39,7 +39,7 @@ describe("防封换线：网页端候选域（D-44 去 Supabase）", () => {
 
   it("服务端（没有 window）永远用内置表第一条", async () => {
     const m = await load();
-    expect(m.endpointBase("media")).toBe(R2.slice(0, -1));
+    expect(m.endpointBase("media")).toBe(CUSTOM.slice(0, -1));
     expect(m.endpointDefaultBase("site")).toBe("https://askbible.me");
     expect(m.endpointDefaultBase("api")).toBe(SYNC_PRIMARY.slice(0, -1));
   });
@@ -48,28 +48,28 @@ describe("防封换线：网页端候选域（D-44 去 Supabase）", () => {
     const store = fakeBrowser([]);
     const m = await load();
     await m.refreshEndpoints(true);
-    expect(m.endpointBase("media")).toBe(R2.slice(0, -1));
-    expect(JSON.parse(store.get("askbible-endpoint-host-v2")!).media).toBe(R2);
+    expect(m.endpointBase("media")).toBe(CUSTOM.slice(0, -1));
+    expect(JSON.parse(store.get("askbible-endpoint-host-v2")!).media).toBe(CUSTOM);
   });
 
   it("第一条被墙就换到第二条，通知订阅者，下次启动直接用缓存", async () => {
-    const store = fakeBrowser([R2]);
+    const store = fakeBrowser([CUSTOM]);
     const m = await load();
     const onChange = vi.fn();
     m.subscribeEndpoints(onChange);
     await m.refreshEndpoints(true);
-    expect(m.endpointBase("media")).toBe(CUSTOM.slice(0, -1));
+    expect(m.endpointBase("media")).toBe(R2.slice(0, -1));
     expect(onChange).toHaveBeenCalled();
-    expect(m.rebaseMediaUrl(`${R2}downloads/android/AskBible-latest.apk`)).toBe(
-      `${CUSTOM}downloads/android/AskBible-latest.apk`,
+    expect(m.rebaseMediaUrl(`${CUSTOM}downloads/android/AskBible-latest.apk`)).toBe(
+      `${R2}downloads/android/AskBible-latest.apk`,
     );
 
     const saved = new Map(store);
-    fakeBrowser([R2]);
+    fakeBrowser([CUSTOM]);
     (window as unknown as { localStorage: { getItem: (k: string) => string | null } }).localStorage.getItem = (k) =>
       saved.get(k) ?? null;
     const again = await load();
-    expect(again.endpointBase("media")).toBe(CUSTOM.slice(0, -1));
+    expect(again.endpointBase("media")).toBe(R2.slice(0, -1));
   });
 
   it("sync.askbible.me 连不上时 api 角色自动切到主站同域 /api/sync 备线，media 不受牵连", async () => {
@@ -77,14 +77,14 @@ describe("防封换线：网页端候选域（D-44 去 Supabase）", () => {
     const m = await load();
     await m.refreshEndpoints(true);
     expect(m.endpointBase("api")).toBe(SYNC_BACKUP.slice(0, -1));
-    expect(m.endpointBase("media")).toBe(R2.slice(0, -1));
+    expect(m.endpointBase("media")).toBe(CUSTOM.slice(0, -1));
   });
 
   it("全挂就保持原样", async () => {
-    fakeBrowser([R2, CUSTOM]);
+    fakeBrowser([CUSTOM, R2]);
     const m = await load();
     await m.refreshEndpoints(true);
-    expect(m.endpointBase("media")).toBe(R2.slice(0, -1));
+    expect(m.endpointBase("media")).toBe(CUSTOM.slice(0, -1));
   });
 
   it("线上候选表排在内置表前面；线上表写坏了内置表兜底", async () => {
@@ -92,13 +92,13 @@ describe("防封换线：网页端候选域（D-44 去 Supabase）", () => {
     fakeBrowser([], { roles: { media: { candidates: [NEW, "not-a-url"] } } });
     const m = await load();
     await m.refreshEndpoints(true);
-    expect(m.endpointCandidates("media")).toEqual([NEW, R2, CUSTOM]);
+    expect(m.endpointCandidates("media")).toEqual([NEW, CUSTOM, R2]);
     expect(m.endpointBase("media")).toBe(NEW.slice(0, -1));
 
     fakeBrowser([NEW], { roles: { media: { candidates: [NEW] } } });
     const m2 = await load();
     await m2.refreshEndpoints(true);
-    expect(m2.endpointBase("media")).toBe(R2.slice(0, -1));
+    expect(m2.endpointBase("media")).toBe(CUSTOM.slice(0, -1));
   });
 
   it("不是 media 候选域的地址不动", async () => {

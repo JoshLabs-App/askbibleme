@@ -1,4 +1,5 @@
 import { scriptureBooks } from "@/lib/bible/scripture-books";
+import { areMediaAudioUrlsEquivalent } from "@/lib/media/web-audio-fast-start";
 import type { MusicAlbumRepeatMode } from "@/lib/music/album-playback";
 import type { MusicCompanionStore } from "@/lib/music-companion/types";
 
@@ -108,23 +109,11 @@ export type MusicShellPlaybackValue = {
 export function audioUrlEquals(el: HTMLAudioElement, candidate: string): boolean {
   const c = candidate.trim();
   if (!c) return false;
-  if (typeof window === "undefined") return (el.currentSrc || el.src) === c;
-  try {
-    const next = new URL(c, window.location.href).href;
-    const curSrc = (el.currentSrc || "").trim();
-    if (curSrc) {
-      const cur = new URL(curSrc, window.location.href).href;
-      if (cur === next) return true;
-    }
-    const prop = (el.src || "").trim();
-    if (prop) {
-      const curp = new URL(prop, window.location.href).href;
-      if (curp === next) return true;
-    }
-    return false;
-  } catch {
-    return (el.currentSrc || el.src) === c;
-  }
+  const curSrc = (el.currentSrc || "").trim();
+  if (curSrc && areMediaAudioUrlsEquivalent(curSrc, c)) return true;
+  const prop = (el.src || "").trim();
+  if (prop && areMediaAudioUrlsEquivalent(prop, c)) return true;
+  return false;
 }
 
 export function isMusicShellPath(p: string): boolean {
@@ -144,9 +133,15 @@ export function parseReadChapterPath(p: string): { bookId: string; chapter: numb
   return { bookId, chapter };
 }
 
+let cachedDefaultTranslationId: string | null = null;
 let defaultTranslationCatalogPromise: Promise<string | null> | null = null;
 
+export function peekDefaultTranslationIdCached(): string | null {
+  return cachedDefaultTranslationId;
+}
+
 export async function fetchDefaultTranslationIdCached(): Promise<string | null> {
+  if (cachedDefaultTranslationId) return cachedDefaultTranslationId;
   if (!defaultTranslationCatalogPromise) {
     defaultTranslationCatalogPromise = (async () => {
       try {
@@ -154,7 +149,9 @@ export async function fetchDefaultTranslationIdCached(): Promise<string | null> 
         if (!res.ok) return null;
         const j = (await res.json()) as { defaultTranslationId?: unknown };
         const raw = j.defaultTranslationId;
-        return typeof raw === "string" && raw.trim() ? raw.trim() : null;
+        const val = typeof raw === "string" && raw.trim() ? raw.trim() : null;
+        if (val) cachedDefaultTranslationId = val;
+        return val;
       } catch {
         return null;
       }

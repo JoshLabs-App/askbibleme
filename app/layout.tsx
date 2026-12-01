@@ -112,6 +112,10 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <link rel="preconnect" href="https://media.askbible.me" />
+        <link rel="dns-prefetch" href="https://media.askbible.me" />
+        <link rel="preconnect" href="https://media.fhl.net" />
+        <link rel="dns-prefetch" href="https://media.fhl.net" />
         <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs Context" />
         <link rel="mcp-server" href="/mcp" title="AskBible.me Remote MCP" />
         <script

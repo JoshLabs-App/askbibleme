@@ -206,6 +206,28 @@ struct RootView: View {
         } else {
             audio.load(url: url, key: key, title: title, translationId: tr.id, bookId: book.id, chapter: chapter, autoPlay: autoPlay)
         }
+        if autoPlay, chapter < book.chapterCount {
+            let nextChapter = chapter + 1
+            if let nextURL = ChapterAudioSource.resolve(
+                translationId: tr.id,
+                bookId: book.id,
+                bookNumber: book.number,
+                bookName: book.name,
+                chapter: nextChapter
+            ) {
+                let nextKey = "\(tr.id).\(book.id).\(nextChapter)"
+                let ua = "AskBible.me/1.0 (iOS AVPlayer)"
+                if ChapterAudioSource.isResolverURL(nextURL) {
+                    Task.detached(priority: .utility) {
+                        if let resolvedNext = await ChapterAudioSource.fetchResolved(nextURL, cacheKey: nextKey) {
+                            AudioFastStart.shared.warmHeadRange(url: resolvedNext, userAgent: ua)
+                        }
+                    }
+                } else {
+                    AudioFastStart.shared.warmHeadRange(url: nextURL, userAgent: ua)
+                }
+            }
+        }
     }
 
     private func skipToNextChapter() {

@@ -1,13 +1,17 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { useCuvChapterAudioVoice } from "@/components/bible/CuvChapterAudioVoiceContext";
 import { ReadScripturePlaybackDock } from "@/components/bible/ReadScripturePlaybackDock";
 import { useReadBibleTranslationSettings } from "@/components/bible/ReadBibleTypographyProvider";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
+import { fetchDefaultTranslationIdCached } from "@/components/music/music-shell-playback-types";
 import { useReadChapterPageAudioAvailable } from "@/hooks/useReadChapterPageAudioAvailable";
 import { isCuvChapterAudioEffectiveSrc } from "@/lib/bible/parse-cuv-chapter-audio-src";
+import { resolveChapterAudioPlayableSrcSync } from "@/lib/bible/read-chapter-audio";
+import { warmAudioMetadata } from "@/lib/media/web-audio-fast-start";
 import {
   parseReadChapterPathname,
   resolveChapterPageScripturePlayTarget,
@@ -25,9 +29,35 @@ export function ReadScriptureAudioDockStrip({ placement }: Props) {
   const router = useRouter();
   const { t } = useLocale();
   const { chapterAudioTranslationId } = useReadBibleTranslationSettings();
+  const { effectiveVoiceId } = useCuvChapterAudioVoice();
   const readChapterAudioAvailable = useReadChapterPageAudioAvailable();
   const chapterRoute = parseReadChapterPathname(pathname);
   const onChapterPage = chapterRoute !== null;
+  const routeBookId = chapterRoute?.bookId ?? "";
+  const routeChapter = chapterRoute?.chapter ?? 0;
+
+  useEffect(() => {
+    if (!onChapterPage || !readChapterAudioAvailable || !routeBookId || routeChapter < 1) return;
+    void fetchDefaultTranslationIdCached();
+    const tid = chapterAudioTranslationId?.trim();
+    if (!tid) return;
+    const syncSrc = resolveChapterAudioPlayableSrcSync({
+      translationId: tid,
+      bookId: routeBookId,
+      chapter: routeChapter,
+      voiceId: effectiveVoiceId(routeBookId),
+    });
+    if (syncSrc?.ok) {
+      warmAudioMetadata(syncSrc.src);
+    }
+  }, [
+    chapterAudioTranslationId,
+    effectiveVoiceId,
+    onChapterPage,
+    readChapterAudioAvailable,
+    routeBookId,
+    routeChapter,
+  ]);
 
 
   const {

@@ -35,6 +35,7 @@ final class HomeVerseController: ObservableObject {
     private var rotationTimer: Timer?
     private var gapTimer: Timer?
     private var sleepTimer: Timer?
+    private var prefetchedNextKey: String?
 
     init() {
         entries = HomeVersePool.loadManifest()
@@ -87,13 +88,23 @@ final class HomeVerseController: ObservableObject {
         player.play(url: url, title: verse.reference)
     }
 
+    private func warmVerseAudio(_ key: String) {
+        guard let url = GoldenVerseAudioSource.remoteURL(verseKey: key, translationId: audioTranslationId) else { return }
+        AudioFastStart.shared.cacheInBackgroundIfEligible(url: url, userAgent: MusicAudioSource.userAgent)
+    }
+
     /// 句间停顿：**播一段静音**顶住，播完由 `player.onGapEnded` 接下一句。
-    /// 不用 Timer —— 停顿期间真没声音的话 iOS 会把 App 挂起，计时器不再触发，
-    /// 下一句永远不来（Josh 2026-09-23：「念完一句就不往下走了」）。
+    /// 趁这 5 秒静音先把下一句选好并落盘缓存，静音结束时 0ms 无缝开口。
     private func scheduleAdvanceAfterGap() {
         guard voiceOn else { return }
         gapTimer?.invalidate()
         gapTimer = nil
+        let now = Date().timeIntervalSince1970 * 1000
+        let upcoming = HomeVersePool.pickNext(entries, memory: memory, now: now) { Double.random(in: 0..<1) }
+        if !upcoming.isEmpty {
+            prefetchedNextKey = upcoming
+            warmVerseAudio(upcoming)
+        }
         player.playGap()
     }
 
@@ -114,10 +125,16 @@ final class HomeVerseController: ObservableObject {
         rotationTimer = nil
     }
 
-    /// 选下一句、更新记忆、换显示；`play` 为 true 时接着朗读
+    /// 选下一句、更新记忆、换显示；`play` 为 true 时接着朗读，否则预热当前展示句音频以便点喇叭即响
     func advance(play: Bool) {
         let now = Date().timeIntervalSince1970 * 1000
-        let next = HomeVersePool.pickNext(entries, memory: memory, now: now) { Double.random(in: 0..<1) }
+        let next: String
+        if let queued = prefetchedNextKey {
+            prefetchedNextKey = nil
+            next = queued
+        } else {
+            next = HomeVersePool.pickNext(entries, memory: memory, now: now) { Double.random(in: 0..<1) }
+        }
         guard !next.isEmpty else { return }
         HomeVersePool.advanceMemory(&memory, verseKey: next, now: now)
         Self.saveMemory(memory)
@@ -125,7 +142,7 @@ final class HomeVerseController: ObservableObject {
         verse = resolve(next) ?? .sample
         writeToWidget(verse)
         fetchRemoteIfNeeded(next)
-        if play { playCurrent() }
+        if play { playCurrent() } else { warmVerseAudio(next) }
     }
 
     private func resolve(_ key: String) -> GoldenVerse? {

@@ -1,14 +1,14 @@
 {
   "version": 2,
-  "updated": "2026-11-26",
+  "updated": "2026-11-30",
   "note": "防封换线的候选域表（docs/anti-block-endpoints.md、DECISIONS D-20 / D-44）。三端各内置一份同样的默认值，启动后并发探测 candidates，取列表里最靠前那条通的并缓存；同时拉这个文件更新候选表。加新域只改这里再跑 npm run endpoints:push，不用发版。",
   "roles": {
     "media": {
-      "note": "R2 桶 askbible-media。两条线是同一个桶：r2.dev 排第一保持老版本一致，自定义域 media.askbible.me（2026-11-26 替换已失效的 askbible-media.joshlabs.app）。",
+      "note": "R2 桶 askbible-media。两条线是同一个桶：自定义域 media.askbible.me（HTTP/2 + Cloudflare 边缘缓存）排第一加速音频与资源首包，r2.dev 排第二永久保活兼容老版本与防封兜底。",
       "probe": "healthz.txt",
       "candidates": [
-        "https://pub-f30fb48025d841f09c37bb9b52df5354.r2.dev/",
-        "https://media.askbible.me/"
+        "https://media.askbible.me/",
+        "https://pub-f30fb48025d841f09c37bb9b52df5354.r2.dev/"
       ]
     },
     "site": {

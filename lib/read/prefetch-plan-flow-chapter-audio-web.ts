@@ -4,20 +4,13 @@ import {
   resolveChapterAudioPlayableSrc,
   translationSupportsChapterAudio,
 } from "@/lib/bible/read-chapter-audio";
+import { warmAudioMetadata } from "@/lib/media/web-audio-fast-start";
 import type { PlanChapterRef } from "@/lib/read/read-plan-flow-nav";
 
 const PLAN_FLOW_PREFETCH_CONCURRENCY = 3;
 
 function prefetchAudioUrl(url: string): void {
-  const src = url.trim();
-  if (!src) return;
-  try {
-    void fetch(src, { mode: "cors", credentials: "omit", cache: "force-cache" }).catch(() => {
-      /* ignore: best-effort prefetch, e.g. CORS-blocked cross-origin sources */
-    });
-  } catch {
-    /* ignore */
-  }
+  warmAudioMetadata(url);
 }
 
 export async function ensurePlanFlowChapterAudioReadyWeb(args: {

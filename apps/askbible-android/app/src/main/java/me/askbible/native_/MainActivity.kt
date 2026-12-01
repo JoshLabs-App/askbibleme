@@ -56,6 +56,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import me.askbible.native_.audio.AudioFastStart
 import me.askbible.native_.audio.ChapterAudioPlayer
 import me.askbible.native_.audio.AmbientPlayer
 import me.askbible.native_.audio.MusicPlayer
@@ -437,6 +438,21 @@ private fun RootScreen() {
             }
         } else {
             audio.load(url, key, title, tr.id, b.id, ch, autoPlay = autoPlay)
+        }
+        if (autoPlay && ch < b.chapterCount) {
+            val nextCh = ch + 1
+            val nextUrl = ChapterAudioSource.resolve(tr.id, b.id, b.number, b.nameEn, nextCh)
+            if (nextUrl != null) {
+                val nextKey = "${tr.id}.${b.id}.$nextCh"
+                if (ChapterAudioSource.isResolverUrl(nextUrl)) {
+                    bgAudioScope.launch(Dispatchers.IO) {
+                        val resolvedNext = ChapterAudioSource.fetchResolved(nextUrl, nextKey)
+                        if (resolvedNext != null) AudioFastStart.prefetchHead(context, resolvedNext)
+                    }
+                } else {
+                    AudioFastStart.prefetchHead(context, nextUrl)
+                }
+            }
         }
     }
     fun openPlanChapter(p: PlanPointer, autoPlay: Boolean) {

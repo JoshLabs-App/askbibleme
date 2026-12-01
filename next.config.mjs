@@ -96,8 +96,7 @@ const nextConfig = {
       })),
       {
         source: "/music/uploads/:file",
-        destination:
-          "https://pub-f30fb48025d841f09c37bb9b52df5354.r2.dev/music/uploads/:file",
+        destination: "https://media.askbible.me/music/uploads/:file",
         permanent: false,
       },
       { source: "/register", destination: "/login", permanent: false },

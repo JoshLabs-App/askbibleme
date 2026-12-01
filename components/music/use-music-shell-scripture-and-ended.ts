@@ -22,10 +22,12 @@ import {
 } from "@/lib/bible/parse-cuv-chapter-audio-src";
 import {
   resolveChapterAudioPlayableSrc,
+  resolveChapterAudioPlayableSrcSync,
   translationSupportsChapterAudio,
 } from "@/lib/bible/read-chapter-audio";
 import { scriptureBooks } from "@/lib/bible/scripture-books";
 import { translationUsesWebChapterAudio } from "@/lib/bible/web-chapter-audio";
+import { warmAudioMetadata } from "@/lib/media/web-audio-fast-start";
 import {
   devotionalAudioUrl,
   devotionalAvailable,
@@ -64,6 +66,7 @@ import {
   fetchDefaultTranslationIdCached,
   isMusicShellPath,
   parseReadChapterPath,
+  peekDefaultTranslationIdCached,
   type DevicePlaybackCell,
   type ScriptureAudioRepeatMode,
   type ScriptureListenTarget,
@@ -356,35 +359,58 @@ export function useMusicShellScriptureAndEnded({
       const meta = scriptureBooks.find((b) => b.bookId === bookId);
       if (!meta) return;
 
-      const tid = target.translationId?.trim() || (await fetchDefaultTranslationIdCached());
+      const tid =
+        target.translationId?.trim() ||
+        peekDefaultTranslationIdCached() ||
+        (await fetchDefaultTranslationIdCached());
       if (!tid || !translationSupportsChapterAudio(tid)) return;
 
-      const planSession = await prepareReadingPlanAudioSessionForChapter(bookId, chapter);
-      if (planSession || readPlanFlowActive()) {
-        setScriptureAudioRepeatMode("off", { persist: false });
-      }
-
       const playVoice = effectiveVoiceId(bookId);
-      const resolved = await resolveChapterAudioPlayableSrc({
+      const syncResolved = resolveChapterAudioPlayableSrcSync({
         translationId: tid,
-        bookName: target.bookName?.trim() || meta.bookName,
         bookId,
         chapter,
         voiceId: playVoice,
       });
+      const resolved =
+        syncResolved ??
+        (await resolveChapterAudioPlayableSrc({
+          translationId: tid,
+          bookName: target.bookName?.trim() || meta.bookName,
+          bookId,
+          chapter,
+          voiceId: playVoice,
+        }));
       if (!resolved.ok) return;
 
       const want = resolved.src.trim();
       scriptureListenTargetRef.current = { bookId, chapter, src: want };
-      const prefetchPlanQueueAfterChapter = () => {
-        if (!readPlanFlowActive()) return;
-        const session = readReadingPlanAudioSession();
-        if (!session?.queue.length) return;
-        prefetchUpcomingPlanFlowChapterAudioWeb(
-          session.queue,
-          { bookId, chapter },
-          { translationId: tid, voiceId: playVoice, ahead: 3 },
-        );
+      const syncPlanAndPrefetchInBackground = () => {
+        const nextChap = getNextScriptureChapter(bookId, chapter);
+        if (nextChap) {
+          const nextSync = resolveChapterAudioPlayableSrcSync({
+            translationId: tid,
+            bookId: nextChap.bookId,
+            chapter: nextChap.chapter,
+            voiceId: effectiveVoiceId(nextChap.bookId),
+          });
+          if (nextSync?.ok) warmAudioMetadata(nextSync.src);
+        }
+        void prepareReadingPlanAudioSessionForChapter(bookId, chapter)
+          .then((planSession) => {
+            if (planSession || readPlanFlowActive()) {
+              setScriptureAudioRepeatMode("off", { persist: false });
+            }
+            if (!readPlanFlowActive()) return;
+            const session = planSession ?? readReadingPlanAudioSession();
+            if (!session?.queue.length) return;
+            prefetchUpcomingPlanFlowChapterAudioWeb(
+              session.queue,
+              { bookId, chapter },
+              { translationId: tid, voiceId: playVoice, ahead: 3 },
+            );
+          })
+          .catch(() => {});
       };
       const route = parseReadChapterPath(pathname);
       if (!route || route.bookId !== bookId || route.chapter !== chapter) {
@@ -408,7 +434,7 @@ export function useMusicShellScriptureAndEnded({
           playAfterNextBindRef.current = true;
         }
         setPlaybackSrc(want);
-        prefetchPlanQueueAfterChapter();
+        syncPlanAndPrefetchInBackground();
         return;
       }
       if (!a.paused) return;
@@ -419,11 +445,11 @@ export function useMusicShellScriptureAndEnded({
           tryPlay: true,
         };
         shellPlaybackPersistEnabledRef.current = false;
-        prefetchPlanQueueAfterChapter();
+        syncPlanAndPrefetchInBackground();
         return;
       }
       await attemptShellPlay(a);
-      prefetchPlanQueueAfterChapter();
+      syncPlanAndPrefetchInBackground();
     },
     [
       audioRef,
@@ -481,25 +507,39 @@ export function useMusicShellScriptureAndEnded({
     }
     if (!readCh) return;
 
-    const tid = await fetchDefaultTranslationIdCached();
+    const tid = peekDefaultTranslationIdCached() || (await fetchDefaultTranslationIdCached());
     if (!tid || !translationSupportsChapterAudio(tid)) return;
 
     const bookMeta = scriptureBooks.find((b) => b.bookId === readCh!.bookId);
     if (!bookMeta) return;
 
-    const planSession = await prepareReadingPlanAudioSessionForChapter(readCh.bookId, readCh.chapter);
-    if (planSession || readPlanFlowActive()) {
-      setScriptureAudioRepeatMode("off", { persist: false });
-    }
     const playVoice = effectiveVoiceId(readCh.bookId);
-    const resolved = await resolveChapterAudioPlayableSrc({
+    const syncResolved = resolveChapterAudioPlayableSrcSync({
       translationId: tid,
-      bookName: bookMeta.bookName,
       bookId: readCh.bookId,
       chapter: readCh.chapter,
       voiceId: playVoice,
     });
+    const resolved =
+      syncResolved ??
+      (await resolveChapterAudioPlayableSrc({
+        translationId: tid,
+        bookName: bookMeta.bookName,
+        bookId: readCh.bookId,
+        chapter: readCh.chapter,
+        voiceId: playVoice,
+      }));
     if (!resolved.ok) return;
+
+    const targetBookId = readCh.bookId;
+    const targetChapter = readCh.chapter;
+    void prepareReadingPlanAudioSessionForChapter(targetBookId, targetChapter)
+      .then((planSession) => {
+        if (planSession || readPlanFlowActive()) {
+          setScriptureAudioRepeatMode("off", { persist: false });
+        }
+      })
+      .catch(() => {});
 
     const want = resolved.src.trim();
     const ov = playbackOverrideRef.current?.trim() ?? "";

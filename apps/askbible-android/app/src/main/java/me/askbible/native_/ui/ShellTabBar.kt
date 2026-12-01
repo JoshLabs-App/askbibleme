@@ -53,39 +53,22 @@ fun ShellTabBar(
 ) {
     val theme = LocalParchment.current
     val dark = theme == Parchment.dark
-    val onHomeSurface = selected == ShellTab.HOME || selected == ShellTab.MUSIC
-    val pillBg = when {
-        onHomeSurface -> Color.Transparent
-        dark -> Color(0xFF262019)
-        else -> Color(0xFFEADEC8)
-    }
+    val pillBg = if (dark) Color(0xFF262019) else Color(0xFFEADEC8)
     val pillBorder = theme.borderStrong.toColor()
-    val activeInk = when {
-        onHomeSurface -> Brand.logo.toColor()
-        dark -> Brand.logo.toColor()
-        else -> Color(0xFFB55D08)
-    }
-    val inactiveInk = when {
-        onHomeSurface -> Color.White.copy(alpha = 0.88f)
-        dark -> Color(0xFFE6DAC6).copy(alpha = 0.78f)
-        else -> theme.ink.toColor().copy(alpha = 0.82f)
-    }
+    val activeInk = if (dark) Brand.logo.toColor() else Color(0xFFB55D08)
+    val inactiveInk = if (dark) Color(0xFFE6DAC6).copy(alpha = 0.78f) else theme.ink.toColor().copy(alpha = 0.82f)
 
     Box(modifier.fillMaxWidth().padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
         if (parchmentScrim) ParchmentBackground(fillScreen = false, modifier = Modifier.matchParentSize())
-        val rowBase = Modifier
-            .widthIn(max = ShellMetrics.tabRowMaxWidth.dp)
-            .fillMaxWidth()
-            .height(58.dp)
-            .clip(CircleShape)
-            .background(pillBg)
-        val rowMod = if (onHomeSurface) {
-            rowBase.padding(horizontal = 6.dp, vertical = 4.dp)
-        } else {
-            rowBase.border(0.8.dp, pillBorder, CircleShape).padding(horizontal = 6.dp, vertical = 4.dp)
-        }
         Row(
-            rowMod,
+            Modifier
+                .widthIn(max = ShellMetrics.tabRowMaxWidth.dp)
+                .fillMaxWidth()
+                .height(58.dp)
+                .clip(CircleShape)
+                .background(pillBg)
+                .border(0.8.dp, pillBorder, CircleShape)
+                .padding(horizontal = 6.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
@@ -96,7 +79,6 @@ fun ShellTabBar(
                 activeInk = activeInk,
                 inactiveInk = inactiveInk,
                 dark = dark,
-                onHomeSurface = onHomeSurface,
                 modifier = Modifier.weight(1f),
             ) { onSelect(ShellTab.HOME) }
 
@@ -107,7 +89,6 @@ fun ShellTabBar(
                 activeInk = activeInk,
                 inactiveInk = inactiveInk,
                 dark = dark,
-                onHomeSurface = onHomeSurface,
                 modifier = Modifier.weight(1f),
             ) { onSelect(ShellTab.MAP) }
 
@@ -118,7 +99,6 @@ fun ShellTabBar(
                 activeInk = activeInk,
                 inactiveInk = inactiveInk,
                 dark = dark,
-                onHomeSurface = onHomeSurface,
                 modifier = Modifier.weight(1f),
             ) { onCenterTap() }
 
@@ -129,7 +109,6 @@ fun ShellTabBar(
                 activeInk = activeInk,
                 inactiveInk = inactiveInk,
                 dark = dark,
-                onHomeSurface = onHomeSurface,
                 modifier = Modifier.weight(1f),
             ) { onSelect(ShellTab.READ) }
 
@@ -140,7 +119,6 @@ fun ShellTabBar(
                 activeInk = activeInk,
                 inactiveInk = inactiveInk,
                 dark = dark,
-                onHomeSurface = onHomeSurface,
                 modifier = Modifier.weight(1f),
             ) { onSelect(ShellTab.EXPLORE) }
         }
@@ -155,15 +133,10 @@ private fun TabPillItem(
     activeInk: Color,
     inactiveInk: Color,
     dark: Boolean,
-    onHomeSurface: Boolean,
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
-    val activeFill = when {
-        onHomeSurface -> Color.Transparent
-        dark -> Brand.logo.toColor().copy(alpha = 0.16f)
-        else -> Color(0x2EB55D08)
-    }
+    val activeFill = if (dark) Brand.logo.toColor().copy(alpha = 0.16f) else Color(0x2EB55D08)
     Column(
         modifier
             .height(50.dp)
@@ -174,6 +147,6 @@ private fun TabPillItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        MaterialIcon(glyph, 27f, if (active) activeInk else inactiveInk, shadow = onHomeSurface)
+        MaterialIcon(glyph, 27f, if (active) activeInk else inactiveInk)
     }
 }

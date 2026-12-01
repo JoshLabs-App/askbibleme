@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getYearDayTimeline } from "@/lib/read/year-day-timeline";
 import {
   readReadingHabitStats,
@@ -11,16 +11,19 @@ import {
 } from "@/lib/read/reading-habit-stats";
 import { toLocalDateString } from "@/lib/read/reading-plan-prefs";
 
+const EMPTY_COMPLETED_DATES: readonly string[] = [];
+const INITIAL_SERVER_SNAPSHOT: ReadingHabitStatsSnapshot = snapshotFromRecord(
+  { version: 1, completedDates: [] },
+  "1970-01-01",
+);
+
 export function useReadingHabitStats() {
-  const yearDay = useMemo(() => getYearDayTimeline().dayOfYear, []);
-  const [snapshot, setSnapshot] = useState<ReadingHabitStatsSnapshot>(() =>
-    snapshotFromRecord(readReadingHabitStats(), toLocalDateString(new Date())),
-  );
-  const [completedDates, setCompletedDates] = useState<readonly string[]>(
-    () => readReadingHabitStats().completedDates,
-  );
+  const [yearDay, setYearDay] = useState<number>(1);
+  const [snapshot, setSnapshot] = useState<ReadingHabitStatsSnapshot>(INITIAL_SERVER_SNAPSHOT);
+  const [completedDates, setCompletedDates] = useState<readonly string[]>(EMPTY_COMPLETED_DATES);
 
   const refresh = useCallback(() => {
+    setYearDay(getYearDayTimeline().dayOfYear);
     const record = readReadingHabitStats();
     setSnapshot(snapshotFromRecord(record, toLocalDateString(new Date())));
     setCompletedDates(record.completedDates);

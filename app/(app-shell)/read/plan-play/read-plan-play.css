@@ -11,7 +11,7 @@
 }
 
 .read-plan-play-screen__row--active {
-  background: rgba(92, 64, 48, 0.08);
+  background: rgb(var(--ab-c-umber-700-rgb) / 0.08);
 }
 
 .read-plan-play-screen__row-action {
@@ -104,11 +104,11 @@
 }
 
 .read-plan-play-ndr-stages__row--current {
-  background: rgba(255, 252, 245, 0.9);
+  background: rgb(var(--ab-c-paper-25-rgb) / 0.9);
 }
 
 .dark .read-plan-play-ndr-stages__row--current {
-  background: rgba(255, 177, 1, 0.16);
+  background: rgb(var(--ab-c-gold-rgb) / 0.16);
 }
 
 .read-plan-play-ndr-stages__row:active:not(:disabled) {

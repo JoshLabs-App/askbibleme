@@ -4,17 +4,17 @@
  * 深色跟 `html.dark`（由 `SYNC_HTML_DARK_CLASS_BOOT_SCRIPT` 按系统设置同步）。
  */
 .site-home {
-  --sh-bg: #fbf6ec;
-  --sh-bg-glow: #fffcf5;
-  --sh-bg-deep: #f4eadb;
-  --sh-ink: #1c1410;
-  --sh-muted: #5c4030;
+  --sh-bg: var(--ab-c-paper-50);
+  --sh-bg-glow: var(--ab-c-paper-25);
+  --sh-bg-deep: var(--ab-c-paper-100);
+  --sh-ink: var(--ab-c-ink-900);
+  --sh-muted: var(--ab-c-umber-700);
   --sh-faint: rgb(92 64 48 / 0.62);
   --sh-line: rgb(92 64 48 / 0.16);
   --sh-accent: #9a5206;
   --sh-card: rgb(255 252 245 / 0.72);
   --sh-btn-bg: #3d2e24;
-  --sh-btn-ink: #fbf6ec;
+  --sh-btn-ink: var(--ab-c-paper-50);
 
   min-height: 100dvh;
   color: var(--sh-ink);
@@ -33,17 +33,17 @@
 }
 
 html.dark .site-home {
-  --sh-bg: #1a1512;
+  --sh-bg: var(--ab-c-ink-900);
   --sh-bg-glow: #261e19;
   --sh-bg-deep: #14100d;
-  --sh-ink: #f4ebe1;
+  --sh-ink: var(--ab-c-cream-100);
   --sh-muted: #d8c8b4;
   --sh-faint: rgb(216 200 180 / 0.62);
   --sh-line: rgb(216 200 180 / 0.16);
   --sh-accent: #e3a04a;
   --sh-card: rgb(41 37 36 / 0.6);
-  --sh-btn-bg: #f4ebe1;
-  --sh-btn-ink: #1a1512;
+  --sh-btn-bg: var(--ab-c-cream-100);
+  --sh-btn-ink: var(--ab-c-ink-900);
 }
 
 .site-home a {
@@ -129,7 +129,7 @@ html.dark .site-home {
 
 /* ── 手机模型 ───────────────────────────────────── */
 .site-home__phone {
-  --sh-phone-bezel: #1c1410;
+  --sh-phone-bezel: var(--ab-c-ink-900);
   flex-shrink: 0;
   width: min(280px, 72vw);
   padding: 9px;

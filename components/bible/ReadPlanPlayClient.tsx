@@ -509,7 +509,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
           </div>
           <Link
             href="/read/plans"
-            className="mt-0.5 inline-flex shrink-0 items-center rounded-full border border-[var(--ab-c-parch-400)] bg-[#FAF5EC]/90 px-3 py-1 text-[12px] font-semibold text-[#6E563A] no-underline transition hover:bg-[var(--ab-c-paper-100)] dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019] dark:text-[#D5C3A8]"
+            className="mt-0.5 inline-flex shrink-0 items-center rounded-full border border-[var(--ab-c-parch-400)] bg-ab-paper-50/90 px-3 py-1 text-[12px] font-semibold text-[#6E563A] no-underline transition hover:bg-[var(--ab-c-paper-100)] dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019] dark:text-ab-parch-400"
           >
             {pickPlanCopy("换计划", "Plans", locale)}
           </Link>
@@ -522,7 +522,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
         ) : (
           <div className="read-plan-play-screen__queue space-y-2.5">
             {/* 7 日温和周条（点击月份展开完整月历） */}
-            <section className="rounded-2xl border border-[var(--ab-c-parch-300)] bg-[#FAF5EC]/90 px-3.5 py-2.5 shadow-sm dark:border-[#3A3026] dark:bg-[#221C16]/90">
+            <section className="rounded-2xl border border-[var(--ab-c-parch-300)] bg-ab-paper-50/90 px-3.5 py-2.5 shadow-sm dark:border-ab-bark-700 dark:bg-[#221C16]/90">
               <div className="mb-1.5 flex items-center justify-between">
                 <button
                   type="button"
@@ -563,8 +563,8 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
                         d.isSelected
                           ? "bg-[var(--ab-c-ember)] font-bold text-[var(--ab-c-paper-25)] shadow-sm dark:bg-[var(--ab-c-amber-600)] dark:text-[var(--ab-c-paper-25)]"
                           : d.isToday
-                            ? "border border-[#C1660B]/50 bg-[#C1660B]/15 font-bold text-[var(--ab-c-ink-850)] dark:border-[#E2A84B]/50 dark:bg-[#E2A84B]/15 dark:text-[var(--ab-c-cream-200)]"
-                            : "font-bold text-[#3C2E20] dark:text-[#D5C3A8]",
+                            ? "border border-ab-ember/50 bg-ab-ember/15 font-bold text-[var(--ab-c-ink-850)] dark:border-ab-amber-300/50 dark:bg-ab-amber-300/15 dark:text-[var(--ab-c-cream-200)]"
+                            : "font-bold text-[#3C2E20] dark:text-ab-parch-400",
                       ].join(" ")}
                     >
                       {d.dayNum}
@@ -598,7 +598,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
             {needsConfirm ? (
               <button
                 type="button"
-                className="read-plan-play-screen__confirm w-full rounded-xl bg-[var(--ab-c-ink-850)] px-4 py-2.5 text-sm font-semibold text-[var(--ab-c-paper-50)] disabled:opacity-50 dark:bg-[var(--ab-c-amber-300)] dark:text-[#1A1511]"
+                className="read-plan-play-screen__confirm w-full rounded-xl bg-[var(--ab-c-ink-850)] px-4 py-2.5 text-sm font-semibold text-[var(--ab-c-paper-50)] disabled:opacity-50 dark:bg-[var(--ab-c-amber-300)] dark:text-ab-ink-900"
                 disabled={confirmBusy}
                 onClick={() => void onConfirmDay()}
               >
@@ -621,7 +621,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
                 type="button"
                 disabled={busy}
                 onClick={() => void onTogglePlay()}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ab-c-ember)] px-3 py-1 text-[12px] font-semibold text-[#FFFDF9] shadow-sm transition hover:bg-[#A85607] active:scale-[0.98] disabled:opacity-50 dark:bg-[#D9822B] dark:text-[#1A1511]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ab-c-ember)] px-3 py-1 text-[12px] font-semibold text-ab-paper-25 shadow-sm transition hover:bg-[#A85607] active:scale-[0.98] disabled:opacity-50 dark:bg-[#D9822B] dark:text-ab-ink-900"
               >
                 {isScripturePlaying ? (
                   <>
@@ -651,8 +651,8 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
                       className={[
                         "flex items-center gap-2 rounded-2xl border px-3.5 py-2 transition",
                         active
-                          ? "border-[#C1660B]/45 bg-[#FBF6EC] shadow-sm dark:border-[#E2A84B]/40 dark:bg-[#282119]"
-                          : "border-[#E3D5BE] bg-[#FAF5EC]/80 hover:bg-[var(--ab-c-paper-50)] dark:border-[#362C22] dark:bg-[#211B15]/80",
+                          ? "border-ab-ember/45 bg-ab-paper-50 shadow-sm dark:border-ab-amber-300/40 dark:bg-ab-bark-850"
+                          : "border-ab-parch-300 bg-ab-paper-50/80 hover:bg-[var(--ab-c-paper-50)] dark:border-[#362C22] dark:bg-[#211B15]/80",
                       ].join(" ")}
                     >
                       <button
@@ -695,8 +695,8 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
                         className={[
                           "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition active:scale-95 disabled:opacity-45",
                           rowPlaying
-                            ? "border-[var(--ab-c-ember)] bg-[var(--ab-c-ember)] text-[#FFFDF9] dark:border-[var(--ab-c-amber-300)] dark:bg-[var(--ab-c-amber-300)] dark:text-[#1A1511]"
-                            : "border-[var(--ab-c-parch-400)] bg-[var(--ab-c-paper-100)] text-[#4E3B28] hover:bg-[#EADBC3] dark:border-[var(--ab-c-bark-700)] dark:bg-[#2C241C] dark:text-[var(--ab-c-cream-200)]",
+                            ? "border-[var(--ab-c-ember)] bg-[var(--ab-c-ember)] text-ab-paper-25 dark:border-[var(--ab-c-amber-300)] dark:bg-[var(--ab-c-amber-300)] dark:text-ab-ink-900"
+                            : "border-[var(--ab-c-parch-400)] bg-[var(--ab-c-paper-100)] text-[#4E3B28] hover:bg-[#EADBC3] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-850 dark:text-[var(--ab-c-cream-200)]",
                         ].join(" ")}
                       >
                         {rowPlaying ? (

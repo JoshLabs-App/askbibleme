@@ -26,19 +26,19 @@
 .bible-catalog-page--read.bible-catalog-on-parchment {
   padding: 0;
   /* 羊皮卷上勿用根级 brand-muted（偏冷色）；改暖褐以保证对比 */
-  --bc-read-book: #1c1410;
-  --bc-read-weak: #5c4030;
-  --bc-read-faint: #6e5240;
+  --bc-read-book: var(--ab-c-ink-900);
+  --bc-read-weak: var(--ab-c-umber-700);
+  --bc-read-faint: var(--ab-c-umber-600);
   --bc-hover: color-mix(in srgb, #2a1810 7%, transparent);
   --bc-read-golden-min: 3.35rem;
   --bc-read-poststripe-pad: 0.42rem;
 }
 
 .dark .read-bible-parchment-shell .bible-catalog-page--read.bible-catalog-on-parchment {
-  --bc-read-book: #f4ebe1;
+  --bc-read-book: var(--ab-c-cream-100);
   --bc-read-weak: #d8c8b4;
   --bc-read-faint: #b9a896;
-  --bc-hover: color-mix(in srgb, #f4ebe1 8%, transparent);
+  --bc-hover: color-mix(in srgb, var(--ab-c-cream-100) 8%, transparent);
 }
 
 .dark .read-bible-parchment-shell .bible-catalog-read-testament--old .bible-catalog-read-testament-label-text {
@@ -210,7 +210,7 @@
 }
 
 .bible-catalog-on-parchment .bible-catalog-read-block[data-section-id="canon-torah"] {
-  background: rgba(217, 119, 7, 0.09);
+  background: rgb(var(--ab-c-amber-600-rgb) / 0.09);
 }
 
 .bible-catalog-on-parchment .bible-catalog-read-block[data-section-id="canon-history"] {
@@ -585,17 +585,17 @@ button.bible-catalog-chapter-cell {
 
 /* 选章浮层（portal 到 body）：内面与羊皮卷读经页统一的暖褐，不用冷色 brand 画布 */
 .bc-sheet-root.bible-catalog-page--read {
-  --bc-read-book: #1c1410;
-  --bc-read-weak: #5c4030;
-  --bc-read-faint: #6e5240;
+  --bc-read-book: var(--ab-c-ink-900);
+  --bc-read-weak: var(--ab-c-umber-700);
+  --bc-read-faint: var(--ab-c-umber-600);
   --bc-hover: color-mix(in srgb, #2a1810 7%, transparent);
 }
 
 .dark .bc-sheet-root.bible-catalog-page--read {
-  --bc-read-book: #f4ebe1;
+  --bc-read-book: var(--ab-c-cream-100);
   --bc-read-weak: #d8c8b4;
   --bc-read-faint: #b9a896;
-  --bc-hover: color-mix(in srgb, #f4ebe1 8%, transparent);
+  --bc-hover: color-mix(in srgb, var(--ab-c-cream-100) 8%, transparent);
 }
 
 .bc-sheet-root.bible-catalog-page--read .bc-sheet-backdrop {
@@ -648,16 +648,16 @@ button.bible-catalog-chapter-cell {
 
 .dark .bc-sheet-root.bible-catalog-page--read .bc-sheet-panel,
 .dark .bc-sheet-root--jump-catalog .bc-sheet-panel {
-  background-color: var(--read-parchment-bg-canvas, #1a1512);
+  background-color: var(--read-parchment-bg-canvas, var(--ab-c-ink-900));
 }
 
 .bc-sheet-root.bible-catalog-page--read .bible-catalog-chapter-cell {
-  background: var(--parchment-control-fill, rgba(255, 252, 245, 0.52));
+  background: var(--parchment-control-fill, rgb(var(--ab-c-paper-25-rgb) / 0.52));
   border-color: var(--parchment-control-border, rgba(120, 53, 15, 0.28));
 }
 
 .bc-sheet-root.bible-catalog-page--read .bible-catalog-chapter-cell:hover {
-  background: var(--parchment-control-fill-strong, rgba(255, 252, 245, 0.62));
+  background: var(--parchment-control-fill-strong, rgb(var(--ab-c-paper-25-rgb) / 0.62));
   border-color: var(--parchment-control-border-focus, rgba(120, 53, 15, 0.42));
 }
 
@@ -721,15 +721,15 @@ button.bible-catalog-chapter-cell {
   padding: 0.5rem 0.25rem;
   font-size: 0.9375rem;
   border-radius: 10px;
-  background: var(--parchment-control-fill, rgba(255, 252, 245, 0.52));
+  background: var(--parchment-control-fill, rgb(var(--ab-c-paper-25-rgb) / 0.52));
 }
 
 .bc-sheet-root.bible-catalog-page--read .bc-sheet-chapters--centered .bible-catalog-chapter-cell {
-  background: var(--parchment-control-fill, rgba(255, 252, 245, 0.52));
+  background: var(--parchment-control-fill, rgb(var(--ab-c-paper-25-rgb) / 0.52));
 }
 
 .bc-sheet-root.bible-catalog-page--read .bc-sheet-chapters--centered .bible-catalog-chapter-cell:hover {
-  background: var(--parchment-control-fill-strong, rgba(255, 252, 245, 0.62));
+  background: var(--parchment-control-fill-strong, rgb(var(--ab-c-paper-25-rgb) / 0.62));
 }
 
 .dark .bc-sheet-root.bible-catalog-page--read .bc-sheet-chapters--centered .bible-catalog-chapter-cell {
@@ -918,11 +918,11 @@ button.bible-catalog-read-book--tap {
 }
 
 .bible-catalog-read-outline--home .bible-catalog-read-block[data-section-id="canon-gospels"] {
-  --bc-section-accent: #d97707;
+  --bc-section-accent: var(--ab-c-amber-600);
 }
 
 .bible-catalog-read-outline--home .bible-catalog-read-block[data-section-id="canon-gospels"]:not(.bc-home-section-block--plain) {
-  background: rgba(217, 119, 7, 0.12);
+  background: rgb(var(--ab-c-amber-600-rgb) / 0.12);
 }
 
 .bible-catalog-read-outline--home .bible-catalog-read-block[data-section-id="canon-torah"] {
@@ -1115,12 +1115,12 @@ button.bible-catalog-read-book--tap {
 }
 
 .dark .bc-home-book-progress-track {
-  background: rgba(244, 235, 225, 0.14);
+  background: rgb(var(--ab-c-cream-100-rgb) / 0.14);
 }
 
 .dark .bc-home-book-row:hover,
 .dark .bc-home-book-row--active {
-  background: rgba(244, 235, 225, 0.08);
+  background: rgb(var(--ab-c-cream-100-rgb) / 0.08);
 }
 
 /* /read 首页 homeMode：新旧约双列 + 卷简介开关（对齐 iOS splitByTestamentColumns） */

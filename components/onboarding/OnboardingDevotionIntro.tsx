@@ -54,7 +54,7 @@ function OnboardingNeedStep({
             className={[
               "inline-flex min-h-9 items-center justify-center rounded-full border px-3.5 text-[13px] font-semibold transition",
               locale === item
-                ? "border-[rgba(255,177,1,0.72)] bg-[rgba(255,177,1,0.16)]"
+                ? "border-ab-gold/[0.72] bg-ab-gold/[0.16]"
                 : "border-[rgba(120,53,15,0.18)] bg-white/70",
             ].join(" ")}
           >
@@ -76,21 +76,21 @@ function OnboardingNeedStep({
               className={[
                 "flex w-full items-center gap-2.5 rounded-[var(--ab-radius-card)] border px-3 py-3 text-left transition",
                 selected
-                  ? "border-[rgba(255,177,1,0.55)] bg-[rgba(255,252,245,0.95)]"
-                  : "border-[rgba(120,53,15,0.2)] bg-[rgba(255,252,245,0.88)]",
+                  ? "border-ab-gold/[0.55] bg-ab-paper-25/[0.95]"
+                  : "border-[rgba(120,53,15,0.2)] bg-ab-paper-25/[0.88]",
               ].join(" ")}
             >
               <span
                 className={[
                   "inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[11px] text-[18px]",
-                  selected ? "bg-[rgba(255,177,1,0.22)]" : "bg-[rgba(255,177,1,0.12)]",
+                  selected ? "bg-ab-gold/[0.22]" : "bg-ab-gold/[0.12]",
                 ].join(" ")}
               >
                 <DevotionOptionIcon icon={option.icon} />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[16px] font-semibold leading-snug text-ink">{option.title}</span>
-                <span className="mt-0.5 block whitespace-pre-line text-[14px] leading-relaxed text-[rgba(43,29,21,0.76)]">
+                <span className="mt-0.5 block whitespace-pre-line text-[14px] leading-relaxed text-ab-ink-800/[0.76]">
                   {option.description}
                 </span>
               </span>
@@ -123,7 +123,7 @@ function OnboardingSolutionStep({ locale, cards }: { locale: AppLocale; cards: S
       <h2 className="text-center text-[clamp(1.35rem,4vw,1.75rem)] font-bold leading-snug tracking-[0.01em] text-[var(--ab-c-ink-800)]">
         {locale === "en" ? "What Makes This Different" : zhText("这里与众不同")}
       </h2>
-      <p className="mt-1.5 px-2 text-center text-[14px] leading-relaxed text-[rgba(43,29,21,0.74)]">
+      <p className="mt-1.5 px-2 text-center text-[14px] leading-relaxed text-ab-ink-800/[0.74]">
         {locale === "en"
           ? "No pressure. No performance. With devotional music and Scripture support, you can always return to God's Word."
           : zhText("不靠压力，不靠打卡；用音乐灵修 + 经文支持，帮你稳定地回到神的话语。")}
@@ -132,14 +132,14 @@ function OnboardingSolutionStep({ locale, cards }: { locale: AppLocale; cards: S
         {cards.map((card) => (
           <article
             key={card.id}
-            className="flex items-center gap-2.5 rounded-[var(--ab-radius-card)] border border-[rgba(120,53,15,0.2)] bg-[rgba(255,252,245,0.88)] px-3 py-3"
+            className="flex items-center gap-2.5 rounded-[var(--ab-radius-card)] border border-[rgba(120,53,15,0.2)] bg-ab-paper-25/[0.88] px-3 py-3"
           >
-            <span className="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[11px] bg-[rgba(255,177,1,0.16)] text-[18px]">
+            <span className="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[11px] bg-ab-gold/[0.16] text-[18px]">
               <DevotionOptionIcon icon={card.icon} />
             </span>
             <div className="min-w-0 flex-1">
               <h3 className="whitespace-pre-line text-[16px] font-semibold leading-snug text-ink">{card.title}</h3>
-              <p className="mt-0.5 whitespace-pre-line text-[14px] leading-relaxed text-[rgba(43,29,21,0.76)]">
+              <p className="mt-0.5 whitespace-pre-line text-[14px] leading-relaxed text-ab-ink-800/[0.76]">
                 {card.description}
               </p>
             </div>
@@ -195,7 +195,7 @@ export function OnboardingDevotionIntro({ onComplete }: OnboardingDevotionIntroP
   return (
     <div className="fixed inset-0 z-[130] overflow-y-auto bg-[#efe1c8]">
       <div className="pointer-events-none absolute -bottom-9 -left-11 h-[148px] w-[148px] rounded-full bg-[rgba(147,111,70,0.09)]" />
-      <div className="pointer-events-none absolute -bottom-14 -right-13 h-[180px] w-[180px] rounded-full bg-[rgba(255,177,1,0.1)]" />
+      <div className="pointer-events-none absolute -bottom-14 -right-13 h-[180px] w-[180px] rounded-full bg-ab-gold/[0.1]" />
 
       <div className="relative mx-auto flex min-h-full w-full max-w-lg flex-col px-5 pb-6 pt-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+1rem)]">
         <div className="pt-1.5">
@@ -209,14 +209,14 @@ export function OnboardingDevotionIntro({ onComplete }: OnboardingDevotionIntroP
             </button>
           </div>
           <p className="text-center text-[18px] font-semibold tracking-[0.04em] text-[#4d3522]">AskBible.me</p>
-          <div className="mx-auto mt-2 h-px w-[86px] bg-[rgba(255,177,1,0.62)]" />
+          <div className="mx-auto mt-2 h-px w-[86px] bg-ab-gold/[0.62]" />
           <p className="mt-3 text-center text-[13px] text-[rgba(77,53,34,0.76)]">{progressText}</p>
           <div className="mt-2 flex justify-center gap-2">
             <span className="h-[5px] w-6 rounded-full bg-[var(--ab-c-gold)]" />
             <span
               className={[
                 "h-[5px] w-6 rounded-full",
-                step === 2 ? "bg-[var(--ab-c-gold)]" : "bg-[rgba(255,177,1,0.28)]",
+                step === 2 ? "bg-[var(--ab-c-gold)]" : "bg-ab-gold/[0.28]",
               ].join(" ")}
             />
           </div>
@@ -241,7 +241,7 @@ export function OnboardingDevotionIntro({ onComplete }: OnboardingDevotionIntroP
               onClick={handlePrimaryButtonPress}
               disabled={submitting}
               className={[
-                "inline-flex min-h-[54px] w-full items-center justify-center rounded-full px-4 text-[16px] font-bold tracking-[0.02em] text-[#fffdf8] transition",
+                "inline-flex min-h-[54px] w-full items-center justify-center rounded-full px-4 text-[16px] font-bold tracking-[0.02em] text-ab-paper-25 transition",
                 submitting ? "opacity-45" : "hover:brightness-[0.98] active:scale-[0.99]",
               ].join(" ")}
               style={{ backgroundColor: LOGO_YELLOW }}

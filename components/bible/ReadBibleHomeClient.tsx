@@ -86,7 +86,7 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
         <button
           type="button"
           onClick={() => openPanel("search")}
-          className="mb-3 flex w-full items-center gap-2.5 rounded-2xl border border-[var(--ab-c-parch-300)] bg-[#FAF5EC]/88 px-3.5 py-2.5 text-left text-[13.5px] text-[var(--ab-c-umber-400)] shadow-sm transition hover:bg-[var(--ab-c-paper-50)] dark:border-[#3A3026] dark:bg-[#221C16]/90 dark:text-[var(--ab-c-sand-500)]"
+          className="mb-3 flex w-full items-center gap-2.5 rounded-2xl border border-[var(--ab-c-parch-300)] bg-[#FAF5EC]/88 px-3.5 py-2.5 text-left text-[13.5px] text-[var(--ab-c-umber-400)] shadow-sm transition hover:bg-[var(--ab-c-paper-50)] dark:border-ab-bark-700 dark:bg-[#221C16]/90 dark:text-[var(--ab-c-sand-500)]"
         >
           <ShellMaterialIcon name="search" size={18} color="currentColor" />
           <span className="truncate">
@@ -96,7 +96,7 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
       ) : (
         <Link
           href="/read/search"
-          className="mb-3 flex w-full items-center gap-2.5 rounded-2xl border border-[var(--ab-c-parch-300)] bg-[#FAF5EC]/88 px-3.5 py-2.5 text-[13.5px] text-[var(--ab-c-umber-400)] no-underline shadow-sm transition hover:bg-[var(--ab-c-paper-50)] dark:border-[#3A3026] dark:bg-[#221C16]/90 dark:text-[var(--ab-c-sand-500)]"
+          className="mb-3 flex w-full items-center gap-2.5 rounded-2xl border border-[var(--ab-c-parch-300)] bg-[#FAF5EC]/88 px-3.5 py-2.5 text-[13.5px] text-[var(--ab-c-umber-400)] no-underline shadow-sm transition hover:bg-[var(--ab-c-paper-50)] dark:border-ab-bark-700 dark:bg-[#221C16]/90 dark:text-[var(--ab-c-sand-500)]"
         >
           <ShellMaterialIcon name="search" size={18} color="currentColor" />
           <span className="truncate">
@@ -109,7 +109,7 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
       {lastRead ? (
         <Link
           href={`/read/${encodeURIComponent(lastRead.bookId)}/${lastRead.chapter}`}
-          className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-[#C1660B]/30 bg-[#FBF4E4]/95 px-3.5 py-2.5 no-underline shadow-sm transition hover:border-[#C1660B]/55 dark:border-[#E2A84B]/30 dark:bg-[#2A2218]"
+          className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-ab-ember/30 bg-[#FBF4E4]/95 px-3.5 py-2.5 no-underline shadow-sm transition hover:border-ab-ember/55 dark:border-ab-amber-300/30 dark:bg-[#2A2218]"
         >
           <div className="flex min-w-0 items-center gap-2">
             <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ab-accent)]" aria-hidden />

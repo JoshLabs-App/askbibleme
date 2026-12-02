@@ -117,7 +117,7 @@
 }
 
 .nature-home-audio-control--active {
-  background: rgba(255, 177, 1, 0.16);
+  background: rgb(var(--ab-c-gold-rgb) / 0.16);
 }
 
 .nature-home-audio-control--verse-active {
@@ -328,7 +328,7 @@
 .nature-home-sound-controls { position: relative; pointer-events: auto; }
 .nature-home-album-strip { gap: 32px; height: 72px; }
 .nature-home-album-strip__btn { width: 72px; height: 72px; flex-direction: column; gap: 8px; color: white; font-size: 12px; user-select: none; -webkit-touch-callout: none; }
-.nature-home-album-popup, .nature-home-adjustment { background: #f7f0e4; color: #493b2c; border-radius: 22px; box-shadow: 0 4px 24px #0003; pointer-events: auto; }
+.nature-home-album-popup, .nature-home-adjustment { background: var(--ab-c-cream-100); color: #493b2c; border-radius: 22px; box-shadow: 0 4px 24px #0003; pointer-events: auto; }
 .nature-home-album-popup { position: absolute; bottom: calc(100% + 14px); left: 50%; transform: translateX(-50%); width: min(340px, 90vw); padding: 14px; text-align: center; }
 .nature-home-album-popup > button { min-height: 40px; background: none; border: 0; color: inherit; }
 .nature-home-album-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
@@ -349,9 +349,9 @@
 .nature-home-adjustment .nature-home-scale-timer-row { padding-block: 8px; }
 .nature-home-adjustment .nature-home-scale-timer-row svg { color: #796b59; }
 .nature-home-adjustment .nature-home-scale-timer-btn { width: 44px; height: 44px; }
-.nature-home-adjustment .nature-home-scale-timer-badge { color: #493b2c; background: #d8c8ae; }
+.nature-home-adjustment .nature-home-scale-timer-badge { color: #493b2c; background: var(--ab-c-parch-400); }
 @media (prefers-color-scheme: dark) {
-  .nature-home-album-popup, .nature-home-adjustment { background: #28251f; color: #eee3d1; }
+  .nature-home-album-popup, .nature-home-adjustment { background: #28251f; color: var(--ab-c-cream-200); }
   .nature-home-adjustment .nature-home-ambient-chip:not([aria-pressed=true]) { color: #c7bba9 !important; }
 }
 .nature-home-adjustment { color-scheme: light; }

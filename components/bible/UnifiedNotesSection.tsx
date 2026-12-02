@@ -197,7 +197,7 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
                 "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12.5px] font-semibold transition",
                 active
                   ? "border-[var(--ab-c-ink-850)] bg-[var(--ab-c-ink-850)] text-[var(--ab-c-paper-50)] dark:border-[var(--ab-c-cream-200)] dark:bg-[var(--ab-c-cream-200)] dark:text-[#1C1712]"
-                  : "border-[var(--ab-c-parch-300)] bg-[#FAF5EC]/85 text-[var(--ab-c-ink-850)] dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019] dark:text-[var(--ab-c-cream-200)]",
+                  : "border-[var(--ab-c-parch-300)] bg-ab-paper-50/85 text-[var(--ab-c-ink-850)] dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019] dark:text-[var(--ab-c-cream-200)]",
               ].join(" ")}
             >
               {f.hex ? (
@@ -321,7 +321,7 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
 
       {undoState ? (
         <div className="fixed inset-x-0 bottom-24 z-50 flex justify-center px-4">
-          <div className="inline-flex items-center gap-4 rounded-full bg-[#231B14]/95 px-4 py-2.5 text-[13.5px] text-[#F5EFE4] shadow-lg">
+          <div className="inline-flex items-center gap-4 rounded-full bg-ab-ink-850/95 px-4 py-2.5 text-[13.5px] text-ab-cream-100 shadow-lg">
             <span>{undoState.msg}</span>
             <button
               type="button"

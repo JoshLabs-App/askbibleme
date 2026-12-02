@@ -55,12 +55,12 @@ function LifeDayBattery({ filledSegments }: { filledSegments: number }) {
   const filled = Math.min(LIFE_BATTERY_SEGMENT_COUNT, Math.max(0, Math.round(filledSegments)));
   return (
     <div className="flex items-center gap-1.5" aria-hidden>
-      <div className="flex h-[72px] w-[120px] rounded-xl border-[3px] border-ink/55 bg-[#fffcf5]/95 p-2">
+      <div className="flex h-[72px] w-[120px] rounded-xl border-[3px] border-ink/55 bg-ab-paper-25/95 p-2">
         <div className="flex h-full w-full gap-1">
           {Array.from({ length: LIFE_BATTERY_SEGMENT_COUNT }, (_, i) => (
             <div
               key={i}
-              className={`flex-1 rounded-sm ${i < filled ? "bg-[#FFB103]" : "bg-[#65775C]"}`}
+              className={`flex-1 rounded-sm ${i < filled ? "bg-ab-gold" : "bg-[#65775C]"}`}
             />
           ))}
         </div>

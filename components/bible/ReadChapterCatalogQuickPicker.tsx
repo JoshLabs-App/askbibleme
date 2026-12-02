@@ -230,7 +230,7 @@ export function ReadChapterCatalogQuickPicker({
           {!isWideLayout && pickerBookId ? (
             <button
               type="button"
-              className="inline-flex items-center gap-1 rounded-full border border-[#C1660B]/40 bg-[#C1660B]/12 px-2.5 py-1 text-[12.5px] font-semibold text-[#B45309] dark:border-[#FFB101]/45 dark:bg-[#FFB101]/16 dark:text-[var(--ab-c-gold-300)]"
+              className="inline-flex items-center gap-1 rounded-full border border-ab-ember/40 bg-[#C1660B]/12 px-2.5 py-1 text-[12.5px] font-semibold text-[#B45309] dark:border-ab-gold/45 dark:bg-[#FFB101]/16 dark:text-[var(--ab-c-gold-300)]"
               aria-label={t("pages.read.backToJumpBooks")}
               onClick={onHeaderBack}
             >

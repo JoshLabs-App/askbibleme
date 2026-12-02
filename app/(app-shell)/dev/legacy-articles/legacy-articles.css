@@ -78,7 +78,7 @@
   padding: 1rem 1.1rem;
   border: 1px solid color-mix(in srgb, var(--ink, var(--ab-c-bark-850)) 10%, transparent);
   border-radius: 0.75rem;
-  background: color-mix(in srgb, var(--canvas, #f7f3ea) 88%, white);
+  background: color-mix(in srgb, var(--canvas, var(--ab-c-paper-50)) 88%, white);
   text-decoration: none;
   transition:
     border-color 160ms ease,
@@ -87,7 +87,7 @@
 
 .legacy-articles-link:hover {
   border-color: color-mix(in srgb, var(--ink, var(--ab-c-bark-850)) 18%, transparent);
-  background: color-mix(in srgb, var(--canvas, #f7f3ea) 70%, white);
+  background: color-mix(in srgb, var(--canvas, var(--ab-c-paper-50)) 70%, white);
 }
 
 .legacy-articles-link-title {

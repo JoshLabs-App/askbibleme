@@ -94,7 +94,7 @@
   overflow: hidden;
   border-radius: var(--ab-radius-card);
   border: 1px solid rgba(120, 53, 15, 0.28);
-  background: rgba(255, 252, 245, 0.38);
+  background: rgb(var(--ab-c-paper-25-rgb) / 0.38);
 }
 
 .dark .prayer-on-parchment .figure-parchment-stack {

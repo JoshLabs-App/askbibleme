@@ -26,7 +26,7 @@ export default function GlobalError({
         padding: "2rem",
         textAlign: "center",
         backgroundColor: "#ecd9b9",
-        color: "#2b1d15",
+        color: "var(--ab-c-ink-800)",
       }}
     >
       <p
@@ -41,7 +41,7 @@ export default function GlobalError({
         出了一点小问题
       </p>
       <h1 style={{ fontSize: "1.35rem", fontWeight: 500, margin: 0 }}>先歇一下，再试试</h1>
-      <p style={{ fontSize: 15, lineHeight: 1.7, color: "rgba(43,29,21,0.76)", maxWidth: 360 }}>
+      <p style={{ fontSize: 15, lineHeight: 1.7, color: "rgb(var(--ab-c-ink-800-rgb) / 0.76)", maxWidth: 360 }}>
         页面遇到了一点问题，刷新通常就能恢复。
       </p>
       <div style={{ marginTop: "0.5rem", display: "flex", gap: 12 }}>
@@ -58,8 +58,8 @@ export default function GlobalError({
             fontSize: 15,
             fontWeight: 700,
             letterSpacing: "0.02em",
-            color: "#fffdf8",
-            backgroundColor: "#ffb101",
+            color: "var(--ab-c-paper-25)",
+            backgroundColor: "var(--ab-c-gold)",
             border: "none",
             cursor: "pointer",
           }}
@@ -77,8 +77,8 @@ export default function GlobalError({
             padding: "0 24px",
             fontSize: 15,
             fontWeight: 600,
-            color: "#2b1d15",
-            backgroundColor: "rgba(255,252,245,0.88)",
+            color: "var(--ab-c-ink-800)",
+            backgroundColor: "rgb(var(--ab-c-paper-25-rgb) / 0.88)",
             border: "1px solid rgba(120,53,15,0.22)",
             textDecoration: "none",
           }}

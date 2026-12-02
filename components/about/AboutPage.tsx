@@ -25,7 +25,7 @@ const LOGO_GOLD = "#ffb101";
 function CoreValueCard({ card }: { card: SolutionCard }) {
   return (
     <article className="flex items-start gap-2.5 rounded-[var(--ab-radius-card)] border border-[var(--ab-border)] bg-[var(--ab-surface-elevated)] px-3.5 py-3.5">
-      <span className="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[11px] bg-[rgba(255,177,1,0.16)] text-[18px]">
+      <span className="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[11px] bg-ab-gold/[0.16] text-[18px]">
         <DevotionOptionIcon icon={card.icon} />
       </span>
       <div className="min-w-0 flex-1">
@@ -126,7 +126,7 @@ export function AboutPage() {
           <p className="mt-3 text-[18px] font-semibold tracking-[0.04em] text-ink/[0.82]">
             {ASKBIBLE_PRODUCT_NAME}
           </p>
-          <div className="mx-auto mt-2 h-px w-[86px]" style={{ backgroundColor: "rgba(255,177,1,0.62)" }} />
+          <div className="mx-auto mt-2 h-px w-[86px]" style={{ backgroundColor: "rgb(var(--ab-c-gold-rgb) / 0.62)" }} />
           <h1 className="ab-doc-title mt-4">
             {copy.tagline}
           </h1>
@@ -206,7 +206,7 @@ export function AboutPage() {
         <div className="mt-8 flex flex-col items-stretch gap-3">
           <Link
             href={WEB_APP_HOME_PATH}
-            className="inline-flex min-h-[50px] items-center justify-center rounded-full px-5 text-[15px] font-bold tracking-[0.02em] text-[#fffdf8] transition hover:brightness-[0.98] active:scale-[0.99]"
+            className="inline-flex min-h-[50px] items-center justify-center rounded-full px-5 text-[15px] font-bold tracking-[0.02em] text-ab-paper-25 transition hover:brightness-[0.98] active:scale-[0.99]"
             style={{ backgroundColor: LOGO_GOLD }}
           >
             {copy.ctaEnter}

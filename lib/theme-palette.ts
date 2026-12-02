@@ -202,6 +202,26 @@ export const STATIC_PALETTE_TOKENS: Record<string, string> = {
   "--ab-c-paper-100": "#F3E9D8",
 };
 
+/** `--ab-c-ember-rgb: 193 102 11`，供 `rgb(var(--ab-c-ember-rgb) / 0.14)` 与 Tailwind `bg-ab-ember/15` 带透明度使用。 */
+export function staticPaletteRgbTokens(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, hex] of Object.entries(STATIC_PALETTE_TOKENS)) {
+    const h = hex.replace("#", "");
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+    out[`${k}-rgb`] = `${r} ${g} ${b}`;
+  }
+  return out;
+}
+
+/** Tailwind 颜色名：`ab-ember` → `rgb(var(--ab-c-ember-rgb) / <alpha-value>)`。 */
+export function staticPaletteTailwindColors(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const k of Object.keys(STATIC_PALETTE_TOKENS)) {
+    out[k.replace("--ab-c-", "")] = `rgb(var(${k}-rgb) / <alpha-value>)`;
+  }
+  return out;
+}
+
 export function renderTokensCss(): string {
   const formatBlock = (selector: string, map: Record<string, string>) => {
     const lines = Object.entries(map).map(([k, v]) => `  ${k}: ${v};`);
@@ -211,7 +231,7 @@ export function renderTokensCss(): string {
     "/* AUTO-GENERATED FROM lib/theme-palette.ts — DO NOT HAND-EDIT WILD COLORS IN COMPONENTS */",
     "/* Run `node scripts/sync-theme-tokens.mjs` after updating lib/theme-palette.ts */",
     "",
-    formatBlock(":root", { ...LIGHT_THEME_TOKENS, ...STATIC_PALETTE_TOKENS }),
+    formatBlock(":root", { ...LIGHT_THEME_TOKENS, ...STATIC_PALETTE_TOKENS, ...staticPaletteRgbTokens() }),
     "",
     formatBlock("html.dark", DARK_THEME_TOKENS),
     "",

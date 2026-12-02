@@ -163,7 +163,7 @@ function SoundToggle({ locale }: { locale: AppLocale }) {
   useEffect(() => setOn(achievementSoundEnabled()), []);
 
   return (
-    <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-[var(--ab-c-parch-300)] bg-[#FAF5EC]/90 px-4 py-3 dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019]/90">
+    <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-[var(--ab-c-parch-300)] bg-ab-paper-50/90 px-4 py-3 dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019]/90">
       <span className="flex flex-1 flex-col gap-0.5">
         <span className="text-[15px] font-semibold">{achCopy("native.achievementSound", locale)}</span>
         <span className="text-[12px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">

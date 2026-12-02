@@ -129,6 +129,29 @@
   --ab-c-paper-50: #FAF5EC;
   --ab-c-paper-25: #FFFBF4;
   --ab-c-paper-100: #F3E9D8;
+  --ab-c-ember-rgb: 193 102 11;
+  --ab-c-ink-900-rgb: 28 20 16;
+  --ab-c-ink-850-rgb: 35 26 18;
+  --ab-c-ink-800-rgb: 43 29 21;
+  --ab-c-cream-200-rgb: 237 226 207;
+  --ab-c-cream-100-rgb: 244 235 225;
+  --ab-c-umber-500-rgb: 117 97 75;
+  --ab-c-umber-700-rgb: 92 64 48;
+  --ab-c-umber-600-rgb: 110 82 64;
+  --ab-c-umber-400-rgb: 139 115 88;
+  --ab-c-sand-400-rgb: 169 154 132;
+  --ab-c-sand-500-rgb: 158 142 120;
+  --ab-c-amber-600-rgb: 217 119 7;
+  --ab-c-amber-300-rgb: 226 168 75;
+  --ab-c-bark-700-rgb: 62 51 40;
+  --ab-c-bark-850-rgb: 42 36 28;
+  --ab-c-parch-300-rgb: 223 208 184;
+  --ab-c-parch-400-rgb: 216 198 170;
+  --ab-c-gold-rgb: 255 177 1;
+  --ab-c-gold-300-rgb: 255 200 69;
+  --ab-c-paper-50-rgb: 250 245 236;
+  --ab-c-paper-25-rgb: 255 251 244;
+  --ab-c-paper-100-rgb: 243 233 216;
 }
 
 html.dark {

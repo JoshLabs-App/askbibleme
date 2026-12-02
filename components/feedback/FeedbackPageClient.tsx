@@ -155,8 +155,8 @@ export function FeedbackPageClient() {
         <button
           type="submit"
           disabled={state.kind === "submitting"}
-          className="w-full rounded-full px-4 py-3 text-[15px] font-bold tracking-[0.02em] text-[#fffdf8] transition hover:brightness-[0.98] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55"
-          style={{ backgroundColor: "#ffb101" }}
+          className="w-full rounded-full px-4 py-3 text-[15px] font-bold tracking-[0.02em] text-ab-paper-25 transition hover:brightness-[0.98] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55"
+          style={{ backgroundColor: "var(--ab-c-gold)" }}
         >
           {state.kind === "submitting"
             ? isZh

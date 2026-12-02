@@ -417,7 +417,7 @@ export function HomeDashboard() {
         ) : null}
         {isImage && !thumbUrl ? (
           <div
-            className="absolute inset-0 bg-gradient-to-br from-[#6b5d4e] via-[#4a3f36] to-[#2a231c]"
+            className="absolute inset-0 bg-gradient-to-br from-[#6b5d4e] via-[#4a3f36] to-ab-bark-850"
             aria-hidden
           />
         ) : null}
@@ -537,7 +537,7 @@ export function HomeDashboard() {
                   <div
                     id="home-user-menu"
                     role="menu"
-                    className="absolute right-0 top-[calc(100%+0.35rem)] z-[60] min-w-[10.5rem] rounded-xl border border-white/18 bg-[#241a13] py-1 shadow-xl"
+                    className="absolute right-0 top-[calc(100%+0.35rem)] z-[60] min-w-[10.5rem] rounded-xl border border-white/18 bg-ab-ink-850 py-1 shadow-xl"
                   >
                   {bootstrapped && user ? (
                     <>

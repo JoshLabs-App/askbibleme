@@ -57,7 +57,7 @@
   background: rgba(120, 53, 15, 0.06);
   font-size: calc(15px * var(--app-text-scale, 1));
   line-height: 1.72;
-  color: rgba(28, 20, 16, 0.92);
+  color: rgb(var(--ab-c-ink-900-rgb) / 0.92);
 }
 
 .prayer-on-parchment .figure-library-page .explore-prose-scripture-block > p:last-child {
@@ -129,7 +129,7 @@
   margin-top: 0.5rem;
   border-radius: 999px;
   border: 2px solid rgba(120, 53, 15, 0.42);
-  background: rgba(255, 252, 245, 0.92);
+  background: rgb(var(--ab-c-paper-25-rgb) / 0.92);
   box-sizing: border-box;
 }
 

@@ -216,7 +216,7 @@ export function ReadScriptureSearchClient({ routeChapterRef: routeChapterRefProp
             parsedRef.verse != null ? `?verse=${parsedRef.verse}` : ""
           }`}
           onClick={() => pushRecentSearch(query)}
-          className="mb-3 mt-2 flex items-center justify-between gap-3 rounded-2xl border border-[#C1660B]/40 bg-[#FBF4E4] px-4 py-3 no-underline shadow-sm transition hover:border-[#C1660B]/70 dark:border-[#E2A84B]/40 dark:bg-[#2A2218]"
+          className="mb-3 mt-2 flex items-center justify-between gap-3 rounded-2xl border border-ab-ember/40 bg-[#FBF4E4] px-4 py-3 no-underline shadow-sm transition hover:border-ab-ember/70 dark:border-ab-amber-300/40 dark:bg-[#2A2218]"
         >
           <div className="min-w-0">
             <div className="text-[11px] font-bold tracking-wider text-[var(--ab-c-ember)] dark:text-[var(--ab-c-amber-300)]">
@@ -231,7 +231,7 @@ export function ReadScriptureSearchClient({ routeChapterRef: routeChapterRefProp
               {parsedRef.verse != null ? `:${parsedRef.verse}` : ""}
             </div>
           </div>
-          <span className="inline-flex shrink-0 items-center rounded-full bg-[var(--ab-c-ember)] px-3 py-1 text-[12px] font-semibold text-[#FFFDF9] dark:bg-[var(--ab-c-amber-300)] dark:text-[#1A1511]">
+          <span className="inline-flex shrink-0 items-center rounded-full bg-[var(--ab-c-ember)] px-3 py-1 text-[12px] font-semibold text-ab-paper-25 dark:bg-[var(--ab-c-amber-300)] dark:text-ab-ink-900">
             {locale === "en" ? "Open ›" : "直达 ›"}
           </span>
         </Link>

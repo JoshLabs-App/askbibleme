@@ -307,7 +307,7 @@ function ReadChapterCompletionPlanPanel({
           ) : (
             <Link
               href="/read"
-              className="inline-flex min-h-[54px] w-full items-center justify-center rounded-[14px] border border-[rgba(116,87,57,0.28)] bg-[rgba(255,251,242,0.9)] px-3 py-3 text-[18px] font-semibold text-[#2C1E12] dark:border-stone-600/40 dark:bg-stone-800/80 dark:text-stone-100"
+              className="inline-flex min-h-[54px] w-full items-center justify-center rounded-[14px] border border-[rgba(116,87,57,0.28)] bg-ab-paper-25/[0.9] px-3 py-3 text-[18px] font-semibold text-[#2C1E12] dark:border-stone-600/40 dark:bg-stone-800/80 dark:text-stone-100"
             >
               {isEnglishDisplay ? "Back to Read Home" : localeZhText("回到读经首页")}
             </Link>
@@ -354,7 +354,7 @@ function ReadChapterCompletionPlanPanel({
           <div
             role="dialog"
             aria-modal="true"
-            className="w-full max-w-[360px] rounded-2xl border border-amber-900/15 bg-[rgba(255,252,245,0.98)] px-4 py-5 text-center shadow-xl dark:border-stone-600/30 dark:bg-stone-900/98"
+            className="w-full max-w-[360px] rounded-2xl border border-amber-900/15 bg-ab-paper-25/[0.98] px-4 py-5 text-center shadow-xl dark:border-stone-600/30 dark:bg-stone-900/98"
           >
             <p className="flex justify-center text-[var(--ab-accent)]" aria-hidden>
               <ShellMaterialCommunityIcon name="check-circle" size={40} color="currentColor" />
@@ -371,7 +371,7 @@ function ReadChapterCompletionPlanPanel({
               <button
                 type="button"
                 onClick={() => setCelebrateVisible(false)}
-                className="inline-flex min-h-[54px] w-full items-center justify-center rounded-[14px] border border-[rgba(116,87,57,0.28)] bg-[rgba(255,251,242,0.9)] px-3 py-3 text-[18px] font-semibold text-[#2C1E12] dark:border-stone-600/40 dark:bg-stone-800/80 dark:text-stone-100"
+                className="inline-flex min-h-[54px] w-full items-center justify-center rounded-[14px] border border-[rgba(116,87,57,0.28)] bg-ab-paper-25/[0.9] px-3 py-3 text-[18px] font-semibold text-[#2C1E12] dark:border-stone-600/40 dark:bg-stone-800/80 dark:text-stone-100"
               >
                 {isEnglishDisplay ? "Keep Reading" : localeZhText("继续阅读")}
               </button>

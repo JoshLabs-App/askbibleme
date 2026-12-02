@@ -167,13 +167,13 @@ function PolicySections({ sections, idPrefix }: { sections: Section[]; idPrefix:
           <h2 className="font-serif text-[1.15rem] font-medium tracking-[0.02em] text-[var(--ab-c-ink-800)]">
             {section.title}
           </h2>
-          <div className="mt-3 space-y-3 text-[15px] leading-[1.75] text-[rgba(43,29,21,0.78)]">
+          <div className="mt-3 space-y-3 text-[15px] leading-[1.75] text-ab-ink-800/[0.78]">
             {section.paragraphs.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
           {section.bullets?.length ? (
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px] leading-[1.75] text-[rgba(43,29,21,0.78)] marker:text-[rgba(77,53,34,0.35)]">
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px] leading-[1.75] text-ab-ink-800/[0.78] marker:text-[rgba(77,53,34,0.35)]">
               {section.bullets.map((item) => (
                 <li key={item}>{item}</li>
               ))}
@@ -196,10 +196,10 @@ export default function JoshMoneyPrivacyPage() {
           <h1 className="mt-3 font-serif text-[clamp(1.35rem,4.5vw,1.75rem)] font-medium tracking-[0.02em] text-[var(--ab-c-ink-800)]">
             {PRODUCT_NAME}
           </h1>
-          <p className="mt-4 text-[14px] leading-relaxed text-[rgba(43,29,21,0.68)]">
+          <p className="mt-4 text-[14px] leading-relaxed text-ab-ink-800/[0.68]">
             Effective {EFFECTIVE_DATE} · 生效日期：{EFFECTIVE_DATE}
           </p>
-          <p className="mt-2 text-[14px] leading-relaxed text-[rgba(43,29,21,0.68)]">
+          <p className="mt-2 text-[14px] leading-relaxed text-ab-ink-800/[0.68]">
             iOS &amp; Android app · 加拿大个体户离线记账
           </p>
           <nav
@@ -243,7 +243,7 @@ export default function JoshMoneyPrivacyPage() {
           </div>
         </article>
 
-        <p className="mt-10 text-center text-[14px] leading-relaxed text-[rgba(43,29,21,0.68)]">
+        <p className="mt-10 text-center text-[14px] leading-relaxed text-ab-ink-800/[0.68]">
           Contact · 联系：{" "}
           <a
             className="underline decoration-[rgba(77,53,34,0.25)] underline-offset-4 transition hover:text-[var(--ab-c-ink-800)]"

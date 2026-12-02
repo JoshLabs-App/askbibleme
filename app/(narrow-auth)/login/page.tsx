@@ -150,8 +150,8 @@ function LoginPageInner() {
         <div className="mt-8">
           {sentEmail ? (
             <form className="flex flex-col gap-4" onSubmit={onVerifyOtp}>
-              <div className="rounded-lg bg-[rgba(43,29,21,0.04)] p-3 text-center dark:bg-stone-50/5">
-                <p className="text-[13px] text-[#2b1d15]/80 dark:text-stone-50/80">
+              <div className="rounded-lg bg-ab-ink-800/[0.04] p-3 text-center dark:bg-stone-50/5">
+                <p className="text-[13px] text-ab-ink-800/80 dark:text-stone-50/80">
                   {t("auth.otpSent", { email: sentEmail })}
                 </p>
                 {link ? (
@@ -192,7 +192,7 @@ function LoginPageInner() {
                 >
                   {t("auth.resendOtp")}
                 </button>
-                <span className="text-[rgba(43,29,21,0.25)] dark:text-stone-50/25">·</span>
+                <span className="text-ab-ink-800/[0.25] dark:text-stone-50/25">·</span>
                 <button
                   type="button"
                   disabled={pending}

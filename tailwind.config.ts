@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import { staticPaletteTailwindColors } from "./lib/theme-palette.ts";
 
 const config: Config = {
   darkMode: "class",
@@ -27,6 +28,8 @@ const config: Config = {
         adminLine: "rgb(var(--brand-admin-line-rgb) / <alpha-value>)",
         adminFg: "rgb(var(--brand-admin-fg-rgb) / <alpha-value>)",
         adminMuted: "rgb(var(--brand-admin-muted-rgb) / <alpha-value>)",
+        /** 固定色板（D-272/D-273）：`text-ab-ember`、`bg-ab-paper-50/90`，值来自 lib/theme-palette.ts */
+        ab: staticPaletteTailwindColors(),
       },
       fontFamily: {
         sans: [

@@ -16,7 +16,7 @@
 
 .prayer-on-parchment .explore-parchment-root [class*="bg-canvas"],
 .prayer-on-parchment .explore-parchment-root [class*="bg-border"] {
-  background-color: rgba(255, 252, 245, 0.55) !important;
+  background-color: rgb(var(--ab-c-paper-25-rgb) / 0.55) !important;
 }
 
 .dark .prayer-on-parchment .explore-parchment-root [class*="bg-canvas"],
@@ -272,15 +272,15 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(28, 20, 16, 0.42);
+  background: rgb(var(--ab-c-ink-900-rgb) / 0.42);
 }
 
 .prayer-on-parchment .explore-greeting-modal-card {
   width: min(100%, 320px);
   padding: 20px 18px 16px;
   border-radius: 16px;
-  background: rgba(255, 252, 245, 0.96);
-  box-shadow: 0 12px 40px rgba(28, 20, 16, 0.18);
+  background: rgb(var(--ab-c-paper-25-rgb) / 0.96);
+  box-shadow: 0 12px 40px rgb(var(--ab-c-ink-900-rgb) / 0.18);
 }
 
 .dark .prayer-on-parchment .explore-greeting-modal-card {
@@ -325,8 +325,8 @@
 }
 
 .prayer-on-parchment .explore-greeting-modal-btn--primary {
-  border-color: rgba(255, 177, 1, 0.45);
-  background: rgba(255, 177, 1, 0.14);
+  border-color: rgb(var(--ab-c-gold-rgb) / 0.45);
+  background: rgb(var(--ab-c-gold-rgb) / 0.14);
 }
 
 .prayer-on-parchment .explore-greeting-modal-btn:disabled {
@@ -446,7 +446,7 @@
 }
 
 .prayer-on-parchment .explore-app-install-btn:hover {
-  background: rgba(255, 252, 245, 0.35);
+  background: rgb(var(--ab-c-paper-25-rgb) / 0.35);
   border-color: rgba(120, 53, 15, 0.24);
   color: color-mix(in srgb, currentColor 72%, transparent);
 }
@@ -533,7 +533,7 @@
   justify-content: center;
   border-radius: var(--ab-radius-card);
   border: 1px solid rgba(120, 53, 15, 0.28);
-  background: rgba(255, 252, 245, 0.55);
+  background: rgb(var(--ab-c-paper-25-rgb) / 0.55);
   color: var(--ab-c-ink-900);
 }
 
@@ -561,7 +561,7 @@
   overflow: hidden;
   border-radius: var(--ab-radius-card);
   border: 1px solid rgba(120, 53, 15, 0.28);
-  background: rgba(255, 252, 245, 0.55);
+  background: rgb(var(--ab-c-paper-25-rgb) / 0.55);
 }
 
 .dark .prayer-on-parchment .explore-articles-card {
@@ -589,7 +589,7 @@
 
 .prayer-on-parchment .explore-articles-row:hover {
   opacity: 0.88;
-  background: rgba(255, 252, 245, 0.82);
+  background: rgb(var(--ab-c-paper-25-rgb) / 0.82);
 }
 
 .prayer-on-parchment .explore-articles-title {
@@ -721,7 +721,7 @@
 .prayer-on-parchment .explore-prose-page .explore-prose-li {
   font-size: calc(16px * var(--app-text-scale, 1));
   line-height: 1.78;
-  color: rgba(28, 20, 16, 0.94);
+  color: rgb(var(--ab-c-ink-900-rgb) / 0.94);
 }
 
 .prayer-on-parchment .explore-prose-page .explore-prose-p {
@@ -733,7 +733,7 @@
   margin: 0 0 1.1rem 1.25rem;
   font-size: calc(16px * var(--app-text-scale, 1));
   line-height: 1.72;
-  color: rgba(28, 20, 16, 0.94);
+  color: rgb(var(--ab-c-ink-900-rgb) / 0.94);
 }
 
 .prayer-on-parchment .explore-prose-page .explore-prose-ul {
@@ -781,7 +781,7 @@
 
 .prayer-on-parchment .explore-prose-page .explore-prose-em {
   font-style: italic;
-  color: rgba(28, 20, 16, 0.9);
+  color: rgb(var(--ab-c-ink-900-rgb) / 0.9);
 }
 
 .prayer-on-parchment .explore-prose-page .explore-prose-blockquote {
@@ -799,7 +799,7 @@
   border-left-width: 3px;
   border-radius: 0 10px 10px 0;
   background: rgba(120, 53, 15, 0.06);
-  color: rgba(28, 20, 16, 0.92);
+  color: rgb(var(--ab-c-ink-900-rgb) / 0.92);
 }
 
 .prayer-on-parchment .explore-prose-page .explore-prose-scripture-block > p:last-child {
@@ -842,7 +842,7 @@
 .prayer-on-parchment .explore-prose-page .explore-prose-verse {
   font-size: calc(16px * var(--app-text-scale, 1));
   line-height: 1.72;
-  color: rgba(28, 20, 16, 0.94);
+  color: rgb(var(--ab-c-ink-900-rgb) / 0.94);
 }
 
 .prayer-on-parchment .explore-prose-page .explore-prose-ref {
@@ -913,7 +913,7 @@
   margin-top: 1.75rem;
   font-size: 0.9375rem;
   line-height: 1.4375rem;
-  color: rgba(43, 29, 21, 0.72);
+  color: rgb(var(--ab-c-ink-800-rgb) / 0.72);
 }
 
 .dark .prayer-on-parchment .explore-prose-page .explore-prose-ref {

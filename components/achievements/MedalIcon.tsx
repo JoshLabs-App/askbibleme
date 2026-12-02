@@ -59,7 +59,7 @@ export function MedalIcon({
       {!loaded ? (
         <span
           className="absolute inset-0 rounded-full"
-          style={{ background: "#F2E4CF", opacity: 0.6 }}
+          style={{ background: "var(--ab-c-cream-200)", opacity: 0.6 }}
         />
       ) : null}
       <img

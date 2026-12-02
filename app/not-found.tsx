@@ -14,7 +14,7 @@ export default function NotFound() {
         padding: "2rem",
         textAlign: "center",
         backgroundColor: "#ecd9b9",
-        color: "#2b1d15",
+        color: "var(--ab-c-ink-800)",
       }}
     >
       <p
@@ -29,7 +29,7 @@ export default function NotFound() {
         404
       </p>
       <h1 style={{ fontSize: "1.35rem", fontWeight: 500, margin: 0 }}>这里没有经文</h1>
-      <p style={{ fontSize: 15, lineHeight: 1.7, color: "rgba(43,29,21,0.76)", maxWidth: 360 }}>
+      <p style={{ fontSize: 15, lineHeight: 1.7, color: "rgb(var(--ab-c-ink-800-rgb) / 0.76)", maxWidth: 360 }}>
         这个页面不存在，或者已经挪走了。
       </p>
       <Link
@@ -45,8 +45,8 @@ export default function NotFound() {
           fontSize: 15,
           fontWeight: 700,
           letterSpacing: "0.02em",
-          color: "#fffdf8",
-          backgroundColor: "#ffb101",
+          color: "var(--ab-c-paper-25)",
+          backgroundColor: "var(--ab-c-gold)",
           textDecoration: "none",
         }}
       >

@@ -121,11 +121,11 @@ export function ContentCorrectionEntry({ context, tone = "explore" }: Props) {
             >
               {t("contentCorrection.sheetTitle")}
             </h2>
-            <p className="mt-2 text-center text-[13px] leading-relaxed text-[rgba(43,29,21,0.72)] dark:text-[rgba(244,235,225,0.72)]">
+            <p className="mt-2 text-center text-[13px] leading-relaxed text-ab-ink-800/[0.72] dark:text-ab-cream-100/[0.72]">
               {t("contentCorrection.sheetIntro")}
             </p>
             {contextHint ? (
-              <p className="mt-2 text-center text-[12px] text-[rgba(77,53,34,0.55)] dark:text-[rgba(244,235,225,0.5)]">
+              <p className="mt-2 text-center text-[12px] text-[rgba(77,53,34,0.55)] dark:text-ab-cream-100/[0.5]">
                 {contextHint}
               </p>
             ) : null}

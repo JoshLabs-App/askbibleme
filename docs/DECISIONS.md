@@ -5,6 +5,12 @@
 
 ## 决定
 
+### D-295 邮箱登录删掉 6 位验证码，只留「确认登录 + 配对数字」（2026-12-02）
+
+- **决定了什么**（JOSHUA 2026-12-02「直接删掉」，O-58）：网页 / iOS / 安卓发登录请求时带 `link: true`，服务端就不在邮件里放验证码（主题、正文都没有），库里只存一个猜不中的非数字串，登录页也不再有验证码框和「验证并登录」按钮。用户只能在邮件里点「确认登录」，再点和屏幕上一样的数字。
+- **为什么保留旧路径**：线上 iOS 1.1.12、旧版安卓和查到 / 听到 / Selah 共用 askbible-sync，只会填码；不带 `link` 的请求照旧发码，等这些版本都退场后再删服务端 `otp/verify` 的验证码分支。商店审核演示账号不返回配对数字，所以那时才显示验证码框，审核员照旧能登录。
+- **日期**：2026-12-02；取代 D-51「6 位码兜底」。
+
 ### D-268 只留邮箱登录：删掉 Apple / Google 登录（2026-12-01）
 
 - **决定了什么**（JOSHUA 2026-12-01「只留邮箱登录，其它APP也是」「全部只留邮箱」）：askbible-sync 删 `/v1/auth/oauth/apple|google` 与 `src/jwks.js`（含查到 / Selah 的 audience）；iOS 删 Apple 登录按钮、`SocialSignIn.swift`、`MemberOAuth.swift` 和 Sign in with Apple 权限；安卓删 OAuth 客户端函数（界面本来就只有邮箱）；网页本来就只有邮箱。
@@ -16,7 +22,7 @@
 - **为什么**：查到没有自有后台，复用 askbible-sync 才能用上邮件确认登录 + 三选一配对；同步数据结构与 AskBible 读经文档不同，独立表不混用、不走 `mergeSyncBlobs`。
 - **验证**：`lib/member-reading-sync/email-link-login.test.ts` 新增 2 例；Worker 版本 c1bafb07。
 
-### D-51 邮箱登录改成 JoshLabs 标准：邮件「确认登录」+ 确认页三选一配对数字，6 位码兜底（2026-12-01）
+### D-51 邮箱登录改成 JoshLabs 标准：邮件「确认登录」+ 确认页三选一配对数字，6 位码兜底（2026-12-01）【「6 位码兜底」部分已作废 2026-12-02 → D-295】
 
 - **决定了什么**（JOSHUA 2026-12-01 全系统一，样板 Cabinet-X D-266，标准 `~/Desktop/APP/skills/joshlabs-dev/references/email-link-login.md`）：`/v1/auth/otp/send` 照旧发 6 位码，同时回 `pendingId + pick`；邮件加「确认登录」按钮 → `sync.askbible.me/v1/auth/confirm#t=<码>`（也挂 `/api/sync/v1/auth/confirm`）；确认页三选一点对 → 原窗口（网页 / iOS / 安卓）每 2 秒用 `pendingId` 轮询 `otp/verify` 自动登进（409 `link_pending`，401 `link_login_expired`）。点错整条作废；重发旧链接作废；只存 SHA-256，10 分钟有效。实现：`workers/askbible-sync/src/email-link-login.js`、`email-link-confirm-page.js`，测试 `lib/member-reading-sync/email-link-login.test.ts`。
 - **兄弟 App 共用（2026-12-01 补）**：`otp/send` 可带 `app=chadao|selah`，只换邮件标题 / 发件名 / 确认页名字（确认页从 `#…&app=` 读），会话仍是 askbible-sync 自家会话；查到按 JOSHUA 方案 A 复用。Selah 要的「返回 Supabase 会话」未做，见 O-37。
@@ -1861,4 +1867,11 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
 
 - **决定了什么**：账户与设置头像不再固定浮在屏幕右上（会压住 D-292 的顶部小标题栏）。没滑时放在「平安，天路客」大标题行右侧，跟着内容滑走；滑上去后在顶部小标题栏右侧出现小一号的头像，和「探索」居中对齐。两处点开同一个底部弹卡（事件 `askbible:open-user-sheet`，弹卡仍挂在 `AppShellTopBar`）。
 - **为什么**：JOSHUA「探索页这个设置图标放在哪里合适，现在有冲突」；按 D-293 照 iPhone（App Store / 音乐 App 的头像位置）做，未另出样稿。
+- **日期**：2026-12-02
+
+## D-296 安卓官网版原生更新：小提示 → 后台静默下载 → 「立即更新」，严格核对大小（2026-12-02）
+
+- **决定了什么**：官网 APK（`web` 变体）打开时发现新版，顶部一行小卡片「发现新版 x · 14.3 MB，正在后台下载」，4 秒自己收起；后台用 HttpURLConnection 静默下载（不进通知栏），边下边数字节，超过 version.json 的 `apkSize` 或 18 MB 上限立即停；下完核对大小和 `apkSha256`，不符就删掉、下次再试；通过后顶部提示「新版 x 已下载好 · 14.3 MB」+「立即更新」「以后再说」（以后再说只收起本次，下次打开再提醒）。取代原先的阻塞对话框。网页版面照旧无感热更，不提示。保留 `REQUEST_INSTALL_PACKAGES`（JOSHUA 选「保留权限，App 内后台下载」），红色警告靠 Play Protect 申诉（O-57 ①，材料 `docs/play-protect-appeal.md`）。
+- **发布侧**：`~/bin/deploy_android.py` 往 version.json 写 `apkSize` / `apkSizeMB` / `apkSha256`；上传后 HEAD 核对线上大小 = 本地，不一致不写 version.json；`--page-only` 沿用线上 sha（大小一致时）。
+- **为什么**：JOSHUA「以后打开 APP，有新版，有简单提示，然后后台无感下载，再提醒点击立即更新」「这次的下载文件有多大，里面要体现，要严格守住大小」。
 - **日期**：2026-12-02

@@ -1,94 +1,119 @@
 package me.askbible.native_.update
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import me.askbible.native_.data.AppLocale
 import me.askbible.native_.data.Parchment
 import me.askbible.native_.data.SiteCopy
 import me.askbible.native_.ui.toColor
 
 /**
- * 进 App / 回前台自检或用户在侧栏手动点「检查更新」发现新版时弹出羊皮纸更新卡片。
- * 只在 `web` 变体生效（见 AppUpdater 的注释），Play 版这里永远拿到 null。
+ * 站外版原生壳更新提示（D-296，JOSHUA 2026-12-02「打开 App 有新版简单提示，后台无感下载，再提醒点击立即更新」）。
+ * 顶部一行小卡片，不阻塞操作：
+ * 1. 发现新版 → 「发现新版 x · 14.3 MB，正在后台下载」，4 秒后自己收起；
+ * 2. 下好并核对通过 → 「新版 x 已下载好 · 14.3 MB」+「立即更新」「以后再说」，一直在，直到点了其中一个。
+ * Play 版 SELF_UPDATE=false，AppUpdater 永远没有 pendingInfo，这里什么都不画。
  */
 @Composable
 fun UpdateGate(locale: AppLocale = AppLocale.current, theme: Parchment = me.askbible.native_.ui.LocalParchment.current) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) { AppUpdater.checkOutcome(context) }
 
-    val pending = AppUpdater.pendingInfo ?: return
-    var downloading by remember(pending.versionCode) { mutableStateOf(false) }
-    var progress by remember(pending.versionCode) { mutableFloatStateOf(0f) }
-    var failed by remember(pending.versionCode) { mutableStateOf(false) }
+    val pending = AppUpdater.pendingInfo
+    val phase = AppUpdater.phase
+    var foundNoticeVisible by remember(pending?.versionCode) { mutableStateOf(true) }
+    LaunchedEffect(pending?.versionCode, phase) {
+        if (phase == AppUpdater.Phase.DOWNLOADING) {
+            foundNoticeVisible = true
+            delay(4_000)
+            foundNoticeVisible = false
+        }
+    }
 
-    AlertDialog(
-        onDismissRequest = { if (!downloading) AppUpdater.skip(context, pending) },
-        containerColor = theme.surfaceSolid.toColor(),
-        titleContentColor = theme.ink.toColor(),
-        textContentColor = theme.inkSoft.toColor(),
-        title = { Text(SiteCopy.f("native.updateTitle", mapOf("version" to pending.version), locale)) },
-        text = {
-            Column(Modifier.fillMaxWidth()) {
+    val sizeText = pending?.apkSize?.takeIf { it > 0L }?.let { AppUpdater.formatSize(it) } ?: ""
+    val vars = mapOf("version" to (pending?.version ?: ""), "size" to sizeText)
+    val showFound = pending != null && phase == AppUpdater.Phase.DOWNLOADING && foundNoticeVisible && !AppUpdater.bannerDismissed
+    val showReady = pending != null && phase == AppUpdater.Phase.READY && !AppUpdater.bannerDismissed
+
+    Box(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)) {
+        AnimatedVisibility(
+            visible = showFound || showReady,
+            enter = fadeIn() + slideInVertically { -it },
+            exit = fadeOut() + slideOutVertically { -it },
+            modifier = Modifier.align(Alignment.TopCenter),
+        ) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .shadow(8.dp, RoundedCornerShape(16.dp))
+                    .background(theme.surfaceSolid.toColor(), RoundedCornerShape(16.dp))
+                    .padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 Text(
-                    when {
-                        failed -> SiteCopy.t("native.updateFailed", locale)
-                        downloading -> SiteCopy.t("native.updateDownloading", locale)
-                        pending.notes.isNotBlank() -> pending.notes
-                        else -> SiteCopy.t("native.updateHintAndroid", locale)
-                    }
+                    text = if (showReady) {
+                        SiteCopy.f("native.updateReadyToInstall", vars, locale)
+                    } else {
+                        SiteCopy.f("native.updateFoundBackground", vars, locale)
+                    },
+                    color = theme.ink.toColor(),
+                    fontSize = 14.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(vertical = 8.dp),
                 )
-                if (downloading) {
-                    LinearProgressIndicator(
-                        progress = { progress },
-                        color = theme.accentOt.toColor(),
-                        modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
-                    )
+                if (showReady && pending != null) {
+                    TextButton(onClick = { AppUpdater.skip(context, pending) }) {
+                        Text(SiteCopy.t("native.updateLater", locale), color = theme.muted.toColor(), fontSize = 14.sp)
+                    }
+                    TextButton(onClick = {
+                        if (AppUpdater.needsInstallPermission(context)) {
+                            // 第一次要先在系统开关页允许「安装未知应用」，回来再点一次
+                            AppUpdater.openInstallPermission(context)
+                        } else {
+                            AppUpdater.installReady(context)
+                        }
+                    }) {
+                        Text(
+                            SiteCopy.t("native.updateNow", locale),
+                            color = theme.accentOt.toColor(),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(
-                enabled = !downloading,
-                onClick = {
-                    if (AppUpdater.needsInstallPermission(context)) {
-                        // 先去系统开关页授权「安装未知来源应用」，回来再点一次
-                        AppUpdater.openInstallPermission(context)
-                        return@TextButton
-                    }
-                    failed = false
-                    downloading = true
-                    scope.launch {
-                        val ok = AppUpdater.downloadAndInstall(context, pending) { progress = it }
-                        downloading = false
-                        if (ok) AppUpdater.clearPending() else failed = true
-                    }
-                },
-            ) { Text(if (failed) SiteCopy.t("native.updateRetry", locale) else SiteCopy.t("native.updateNow", locale), color = theme.accentOt.toColor()) }
-        },
-        dismissButton = {
-            TextButton(
-                enabled = !downloading,
-                onClick = { AppUpdater.skip(context, pending) },
-            ) { Text(SiteCopy.t("native.updateLater", locale), color = theme.muted.toColor()) }
-        },
-    )
+        }
+    }
 }

@@ -15,7 +15,7 @@
 - 2026-12-01 D-271：二级页统一壳层返回键（`ShellSecondaryBackButton` + `shellSecondaryBackHref`）、卡片圆角令牌 `--ab-radius-card`、全站去 Emoji（门禁扩到 components/app）、`npm run check:titles` 标题门禁。
 - 2026-12-01 D-272：固定色板 `--ab-c-*`（`lib/theme-palette.ts` → `app/tokens.css`），手抄色值 2145 → 1600；D-273 第 2 步（RGB 通道令牌 + Tailwind `ab-*` 颜色名）→ 1239；剩余见 O-42，O-43（29 处失效透明度类）2026-12-02 已按原设计生效上线；D-277 长尾聚类新增 53 个色板令牌 → 607。 D-278 删 5 个无引用旧文件 + 金句阴影收 3 色 → 487；D-279 数据配色单列 + 删 12 套未用主题预设 → 界面写死 227 处、数据配色 106 处（O-42/O-47/O-48 已关）。 配色改为从界面反推核心色（D-280）；D-282 / D-286 全站并成 18 个核心色（固定色板 + Tailwind 自带色阶改指核心色，见 `TAILWIND_NAMED_TO_CORE`）；**新组件只准用这 18 色或功能色**，神的话语藏青色按 JOSHUA 决定保留（O-49 已关）。
 - 2026-12-02 D-274：App 内章末「陪你探索 / 查到 / 听到」内容空白＝垫片把 `/read/info-edition/`、`/read/companion/`、`/verse-timings/` 转到 askbible.me，但 Worker 没给这些路径 CORS 头，被 WebView 拦。Worker 改为统一清单 `CORS_PUBLIC_READ_PREFIXES`，`edge.test.mjs` 与垫片转发清单对拍。**以后垫片新增转发路径，Worker 清单同步加。**
-- 2026-12-02 邮件「确认登录」点开白屏已修：`workers/askbible-sync/src/email-link-confirm-page.js` 的 HTML 在模板字符串里，**内嵌脚本里的反斜杠要写成 `\\`**，否则正则 `\/` 变 `//` 注释整段脚本报错；回归测试在 `lib/member-reading-sync/email-link-login.test.ts`（用 `new Function` 解析脚本）。6 位码去留见 O-58。
+- 2026-12-02 邮件「确认登录」点开白屏已修：`workers/askbible-sync/src/email-link-confirm-page.js` 的 HTML 在模板字符串里，**内嵌脚本里的反斜杠要写成 `\\`**，否则正则 `\/` 变 `//` 注释整段脚本报错；回归测试在 `lib/member-reading-sync/email-link-login.test.ts`（用 `new Function` 解析脚本）。6 位码已删（D-295）：新客户端 `otp/send` 带 `link:true` 就不发码；不带的（旧版 App、兄弟 App、审核演示账号）照旧发码，别删服务端的验证码分支。原生端改动要等下一版发布才生效。
 - 2026-12-02 D-275：暗色模式看不清——组件手写深色字 / 浅色底没配暗色版，按逐页对比度扫描修完（全局 amber 兜底、书卷目录分区色、读经首页 inline 色走令牌、读经规划页、引导页）；金底「下一步」按钮字改深色，O-45 已关闭。抽屉 / 弹层及其二级面板都点开扫过并补修（章末导航、跳章书号、读经规划第二页、全景幕次卡）；全景橙底白字见 O-46。**新组件写 `text-amber-7xx/8xx` 或 inline 颜色时要自带暗色版。**
 - 2026-12-02 D-276（关 O-44）：发版不再白屏——`tools/carry-previous-edge-assets.mjs` 发布时按线上 `/pack-manifest.json` 把上一版 `assets/` 带进新产物（sha256 校验，失败只告警）；`kernel/index.html` 内联脚本在网页上遇 `/assets/` 加载失败或 `vite:preloadError` 时 1.5 秒后自动刷新，60 秒内最多 2 次，原生壳不启用。
 - 2026-12-02 D-281：读经正文行距 1.5 → 1.8（段落连排 + 逐节两种），段间距 0.9rem。本地手机外壳 `http://localhost:4173/phone-frame.html`（`npm run dev` 后打开；文件 `kernel/phone-frame.html` 写在 `.git/info/exclude`，不进 git / 构建）：按 iOS 壳模拟 59px 顶部留白、原生胶囊 Tab 栏、`data-native-shell=1`；顶上「样稿」按钮往页面注入临时 CSS 做对比，选定后改真源。
@@ -30,6 +30,7 @@
 - 2026-12-02 D-292：一级页上滑后顶部淡入羊皮卷底小标题栏（`ShellCompactTitleBar.tsx`，挂在壳层，不用逐页接）。D-293：操作能仿 iPhone 的都仿 iPhone（通用原则）。
 - 2026-12-02 D-294：探索页头像放大标题行右侧，滑上去后进顶部小标题栏右侧（`ShellUserAvatarButton`）。
 - 2026-12-02 安卓 1.0.74 (272) 官网 APK 已上传（1.0.73 自带的网页包是早上的旧版，1.0.74 重新打进最新网页包）。出 APK 只跑 `python3 ~/bin/deploy_android.py`：`.android-deploy.json` 的 `prebuild` 会先自动跑 `npm run build:kernel`（同步 iOS / 安卓自带网页包，跑完记得把同步出来的 app-pack 一起提交）；版本号只改 build.gradle 的 versionName（配置里不再写 `version`，脚本自动读 build.gradle）。网页版面改动不用重出安装包：已装的 App 打开后后台下载，切到后台再回来（或重开）就换上。未上 Play。
+- 2026-12-02 D-296：安卓官网版原生更新改「小提示 → 后台静默下载（核大小 / sha256，≤18 MB）→ 立即更新」（`update/AppUpdater.kt` + `UpdateGate.kt`），version.json 带 `apkSize` / `apkSha256`。O-57 申诉材料 `docs/play-protect-appeal.md` 等 JOSHUA 提交。
 - 下一步：等 iOS 审核；O-39 iOS 随下一版提审；改原生文案后跑 `npm run gen:site-copy`（O-37 已关，`npm run check` 含自检）。3 个 Apple 中转邮箱账号先不动（O-38）。
 
 ---

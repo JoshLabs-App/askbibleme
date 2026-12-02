@@ -146,14 +146,14 @@ export function BiblePanoramaClient() {
             setFinderQuery("");
             setFinderOpen(true);
           }}
-          className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--ab-c-parch-400)] bg-ab-paper-50/90 px-3 py-1.5 text-[12.5px] font-semibold text-[var(--ab-c-ember)] shadow-sm transition hover:bg-[var(--ab-c-paper-100)] dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019]/90 dark:text-[var(--ab-c-gold-300)]"
+          className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--ab-c-parch-400)] bg-ab-paper-50/90 px-3 py-1.5 text-[12.5px] font-semibold text-[var(--ab-c-ember)] shadow-sm transition hover:bg-[var(--ab-c-paper-100)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.90] dark:text-[var(--ab-c-gold-300)]"
         >
           <span>{pickCopy("书卷速查", "66 Books", locale)}</span>
         </button>
       </header>
 
       {/* 置顶：你正在这一幕 */}
-      <section className="mb-6 rounded-[var(--ab-radius-card)] border border-[var(--ab-c-parch-400)] bg-ab-paper-50/90 p-4 shadow-sm dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019]/90">
+      <section className="mb-6 rounded-[var(--ab-radius-card)] border border-[var(--ab-c-parch-400)] bg-ab-paper-50/90 p-4 shadow-sm dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.90]">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <span className="inline-block rounded-full bg-[var(--ab-c-ember)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--ab-c-paper-25)]">
@@ -214,7 +214,7 @@ export function BiblePanoramaClient() {
                   "min-w-0 flex-1 rounded-2xl border transition",
                   expanded
                     ? "border-ab-ember/45 bg-ab-paper-50/95 dark:bg-[#262019]"
-                    : "border-[var(--ab-c-parch-300)] bg-ab-paper-50/65 dark:border-ab-bark-700 dark:bg-[#262019]/65",
+                    : "border-[var(--ab-c-parch-300)] bg-ab-paper-50/65 dark:border-ab-bark-700 dark:bg-ab-bark-800/[0.65]",
                 ].join(" ")}
               >
                 <button
@@ -320,7 +320,7 @@ export function BiblePanoramaClient() {
                                         <span className="truncate text-[15px] font-bold text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-cream-100)]">
                                           {bName}
                                         </span>
-                                        <span className="shrink-0 rounded-full bg-[#C1660B]/14 px-2 py-0.5 text-[11px] font-semibold text-[var(--ab-c-ember)] dark:bg-[#FFB101]/16 dark:text-[var(--ab-c-gold-300)]">
+                                        <span className="shrink-0 rounded-full bg-ab-ember/[0.14] px-2 py-0.5 text-[11px] font-semibold text-[var(--ab-c-ember)] dark:bg-ab-gold/[0.16] dark:text-[var(--ab-c-gold-300)]">
                                           {rangeLabel}
                                         </span>
                                       </div>

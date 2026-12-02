@@ -120,7 +120,7 @@ function AtmosphereLayers({ preset }: { preset: HomeAtmospherePresetId }) {
         <>
           <div className="absolute inset-0 bg-[#06060a]" aria-hidden />
           <div
-            className="absolute inset-0 bg-gradient-to-b from-indigo-950/55 via-[#0f0a18]/92 to-black"
+            className="absolute inset-0 bg-gradient-to-b from-indigo-950/55 via-[#0f0a18]/[0.92] to-black"
             aria-hidden
           />
           <div

@@ -11,7 +11,7 @@ export function AchievementLevelCard() {
   return (
     <Link
       href="/explore/achievements"
-      className="block rounded-[var(--ab-radius-card)] border border-[var(--ab-c-parch-400)] bg-[#FAF5EC]/92 p-4 no-underline transition hover:border-ab-ember/45 dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019]/92"
+      className="block rounded-[var(--ab-radius-card)] border border-[var(--ab-c-parch-400)] bg-ab-paper-50/[0.92] p-4 no-underline transition hover:border-ab-ember/45 dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92]"
     >
       <XPBar />
     </Link>

@@ -225,7 +225,7 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
             return (
               <li
                 key={entry.id}
-                className="flex items-start gap-3 rounded-2xl border border-[var(--ab-c-parch-300)] bg-[#FAF5EC]/92 p-3.5 dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019]/92"
+                className="flex items-start gap-3 rounded-2xl border border-[var(--ab-c-parch-300)] bg-ab-paper-50/[0.92] p-3.5 dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92]"
               >
                 <span
                   className="mt-1 h-10 w-[3px] shrink-0 rounded-full"

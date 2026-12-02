@@ -162,7 +162,7 @@ export function ReadBibleTypographySettingsControl({
           aria-expanded={open}
           aria-haspopup="dialog"
           aria-controls={open ? titleId : undefined}
-          className="inline-flex h-9 items-center justify-center rounded-full border border-[var(--ab-c-parch-400)] bg-[#FAF5EC]/92 px-3 font-serif text-[14px] font-bold tracking-tight text-[var(--ab-c-ink-850)] shadow-sm backdrop-blur-sm transition hover:bg-[var(--ab-c-paper-100)] active:scale-[0.97] dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019]/92 dark:text-[var(--ab-c-cream-200)]"
+          className="inline-flex h-9 items-center justify-center rounded-full border border-[var(--ab-c-parch-400)] bg-ab-paper-50/[0.92] px-3 font-serif text-[14px] font-bold tracking-tight text-[var(--ab-c-ink-850)] shadow-sm backdrop-blur-sm transition hover:bg-[var(--ab-c-paper-100)] active:scale-[0.97] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92] dark:text-[var(--ab-c-cream-200)]"
         >
           Aa
         </button>
@@ -174,7 +174,7 @@ export function ReadBibleTypographySettingsControl({
           aria-expanded={open}
           aria-haspopup="dialog"
           aria-controls={open ? titleId : undefined}
-          className="inline-flex h-9 max-w-[11rem] items-center gap-1.5 rounded-full border border-[var(--ab-c-parch-400)] bg-[#FAF5EC]/92 px-3 text-[12.5px] font-semibold text-[#3C2E20] shadow-sm transition hover:bg-[var(--ab-c-paper-100)] active:scale-[0.97] dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019]/92 dark:text-[var(--ab-c-cream-200)]"
+          className="inline-flex h-9 max-w-[11rem] items-center gap-1.5 rounded-full border border-[var(--ab-c-parch-400)] bg-ab-paper-50/[0.92] px-3 text-[12.5px] font-semibold text-[#3C2E20] shadow-sm transition hover:bg-[var(--ab-c-paper-100)] active:scale-[0.97] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92] dark:text-[var(--ab-c-cream-200)]"
         >
           <span className="truncate">{shortPrimaryLabel}</span>
           <span className="text-[10px] opacity-70">▾</span>

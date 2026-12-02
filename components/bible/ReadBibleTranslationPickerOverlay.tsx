@@ -185,7 +185,7 @@ export function ReadBibleTranslationPickerOverlay({
                   className={[
                     "min-w-[70px] rounded-full border px-4 py-1.5 text-[14px] font-semibold",
                     active
-                      ? "border-[var(--ab-c-amber-600)] bg-ab-amber-600/[0.14] text-[#b45309] dark:border-[var(--ab-c-gold)] dark:bg-[#FFB101]/18 dark:text-[var(--ab-c-gold-300)]"
+                      ? "border-[var(--ab-c-amber-600)] bg-ab-amber-600/[0.14] text-[#b45309] dark:border-[var(--ab-c-gold)] dark:bg-ab-gold/[0.18] dark:text-[var(--ab-c-gold-300)]"
                       : "border-[rgba(120,53,15,0.24)] bg-ab-paper-25/[0.55] text-[var(--ab-c-umber-600)] dark:border-[#463A2E] dark:bg-ab-bark-850 dark:text-[#D8C8B4]",
                   ].join(" ")}
                 >
@@ -206,7 +206,7 @@ export function ReadBibleTranslationPickerOverlay({
                     className={[
                       "shrink-0 rounded-full border px-3 py-1.5 text-[13px] font-medium",
                       active
-                        ? "border-[var(--ab-c-amber-600)] bg-ab-amber-600/[0.14] text-[#b45309] dark:border-[var(--ab-c-gold)] dark:bg-[#FFB101]/18 dark:text-[var(--ab-c-gold-300)]"
+                        ? "border-[var(--ab-c-amber-600)] bg-ab-amber-600/[0.14] text-[#b45309] dark:border-[var(--ab-c-gold)] dark:bg-ab-gold/[0.18] dark:text-[var(--ab-c-gold-300)]"
                         : "border-[rgba(120,53,15,0.22)] bg-ab-paper-25/[0.55] text-[var(--ab-c-umber-600)] dark:border-[#463A2E] dark:bg-ab-bark-850 dark:text-[#D8C8B4]",
                     ].join(" ")}
                   >
@@ -228,7 +228,7 @@ export function ReadBibleTranslationPickerOverlay({
               className={[
                 "mb-2 flex min-h-[48px] w-full items-center justify-between rounded-lg border px-3 text-left text-[15px]",
                 draft.length === 0
-                  ? "border-[var(--ab-c-amber-600)] bg-ab-amber-600/[0.12] font-semibold text-[var(--ab-c-ink-900)] dark:border-[var(--ab-c-gold)] dark:bg-[#FFB101]/16 dark:text-[var(--ab-c-gold-300)]"
+                  ? "border-[var(--ab-c-amber-600)] bg-ab-amber-600/[0.12] font-semibold text-[var(--ab-c-ink-900)] dark:border-[var(--ab-c-gold)] dark:bg-ab-gold/[0.16] dark:text-[var(--ab-c-gold-300)]"
                   : "border-[rgba(120,53,15,0.22)] bg-ab-paper-25/[0.65] text-[var(--ab-c-ink-900)] dark:border-[#463A2E] dark:bg-ab-bark-850 dark:text-[var(--ab-c-cream-100)]",
               ].join(" ")}
             >
@@ -256,7 +256,7 @@ export function ReadBibleTranslationPickerOverlay({
                   className={[
                     "flex min-h-[48px] w-full items-center justify-between gap-3 rounded-lg border px-3 text-left text-[15px]",
                     selected
-                      ? "border-[var(--ab-c-amber-600)] bg-ab-amber-600/[0.12] font-semibold text-[var(--ab-c-ink-900)] dark:border-[var(--ab-c-gold)] dark:bg-[#FFB101]/16 dark:text-[var(--ab-c-gold-300)]"
+                      ? "border-[var(--ab-c-amber-600)] bg-ab-amber-600/[0.12] font-semibold text-[var(--ab-c-ink-900)] dark:border-[var(--ab-c-gold)] dark:bg-ab-gold/[0.16] dark:text-[var(--ab-c-gold-300)]"
                       : "border-[rgba(120,53,15,0.22)] bg-ab-paper-25/[0.65] text-[var(--ab-c-ink-900)] dark:border-[#463A2E] dark:bg-ab-bark-850 dark:text-[var(--ab-c-cream-100)]",
                   ].join(" ")}
                 >

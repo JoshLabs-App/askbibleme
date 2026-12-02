@@ -26,7 +26,7 @@ function IconBack() {
 }
 
 const pillIconBtn =
-  "inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--ab-c-parch-400)] bg-[#FAF5EC]/92 text-[var(--ab-c-ink-850)] shadow-sm backdrop-blur-sm transition hover:bg-[var(--ab-c-paper-100)] active:scale-[0.97] dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019]/92 dark:text-[var(--ab-c-cream-200)]";
+  "inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--ab-c-parch-400)] bg-ab-paper-50/[0.92] text-[var(--ab-c-ink-850)] shadow-sm backdrop-blur-sm transition hover:bg-[var(--ab-c-paper-100)] active:scale-[0.97] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92] dark:text-[var(--ab-c-cream-200)]";
 
 /** 读经章零遮挡顶栏 — 取消右侧竖排 5 球遮字浮条，收纳为顶部温润羊皮纸胶囊（对齐 iOS/Android ChapterView）。 */
 export function ReadChapterTopActions() {
@@ -65,7 +65,7 @@ export function ReadChapterTopActions() {
         {route ? (
           <button
             type="button"
-            className="pointer-events-auto inline-flex h-9 max-w-[11.5rem] items-center gap-1.5 rounded-full border border-[var(--ab-c-parch-400)] bg-[#FAF5EC]/92 px-3 text-[13px] font-semibold text-[var(--ab-c-ink-850)] shadow-sm backdrop-blur-sm transition hover:bg-[var(--ab-c-paper-100)] active:scale-[0.97] dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019]/92 dark:text-[var(--ab-c-cream-200)]"
+            className="pointer-events-auto inline-flex h-9 max-w-[11.5rem] items-center gap-1.5 rounded-full border border-[var(--ab-c-parch-400)] bg-ab-paper-50/[0.92] px-3 text-[13px] font-semibold text-[var(--ab-c-ink-850)] shadow-sm backdrop-blur-sm transition hover:bg-[var(--ab-c-paper-100)] active:scale-[0.97] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92] dark:text-[var(--ab-c-cream-200)]"
             aria-label={
               locale === "en"
                 ? `Switch book or chapter (${currentBookLabel} ${route.chapter})`

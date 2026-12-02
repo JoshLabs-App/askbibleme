@@ -65,7 +65,7 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
               type="button"
               aria-label={t("pages.read.chapterChromeFavorites")}
               onClick={() => openPanel("favorites")}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--ab-c-parch-400)] bg-[#FAF5EC]/92 text-[#3C2E20] shadow-sm transition hover:bg-[var(--ab-c-paper-100)] dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019]/92 dark:text-[var(--ab-c-cream-200)]"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--ab-c-parch-400)] bg-ab-paper-50/[0.92] text-[#3C2E20] shadow-sm transition hover:bg-[var(--ab-c-paper-100)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92] dark:text-[var(--ab-c-cream-200)]"
             >
               <ShellMaterialIcon name="bookmark-border" size={19} color="currentColor" />
             </button>
@@ -73,7 +73,7 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
             <Link
               href="/read/favorites"
               aria-label={t("pages.read.chapterChromeFavorites")}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--ab-c-parch-400)] bg-[#FAF5EC]/92 text-[#3C2E20] no-underline shadow-sm transition hover:bg-[var(--ab-c-paper-100)] dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019]/92 dark:text-[var(--ab-c-cream-200)]"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--ab-c-parch-400)] bg-ab-paper-50/[0.92] text-[#3C2E20] no-underline shadow-sm transition hover:bg-[var(--ab-c-paper-100)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92] dark:text-[var(--ab-c-cream-200)]"
             >
               <ShellMaterialIcon name="bookmark-border" size={19} color="currentColor" />
             </Link>
@@ -86,7 +86,7 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
         <button
           type="button"
           onClick={() => openPanel("search")}
-          className="mb-3 flex w-full items-center gap-2.5 rounded-2xl border border-[var(--ab-c-parch-300)] bg-[#FAF5EC]/88 px-3.5 py-2.5 text-left text-[13.5px] text-[var(--ab-c-umber-400)] shadow-sm transition hover:bg-[var(--ab-c-paper-50)] dark:border-ab-bark-700 dark:bg-[#221C16]/90 dark:text-[var(--ab-c-sand-500)]"
+          className="mb-3 flex w-full items-center gap-2.5 rounded-2xl border border-[var(--ab-c-parch-300)] bg-ab-paper-50/[0.88] px-3.5 py-2.5 text-left text-[13.5px] text-[var(--ab-c-umber-400)] shadow-sm transition hover:bg-[var(--ab-c-paper-50)] dark:border-ab-bark-700 dark:bg-[#221C16]/90 dark:text-[var(--ab-c-sand-500)]"
         >
           <ShellMaterialIcon name="search" size={18} color="currentColor" />
           <span className="truncate">
@@ -96,7 +96,7 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
       ) : (
         <Link
           href="/read/search"
-          className="mb-3 flex w-full items-center gap-2.5 rounded-2xl border border-[var(--ab-c-parch-300)] bg-[#FAF5EC]/88 px-3.5 py-2.5 text-[13.5px] text-[var(--ab-c-umber-400)] no-underline shadow-sm transition hover:bg-[var(--ab-c-paper-50)] dark:border-ab-bark-700 dark:bg-[#221C16]/90 dark:text-[var(--ab-c-sand-500)]"
+          className="mb-3 flex w-full items-center gap-2.5 rounded-2xl border border-[var(--ab-c-parch-300)] bg-ab-paper-50/[0.88] px-3.5 py-2.5 text-[13.5px] text-[var(--ab-c-umber-400)] no-underline shadow-sm transition hover:bg-[var(--ab-c-paper-50)] dark:border-ab-bark-700 dark:bg-[#221C16]/90 dark:text-[var(--ab-c-sand-500)]"
         >
           <ShellMaterialIcon name="search" size={18} color="currentColor" />
           <span className="truncate">

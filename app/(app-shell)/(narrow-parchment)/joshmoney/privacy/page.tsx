@@ -2,7 +2,7 @@ import { NarrowParchmentChrome } from "@/components/shell/NarrowParchmentChrome"
 import { StaticParchmentPageFooter } from "@/components/shell/StaticParchmentPageFooter";
 
 const PRODUCT_NAME = "JoshMoney";
-const CONTACT_EMAIL = "hello@askbible.me";
+const CONTACT_EMAIL = "josh.zeng.ca@gmail.com";
 const EFFECTIVE_DATE = "June 12, 2026";
 
 type Section = { title: string; paragraphs: string[]; bullets?: string[] };

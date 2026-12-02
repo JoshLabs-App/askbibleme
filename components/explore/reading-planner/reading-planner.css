@@ -459,7 +459,12 @@ html.dark {
 
 /* 暗色：第二页的弱化小标题、说明与「建议起步」徽章在暗底上只有 3.7–4.5:1，提亮（2026-12-02） */
 html.dark .reading-planner-section-label--muted,
-html.dark .reading-planner-other__hint {
+html.dark .reading-planner-other__hint,
+html.dark .reading-planner-other__row-meta,
+html.dark .reading-planner-other__row-blurb,
+html.dark .reading-planner-start-day__hint,
+html.dark .reading-planner-start-day__prefix,
+html.dark .reading-planner-pace-card__reference {
   color: rgb(var(--rp-brown-rgb) / 0.78);
 }
 

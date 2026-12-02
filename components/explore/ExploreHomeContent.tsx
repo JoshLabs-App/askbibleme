@@ -128,8 +128,11 @@ export function ExploreHomeContent({ exploreModulesBundle, featuredByLocale }: P
             {greetingTitle}
           </h1>
           <p
-            className="mt-1 mb-0 text-[13px]"
-            style={{ color: user ? "var(--ab-c-umber-500)" : "var(--ab-c-ember)" }}
+            className={
+              user
+                ? "mt-1 mb-0 text-[13px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-ink-secondary)]"
+                : "mt-1 mb-0 text-[13px] text-[var(--ab-c-ember)] dark:text-[var(--ab-accent-ink)]"
+            }
           >
             {greetingSubtitle}
           </p>

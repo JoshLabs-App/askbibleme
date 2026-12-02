@@ -12,16 +12,6 @@ let cached = DEFAULT_GAP_SEC;
 let hydrated = false;
 const listeners = new Set<() => void>();
 
-function emit() {
-  listeners.forEach((listener) => {
-    try {
-      listener();
-    } catch {
-      /* ignore */
-    }
-  });
-}
-
 function clamp(raw: unknown): number {
   const n = typeof raw === "number" ? raw : Number.parseInt(String(raw ?? ""), 10);
   if (!Number.isFinite(n)) return DEFAULT_GAP_SEC;
@@ -64,20 +54,6 @@ function subscribe(onStoreChange: () => void): () => void {
     window.removeEventListener("storage", onStorage);
     window.removeEventListener(UPDATED_EVENT, onCustom);
   };
-}
-
-export function writeHomeVerseAdvanceGapSec(next: number): number {
-  const clamped = clamp(next);
-  cached = clamped;
-  hydrated = true;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, String(clamped));
-  } catch {
-    /* ignore */
-  }
-  emit();
-  window.dispatchEvent(new Event(UPDATED_EVENT));
-  return clamped;
 }
 
 export function useHomeVerseAdvanceGapSec(): number {

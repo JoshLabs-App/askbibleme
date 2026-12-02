@@ -69,8 +69,8 @@ export function ExploreHomeContent({ exploreModulesBundle, featuredByLocale }: P
     : locale === "en"
       ? "Peace, Pilgrim"
       : locale === "zh-TW"
-        ? "平安，旅人"
-        : "平安，旅人";
+        ? "平安，天路客"
+        : "平安，天路客";
   const greetingSubtitle = user
     ? locale === "en"
       ? "Explore · Quietly enter God's Word"

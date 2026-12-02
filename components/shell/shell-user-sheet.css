@@ -1,0 +1,261 @@
+/* 用户菜单底部弹卡（D-291，O-55 方案 B，components/shell/ShellUserSheetContent.tsx）
+   只用语义令牌，浅深色自动跟随。 */
+
+.shell-user-avatar-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.shell-user-avatar-btn > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--ab-logo-gold);
+  color: var(--ab-surface);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ab-logo-gold) 30%, transparent);
+}
+
+.shell-user-avatar-btn > svg {
+  padding: 7px;
+}
+
+.shell-user-avatar-initial {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.shell-user-sheet {
+  position: absolute;
+  inset: auto 0 0 0;
+  max-height: calc(100dvh - var(--askbible-safe-top, env(safe-area-inset-top, 0px)) - 1rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0 auto;
+  max-width: 32rem;
+  padding: 0.5rem 1rem calc(var(--askbible-bottom-inset, 0px) + max(1.25rem, env(safe-area-inset-bottom, 0px)));
+  border-radius: 22px 22px 0 0;
+  background: var(--ab-surface);
+  color: var(--ab-ink);
+  box-shadow: 0 -6px 24px color-mix(in srgb, var(--ab-ink) 18%, transparent);
+}
+
+.shell-user-sheet__grab {
+  width: 38px;
+  height: 5px;
+  margin: 0 auto 0.75rem;
+  border-radius: 3px;
+  background: var(--ab-border);
+}
+
+.shell-user-sheet__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.shell-user-sheet__account {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem;
+  border: 0;
+  border-radius: 16px;
+  background: var(--ab-surface-elevated);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.shell-user-sheet__account[aria-disabled="true"] {
+  cursor: default;
+}
+
+.shell-user-sheet__avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--ab-logo-gold);
+  color: var(--ab-surface);
+}
+
+.shell-user-sheet__account-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.shell-user-sheet__account-text b {
+  overflow: hidden;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell-user-sheet__account-text span {
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--ab-ink-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell-user-sheet__seg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ab-ink-secondary) 10%, transparent);
+}
+
+.shell-user-sheet__seg button {
+  flex: 1;
+  min-height: 34px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ab-ink-secondary);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.shell-user-sheet__seg button.is-on {
+  background: var(--ab-surface-elevated);
+  color: var(--ab-ink);
+  font-weight: 600;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--ab-ink) 14%, transparent);
+}
+
+.shell-user-sheet__tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.shell-user-sheet__tile {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 0.625rem 0.75rem;
+  border: 0;
+  border-radius: 14px;
+  background: var(--ab-surface-elevated);
+  color: var(--ab-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* 奇数格时最后一格占满一行 */
+.shell-user-sheet__tile:last-child:nth-child(odd) {
+  grid-column: span 2;
+}
+
+.shell-user-sheet__tile small {
+  font-size: 11px;
+  color: var(--ab-ink-muted);
+}
+
+.shell-user-sheet__tile b {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell-user-sheet__list {
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--ab-surface-elevated);
+}
+
+.shell-user-sheet__list > .h-1 {
+  display: none;
+}
+
+.shell-user-sheet__row,
+.shell-user-sheet__list .shell-nav-drawer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 0.875rem;
+  border: 0;
+  border-top: 0.5px solid var(--ab-hairline);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ab-ink);
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.shell-user-sheet__list > :first-child,
+.shell-user-sheet__list > .h-1 + * {
+  border-top: 0;
+}
+
+.shell-user-sheet__row-detail,
+.shell-user-sheet__list .shell-nav-drawer-row-detail {
+  font-size: 13px;
+  color: var(--ab-ink-muted);
+}
+
+.shell-user-sheet__check {
+  color: var(--ab-accent);
+}
+
+.shell-user-sheet__subhead {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+}
+
+.shell-user-sheet__subhead strong {
+  font-size: 16px;
+}
+
+.shell-user-sheet__back {
+  position: absolute;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--ab-ink);
+  cursor: pointer;
+}
+
+.shell-user-sheet__link {
+  align-self: center;
+  border: 0;
+  background: transparent;
+  color: var(--ab-ink-muted);
+  font-size: 13px;
+  cursor: pointer;
+}

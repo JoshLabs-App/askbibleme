@@ -5,20 +5,14 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { createPortal } from "react-dom";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useAppImmersive } from "@/components/app-shell/AppImmersiveProvider";
-import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
-import { ShellNavDrawerContent } from "@/components/shell/ShellNavDrawerContent";
-import { ShellNavDrawerVersionFooter } from "@/components/shell/ShellNavDrawerVersionFooter";
+import { ShellUserSheetContent, ShellUserAvatarGlyph } from "@/components/shell/ShellUserSheetContent";
 import { isNatureHomeShellPath } from "@/components/home/HomeDockChromeContext";
 import { useShellInsetClockEnvironment } from "@/hooks/useShellInsetClockEnvironment";
 import { isReadBibleHomePath } from "@/lib/read/read-bible-home-route";
 import { exitFullscreenCompat, requestFullscreenCompat } from "@/lib/dom/fullscreen";
 import { getAppShellPortalRoot } from "@/lib/shell/app-shell-portal-root";
-import {
-  SHELL_CHROME_HIT_PX,
-  SHELL_ICON,
-  SHELL_MENU_ICON_SIZE_PX,
-} from "@/lib/shell/shell-chrome-icons";
 import "@/components/shell/shell-nav-drawer.css";
+import "@/components/shell/shell-user-sheet.css";
 
 /** 常规手机最小触控约 44×44（iOS HIG / Material）；壳层角标按钮统一此尺寸 */
 const HIT = "flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full transition active:scale-[0.97]";
@@ -104,27 +98,6 @@ function TopShellInsetTime({
   );
 }
 
-function IconMenu(props: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 18" fill="none" className={props.className} aria-hidden>
-      <path
-        d="M1 1.25h22M1 9h22M1 16.75h22"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function IconClose(props: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={props.className} aria-hidden>
-      <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 function IconEnterFullscreen(props: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" className={props.className} aria-hidden>
@@ -155,8 +128,6 @@ function IconExitFullscreen(props: { className?: string }) {
 
 const DRAWER_TRANSITION_MS = 300;
 
-const EDGE_SWIPE_OPEN_PX = 56;
-const EDGE_SWIPE_START_MAX_X = 28;
 
 export type AppShellTopBarTone = "onDark" | "onLight";
 
@@ -198,18 +169,11 @@ export function AppShellTopBar({
   const [navOpen, setNavOpen] = useState(false);
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [drawerEntered, setDrawerEntered] = useState(false);
-  const navEdgeStripRef = useRef<HTMLButtonElement>(null);
-  const suppressNavEdgeClickRef = useRef(false);
-  const edgeSwipeStartRef = useRef<{ x: number; y: number } | null>(null);
   const drawerCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [bodyPortalReady, setBodyPortalReady] = useState(false);
 
   useEffect(() => {
     setBodyPortalReady(true);
-  }, []);
-
-  const openNavMenu = useCallback(() => {
-    setNavOpen(true);
   }, []);
 
   const toggleNavMenu = useCallback(() => {
@@ -263,63 +227,18 @@ export function AppShellTopBar({
     return () => document.removeEventListener("keydown", onKey);
   }, [drawerVisible, closeNavMenu]);
 
-  useEffect(() => {
-    if (!userMenuAllowed) return;
-    const onTouchStart = (e: TouchEvent) => {
-      if (navOpen) {
-        edgeSwipeStartRef.current = null;
-        return;
-      }
-      const rawTarget = e.target;
-      if (rawTarget instanceof Element && rawTarget.closest("button, a, input, textarea, select")) {
-        edgeSwipeStartRef.current = null;
-        return;
-      }
-      const x = e.touches[0]?.clientX ?? 999;
-      if (x <= EDGE_SWIPE_START_MAX_X) {
-        edgeSwipeStartRef.current = { x, y: e.touches[0]?.clientY ?? 0 };
-      } else {
-        edgeSwipeStartRef.current = null;
-      }
-    };
-
-    const onTouchEnd = (e: TouchEvent) => {
-      const start = edgeSwipeStartRef.current;
-      edgeSwipeStartRef.current = null;
-      if (!start) return;
-      const endX = e.changedTouches[0]?.clientX ?? start.x;
-      const endY = e.changedTouches[0]?.clientY ?? start.y;
-      const dx = endX - start.x;
-      const dy = Math.abs(endY - start.y);
-      if (dx >= EDGE_SWIPE_OPEN_PX && dx > dy * 1.1) {
-        suppressNavEdgeClickRef.current = true;
-        openNavMenu();
-      }
-    };
-
-    document.addEventListener("touchstart", onTouchStart, { passive: true });
-    document.addEventListener("touchend", onTouchEnd, { passive: true });
-    return () => {
-      document.removeEventListener("touchstart", onTouchStart);
-      document.removeEventListener("touchend", onTouchEnd);
-    };
-  }, [navOpen, openNavMenu, userMenuAllowed]);
 
   const openNav = () => {
     toggleNavMenu();
   };
 
-  const edgeStripTopClass = "top-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+3.75rem)]";
   const topChromePadClass = natureHomeShell
     ? "pt-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+6px)] pl-[max(0.5rem,env(safe-area-inset-left,0px))] pr-[max(0.625rem,env(safe-area-inset-right,0px))]"
     : "pt-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+0.375rem)] pl-[max(0.35rem,env(safe-area-inset-left,0px))] pr-[max(0.35rem,env(safe-area-inset-right,0px))]";
 
-  const menuBtnClass = natureHomeShell
-    ? "flex shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 transition active:scale-[0.97]"
-    : iconBtn;
 
   const drawerMotion = "transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)] motion-reduce:transition-none motion-reduce:duration-0";
-  const hideMenuButtonResolved = hideMenuButton || !userMenuAllowed;
+  const showUserAvatar = userMenuAllowed && !hideMenuButton;
 
   const toggleImmersiveMode = useCallback(() => {
     const next = !immersive;
@@ -336,24 +255,10 @@ export function AppShellTopBar({
   return (
     <>
       <TopShellInsetTime visible={showTopShellTime} tone={tone} pathname={pathname} />
-      <button
-        type="button"
-        ref={navEdgeStripRef}
-        tabIndex={-1}
-        aria-hidden
-        className={`fixed bottom-[max(5.25rem,calc(env(safe-area-inset-bottom,0px)+4.5rem))] left-0 z-[48] w-6 min-w-[1.25rem] cursor-pointer border-0 bg-transparent py-0 pl-[env(safe-area-inset-left)] pr-0 outline-none ${edgeStripTopClass} ${immersive || !userMenuAllowed ? "pointer-events-none opacity-0" : ""}`}
-        onClick={() => {
-          if (suppressNavEdgeClickRef.current) {
-            suppressNavEdgeClickRef.current = false;
-            return;
-          }
-          toggleNavMenu();
-        }}
-      />
       <div
         className={[
           "pointer-events-none fixed inset-x-0 top-0 z-[50] flex items-start gap-2 transition-opacity duration-300 motion-reduce:transition-none",
-          hideMenuButtonResolved ? "justify-end" : "justify-between",
+          "justify-end",
           topChromePadClass,
           landscapeImmersive
             ? "opacity-0 [&_.chrome-float-hit]:pointer-events-none"
@@ -362,36 +267,20 @@ export function AppShellTopBar({
         aria-hidden={landscapeImmersive ? true : undefined}
         inert={landscapeImmersive ? true : undefined}
       >
-        {hideMenuButtonResolved ? null : (
-          <div className="chrome-float-hit pointer-events-auto">
+        <div className="chrome-float-hit pointer-events-auto flex flex-col items-end gap-2">
+          {showUserAvatar ? (
             <button
               type="button"
               onClick={openNav}
-              aria-label={navOpen ? t("chrome.closeNavMenu") : t("chrome.openNavMenu")}
+              aria-label={t("nav.drawerUserMenuTitle")}
               aria-expanded={navOpen}
               aria-haspopup="dialog"
-              aria-controls="app-shell-nav-drawer"
-              className={menuBtnClass}
-              style={
-                natureHomeShell
-                  ? { width: SHELL_CHROME_HIT_PX, height: SHELL_CHROME_HIT_PX }
-                  : undefined
-              }
+              aria-controls="app-shell-user-sheet"
+              className="shell-user-avatar-btn"
             >
-              {natureHomeShell ? (
-                <ShellMaterialIcon
-                  name="menu"
-                  size={SHELL_MENU_ICON_SIZE_PX}
-                  color={SHELL_ICON}
-                  legibilityShadow
-                />
-              ) : (
-                <IconMenu className="h-3 w-[1.125rem] opacity-90" />
-              )}
+              <ShellUserAvatarGlyph />
             </button>
-          </div>
-        )}
-        <div className="chrome-float-hit pointer-events-auto flex flex-col items-end gap-2">
+          ) : null}
           {rightAccessory}
           {showImmersiveToggle ? (
             <button
@@ -421,7 +310,7 @@ export function AppShellTopBar({
       {bodyPortalReady && drawerVisible
         ? createPortal(
             <div
-              className="fixed inset-0 flex"
+              className="fixed inset-0"
               style={{ zIndex: NAV_DRAWER_PORTAL_Z }}
               role="presentation"
               aria-hidden={!navOpen && !drawerEntered ? true : undefined}
@@ -436,34 +325,16 @@ export function AppShellTopBar({
                 ].join(" ")}
                 onClick={closeNavMenu}
               />
-              <aside
-                id="app-shell-nav-drawer"
+              <div
+                id="app-shell-user-sheet"
                 role="dialog"
                 aria-modal="true"
                 aria-label={t("nav.drawerUserMenuTitle")}
-                className={[
-                  "shell-nav-drawer-panel absolute bottom-0 left-0 top-0 flex w-[min(22.5rem,calc(100vw-1rem))] min-h-0 flex-col overflow-hidden",
-                  drawerMotion,
-                  drawerEntered ? "translate-x-0 opacity-100" : "-translate-x-[102%] opacity-100",
-                  "pt-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+0.5rem)] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] pl-[max(0.875rem,env(safe-area-inset-left,0px))] pr-2",
-                ].join(" ")}
+                className={["shell-user-sheet", drawerMotion, drawerEntered ? "translate-y-0" : "translate-y-[104%]"].join(" ")}
               >
-                <div className="flex shrink-0 items-center justify-between gap-2 pb-2 pl-0.5 pr-0.5 pt-1">
-                  <h2 className="shell-nav-drawer-title min-w-0 truncate">{t("nav.drawerUserMenuTitle")}</h2>
-                  <button
-                    type="button"
-                    onClick={closeNavMenu}
-                    aria-label={t("chrome.closeNavMenu")}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-adminFg/82 transition hover:bg-black/[0.06] active:bg-black/[0.08]"
-                  >
-                    <IconClose className="h-5 w-5" />
-                  </button>
-                </div>
-                <nav className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch]">
-                  <ShellNavDrawerContent onClose={closeNavMenu} />
-                </nav>
-                <ShellNavDrawerVersionFooter />
-              </aside>
+                <div className="shell-user-sheet__grab" aria-hidden />
+                <ShellUserSheetContent onClose={closeNavMenu} />
+              </div>
             </div>,
             getAppShellPortalRoot(),
           )

@@ -1714,3 +1714,8 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
 - **决定了什么**（JOSHUA「开始做」）：色板加 RGB 通道令牌 `--ab-c-*-rgb` 与 Tailwind 颜色名 `ab-*`（`text-ab-ember`、`bg-ab-paper-50/90`、`border-ab-parch-400/[0.5]`，都由 `lib/theme-palette.ts` 生成，`tailwind.config.ts` 引用同一份）。存量文件里与色板色差 ΔE < 2（肉眼不可辨）的颜色，在 Tailwind 类、CSS 声明（`rgba(…, a)` → `rgb(var(--ab-c-*-rgb) / a)`）、内联 `style` 色值里替换为色板，361 处 / 52 文件，写死色值 1600 → 1239。分享卡片画布文件、JS 常量与数据表不动。
 - **没动的**：Tailwind 不认的透明度档位（`/12 /14 /16 /18 /88 /92`）现存 29 个类本来就不生效，保持原样，见 O-43。
 - **日期**：2026-12-01
+
+## D-274 原生壳回落取数的只读路径统一放行 CORS（2026-12-02）
+- **决定了什么**：`workers/askbible-edge/src/index.js` 新增 `CORS_PUBLIC_READ_PREFIXES`（`/scripture/ /xrefs/ /data/ /read/companion/ /read/info-edition/ /verse-timings/`），这些静态 JSON 一律带 `Access-Control-Allow-Origin: *`；`workers/askbible-edge/test/edge.test.mjs` 读 `kernel/src/shims/native-api-shim.ts` 的原生转发清单逐条对拍，漏一条测试就红。
+- **为什么**：JOSHUA「圣经页，陪你探索 听到 查到 手机这些还是打不开」。实测网页版三块都正常；App 壳里垫片把这些请求转到 askbible.me，但 Worker 只给 `/scripture/ /xrefs/ /data/` 发了 CORS 头，查到 / 听到卡（`/read/companion/`）和本地库未下载时的陪你探索（`/read/info-edition/`）被 WebView 拦下，内容空白。服务端修复，不用发新版 App。外链跳转（点「去查到看完整讲义」等）仍按 O-39：安卓 1.0.72 已修，iOS 等下一版。
+- **日期**：2026-12-02

@@ -36,6 +36,8 @@ function createMockEnv(syncCalls = []) {
     ["/manifest.webmanifest", { body: JSON.stringify({ name: "AskBible.me" }), type: "application/manifest+json; charset=utf-8" }],
     ["/assets/app-9a8b7c.js", { body: "console.log('askbible');", type: "application/javascript; charset=utf-8" }],
     ["/assets/app-3d4e5f.css", { body: "body{margin:0}", type: "text/css; charset=utf-8" }],
+    ["/read/companion/JHN.json", { body: "{}", type: "application/json" }],
+    ["/read/info-edition/JHN.json", { body: "{}", type: "application/json" }],
   ]);
 
   return {
@@ -164,6 +166,25 @@ describe("askbible-edge worker", () => {
 
     const missingAssetRes = await worker.fetch(new Request("https://askbible.me/assets/missing.js"), env);
     assert.equal(missingAssetRes.status, 404);
+  });
+
+  it("allows CORS on every read-only path the native shell forwards to askbible.me", async () => {
+    const env = createMockEnv();
+    for (const path of ["/read/companion/JHN.json", "/read/info-edition/JHN.json"]) {
+      const res = await worker.fetch(new Request(`https://askbible.me${path}`), env);
+      assert.equal(res.status, 200, path);
+      assert.equal(res.headers.get("Access-Control-Allow-Origin"), "*", path);
+    }
+    // 与 kernel/src/shims/native-api-shim.ts 的原生转发清单对拍：转发出去却没 CORS 头，WebView 会拦下（章末陪你探索 / 查到 / 听到空白）
+    const { readFileSync } = await import("node:fs");
+    const shim = readFileSync(new URL("../../../kernel/src/shims/native-api-shim.ts", import.meta.url), "utf8");
+    const src = readFileSync(new URL("../src/index.js", import.meta.url), "utf8");
+    const forwarded = [...shim.matchAll(/pathname\.startsWith\("([^"]+)"\)/g)].map((m) => m[1]).filter((p) => !p.startsWith("/api/"));
+    assert.ok(forwarded.length >= 5);
+    for (const prefix of forwarded) {
+      const covered = [...src.matchAll(/^\s+"(\/[^"]+\/)",$/gm)].some((m) => prefix.startsWith(m[1]));
+      assert.ok(covered, `CORS_PUBLIC_READ_PREFIXES 缺 ${prefix}`);
+    }
   });
 
   it("proxies /api/sync/* and /api/auth/* to ASKBIBLE_SYNC binding", async () => {

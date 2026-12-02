@@ -30,6 +30,16 @@ const NO_STORE_HEADERS = {
   "Cache-Control": "no-store, max-age=0, must-revalidate",
 };
 
+/** 原生壳 WebView 跨域回落取数的公开只读静态路径（与 native-api-shim 转发清单同步）。 */
+const CORS_PUBLIC_READ_PREFIXES = [
+  "/scripture/",
+  "/xrefs/",
+  "/data/",
+  "/read/companion/",
+  "/read/info-edition/",
+  "/verse-timings/",
+];
+
 const MCP_CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
@@ -445,8 +455,10 @@ export default {
        * 公开只读数据允许跨域：原生壳 WebView（appassets.androidplatform.net / askbible-pack:）
        * 本地没有的译本、交叉引用、数据包要回落到这里取，没有 CORS 头会被 WebView 拦下，
        * 读经页就只剩「暂时无法取得本章经文」。
+       * 必须覆盖 kernel/src/shims/native-api-shim.ts 在原生壳里转发到本站的全部只读路径
+       * （章末「陪你探索」/read/info-edition/、查到·听到 /read/companion/、经文时间戳 /verse-timings/）。
        */
-      if (pathname.startsWith("/scripture/") || pathname.startsWith("/xrefs/") || pathname.startsWith("/data/")) {
+      if (CORS_PUBLIC_READ_PREFIXES.some((p) => pathname.startsWith(p))) {
         const corsRes = new Response(assetRes.body, assetRes);
         corsRes.headers.set("Access-Control-Allow-Origin", "*");
         return corsRes;

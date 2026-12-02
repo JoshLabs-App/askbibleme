@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { MedalIcon } from "@/components/achievements/MedalIcon";
 import { XPBar, useAchievementSnapshot } from "@/components/achievements/XPBar";
@@ -41,19 +40,12 @@ export function AchievementsView() {
     <div className="mx-auto w-full max-w-2xl px-4 pb-28 pt-5 text-[#231A12] dark:text-[#EDE2CF]">
       <div className="flex flex-col gap-6">
         <div className="flex items-center gap-3">
-          <Link
-            href="/explore"
-            aria-label={locale === "en" ? "Back" : "返回"}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#DFD0B8] bg-[#FAF5EC] text-[#231A12] no-underline dark:border-[#3E3328] dark:bg-[#262019] dark:text-[#EDE2CF]"
-          >
-            ‹
-          </Link>
           <h1 className="ab-page-title">
             {pickCopy(`书卷印鉴 · ${sealCount} / 66 卷`, `Book Seals · ${sealCount} / 66`, locale)}
           </h1>
         </div>
 
-        <section className="rounded-[20px] border border-[#D8C6AA] bg-[#FAF5EC]/92 p-4 dark:border-[#3E3328] dark:bg-[#262019]/92">
+        <section className="rounded-[var(--ab-radius-card)] border border-[#D8C6AA] bg-[#FAF5EC]/92 p-4 dark:border-[#3E3328] dark:bg-[#262019]/92">
           <XPBar compact />
         </section>
 

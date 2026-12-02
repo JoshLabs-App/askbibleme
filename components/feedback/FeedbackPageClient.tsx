@@ -82,7 +82,7 @@ export function FeedbackPageClient() {
         <h1 className="ab-doc-title">
           {isZh ? "意见反馈" : "Feedback"}
         </h1>
-        <p className="mx-auto mt-4 max-w-md text-[15px] leading-[1.75] text-[rgba(43,29,21,0.76)]">
+        <p className="mx-auto mt-4 max-w-md text-[15px] leading-[1.75] text-ink/[0.76]">
           {isZh
             ? "你可以告诉我们遇到的问题、想法或期待的方向。每条反馈都会进入同一个队列，便于持续改进。"
             : "Share bugs, ideas, or requests. Every submission goes into a single queue so we can improve steadily."}
@@ -91,7 +91,7 @@ export function FeedbackPageClient() {
 
       <form className="mt-8 space-y-4" onSubmit={onSubmit}>
         <label className="block">
-          <span className="mb-1.5 block text-[12px] font-semibold uppercase tracking-[0.12em] text-[rgba(77,53,34,0.55)]">
+          <span className="mb-1.5 block text-[12px] font-semibold uppercase tracking-[0.12em] text-ink/[0.55]">
             {isZh ? "反馈类型" : "Feedback type"}
           </span>
           <select
@@ -108,7 +108,7 @@ export function FeedbackPageClient() {
         </label>
 
         <label className="block">
-          <span className="mb-1.5 block text-[12px] font-semibold uppercase tracking-[0.12em] text-[rgba(77,53,34,0.55)]">
+          <span className="mb-1.5 block text-[12px] font-semibold uppercase tracking-[0.12em] text-ink/[0.55]">
             {isZh ? "反馈内容" : "Message"}
           </span>
           <textarea
@@ -122,13 +122,13 @@ export function FeedbackPageClient() {
             }
             className={`${fieldClassName} resize-y leading-relaxed`}
           />
-          <p className="mt-1 text-right text-[12px] text-[rgba(77,53,34,0.55)]">
+          <p className="mt-1 text-right text-[12px] text-ink/[0.55]">
             {isZh ? `还可输入 ${remain} 字` : `${remain} characters left`}
           </p>
         </label>
 
         <label className="block">
-          <span className="mb-1.5 block text-[12px] font-semibold uppercase tracking-[0.12em] text-[rgba(77,53,34,0.55)]">
+          <span className="mb-1.5 block text-[12px] font-semibold uppercase tracking-[0.12em] text-ink/[0.55]">
             {isZh ? "邮箱（可选）" : "Email (optional)"}
           </span>
           <input
@@ -169,7 +169,7 @@ export function FeedbackPageClient() {
       </form>
 
       {supportEmail ? (
-        <p className="mt-6 text-center text-[12px] leading-relaxed text-[rgba(77,53,34,0.55)]">
+        <p className="mt-6 text-center text-[12px] leading-relaxed text-ink/[0.55]">
           {isZh ? "也可直接邮件联系：" : "Or email us directly:"}{" "}
           <a
             className="underline decoration-[rgba(77,53,34,0.25)] underline-offset-4"

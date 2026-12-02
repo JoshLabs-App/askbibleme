@@ -153,7 +153,7 @@ export function VerseShareCardModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div
-          className="rounded-[20px] border p-6 transition"
+          className="rounded-[var(--ab-radius-card)] border p-6 transition"
           style={{
             backgroundColor: darkCard ? "#1F1A15" : "#F5EFE4",
             borderColor: darkCard ? "#3E3328" : "#DCCCB2",

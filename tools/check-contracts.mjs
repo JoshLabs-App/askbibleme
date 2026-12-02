@@ -387,6 +387,27 @@ function main() {
     }
   }
 
+  // D-270：内核挂载的业务组件（components/、app/）同样禁止 Emoji 与裸字符图标（原门禁只扫 kernel/src）
+  {
+    const widenEmojiRe = /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2B50\u2B55]/u;
+    const widened = [];
+    for (const dir of ["components", "app"]) {
+      const abs = path.join(ROOT, dir);
+      if (!existsSync(abs)) continue;
+      for (const f of collectSourceFiles(abs, new Set([".tsx"]))) {
+        if (f.relPath.includes(".test.") || f.relPath.includes("DesignReference")) continue;
+        const live = f.code
+          .split("\n")
+          .filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line))
+          .join("\n");
+        if (widenEmojiRe.test(live)) widened.push(f.relPath);
+      }
+    }
+    if (widened.length > 0) {
+      failures.push(`[components/app SF单色图标门禁] 以下文件含系统 Emoji 或裸字符图标: ${widened.join(", ")}`);
+    }
+  }
+
   const ms = (performance.now() - t0).toFixed(1);
 
   if (failures.length > 0) {

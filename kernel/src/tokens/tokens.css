@@ -86,6 +86,8 @@
   --ab-radius-sm: 10px;
   --ab-radius-md: 16px;
   --ab-radius-lg: 22px;
+  /* 卡片唯一圆角（D-270）：内容卡片一律用它，不再各写 16/18/20px */
+  --ab-radius-card: 18px;
   --ab-radius-pill: 999px;
 
   --ab-space-xs: 6px;

@@ -112,7 +112,7 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
           className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-[#C1660B]/30 bg-[#FBF4E4]/95 px-3.5 py-2.5 no-underline shadow-sm transition hover:border-[#C1660B]/55 dark:border-[#E2A84B]/30 dark:bg-[#2A2218]"
         >
           <div className="flex min-w-0 items-center gap-2">
-            <span className="text-[13px] text-[#C1660B] dark:text-[#E2A84B]">✦</span>
+            <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ab-accent)]" aria-hidden />
             <span className="truncate text-[13px] font-semibold text-[#3C2E20] dark:text-[#EDE2CF]">
               {locale === "en"
                 ? `Continue: ${lastRead.bookName} ${lastRead.chapter}`

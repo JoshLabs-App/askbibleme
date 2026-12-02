@@ -23,7 +23,8 @@ import {
   SCRIPTURE_PARCHMENT_SHELL_DATASET_KEY,
   SCRIPTURE_PARCHMENT_SHELL_DATASET_VALUE,
 } from "@/lib/read/scripture-parchment-shell";
-import { isShellPrimaryAppRoute } from "@/lib/shell/shell-primary-route";
+import { isShellPrimaryAppRoute, shellSecondaryBackHref } from "@/lib/shell/shell-primary-route";
+import { ShellSecondaryBackButton } from "@/components/shell/ShellSecondaryBackButton";
 import {
   getMusicAutoHideChrome,
   isMusicShellPath,
@@ -96,6 +97,7 @@ export function ShellTemplateChromeLayout({
 }: ShellTemplateChromeLayoutProps) {
   const pathname = usePathname() ?? "";
   const showTopMenu = isShellPrimaryAppRoute(pathname);
+  const secondaryBackHref = showTopMenu ? null : shellSecondaryBackHref(pathname);
   const parchmentRoute = isScriptureParchmentPath(pathname);
   const prayerWarmDarkSnap = useSyncExternalStore(subscribeHtmlClassDark, getHtmlDarkSnapshot, () => "0");
 
@@ -200,6 +202,8 @@ export function ShellTemplateChromeLayout({
             rightAccessory={topBarRightAccessory}
             hideTopShellInsetTime={parchmentRoute}
           />
+        ) : secondaryBackHref ? (
+          <ShellSecondaryBackButton href={secondaryBackHref} />
         ) : null}
       </main>
     </HomeDockChromeProvider>

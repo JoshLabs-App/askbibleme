@@ -42,7 +42,7 @@ export function FirstOpenHintGate({ onDismiss }: Props) {
         role="dialog"
         aria-labelledby="askbible-first-open-title"
         aria-describedby="askbible-first-open-body"
-        className="relative z-[1] w-full max-w-[420px] rounded-[18px] border border-border/70 bg-surface px-5 py-5 text-left shadow-[0_10px_34px_-10px_rgba(0,0,0,0.38)]"
+        className="relative z-[1] w-full max-w-[420px] rounded-[var(--ab-radius-card)] border border-border/70 bg-surface px-5 py-5 text-left shadow-[0_10px_34px_-10px_rgba(0,0,0,0.38)]"
       >
         <h2 id="askbible-first-open-title" className="text-[20px] font-semibold leading-tight text-ink">
           {t("onboarding.firstOpenHint.title")}

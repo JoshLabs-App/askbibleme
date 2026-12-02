@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { cookies, headers } from "next/headers";
 import { ExploreParchmentChrome } from "@/components/explore/ExploreParchmentChrome";
 import { ExploreScriptureAccordionContent } from "@/components/explore/ExploreScriptureAccordionContent";
@@ -83,9 +82,6 @@ export async function ExploreStagedEntryPage({ entryId }: Props) {
   return (
     <ExploreParchmentChrome>
       <div className="explore-staged-placeholder">
-        <Link href="/explore" className="explore-subpage-back" aria-label={locale === "en" ? "Back" : "返回"}>
-          ←
-        </Link>
         <h1 className="explore-staged-placeholder__title">{entryLabel}</h1>
         <p className="explore-staged-placeholder__lead">{placeholder}</p>
       </div>

@@ -531,7 +531,7 @@
   height: 64px;
   align-items: center;
   justify-content: center;
-  border-radius: 18px;
+  border-radius: var(--ab-radius-card);
   border: 1px solid rgba(120, 53, 15, 0.28);
   background: rgba(255, 252, 245, 0.55);
   color: #1c1410;
@@ -559,7 +559,7 @@
 .prayer-on-parchment .explore-articles-card {
   margin-top: 16px;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: var(--ab-radius-card);
   border: 1px solid rgba(120, 53, 15, 0.28);
   background: rgba(255, 252, 245, 0.55);
 }

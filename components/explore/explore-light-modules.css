@@ -30,7 +30,7 @@
 /* ── 同系列软件推荐下载轻列表卡片 ── */
 .explore-sibling-card {
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: var(--ab-radius-card);
   border: 1px solid var(--ab-border);
   background-color: var(--ab-surface-translucent);
 }

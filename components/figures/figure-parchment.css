@@ -92,7 +92,7 @@
 .prayer-on-parchment .figure-parchment-stack {
   margin-top: 1.5rem;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: var(--ab-radius-card);
   border: 1px solid rgba(120, 53, 15, 0.28);
   background: rgba(255, 252, 245, 0.38);
 }

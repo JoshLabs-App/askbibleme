@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ShellMaterialCommunityIcon } from "@/components/shell/ShellMaterialCommunityIcon";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useReadChapterHref } from "@/hooks/useReadChapterHref";
@@ -252,7 +253,7 @@ function ReadChapterCompletionPlanPanel({
           {displayName || (isEnglishDisplay ? "Friend" : localeZhText("你"))}
         </p>
         <p className="mt-0.5 text-[clamp(1.25rem,3.5vw,1.5rem)] font-bold leading-snug text-[#2A170A] dark:text-stone-100">
-          {isEnglishDisplay ? "🎉 Great job! This chapter is complete." : localeZhText("🎉 非常好！本章已完成")}
+          {isEnglishDisplay ? "Great job! This chapter is complete." : localeZhText("非常好！本章已完成")}
         </p>
 
         <ul className="mt-2.5 space-y-2 text-left">
@@ -269,7 +270,11 @@ function ReadChapterCompletionPlanPanel({
                   className="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-md text-[16px] text-amber-950/80"
                   onClick={() => toggleDone(r)}
                 >
-                  {done ? "☑" : "☐"}
+                  {done ? (
+            <ShellMaterialCommunityIcon name="check-circle" size={20} color="currentColor" />
+          ) : (
+            <ShellMaterialCommunityIcon name="checkbox-blank-circle-outline" size={20} color="currentColor" />
+          )}
                 </button>
                 <Link
                   href={readingPlanChapterHref(r.bookId, r.startChapter, true)}
@@ -351,8 +356,9 @@ function ReadChapterCompletionPlanPanel({
             aria-modal="true"
             className="w-full max-w-[360px] rounded-2xl border border-amber-900/15 bg-[rgba(255,252,245,0.98)] px-4 py-5 text-center shadow-xl dark:border-stone-600/30 dark:bg-stone-900/98"
           >
-            <p className="text-[16px] tracking-[0.3em] text-amber-900/70">✨ 🎉 ✨</p>
-            <p className="mt-2 text-[34px]">🎉</p>
+            <p className="flex justify-center text-[var(--ab-accent)]" aria-hidden>
+              <ShellMaterialCommunityIcon name="check-circle" size={40} color="currentColor" />
+            </p>
             <h2 className="mt-2 text-[22px] font-semibold text-amber-950 dark:text-stone-50">
               {isEnglishDisplay ? "Great Job!" : localeZhText("恭喜你，今天完成了！")}
             </h2>
@@ -447,8 +453,8 @@ export function ReadChapterCompletionSection({ bookId, chapter }: Props) {
       {completed ? (
         <>
           <div className="mx-auto mt-8 flex max-w-[360px] items-center justify-center gap-2 text-[#6E835E]">
-            <span aria-hidden className="text-[20px]">
-              ✓
+            <span aria-hidden className="inline-flex">
+              <ShellMaterialCommunityIcon name="check-circle" size={20} color="currentColor" />
             </span>
             <span className="text-[15px] font-semibold tracking-[0.02em]">{completedLabel}</span>
           </div>

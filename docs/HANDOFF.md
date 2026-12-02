@@ -12,7 +12,8 @@
 - 2026-12-01 主 Tab 页底部渐隐抬到底栏上方（`--read-parchment-edge-clear-bottom`，章页/播放坞置 0）；全站图标恢复原版 Material / MDI 造型、章末两卡去插画（D-269，`components/shell/original-icon-glyphs.ts`，新图标名用 `tools/export-original-icon-glyphs.py` 补导出）；本地 `npm run dev` 读经页取不到经文/讲解＝kernel dev 不发根 `public/`，已在 `kernel/vite.config.ts` 加 dev 兜底。
 - 2026-12-01 全面检查（D-270）：设置只留左上抽屉（去 `ScriptureChrome` 齿轮）；页面标题统一 `.ab-page-title` / `.ab-doc-title`（令牌 `--ab-title-*`）；原生 `/local-db/xrefs`、`/local-db/info-edition` 参数改 `b/c`；原生壳外链交系统打开（已编译未发版，O-39）；听到安卓下载死链已换（含 R2 `sibling-apps/apps.json`）。
 - 已发安卓 1.0.72 (270)：Play production + 官网 APK（外链交系统打开）。
-- 下一步：等 iOS 审核；O-39 iOS 随下一版提审；O-40 二级页统一返回顶栏（先出样稿）；O-41 圆角令牌收编；修 `tools/gen-site-copy.mjs` 漂移（O-37，跑生成器会删在用文案，先别跑）。3 个 Apple 中转邮箱账号先不动（O-38）。
+- 2026-12-01 D-271：二级页统一壳层返回键（`ShellSecondaryBackButton` + `shellSecondaryBackHref`）、卡片圆角令牌 `--ab-radius-card`、全站去 Emoji（门禁扩到 components/app）、`npm run check:titles` 标题门禁。
+- 下一步：等 iOS 审核；O-39 iOS 随下一版提审；修 `tools/gen-site-copy.mjs` 漂移（O-37，跑生成器会删在用文案，先别跑）。3 个 Apple 中转邮箱账号先不动（O-38）。
 
 ---
 

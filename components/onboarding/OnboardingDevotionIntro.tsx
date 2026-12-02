@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ShellMaterialCommunityIcon } from "@/components/shell/ShellMaterialCommunityIcon";
+import { DevotionOptionIcon } from "@/components/shell/devotion-option-icon";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import type { AppLocale } from "@/lib/i18n/config";
 import { getLocalePickerLabel } from "@/lib/i18n/locale-display-labels";
@@ -22,35 +24,7 @@ type OnboardingDevotionIntroProps = {
   onComplete: () => void;
 };
 
-function needIconGlyph(icon: string): string {
-  switch (icon) {
-    case "leaf":
-      return "🍃";
-    case "heart":
-      return "♡";
-    case "calendar":
-      return "📅";
-    case "question":
-      return "?";
-    case "sprout":
-      return "🌱";
-    default:
-      return "○";
-  }
-}
 
-function solutionIconGlyph(icon: string): string {
-  switch (icon) {
-    case "search":
-      return "⌕";
-    case "book":
-      return "📖";
-    case "candle":
-      return "🕯";
-    default:
-      return "○";
-  }
-}
 
 function OnboardingNeedStep({
   locale,
@@ -100,7 +74,7 @@ function OnboardingNeedStep({
               type="button"
               onClick={() => onToggleNeed(option.id)}
               className={[
-                "flex w-full items-center gap-2.5 rounded-[18px] border px-3 py-3 text-left transition",
+                "flex w-full items-center gap-2.5 rounded-[var(--ab-radius-card)] border px-3 py-3 text-left transition",
                 selected
                   ? "border-[rgba(255,177,1,0.55)] bg-[rgba(255,252,245,0.95)]"
                   : "border-[rgba(120,53,15,0.2)] bg-[rgba(255,252,245,0.88)]",
@@ -112,7 +86,7 @@ function OnboardingNeedStep({
                   selected ? "bg-[rgba(255,177,1,0.22)]" : "bg-[rgba(255,177,1,0.12)]",
                 ].join(" ")}
               >
-                {needIconGlyph(option.icon)}
+                <DevotionOptionIcon icon={option.icon} />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[16px] font-semibold leading-snug text-ink">{option.title}</span>
@@ -127,7 +101,11 @@ function OnboardingNeedStep({
                 ].join(" ")}
                 aria-hidden
               >
-                {selected ? "✓" : "○"}
+                <ShellMaterialCommunityIcon
+                  name={selected ? "check-circle" : "checkbox-blank-circle-outline"}
+                  size={18}
+                  color="currentColor"
+                />
               </span>
             </button>
           );
@@ -154,10 +132,10 @@ function OnboardingSolutionStep({ locale, cards }: { locale: AppLocale; cards: S
         {cards.map((card) => (
           <article
             key={card.id}
-            className="flex items-center gap-2.5 rounded-[18px] border border-[rgba(120,53,15,0.2)] bg-[rgba(255,252,245,0.88)] px-3 py-3"
+            className="flex items-center gap-2.5 rounded-[var(--ab-radius-card)] border border-[rgba(120,53,15,0.2)] bg-[rgba(255,252,245,0.88)] px-3 py-3"
           >
             <span className="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[11px] bg-[rgba(255,177,1,0.16)] text-[18px]">
-              {solutionIconGlyph(card.icon)}
+              <DevotionOptionIcon icon={card.icon} />
             </span>
             <div className="min-w-0 flex-1">
               <h3 className="whitespace-pre-line text-[16px] font-semibold leading-snug text-ink">{card.title}</h3>

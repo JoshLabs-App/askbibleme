@@ -221,10 +221,10 @@ export function ReadScriptureSearchClient({ routeChapterRef: routeChapterRefProp
           <div className="min-w-0">
             <div className="text-[11px] font-bold tracking-wider text-[#C1660B] dark:text-[#E2A84B]">
               {locale === "en"
-                ? "✦ DIRECT SCRIPTURE JUMP"
+                ? "DIRECT SCRIPTURE JUMP"
                 : locale === "zh-TW"
-                  ? toZhTwText("✦ 书卷章节直达")
-                  : "✦ 书卷章节直达"}
+                  ? toZhTwText("书卷章节直达")
+                  : "书卷章节直达"}
             </div>
             <div className="mt-0.5 font-serif text-[16px] font-bold text-[#231A12] dark:text-[#EDE2CF]">
               {getScriptureBookDisplayName(parsedRef.book.bookId, locale)} {parsedRef.chapter}

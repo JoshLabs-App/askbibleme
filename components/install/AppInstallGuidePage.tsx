@@ -45,7 +45,7 @@ function detectPlatform(): Platform {
 
 function PlatformCard({ guide }: { guide: PlatformGuide }) {
   return (
-    <section className="rounded-[18px] border border-[rgba(120,53,15,0.2)] bg-[rgba(255,252,245,0.92)] px-4 py-5">
+    <section className="rounded-[var(--ab-radius-card)] border border-[rgba(120,53,15,0.2)] bg-[rgba(255,252,245,0.92)] px-4 py-5">
       <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[rgba(77,53,34,0.55)]">
         {guide.eyebrow}
       </p>

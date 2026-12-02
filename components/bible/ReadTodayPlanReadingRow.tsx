@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ShellMaterialCommunityIcon } from "@/components/shell/ShellMaterialCommunityIcon";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { formatReadingPlanRange, readingPlanChapterHref } from "@/lib/bible/reading-plans/format-reading-range";
 import type { ReadingPlanRange } from "@/lib/bible/reading-plans/types";
@@ -41,7 +42,11 @@ export function ReadTodayPlanReadingRow({
           ].join(" ")}
           style={{ color: done ? READ_PARCHMENT_INK : READ_PARCHMENT_MUTED }}
         >
-          {done ? "☑" : "☐"}
+          {done ? (
+            <ShellMaterialCommunityIcon name="check-circle" size={20} color="currentColor" />
+          ) : (
+            <ShellMaterialCommunityIcon name="checkbox-blank-circle-outline" size={20} color="currentColor" />
+          )}
         </button>
       ) : (
         <span className="mt-0.5 inline-block h-[22px] w-[22px] shrink-0" aria-hidden />

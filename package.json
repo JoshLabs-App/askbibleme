@@ -23,7 +23,7 @@
     "check:contracts": "node tools/check-contracts.mjs",
     "check:size": "node tools/check-app-size.mjs",
     "test:edge": "node --test workers/askbible-edge/test/edge.test.mjs",
-    "check": "npm run check:colors && npm run check:size && npm run check:contracts && npm run gen:kernel-api && (cd kernel && npm run check) && node scripts/write-app-build-meta.mjs && tsc --noEmit && npm test && npm run test:edge",
+    "check": "npm run check:colors && npm run check:size && npm run check:contracts && npm run check:titles && npm run gen:kernel-api && (cd kernel && npm run check) && node scripts/write-app-build-meta.mjs && tsc --noEmit && npm test && npm run test:edge",
     "build": "npm run prebuild && npm run build:kernel && node tools/build-edge-assets.mjs && node scripts/clean-temp.mjs",
     "lint": "next lint",
     "ship": "bash scripts/deploy-direct.sh",
@@ -53,7 +53,8 @@
     "dev:vinext": "vite dev --port 3001",
     "build:vinext": "vite build && node scripts/clean-temp.mjs",
     "start:vinext": "vite preview",
-    "deploy:vinext": "vinext-cloudflare deploy"
+    "deploy:vinext": "vinext-cloudflare deploy",
+    "check:titles": "node tools/check-page-titles.mjs"
   },
   "dependencies": {
     "@mdi/font": "^7.4.47",

@@ -153,11 +153,11 @@ export function BiblePanoramaClient() {
       </header>
 
       {/* 置顶：你正在这一幕 */}
-      <section className="mb-6 rounded-[20px] border border-[#D8C6AA] bg-[#FAF5EC]/90 p-4 shadow-sm dark:border-[#3E3328] dark:bg-[#262019]/90">
+      <section className="mb-6 rounded-[var(--ab-radius-card)] border border-[#D8C6AA] bg-[#FAF5EC]/90 p-4 shadow-sm dark:border-[#3E3328] dark:bg-[#262019]/90">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <span className="inline-block rounded-full bg-[#C1660B] px-2.5 py-1 text-[11.5px] font-semibold text-[#FFFBF4]">
-              {pickCopy(`✦ 你正在这一幕 · 第 ${heroActIdx + 1} 幕`, `✦ You are here · Act ${heroActIdx + 1}`, locale)}
+              {pickCopy(`你正在这一幕 · 第 ${heroActIdx + 1} 幕`, `You are here · Act ${heroActIdx + 1}`, locale)}
             </span>
             <h2 className="mt-2.5 text-[20px] font-bold leading-snug">
               {pickCopy(heroAct.zh, heroAct.en, locale)} · {pickCopy(heroSection.zh, heroSection.en, locale)}

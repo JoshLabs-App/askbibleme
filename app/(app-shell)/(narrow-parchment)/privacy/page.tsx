@@ -147,16 +147,16 @@ function PolicySections({ sections, idPrefix }: { sections: Section[]; idPrefix:
     <div className="space-y-10">
       {sections.map((section) => (
         <section key={`${idPrefix}-${section.title}`}>
-          <h2 className="font-serif text-[1.15rem] font-medium tracking-[0.02em] text-[#2b1d15]">
+          <h2 className="font-serif text-[1.15rem] font-medium tracking-[0.02em] text-ink">
             {section.title}
           </h2>
-          <div className="mt-3 space-y-3 text-[15px] leading-[1.75] text-[rgba(43,29,21,0.78)]">
+          <div className="mt-3 space-y-3 text-[15px] leading-[1.75] text-ink/[0.78]">
             {section.paragraphs.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
           {section.bullets?.length ? (
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px] leading-[1.75] text-[rgba(43,29,21,0.78)] marker:text-[rgba(77,53,34,0.35)]">
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px] leading-[1.75] text-ink/[0.78] marker:text-ink/[0.35]">
               {section.bullets.map((item) => (
                 <li key={item}>{item}</li>
               ))}
@@ -172,33 +172,33 @@ export default function PrivacyPage() {
   return (
     <NarrowParchmentChrome>
       <div className="narrow-parchment-root select-text">
-        <header className="border-b border-[rgba(120,53,15,0.12)] pb-8 text-center">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[rgba(77,53,34,0.55)]">
+        <header className="border-b border-[var(--ab-border)] pb-8 text-center">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink/[0.55]">
             Privacy Policy · 隐私政策
           </p>
           <h1 className="ab-doc-title mt-3">
             {ASKBIBLE_PRODUCT_NAME}
           </h1>
-          <p className="mt-4 text-[14px] leading-relaxed text-[rgba(43,29,21,0.68)]">
+          <p className="mt-4 text-[14px] leading-relaxed text-ink/[0.68]">
             Effective {EFFECTIVE_DATE} · 生效日期：{EFFECTIVE_DATE}
           </p>
-          <p className="mt-2 text-[14px] leading-relaxed text-[rgba(43,29,21,0.68)]">
+          <p className="mt-2 text-[14px] leading-relaxed text-ink/[0.68]">
             This page describes how the {ASKBIBLE_PRODUCT_URL} website and iOS / Android apps handle data.
             本页说明网站与 App 如何处理数据。
           </p>
           <nav
             aria-label="Language sections"
-            className="mt-6 flex flex-wrap justify-center gap-4 text-[14px] text-[rgba(77,53,34,0.62)]"
+            className="mt-6 flex flex-wrap justify-center gap-4 text-[14px] text-ink/[0.62]"
           >
             <a
               href="#zh"
-              className="underline decoration-[rgba(77,53,34,0.25)] underline-offset-4 transition hover:text-[#2b1d15]"
+              className="underline decoration-[rgba(77,53,34,0.25)] underline-offset-4 transition hover:text-ink"
             >
               中文
             </a>
             <a
               href="#en"
-              className="underline decoration-[rgba(77,53,34,0.25)] underline-offset-4 transition hover:text-[#2b1d15]"
+              className="underline decoration-[rgba(77,53,34,0.25)] underline-offset-4 transition hover:text-ink"
             >
               English
             </a>
@@ -207,7 +207,7 @@ export default function PrivacyPage() {
 
         <article className="mt-10 space-y-14">
           <div id="zh" className="scroll-mt-8">
-            <h2 className="font-serif text-[1.35rem] font-medium tracking-[0.02em] text-[#2b1d15]">
+            <h2 className="font-serif text-[1.35rem] font-medium tracking-[0.02em] text-ink">
               隐私政策
             </h2>
             <div className="mt-8">
@@ -215,10 +215,10 @@ export default function PrivacyPage() {
             </div>
           </div>
 
-          <hr className="border-[rgba(120,53,15,0.12)]" />
+          <hr className="border-[var(--ab-border)]" />
 
           <div id="en" className="scroll-mt-8">
-            <h2 className="font-serif text-[1.35rem] font-medium tracking-[0.02em] text-[#2b1d15]">
+            <h2 className="font-serif text-[1.35rem] font-medium tracking-[0.02em] text-ink">
               Privacy Policy
             </h2>
             <div className="mt-8">
@@ -227,10 +227,10 @@ export default function PrivacyPage() {
           </div>
         </article>
 
-        <p className="mt-10 text-center text-[14px] leading-relaxed text-[rgba(43,29,21,0.68)]">
+        <p className="mt-10 text-center text-[14px] leading-relaxed text-ink/[0.68]">
           Contact · 联系：{" "}
           <a
-            className="underline decoration-[rgba(77,53,34,0.25)] underline-offset-4 transition hover:text-[#2b1d15]"
+            className="underline decoration-[rgba(77,53,34,0.25)] underline-offset-4 transition hover:text-ink"
             href={`mailto:${CONTACT_EMAIL}`}
           >
             {CONTACT_EMAIL}

@@ -119,7 +119,8 @@ html.dark {
   font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: var(--ab-c-paper-25);
+  /* 金底配深字（白字只有 1.8:1，O-45，2026-12-02）；金底明暗不变，字也不随主题变 */
+  color: var(--ab-c-ink-900);
   transition: opacity 0.15s ease, transform 0.15s ease;
 }
 

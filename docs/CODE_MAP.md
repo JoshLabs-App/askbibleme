@@ -390,6 +390,7 @@
 | `tools/build-edge-assets.mjs` | 80 | 组装 Cloudflare Workers Static Assets 发布目录（dist-edge-assets/）： |
 | `tools/build-verse-timings-db.mjs` | 78 | 从真源 `public/verse-timings/`（cuv-v20 / cuv-simp 根级 / web-en）直接生成原生侧 SQLit |
 | `tools/build-web-pack.mjs` | 766 | D-44 同源离线 UI 胶囊生成器（web-pack.json） |
+| `tools/carry-previous-edge-assets.mjs` | 82 | O-44：发布时把线上「上一版」的 assets/ 一并带进 dist-edge-assets/assets/。 |
 | `tools/chapter-audio-check.mjs` | 112 | 整章朗读音源自检。 |
 | `tools/check-app-size.mjs` | 134 | App 安装包与随包资源体积硬门禁（tools/check-app-size.mjs） |
 | `tools/check-contracts.mjs` | 426 | D-47 三端 NativeBridge 双向契约与热更协议静态门禁（tools/check-contracts.mjs） |

@@ -241,7 +241,7 @@ export function OnboardingDevotionIntro({ onComplete }: OnboardingDevotionIntroP
               onClick={handlePrimaryButtonPress}
               disabled={submitting}
               className={[
-                "inline-flex min-h-[54px] w-full items-center justify-center rounded-full px-4 text-[16px] font-bold tracking-[0.02em] text-ab-paper-25 transition",
+                "inline-flex min-h-[54px] w-full items-center justify-center rounded-full px-4 text-[16px] font-bold tracking-[0.02em] text-ab-ink-900 transition",
                 submitting ? "opacity-45" : "hover:brightness-[0.98] active:scale-[0.99]",
               ].join(" ")}
               style={{ backgroundColor: LOGO_YELLOW }}

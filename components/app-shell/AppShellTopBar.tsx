@@ -5,7 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { createPortal } from "react-dom";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useAppImmersive } from "@/components/app-shell/AppImmersiveProvider";
-import { ShellUserSheetContent, ShellUserAvatarGlyph } from "@/components/shell/ShellUserSheetContent";
+import { ShellUserSheetContent, OPEN_USER_SHEET_EVENT } from "@/components/shell/ShellUserSheetContent";
 import { isNatureHomeShellPath } from "@/components/home/HomeDockChromeContext";
 import { useShellInsetClockEnvironment } from "@/hooks/useShellInsetClockEnvironment";
 import { isReadBibleHomePath } from "@/lib/read/read-bible-home-route";
@@ -228,17 +228,19 @@ export function AppShellTopBar({
   }, [drawerVisible, closeNavMenu]);
 
 
-  const openNav = () => {
-    toggleNavMenu();
-  };
-
   const topChromePadClass = natureHomeShell
     ? "pt-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+6px)] pl-[max(0.5rem,env(safe-area-inset-left,0px))] pr-[max(0.625rem,env(safe-area-inset-right,0px))]"
     : "pt-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+0.375rem)] pl-[max(0.35rem,env(safe-area-inset-left,0px))] pr-[max(0.35rem,env(safe-area-inset-right,0px))]";
 
 
   const drawerMotion = "transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)] motion-reduce:transition-none motion-reduce:duration-0";
-  const showUserAvatar = userMenuAllowed && !hideMenuButton;
+  // 头像不再固定浮在右上（会压住顶部小标题栏）；改放探索页大标题行 + 小标题栏，点了发事件在这里开弹卡（D-294）
+  useEffect(() => {
+    if (!userMenuAllowed || hideMenuButton) return;
+    const open = () => setNavOpen(true);
+    window.addEventListener(OPEN_USER_SHEET_EVENT, open);
+    return () => window.removeEventListener(OPEN_USER_SHEET_EVENT, open);
+  }, [userMenuAllowed, hideMenuButton]);
 
   const toggleImmersiveMode = useCallback(() => {
     const next = !immersive;
@@ -268,19 +270,6 @@ export function AppShellTopBar({
         inert={landscapeImmersive ? true : undefined}
       >
         <div className="chrome-float-hit pointer-events-auto flex flex-col items-end gap-2">
-          {showUserAvatar ? (
-            <button
-              type="button"
-              onClick={openNav}
-              aria-label={t("nav.drawerUserMenuTitle")}
-              aria-expanded={navOpen}
-              aria-haspopup="dialog"
-              aria-controls="app-shell-user-sheet"
-              className="shell-user-avatar-btn"
-            >
-              <ShellUserAvatarGlyph />
-            </button>
-          ) : null}
           {rightAccessory}
           {showImmersiveToggle ? (
             <button

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ShellUserAvatarButton } from "@/components/shell/ShellUserSheetContent";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ExploreGreetingNameModal } from "@/components/explore/ExploreGreetingNameModal";
@@ -117,10 +118,10 @@ export function ExploreHomeContent({ exploreModulesBundle, featuredByLocale }: P
 
   return (
     <div className="explore-home">
-      <div className="mx-auto mb-5 w-full max-w-[460px] px-4 pt-3">
+      <div className="mx-auto mb-5 flex w-full max-w-[460px] items-start justify-between gap-3 px-4 pt-3">
         <button
           type="button"
-          className="block border-0 bg-transparent p-0 text-left"
+          className="block min-w-0 border-0 bg-transparent p-0 text-left"
           onClick={onGreetingPress}
           aria-label={user ? t("pages.explore.greetingEditA11y") : greetingTitle}
         >
@@ -137,6 +138,8 @@ export function ExploreHomeContent({ exploreModulesBundle, featuredByLocale }: P
             {greetingSubtitle}
           </p>
         </button>
+        {/* 账户与设置：iPhone App Store 式，头像在大标题行右侧，滑走后出现在顶部小标题栏右侧（D-294） */}
+        <ShellUserAvatarButton className="shell-user-avatar-btn--title-row" />
       </div>
 
       <ExploreReadingHabitStats />

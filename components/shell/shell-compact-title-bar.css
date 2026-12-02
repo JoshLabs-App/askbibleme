@@ -36,6 +36,19 @@ html.dark .shell-compact-title-bar {
   opacity: 1;
 }
 
+.shell-compact-title-bar__trailing {
+  position: absolute;
+  right: max(0.5rem, env(safe-area-inset-right, 0px));
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  height: 44px;
+}
+
+.shell-compact-title-bar.is-shown .shell-compact-title-bar__trailing {
+  pointer-events: auto;
+}
+
 .shell-compact-title-bar__title {
   overflow: hidden;
   color: var(--ab-ink);

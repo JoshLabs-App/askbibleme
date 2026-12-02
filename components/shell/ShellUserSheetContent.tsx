@@ -27,6 +27,24 @@ function useUiText() {
   return (zh: string, en: string) => (locale === "en" ? en : locale === "zh-TW" ? toZhTwText(zh) : zh);
 }
 
+/** 打开用户弹卡的事件：头像按钮在探索页大标题行和顶部小标题栏各一个，弹卡本身挂在 AppShellTopBar（D-294） */
+export const OPEN_USER_SHEET_EVENT = "askbible:open-user-sheet";
+
+export function ShellUserAvatarButton({ className }: { className?: string }) {
+  const { locale } = useLocale();
+  return (
+    <button
+      type="button"
+      className={["shell-user-avatar-btn", className].filter(Boolean).join(" ")}
+      aria-label={locale === "en" ? "Account and settings" : locale === "zh-TW" ? "帳號與設定" : "账户与设置"}
+      aria-haspopup="dialog"
+      onClick={() => window.dispatchEvent(new Event(OPEN_USER_SHEET_EVENT))}
+    >
+      <ShellUserAvatarGlyph />
+    </button>
+  );
+}
+
 export function ShellUserAvatarGlyph() {
   const { user } = useAskbibleUser();
   const initial = user ? (user.name || user.email || "").trim().charAt(0).toUpperCase() : "";

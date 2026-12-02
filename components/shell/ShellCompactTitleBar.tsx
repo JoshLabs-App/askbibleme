@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { ShellUserAvatarButton } from "@/components/shell/ShellUserSheetContent";
 import "@/components/shell/shell-compact-title-bar.css";
 
 /**
@@ -84,6 +85,12 @@ export function ShellCompactTitleBar() {
       aria-hidden={shown ? undefined : true}
     >
       <span className="shell-compact-title-bar__title">{title}</span>
+      {/* 探索页：大标题行的头像滑走后，在小栏右侧出现（D-294） */}
+      {(pathname.replace(/\/$/, "") || "/") === "/explore" ? (
+        <span className="shell-compact-title-bar__trailing">
+          <ShellUserAvatarButton className="shell-user-avatar-btn--compact" />
+        </span>
+      ) : null}
     </div>
   );
 }

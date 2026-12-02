@@ -26,6 +26,19 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ab-logo-gold) 30%, transparent);
 }
 
+/* 大标题行里：与两行大标题顶部对齐，略往右收（D-294） */
+.shell-user-avatar-btn--title-row {
+  flex: none;
+  margin: -2px -6px 0 0;
+}
+
+/* 顶部小标题栏里：小一号 */
+.shell-user-avatar-btn--compact > * {
+  width: 30px;
+  height: 30px;
+  box-shadow: none;
+}
+
 .shell-user-avatar-btn > svg {
   padding: 7px;
 }

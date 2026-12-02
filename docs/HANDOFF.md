@@ -28,6 +28,7 @@
 - 2026-12-02 D-291：用户菜单 = 探索右上头像 → 底部弹卡（`ShellUserSheetContent.tsx`），左侧抽屉已删；探索问候改「平安，天路客」。
 - 2026-12-02 D-292：一级页上滑后顶部淡入羊皮卷底小标题栏（`ShellCompactTitleBar.tsx`，挂在壳层，不用逐页接）。D-293：操作能仿 iPhone 的都仿 iPhone（通用原则）。
 - 2026-12-02 D-294：探索页头像放大标题行右侧，滑上去后进顶部小标题栏右侧（`ShellUserAvatarButton`）。
+- 2026-12-02 安卓 1.0.73 (271) 官网 APK 已上传（`python3 ~/bin/deploy_android.py`；`.android-deploy.json` 的 `version` 要和 build.gradle 的 versionName 一起改，否则 version.json 写旧号）。未上 Play。
 - 下一步：等 iOS 审核；O-39 iOS 随下一版提审；改原生文案后跑 `npm run gen:site-copy`（O-37 已关，`npm run check` 含自检）。3 个 Apple 中转邮箱账号先不动（O-38）。
 
 ---

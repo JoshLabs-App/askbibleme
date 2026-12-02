@@ -1,7 +1,7 @@
 {
   "_note": "android_dir 相对于此文件所在目录（01AskBible/）",
   "app_name": "AskBible.me",
-  "version": "1.0.72",
+  "version": "1.0.73",
   "max_apk_mb": 18,
   "apk_prefix": "AskBible",
   "bucket": "askbible-media",
@@ -17,9 +17,12 @@
   "apk_rel_path": "app/build/outputs/apk/web/app-web.apk",
   "notes": "App 里的外部链接（听到、查到、更多 App）改为直接用手机浏览器或对应 App 打开；章末「陪你探索」与交叉引用离线也能显示。",
   "changelog": [
-    "点「听到 / 查到 / 更多 App」等外部链接，直接交给手机浏览器或对应 App 打开，不再把 App 页面换掉",
-    "章末「陪你探索」「查找资料」与交叉引用改从手机本地读取，离线也能显示",
-    "页面标题统一，设置只留左上角菜单一处"
+    "播放栏与 iPhone 对齐：进度条更好拖，左键改成「上一章」",
+    "跳章目录改左右两栏：左边书卷、右边章号，旧约 / 新约一键切换",
+    "读经行距放宽，读起来更舒服",
+    "章末「讲道伴听」：标题完整显示，正在播的那篇可拖进度、调语速、快进快退",
+    "账户与设置改到探索页右上头像，点开从底部弹出",
+    "页面往上滑时，顶部出现羊皮卷底的小标题栏"
   ],
   "intro": "安静地读经、听读，在圣经全景中认识书卷与经文脉络。",
   "icon_image": "apps/askbible-ios/AskBible/Assets.xcassets/AppIcon.appiconset/App-Icon-1024x1024@1x.png"

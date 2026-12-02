@@ -131,25 +131,34 @@ async function loadViaNativeLocalDb(
   if (!isNativePackRuntime()) return null;
   const dataId = LOCAL_SUBSTITUTE_TRANSLATION_IDS[meta.id] ?? meta.id;
   try {
+    /** 参数名必须是 t / b / c：安卓 NativeMediaBridge.handleLocalDbChapter 与 iOS LocalDBRouter 只认这三个。 */
     const qs = new URLSearchParams({
-      translation: dataId,
-      book: bookId.toUpperCase(),
-      ch: String(chapter),
+      t: dataId,
+      b: bookId.toUpperCase(),
+      c: String(chapter),
     });
     const res = await fetch(`/local-db/chapter?${qs.toString()}`);
     if (!res.ok) return null;
     const raw = (await res.json()) as {
-      verses?: Array<{ v?: number; verse?: number; number?: number; t?: string; text?: string }>;
+      verses?: Array<{
+        v?: number;
+        verse?: number;
+        number?: number;
+        t?: string;
+        text?: string;
+        themeRepeatCount?: number;
+      }>;
     };
     if (!Array.isArray(raw?.verses) || raw.verses.length === 0) return null;
-    const entries = raw.verses
-      .map((row) => ({
-        v: Number(row.v ?? row.verse ?? row.number ?? 0),
-        t: String(row.t ?? row.text ?? "").trim(),
-      }))
-      .filter((row) => row.v > 0 && row.t.length > 0)
-      .map((row) => [row.v, row.t] as [number, string]);
-    const verses = staticScriptureEntriesToLoadedVerses(entries as unknown as StaticScriptureBookFile["c"][string]);
+    /** 按节号放到下标 v-1（staticScriptureEntriesToLoadedVerses 用下标推节号），条目形状同静态 JSON 的 {t, r}。 */
+    const entries: (StaticScriptureBookFile["c"][string][number] | undefined)[] = [];
+    for (const row of raw.verses) {
+      const v = Number(row.v ?? row.verse ?? row.number ?? 0);
+      const t = String(row.t ?? row.text ?? "").trim();
+      if (!(v > 0) || t.length === 0) continue;
+      entries[v - 1] = { t, r: Number(row.themeRepeatCount ?? 0) || 0 };
+    }
+    const verses = staticScriptureEntriesToLoadedVerses(entries);
     if (verses.length === 0) return null;
     return {
       translationId: meta.id,

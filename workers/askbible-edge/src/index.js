@@ -441,6 +441,16 @@ export default {
       if (pathname === "/manifest.webmanifest") {
         return withCacheControl(assetRes, "public, max-age=3600");
       }
+      /**
+       * 公开只读数据允许跨域：原生壳 WebView（appassets.androidplatform.net / askbible-pack:）
+       * 本地没有的译本、交叉引用、数据包要回落到这里取，没有 CORS 头会被 WebView 拦下，
+       * 读经页就只剩「暂时无法取得本章经文」。
+       */
+      if (pathname.startsWith("/scripture/") || pathname.startsWith("/xrefs/") || pathname.startsWith("/data/")) {
+        const corsRes = new Response(assetRes.body, assetRes);
+        corsRes.headers.set("Access-Control-Allow-Origin", "*");
+        return corsRes;
+      }
       return assetRes;
     }
 

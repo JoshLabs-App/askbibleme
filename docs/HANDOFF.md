@@ -77,6 +77,7 @@ npm run check:native         # endpoints / 藏书票 / 语言序 / 书卷目录 
 cd apps/askbible-android && ./gradlew :core:test :app:compileDebugKotlin
 cd apps/askbible-ios && xcodebuild -project AskBible.xcodeproj -scheme AskBible -configuration Debug -destination 'generic/platform=iOS Simulator' build
 npm run ship                 # 日常 90% 发版唯一入口（~12s 直发 askbible-web 并增量推送 R2 v3/app-pack，四端无感生效；未改原生层严禁重发 APK！）
+# 坑（2026-12-02）：ship 本身就从 origin/main 临时检出构建，主目录有别人没提交的改动也不会带上线，直接在主目录跑；别在手建 worktree 里软链数据目录再 ship，软链不进包，线上经文数据曾 404 约 2 分钟。
 # 仅当修改 apps/askbible-android/ 原生 Kotlin/Gradle 底座（10%）时，才额外运行：python3 ~/bin/deploy_android.py（硬卡 <=18MB）
 ```
 

@@ -18,6 +18,24 @@ const SESSION_TTL_MS = 365 * 24 * 60 * 60 * 1000;
 const DISPLAY_NAME_MAX_LEN = 24;
 
 let mcpProposalsTableReady = false;
+let chadaoSyncTableReady = false;
+
+// 查到（chadao）同步文档：独立表，不和 AskBible 的 reading_sync_docs 混用（AskBible D-52 / 查到 D-46）。
+// 查到客户端自己合并后整份写回（与原 Supabase chadao_sync_documents upsert 同语义），服务端不解析 blobs。
+const CHADAO_SYNC_MAX_BYTES = 2 * 1024 * 1024;
+async function ensureChadaoSyncTable(env) {
+  if (chadaoSyncTableReady) return;
+  await env.DB.prepare(
+    `CREATE TABLE IF NOT EXISTS chadao_sync_docs (
+      user_id TEXT PRIMARY KEY,
+      schema_version INTEGER NOT NULL DEFAULT 1,
+      revision TEXT NOT NULL,
+      blobs_json TEXT NOT NULL DEFAULT '{}',
+      updated_at INTEGER NOT NULL
+    )`
+  ).run();
+  chadaoSyncTableReady = true;
+}
 async function ensureMcpProposalsTable(env) {
   if (mcpProposalsTableReady) return;
   await env.DB.batch([
@@ -43,7 +61,7 @@ async function ensureMcpProposalsTable(env) {
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Device-Id, X-Platform",
 };
 
@@ -500,7 +518,9 @@ export default {
           return json({ ok: false, code: "admin_protected", error: "管理员账号不支持在此注销。" }, 403);
         }
         const uid = auth.userRow.id;
+        await ensureChadaoSyncTable(env);
         await env.DB.batch([
+          env.DB.prepare("DELETE FROM chadao_sync_docs WHERE user_id = ?").bind(uid),
           env.DB.prepare("DELETE FROM mcp_proposals WHERE user_id = ?").bind(uid),
           env.DB.prepare("DELETE FROM reading_sync_docs WHERE user_id = ?").bind(uid),
           env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(uid),
@@ -577,6 +597,55 @@ export default {
           }
           return json({ ok: false, code: "sync_conflict", error: "并发同步冲突，请重试。" }, 409);
         }
+      }
+
+      // 8b. 查到同步文档（客户端合并后整份写回，最后写入为准）
+      if (path === "/v1/sync/chadao") {
+        const auth = await authenticate(request, env);
+        if (!auth) return json({ ok: false, code: "unauthorized", error: "未登录。" }, 401);
+        const uid = auth.userRow.id;
+        await ensureChadaoSyncTable(env);
+        if (request.method === "GET") {
+          const row = await env.DB.prepare(
+            "SELECT schema_version, revision, blobs_json, updated_at FROM chadao_sync_docs WHERE user_id = ?"
+          )
+            .bind(uid)
+            .first();
+          if (!row) return json({ ok: true, doc: null });
+          return json({
+            ok: true,
+            doc: {
+              schemaVersion: Number(row.schema_version || 1),
+              userId: uid,
+              revision: row.revision,
+              updatedAt: new Date(Number(row.updated_at || Date.now())).toISOString(),
+              blobs: JSON.parse(row.blobs_json || "{}"),
+            },
+          });
+        }
+        if (request.method === "PUT" || request.method === "POST") {
+          const body = await request.json().catch(() => null);
+          const blobs = body && typeof body.blobs === "object" && body.blobs && !Array.isArray(body.blobs) ? body.blobs : null;
+          if (!blobs) return json({ ok: false, code: "invalid_body", error: "缺少 blobs。" }, 400);
+          const blobsJson = JSON.stringify(blobs);
+          if (blobsJson.length > CHADAO_SYNC_MAX_BYTES) {
+            return json({ ok: false, code: "too_large", error: "同步数据过大。" }, 413);
+          }
+          const now = Date.now();
+          const revision =
+            typeof body.revision === "string" && body.revision.trim() ? body.revision.trim().slice(0, 64) : `${now}-${randomHex(4)}`;
+          await env.DB.prepare(
+            `INSERT INTO chadao_sync_docs (user_id, schema_version, revision, blobs_json, updated_at) VALUES (?, 1, ?, ?, ?)
+             ON CONFLICT(user_id) DO UPDATE SET revision = excluded.revision, blobs_json = excluded.blobs_json, updated_at = excluded.updated_at`
+          )
+            .bind(uid, revision, blobsJson, now)
+            .run();
+          return json({
+            ok: true,
+            doc: { schemaVersion: 1, userId: uid, revision, updatedAt: new Date(now).toISOString(), blobs },
+          });
+        }
+        return json({ ok: false, code: "method_not_allowed" }, 405);
       }
 
       // 9. Feedback & Content Corrections

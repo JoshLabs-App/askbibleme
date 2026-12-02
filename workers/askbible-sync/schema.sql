@@ -40,6 +40,15 @@ CREATE TABLE IF NOT EXISTS reading_sync_docs (
   updated_at INTEGER NOT NULL
 );
 
+-- 查到同步文档（D-46）：独立于 reading_sync_docs，注销时一并删
+CREATE TABLE IF NOT EXISTS chadao_sync_docs (
+  user_id TEXT PRIMARY KEY,
+  schema_version INTEGER NOT NULL DEFAULT 1,
+  revision TEXT NOT NULL,
+  blobs_json TEXT NOT NULL DEFAULT '{}',
+  updated_at INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS feedback_items (
   id TEXT PRIMARY KEY,
   kind TEXT NOT NULL,

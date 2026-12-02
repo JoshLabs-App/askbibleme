@@ -5,6 +5,11 @@
 
 ## 决定
 
+### D-52 askbible-sync 承接查到账号层：独立同步表 + Apple audience（2026-12-01）
+- **决定**：查到（JOSHUA 选方案 A，查到 D-46）不再直连 Supabase，登录 / 资料 / 注销走 askbible-sync；新增 `GET|PUT /v1/sync/chadao`（表 `chadao_sync_docs`，客户端合并后整份写回、最后写入为准，2MB 上限），账号注销同批删除；`APPLE_AUDIENCES` 加 `app.joshlabs.chadao`。
+- **为什么**：查到没有自有后台，复用 askbible-sync 才能用上邮件确认登录 + 三选一配对；同步数据结构与 AskBible 读经文档不同，独立表不混用、不走 `mergeSyncBlobs`。
+- **验证**：`lib/member-reading-sync/email-link-login.test.ts` 新增 2 例；Worker 版本 c1bafb07。
+
 ### D-51 邮箱登录改成 JoshLabs 标准：邮件「确认登录」+ 确认页三选一配对数字，6 位码兜底（2026-12-01）
 
 - **决定了什么**（JOSHUA 2026-12-01 全系统一，样板 Cabinet-X D-266，标准 `~/Desktop/APP/skills/joshlabs-dev/references/email-link-login.md`）：`/v1/auth/otp/send` 照旧发 6 位码，同时回 `pendingId + pick`；邮件加「确认登录」按钮 → `sync.askbible.me/v1/auth/confirm#t=<码>`（也挂 `/api/sync/v1/auth/confirm`）；确认页三选一点对 → 原窗口（网页 / iOS / 安卓）每 2 秒用 `pendingId` 轮询 `otp/verify` 自动登进（409 `link_pending`，401 `link_login_expired`）。点错整条作废；重发旧链接作废；只存 SHA-256，10 分钟有效。实现：`workers/askbible-sync/src/email-link-login.js`、`email-link-confirm-page.js`，测试 `lib/member-reading-sync/email-link-login.test.ts`。

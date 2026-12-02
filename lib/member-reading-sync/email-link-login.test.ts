@@ -135,3 +135,50 @@ describe("email link login", () => {
     expect((await post(env, "/v1/auth/otp/verify", { pendingId: "nope" })).status).toBe(401);
   });
 });
+
+describe("查到同步文档 /v1/sync/chadao（D-52）", () => {
+  async function signIn(env: object, email = "chadao@example.com") {
+    const s = await start(env, email);
+    await post(env, "/v1/auth/link-confirm", { token: s.devLinkToken, pick: s.pick });
+    const j = (await (await post(env, "/v1/auth/otp/verify", { pendingId: s.pendingId })).json()) as { sessionToken: string };
+    return j.sessionToken;
+  }
+  const call = (env: object, method: string, token: string | null, body?: unknown, p = "/v1/sync/chadao") =>
+    worker.fetch(
+      new Request(`${BASE}${p}`, {
+        method,
+        headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      }),
+      env as never,
+    );
+
+  it("未登录 401；空文档 null；整份写回后读到；与 reading 表互不影响；注销一并删", async () => {
+    const env = newEnv();
+    expect((await call(env, "GET", null)).status).toBe(401);
+    const token = await signIn(env);
+    expect(((await (await call(env, "GET", token)).json()) as { doc: unknown }).doc).toBeNull();
+    const put = await call(env, "PUT", token, { revision: "r1", blobs: { userdata: "abc" } });
+    expect(put.status).toBe(200);
+    const got = (await (await call(env, "GET", token)).json()) as { doc: { revision: string; blobs: { userdata: string } } };
+    expect(got.doc.revision).toBe("r1");
+    expect(got.doc.blobs.userdata).toBe("abc");
+    await call(env, "PUT", token, { revision: "r2", blobs: { userdata: "xyz" } });
+    const got2 = (await (await call(env, "GET", token)).json()) as { doc: { revision: string; blobs: { userdata: string } } };
+    expect(got2.doc).toMatchObject({ revision: "r2", blobs: { userdata: "xyz" } });
+    expect(((await (await call(env, "GET", token, undefined, "/v1/sync/reading")).json()) as { doc: unknown }).doc).toBeNull();
+    expect((await call(env, "PUT", token, { blobs: [] })).status).toBe(400);
+    expect((await call(env, "DELETE", token, undefined, "/v1/auth/account")).status).toBe(200);
+    const token2 = await signIn(env, "chadao@example.com".replace("chadao", "chadao2"));
+    expect((await call(env, "GET", token, undefined, "/v1/auth/session")).status).toBe(401);
+    expect(((await (await call(env, "GET", token2)).json()) as { doc: unknown }).doc).toBeNull();
+  });
+
+  it("另一个用户看不到别人的文档", async () => {
+    const env = newEnv();
+    const a = await signIn(env, "a@example.com");
+    const b = await signIn(env, "b@example.com");
+    await call(env, "PUT", a, { blobs: { userdata: "a" } });
+    expect(((await (await call(env, "GET", b)).json()) as { doc: unknown }).doc).toBeNull();
+  });
+});

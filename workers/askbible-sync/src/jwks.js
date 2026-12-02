@@ -8,6 +8,8 @@ export const APPLE_AUDIENCES = new Set([
   "me.askbible.native",
   "me.askbible.web",
   "me.askbible.service",
+  // 查到（D-46，2026-12-01）：查到 iOS 原生 Sign in with Apple 的 bundle id
+  "app.joshlabs.chadao",
 ]);
 
 export const GOOGLE_AUDIENCES = new Set([

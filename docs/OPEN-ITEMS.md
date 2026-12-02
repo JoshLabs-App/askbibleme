@@ -5,11 +5,18 @@
 
 ## 待决
 
+### O-55 左上用户菜单内容优化（2026-12-02）
+- **现状**：菜单已只放在探索页（D-290），但抽屉里 13 项平铺：音乐、语言、全局字号 + 预览句、圣经版本、章末伴读开关、检查更新、金句停顿、欢迎页、登录、反馈、邮箱、版本号；其中版本号违反「除 Cabinet-X 外不显示版本号」。
+- **样稿**：本机 `http://localhost:4173/menu-mockups.html`（`kernel/menu-mockups.html`，不进 git）。A 保留抽屉，账户卡 + 「阅读」（字号三档、圣经版本、语言）+ 「更多」（反馈、关于），推荐；B 探索右上头像，底部弹卡四宫格；C 只留账户、反馈、关于，字号 / 版本挪到章页「Aa」，语言跟随系统。三案都挪走音乐、章末伴读开关、金句停顿、检查更新、版本号。
+- **影响**：网页组件 `components/shell/ShellNavDrawerContent.tsx`，三端同一份，选定当天生效。
+- **需要 Josh 决定**：选 A / B / C（推荐 A）。
+
 ### O-50 原生改动随下一版发（安卓播放栏 D-283、iPhone 底栏图标 D-284）（2026-12-02）
 - **现状**：D-283 安卓 `ui/PlaybackDock.kt` 两处数字（搜索键 48、进度行 44dp）已改、已编译通过、已提交，但原生层要重新出 APK 才生效；网页部分已上线。
 - **影响**：安卓用户在下一版之前看到的播放栏比 iPhone 矮 16、搜索键小 4，功能不受影响。
 - **iPhone**：D-284 底栏图标改 Material，`ShellTabBar.swift` 已改、模拟器构建通过、已提交，随下一版 iOS（与 O-39 一起）提审。
 - **D-287 追加**：iOS `Read/PlaybackDock.swift` + `AskBibleApp.swift`、安卓 `ui/PlaybackDock.kt` + `MainActivity.kt` 章页与计划播放页播放栏左键改「上一章」，已编译通过，同批发。
+- **D-289 追加**：全端锁浅色——iOS `ParchmentTheme.swift` / `NavDrawer.swift` / `DailyVerseWidget.swift` / `Info.plist`、安卓 `AppAppearance.kt` / `NavDrawer.kt` 已改已编译，同批发；发版前旧 App 在系统深色下仍会给网页壳加暗色（与原生暗色一致，不会错乱）。
 - **已定（JOSHUA 2026-12-02「跟下一版一起发」）**：不单独发版，随下一版安卓（`python3 ~/bin/deploy_android.py`）与下一版 iOS（与 O-39 同批提审）一起发；发版时把本条移到「已关闭」。
 
 ### O-46 全景页橙底白字编号 3.9–4.1:1（2026-12-02）

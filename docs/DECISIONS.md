@@ -1775,3 +1775,9 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
 - **决定了什么**：JOSHUA「对齐，以 iPhone 为准」。iOS `Read/PlaybackDock.swift` 不动；网页 `components/bible/ReadScripturePlaybackDock.tsx` 两头按钮离屏边 40 → 24、中间三键间距 24 → 28、进度行触控高 36 → 44（整条 110 → 118）、补顶部 0.5px 分隔线；安卓 `ui/PlaybackDock.kt` 搜索键 44 → 48、进度行 28dp → 44dp（整条 102 → 118）。
 - **为什么**：多端统一排版，以 iOS 真机为标杆（准则 M）。三端尺寸常量本来一致，差在网页外层多套了 16px 边距、间距写成 gap-6，安卓 11-30 改成 28dp 紧凑行。注意 `dockContentHeight` 常量 97 是标称值，实际坞高 118（进度行 44 触控高）。
 - **日期**：2026-12-02
+
+## D-284 iPhone 底栏图标改用 Material，与网页 / 安卓同一套（2026-12-02）
+- **决定了什么**：JOSHUA「iPhone 改 Material」。`apps/askbible-ios/AskBible/Shell/ShellTabBar.swift` 底栏不再用 SF Symbols（house / scroll / sun.horizon / book.closed / safari），改用 App 内置 MaterialIcons 字体 27pt：首页 home、全景 layers、计划 today、读经 menu_book、探索 explore（指南针），与安卓 `ui/ShellTabBar.kt` 完全一致；删掉不再用的 `sfSymbol`。
+- **为什么**：D-269 已定全站用 Material 图标；SF Symbols 按苹果授权只能用在苹果平台，网页 / 安卓无法跟 iPhone 对齐，只能反过来让 iPhone 跟。
+- **遗留**：网页「探索」用的是 auto_stories（打开的书），与安卓 / iPhone 的指南针不同，见 O-51。
+- **日期**：2026-12-02

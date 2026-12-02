@@ -4,27 +4,18 @@ enum ShellTab: String, CaseIterable, Identifiable {
     case home, panorama, music, plan, read, explore
     var id: String { rawValue }
 
+    /// 底栏图标：与网页 `lib/shell/shell-chrome-icons.ts`、安卓 `ui/ShellTabBar.kt` 同一套 Material 字形（D-284，原 SF Symbols 已弃用）
     var glyph: String {
         switch self {
-        case .panorama: return "\u{e55b}"
+        case .panorama: return MI.layers
         case .home: return MI.home
         case .music: return MI.musicNote
-        case .plan: return MCI.accountVoice
+        case .plan: return MI.today
         case .read: return MI.menuBook
         case .explore: return MI.explore
         }
     }
 
-    var sfSymbol: String {
-        switch self {
-        case .home: return "house"
-        case .panorama: return "scroll"
-        case .music: return "music.note"
-        case .plan: return "sun.horizon"
-        case .read: return "book.closed"
-        case .explore: return "safari"
-        }
-    }
 
     func label(_ locale: AppLocale) -> String {
         switch (self, locale) {
@@ -92,9 +83,7 @@ struct ShellTabBar: View {
         let activeColor = theme.isDark ? Brand.logo : Color(red: 181 / 255, green: 93 / 255, blue: 8 / 255)
         let inactiveColor = theme.ink.opacity(0.76)
         return Button(action: action) {
-            Image(systemName: tab.sfSymbol)
-                .font(.system(size: 24, weight: active ? .semibold : .medium))
-                .foregroundStyle(active ? activeColor : inactiveColor)
+            MaterialIcon(glyph: tab.glyph, size: 27, color: active ? activeColor : inactiveColor)
                 .frame(maxWidth: .infinity)
                 .frame(height: 50)
                 .background {

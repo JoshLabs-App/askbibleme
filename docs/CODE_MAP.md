@@ -25,7 +25,7 @@
 
 ## 2. >800 行源码文件精确行号目录（严禁整读，按 `L<N>` 直达）
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1339 行）
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1363 行）
 - `L136` — `object VerseDeepLinkBus`
 - `L138` — `fun deliver`
 - `L146` — `class MainActivity`
@@ -37,12 +37,12 @@
 - `L440` — `fun loadChapterAudioNow`
 - `L477` — `fun openPlanChapter`
 - `L487` — `fun listenPlanChapter`
-- `L762` — `fun markPlanListened`
-- `L768` — `fun planPlay`
-- `L779` — `fun planRead`
-- `L790` — `fun planTogglePlay`
-- `L795` — `fun planNext`
-- `L1336` — `fun copyText`
+- `L786` — `fun markPlanListened`
+- `L792` — `fun planPlay`
+- `L803` — `fun planRead`
+- `L814` — `fun planTogglePlay`
+- `L819` — `fun planNext`
+- `L1360` — `fun copyText`
 
 ### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1307 行）
 - `L76` — `class NativeMediaBridge`
@@ -111,31 +111,31 @@
 ### `lib/explore/years-days-eternity-content.ts`（共 1131 行）
 - `L3` — `const YEARS_DAYS_ETERNITY_ZH`
 
-### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1005 行）
+### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1022 行）
 - `L4` — `struct AskBibleApp`
 - `L17` — `struct RootView`
 - `L69` — `func openSupportMail`
 - `L74` — `func applyLocaleChoice`
 - `L186` — `func loadChapterAudioNow`
-- `L234` — `func skipToNextChapter`
-- `L275` — `func setSleepTimerAll`
-- `L286` — `func toggleBookmark`
-- `L294` — `func copyVerse`
-- `L300` — `func chapterHighlights`
-- `L309` — `func shareVerse`
-- `L318` — `func openVerseByKey`
-- `L337` — `func showToast`
-- `L348` — `func openToday`
-- `L353` — `func openPlanChapter`
-- `L363` — `func listenPlanChapter`
-- `L408` — `func markPlanListened`
-- `L415` — `func planPlay`
-- `L427` — `func planRead`
-- `L439` — `func planTogglePlay`
-- `L445` — `func planNext`
-- `L450` — `func startPlanFlow`
-- `L617` — `func bookLabel`
-- `L812` — `func checkUpdatesManually`
+- `L235` — `func skipToPrevChapter`
+- `L254` — `func skipToNextChapter`
+- `L295` — `func setSleepTimerAll`
+- `L306` — `func toggleBookmark`
+- `L314` — `func copyVerse`
+- `L320` — `func chapterHighlights`
+- `L329` — `func shareVerse`
+- `L338` — `func openVerseByKey`
+- `L357` — `func showToast`
+- `L368` — `func openToday`
+- `L373` — `func openPlanChapter`
+- `L383` — `func listenPlanChapter`
+- `L428` — `func markPlanListened`
+- `L435` — `func planPlay`
+- `L447` — `func planRead`
+- `L459` — `func planTogglePlay`
+- `L465` — `func planNext`
+- `L470` — `func startPlanFlow`
+- `L637` — `func bookLabel`
 
 ### `components/music/MusicHomeClient.tsx`（共 947 行）
 - `L60` — `const DEFAULT_ALBUM`

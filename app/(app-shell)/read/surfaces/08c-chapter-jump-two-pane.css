@@ -80,13 +80,27 @@
 }
 
 .read-jump-two-pane__section {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   margin: 0;
-  padding: 0.5rem 0.75rem 0.1rem 0.4rem;
-  text-align: right;
+  padding: 0.5rem 0.5rem 0.1rem;
+  text-align: center;
+  white-space: nowrap;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--ab-ink-secondary);
+}
+
+ /* 分区名居中，两侧细横线（JOSHUA「分类有简单横线，并且分类居中」） */
+.read-jump-two-pane__section::before,
+.read-jump-two-pane__section::after {
+  content: "";
+  flex: 1;
+  min-width: 0.5rem;
+  height: 0.5px;
+  background: var(--ab-border);
 }
 
 .read-jump-two-pane__book {

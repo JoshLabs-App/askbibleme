@@ -32,7 +32,6 @@
   "components/panorama/BiblePanoramaClient.tsx": 4,
   "components/panorama/panorama.css": 8,
   "components/shell/shell-nav-drawer.css": 2,
-  "components/shell/ShellTemplateDesignReference.tsx": 1,
   "components/site/site-home.css": 6,
   "components/tvscreen/TvScreen.tsx": 6,
   "components/tvscreen/TvScriptureDisplay.module.css": 3,
@@ -51,6 +50,6 @@
   "lib/shell/ambient-icon-color.ts": 3,
   "lib/shell/parchment-control-surface.ts": 6,
   "lib/shell/shell-chrome-icons.ts": 4,
-  "lib/shell/template-preview-themes.ts": 163,
+  "lib/shell/template-preview-themes.ts": 10,
   "lib/site-branding.ts": 1
 }

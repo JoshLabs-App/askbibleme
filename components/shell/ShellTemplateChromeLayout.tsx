@@ -57,7 +57,7 @@ export type ShellTemplateChromeLayoutProps = {
   chromeTune?: ShellTemplateChromeTune;
   /** 加在预置内容列容器上，默认 `gap-6` */
   contentClassName?: string;
-  /** 供 `ShellTemplateDesignReference` 等从 `--brand-*` 取样；不传则不挂 ref */
+  /** 供调用方从 `--brand-*` 取样；不传则不挂 ref */
   sampleRootRef?: RefObject<HTMLDivElement | null>;
   /**
    * 为 true：主区横向贴边、内容区底边无额外 `pb-2`；顶内边距仅 safe-area（角标式 `AppShellTopBar` 为 fixed，不占文档流高度）。

@@ -1748,3 +1748,8 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
 - **决定了什么**：① 删除全仓库零引用的 `components/home/HomeDashboard.tsx`（旧首页）、`components/home/HomeVerseTypographyTopAccessory.tsx`、`components/music/AmbientBackdrop.tsx`、`lib/shell/chrome-on-canvas.ts`、`lib/auth/mobile-oauth-landing-html.ts`；② 金句字效阴影 `lib/home-prayer-pools/golden-verse-text-effects.ts` 的 13 个近似值收成暖白亮边 `tan-25`、深棕暗影（新增 `--ab-c-rust-950: #2A1400`）、赭色柔光 `rust-575` 三色，各档只调透明度。
 - **为什么**：JOSHUA 看首页后指出「这页只要 3 个色」，查明首页清单里的 56 处大多是没人用的旧首页、看不出差别的阴影透明度变体和别页弹层；JOSHUA「都做」。阴影改前改后渲染比对，差异像素 0.02%（格子边缘），肉眼无差。
 - **日期**：2026-12-02
+
+## D-279 O-42 选 A：数据配色单列；删 12 套未用主题预设；O-47 判为误报（2026-12-02）
+- **决定了什么**：① `scripts/check-hardcoded-colors.mjs` 新增 `DATA_COLOR_FILES`（书卷分区 / 专辑配色数据、分享图 canvas、第三方品牌色、信经正文、运行时算出的 rgb()、镜像原生的字幕阴影），这些照样冻结只减不增，但和界面写死色值分开报数；② 删除 `/template` 设计参考页与 4 个只给它用的组件，`template-preview-themes.ts` 只留 parchmentShell；③ O-47 关闭为误报：首页字效 D-13 已撤，没有可选入口。
+- **为什么**：JOSHUA「都按你的推荐」。写死色值 487 → 333，其中界面写死 227 处、数据配色 106 处。
+- **日期**：2026-12-02

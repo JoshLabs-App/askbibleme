@@ -1839,3 +1839,4 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
 - **代码**：`components/shell/ShellUserSheetContent.tsx` + `shell-user-sheet.css`（只用语义令牌）；`AppShellTopBar` 删左上菜单键、左边缘划出、抽屉；删 `ShellNavDrawerContent.tsx`、`ShellNavDrawerVersionFooter.tsx`、`AppTextSizePicker`。App 内卡片底部让出原生 Tab 栏（`--askbible-bottom-inset`）。
 - **为什么**：JOSHUA「用户菜单拿出来出方案优化」「选 B」「欢迎页已没有了」「旅人改天路客」。单手好按，13 项减到 3–4 格。
 - **日期**：2026-12-02
+- **D-291 追加（同日）**：「摘录与印记」四色筛选只放色点（名字改为读屏标签与悬停提示），连「全部」一行放下，不再横滑（`UnifiedNotesSection.tsx`，JOSHUA「这里一行就好，不需要写色彩名」）。

@@ -184,8 +184,8 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
         ) : null}
       </div>
 
-      {/* 四色古籍颜料筛选胶囊 */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+      {/* 四色古籍颜料筛选：只放色点，名字放读屏标签，一行放下（JOSHUA「这里一行就好，不需要写色彩名」） */}
+      <div className="flex items-center gap-2 pb-1">
         {filters.map((f) => {
           const active = selectedHex === f.hex;
           return (
@@ -193,17 +193,22 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
               key={f.label}
               type="button"
               onClick={() => setSelectedHex(f.hex)}
+              aria-label={f.label}
+              aria-pressed={active}
+              title={f.label}
               className={[
-                "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12.5px] font-semibold transition",
+                "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border text-[12.5px] font-semibold transition",
+                f.hex ? "w-11" : "px-3.5",
                 active
                   ? "border-[var(--ab-c-bark-800)] bg-[var(--ab-c-bark-800)] text-[var(--ab-c-paper-50)] dark:border-[var(--ab-c-cream-200)] dark:bg-[var(--ab-c-cream-200)] dark:text-ab-ink-900"
                   : "border-[var(--ab-c-tan-200)] bg-ab-paper-50/85 text-[var(--ab-c-bark-800)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800 dark:text-[var(--ab-c-cream-200)]",
               ].join(" ")}
             >
               {f.hex ? (
-                <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: f.hex }} aria-hidden />
-              ) : null}
-              <span>{f.label}</span>
+                <span className="h-3.5 w-3.5 rounded-full" style={{ backgroundColor: f.hex }} aria-hidden />
+              ) : (
+                <span>{f.label}</span>
+              )}
             </button>
           );
         })}

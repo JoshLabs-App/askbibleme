@@ -378,7 +378,7 @@ export function ShellNavDrawerContent({ onClose }: Props) {
       {bootstrapped && user ? (
         <div className="mt-3 border-t border-amber-900/15 pt-3">
           <p className="shell-nav-drawer-section-label">{t("auth.drawerSignedIn")}</p>
-          <p className="truncate px-3 pb-2 text-[13px] text-ab-stone-800/80" title={user.email}>
+          <p className="truncate px-3 pb-2 text-[13px] text-ab-bark-700/80" title={user.email}>
             {user.name !== user.email ? user.name : user.email}
           </p>
           <ShellNavDrawerMenuRow

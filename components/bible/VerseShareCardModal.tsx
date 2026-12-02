@@ -149,7 +149,7 @@ export function VerseShareCardModal({
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-[390px] rounded-[24px] border border-[var(--ab-c-parch-400)] bg-[var(--ab-c-paper-50)] p-5 shadow-2xl dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800"
+        className="w-full max-w-[390px] rounded-[24px] border border-[var(--ab-c-tan-200)] bg-[var(--ab-c-paper-50)] p-5 shadow-2xl dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800"
         onClick={(e) => e.stopPropagation()}
       >
         <div
@@ -184,7 +184,7 @@ export function VerseShareCardModal({
                 className={[
                   "rounded-full border-0 px-4 py-1.5 text-[12.5px] font-semibold transition",
                   active
-                    ? "bg-white text-[var(--ab-c-ink-850)] shadow-sm dark:bg-ab-brown-825 dark:text-[var(--ab-c-cream-200)]"
+                    ? "bg-white text-[var(--ab-c-bark-800)] shadow-sm dark:bg-ab-bark-700 dark:text-[var(--ab-c-cream-200)]"
                     : "bg-transparent text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]",
                 ].join(" ")}
               >
@@ -197,7 +197,7 @@ export function VerseShareCardModal({
         <button
           type="button"
           onClick={() => void shareImage()}
-          className="mt-4 flex h-12 w-full items-center justify-center rounded-xl border-0 bg-[var(--ab-c-ember)] text-[15px] font-bold text-[var(--ab-c-paper-25)] transition hover:opacity-95"
+          className="mt-4 flex h-12 w-full items-center justify-center rounded-xl border-0 bg-[var(--ab-c-ember)] text-[15px] font-bold text-[var(--ab-c-paper-50)] transition hover:opacity-95"
         >
           {pickCopy("发送金句书签图", "Share Verse Card", locale)}
         </button>
@@ -261,7 +261,7 @@ export function InstantVerseHighlightPopover({
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-[360px] rounded-[22px] border border-[var(--ab-c-parch-400)] bg-[var(--ab-c-paper-50)] px-4 py-3.5 shadow-xl dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800"
+        className="w-full max-w-[360px] rounded-[22px] border border-[var(--ab-c-tan-200)] bg-[var(--ab-c-paper-50)] px-4 py-3.5 shadow-xl dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-2">
@@ -305,9 +305,9 @@ export function InstantVerseHighlightPopover({
           </button>
         </div>
 
-        <div className="my-2.5 h-[0.5px] w-full bg-[var(--ab-c-parch-300)] dark:bg-[var(--ab-c-bark-700)]" />
+        <div className="my-2.5 h-[0.5px] w-full bg-[var(--ab-c-tan-200)] dark:bg-[var(--ab-c-bark-700)]" />
 
-        <div className="flex items-center justify-around text-[13px] font-semibold text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-cream-200)]">
+        <div className="flex items-center justify-around text-[13px] font-semibold text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-cream-200)]">
           <button type="button" onClick={onCopy} className="border-0 bg-transparent px-2 py-1 text-inherit">
             {pickCopy("复制", "Copy", locale)}
           </button>

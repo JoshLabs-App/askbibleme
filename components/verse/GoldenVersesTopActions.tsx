@@ -90,7 +90,7 @@ export function GoldenVersesTopActions({
   };
 
   const wrapClass = floating
-    ? "pointer-events-auto fixed right-[max(0.75rem,env(safe-area-inset-right))] top-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+0.5rem)] z-[60] flex items-center gap-1 rounded-full border border-white/18 bg-ab-ink-850 px-1.5 py-1 shadow-lg"
+    ? "pointer-events-auto fixed right-[max(0.75rem,env(safe-area-inset-right))] top-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+0.5rem)] z-[60] flex items-center gap-1 rounded-full border border-white/18 bg-ab-bark-800 px-1.5 py-1 shadow-lg"
     : "pointer-events-auto flex items-center gap-1";
 
   return (

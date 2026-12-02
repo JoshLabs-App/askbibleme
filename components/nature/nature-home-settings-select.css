@@ -11,7 +11,7 @@
 }
 
 .nature-home-settings-select-option:hover {
-  background-color: rgb(var(--ab-c-rust-900-rgb) / 0.07);
+  background-color: rgb(var(--ab-c-bark-800-rgb) / 0.07);
 }
 
 .nature-home-settings-select-option--selected {

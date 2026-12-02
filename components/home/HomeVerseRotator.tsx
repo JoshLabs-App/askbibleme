@@ -340,7 +340,7 @@ export function HomeVerseRotator({
     }
     if (isGoldenVerses) {
       const face = goldenVerseFontFamily === "serif" ? "font-serif" : "font-sans";
-      const ink = isDark ? "text-ab-paper-100" : "text-ab-rust-725";
+      const ink = isDark ? "text-ab-cream-200" : "text-ab-rust-725";
       return `m-0 ${face} text-[clamp(2.04rem,7.2vw+0.28rem,2.56rem)] font-bold ${L(1.46, "leading-[1.23]")} tracking-[0.018em] ${ink} [@media(max-height:500px)_and_(orientation:portrait)]:text-[clamp(1.92rem,6.5vw+0.2rem,2.28rem)] [@media(max-height:500px)_and_(orientation:portrait)]:${L(1.4, "leading-[1.2]")}`;
     }
     if (isHero) {
@@ -419,7 +419,7 @@ export function HomeVerseRotator({
     }
     if (isGoldenVerses) {
       const face = goldenVerseFontFamily === "serif" ? "font-serif" : "font-sans";
-      const ink = isDark ? "text-ab-tan-175" : "text-ab-rust-725";
+      const ink = isDark ? "text-ab-cream-200" : "text-ab-rust-725";
       if (bilingual) {
         return `mt-2 ${face} text-[26px] font-bold tracking-[0.15em] ${ink} sm:mt-2.5 sm:text-[28px] sm:tracking-[0.16em] [@media(max-height:500px)_and_(orientation:portrait)]:mt-1.5 [@media(max-height:500px)_and_(orientation:portrait)]:text-[24px]`;
       }
@@ -483,7 +483,7 @@ export function HomeVerseRotator({
     }
     if (isGoldenVerses) {
       const face = goldenVerseFontFamily === "serif" ? "font-serif" : "font-sans";
-      const ink = isDark ? "text-ab-tan-175" : "text-ab-rust-725";
+      const ink = isDark ? "text-ab-cream-200" : "text-ab-rust-725";
       return `${bilingual ? "mt-1" : "mt-1.5"} ${face} text-[22px] font-bold tracking-[0.13em] ${ink} sm:text-[24px] [@media(max-height:500px)_and_(orientation:portrait)]:text-[20px]`;
     }
     if (isNature) {

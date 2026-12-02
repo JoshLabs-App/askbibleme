@@ -54,7 +54,7 @@ export default async function AppDownloadPage() {
         justifyContent: "center",
         gap: 18,
         padding: "48px 20px",
-        background: "linear-gradient(160deg,var(--ab-c-paper-25) 0%,var(--ab-c-cream-100) 55%,#ECD9B9 100%)",
+        background: "linear-gradient(160deg,var(--ab-c-paper-50) 0%,var(--ab-c-cream-100) 55%,#ECD9B9 100%)",
         color: "var(--ab-c-ink-900)",
         fontFamily:
           'ui-sans-serif,system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif',
@@ -96,7 +96,7 @@ export default async function AppDownloadPage() {
         下载安卓版
       </a>
 
-      <p style={{ margin: 0, fontSize: 13, color: "var(--ab-c-umber-600)" }}>
+      <p style={{ margin: 0, fontSize: 13, color: "var(--ab-c-umber-500)" }}>
         {info?.version ? `版本 ${info.version}` : "最新版"}
         {info?.versionCode ? ` (${info.versionCode})` : ""} · Android 8.0+
       </p>
@@ -119,7 +119,7 @@ export default async function AppDownloadPage() {
         </p>
       ) : null}
 
-      <p style={{ margin: "14px 0 0", fontSize: 13, color: "var(--ab-c-umber-600)", lineHeight: 1.8 }}>
+      <p style={{ margin: "14px 0 0", fontSize: 13, color: "var(--ab-c-umber-500)", lineHeight: 1.8 }}>
         装完之后有新版会在 App 里提示，点一下就更新。
         <br />
         这里是最新版，和 Google Play 商店版二选一；已经装了商店版的，请继续在商店里更新。

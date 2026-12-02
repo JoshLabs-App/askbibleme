@@ -2,9 +2,9 @@
  * 羊皮卷壳层默认表单控件（对齐 lib/shell/parchment-control-surface.ts）
  */
 html[data-app-shell-safe-fill="parchment"] {
-  --parchment-control-fill: rgb(var(--ab-c-paper-25-rgb) / 0.52);
-  --parchment-control-fill-muted: rgb(var(--ab-c-paper-25-rgb) / 0.38);
-  --parchment-control-fill-strong: rgb(var(--ab-c-paper-25-rgb) / 0.62);
+  --parchment-control-fill: rgb(var(--ab-c-paper-50-rgb) / 0.52);
+  --parchment-control-fill-muted: rgb(var(--ab-c-paper-50-rgb) / 0.38);
+  --parchment-control-fill-strong: rgb(var(--ab-c-paper-50-rgb) / 0.62);
   --parchment-control-border: rgb(var(--ab-c-rust-700-rgb) / 0.28);
   --parchment-control-border-focus: rgb(var(--ab-c-rust-700-rgb) / 0.42);
   --parchment-control-selection-band: rgb(var(--ab-c-bark-850-rgb) / 0.06);
@@ -14,9 +14,9 @@ html[data-app-shell-safe-fill="parchment"] {
 }
 
 .dark html[data-app-shell-safe-fill="parchment"] {
-  --parchment-control-fill: color-mix(in srgb, var(--ab-c-stone-850) 72%, transparent);
-  --parchment-control-fill-muted: color-mix(in srgb, var(--ab-c-stone-850) 58%, transparent);
-  --parchment-control-fill-strong: color-mix(in srgb, var(--ab-c-stone-850) 88%, transparent);
+  --parchment-control-fill: color-mix(in srgb, var(--ab-c-bark-850) 72%, transparent);
+  --parchment-control-fill-muted: color-mix(in srgb, var(--ab-c-bark-850) 58%, transparent);
+  --parchment-control-fill-strong: color-mix(in srgb, var(--ab-c-bark-850) 88%, transparent);
   --parchment-control-border: color-mix(in srgb, var(--ab-c-cream-100) 16%, transparent);
   --parchment-control-border-focus: color-mix(in srgb, var(--ab-c-cream-100) 24%, transparent);
   --parchment-control-selection-band: color-mix(in srgb, var(--ab-c-cream-100) 8%, transparent);
@@ -51,7 +51,7 @@ html[data-app-shell-safe-fill="parchment"] {
 }
 
 .parchment-control-field::placeholder {
-  color: rgb(var(--ab-c-ink-800-rgb) / 0.35);
+  color: rgb(var(--ab-c-bark-850-rgb) / 0.35);
 }
 
 .parchment-control-field:focus {
@@ -229,7 +229,7 @@ html[data-app-shell-safe-fill="parchment"] {
   font-size: calc(18px * var(--app-text-scale, 1));
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: var(--ab-c-umber-600);
+  color: var(--ab-c-umber-500);
   cursor: pointer;
 }
 
@@ -266,7 +266,7 @@ html[data-app-shell-safe-fill="parchment"] {
 .parchment-control-btn--primary {
   border-color: var(--ab-c-ink-900);
   background: var(--ab-c-ink-900);
-  color: var(--ab-c-paper-25);
+  color: var(--ab-c-paper-50);
 }
 
 .parchment-control-btn:disabled {

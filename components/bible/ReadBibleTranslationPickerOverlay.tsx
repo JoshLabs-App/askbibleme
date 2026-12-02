@@ -142,7 +142,7 @@ export function ReadBibleTranslationPickerOverlay({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="read-parchment-modal-surface relative z-10 flex h-[min(42rem,90%)] w-[min(22.5rem,calc(100%-1.5rem))] flex-col overflow-hidden rounded-xl border border-ab-rust-700/[0.42] bg-[var(--ab-c-paper-50)] text-[var(--ab-c-ink-900)] shadow-[0_8px_30px_rgba(28,20,16,0.2)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-stone-900 dark:text-[var(--ab-c-cream-100)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.55)]"
+        className="read-parchment-modal-surface relative z-10 flex h-[min(42rem,90%)] w-[min(22.5rem,calc(100%-1.5rem))] flex-col overflow-hidden rounded-xl border border-ab-rust-700/[0.42] bg-[var(--ab-c-paper-50)] text-[var(--ab-c-ink-900)] shadow-[0_8px_30px_rgba(28,20,16,0.2)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800 dark:text-[var(--ab-c-cream-100)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.55)]"
       >
         <header className="flex min-h-[68px] items-start border-b border-ab-rust-700/[0.2] px-2 py-2 dark:border-ab-bark-700">
           <button
@@ -155,21 +155,21 @@ export function ReadBibleTranslationPickerOverlay({
           </button>
           <div className="min-w-0 flex-1 pr-11 text-center">
             <h2 className="text-[18px] font-semibold text-[var(--ab-c-ink-900)] dark:text-[var(--ab-c-cream-100)]">{title}</h2>
-            <p className="mt-0.5 text-[12px] text-[var(--ab-c-umber-600)] dark:text-ab-tan-300">先选语言，再选这个语言里的版本。</p>
+            <p className="mt-0.5 text-[12px] text-[var(--ab-c-umber-500)] dark:text-ab-tan-300">先选语言，再选这个语言里的版本。</p>
           </div>
         </header>
 
         <div className="shrink-0 border-b border-ab-rust-700/[0.16] px-3 py-3 dark:border-ab-bark-700">
-          <label className="flex min-h-[46px] items-center gap-2 rounded-full border border-ab-rust-700/[0.25] bg-ab-paper-25/[0.75] px-3.5 py-2 text-ab-rust-500 dark:border-ab-rust-775 dark:bg-ab-bark-850 dark:text-ab-tan-300">
+          <label className="flex min-h-[46px] items-center gap-2 rounded-full border border-ab-rust-700/[0.25] bg-ab-paper-50/[0.75] px-3.5 py-2 text-ab-umber-500 dark:border-ab-bark-700 dark:bg-ab-bark-850 dark:text-ab-tan-300">
             <ShellMaterialIcon name="search" size={18} color="currentColor" />
             <input
               value={searchText}
               onChange={(event) => setSearchText(event.target.value)}
               placeholder="搜索译本"
-              className="min-w-0 flex-1 bg-transparent text-[16px] leading-[1.45] text-[var(--ab-c-ink-900)] outline-none placeholder:text-ab-rust-500 dark:text-[var(--ab-c-cream-100)] dark:placeholder:text-ab-sand-500"
+              className="min-w-0 flex-1 bg-transparent text-[16px] leading-[1.45] text-[var(--ab-c-ink-900)] outline-none placeholder:text-ab-umber-500 dark:text-[var(--ab-c-cream-100)] dark:placeholder:text-ab-sand-500"
             />
             {searchText ? (
-              <button type="button" onClick={() => setSearchText("")} aria-label="清除搜索" className="text-ab-rust-500 dark:text-ab-tan-300">
+              <button type="button" onClick={() => setSearchText("")} aria-label="清除搜索" className="text-ab-umber-500 dark:text-ab-tan-300">
                 <ShellMaterialIcon name="close" size={16} color="currentColor" />
               </button>
             ) : null}
@@ -186,7 +186,7 @@ export function ReadBibleTranslationPickerOverlay({
                     "min-w-[70px] rounded-full border px-4 py-1.5 text-[14px] font-semibold",
                     active
                       ? "border-[var(--ab-c-amber-600)] bg-ab-amber-600/[0.14] text-ab-rust-550 dark:border-[var(--ab-c-gold)] dark:bg-ab-gold/[0.18] dark:text-[var(--ab-c-gold-300)]"
-                      : "border-ab-rust-700/[0.24] bg-ab-paper-25/[0.55] text-[var(--ab-c-umber-600)] dark:border-ab-rust-775 dark:bg-ab-bark-850 dark:text-ab-tan-200",
+                      : "border-ab-rust-700/[0.24] bg-ab-paper-50/[0.55] text-[var(--ab-c-umber-500)] dark:border-ab-bark-700 dark:bg-ab-bark-850 dark:text-ab-tan-200",
                   ].join(" ")}
                 >
                   {modeKey === "common" ? "常用" : "全部"}
@@ -207,7 +207,7 @@ export function ReadBibleTranslationPickerOverlay({
                       "shrink-0 rounded-full border px-3 py-1.5 text-[13px] font-medium",
                       active
                         ? "border-[var(--ab-c-amber-600)] bg-ab-amber-600/[0.14] text-ab-rust-550 dark:border-[var(--ab-c-gold)] dark:bg-ab-gold/[0.18] dark:text-[var(--ab-c-gold-300)]"
-                        : "border-ab-rust-700/[0.22] bg-ab-paper-25/[0.55] text-[var(--ab-c-umber-600)] dark:border-ab-rust-775 dark:bg-ab-bark-850 dark:text-ab-tan-200",
+                        : "border-ab-rust-700/[0.22] bg-ab-paper-50/[0.55] text-[var(--ab-c-umber-500)] dark:border-ab-bark-700 dark:bg-ab-bark-850 dark:text-ab-tan-200",
                     ].join(" ")}
                   >
                     {languageLabel(group.language)} · {group.items.length}
@@ -216,7 +216,7 @@ export function ReadBibleTranslationPickerOverlay({
               })}
             </div>
           ) : (
-            <p className="mt-3 text-[13px] font-medium text-ab-rust-500 dark:text-ab-tan-300">常用版本</p>
+            <p className="mt-3 text-[13px] font-medium text-ab-umber-500 dark:text-ab-tan-300">常用版本</p>
           )}
         </div>
 
@@ -229,7 +229,7 @@ export function ReadBibleTranslationPickerOverlay({
                 "mb-2 flex min-h-[48px] w-full items-center justify-between rounded-lg border px-3 text-left text-[15px]",
                 draft.length === 0
                   ? "border-[var(--ab-c-amber-600)] bg-ab-amber-600/[0.12] font-semibold text-[var(--ab-c-ink-900)] dark:border-[var(--ab-c-gold)] dark:bg-ab-gold/[0.16] dark:text-[var(--ab-c-gold-300)]"
-                  : "border-ab-rust-700/[0.22] bg-ab-paper-25/[0.65] text-[var(--ab-c-ink-900)] dark:border-ab-rust-775 dark:bg-ab-bark-850 dark:text-[var(--ab-c-cream-100)]",
+                  : "border-ab-rust-700/[0.22] bg-ab-paper-50/[0.65] text-[var(--ab-c-ink-900)] dark:border-ab-bark-700 dark:bg-ab-bark-850 dark:text-[var(--ab-c-cream-100)]",
               ].join(" ")}
             >
               <span>{noneLabel}</span>
@@ -257,7 +257,7 @@ export function ReadBibleTranslationPickerOverlay({
                     "flex min-h-[48px] w-full items-center justify-between gap-3 rounded-lg border px-3 text-left text-[15px]",
                     selected
                       ? "border-[var(--ab-c-amber-600)] bg-ab-amber-600/[0.12] font-semibold text-[var(--ab-c-ink-900)] dark:border-[var(--ab-c-gold)] dark:bg-ab-gold/[0.16] dark:text-[var(--ab-c-gold-300)]"
-                      : "border-ab-rust-700/[0.22] bg-ab-paper-25/[0.65] text-[var(--ab-c-ink-900)] dark:border-ab-rust-775 dark:bg-ab-bark-850 dark:text-[var(--ab-c-cream-100)]",
+                      : "border-ab-rust-700/[0.22] bg-ab-paper-50/[0.65] text-[var(--ab-c-ink-900)] dark:border-ab-bark-700 dark:bg-ab-bark-850 dark:text-[var(--ab-c-cream-100)]",
                   ].join(" ")}
                 >
                   <span className="min-w-0 flex-1">{option.label}</span>
@@ -268,7 +268,7 @@ export function ReadBibleTranslationPickerOverlay({
             {visiblePinned.length === 0 && visibleOptions.length === 0 ? (
               <div className="py-10 text-center">
                 <p className="font-semibold text-[var(--ab-c-ink-900)] dark:text-[var(--ab-c-cream-100)]">没有找到匹配结果</p>
-                <p className="mt-1 text-[13px] text-ab-rust-500 dark:text-ab-tan-300">换个关键词，或者清除搜索。</p>
+                <p className="mt-1 text-[13px] text-ab-umber-500 dark:text-ab-tan-300">换个关键词，或者清除搜索。</p>
               </div>
             ) : null}
           </div>

@@ -60,11 +60,11 @@
   --brand-app-dark-rgb: 91 70 54;
   --brand-logo-background: var(--ab-c-tan-150);
   --brand-logo-background-rgb: 236 217 185;
-  --brand-admin-bg: var(--ab-c-rust-800);
+  --brand-admin-bg: var(--ab-c-bark-700);
   --brand-admin-bg-rgb: 61 46 36;
   --brand-admin-panel: #4a382c;
   --brand-admin-panel-rgb: 74 56 44;
-  --brand-admin-line: var(--ab-c-umber-600);
+  --brand-admin-line: var(--ab-c-umber-500);
   --brand-admin-line-rgb: 110 82 64;
   --brand-admin-fg: var(--ab-c-cream-100);
   --brand-admin-fg-rgb: 244 235 225;
@@ -170,7 +170,7 @@ select,
   --brand-admin-panel-rgb: 255 255 255;
   --brand-admin-line: #e8e7e4;
   --brand-admin-line-rgb: 232 231 228;
-  --brand-admin-fg: var(--ab-c-stone-800);
+  --brand-admin-fg: var(--ab-c-bark-700);
   --brand-admin-fg-rgb: 55 53 47;
   --brand-admin-muted: #6f6f6b;
   --brand-admin-muted-rgb: 111 111 107;
@@ -183,13 +183,13 @@ select,
   --brand-border-rgb: 232 231 228;
   --brand-muted: #6f6f6b;
   --brand-muted-rgb: 111 111 107;
-  --brand-ink: var(--ab-c-stone-800);
+  --brand-ink: var(--ab-c-bark-700);
   --brand-ink-rgb: 55 53 47;
   --brand-sand: #2383e2;
   --brand-sand-rgb: 35 131 226;
   --brand-app-light: var(--ab-c-white);
   --brand-app-light-rgb: 251 251 250;
-  --brand-app-dark: var(--ab-c-stone-800);
+  --brand-app-dark: var(--ab-c-bark-700);
   --brand-app-dark-rgb: 55 53 47;
 }
 
@@ -550,7 +550,7 @@ html[data-app-immersive] .app-pwa-install-prompt {
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  color: var(--ab-c-ink-850);
+  color: var(--ab-c-bark-800);
   text-decoration: none;
   transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }

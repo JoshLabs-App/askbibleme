@@ -96,7 +96,7 @@ export function ReadNtDeepRepeatStagesBelowToday({ onStageSet }: Props) {
                 disabled={busy || busyIndex != null}
                 className={[
                   "read-plan-play-ndr-stages__row flex w-full items-start gap-3 border-b border-[var(--bc-read-border,rgba(92,64,48,0.14))] px-3.5 py-3.5 text-left last:border-b-0",
-                  isCurrent ? "read-plan-play-ndr-stages__row--current" : "bg-ab-paper-25/[0.35]",
+                  isCurrent ? "read-plan-play-ndr-stages__row--current" : "bg-ab-paper-50/[0.35]",
                   busy ? "opacity-60" : "",
                 ]
                   .filter(Boolean)

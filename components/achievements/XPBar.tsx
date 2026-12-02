@@ -71,16 +71,16 @@ export function XPBar({ compact = false }: { compact?: boolean }) {
             {pickCopy("安静相伴 (天)", "Quiet Days", locale)}
           </span>
         </div>
-        <span className="h-8 w-[1px] bg-[var(--ab-c-parch-300)] dark:bg-[var(--ab-c-bark-700)]" aria-hidden />
+        <span className="h-8 w-[1px] bg-[var(--ab-c-tan-200)] dark:bg-[var(--ab-c-bark-700)]" aria-hidden />
         <div className="flex flex-1 flex-col items-center gap-0.5">
-          <span className="text-[22px] font-bold tabular-nums text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-cream-200)]">
+          <span className="text-[22px] font-bold tabular-nums text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-cream-200)]">
             {snap.chaptersReadCount}
           </span>
           <span className="text-[11.5px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
             {pickCopy("已读章节", "Chapters Read", locale)}
           </span>
         </div>
-        <span className="h-8 w-[1px] bg-[var(--ab-c-parch-300)] dark:bg-[var(--ab-c-bark-700)]" aria-hidden />
+        <span className="h-8 w-[1px] bg-[var(--ab-c-tan-200)] dark:bg-[var(--ab-c-bark-700)]" aria-hidden />
         <div className="flex flex-1 flex-col items-center gap-0.5">
           <span className="tabular-nums">
             <strong className="text-[22px] font-bold text-[var(--ab-c-ember)]">{sealCount}</strong>
@@ -94,7 +94,7 @@ export function XPBar({ compact = false }: { compact?: boolean }) {
 
       {!compact ? (
         <>
-          <div className="h-[0.5px] w-full bg-[var(--ab-c-parch-300)] dark:bg-[var(--ab-c-bark-700)]" />
+          <div className="h-[0.5px] w-full bg-[var(--ab-c-tan-200)] dark:bg-[var(--ab-c-bark-700)]" />
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2 overflow-hidden">
               {PREVIEW_BOOK_IDS.map((bid) => {
@@ -106,7 +106,7 @@ export function XPBar({ compact = false }: { compact?: boolean }) {
                 ) : null;
               })}
             </div>
-            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[13px] font-semibold text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-cream-200)]">
+            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[13px] font-semibold text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-cream-200)]">
               <span>{pickCopy("印鉴墙", "Seals", locale)}</span>
               <span aria-hidden>›</span>
             </span>

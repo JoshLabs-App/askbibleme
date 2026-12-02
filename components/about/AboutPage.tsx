@@ -194,7 +194,7 @@ export function AboutPage() {
           <ul className="mt-3 space-y-2 text-[14px] leading-relaxed text-ink/[0.74]">
             {copy.notItems.map((item) => (
               <li key={item} className="flex gap-2.5">
-                <span className="mt-[0.55rem] h-1 w-1 shrink-0 rounded-full bg-ab-rust-750/[0.35]" aria-hidden />
+                <span className="mt-[0.55rem] h-1 w-1 shrink-0 rounded-full bg-ab-umber-700/[0.35]" aria-hidden />
                 <span>{item}</span>
               </li>
             ))}
@@ -206,7 +206,7 @@ export function AboutPage() {
         <div className="mt-8 flex flex-col items-stretch gap-3">
           <Link
             href={WEB_APP_HOME_PATH}
-            className="inline-flex min-h-[50px] items-center justify-center rounded-full px-5 text-[15px] font-bold tracking-[0.02em] text-ab-paper-25 transition hover:brightness-[0.98] active:scale-[0.99]"
+            className="inline-flex min-h-[50px] items-center justify-center rounded-full px-5 text-[15px] font-bold tracking-[0.02em] text-ab-paper-50 transition hover:brightness-[0.98] active:scale-[0.99]"
             style={{ backgroundColor: LOGO_GOLD }}
           >
             {copy.ctaEnter}

@@ -16,7 +16,7 @@
 
 .prayer-on-parchment .explore-parchment-root [class*="bg-canvas"],
 .prayer-on-parchment .explore-parchment-root [class*="bg-border"] {
-  background-color: rgb(var(--ab-c-paper-25-rgb) / 0.55) !important;
+  background-color: rgb(var(--ab-c-paper-50-rgb) / 0.55) !important;
 }
 
 .dark .prayer-on-parchment .explore-parchment-root [class*="bg-canvas"],
@@ -284,7 +284,7 @@
   width: min(100%, 320px);
   padding: 20px 18px 16px;
   border-radius: 16px;
-  background: rgb(var(--ab-c-paper-25-rgb) / 0.96);
+  background: rgb(var(--ab-c-paper-50-rgb) / 0.96);
   box-shadow: 0 12px 40px rgb(var(--ab-c-ink-900-rgb) / 0.18);
 }
 
@@ -451,7 +451,7 @@
 }
 
 .prayer-on-parchment .explore-app-install-btn:hover {
-  background: rgb(var(--ab-c-paper-25-rgb) / 0.35);
+  background: rgb(var(--ab-c-paper-50-rgb) / 0.35);
   border-color: rgb(var(--ab-c-rust-700-rgb) / 0.24);
   color: color-mix(in srgb, currentColor 72%, transparent);
 }
@@ -485,7 +485,7 @@
   font-size: calc(12px * var(--app-text-scale, 1));
   font-weight: 600;
   letter-spacing: 0.3px;
-  color: var(--ab-c-umber-600);
+  color: var(--ab-c-umber-500);
 }
 
 .dark .prayer-on-parchment .explore-section-label {
@@ -538,7 +538,7 @@
   justify-content: center;
   border-radius: var(--ab-radius-card);
   border: 1px solid rgb(var(--ab-c-rust-700-rgb) / 0.28);
-  background: rgb(var(--ab-c-paper-25-rgb) / 0.55);
+  background: rgb(var(--ab-c-paper-50-rgb) / 0.55);
   color: var(--ab-c-ink-900);
 }
 
@@ -566,7 +566,7 @@
   overflow: hidden;
   border-radius: var(--ab-radius-card);
   border: 1px solid rgb(var(--ab-c-rust-700-rgb) / 0.28);
-  background: rgb(var(--ab-c-paper-25-rgb) / 0.55);
+  background: rgb(var(--ab-c-paper-50-rgb) / 0.55);
 }
 
 .dark .prayer-on-parchment .explore-articles-card {
@@ -594,7 +594,7 @@
 
 .prayer-on-parchment .explore-articles-row:hover {
   opacity: 0.88;
-  background: rgb(var(--ab-c-paper-25-rgb) / 0.82);
+  background: rgb(var(--ab-c-paper-50-rgb) / 0.82);
 }
 
 .prayer-on-parchment .explore-articles-title {
@@ -611,7 +611,7 @@
   font-size: calc(12px * var(--app-text-scale, 1));
   line-height: 16px;
   font-weight: 500;
-  color: var(--ab-c-umber-600);
+  color: var(--ab-c-umber-500);
 }
 
 .dark .prayer-on-parchment .explore-articles-meta {
@@ -710,7 +710,7 @@
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.45;
-  color: var(--ab-c-rust-900);
+  color: var(--ab-c-bark-800);
 }
 
 .prayer-on-parchment .explore-prose-page .explore-prose-h4 {
@@ -813,7 +813,7 @@
   text-align: right;
   font-size: calc(12px * var(--app-text-scale, 1));
   font-weight: 600;
-  color: var(--ab-c-umber-600);
+  color: var(--ab-c-umber-500);
 }
 
 .prayer-on-parchment .explore-prose-page .explore-prose-link {
@@ -831,11 +831,11 @@
 }
 
 .prayer-on-parchment .explore-prose-page .explore-prose-scripture-link:hover {
-  color: var(--ab-c-rust-675);
+  color: var(--ab-c-umber-700);
 }
 
 .prayer-on-parchment .explore-prose-page .explore-prose-link:hover {
-  color: var(--ab-c-rust-675);
+  color: var(--ab-c-umber-700);
 }
 
 .prayer-on-parchment .explore-prose-page .explore-prose-hr {
@@ -855,7 +855,7 @@
   text-align: right;
   font-size: calc(12px * var(--app-text-scale, 1));
   font-weight: 600;
-  color: var(--ab-c-umber-600);
+  color: var(--ab-c-umber-500);
 }
 
 .dark .prayer-on-parchment .explore-prose-page .explore-prose-h1,
@@ -897,7 +897,7 @@
 }
 
 .dark .prayer-on-parchment .explore-prose-page .explore-prose-scripture-link:hover {
-  color: var(--ab-c-tan-225);
+  color: var(--ab-c-tan-150);
 }
 
 .explore-staged-placeholder {
@@ -911,14 +911,14 @@
   line-height: 2.375rem;
   font-weight: 600;
   letter-spacing: -0.02em;
-  color: var(--ab-c-ink-800);
+  color: var(--ab-c-bark-850);
 }
 
 .explore-staged-placeholder__lead {
   margin-top: 1.75rem;
   font-size: 0.9375rem;
   line-height: 1.4375rem;
-  color: rgb(var(--ab-c-ink-800-rgb) / 0.72);
+  color: rgb(var(--ab-c-bark-850-rgb) / 0.72);
 }
 
 .dark .prayer-on-parchment .explore-prose-page .explore-prose-ref {

@@ -97,8 +97,8 @@ function EarnedToast({
           maxWidth: 340,
           padding: "10px 14px",
           borderRadius: 16,
-          backgroundColor: "var(--ab-c-paper-25)",
-          border: "1px solid var(--ab-c-parch-400)",
+          backgroundColor: "var(--ab-c-paper-50)",
+          border: "1px solid var(--ab-c-tan-200)",
           boxShadow: "0 6px 18px rgb(var(--ab-c-ink-900-rgb) / 0.16)",
           animation: calm ? undefined : "askbible-toast-in 260ms ease-out",
         }}
@@ -107,7 +107,7 @@ function EarnedToast({
           <MedalIcon imageKey={d.image} tier={d.tier} tierCount={d.tierCount} size={46} />
         ) : null}
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-semibold" style={{ color: "var(--ab-c-ink-850)", fontSize: 15.5 }}>
+          <span className="block truncate font-semibold" style={{ color: "var(--ab-c-bark-800)", fontSize: 15.5 }}>
             {d.title}
           </span>
           <span className="block" style={{ color: "var(--ab-c-umber-500)", fontSize: 13 }}>

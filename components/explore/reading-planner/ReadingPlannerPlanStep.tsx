@@ -162,7 +162,7 @@ export function ReadingPlannerPlanStep({
           <ShellMaterialCommunityIcon
             name={otherExpanded ? "chevron-up" : "chevron-down"}
             size={22}
-            color="rgb(var(--ab-c-rust-750-rgb) / 0.62)"
+            color="rgb(var(--ab-c-umber-700-rgb) / 0.62)"
           />
         </button>
         <p className="reading-planner-other__hint">

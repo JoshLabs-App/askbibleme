@@ -5,15 +5,15 @@
  */
 .site-home {
   --sh-bg: var(--ab-c-paper-50);
-  --sh-bg-glow: var(--ab-c-paper-25);
-  --sh-bg-deep: var(--ab-c-paper-100);
+  --sh-bg-glow: var(--ab-c-paper-50);
+  --sh-bg-deep: var(--ab-c-cream-200);
   --sh-ink: var(--ab-c-ink-900);
   --sh-muted: var(--ab-c-umber-700);
   --sh-faint: rgb(var(--ab-c-umber-700-rgb) / 0.62);
   --sh-line: rgb(var(--ab-c-umber-700-rgb) / 0.16);
   --sh-accent: #9a5206;
-  --sh-card: rgb(var(--ab-c-paper-25-rgb) / 0.72);
-  --sh-btn-bg: var(--ab-c-rust-800);
+  --sh-card: rgb(var(--ab-c-paper-50-rgb) / 0.72);
+  --sh-btn-bg: var(--ab-c-bark-700);
   --sh-btn-ink: var(--ab-c-paper-50);
 
   min-height: 100dvh;
@@ -35,13 +35,13 @@
 html.dark .site-home {
   --sh-bg: var(--ab-c-ink-900);
   --sh-bg-glow: var(--ab-c-bark-800);
-  --sh-bg-deep: var(--ab-c-stone-950);
+  --sh-bg-deep: var(--ab-c-ink-900);
   --sh-ink: var(--ab-c-cream-100);
   --sh-muted: var(--ab-c-tan-200);
   --sh-faint: rgb(var(--ab-c-tan-200-rgb) / 0.62);
   --sh-line: rgb(var(--ab-c-tan-200-rgb) / 0.16);
   --sh-accent: #e3a04a;
-  --sh-card: rgb(var(--ab-c-stone-850-rgb) / 0.6);
+  --sh-card: rgb(var(--ab-c-bark-850-rgb) / 0.6);
   --sh-btn-bg: var(--ab-c-cream-100);
   --sh-btn-ink: var(--ab-c-ink-900);
 }
@@ -142,7 +142,7 @@ html.dark .site-home {
 }
 
 html.dark .site-home__phone {
-  --sh-phone-bezel: var(--ab-c-gray-950);
+  --sh-phone-bezel: var(--ab-c-black);
   box-shadow:
     0 0 0 1px rgb(var(--ab-c-tan-200-rgb) / 0.2),
     0 44px 80px -36px rgb(var(--ab-c-black-rgb) / 0.8);

@@ -117,15 +117,15 @@ export function ContentCorrectionEntry({ context, tone = "explore" }: Props) {
           >
             <h2
               id="content-correction-title"
-              className="text-center font-serif text-[17px] font-medium text-[var(--ab-c-ink-800)] dark:text-[var(--ab-c-cream-100)]"
+              className="text-center font-serif text-[17px] font-medium text-[var(--ab-c-bark-850)] dark:text-[var(--ab-c-cream-100)]"
             >
               {t("contentCorrection.sheetTitle")}
             </h2>
-            <p className="mt-2 text-center text-[13px] leading-relaxed text-ab-ink-800/[0.72] dark:text-ab-cream-100/[0.72]">
+            <p className="mt-2 text-center text-[13px] leading-relaxed text-ab-bark-850/[0.72] dark:text-ab-cream-100/[0.72]">
               {t("contentCorrection.sheetIntro")}
             </p>
             {contextHint ? (
-              <p className="mt-2 text-center text-[12px] text-ab-rust-750/[0.55] dark:text-ab-cream-100/[0.5]">
+              <p className="mt-2 text-center text-[12px] text-ab-umber-700/[0.55] dark:text-ab-cream-100/[0.5]">
                 {contextHint}
               </p>
             ) : null}
@@ -150,7 +150,7 @@ export function ContentCorrectionEntry({ context, tone = "explore" }: Props) {
                     className={`${fieldClassName} resize-y leading-relaxed`}
                     disabled={state.kind === "submitting"}
                   />
-                  <p className="mt-1 text-right text-[11px] text-ab-rust-750/[0.55]">
+                  <p className="mt-1 text-right text-[11px] text-ab-umber-700/[0.55]">
                     {t("contentCorrection.remainingChars", { count: String(remain) })}
                   </p>
                 </label>

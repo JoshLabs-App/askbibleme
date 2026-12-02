@@ -1,8 +1,8 @@
 /* 读经规划页局部配色：明暗两套（暗色下深棕字压深底看不清，2026-12-02） */
 :root {
-  --rp-ink-rgb: var(--ab-c-ink-800-rgb);
+  --rp-ink-rgb: var(--ab-c-bark-850-rgb);
   --rp-brown-rgb: 77 53 34;
-  --rp-card-rgb: var(--ab-c-paper-25-rgb);
+  --rp-card-rgb: var(--ab-c-paper-50-rgb);
   --rp-selected-rgb: 255 236 191;
 }
 

@@ -162,7 +162,7 @@ export function ReadBibleTypographySettingsControl({
           aria-expanded={open}
           aria-haspopup="dialog"
           aria-controls={open ? titleId : undefined}
-          className="inline-flex h-9 items-center justify-center rounded-full border border-[var(--ab-c-parch-400)] bg-ab-paper-50/[0.92] px-3 font-serif text-[14px] font-bold tracking-tight text-[var(--ab-c-ink-850)] shadow-sm backdrop-blur-sm transition hover:bg-[var(--ab-c-paper-100)] active:scale-[0.97] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92] dark:text-[var(--ab-c-cream-200)]"
+          className="inline-flex h-9 items-center justify-center rounded-full border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.92] px-3 font-serif text-[14px] font-bold tracking-tight text-[var(--ab-c-bark-800)] shadow-sm backdrop-blur-sm transition hover:bg-[var(--ab-c-cream-200)] active:scale-[0.97] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92] dark:text-[var(--ab-c-cream-200)]"
         >
           Aa
         </button>
@@ -174,7 +174,7 @@ export function ReadBibleTypographySettingsControl({
           aria-expanded={open}
           aria-haspopup="dialog"
           aria-controls={open ? titleId : undefined}
-          className="inline-flex h-9 max-w-[11rem] items-center gap-1.5 rounded-full border border-[var(--ab-c-parch-400)] bg-ab-paper-50/[0.92] px-3 text-[12.5px] font-semibold text-ab-brown-800 shadow-sm transition hover:bg-[var(--ab-c-paper-100)] active:scale-[0.97] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92] dark:text-[var(--ab-c-cream-200)]"
+          className="inline-flex h-9 max-w-[11rem] items-center gap-1.5 rounded-full border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.92] px-3 text-[12.5px] font-semibold text-ab-bark-700 shadow-sm transition hover:bg-[var(--ab-c-cream-200)] active:scale-[0.97] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92] dark:text-[var(--ab-c-cream-200)]"
         >
           <span className="truncate">{shortPrimaryLabel}</span>
           <span className="text-[10px] opacity-70">▾</span>
@@ -202,7 +202,7 @@ export function ReadBibleTypographySettingsControl({
         >
           {showTranslation ? (
             <div className="read-bible-settings-row">
-              <ShellMaterialIcon name="menu_book" size={18} color="var(--ab-c-umber-600)" />
+              <ShellMaterialIcon name="menu_book" size={18} color="var(--ab-c-umber-500)" />
               <div className="min-w-0 flex-1 space-y-2">
                 <ReadBibleSettingsSelect
                   value={translation.primaryTranslationId}
@@ -251,7 +251,7 @@ export function ReadBibleTypographySettingsControl({
 
           {showTranslation ? (
             <div className="read-bible-settings-row read-bible-settings-audio-row">
-              <ShellMaterialIcon name="record_voice_over" size={18} color="var(--ab-c-umber-600)" />
+              <ShellMaterialIcon name="record_voice_over" size={18} color="var(--ab-c-umber-500)" />
               <div className="min-w-0 flex-1">
                 <ReadChapterAudioVoiceSettingsFields
                   open={openMenu === "audioVoice"}
@@ -262,7 +262,7 @@ export function ReadBibleTypographySettingsControl({
           ) : null}
 
           <div className="read-bible-settings-row">
-            <ShellMaterialIcon name="format_size" size={18} color="var(--ab-c-umber-600)" />
+            <ShellMaterialIcon name="format_size" size={18} color="var(--ab-c-umber-500)" />
             <div className="flex min-w-0 flex-1 items-center justify-between gap-1.5">
               <button
                 type="button"

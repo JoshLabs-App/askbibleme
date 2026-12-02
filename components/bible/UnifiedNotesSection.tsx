@@ -169,7 +169,7 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
   ];
 
   return (
-    <section className="space-y-3 text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-cream-200)]">
+    <section className="space-y-3 text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-cream-200)]">
       <div className="flex items-center justify-between gap-2">
         <h2 className="m-0 text-[18px] font-bold">
           {pickCopy("摘录与印记", "Notes & Highlights", locale)}
@@ -196,8 +196,8 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
               className={[
                 "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12.5px] font-semibold transition",
                 active
-                  ? "border-[var(--ab-c-ink-850)] bg-[var(--ab-c-ink-850)] text-[var(--ab-c-paper-50)] dark:border-[var(--ab-c-cream-200)] dark:bg-[var(--ab-c-cream-200)] dark:text-ab-stone-925"
-                  : "border-[var(--ab-c-parch-300)] bg-ab-paper-50/85 text-[var(--ab-c-ink-850)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800 dark:text-[var(--ab-c-cream-200)]",
+                  ? "border-[var(--ab-c-bark-800)] bg-[var(--ab-c-bark-800)] text-[var(--ab-c-paper-50)] dark:border-[var(--ab-c-cream-200)] dark:bg-[var(--ab-c-cream-200)] dark:text-ab-ink-900"
+                  : "border-[var(--ab-c-tan-200)] bg-ab-paper-50/85 text-[var(--ab-c-bark-800)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800 dark:text-[var(--ab-c-cream-200)]",
               ].join(" ")}
             >
               {f.hex ? (
@@ -225,7 +225,7 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
             return (
               <li
                 key={entry.id}
-                className="flex items-start gap-3 rounded-2xl border border-[var(--ab-c-parch-300)] bg-ab-paper-50/[0.92] p-3.5 dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92]"
+                className="flex items-start gap-3 rounded-2xl border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.92] p-3.5 dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92]"
               >
                 <span
                   className="mt-1 h-10 w-[3px] shrink-0 rounded-full"
@@ -257,7 +257,7 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
                           text: entry.text,
                         })
                       }
-                      className="border-0 bg-transparent px-1.5 py-1 text-[12px] text-[var(--ab-c-umber-500)] hover:text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-sand-400)]"
+                      className="border-0 bg-transparent px-1.5 py-1 text-[12px] text-[var(--ab-c-umber-500)] hover:text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-sand-400)]"
                     >
                       {pickCopy("书签图", "Card", locale)}
                     </button>
@@ -321,7 +321,7 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
 
       {undoState ? (
         <div className="fixed inset-x-0 bottom-24 z-50 flex justify-center px-4">
-          <div className="inline-flex items-center gap-4 rounded-full bg-ab-ink-850/95 px-4 py-2.5 text-[13.5px] text-ab-cream-100 shadow-lg">
+          <div className="inline-flex items-center gap-4 rounded-full bg-ab-bark-800/95 px-4 py-2.5 text-[13.5px] text-ab-cream-100 shadow-lg">
             <span>{undoState.msg}</span>
             <button
               type="button"

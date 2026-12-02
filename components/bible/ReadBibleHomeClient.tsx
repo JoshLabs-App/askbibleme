@@ -65,7 +65,7 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
               type="button"
               aria-label={t("pages.read.chapterChromeFavorites")}
               onClick={() => openPanel("favorites")}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--ab-c-parch-400)] bg-ab-paper-50/[0.92] text-ab-brown-800 shadow-sm transition hover:bg-[var(--ab-c-paper-100)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92] dark:text-[var(--ab-c-cream-200)]"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.92] text-ab-bark-700 shadow-sm transition hover:bg-[var(--ab-c-cream-200)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92] dark:text-[var(--ab-c-cream-200)]"
             >
               <ShellMaterialIcon name="bookmark-border" size={19} color="currentColor" />
             </button>
@@ -73,7 +73,7 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
             <Link
               href="/read/favorites"
               aria-label={t("pages.read.chapterChromeFavorites")}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--ab-c-parch-400)] bg-ab-paper-50/[0.92] text-ab-brown-800 no-underline shadow-sm transition hover:bg-[var(--ab-c-paper-100)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92] dark:text-[var(--ab-c-cream-200)]"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.92] text-ab-bark-700 no-underline shadow-sm transition hover:bg-[var(--ab-c-cream-200)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92] dark:text-[var(--ab-c-cream-200)]"
             >
               <ShellMaterialIcon name="bookmark-border" size={19} color="currentColor" />
             </Link>
@@ -86,7 +86,7 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
         <button
           type="button"
           onClick={() => openPanel("search")}
-          className="mb-3 flex w-full items-center gap-2.5 rounded-2xl border border-[var(--ab-c-parch-300)] bg-ab-paper-50/[0.88] px-3.5 py-2.5 text-left text-[13.5px] text-[var(--ab-c-umber-400)] shadow-sm transition hover:bg-[var(--ab-c-paper-50)] dark:border-ab-bark-700 dark:bg-ab-stone-900/90 dark:text-[var(--ab-c-sand-500)]"
+          className="mb-3 flex w-full items-center gap-2.5 rounded-2xl border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.88] px-3.5 py-2.5 text-left text-[13.5px] text-[var(--ab-c-umber-500)] shadow-sm transition hover:bg-[var(--ab-c-paper-50)] dark:border-ab-bark-700 dark:bg-ab-bark-800/90 dark:text-[var(--ab-c-sand-500)]"
         >
           <ShellMaterialIcon name="search" size={18} color="currentColor" />
           <span className="truncate">
@@ -96,7 +96,7 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
       ) : (
         <Link
           href="/read/search"
-          className="mb-3 flex w-full items-center gap-2.5 rounded-2xl border border-[var(--ab-c-parch-300)] bg-ab-paper-50/[0.88] px-3.5 py-2.5 text-[13.5px] text-[var(--ab-c-umber-400)] no-underline shadow-sm transition hover:bg-[var(--ab-c-paper-50)] dark:border-ab-bark-700 dark:bg-ab-stone-900/90 dark:text-[var(--ab-c-sand-500)]"
+          className="mb-3 flex w-full items-center gap-2.5 rounded-2xl border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.88] px-3.5 py-2.5 text-[13.5px] text-[var(--ab-c-umber-500)] no-underline shadow-sm transition hover:bg-[var(--ab-c-paper-50)] dark:border-ab-bark-700 dark:bg-ab-bark-800/90 dark:text-[var(--ab-c-sand-500)]"
         >
           <ShellMaterialIcon name="search" size={18} color="currentColor" />
           <span className="truncate">
@@ -109,11 +109,11 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
       {lastRead ? (
         <Link
           href={`/read/${encodeURIComponent(lastRead.bookId)}/${lastRead.chapter}`}
-          className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-ab-ember/30 bg-ab-tan-50/95 px-3.5 py-2.5 no-underline shadow-sm transition hover:border-ab-ember/55 dark:border-ab-amber-300/30 dark:bg-ab-brown-850"
+          className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-ab-ember/30 bg-ab-paper-50/95 px-3.5 py-2.5 no-underline shadow-sm transition hover:border-ab-ember/55 dark:border-ab-amber-300/30 dark:bg-ab-bark-850"
         >
           <div className="flex min-w-0 items-center gap-2">
             <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ab-accent)]" aria-hidden />
-            <span className="truncate text-[13px] font-semibold text-ab-brown-800 dark:text-[var(--ab-c-cream-200)]">
+            <span className="truncate text-[13px] font-semibold text-ab-bark-700 dark:text-[var(--ab-c-cream-200)]">
               {locale === "en"
                 ? `Continue: ${lastRead.bookName} ${lastRead.chapter}`
                 : pickCopy(`继续上次阅读：${lastRead.bookName} 第 ${lastRead.chapter} 章`, "", locale)}

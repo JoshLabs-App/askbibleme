@@ -276,7 +276,7 @@
   width: 100%;
   align-items: center;
   justify-content: center;
-  background: rgb(var(--ab-c-stone-925-rgb) / 0.75);
+  background: rgb(var(--ab-c-ink-900-rgb) / 0.75);
   font-size: 1.125rem;
   font-weight: 500;
   color: rgb(var(--ab-c-white-rgb) / 0.35);
@@ -349,7 +349,7 @@
 .nature-home-adjustment .nature-home-scale-timer-row { padding-block: 8px; }
 .nature-home-adjustment .nature-home-scale-timer-row svg { color: #796b59; }
 .nature-home-adjustment .nature-home-scale-timer-btn { width: 44px; height: 44px; }
-.nature-home-adjustment .nature-home-scale-timer-badge { color: #493b2c; background: var(--ab-c-parch-400); }
+.nature-home-adjustment .nature-home-scale-timer-badge { color: #493b2c; background: var(--ab-c-tan-200); }
 @media (prefers-color-scheme: dark) {
   .nature-home-album-popup, .nature-home-adjustment { background: #28251f; color: var(--ab-c-cream-200); }
   .nature-home-adjustment .nature-home-ambient-chip:not([aria-pressed=true]) { color: #c7bba9 !important; }

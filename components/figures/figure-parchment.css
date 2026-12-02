@@ -69,7 +69,7 @@
   font-size: calc(11px * var(--app-text-scale, 1));
   font-weight: 600;
   letter-spacing: 0.08em;
-  color: var(--ab-c-umber-600);
+  color: var(--ab-c-umber-500);
 }
 
 .dark .prayer-on-parchment .figure-parchment-page .figure-parchment-period {
@@ -81,7 +81,7 @@
   font-size: calc(12px * var(--app-text-scale, 1));
   line-height: 1.5;
   font-weight: 500;
-  color: var(--ab-c-umber-600);
+  color: var(--ab-c-umber-500);
 }
 
 .dark .prayer-on-parchment .figure-parchment-page .figure-parchment-hint {
@@ -94,7 +94,7 @@
   overflow: hidden;
   border-radius: var(--ab-radius-card);
   border: 1px solid rgb(var(--ab-c-rust-700-rgb) / 0.28);
-  background: rgb(var(--ab-c-paper-25-rgb) / 0.38);
+  background: rgb(var(--ab-c-paper-50-rgb) / 0.38);
 }
 
 .dark .prayer-on-parchment .figure-parchment-stack {
@@ -146,7 +146,7 @@
   font-size: calc(13px * var(--app-text-scale, 1));
   line-height: 1.45;
   font-weight: 500;
-  color: var(--ab-c-umber-600);
+  color: var(--ab-c-umber-500);
 }
 
 .dark .prayer-on-parchment .figure-parchment-page .figure-parchment-note {
@@ -297,7 +297,7 @@
   top: 0;
   font-size: calc(13px * var(--app-text-scale, 1));
   font-weight: 600;
-  color: var(--ab-c-umber-600);
+  color: var(--ab-c-umber-500);
 }
 
 .dark .prayer-on-parchment .figure-parchment-synthesis-point {

@@ -249,11 +249,11 @@ export function HomePrayerVerseDockSettings({
     >
       {showVersePoolScope && placement === "drawer" ? (
         <fieldset className="space-y-2 border-0 p-0">
-          <legend className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ab-stone-800/50">
+          <legend className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ab-bark-700/50">
             {locale === "en" ? "Home verse pool" : locale === "zh-TW" ? toZhTwText("主页经文池") : "主页经文池"}
           </legend>
-          <div className="flex w-full items-center justify-between gap-2 rounded-md border border-neutral-200/90 bg-white px-2.5 py-2 text-[13px] text-ab-stone-800">
-            <span className="text-ab-stone-800/55">
+          <div className="flex w-full items-center justify-between gap-2 rounded-md border border-neutral-200/90 bg-white px-2.5 py-2 text-[13px] text-ab-bark-700">
+            <span className="text-ab-bark-700/55">
               {locale === "en" ? "Pool" : locale === "zh-TW" ? toZhTwText("当前池") : "当前池"}
             </span>
             <span className="min-w-0 truncate font-medium">{resolveDefaultHomeVersePoolMenuLabel(locale)}</span>
@@ -267,7 +267,7 @@ export function HomePrayerVerseDockSettings({
             className={
               isDock
                 ? "text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55"
-                : "text-[11px] font-semibold uppercase tracking-[0.12em] text-ab-stone-800/50"
+                : "text-[11px] font-semibold uppercase tracking-[0.12em] text-ab-bark-700/50"
             }
           >
             {t("nature.homeVerse.translationLegend")}
@@ -278,7 +278,7 @@ export function HomePrayerVerseDockSettings({
               className={
                 isDock
                   ? "w-[min(100%,18rem)] rounded-lg border border-white/20 bg-black/30 px-2 py-1.5 text-[12px] text-white/90"
-                  : "w-[min(100%,18rem)] rounded-md border border-neutral-200/90 bg-white px-2 py-1.5 text-[13px] text-ab-stone-800"
+                  : "w-[min(100%,18rem)] rounded-md border border-neutral-200/90 bg-white px-2 py-1.5 text-[13px] text-ab-bark-700"
               }
               value={
                 zhCatalog.some((x) => x.id === prefs.verseTextZhTranslationId)
@@ -309,7 +309,7 @@ export function HomePrayerVerseDockSettings({
               className={
                 isDock
                   ? "w-[min(100%,18rem)] rounded-lg border border-white/20 bg-black/30 px-2 py-1.5 text-[12px] text-white/90"
-                  : "w-[min(100%,18rem)] rounded-md border border-neutral-200/90 bg-white px-2 py-1.5 text-[13px] text-ab-stone-800"
+                  : "w-[min(100%,18rem)] rounded-md border border-neutral-200/90 bg-white px-2 py-1.5 text-[13px] text-ab-bark-700"
               }
               value={
                 enCatalog.some((x) => x.id === prefs.verseTextEnTranslationId)
@@ -771,7 +771,7 @@ export function HomePrayerVerseDockSettings({
   if (!isDock) {
     return (
       <div className="px-0.5">
-        <p className="mb-1.5 px-2 text-[11px] font-medium uppercase tracking-wide text-ab-stone-800/45">{t("nav.homeVerseSection")}</p>
+        <p className="mb-1.5 px-2 text-[11px] font-medium uppercase tracking-wide text-ab-bark-700/45">{t("nav.homeVerseSection")}</p>
         {formInner}
       </div>
     );

@@ -45,15 +45,15 @@ function detectPlatform(): Platform {
 
 function PlatformCard({ guide }: { guide: PlatformGuide }) {
   return (
-    <section className="rounded-[var(--ab-radius-card)] border border-ab-rust-700/[0.2] bg-ab-paper-25/[0.92] px-4 py-5">
-      <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ab-rust-750/[0.55]">
+    <section className="rounded-[var(--ab-radius-card)] border border-ab-rust-700/[0.2] bg-ab-paper-50/[0.92] px-4 py-5">
+      <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ab-umber-700/[0.55]">
         {guide.eyebrow}
       </p>
-      <h2 className="mt-2 font-serif text-[1.15rem] font-medium tracking-[0.02em] text-[var(--ab-c-ink-800)]">
+      <h2 className="mt-2 font-serif text-[1.15rem] font-medium tracking-[0.02em] text-[var(--ab-c-bark-850)]">
         {guide.title}
       </h2>
-      <p className="mt-3 text-[15px] leading-[1.75] text-ab-ink-800/[0.76]">{guide.intro}</p>
-      <ol className="mt-4 list-decimal space-y-2 pl-5 text-[15px] leading-[1.75] text-ab-ink-800/[0.78] marker:text-ab-rust-750/[0.35]">
+      <p className="mt-3 text-[15px] leading-[1.75] text-ab-bark-850/[0.76]">{guide.intro}</p>
+      <ol className="mt-4 list-decimal space-y-2 pl-5 text-[15px] leading-[1.75] text-ab-bark-850/[0.78] marker:text-ab-umber-700/[0.35]">
         {guide.steps.map((step) => (
           <li key={step}>{step}</li>
         ))}
@@ -63,7 +63,7 @@ function PlatformCard({ guide }: { guide: PlatformGuide }) {
         {...(guide.external
           ? { target: "_blank", rel: "noopener noreferrer" }
           : {})}
-        className="mt-6 inline-flex w-full items-center justify-center rounded-full border border-ab-rust-700/[0.22] bg-ab-paper-25/[0.88] px-4 py-3 text-[15px] font-semibold text-[var(--ab-c-ink-800)] transition hover:border-ab-rust-700/[0.32] active:scale-[0.99]"
+        className="mt-6 inline-flex w-full items-center justify-center rounded-full border border-ab-rust-700/[0.22] bg-ab-paper-50/[0.88] px-4 py-3 text-[15px] font-semibold text-[var(--ab-c-bark-850)] transition hover:border-ab-rust-700/[0.32] active:scale-[0.99]"
       >
         <ShellMaterialCommunityIcon name={guide.actionIcon} size={20} className="mr-2" />
         {guide.actionLabel}
@@ -73,7 +73,7 @@ function PlatformCard({ guide }: { guide: PlatformGuide }) {
           href={guide.secondaryHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2.5 inline-flex w-full items-center justify-center rounded-full border border-ab-rust-700/[0.14] bg-transparent px-4 py-3 text-[14px] font-medium text-ab-ink-800/[0.72] transition hover:border-ab-rust-700/[0.28] hover:text-[var(--ab-c-ink-800)] active:scale-[0.99]"
+          className="mt-2.5 inline-flex w-full items-center justify-center rounded-full border border-ab-rust-700/[0.14] bg-transparent px-4 py-3 text-[14px] font-medium text-ab-bark-850/[0.72] transition hover:border-ab-rust-700/[0.28] hover:text-[var(--ab-c-bark-850)] active:scale-[0.99]"
         >
           {guide.secondaryIcon ? (
             <ShellMaterialCommunityIcon name={guide.secondaryIcon} size={18} className="mr-2" />
@@ -168,14 +168,14 @@ export function AppInstallGuidePage() {
             priority
           />
         </div>
-        <p className="mt-5 text-[12px] font-semibold uppercase tracking-[0.14em] text-ab-rust-750/[0.62]">
+        <p className="mt-5 text-[12px] font-semibold uppercase tracking-[0.14em] text-ab-umber-700/[0.62]">
           {isZh ? "安装 App" : "Install the app"}
         </p>
-        <h1 className="mt-3 text-[18px] font-semibold tracking-[0.04em] text-ab-rust-750">
+        <h1 className="mt-3 text-[18px] font-semibold tracking-[0.04em] text-ab-umber-700">
           {ASKBIBLE_PRODUCT_NAME}
         </h1>
         <div className="mx-auto mt-2 h-px w-[86px]" style={{ backgroundColor: "rgb(var(--ab-c-gold-rgb) / 0.62)" }} />
-        <p className="mx-auto mt-4 max-w-md text-[15px] leading-[1.75] text-ab-ink-800/[0.76]">
+        <p className="mx-auto mt-4 max-w-md text-[15px] leading-[1.75] text-ab-bark-850/[0.76]">
           {isZh
             ? "安静回到经文的入口。请选择你的设备，按步骤安装 App。"
             : "A quiet entry back into Scripture. Choose your device and follow the steps below."}
@@ -188,7 +188,7 @@ export function AppInstallGuidePage() {
         ))}
       </div>
 
-      <p className="mt-8 text-center text-[14px] leading-relaxed text-ab-ink-800/[0.68]">
+      <p className="mt-8 text-center text-[14px] leading-relaxed text-ab-bark-850/[0.68]">
         {isZh
           ? "如有安装或使用问题，欢迎通过反馈页告诉我们。"
           : "If you run into install or usage issues, we welcome your feedback."}
@@ -197,7 +197,7 @@ export function AppInstallGuidePage() {
       <div className="mt-8 flex flex-col items-stretch gap-3">
         <Link
           href="/about"
-          className="inline-flex min-h-[50px] items-center justify-center rounded-full px-5 text-[15px] font-bold tracking-[0.02em] text-ab-paper-25 transition hover:brightness-[0.98] active:scale-[0.99]"
+          className="inline-flex min-h-[50px] items-center justify-center rounded-full px-5 text-[15px] font-bold tracking-[0.02em] text-ab-paper-50 transition hover:brightness-[0.98] active:scale-[0.99]"
           style={{ backgroundColor: LOGO_GOLD }}
         >
           {isZh ? "了解 AskBible.me" : "About AskBible.me"}

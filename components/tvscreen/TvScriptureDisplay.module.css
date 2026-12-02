@@ -91,7 +91,7 @@
 
 .parchment .current,
 .parchment .reference {
-  color: var(--ab-c-rust-800);
+  color: var(--ab-c-bark-700);
 }
 
 .parchment .paragraph [aria-current="true"] {

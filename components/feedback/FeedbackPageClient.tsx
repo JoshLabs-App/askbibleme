@@ -155,7 +155,7 @@ export function FeedbackPageClient() {
         <button
           type="submit"
           disabled={state.kind === "submitting"}
-          className="w-full rounded-full px-4 py-3 text-[15px] font-bold tracking-[0.02em] text-ab-paper-25 transition hover:brightness-[0.98] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55"
+          className="w-full rounded-full px-4 py-3 text-[15px] font-bold tracking-[0.02em] text-ab-paper-50 transition hover:brightness-[0.98] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55"
           style={{ backgroundColor: "var(--ab-c-gold)" }}
         >
           {state.kind === "submitting"
@@ -172,7 +172,7 @@ export function FeedbackPageClient() {
         <p className="mt-6 text-center text-[12px] leading-relaxed text-ink/[0.55]">
           {isZh ? "也可直接邮件联系：" : "Or email us directly:"}{" "}
           <a
-            className="underline decoration-ab-rust-750/[0.25] underline-offset-4"
+            className="underline decoration-ab-umber-700/[0.25] underline-offset-4"
             href={`mailto:${supportEmail}`}
           >
             {supportEmail}

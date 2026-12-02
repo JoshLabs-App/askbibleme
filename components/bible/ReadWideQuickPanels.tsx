@@ -39,7 +39,7 @@ function PanelCard({
 }) {
   return (
     <section className="parchment-control-sheet relative w-[min(56rem,calc(100vw-1rem))] max-w-[56rem] overflow-hidden rounded-[1.35rem]">
-      <header className="flex items-center justify-between gap-3 border-b border-ab-brown-750/[0.14] px-5 py-4 dark:border-ab-cream-100/[0.1]">
+      <header className="flex items-center justify-between gap-3 border-b border-ab-umber-700/[0.14] px-5 py-4 dark:border-ab-cream-100/[0.1]">
         <h2 id={titleId} className="text-[1rem] font-semibold tracking-[0.02em] text-[var(--ab-c-ink-900)] dark:text-stone-50">
           {title}
         </h2>

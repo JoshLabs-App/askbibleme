@@ -28,8 +28,8 @@
   /* 羊皮卷上勿用根级 brand-muted（偏冷色）；改暖褐以保证对比 */
   --bc-read-book: var(--ab-c-ink-900);
   --bc-read-weak: var(--ab-c-umber-700);
-  --bc-read-faint: var(--ab-c-umber-600);
-  --bc-hover: color-mix(in srgb, var(--ab-c-rust-900) 7%, transparent);
+  --bc-read-faint: var(--ab-c-umber-500);
+  --bc-hover: color-mix(in srgb, var(--ab-c-bark-800) 7%, transparent);
   --bc-read-golden-min: 3.35rem;
   --bc-read-poststripe-pad: 0.42rem;
 }
@@ -54,7 +54,7 @@
 }
 
 .dark .read-bible-parchment-shell .bible-catalog-on-parchment .bible-catalog-chapter-cell {
-  background: color-mix(in srgb, var(--ab-c-stone-850) 58%, #44403c 42%);
+  background: color-mix(in srgb, var(--ab-c-bark-850) 58%, #44403c 42%);
   border-color: color-mix(in srgb, var(--ab-c-cream-100) 16%, transparent);
 }
 
@@ -587,8 +587,8 @@ button.bible-catalog-chapter-cell {
 .bc-sheet-root.bible-catalog-page--read {
   --bc-read-book: var(--ab-c-ink-900);
   --bc-read-weak: var(--ab-c-umber-700);
-  --bc-read-faint: var(--ab-c-umber-600);
-  --bc-hover: color-mix(in srgb, var(--ab-c-rust-900) 7%, transparent);
+  --bc-read-faint: var(--ab-c-umber-500);
+  --bc-hover: color-mix(in srgb, var(--ab-c-bark-800) 7%, transparent);
 }
 
 .dark .bc-sheet-root.bible-catalog-page--read {
@@ -599,7 +599,7 @@ button.bible-catalog-chapter-cell {
 }
 
 .bc-sheet-root.bible-catalog-page--read .bc-sheet-backdrop {
-  background: color-mix(in srgb, var(--ab-c-rust-900) 44%, transparent);
+  background: color-mix(in srgb, var(--ab-c-bark-800) 44%, transparent);
 }
 
 .dark .bc-sheet-root.bible-catalog-page--read .bc-sheet-backdrop {
@@ -652,22 +652,22 @@ button.bible-catalog-chapter-cell {
 }
 
 .bc-sheet-root.bible-catalog-page--read .bible-catalog-chapter-cell {
-  background: var(--parchment-control-fill, rgb(var(--ab-c-paper-25-rgb) / 0.52));
+  background: var(--parchment-control-fill, rgb(var(--ab-c-paper-50-rgb) / 0.52));
   border-color: var(--parchment-control-border, rgb(var(--ab-c-rust-700-rgb) / 0.28));
 }
 
 .bc-sheet-root.bible-catalog-page--read .bible-catalog-chapter-cell:hover {
-  background: var(--parchment-control-fill-strong, rgb(var(--ab-c-paper-25-rgb) / 0.62));
+  background: var(--parchment-control-fill-strong, rgb(var(--ab-c-paper-50-rgb) / 0.62));
   border-color: var(--parchment-control-border-focus, rgb(var(--ab-c-rust-700-rgb) / 0.42));
 }
 
 .dark .bc-sheet-root.bible-catalog-page--read .bible-catalog-chapter-cell {
-  background: var(--parchment-control-fill, color-mix(in srgb, var(--ab-c-stone-850) 72%, transparent));
+  background: var(--parchment-control-fill, color-mix(in srgb, var(--ab-c-bark-850) 72%, transparent));
   border-color: var(--parchment-control-border, color-mix(in srgb, var(--ab-c-cream-100) 16%, transparent));
 }
 
 .dark .bc-sheet-root.bible-catalog-page--read .bible-catalog-chapter-cell:hover {
-  background: var(--parchment-control-fill-strong, color-mix(in srgb, var(--ab-c-stone-850) 88%, transparent));
+  background: var(--parchment-control-fill-strong, color-mix(in srgb, var(--ab-c-bark-850) 88%, transparent));
   border-color: var(--parchment-control-border-focus, color-mix(in srgb, var(--ab-c-cream-100) 24%, transparent));
 }
 
@@ -678,7 +678,7 @@ button.bible-catalog-chapter-cell {
 
 /* 首页 / 独立目录：居中选章 Modal（对齐 iOS） */
 .bc-sheet-root--centered .bc-sheet-backdrop {
-  background: color-mix(in srgb, var(--ab-c-rust-900) 44%, transparent);
+  background: color-mix(in srgb, var(--ab-c-bark-800) 44%, transparent);
 }
 
 .dark .bc-sheet-root--centered .bc-sheet-backdrop {
@@ -721,19 +721,19 @@ button.bible-catalog-chapter-cell {
   padding: 0.5rem 0.25rem;
   font-size: 0.9375rem;
   border-radius: 10px;
-  background: var(--parchment-control-fill, rgb(var(--ab-c-paper-25-rgb) / 0.52));
+  background: var(--parchment-control-fill, rgb(var(--ab-c-paper-50-rgb) / 0.52));
 }
 
 .bc-sheet-root.bible-catalog-page--read .bc-sheet-chapters--centered .bible-catalog-chapter-cell {
-  background: var(--parchment-control-fill, rgb(var(--ab-c-paper-25-rgb) / 0.52));
+  background: var(--parchment-control-fill, rgb(var(--ab-c-paper-50-rgb) / 0.52));
 }
 
 .bc-sheet-root.bible-catalog-page--read .bc-sheet-chapters--centered .bible-catalog-chapter-cell:hover {
-  background: var(--parchment-control-fill-strong, rgb(var(--ab-c-paper-25-rgb) / 0.62));
+  background: var(--parchment-control-fill-strong, rgb(var(--ab-c-paper-50-rgb) / 0.62));
 }
 
 .dark .bc-sheet-root.bible-catalog-page--read .bc-sheet-chapters--centered .bible-catalog-chapter-cell {
-  background: var(--parchment-control-fill, color-mix(in srgb, var(--ab-c-stone-850) 72%, transparent));
+  background: var(--parchment-control-fill, color-mix(in srgb, var(--ab-c-bark-850) 72%, transparent));
 }
 
 .bc-sheet-panel-inner {
@@ -818,7 +818,7 @@ button.bible-catalog-read-book--tap {
   padding: 0.25rem 0.375rem 0.375rem;
   border: 1px solid rgb(var(--ab-c-rust-700-rgb) / 0.24);
   border-radius: 10px;
-  background: rgb(var(--ab-c-tan-25-rgb) / 0.2);
+  background: rgb(var(--ab-c-paper-50-rgb) / 0.2);
 }
 
 .bc-home-testament-frame--old,
@@ -1004,12 +1004,12 @@ button.bible-catalog-read-book--tap {
 }
 
 .bc-home-book-row:hover {
-  background: rgb(var(--ab-c-brown-600-rgb) / 0.07);
+  background: rgb(var(--ab-c-umber-500-rgb) / 0.07);
 }
 
 .bc-home-book-row--active,
 .bc-home-book-row:active {
-  background: rgb(var(--ab-c-brown-600-rgb) / 0.08);
+  background: rgb(var(--ab-c-umber-500-rgb) / 0.08);
 }
 
 .bc-home-book-badge {
@@ -1064,7 +1064,7 @@ button.bible-catalog-read-book--tap {
   padding-right: 0.25rem;
   overflow: hidden;
   border-radius: 2px;
-  background: rgb(var(--ab-c-brown-600-rgb) / 0.24);
+  background: rgb(var(--ab-c-umber-500-rgb) / 0.24);
   box-sizing: border-box;
 }
 
@@ -1159,11 +1159,11 @@ button.bible-catalog-read-book--tap {
 }
 
 .bc-home-summary-toggle:hover {
-  background: rgb(var(--ab-c-brown-600-rgb) / 0.08);
+  background: rgb(var(--ab-c-umber-500-rgb) / 0.08);
 }
 
 .bc-home-summary-toggle[aria-pressed="true"] {
-  background: rgb(var(--ab-c-brown-600-rgb) / 0.1);
+  background: rgb(var(--ab-c-umber-500-rgb) / 0.1);
 }
 
 .bible-catalog-read-outline--home-columns {

@@ -37,7 +37,7 @@ export function AchievementsView() {
   const sealCount = Object.keys(snap.seals).length;
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 pb-28 pt-5 text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-cream-200)]">
+    <div className="mx-auto w-full max-w-2xl px-4 pb-28 pt-5 text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-cream-200)]">
       <div className="flex flex-col gap-6">
         <div className="flex items-center gap-3">
           <h1 className="ab-page-title">
@@ -45,7 +45,7 @@ export function AchievementsView() {
           </h1>
         </div>
 
-        <section className="rounded-[var(--ab-radius-card)] border border-[var(--ab-c-parch-400)] bg-ab-paper-50/[0.92] p-4 dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92]">
+        <section className="rounded-[var(--ab-radius-card)] border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.92] p-4 dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92]">
           <XPBar compact />
         </section>
 
@@ -163,7 +163,7 @@ function SoundToggle({ locale }: { locale: AppLocale }) {
   useEffect(() => setOn(achievementSoundEnabled()), []);
 
   return (
-    <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-[var(--ab-c-parch-300)] bg-ab-paper-50/90 px-4 py-3 dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.90]">
+    <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-[var(--ab-c-tan-200)] bg-ab-paper-50/90 px-4 py-3 dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.90]">
       <span className="flex flex-1 flex-col gap-0.5">
         <span className="text-[15px] font-semibold">{achCopy("native.achievementSound", locale)}</span>
         <span className="text-[12px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">

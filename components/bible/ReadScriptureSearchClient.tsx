@@ -203,7 +203,7 @@ export function ReadScriptureSearchClient({ routeChapterRef: routeChapterRefProp
             type="button"
             aria-label={locale === "en" ? "Clear search" : "清除输入"}
             onClick={() => setQuery("")}
-            className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border-0 bg-black/10 text-xs text-ab-brown-525 dark:bg-white/10 dark:text-[var(--ab-c-cream-200)]"
+            className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border-0 bg-black/10 text-xs text-ab-umber-500 dark:bg-white/10 dark:text-[var(--ab-c-cream-200)]"
           >
             ×
           </button>
@@ -216,7 +216,7 @@ export function ReadScriptureSearchClient({ routeChapterRef: routeChapterRefProp
             parsedRef.verse != null ? `?verse=${parsedRef.verse}` : ""
           }`}
           onClick={() => pushRecentSearch(query)}
-          className="mb-3 mt-2 flex items-center justify-between gap-3 rounded-2xl border border-ab-ember/40 bg-ab-tan-50 px-4 py-3 no-underline shadow-sm transition hover:border-ab-ember/70 dark:border-ab-amber-300/40 dark:bg-ab-brown-850"
+          className="mb-3 mt-2 flex items-center justify-between gap-3 rounded-2xl border border-ab-ember/40 bg-ab-paper-50 px-4 py-3 no-underline shadow-sm transition hover:border-ab-ember/70 dark:border-ab-amber-300/40 dark:bg-ab-bark-850"
         >
           <div className="min-w-0">
             <div className="text-[11px] font-bold tracking-wider text-[var(--ab-c-ember)] dark:text-[var(--ab-c-amber-300)]">
@@ -226,12 +226,12 @@ export function ReadScriptureSearchClient({ routeChapterRef: routeChapterRefProp
                   ? toZhTwText("书卷章节直达")
                   : "书卷章节直达"}
             </div>
-            <div className="mt-0.5 font-serif text-[16px] font-bold text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-cream-200)]">
+            <div className="mt-0.5 font-serif text-[16px] font-bold text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-cream-200)]">
               {getScriptureBookDisplayName(parsedRef.book.bookId, locale)} {parsedRef.chapter}
               {parsedRef.verse != null ? `:${parsedRef.verse}` : ""}
             </div>
           </div>
-          <span className="inline-flex shrink-0 items-center rounded-full bg-[var(--ab-c-ember)] px-3 py-1 text-[12px] font-semibold text-ab-paper-25 dark:bg-[var(--ab-c-amber-300)] dark:text-ab-ink-900">
+          <span className="inline-flex shrink-0 items-center rounded-full bg-[var(--ab-c-ember)] px-3 py-1 text-[12px] font-semibold text-ab-paper-50 dark:bg-[var(--ab-c-amber-300)] dark:text-ab-ink-900">
             {locale === "en" ? "Open ›" : "直达 ›"}
           </span>
         </Link>

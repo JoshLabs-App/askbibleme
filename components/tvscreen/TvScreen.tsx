@@ -531,7 +531,7 @@ export function TvScreen({ videos, translations }: { videos: Video[]; translatio
         />
       ) : null}
       <div style={{ position: "absolute", left: "3vw", bottom: "3vh", textShadow: showParchment ? "none" : "0 1px 6px rgba(0,0,0,0.8)" }}>
-        {toast ? <p style={{ margin: "0 0 1vh", fontSize: "min(1.8vw, 2.8vh)", fontWeight: 600, color: showParchment ? "var(--ab-c-rust-800)" : "inherit" }}>{toast}</p> : null}
+        {toast ? <p style={{ margin: "0 0 1vh", fontSize: "min(1.8vw, 2.8vh)", fontWeight: 600, color: showParchment ? "var(--ab-c-bark-700)" : "inherit" }}>{toast}</p> : null}
         {legendOn ? (
           <div data-tv-controls
             style={{
@@ -540,7 +540,7 @@ export function TvScreen({ videos, translations }: { videos: Video[]; translatio
               width: "94vw",
               boxSizing: "border-box",
               fontSize: "min(1.3vw, 2.2vh)",
-              background: showParchment ? "rgb(var(--ab-c-rust-875-rgb) / 0.88)" : "rgba(0,0,0,0.45)",
+              background: showParchment ? "rgb(var(--ab-c-bark-850-rgb) / 0.88)" : "rgba(0,0,0,0.45)",
               borderRadius: 16,
             }}
           >

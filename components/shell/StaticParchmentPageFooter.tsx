@@ -39,28 +39,28 @@ export function StaticParchmentPageFooter() {
   );
 
   return (
-    <footer className="mt-12 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-ab-rust-700/[0.12] pt-8 text-[14px] text-ab-rust-750/[0.68]">
+    <footer className="mt-12 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-ab-rust-700/[0.12] pt-8 text-[14px] text-ab-umber-700/[0.68]">
       <Link
         href="/feedback"
-        className="underline decoration-ab-rust-750/[0.25] underline-offset-4 transition hover:text-[var(--ab-c-ink-800)]"
+        className="underline decoration-ab-umber-700/[0.25] underline-offset-4 transition hover:text-[var(--ab-c-bark-850)]"
       >
         {copy.feedback}
       </Link>
       <Link
         href="/privacy"
-        className="underline decoration-ab-rust-750/[0.25] underline-offset-4 transition hover:text-[var(--ab-c-ink-800)]"
+        className="underline decoration-ab-umber-700/[0.25] underline-offset-4 transition hover:text-[var(--ab-c-bark-850)]"
       >
         {copy.privacy}
       </Link>
       <Link
         href="/install"
-        className="underline decoration-ab-rust-750/[0.25] underline-offset-4 transition hover:text-[var(--ab-c-ink-800)]"
+        className="underline decoration-ab-umber-700/[0.25] underline-offset-4 transition hover:text-[var(--ab-c-bark-850)]"
       >
         {copy.install}
       </Link>
       <Link
         href={WEB_APP_HOME_PATH}
-        className="underline decoration-ab-rust-750/[0.25] underline-offset-4 transition hover:text-[var(--ab-c-ink-800)]"
+        className="underline decoration-ab-umber-700/[0.25] underline-offset-4 transition hover:text-[var(--ab-c-bark-850)]"
       >
         {copy.home}
       </Link>

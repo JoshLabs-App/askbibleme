@@ -72,12 +72,12 @@ html[data-read-parchment-bg="3"] {
 /** 弹出层内按钮 / 格子（半透羊皮控件，fallback 供非 shell 上下文） */
 .read-parchment-modal-control {
   border: 1px solid var(--parchment-control-border, rgb(var(--ab-c-rust-700-rgb) / 0.28));
-  background: var(--parchment-control-fill, rgb(var(--ab-c-paper-25-rgb) / 0.52));
+  background: var(--parchment-control-fill, rgb(var(--ab-c-paper-50-rgb) / 0.52));
 }
 
 .dark .read-parchment-modal-control {
   border-color: var(--parchment-control-border, color-mix(in srgb, var(--ab-c-cream-100) 16%, transparent));
-  background: var(--parchment-control-fill, color-mix(in srgb, var(--ab-c-stone-850) 72%, transparent));
+  background: var(--parchment-control-fill, color-mix(in srgb, var(--ab-c-bark-850) 72%, transparent));
 }
 
 .read-parchment-chip-btn {
@@ -89,7 +89,7 @@ html[data-read-parchment-bg="3"] {
   justify-content: center;
   border-radius: var(--parchment-control-radius-sm, 10px);
   border: 1px solid var(--parchment-control-border, rgb(var(--ab-c-rust-700-rgb) / 0.28));
-  background: var(--parchment-control-fill, rgb(var(--ab-c-paper-25-rgb) / 0.52));
+  background: var(--parchment-control-fill, rgb(var(--ab-c-paper-50-rgb) / 0.52));
   padding: 0 0.5rem;
   font-size: calc(17px * var(--app-text-scale, 1));
   font-weight: 600;
@@ -113,7 +113,7 @@ html[data-read-parchment-bg="3"] {
 
 .read-parchment-chip-btn--active {
   border-color: var(--parchment-control-border-focus, rgb(var(--ab-c-rust-700-rgb) / 0.42));
-  background: var(--parchment-control-fill-strong, rgb(var(--ab-c-paper-25-rgb) / 0.62));
+  background: var(--parchment-control-fill-strong, rgb(var(--ab-c-paper-50-rgb) / 0.62));
 }
 
 .dark .read-parchment-chip-btn {

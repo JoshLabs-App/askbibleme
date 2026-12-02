@@ -5,6 +5,12 @@
 
 ## 决定
 
+### D-51 邮箱登录改成 JoshLabs 标准：邮件「确认登录」+ 确认页三选一配对数字，6 位码兜底（2026-12-01）
+
+- **决定了什么**（JOSHUA 2026-12-01 全系统一，样板 Cabinet-X D-266，标准 `~/Desktop/APP/skills/joshlabs-dev/references/email-link-login.md`）：`/v1/auth/otp/send` 照旧发 6 位码，同时回 `pendingId + pick`；邮件加「确认登录」按钮 → `sync.askbible.me/v1/auth/confirm#t=<码>`（也挂 `/api/sync/v1/auth/confirm`）；确认页三选一点对 → 原窗口（网页 / iOS / 安卓）每 2 秒用 `pendingId` 轮询 `otp/verify` 自动登进（409 `link_pending`，401 `link_login_expired`）。点错整条作废；重发旧链接作废；只存 SHA-256，10 分钟有效。实现：`workers/askbible-sync/src/email-link-login.js`、`email-link-confirm-page.js`，测试 `lib/member-reading-sync/email-link-login.test.ts`。
+- **为什么**：邮件常在手机看、登录在电脑；点按钮比抄 6 位码省事。数字只在确认页（防邮件扫描预开链接），三选一防钓鱼。新字段全可选，旧 App 照旧用验证码。
+- **日期**：2026-12-01
+
 ### D-28 首页闲置自动收起：网页、安卓都照 iOS 做（2026-10-02）
 
 - **决定了什么**（Josh 2026-10-02 选「三端都照 iOS 做」）：首页闲置 7 秒先收齿轮展开的工具，再过 7 秒**底栏隐藏**、右上齿轮和底部三个常用键（安静 / 金句朗读 / 下午茶）**压淡到 0.55**（位置不动，仍可点）；

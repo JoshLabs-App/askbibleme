@@ -128,6 +128,21 @@ fun EmailOtpForm(
         }
     }
 
+    // 邮件「确认登录」后每 2 秒轮询，点对数字即自动登进
+    val linkPick = auth.emailLinkPick
+    LaunchedEffect(stepSent, linkPick) {
+        if (!stepSent || linkPick == null) return@LaunchedEffect
+        while (true) {
+            delay(2000L)
+            if (pending) continue
+            when (auth.pollEmailLink(locale.tag)) {
+                MemberAuthStore.EmailLinkOutcome.DONE -> { onDone(); return@LaunchedEffect }
+                MemberAuthStore.EmailLinkOutcome.EXPIRED -> { error = SiteCopy.t("native.linkExpired", locale); return@LaunchedEffect }
+                MemberAuthStore.EmailLinkOutcome.WAITING -> Unit
+            }
+        }
+    }
+
     fun verifyCode() {
         if (pending) return
         val digits = code.filter { it.isDigit() }
@@ -148,6 +163,13 @@ fun EmailOtpForm(
     }
 
     if (!stepSent) {
+        Text(
+            SiteCopy.t("native.otpIntro", locale),
+            Modifier.fillMaxWidth(),
+            color = theme.muted.toColor(),
+            fontSize = 13.sp,
+            lineHeight = 19.sp,
+        )
         AuthField(SiteCopy.t("auth.email", locale), email, { email = it }, locale, theme, KeyboardType.Email)
         error?.let { AuthErrorText(it, locale) }
         AuthSubmit(SiteCopy.t("native.otpSendCode", locale), pending, locale, theme) { sendCode() }
@@ -159,6 +181,25 @@ fun EmailOtpForm(
             fontSize = 13.sp,
             lineHeight = 19.sp,
         )
+        if (linkPick != null) {
+            Text(
+                linkPick.toString(),
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                color = theme.ink.toColor(),
+                fontSize = 44.sp,
+                lineHeight = 52.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                SiteCopy.t("native.linkPick", locale),
+                Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                color = theme.muted.toColor(),
+                fontSize = 13.sp,
+                lineHeight = 19.sp,
+                textAlign = TextAlign.Center,
+            )
+        }
         AuthField(
             SiteCopy.t("native.otpCodeLabel", locale),
             code,
@@ -189,6 +230,7 @@ fun EmailOtpForm(
                         stepSent = false
                         code = ""
                         error = null
+                        auth.clearEmailLink()
                     }
                 },
                 color = theme.accentOt.toColor(),

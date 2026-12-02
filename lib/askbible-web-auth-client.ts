@@ -175,7 +175,7 @@ export async function fetchAskbibleWebSessionUser(): Promise<{
 export async function signInAskbibleWebWithOtp(
   email: string,
   locale?: string,
-): Promise<{ ok: true } | { ok: false; error: string; status?: number }> {
+): Promise<{ ok: true; pendingId?: string; pick?: number } | { ok: false; error: string; status?: number }> {
   const trimmed = email.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
     return { ok: false, error: "invalid_email", status: 400 };
@@ -190,6 +190,8 @@ export async function signInAskbibleWebWithOtp(
       ok?: boolean;
       code?: string;
       error?: string;
+      pendingId?: string;
+      pick?: number;
     };
     if (!res.ok || !data.ok) {
       return {
@@ -198,7 +200,11 @@ export async function signInAskbibleWebWithOtp(
         status: res.status,
       };
     }
-    return { ok: true };
+    return {
+      ok: true,
+      ...(typeof data.pendingId === "string" ? { pendingId: data.pendingId } : {}),
+      ...(typeof data.pick === "number" ? { pick: data.pick } : {}),
+    };
   } catch {
     return { ok: false, error: "network_error" };
   }
@@ -252,6 +258,52 @@ export async function verifyAskbibleWebOtp(input: {
     return { ok: true };
   } catch {
     return { ok: false, error: "network_error" };
+  }
+}
+
+/**
+ * 邮件「确认登录」后原窗口轮询（JoshLabs 邮箱登录标准）：每 2 秒调一次。
+ * 409 link_pending → "pending"；401 link_login_expired → "expired"（停止轮询，提示输验证码或重发）。
+ */
+export async function pollAskbibleWebEmailLink(input: {
+  pendingId: string;
+  locale?: string;
+}): Promise<"ok" | "pending" | "expired" | "network_error"> {
+  try {
+    const res = await fetch(`${syncApiBase()}/v1/auth/otp/verify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        pendingId: input.pendingId,
+        locale: input.locale,
+        deviceId: getOrCreateDeviceId(),
+        deviceName: typeof navigator !== "undefined" ? navigator.platform || "Browser" : "Browser",
+        platform: "web",
+      }),
+    });
+    if (res.status === 409) return "pending";
+    const data = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      sessionToken?: string;
+      expiresAt?: string;
+      user?: AskbibleWebUser;
+    };
+    if (!res.ok || !data.ok || !data.sessionToken || !data.user?.id) return "expired";
+    writeStoredAskbibleWebSession({
+      sessionToken: data.sessionToken,
+      expiresAt: data.expiresAt || new Date(Date.now() + 365 * 86400_000).toISOString(),
+      user: {
+        id: data.user.id,
+        email: data.user.email,
+        name: data.user.name || data.user.email.split("@")[0] || data.user.email,
+        locale: data.user.locale ?? null,
+        isAdmin: Boolean(data.user.isAdmin),
+        createdAt: data.user.createdAt ?? null,
+      },
+    });
+    return "ok";
+  } catch {
+    return "network_error";
   }
 }
 

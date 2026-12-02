@@ -69,24 +69,24 @@
     "en": "Apple sign-in is not available right now. Please try again later."
   },
   "native.otpIntro": {
-    "zh": "输入邮箱获取 6 位验证码，无需密码；新邮箱将自动创建账号并同步读经进度。",
-    "en": "Enter your email to get a 6-digit code—no password needed. New emails automatically create an account and sync reading progress."
+    "zh": "不用设密码，在邮件里点确认就能登录。",
+    "en": "No password needed — just confirm in the email."
   },
   "native.otpSendCode": {
-    "zh": "获取验证码",
-    "en": "Send code"
+    "zh": "发送登录邮件",
+    "en": "Send sign-in email"
   },
   "native.otpCodeLabel": {
-    "zh": "6 位数字验证码",
-    "en": "6-digit verification code"
+    "zh": "或者输入验证码",
+    "en": "Or enter the code"
   },
   "native.otpVerifySubmit": {
     "zh": "验证并登录",
     "en": "Verify & sign in"
   },
   "native.otpSentTo": {
-    "zh": "验证码已发送至 {{email}}（10 分钟内有效）",
-    "en": "Code sent to {{email}} (valid for 10 min)"
+    "zh": "登录邮件已发到 {{email}}",
+    "en": "Sign-in email sent to {{email}}"
   },
   "native.otpResend": {
     "zh": "重新发送验证码",
@@ -675,5 +675,13 @@
   "native.appearanceDark": {
     "zh": "深色",
     "en": "Dark"
+  },
+  "native.linkPick": {
+    "zh": "在邮件里点「确认登录」，再点这个数字",
+    "en": "Tap “Confirm sign-in” in the email, then tap this number"
+  },
+  "native.linkExpired": {
+    "zh": "确认链接已失效，请输入验证码或重发。",
+    "en": "The confirm link has expired. Enter the code or resend."
   }
 }

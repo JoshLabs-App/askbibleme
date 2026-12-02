@@ -5,6 +5,11 @@
 
 ## 待决
 
+### O-37 邮箱登录新流程：原生 App 要等下次发版；生成器漂移（2026-12-01）
+- **现状**：D-51 已上线 Worker 与网页（含热更 app-pack，原生壳里的网页登录页随热更生效）。iOS `EmailOtpForm`、安卓 `EmailOtpForm` 原生登录页已改好并编译通过（iOS 模拟器 Debug 构建、`:app:compileDebugKotlin`），**未提审、未装机实测**；旧版原生 App 照旧只用验证码，不受影响。`kernel/src/bridge/web-fallback.ts` 的 `auth.signIn` 是离线兜底桥，路径本来就是旧的 `/api/sync/auth/otp/verify`，没接新流程。另：`node tools/gen-site-copy.mjs` 现在会删掉约 36 条在用的 `pages.read.*` 等文案（`--check` 本来就红），这次 SiteCopy 只手改了 6 条，没跑生成器。
+- **影响**：原生登录页的「大号配对数字 + 自动登进」要等下一版 iOS / 安卓上架才到用户手里；生成器不修的话下次有人跑会误删文案。
+- **需要 JOSHUA 决定**：下次原生发版时一起带上即可（推荐，不单独为此提审）。生成器漂移由代理后续修，不需决定。
+
 ### 迁出 joshlabs.app，全部换到 askbible.me（2026-11-26）
 - **现状**：`askbible-media.joshlabs.app`、`askbible-site.joshlabs.app` 已 NXDOMAIN；`media.askbible.me` 已挂在 R2 桶上可用；`askbible-sync.joshlabs.app` 仍通。线上 `version.json` 的 `apkUrl` 还指向已死的 joshlabs 域，**站外安卓 App 内更新下载现在是坏的**。代码已全部改成 `media.askbible.me` / `sync.askbible.me`（分支 `claude/project-thread-j5cdxp`）。
 - **还要做（需 Cloudflare 写操作）**：① sync Worker 加自定义域 `sync.askbible.me` 并部署；② `npm run endpoints:push` 推新候选表；③ 重写 R2 上的 `version.json` 与 `sibling-apps/apps.json`；④ 部署网页（`/api/sync` 兜底上游）。

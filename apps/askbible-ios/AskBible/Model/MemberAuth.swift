@@ -120,7 +120,7 @@ enum MemberAuthResult {
 }
 
 enum OtpSendResult {
-    case ok(expiresInSec: Int)
+    case ok(expiresInSec: Int, pendingId: String?, pick: Int?)
     case failed(error: String, code: String)
 }
 
@@ -232,7 +232,7 @@ enum AskBibleSyncClient {
             let (status, json) = try await request("/v1/auth/otp/send", method: "POST", body: body)
             if status >= 200, status < 300, let o = json as? [String: Any], (o["ok"] as? Bool) != false {
                 let sec = (o["expiresInSec"] as? NSNumber)?.intValue ?? 600
-                return .ok(expiresInSec: sec)
+                return .ok(expiresInSec: sec, pendingId: o["pendingId"] as? String, pick: (o["pick"] as? NSNumber)?.intValue)
             }
             let msg = errorMessage(json, status: status)
             let code = errorCode(json, fallback: "otp_send_failed")
@@ -267,6 +267,24 @@ enum AskBibleSyncClient {
             return .failed(error: msg, code: c)
         } catch {
             return .failed(error: "network", code: "network")
+        }
+    }
+
+    enum EmailLinkPoll { case ok(MemberSession), pending, expired, network }
+
+    /// 2b. 邮件「确认登录」后原窗口轮询（JoshLabs 邮箱登录标准）：409 等待，401 失效
+    static func pollEmailLink(pendingId: String, locale: String?) async -> EmailLinkPoll {
+        var body: [String: Any] = ["pendingId": pendingId, "deviceId": deviceId, "platform": "ios"]
+        if let locale, !locale.isEmpty { body["locale"] = locale }
+        do {
+            let (status, json) = try await request("/v1/auth/otp/verify", method: "POST", body: body)
+            if status == 409 { return .pending }
+            if status >= 200, status < 300, let o = json as? [String: Any], let s = parseSessionResponse(o) {
+                return .ok(s)
+            }
+            return status >= 500 ? .network : .expired
+        } catch {
+            return .network
         }
     }
 

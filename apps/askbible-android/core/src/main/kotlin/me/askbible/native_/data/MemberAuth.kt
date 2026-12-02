@@ -120,7 +120,7 @@ sealed class MemberAuthResult {
 }
 
 sealed class OtpSendResult {
-    data class Ok(val expiresInSec: Int) : OtpSendResult()
+    data class Ok(val expiresInSec: Int, val pendingId: String? = null, val pick: Int? = null) : OtpSendResult()
     data class Failed(val error: String, val code: String) : OtpSendResult()
 }
 
@@ -205,7 +205,11 @@ object AskBibleSyncClient {
             val r = request("/v1/auth/otp/send", "POST", body = body)
             val o = json(r.body)
             if (r.status in 200..299 && o?.optBoolean("ok", true) != false) {
-                OtpSendResult.Ok(o?.optInt("expiresInSec", 600) ?: 600)
+                OtpSendResult.Ok(
+                    o?.optInt("expiresInSec", 600) ?: 600,
+                    o?.optString("pendingId", "")?.takeIf { it.isNotEmpty() },
+                    o?.takeIf { it.has("pick") }?.optInt("pick"),
+                )
             } else {
                 OtpSendResult.Failed(errorMessage(o, r.status), errorCode(o, "otp_send_failed"))
             }
@@ -233,6 +237,28 @@ object AskBibleSyncClient {
             else MemberAuthResult.Failed(errorMessage(o, r.status), errorCode(o, "invalid_otp"))
         }
     } catch (_: Exception) { MemberAuthResult.Failed("network", "network") }
+
+    sealed class EmailLinkPoll {
+        data class Ok(val session: MemberSession) : EmailLinkPoll()
+        object Pending : EmailLinkPoll()
+        object Expired : EmailLinkPoll()
+        object Network : EmailLinkPoll()
+    }
+
+    /** 2b. 邮件「确认登录」后原窗口轮询（JoshLabs 邮箱登录标准）：409 等待，401 失效 */
+    fun pollEmailLink(pendingId: String, locale: String?): EmailLinkPoll = try {
+        val body = JSONObject().put("pendingId", pendingId).put("deviceId", deviceId).put("platform", "android")
+        locale?.trim()?.takeIf { it.isNotEmpty() }?.let { body.put("locale", it) }
+        val r = request("/v1/auth/otp/verify", "POST", body = body)
+        val o = json(r.body)
+        val s = if (r.status in 200..299 && o != null) parseSessionResponse(o) else null
+        when {
+            r.status == 409 -> EmailLinkPoll.Pending
+            s != null -> EmailLinkPoll.Ok(s)
+            r.status >= 500 -> EmailLinkPoll.Network
+            else -> EmailLinkPoll.Expired
+        }
+    } catch (_: Exception) { EmailLinkPoll.Network }
 
     /** 3. 原生 Apple / Google ID Token 直验 */
     fun signInWithOAuthIdToken(provider: String, idToken: String, nonce: String?, fallbackName: String?, locale: String?): MemberAuthResult = try {

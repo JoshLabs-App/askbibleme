@@ -8,6 +8,8 @@
 
 import { APPLE_AUDIENCES, GOOGLE_AUDIENCES, verifyOidcIdToken } from "./jwks.js";
 import { mergeSyncBlobs } from "./merge.js";
+import { confirmLink, createEmailLink, describeDevice, linkInfo, pollLink } from "./email-link-login.js";
+import { renderEmailLinkConfirmPage } from "./email-link-confirm-page.js";
 
 const OTP_TTL_MS = 10 * 60 * 1000;
 const OTP_COOLDOWN_MS = 45 * 1000;
@@ -174,25 +176,29 @@ async function ensureUserAndCreateSession(env, { email, preferredName, locale, d
   };
 }
 
-async function sendOtpEmail(env, email, code, locale) {
+async function sendOtpEmail(env, email, code, locale, confirmUrl) {
   if (!env.RESEND_API_KEY) {
     if (env.DEV_MODE === "1") return { sent: true, devCode: code };
     throw new Error("邮件服务尚未配置 RESEND_API_KEY");
   }
   const isEn = typeof locale === "string" && locale.toLowerCase().startsWith("en");
   const subject = isEn
-    ? `AskBible.me verification code: ${code}`
-    : `AskBible.me 登录验证码：${code}`;
+    ? `Sign in to AskBible.me · code ${code}`
+    : `登录 AskBible.me · 验证码 ${code}`;
   const html = isEn
     ? `<div style="font-family:Georgia,-apple-system,sans-serif;max-width:440px;margin:0 auto;padding:28px;background:#faf6ee;color:#2c241b;border-radius:12px;">
          <h2 style="margin:0 0 12px;font-weight:600;">AskBible.me</h2>
-         <p style="color:#5c5042;font-size:14px;line-height:1.6;">Enter this 6-digit code within 10 minutes to sign in:</p>
+         <p style="color:#5c5042;font-size:14px;line-height:1.6;">No password needed. Valid for 10 minutes.</p>
+         ${confirmUrl ? `<a href="${confirmUrl}" style="display:block;text-align:center;background:#8a5a2b;color:#fff;text-decoration:none;font-size:17px;font-weight:600;padding:14px;border-radius:10px;margin:18px 0 6px;">Confirm sign-in</a>
+         <p style="color:#5c5042;font-size:13px;text-align:center;">Then tap the number shown on your sign-in screen. Or enter this code:</p>` : ""}
          <div style="font-size:32px;font-weight:700;letter-spacing:8px;padding:16px;background:#f0e8d8;border-radius:10px;text-align:center;margin:18px 0;">${code}</div>
          <p style="color:#888;font-size:12px;">If you did not request this code, you may ignore this email.</p>
        </div>`
     : `<div style="font-family:-apple-system,BlinkMacSystemFont,serif;max-width:440px;margin:0 auto;padding:28px;background:#faf6ee;color:#2c241b;border-radius:12px;">
-         <h2 style="margin:0 0 12px;font-weight:600;">AskBible.me 登录验证码</h2>
-         <p style="color:#5c5042;font-size:14px;line-height:1.6;">请在 10 分钟内输入以下 6 位验证码完成登录与多端读经同步：</p>
+         <h2 style="margin:0 0 12px;font-weight:600;">登录 AskBible.me</h2>
+         <p style="color:#5c5042;font-size:14px;line-height:1.6;">不用设密码，在邮件里点确认就能登录（10 分钟内有效）。</p>
+         ${confirmUrl ? `<a href="${confirmUrl}" style="display:block;text-align:center;background:#8a5a2b;color:#fff;text-decoration:none;font-size:17px;font-weight:600;padding:14px;border-radius:10px;margin:18px 0 6px;">确认登录</a>
+         <p style="color:#5c5042;font-size:13px;text-align:center;">点开后选和登录屏幕上一样的数字。或者输入验证码：</p>` : ""}
          <div style="font-size:32px;font-weight:700;letter-spacing:8px;padding:16px;background:#f0e8d8;border-radius:10px;text-align:center;margin:18px 0;">${code}</div>
          <p style="color:#888;font-size:12px;">如果不是您本人操作，请忽略此邮件。</p>
        </div>`;
@@ -310,20 +316,53 @@ export default {
           .bind(email, codeHash, now + OTP_TTL_MS, now)
           .run();
 
-        const delivery = await sendOtpEmail(env, email, code, body.locale);
+        const link = await createEmailLink(env.DB, email, describeDevice(request));
+        const confirmBase = `${url.origin}${url.pathname.startsWith("/api/sync/") ? "/api/sync" : ""}`;
+        const confirmUrl = `${confirmBase}/v1/auth/confirm#t=${link.linkToken}`;
+        const delivery = await sendOtpEmail(env, email, code, body.locale, confirmUrl);
         return json({
           ok: true,
           email,
           expiresInSec: Math.floor(OTP_TTL_MS / 1000),
-          ...(delivery.devCode ? { devCode: delivery.devCode } : {}),
+          pendingId: link.pendingId,
+          pick: link.pick,
+          ...(delivery.devCode ? { devCode: delivery.devCode, devLinkToken: link.linkToken } : {}),
         });
+      }
+
+      // 1b. 邮件「确认登录」：确认页 / 取三个数 / 点一个（JoshLabs 邮箱登录标准）
+      if (request.method === "GET" && path === "/v1/auth/confirm") {
+        return renderEmailLinkConfirmPage();
+      }
+      if (request.method === "POST" && path === "/v1/auth/link-info") {
+        const body = await request.json().catch(() => ({}));
+        return json(await linkInfo(env.DB, String(body.token ?? "")));
+      }
+      if (request.method === "POST" && path === "/v1/auth/link-confirm") {
+        const body = await request.json().catch(() => ({}));
+        return json({ result: await confirmLink(env.DB, String(body.token ?? ""), Number(body.pick)) });
       }
 
       // 2. Verify 6-digit Email OTP
       if (request.method === "POST" && path === "/v1/auth/otp/verify") {
         const body = await request.json().catch(() => ({}));
+        const rawCode = String(body.code || body.token || "").replace(/\D/g, "");
+        if (!rawCode && typeof body.pendingId === "string" && body.pendingId) {
+          const polled = await pollLink(env.DB, body.pendingId);
+          if (polled === "pending") return json({ ok: false, code: "link_pending", error: "等待在邮件里确认。" }, 409);
+          if (polled === "expired") return json({ ok: false, code: "link_login_expired", error: "确认链接已失效，请输入验证码或重发。" }, 401);
+          const session = await ensureUserAndCreateSession(env, {
+            email: polled.email,
+            preferredName: body.displayName || body.name || "",
+            locale: body.locale,
+            deviceId: body.deviceId,
+            deviceName: body.deviceName,
+            platform: body.platform || "web",
+          });
+          return json({ ok: true, ...session });
+        }
         const email = normalizeEmail(body.email);
-        const code = String(body.code || body.token || "").replace(/\D/g, "");
+        const code = rawCode;
         if (!isValidEmail(email) || code.length !== 6) {
           return json({ ok: false, code: "invalid_otp", error: "请输入有效的邮箱与 6 位数字验证码。" }, 400);
         }

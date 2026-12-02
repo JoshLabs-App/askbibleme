@@ -62,13 +62,13 @@
     "pageTitle": "登录",
     "otpMode": "验证码登录",
     "passwordMode": "密码登录",
-    "sendOtp": "发送验证码",
+    "sendOtp": "发送登录邮件",
     "sendingOtp": "发送中…",
     "resendOtp": "重发验证码",
     "verifyAndLogin": "验证并登录",
     "verifyingOtp": "验证中…",
-    "otpSent": "验证码已发送至 {{email}}",
-    "otpInputLabel": "邮件验证码",
+    "otpSent": "登录邮件已发到 {{email}}",
+    "otpInputLabel": "或者输入验证码",
     "otpInputPlaceholder": "输入 8 位邮件验证码",
     "changeEmail": "更换邮箱",
     "useOtpLogin": "使用邮箱验证码登录",
@@ -141,7 +141,10 @@
     "resetSuccess": "密码已更新，请使用新密码登录。",
     "resetGoLogin": "去登录",
     "resetConfirmPassword": "确认密码",
-    "resetMismatch": "两次输入的密码不一致。"
+    "resetMismatch": "两次输入的密码不一致。",
+    "linkIntro": "不用设密码，在邮件里点确认就能登录。",
+    "linkPick": "在邮件里点「确认登录」，再点这个数字",
+    "linkExpired": "确认链接已失效，请输入验证码或重发。"
   },
   "scenesPage": {
     "title": "场景",

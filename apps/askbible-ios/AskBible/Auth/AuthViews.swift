@@ -45,6 +45,8 @@ struct EmailOtpForm: View {
     @State private var pending = false
     @State private var error: String?
     @State private var cooldown = 0
+    @State private var ticks = 0
+    @State private var polling = false
     @Environment(\.parchment) private var theme
 
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -52,6 +54,10 @@ struct EmailOtpForm: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if !stepSent {
+                Text(SiteCopy.t("native.otpIntro", locale))
+                    .askFont(size: 13)
+                    .lineSpacing(4)
+                    .foregroundStyle(theme.muted)
                 AuthField(
                     label: SiteCopy.t("auth.email", locale),
                     text: $email,
@@ -69,6 +75,20 @@ struct EmailOtpForm: View {
                     .lineSpacing(4)
                     .foregroundStyle(theme.muted)
                     .padding(.top, 6)
+                if let pick = auth.emailLinkPick {
+                    VStack(spacing: 6) {
+                        Text("\(pick)")
+                            .askFont(size: 44, weight: .bold)
+                            .foregroundStyle(theme.ink)
+                            .accessibilityIdentifier("email-link-pick")
+                        Text(SiteCopy.t("native.linkPick", locale))
+                            .askFont(size: 13)
+                            .multilineTextAlignment(.center)
+                            .foregroundStyle(theme.muted)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 6)
+                }
                 AuthField(
                     label: SiteCopy.t("native.otpCodeLabel", locale),
                     text: Binding(
@@ -108,6 +128,7 @@ struct EmailOtpForm: View {
                         stepSent = false
                         code = ""
                         error = nil
+                        auth.clearEmailLink()
                     } label: {
                         Text(SiteCopy.t("native.otpChangeEmail", locale))
                             .askFont(size: 13, weight: .medium)
@@ -122,6 +143,8 @@ struct EmailOtpForm: View {
         }
         .onReceive(timer) { _ in
             if cooldown > 0 { cooldown -= 1 }
+            ticks += 1
+            if stepSent, ticks % 2 == 0, auth.emailLinkPick != nil, !polling, !pending { pollLink() }
         }
     }
 
@@ -142,6 +165,19 @@ struct EmailOtpForm: View {
                 email = clean
                 stepSent = true
                 cooldown = 45
+            }
+        }
+    }
+
+    private func pollLink() {
+        polling = true
+        Task {
+            let outcome = await auth.pollEmailLink(locale: locale.rawValue)
+            polling = false
+            switch outcome {
+            case .done: onDone()
+            case .expired: error = SiteCopy.t("native.linkExpired", locale)
+            case .waiting: break
             }
         }
     }

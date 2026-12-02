@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { AuthParchmentFallback } from "@/components/auth/AuthParchmentFallback";
 import {
+  authBodyClass,
   authInputClass,
   authLabelClass,
   authLinkClass,
@@ -38,6 +39,7 @@ function LoginPageInner() {
   const [sentEmail, setSentEmail] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [link, setLink] = useState<{ pendingId: string; pick: number } | null>(null);
   const validCode = /^\d{6}$/.test(code.trim());
 
   useEffect(() => {
@@ -67,6 +69,7 @@ function LoginPageInner() {
         }
         setSentEmail(address);
         setCode("");
+        setLink(result.pendingId && typeof result.pick === "number" ? { pendingId: result.pendingId, pick: result.pick } : null);
       } catch {
         setError(t("auth.errorNetwork"));
       } finally {
@@ -75,6 +78,33 @@ function LoginPageInner() {
     },
     [email, locale, t],
   );
+
+  // 邮件「确认登录」后原窗口每 2 秒轮询（JoshLabs 邮箱登录标准）
+  useEffect(() => {
+    if (!link) return;
+    let stopped = false;
+    const timer = window.setInterval(async () => {
+      const { pollAskbibleWebEmailLink } = await import("@/lib/askbible-web-auth-client");
+      const r = await pollAskbibleWebEmailLink({ pendingId: link.pendingId, locale });
+      if (stopped) return;
+      if (r === "ok") {
+        stopped = true;
+        window.clearInterval(timer);
+        setLink(null);
+        await refresh();
+        router.replace(safeNext);
+      } else if (r === "expired") {
+        stopped = true;
+        window.clearInterval(timer);
+        setLink(null);
+        setError(t("auth.linkExpired"));
+      }
+    }, 2000);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+    };
+  }, [link, locale, refresh, router, safeNext, t]);
 
   const onVerifyOtp = useCallback(
     async (e?: React.FormEvent) => {
@@ -124,6 +154,12 @@ function LoginPageInner() {
                 <p className="text-[13px] text-[#2b1d15]/80 dark:text-stone-50/80">
                   {t("auth.otpSent", { email: sentEmail })}
                 </p>
+                {link ? (
+                  <div className="mt-3" data-testid="email-link-pick">
+                    <p className={`${authTitleClass} !text-[44px] !font-bold leading-none`}>{link.pick}</p>
+                    <p className={`mt-2 ${authBodyClass} !text-[13px]`}>{t("auth.linkPick")}</p>
+                  </div>
+                ) : null}
               </div>
               <label className="flex flex-col gap-1.5">
                 <span className={authLabelClass}>{t("auth.otpInputLabel")}</span>
@@ -131,7 +167,6 @@ function LoginPageInner() {
                   type="text"
                   inputMode="numeric"
                   autoComplete="one-time-code"
-                  autoFocus
                   placeholder="000000"
                   value={code}
                   onChange={(e) => setCode(e.target.value.replace(/[^0-9]/g, "").slice(0, 6))}
@@ -163,6 +198,7 @@ function LoginPageInner() {
                   disabled={pending}
                   onClick={() => {
                     setSentEmail(null);
+                    setLink(null);
                     setCode("");
                     setError(null);
                   }}
@@ -180,6 +216,7 @@ function LoginPageInner() {
                 void onSendOtp();
               }}
             >
+              <p className={`${authBodyClass} !text-[13px]`}>{t("auth.linkIntro")}</p>
               <label className="flex flex-col gap-1.5">
                 <span className={authLabelClass}>{t("auth.email")}</span>
                 <input

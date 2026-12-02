@@ -28,6 +28,9 @@ class MemberAuthStore(context: Context) {
     val accountRevision: Long get() = sessionState.accountRevision
 
     var isAdmin by mutableStateOf(false); private set
+    /** 邮件「确认登录」配对数字；null = 旧服务端或没在等 */
+    var emailLinkPick by mutableStateOf<Int?>(null); private set
+    private var emailLinkPendingId: String? = null
     private fun adminKey(userId: String) = "is-admin.$userId"
     val sessionToken: String? get() = session?.sessionToken
 
@@ -132,15 +135,39 @@ class MemberAuthStore(context: Context) {
     /** 发送 6 位邮箱验证码（成功返回 null，失败返回错误文案） */
     suspend fun sendOtp(email: String, locale: String): String? =
         when (val r = withContext(Dispatchers.IO) { AskBibleSyncClient.sendOtp(email, locale) }) {
-            is OtpSendResult.Ok -> null
+            is OtpSendResult.Ok -> {
+                emailLinkPendingId = r.pendingId
+                emailLinkPick = if (r.pendingId == null) null else r.pick
+                null
+            }
             is OtpSendResult.Failed -> r.error
         }
+
+    enum class EmailLinkOutcome { DONE, WAITING, EXPIRED }
+
+    /** 原窗口每 2 秒问一次：邮件里点对数字后自动登进 */
+    suspend fun pollEmailLink(locale: String): EmailLinkOutcome {
+        val pendingId = emailLinkPendingId ?: return EmailLinkOutcome.EXPIRED
+        val revision = sessionState.revision
+        val r = withContext(Dispatchers.IO) { AskBibleSyncClient.pollEmailLink(pendingId, locale) }
+        if (emailLinkPendingId != pendingId) return EmailLinkOutcome.WAITING
+        return when (r) {
+            is AskBibleSyncClient.EmailLinkPoll.Ok -> { clearEmailLink(); persistIfCurrent(revision, r.session); EmailLinkOutcome.DONE }
+            AskBibleSyncClient.EmailLinkPoll.Expired -> { clearEmailLink(); EmailLinkOutcome.EXPIRED }
+            else -> EmailLinkOutcome.WAITING
+        }
+    }
+
+    fun clearEmailLink() {
+        emailLinkPendingId = null
+        emailLinkPick = null
+    }
 
     /** 校验 6 位邮箱验证码并建立会话（成功返回 null，失败返回错误文案） */
     suspend fun verifyOtp(email: String, code: String, name: String? = null, locale: String): String? {
         val revision = sessionState.revision
         return when (val r = withContext(Dispatchers.IO) { AskBibleSyncClient.verifyOtp(email, code, name, locale) }) {
-            is MemberAuthResult.Ok -> { persistIfCurrent(revision, r.session); null }
+            is MemberAuthResult.Ok -> { clearEmailLink(); persistIfCurrent(revision, r.session); null }
             is MemberAuthResult.Failed -> r.error
         }
     }

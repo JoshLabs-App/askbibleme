@@ -62,13 +62,13 @@
     "pageTitle": "Sign in",
     "otpMode": "Code sign-in",
     "passwordMode": "Password sign-in",
-    "sendOtp": "Send verification code",
+    "sendOtp": "Send sign-in email",
     "sendingOtp": "Sending…",
     "resendOtp": "Resend code",
     "verifyAndLogin": "Verify & sign in",
     "verifyingOtp": "Verifying…",
-    "otpSent": "Verification code sent to {{email}}",
-    "otpInputLabel": "Verification code",
+    "otpSent": "Sign-in email sent to {{email}}",
+    "otpInputLabel": "Or enter the code",
     "otpInputPlaceholder": "Enter 8-digit verification code",
     "changeEmail": "Change email",
     "useOtpLogin": "Sign in with email code",
@@ -141,7 +141,10 @@
     "resetSuccess": "Your password was updated. Please sign in with the new password.",
     "resetGoLogin": "Go to sign in",
     "resetConfirmPassword": "Confirm password",
-    "resetMismatch": "The two passwords do not match."
+    "resetMismatch": "The two passwords do not match.",
+    "linkIntro": "No password needed — just confirm in the email.",
+    "linkPick": "Tap “Confirm sign-in” in the email, then tap this number",
+    "linkExpired": "The confirm link has expired. Enter the code or resend."
   },
   "scenesPage": {
     "title": "Scenes",

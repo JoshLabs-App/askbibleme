@@ -8,6 +8,9 @@ final class MemberAuthStore: ObservableObject {
     @Published private(set) var user: MemberUser?
     @Published private(set) var isAdmin = false
     @Published private(set) var bootstrapped = false
+    /// 邮件「确认登录」配对数字（屏幕上显示的那个）；nil = 旧服务端或没在等
+    @Published private(set) var emailLinkPick: Int?
+    private var emailLinkPendingId: String?
     private var session: MemberSession?
     private let defaults: UserDefaults
     /// Changes on authentication attempts/logout, including a new login to the same account.
@@ -127,7 +130,9 @@ final class MemberAuthStore: ObservableObject {
     /// 发送 6 位邮箱验证码（成功返回 nil，失败返回错误文案）
     func sendOtp(email: String, locale: String) async -> String? {
         switch await AskBibleSyncClient.sendOtp(email: email, locale: locale) {
-        case .ok:
+        case .ok(_, let pendingId, let pick):
+            emailLinkPendingId = pendingId
+            emailLinkPick = pendingId == nil ? nil : pick
             return nil
         case .failed(let error, _):
             return error
@@ -141,11 +146,38 @@ final class MemberAuthStore: ObservableObject {
         guard generation == sessionGeneration, !Task.isCancelled else { return "cancelled" }
         switch result {
         case .ok(let s):
+            clearEmailLink()
             persist(s)
             return nil
         case .failed(let error, _):
             return error
         }
+    }
+
+    enum EmailLinkOutcome { case done, waiting, expired }
+
+    /// 原窗口每 2 秒问一次：邮件里点对数字后自动登进
+    func pollEmailLink(locale: String) async -> EmailLinkOutcome {
+        guard let pendingId = emailLinkPendingId else { return .expired }
+        let generation = sessionGeneration
+        let result = await AskBibleSyncClient.pollEmailLink(pendingId: pendingId, locale: locale)
+        guard generation == sessionGeneration, emailLinkPendingId == pendingId, !Task.isCancelled else { return .waiting }
+        switch result {
+        case .ok(let s):
+            clearEmailLink()
+            persist(s)
+            return .done
+        case .pending, .network:
+            return .waiting
+        case .expired:
+            clearEmailLink()
+            return .expired
+        }
+    }
+
+    func clearEmailLink() {
+        emailLinkPendingId = nil
+        emailLinkPick = nil
     }
 
     enum SocialOutcome { case done, cancelled, failed(String) }

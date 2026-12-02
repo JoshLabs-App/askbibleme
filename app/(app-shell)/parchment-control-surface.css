@@ -5,8 +5,8 @@ html[data-app-shell-safe-fill="parchment"] {
   --parchment-control-fill: rgb(var(--ab-c-paper-50-rgb) / 0.52);
   --parchment-control-fill-muted: rgb(var(--ab-c-paper-50-rgb) / 0.38);
   --parchment-control-fill-strong: rgb(var(--ab-c-paper-50-rgb) / 0.62);
-  --parchment-control-border: rgb(var(--ab-c-rust-700-rgb) / 0.28);
-  --parchment-control-border-focus: rgb(var(--ab-c-rust-700-rgb) / 0.42);
+  --parchment-control-border: rgb(var(--ab-c-amber-800-rgb) / 0.28);
+  --parchment-control-border-focus: rgb(var(--ab-c-amber-800-rgb) / 0.42);
   --parchment-control-selection-band: rgb(var(--ab-c-bark-850-rgb) / 0.06);
   --parchment-control-wheel-row-height: 44px;
   --parchment-control-radius-md: 12px;

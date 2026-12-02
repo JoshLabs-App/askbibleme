@@ -80,7 +80,7 @@
     font-weight: 650;
     line-height: 1.3;
     text-align: center;
-    color: color-mix(in srgb, var(--ab-read-umber) 88%, transparent);
+    color: color-mix(in srgb, var(--ab-c-bark-700) 88%, transparent);
   }
 
   .read-jump-catalog-chapters-column .read-jump-chapter-picker-grid {
@@ -121,7 +121,7 @@
 }
 
 .dark .read-jump-catalog-chapters-heading {
-  color: color-mix(in srgb, var(--ab-read-cream) 88%, transparent);
+  color: color-mix(in srgb, var(--ab-c-cream-100) 88%, transparent);
 }
 
 .dark .read-jump-catalog-testament-column,
@@ -165,23 +165,23 @@
   font-size: 0.8125rem;
   line-height: 1.5;
   text-align: center;
-  color: color-mix(in srgb, var(--ab-read-muted-ink) 82%, transparent);
+  color: color-mix(in srgb, var(--ab-c-umber-700) 82%, transparent);
 }
 
 .dark .read-chapter-fallback-notice {
-  color: color-mix(in srgb, var(--ab-read-taupe-light) 82%, transparent);
+  color: color-mix(in srgb, var(--ab-c-tan-200) 82%, transparent);
 }
 
 
 /* 「读完一章」的专属动效：标题短暂亮成金色再落回静止。
    刻意不弹 Toast —— 这是读经页最核心的完成时刻，语气要克制（Josh 2026-09-20 定）。
    和 iOS ChapterView / 安卓 ChapterScreen 的 chapterDoneGlow 是同一套动作。 */
-/* 柔和档（Josh 2026-09-23「观感需要柔和一些」）：不用满金 #ffb101，
+/* 柔和档（Josh 2026-09-23「观感需要柔和一些」）：不用满金 var(--ab-c-gold)，
    落到 55% 那一档的 #b98b2e，进退场都拉长 —— 是「被光照到」而不是「闪一下」 */
 @keyframes ab-chapter-done-glow {
   0% { color: inherit; }
-  22% { color: var(--ab-read-done-glow); }
-  40% { color: var(--ab-read-done-glow); }
+  22% { color: var(--ab-c-amber-800); }
+  40% { color: var(--ab-c-amber-800); }
   100% { color: inherit; }
 }
 

@@ -1,8 +1,8 @@
 /** 祷告路由下 `ShellTemplateChromeLayout` 与 `[data-app-shell-scroll]` 衬底（浅色） */
-export const PRAYER_SHELL_FILL_LIGHT = "#efe3d8";
+export const PRAYER_SHELL_FILL_LIGHT = "#F4EBE1";
 
 /** 深色模式祷告页衬底 */
-export const PRAYER_SHELL_FILL_DARK = "#151210";
+export const PRAYER_SHELL_FILL_DARK = "#1C1410";
 
 /**
  * 与 {@link PRAYER_SHELL_FILL_DARK} 同屏时的 `--brand-*-rgb`，避免仍用壳模板浅色 ink（深字叠深底）。

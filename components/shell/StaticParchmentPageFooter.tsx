@@ -39,7 +39,7 @@ export function StaticParchmentPageFooter() {
   );
 
   return (
-    <footer className="mt-12 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-ab-rust-700/[0.12] pt-8 text-[14px] text-ab-umber-700/[0.68]">
+    <footer className="mt-12 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-ab-amber-800/[0.12] pt-8 text-[14px] text-ab-umber-700/[0.68]">
       <Link
         href="/feedback"
         className="underline decoration-ab-umber-700/[0.25] underline-offset-4 transition hover:text-[var(--ab-c-bark-850)]"

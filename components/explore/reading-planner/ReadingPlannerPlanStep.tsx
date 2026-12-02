@@ -102,7 +102,7 @@ export function ReadingPlannerPlanStep({
           <ShellMaterialCommunityIcon
             name={choice.type === "triple-loop" ? "check-circle" : "checkbox-blank-circle-outline"}
             size={22}
-            color={choice.type === "triple-loop" ? "var(--ab-c-gold)" : "rgba(138, 90, 11, 0.45)"}
+            color={choice.type === "triple-loop" ? "var(--ab-c-gold)" : "rgba(154, 82, 6, 0.45)"}
             className="reading-planner-pace-card__check"
           />
         </button>
@@ -142,7 +142,7 @@ export function ReadingPlannerPlanStep({
                 <ShellMaterialCommunityIcon
                   name={selected ? "check-circle" : "checkbox-blank-circle-outline"}
                   size={22}
-                  color={selected ? "var(--ab-c-gold)" : "rgb(var(--ab-c-brown-625-rgb) / 0.45)"}
+                  color={selected ? "var(--ab-c-gold)" : "rgb(var(--ab-c-amber-800-rgb) / 0.45)"}
                   className="reading-planner-pace-card__check"
                 />
               </button>
@@ -204,7 +204,7 @@ export function ReadingPlannerPlanStep({
                     <ShellMaterialCommunityIcon
                       name={selected ? "check-circle" : "checkbox-blank-circle-outline"}
                       size={20}
-                      color={selected ? "var(--ab-c-gold)" : "rgb(var(--ab-c-brown-625-rgb) / 0.4)"}
+                      color={selected ? "var(--ab-c-gold)" : "rgb(var(--ab-c-amber-800-rgb) / 0.4)"}
                     />
                   </button>
                 </li>

@@ -1,11 +1,11 @@
 /* /read 首页：对齐 iOS ReadCatalogScreen */
 .read-bible-home-root {
   position: relative;
-  color: var(--ab-read-espresso);
+  color: var(--ab-c-ink-900);
 }
 
 .read-bible-home-top-action {
-  filter: drop-shadow(0 1px 6px color-mix(in srgb, var(--ab-read-black) 55%, transparent)) drop-shadow(0 0 1px color-mix(in srgb, var(--ab-read-black) 80%, transparent));
+  filter: drop-shadow(0 1px 6px color-mix(in srgb, var(--ab-c-black) 55%, transparent)) drop-shadow(0 0 1px color-mix(in srgb, var(--ab-c-black) 80%, transparent));
 }
 
 .read-bible-home-hero {
@@ -17,7 +17,7 @@
   font-size: clamp(1.875rem, 6.2vw, 2.4375rem);
   line-height: 1.1;
   font-weight: 600;
-  color: var(--ab-read-espresso);
+  color: var(--ab-c-ink-900);
 }
 
 .read-bible-home-top-stack {
@@ -39,11 +39,11 @@
   letter-spacing: 0.04em;
   line-height: 1.25;
   text-align: left;
-  color: var(--ab-read-espresso);
+  color: var(--ab-c-ink-900);
 }
 
 .dark .read-bible-today-readings-heading {
-  color: var(--ab-read-cream);
+  color: var(--ab-c-cream-100);
 }
 
 .read-bible-today-stats {
@@ -60,8 +60,8 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    color-mix(in srgb, var(--ab-read-amber-bark) 28%, transparent) 16%,
-    color-mix(in srgb, var(--ab-read-amber-bark) 28%, transparent) 84%,
+    color-mix(in srgb, var(--ab-c-amber-800) 28%, transparent) 16%,
+    color-mix(in srgb, var(--ab-c-amber-800) 28%, transparent) 84%,
     transparent 100%
   );
 }
@@ -87,15 +87,15 @@
 
 .dark .read-bible-home-title-zh,
 .dark .read-bible-home-root {
-  color: var(--ab-read-cream);
+  color: var(--ab-c-cream-100);
 }
 
 .dark .read-bible-year-timeline-track {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    color-mix(in srgb, var(--ab-read-cream) 22%, transparent) 16%,
-    color-mix(in srgb, var(--ab-read-cream) 22%, transparent) 84%,
+    color-mix(in srgb, var(--ab-c-cream-100) 22%, transparent) 16%,
+    color-mix(in srgb, var(--ab-c-cream-100) 22%, transparent) 84%,
     transparent 100%
   );
 }

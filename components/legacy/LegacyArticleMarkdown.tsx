@@ -62,7 +62,7 @@ function buildComponents(
       <ul
         className={
           explore
-            ? "explore-prose-ul marker:text-ab-brown-500/55"
+            ? "explore-prose-ul marker:text-ab-amber-800/55"
             : "mb-4 ml-5 list-disc space-y-2 text-[15px] leading-[1.75] text-ink/78 marker:text-ink/35"
         }
       >
@@ -73,7 +73,7 @@ function buildComponents(
       <ol
         className={
           explore
-            ? "explore-prose-ol marker:text-ab-rust-575/70"
+            ? "explore-prose-ol marker:text-ab-amber-800/70"
             : "mb-4 ml-5 list-decimal space-y-2 text-[15px] leading-[1.75] text-ink/78 marker:text-ink/45"
         }
       >

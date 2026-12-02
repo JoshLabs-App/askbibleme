@@ -52,7 +52,7 @@ export function NatureGoldenVerseAudioControl({ verseKey, variant = "standalone"
           name="account-voice"
           size={33}
           color={active ? "var(--brand-logo-background)" : "rgb(var(--ab-c-white-rgb) / 0.9)"}
-          style={{ textShadow: "0 1px 6px rgba(0,0,0,0.55)" }}
+          style={{ textShadow: "0 1px 6px rgba(0, 0, 0, 0.55)" }}
         />
       </button>
 

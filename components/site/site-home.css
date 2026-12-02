@@ -11,7 +11,7 @@
   --sh-muted: var(--ab-c-umber-700);
   --sh-faint: rgb(var(--ab-c-umber-700-rgb) / 0.62);
   --sh-line: rgb(var(--ab-c-umber-700-rgb) / 0.16);
-  --sh-accent: #9a5206;
+  --sh-accent: var(--ab-c-amber-800);
   --sh-card: rgb(var(--ab-c-paper-50-rgb) / 0.72);
   --sh-btn-bg: var(--ab-c-bark-700);
   --sh-btn-ink: var(--ab-c-paper-50);
@@ -40,7 +40,7 @@ html.dark .site-home {
   --sh-muted: var(--ab-c-tan-200);
   --sh-faint: rgb(var(--ab-c-tan-200-rgb) / 0.62);
   --sh-line: rgb(var(--ab-c-tan-200-rgb) / 0.16);
-  --sh-accent: #e3a04a;
+  --sh-accent: var(--ab-c-amber-300);
   --sh-card: rgb(var(--ab-c-bark-850-rgb) / 0.6);
   --sh-btn-bg: var(--ab-c-cream-100);
   --sh-btn-ink: var(--ab-c-ink-900);
@@ -224,8 +224,8 @@ html.dark .site-home__phone {
   align-items: center;
   justify-content: center;
   padding-bottom: 8%;
-  background: #121c3d;
-  color: #f4efe2;
+  background: var(--ab-c-ink-900);
+  color: var(--ab-c-cream-100);
   text-align: center;
 }
 

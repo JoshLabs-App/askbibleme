@@ -79,7 +79,7 @@ export default function GlobalError({
             fontWeight: 600,
             color: "var(--ab-c-bark-850)",
             backgroundColor: "rgb(var(--ab-c-paper-50-rgb) / 0.88)",
-            border: "1px solid rgba(120,53,15,0.22)",
+            border: "1px solid rgba(154, 82, 6, 0.22)",
             textDecoration: "none",
           }}
         >

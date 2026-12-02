@@ -131,7 +131,7 @@ export function ExploreHomeContent({ exploreModulesBundle, featuredByLocale }: P
             className={
               user
                 ? "mt-1 mb-0 text-[13px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-ink-secondary)]"
-                : "mt-1 mb-0 text-[13px] text-[var(--ab-c-ember)] dark:text-[var(--ab-accent-ink)]"
+                : "mt-1 mb-0 text-[13px] text-[var(--ab-c-amber-800)] dark:text-[var(--ab-accent-ink)]"
             }
           >
             {greetingSubtitle}

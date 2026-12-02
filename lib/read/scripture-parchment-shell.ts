@@ -17,7 +17,7 @@ export const SCRIPTURE_PARCHMENT_SAFE_TOP_EFFECTIVE_VAR = "--app-shell-safe-top-
 
 /** 铺底 / 不支持透明顶栏时的兜底 */
 export const SCRIPTURE_PARCHMENT_THEME_COLOR = "#ecd9b9";
-export const SCRIPTURE_PARCHMENT_THEME_COLOR_DARK = "#1a1512";
+export const SCRIPTURE_PARCHMENT_THEME_COLOR_DARK = "#1C1410";
 
 /** 顶栏透明，让羊皮底延伸到状态栏下（Chrome 109+ / iOS 半透明顶栏） */
 export const SCRIPTURE_PARCHMENT_STATUS_BAR_THEME = "transparent";

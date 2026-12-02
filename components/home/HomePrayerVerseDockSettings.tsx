@@ -75,7 +75,7 @@ function IosSettingsSwitch({
       <span
         aria-hidden
         className={[
-          "pointer-events-none absolute left-[2px] top-[2px] h-[27px] w-[27px] rounded-full bg-white shadow-[0_3px_8px_rgba(0,0,0,0.12),0_1px_1px_rgba(0,0,0,0.14)] transition-transform motion-reduce:transition-none",
+          "pointer-events-none absolute left-[2px] top-[2px] h-[27px] w-[27px] rounded-full bg-white shadow-[0_3px_8px_rgb(var(--ab-c-black-rgb)/0.12),0_1px_1px_rgb(var(--ab-c-black-rgb)/0.14)] transition-transform motion-reduce:transition-none",
           checked ? "translate-x-[22px]" : "translate-x-0",
         ].join(" ")}
       />
@@ -171,7 +171,7 @@ export function HomePrayerVerseDockSettings({
   );
 
   const iosSelectClass =
-    "min-h-[44px] min-w-0 max-w-[60%] flex-1 cursor-pointer appearance-none truncate border-0 bg-transparent py-2.5 pr-6 text-right text-[17px] font-normal leading-snug text-[#007AFF] outline-none ring-0 focus:ring-0 dark:text-[#0A84FF]";
+    "min-h-[44px] min-w-0 max-w-[60%] flex-1 cursor-pointer appearance-none truncate border-0 bg-transparent py-2.5 pr-6 text-right text-[17px] font-normal leading-snug text-[var(--ab-c-amber-600)] outline-none ring-0 focus:ring-0 dark:text-[var(--ab-c-amber-300)]";
 
   /** 叠在深色实底浮层内时的选择器字色（对齐 iOS 暗色列表） */
   const iosSelectClassPopover =

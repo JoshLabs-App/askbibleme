@@ -81,7 +81,7 @@ export function ReadNtDeepRepeatStagesBelowToday({ onStageSet }: Props) {
           cycle: String(cycleDays),
         })}
       </p>
-      <p className="mt-1 text-sm leading-relaxed text-[var(--bc-read-faint,rgba(61,46,36,0.45))]">
+      <p className="mt-1 text-sm leading-relaxed text-[var(--bc-read-faint,rgba(62,51,40,0.45))]">
         {t("pages.read.ntDeepRepeatStagesBelowHint")}
       </p>
       <ul className="read-plan-play-ndr-stages__list mt-3 overflow-hidden rounded-xl border border-[var(--bc-read-border,rgba(92,64,48,0.14))]">
@@ -107,7 +107,7 @@ export function ReadNtDeepRepeatStagesBelowToday({ onStageSet }: Props) {
                 <span
                   className={[
                     "w-16 shrink-0 pt-0.5 text-[15px] font-semibold",
-                    isCurrent ? "text-[var(--bc-read-book)]" : "text-[var(--bc-read-faint,rgba(61,46,36,0.45))]",
+                    isCurrent ? "text-[var(--bc-read-book)]" : "text-[var(--bc-read-faint,rgba(62,51,40,0.45))]",
                   ].join(" ")}
                 >
                   {fmt(t("pages.read.ntDeepRepeatStageLabel"), { n: String(index + 1) })}

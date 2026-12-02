@@ -108,7 +108,7 @@ export function AboutPage() {
     <div className="narrow-parchment-root select-text">
         <header className="text-center">
           <div
-            className="mx-auto flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-[18px] border border-[var(--ab-border)] shadow-[0_8px_24px_-12px_rgba(15,40,60,0.14)]"
+            className="mx-auto flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-[18px] border border-[var(--ab-border)] shadow-[0_8px_24px_-12px_rgb(var(--ab-c-bark-800-rgb)/0.14)]"
             style={{ backgroundColor: LOGO_GOLD }}
           >
             <Image

@@ -2,7 +2,7 @@
 .nature-home-settings-select-menu {
   color-scheme: light;
   background-color: var(--ab-c-cream-100);
-  border-color: rgb(var(--ab-c-rust-700-rgb) / 0.42);
+  border-color: rgb(var(--ab-c-amber-800-rgb) / 0.42);
   box-shadow: 0 8px 24px rgb(var(--ab-c-ink-900-rgb) / 0.14);
 }
 

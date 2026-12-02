@@ -87,13 +87,13 @@
 }
 
 .read-plan-play-calendar__cell--today {
-  background: var(--ab-c-ember);
+  background: var(--ab-c-amber-600);
   color: var(--ab-c-paper-50);
   font-weight: 700;
 }
 
 .read-plan-play-calendar__cell--accent {
-  background: var(--brand-logo-background, #f5d547);
+  background: var(--brand-logo-background, var(--ab-c-gold));
   color: var(--ab-c-ink-900);
   font-weight: 700;
 }
@@ -117,7 +117,7 @@
 
 .dark .read-plan-play-calendar__month-title,
 .dark .read-plan-play-calendar__cell {
-  color: var(--bc-read-book, #e8dfd0);
+  color: var(--bc-read-book, var(--ab-c-cream-200));
 }
 
 .dark .read-plan-play-calendar__cell--today {

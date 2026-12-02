@@ -5,8 +5,8 @@ import {
 
 /** 与 App `HomeNatureScreen` `ambientIconColor` 一致 */
 export function ambientIconColor(selected: boolean, enabled: boolean): string {
-  if (!enabled) return "rgba(255,255,255,0.15)";
-  return selected ? "rgba(255,255,255,1)" : "rgba(255,255,255,0.3)";
+  if (!enabled) return "rgba(255, 255, 255, 0.15)";
+  return selected ? "rgba(255, 255, 255, 1)" : "rgba(255, 255, 255, 0.3)";
 }
 
 export function ambientStripContentWidth(count: number, edgePadPx = 22): number {

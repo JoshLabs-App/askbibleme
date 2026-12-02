@@ -16,7 +16,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  background: color-mix(in srgb, var(--ab-read-obsidian) 28%, transparent);
+  background: color-mix(in srgb, var(--ab-c-ink-900) 28%, transparent);
   opacity: 0;
   transition: opacity 0.28s ease;
   cursor: pointer;
@@ -39,7 +39,7 @@
   border-radius: 1rem 1rem 0 0;
   border: 1px solid var(--parchment-control-border, var(--ab-read-control-border));
   border-bottom: 0;
-  box-shadow: 0 -12px 40px color-mix(in srgb, var(--ab-read-obsidian) 14%, transparent);
+  box-shadow: 0 -12px 40px color-mix(in srgb, var(--ab-c-ink-900) 14%, transparent);
   transform: translateY(100%);
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
   overflow: hidden;
@@ -54,8 +54,8 @@
     border-bottom: 1px solid var(--parchment-control-border, var(--ab-read-control-border));
     bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px));
     max-height: min(72dvh, 620px);
-    box-shadow: 0 -8px 36px color-mix(in srgb, var(--ab-read-obsidian) 16%, transparent),
-      0 16px 48px color-mix(in srgb, var(--ab-read-obsidian) 10%, transparent);
+    box-shadow: 0 -8px 36px color-mix(in srgb, var(--ab-c-ink-900) 16%, transparent),
+      0 16px 48px color-mix(in srgb, var(--ab-c-ink-900) 10%, transparent);
     transform: translate(-50%, 100%);
   }
 
@@ -106,7 +106,7 @@
   font-size: 0.92rem;
   font-weight: 650;
   letter-spacing: 0.01em;
-  color: color-mix(in srgb, var(--ab-read-umber) 92%, transparent);
+  color: color-mix(in srgb, var(--ab-c-bark-700) 92%, transparent);
 }
 
 .read-chapter-jump-close {
@@ -119,10 +119,10 @@
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--ab-read-brass) 10%, transparent);
+  background: color-mix(in srgb, var(--ab-c-amber-800) 10%, transparent);
   font-size: 1.25rem;
   line-height: 1;
-  color: color-mix(in srgb, var(--ab-read-umber) 75%, transparent);
+  color: color-mix(in srgb, var(--ab-c-bark-700) 75%, transparent);
   cursor: pointer;
 }
 
@@ -135,7 +135,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.22rem 0.35rem;
   padding-bottom: 0.55rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--ab-read-brass) 14%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--ab-c-amber-800) 14%, transparent);
 }
 
 .read-chapter-jump-testament-group {
@@ -157,11 +157,11 @@
 }
 
 .read-chapter-jump-testament-label--old {
-  color: color-mix(in srgb, var(--ab-read-ot-strong) 70%, var(--ab-read-umber) 30%);
+  color: color-mix(in srgb, var(--ab-c-amber-800) 70%, var(--ab-c-bark-700) 30%);
 }
 
 .read-chapter-jump-testament-label--new {
-  color: color-mix(in srgb, var(--ab-read-nt-strong) 68%, var(--ab-read-umber) 32%);
+  color: color-mix(in srgb, var(--ab-c-amber-800) 68%, var(--ab-c-bark-700) 32%);
 }
 
 .read-chapter-jump-book {
@@ -179,23 +179,23 @@
 }
 
 .read-chapter-jump-book--old {
-  border-color: color-mix(in srgb, var(--ab-read-ot-accent) 22%, var(--ab-read-brass) 78%);
-  background: color-mix(in srgb, var(--ab-read-paper-warm) 90%, var(--ab-read-ot-amber) 10%);
+  border-color: color-mix(in srgb, var(--ab-c-amber-800) 22%, var(--ab-c-amber-800) 78%);
+  background: color-mix(in srgb, var(--ab-c-paper-50) 90%, var(--ab-c-amber-600) 10%);
 }
 
 .read-chapter-jump-book--new {
-  border-color: color-mix(in srgb, var(--ab-read-nt-accent) 20%, var(--ab-read-brass) 80%);
-  background: color-mix(in srgb, var(--ab-read-paper-warm) 90%, var(--ab-read-nt-ice) 10%);
+  border-color: color-mix(in srgb, var(--ab-c-amber-800) 20%, var(--ab-c-amber-800) 80%);
+  background: color-mix(in srgb, var(--ab-c-paper-50) 90%, var(--ab-c-amber-300) 10%);
 }
 
 .read-chapter-jump-book--old.read-chapter-jump-book--selected {
-  border-color: color-mix(in srgb, var(--ab-read-ot-accent) 48%, transparent);
-  background: color-mix(in srgb, var(--ab-read-ot-tint-light) 82%, var(--ab-read-ot-amber) 18%);
+  border-color: color-mix(in srgb, var(--ab-c-amber-800) 48%, transparent);
+  background: color-mix(in srgb, var(--ab-c-tan-150) 82%, var(--ab-c-amber-600) 18%);
 }
 
 .read-chapter-jump-book--new.read-chapter-jump-book--selected {
-  border-color: color-mix(in srgb, var(--ab-read-nt-accent) 44%, transparent);
-  background: color-mix(in srgb, var(--ab-read-nt-tint-light) 82%, var(--ab-read-nt-ice) 18%);
+  border-color: color-mix(in srgb, var(--ab-c-amber-800) 44%, transparent);
+  background: color-mix(in srgb, var(--ab-c-cream-200) 82%, var(--ab-c-amber-300) 18%);
 }
 
 .read-chapter-jump-book-num {
@@ -204,14 +204,14 @@
   font-size: 0.62rem;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-  color: color-mix(in srgb, var(--ab-read-bronze) 70%, transparent);
+  color: color-mix(in srgb, var(--ab-c-umber-500) 70%, transparent);
 }
 
 .read-chapter-jump-book-name {
   font-size: 0.72rem;
   font-weight: 550;
   line-height: 1.25;
-  color: color-mix(in srgb, var(--ab-read-umber) 90%, transparent);
+  color: color-mix(in srgb, var(--ab-c-bark-700) 90%, transparent);
 }
 
 .read-chapter-jump-chapters-wrap {
@@ -226,15 +226,15 @@
   margin: 0 0 0.35rem;
   font-size: 0.72rem;
   font-weight: 600;
-  color: color-mix(in srgb, var(--ab-read-bronze) 78%, transparent);
+  color: color-mix(in srgb, var(--ab-c-umber-500) 78%, transparent);
 }
 
 .read-chapter-jump-chapters-wrap--old .read-chapter-jump-chapters-label {
-  color: color-mix(in srgb, var(--ab-read-ot-strong) 62%, var(--ab-read-bronze) 38%);
+  color: color-mix(in srgb, var(--ab-c-amber-800) 62%, var(--ab-c-umber-500) 38%);
 }
 
 .read-chapter-jump-chapters-wrap--new .read-chapter-jump-chapters-label {
-  color: color-mix(in srgb, var(--ab-read-nt-strong) 58%, var(--ab-read-bronze) 42%);
+  color: color-mix(in srgb, var(--ab-c-amber-800) 58%, var(--ab-c-umber-500) 42%);
 }
 
 .read-chapter-jump-chapters {
@@ -255,7 +255,7 @@
   font-weight: 550;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  color: color-mix(in srgb, var(--ab-read-umber) 88%, transparent);
+  color: color-mix(in srgb, var(--ab-c-bark-700) 88%, transparent);
   text-decoration: none;
   border-radius: 5px;
   border: 1px solid var(--parchment-control-border, var(--ab-read-control-border));
@@ -263,25 +263,25 @@
 }
 
 .read-chapter-jump-chapter--current {
-  border-color: color-mix(in srgb, var(--ab-read-brass) 48%, transparent);
-  background: color-mix(in srgb, var(--ab-read-paper-tan) 82%, var(--ab-read-gold-soft) 18%);
+  border-color: color-mix(in srgb, var(--ab-c-amber-800) 48%, transparent);
+  background: color-mix(in srgb, var(--ab-c-tan-150) 82%, var(--ab-c-amber-300) 18%);
   font-weight: 650;
 }
 
 .read-chapter-jump-chapters-wrap--old .read-chapter-jump-chapter {
-  border-color: color-mix(in srgb, var(--ab-read-ot-accent) 20%, var(--ab-read-brass) 80%);
+  border-color: color-mix(in srgb, var(--ab-c-amber-800) 20%, var(--ab-c-amber-800) 80%);
 }
 
 .read-chapter-jump-chapters-wrap--old .read-chapter-jump-chapter--current {
-  border-color: color-mix(in srgb, var(--ab-read-ot-accent) 46%, transparent);
-  background: color-mix(in srgb, var(--ab-stage-pill-active-bg) 80%, var(--ab-read-ot-amber) 20%);
+  border-color: color-mix(in srgb, var(--ab-c-amber-800) 46%, transparent);
+  background: color-mix(in srgb, var(--ab-stage-pill-active-bg) 80%, var(--ab-c-amber-600) 20%);
 }
 
 .read-chapter-jump-chapters-wrap--new .read-chapter-jump-chapter {
-  border-color: color-mix(in srgb, var(--ab-read-nt-accent) 18%, var(--ab-read-brass) 82%);
+  border-color: color-mix(in srgb, var(--ab-c-amber-800) 18%, var(--ab-c-amber-800) 82%);
 }
 
 .read-chapter-jump-chapters-wrap--new .read-chapter-jump-chapter--current {
-  border-color: color-mix(in srgb, var(--ab-read-nt-accent) 42%, transparent);
-  background: color-mix(in srgb, var(--ab-read-nt-tint-light) 80%, var(--ab-read-nt-ice) 20%);
+  border-color: color-mix(in srgb, var(--ab-c-amber-800) 42%, transparent);
+  background: color-mix(in srgb, var(--ab-c-cream-200) 80%, var(--ab-c-amber-300) 20%);
 }

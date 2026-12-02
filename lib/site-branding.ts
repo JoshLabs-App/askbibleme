@@ -20,7 +20,7 @@ export type { SiteBrandingState } from "@/lib/site-branding-colors";
 const cwd = process.cwd();
 export const BRANDING_PUBLIC_DIR = path.resolve(cwd, "public", "branding");
 export const BRANDING_STATE_PATH = path.resolve(cwd, "data", "branding.json");
-export const DEFAULT_LOGO_TEXT_ACCENT = "#E5A525";
+export const DEFAULT_LOGO_TEXT_ACCENT = "#FFB101";
 
 const VALID_PRESET: Set<BrandPresetId> = new Set([...BRAND_PRESET_ORDER, "custom"]);
 

@@ -66,8 +66,8 @@ export function XPBar({ compact = false }: { compact?: boolean }) {
     <div className="flex flex-col" style={{ gap: compact ? 10 : 14 }}>
       <div className="flex items-center">
         <div className="flex flex-1 flex-col items-center gap-0.5">
-          <span className="text-[22px] font-bold tabular-nums text-[#4F7A54]">{calmDays}</span>
-          <span className="text-[11.5px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
+          <span className="text-[22px] font-bold tabular-nums text-[var(--ab-c-amber-800)] dark:text-[var(--ab-c-amber-300)]">{calmDays}</span>
+          <span className="text-[11.5px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-500)]">
             {pickCopy("安静相伴 (天)", "Quiet Days", locale)}
           </span>
         </div>
@@ -76,17 +76,17 @@ export function XPBar({ compact = false }: { compact?: boolean }) {
           <span className="text-[22px] font-bold tabular-nums text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-cream-200)]">
             {snap.chaptersReadCount}
           </span>
-          <span className="text-[11.5px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
+          <span className="text-[11.5px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-500)]">
             {pickCopy("已读章节", "Chapters Read", locale)}
           </span>
         </div>
         <span className="h-8 w-[1px] bg-[var(--ab-c-tan-200)] dark:bg-[var(--ab-c-bark-700)]" aria-hidden />
         <div className="flex flex-1 flex-col items-center gap-0.5">
           <span className="tabular-nums">
-            <strong className="text-[22px] font-bold text-[var(--ab-c-ember)]">{sealCount}</strong>
-            <span className="text-[12.5px] font-bold text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]"> /66</span>
+            <strong className="text-[22px] font-bold text-[var(--ab-c-amber-800)] dark:text-[var(--ab-c-amber-300)]">{sealCount}</strong>
+            <span className="text-[12.5px] font-bold text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-500)]"> /66</span>
           </span>
-          <span className="text-[11.5px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
+          <span className="text-[11.5px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-500)]">
             {pickCopy("书卷火漆印", "Book Seals", locale)}
           </span>
         </div>

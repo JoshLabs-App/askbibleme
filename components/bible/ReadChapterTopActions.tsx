@@ -76,7 +76,7 @@ export function ReadChapterTopActions() {
             <span className="truncate">
               {currentBookLabel} {route.chapter}
             </span>
-            <span className="text-[10px] font-bold text-[var(--ab-c-ember)] dark:text-[var(--ab-c-gold)]" aria-hidden>
+            <span className="text-[10px] font-bold text-[var(--ab-c-amber-800)] dark:text-[var(--ab-c-gold)]" aria-hidden>
               ▾
             </span>
           </button>

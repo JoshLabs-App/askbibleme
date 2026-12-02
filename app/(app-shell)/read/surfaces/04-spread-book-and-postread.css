@@ -1,8 +1,8 @@
 /* 读后经文辅助：左自己探索 / 右查阅资料（始终左右双栏） */
 .read-chapter-post-reading-editions {
-  --post-reading-discover: var(--ab-read-discover);
+  --post-reading-discover: var(--ab-c-amber-800);
   --post-reading-discover-border: color-mix(in srgb, var(--post-reading-discover) 26%, transparent);
-  --post-reading-consult: var(--ab-read-consult);
+  --post-reading-consult: var(--ab-c-amber-800);
   --post-reading-consult-border: color-mix(in srgb, var(--post-reading-consult) 26%, transparent);
   /* 卡片底：羊皮卷图按卡片宽高拉伸铺满（不用白底） */
   --post-reading-panel-bg: var(--read-parchment-bg-image);
@@ -64,7 +64,7 @@
     font-weight: 600;
     letter-spacing: 0.06em;
     line-height: 1.2;
-    color: var(--ab-read-paper-bright);
+    color: var(--ab-c-paper-50);
     cursor: pointer;
     transition:
       background 0.15s ease,
@@ -143,7 +143,7 @@
     font-size: 0.96rem;
     font-weight: 700;
     letter-spacing: 0.1em;
-    color: color-mix(in srgb, var(--ab-read-espresso) 88%, transparent);
+    color: color-mix(in srgb, var(--ab-c-ink-900) 88%, transparent);
   }
 
   .dark .read-chapter-post-reading-editions-spread-section {
@@ -151,7 +151,7 @@
   }
 
   .dark .read-chapter-post-reading-editions-spread-section-label {
-    color: color-mix(in srgb, var(--ab-read-cream) 92%, transparent);
+    color: color-mix(in srgb, var(--ab-c-cream-100) 92%, transparent);
   }
 
   .read-chapter-post-reading-editions--spread .read-chapter-post-reading-editions-panels .read-chapter-info-edition-invite,
@@ -210,7 +210,7 @@
   font-weight: 600;
   letter-spacing: 0.05em;
   line-height: 1.35;
-  color: color-mix(in srgb, var(--ab-read-espresso) 94%, transparent);
+  color: color-mix(in srgb, var(--ab-c-ink-900) 94%, transparent);
 }
 
 .read-chapter-post-reading-editions-heading-rule {
@@ -225,7 +225,7 @@
 .read-chapter-post-reading-editions-heading-rule-line {
   flex: 1;
   height: 1px;
-  background: color-mix(in srgb, var(--ab-read-walnut) 28%, transparent);
+  background: color-mix(in srgb, var(--ab-c-bark-700) 28%, transparent);
 }
 
 .read-chapter-post-reading-editions-heading-leaf {
@@ -234,11 +234,11 @@
 }
 
 .dark .read-chapter-post-reading-editions-heading-text {
-  color: color-mix(in srgb, var(--ab-read-cream) 92%, transparent);
+  color: color-mix(in srgb, var(--ab-c-cream-100) 92%, transparent);
 }
 
 .dark .read-chapter-post-reading-editions-heading-rule-line {
-  background: color-mix(in srgb, var(--ab-read-vellum) 25%, transparent);
+  background: color-mix(in srgb, var(--ab-c-cream-200) 25%, transparent);
 }
 
 .read-chapter-post-reading-editions-board-wrap {

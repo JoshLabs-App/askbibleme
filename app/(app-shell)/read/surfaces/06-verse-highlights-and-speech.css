@@ -12,17 +12,17 @@
   margin-inline: -0.35rem;
   padding: 0.25rem 0.35rem 0.4rem;
   border-radius: 0.4rem;
-  background-color: color-mix(in srgb, var(--ab-read-ochre) 20%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ab-read-mahogany) 28%, transparent);
+  background-color: color-mix(in srgb, var(--ab-c-amber-800) 20%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ab-c-umber-700) 28%, transparent);
 }
 
 .dark .read-chapter-verse.read-chapter-verse--search-focus {
-  background-color: color-mix(in srgb, var(--ab-read-vellum) 12%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ab-read-vellum) 18%, transparent);
+  background-color: color-mix(in srgb, var(--ab-c-cream-200) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ab-c-cream-200) 18%, transparent);
 }
 
 .read-chapter-verse-search-keyword {
-  color: color-mix(in srgb, var(--ab-read-ochre) 96%, var(--ab-read-mahogany));
+  color: color-mix(in srgb, var(--ab-c-amber-800) 96%, var(--ab-c-umber-700));
   font-weight: 700;
   /* 整节框去掉后只剩关键词这一处标记，和 App 同一种 LOGO 黄，淡了看不出来 */
   background: color-mix(in srgb, var(--ab-logo-gold) 45%, transparent);
@@ -33,7 +33,7 @@
 }
 
 .dark .read-chapter-verse-search-keyword {
-  color: color-mix(in srgb, var(--ab-read-gold-soft) 88%, var(--ab-read-vellum));
+  color: color-mix(in srgb, var(--ab-c-amber-300) 88%, var(--ab-c-cream-200));
 }
 
 /* 金句：字下色带（按行断开），非整节块底 */
@@ -44,8 +44,8 @@
   background-image: linear-gradient(
     180deg,
     transparent 0.4em,
-    color-mix(in srgb, var(--ab-read-gold-soft) 16%, transparent) 0.4em,
-    color-mix(in srgb, var(--ab-read-gold-soft) 16%, transparent) calc(100% - 0.1em),
+    color-mix(in srgb, var(--ab-c-amber-300) 16%, transparent) 0.4em,
+    color-mix(in srgb, var(--ab-c-amber-300) 16%, transparent) calc(100% - 0.1em),
     transparent calc(100% - 0.1em)
   );
 }
@@ -54,8 +54,8 @@
   background-image: linear-gradient(
     180deg,
     transparent 0.4em,
-    color-mix(in srgb, var(--ab-read-peach-glow) 12%, transparent) 0.4em,
-    color-mix(in srgb, var(--ab-read-peach-glow) 12%, transparent) calc(100% - 0.1em),
+    color-mix(in srgb, var(--ab-c-amber-300) 12%, transparent) 0.4em,
+    color-mix(in srgb, var(--ab-c-amber-300) 12%, transparent) calc(100% - 0.1em),
     transparent calc(100% - 0.1em)
   );
 }
@@ -68,8 +68,8 @@
   background-image: linear-gradient(
     180deg,
     transparent 0.4em,
-    color-mix(in srgb, var(--ab-read-bookmark-gold) 32%, transparent) 0.4em,
-    color-mix(in srgb, var(--ab-read-bookmark-gold) 32%, transparent) calc(100% - 0.1em),
+    color-mix(in srgb, var(--ab-c-gold) 32%, transparent) 0.4em,
+    color-mix(in srgb, var(--ab-c-gold) 32%, transparent) calc(100% - 0.1em),
     transparent calc(100% - 0.1em)
   );
 }
@@ -78,8 +78,8 @@
   background-image: linear-gradient(
     180deg,
     transparent 0.4em,
-    color-mix(in srgb, var(--ab-read-bookmark-gold) 26%, transparent) 0.4em,
-    color-mix(in srgb, var(--ab-read-bookmark-gold) 26%, transparent) calc(100% - 0.1em),
+    color-mix(in srgb, var(--ab-c-gold) 26%, transparent) 0.4em,
+    color-mix(in srgb, var(--ab-c-gold) 26%, transparent) calc(100% - 0.1em),
     transparent calc(100% - 0.1em)
   );
 }
@@ -136,7 +136,7 @@
   font: inherit;
   color: inherit;
   cursor: pointer;
-  border-bottom: 1px dashed color-mix(in srgb, var(--ab-read-mahogany) 28%, transparent);
+  border-bottom: 1px dashed color-mix(in srgb, var(--ab-c-umber-700) 28%, transparent);
   border-radius: 2px;
 }
 
@@ -146,14 +146,14 @@
 
 .read-chapter-verse--selected,
 .read-chapter-verse-inline-chunk--selected {
-  background: color-mix(in srgb, var(--ab-read-sepia) 10%, transparent);
+  background: color-mix(in srgb, var(--ab-c-amber-800) 10%, transparent);
   border-radius: 0.35rem;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
 
 .read-chapter-verse-num--selected {
-  color: color-mix(in srgb, var(--ab-read-sepia) 88%, currentColor);
+  color: color-mix(in srgb, var(--ab-c-amber-800) 88%, currentColor);
 }
 
 .read-chapter-highlight-bar {
@@ -169,7 +169,7 @@
   padding: 0.55rem 0.75rem;
   border-radius: 1rem;
   border: 1px solid var(--parchment-control-border, var(--ab-read-control-border));
-  box-shadow: 0 8px 28px color-mix(in srgb, var(--ab-read-espresso) 14%, transparent);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--ab-c-ink-900) 14%, transparent);
 }
 
 .dark .read-chapter-highlight-bar {
@@ -180,11 +180,11 @@
   flex-shrink: 0;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--ab-read-mahogany);
+  color: var(--ab-c-umber-700);
 }
 
 .dark .read-chapter-highlight-bar-title {
-  color: var(--ab-read-vellum);
+  color: var(--ab-c-cream-200);
 }
 
 .read-chapter-highlight-colors {
@@ -202,17 +202,17 @@
   border: 2px solid transparent;
   cursor: pointer;
   background-color: rgb(var(--vh-rgb, 255 177 3) / var(--vh-a, 0.45));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ab-read-espresso) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ab-c-ink-900) 14%, transparent);
 }
 
 .dark .read-chapter-highlight-color-chip {
   background-color: rgb(var(--vh-rgb, 255 177 3) / var(--vh-a-dark, 0.28));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ab-read-cream) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ab-c-cream-100) 18%, transparent);
 }
 
 .read-chapter-highlight-color-chip--active {
-  border-color: color-mix(in srgb, var(--ab-read-espresso) 72%, transparent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ab-read-paper-bright) 90%, transparent);
+  border-color: color-mix(in srgb, var(--ab-c-ink-900) 72%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ab-c-paper-50) 90%, transparent);
 }
 
 .read-chapter-highlight-done {
@@ -221,10 +221,10 @@
   padding: 0 0.75rem;
   border-radius: 999px;
   border: 0;
-  background: var(--ab-read-mahogany);
+  background: var(--ab-c-umber-700);
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--ab-read-paper-bright);
+  color: var(--ab-c-paper-50);
   cursor: pointer;
 }
 
@@ -243,7 +243,7 @@
   position: absolute;
   inset: 0;
   border: 0;
-  background: color-mix(in srgb, var(--ab-read-espresso) 38%, transparent);
+  background: color-mix(in srgb, var(--ab-c-ink-900) 38%, transparent);
   cursor: pointer;
 }
 
@@ -254,7 +254,7 @@
   padding: 0.85rem 0.75rem 0.65rem;
   border-radius: 1rem;
   border: 1px solid var(--parchment-control-border, var(--ab-read-control-border));
-  box-shadow: 0 12px 40px color-mix(in srgb, var(--ab-read-espresso) 18%, transparent);
+  box-shadow: 0 12px 40px color-mix(in srgb, var(--ab-c-ink-900) 18%, transparent);
 }
 
 .dark .read-chapter-verse-action-sheet {
@@ -266,11 +266,11 @@
   padding: 0 0.35rem;
   font-size: 0.9375rem;
   font-weight: 600;
-  color: var(--ab-read-mahogany);
+  color: var(--ab-c-umber-700);
 }
 
 .dark .read-chapter-verse-action-title {
-  color: var(--ab-read-vellum);
+  color: var(--ab-c-cream-200);
 }
 
 .read-chapter-verse-action-btn {
@@ -284,12 +284,12 @@
   text-align: left;
   font-size: 0.9375rem;
   font-weight: 500;
-  color: var(--ab-read-umber);
+  color: var(--ab-c-bark-700);
   cursor: pointer;
 }
 
 .read-chapter-verse-action-btn--muted {
-  color: color-mix(in srgb, var(--ab-read-mahogany) 62%, transparent);
+  color: color-mix(in srgb, var(--ab-c-umber-700) 62%, transparent);
   background: transparent;
 }
 
@@ -306,7 +306,7 @@
   padding: 0.65rem 0.75rem 0.75rem;
   border-radius: 1rem;
   border: 1px solid var(--parchment-control-border, var(--ab-read-control-border));
-  box-shadow: 0 8px 28px color-mix(in srgb, var(--ab-read-espresso) 14%, transparent);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--ab-c-ink-900) 14%, transparent);
 }
 
 .dark .read-chapter-selection-bar {
@@ -318,11 +318,11 @@
   font-size: 0.8125rem;
   font-weight: 600;
   text-align: center;
-  color: color-mix(in srgb, var(--ab-read-mahogany) 86%, transparent);
+  color: color-mix(in srgb, var(--ab-c-umber-700) 86%, transparent);
 }
 
 .dark .read-chapter-selection-bar-title {
-  color: color-mix(in srgb, var(--ab-read-taupe-light) 86%, transparent);
+  color: color-mix(in srgb, var(--ab-c-tan-200) 86%, transparent);
 }
 
 .read-chapter-selection-actions {
@@ -338,7 +338,7 @@
   padding: 0.68rem 0.7rem;
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--ab-read-umber);
+  color: var(--ab-c-bark-700);
   cursor: pointer;
 }
 
@@ -347,7 +347,7 @@
 }
 
 .dark .read-chapter-selection-btn {
-  color: var(--ab-read-vellum);
+  color: var(--ab-c-cream-200);
 }
 
 .dark .read-chapter-selection-btn--primary {
@@ -355,8 +355,8 @@
 }
 
 .dark .read-chapter-verse-action-btn {
-  color: var(--ab-read-vellum);
-  background: color-mix(in srgb, var(--ab-read-vellum) 8%, transparent);
+  color: var(--ab-c-cream-200);
+  background: color-mix(in srgb, var(--ab-c-cream-200) 8%, transparent);
 }
 
 .read-verse-bookmark-feedback {
@@ -372,8 +372,8 @@
   font-weight: 500;
   line-height: 1.35;
   text-align: center;
-  color: var(--ab-read-paper-warm);
-  background: color-mix(in srgb, var(--ab-read-espresso) 88%, transparent);
+  color: var(--ab-c-paper-50);
+  background: color-mix(in srgb, var(--ab-c-ink-900) 88%, transparent);
   pointer-events: none;
   animation: read-verse-bookmark-feedback-in 0.16s ease-out;
 }
@@ -396,7 +396,7 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  color: color-mix(in srgb, var(--ab-read-mahogany) 72%, transparent);
+  color: color-mix(in srgb, var(--ab-c-umber-700) 72%, transparent);
 }
 
 /* 试点：推断的「神谕引语」略强调，避免与正文对比过强 */
@@ -422,5 +422,5 @@
 }
 
 .dark .read-chapter-verse-num {
-  color: color-mix(in srgb, var(--ab-read-sand-light) 72%, transparent);
+  color: color-mix(in srgb, var(--ab-c-cream-200) 72%, transparent);
 }

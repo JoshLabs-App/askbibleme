@@ -177,7 +177,7 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
         {limit != null && entries.length > limit ? (
           <Link
             href="/read/favorites"
-            className="text-[13px] font-semibold text-[var(--ab-c-ember)] no-underline"
+            className="text-[13px] font-semibold text-[var(--ab-c-amber-800)] no-underline"
           >
             {pickCopy(`全部 (${entries.length}) ›`, `All (${entries.length}) ›`, locale)}
           </Link>
@@ -210,7 +210,7 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
       </div>
 
       {displayed.length === 0 ? (
-        <p className="m-0 py-1.5 text-[13.5px] leading-relaxed text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
+        <p className="m-0 py-1.5 text-[13.5px] leading-relaxed text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-500)]">
           {pickCopy(
             "阅读时双击经文收藏，或长按经文点选四色颜料，都会安静收在这里。",
             "Double-tap a verse to save, or long-press to highlight in four antique pigments.",
@@ -236,7 +236,7 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
                   href={`/read/${encodeURIComponent(entry.bookId)}/${entry.chapter}?verse=${entry.verse}`}
                   className="min-w-0 flex-1 text-inherit no-underline"
                 >
-                  <span className="block text-[12.5px] font-semibold text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
+                  <span className="block text-[12.5px] font-semibold text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-500)]">
                     {bookDisplay} {entry.chapter}:{entry.verse} · {trLabel}
                   </span>
                   {entry.text ? (
@@ -257,7 +257,7 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
                           text: entry.text,
                         })
                       }
-                      className="border-0 bg-transparent px-1.5 py-1 text-[12px] text-[var(--ab-c-umber-500)] hover:text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-sand-400)]"
+                      className="border-0 bg-transparent px-1.5 py-1 text-[12px] text-[var(--ab-c-umber-500)] hover:text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-sand-500)]"
                     >
                       {pickCopy("书签图", "Card", locale)}
                     </button>
@@ -308,7 +308,7 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
                         },
                       });
                     }}
-                    className="border-0 bg-transparent px-1.5 py-0.5 text-[14px] text-[#9A8670] hover:text-[#A63D33]"
+                    className="border-0 bg-transparent px-1.5 py-0.5 text-[14px] text-[var(--ab-c-sand-500)] hover:text-[var(--ab-status-danger)]"
                   >
                     ×
                   </button>
@@ -329,7 +329,7 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
                 undoState.restore();
                 setUndoState(null);
               }}
-              className="border-0 bg-transparent font-bold text-[#FFC94D]"
+              className="border-0 bg-transparent font-bold text-[var(--ab-c-amber-300)]"
             >
               {pickCopy("撤销", "Undo", locale)}
             </button>

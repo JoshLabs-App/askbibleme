@@ -42,7 +42,7 @@ export function ReadYearDayTimeline({ completedDates = [] }: Props) {
         return (
           <span
             key={`${range.startDay}-${range.endDay}`}
-            className="read-bible-year-timeline-read-range absolute top-1/2 h-[5px] -translate-y-1/2 rounded-full bg-[#E8A017]"
+            className="read-bible-year-timeline-read-range absolute top-1/2 h-[5px] -translate-y-1/2 rounded-full bg-[var(--ab-c-gold)]"
             style={{ left: `${drawLeft * 100}%`, width: `${drawW * 100}%` }}
             aria-hidden
           />

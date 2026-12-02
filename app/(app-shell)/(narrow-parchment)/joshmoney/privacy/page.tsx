@@ -189,7 +189,7 @@ export default function JoshMoneyPrivacyPage() {
   return (
     <NarrowParchmentChrome>
       <div className="narrow-parchment-root select-text">
-        <header className="border-b border-ab-rust-700/[0.12] pb-8 text-center">
+        <header className="border-b border-ab-amber-800/[0.12] pb-8 text-center">
           <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ab-umber-700/[0.55]">
             Privacy Policy · 隐私政策
           </p>
@@ -231,7 +231,7 @@ export default function JoshMoneyPrivacyPage() {
             </div>
           </div>
 
-          <hr className="border-ab-rust-700/[0.12]" />
+          <hr className="border-ab-amber-800/[0.12]" />
 
           <div id="en" className="scroll-mt-8">
             <h2 className="font-serif text-[1.35rem] font-medium tracking-[0.02em] text-[var(--ab-c-bark-850)]">

@@ -248,11 +248,11 @@ function ReadChapterCompletionPlanPanel({
 
   return (
     <>
-      <section className="read-chapter-completion-plan mx-auto mt-10 w-full max-w-[360px] rounded-2xl border border-ab-umber-500/[0.34] bg-ab-paper-50/[0.95] px-4 py-4 text-center shadow-[0_5px_14px_rgba(58,39,24,0.14)] dark:border-stone-600/35 dark:bg-stone-900/90">
-        <p className="text-[clamp(1.75rem,5vw,2.125rem)] font-bold leading-tight text-[#2A170A] dark:text-stone-50">
+      <section className="read-chapter-completion-plan mx-auto mt-10 w-full max-w-[360px] rounded-2xl border border-ab-umber-500/[0.34] bg-ab-paper-50/[0.95] px-4 py-4 text-center shadow-[0_5px_14px_rgb(var(--ab-c-bark-700-rgb)/0.14)] dark:border-stone-600/35 dark:bg-stone-900/90">
+        <p className="text-[clamp(1.75rem,5vw,2.125rem)] font-bold leading-tight text-[var(--ab-c-bark-800)] dark:text-stone-50">
           {displayName || (isEnglishDisplay ? "Friend" : localeZhText("你"))}
         </p>
-        <p className="mt-0.5 text-[clamp(1.25rem,3.5vw,1.5rem)] font-bold leading-snug text-[#2A170A] dark:text-stone-100">
+        <p className="mt-0.5 text-[clamp(1.25rem,3.5vw,1.5rem)] font-bold leading-snug text-[var(--ab-c-bark-800)] dark:text-stone-100">
           {isEnglishDisplay ? "Great job! This chapter is complete." : localeZhText("非常好！本章已完成")}
         </p>
 
@@ -281,7 +281,7 @@ function ReadChapterCompletionPlanPanel({
                   className={[
                     "flex min-h-[38px] flex-1 items-center justify-between gap-2 py-1 text-[18px] font-medium leading-snug",
                     done
-                      ? "text-[#6A5B49] line-through dark:text-stone-400"
+                      ? "text-[var(--ab-c-umber-500)] line-through dark:text-stone-400"
                       : "text-ab-bark-850 dark:text-stone-100",
                   ].join(" ")}
                 >
@@ -299,7 +299,7 @@ function ReadChapterCompletionPlanPanel({
           {nextTarget ? (
             <Link
               href={readingPlanChapterHref(nextTarget.bookId, nextTarget.chapter, true)}
-              className="inline-flex min-h-[54px] w-full items-center justify-center rounded-[14px] border border-[rgba(181,124,0,0.9)] px-3 py-3 text-[18px] font-semibold text-[#2C1B0F]"
+              className="inline-flex min-h-[54px] w-full items-center justify-center rounded-[14px] border border-[rgb(var(--ab-c-amber-300-rgb)/0.9)] px-3 py-3 text-[18px] font-semibold text-[var(--ab-c-bark-850)]"
               style={{ backgroundColor: LOGO_YELLOW }}
             >
               {isEnglishDisplay ? "Continue Plan..." : localeZhText("继续计划……")}
@@ -378,7 +378,7 @@ function ReadChapterCompletionPlanPanel({
               <Link
                 href="/read"
                 onClick={() => setCelebrateVisible(false)}
-                className="inline-flex min-h-[54px] w-full items-center justify-center rounded-[14px] border border-[rgba(181,124,0,0.9)] px-3 py-3 text-[18px] font-semibold text-[#2C1B0F]"
+                className="inline-flex min-h-[54px] w-full items-center justify-center rounded-[14px] border border-[rgb(var(--ab-c-amber-300-rgb)/0.9)] px-3 py-3 text-[18px] font-semibold text-[var(--ab-c-bark-850)]"
                 style={{ backgroundColor: LOGO_YELLOW }}
               >
                 {isEnglishDisplay ? "Back to Home" : localeZhText("回到读经首页")}
@@ -452,7 +452,7 @@ export function ReadChapterCompletionSection({ bookId, chapter }: Props) {
     <div className="read-chapter-completion-section">
       {completed ? (
         <>
-          <div className="mx-auto mt-8 flex max-w-[360px] items-center justify-center gap-2 text-[#6E835E]">
+          <div className="mx-auto mt-8 flex max-w-[360px] items-center justify-center gap-2 text-[var(--ab-status-ok)]">
             <span aria-hidden className="inline-flex">
               <ShellMaterialCommunityIcon name="check-circle" size={20} color="currentColor" />
             </span>

@@ -93,7 +93,7 @@
   margin-top: 1.5rem;
   overflow: hidden;
   border-radius: var(--ab-radius-card);
-  border: 1px solid rgb(var(--ab-c-rust-700-rgb) / 0.28);
+  border: 1px solid rgb(var(--ab-c-amber-800-rgb) / 0.28);
   background: rgb(var(--ab-c-paper-50-rgb) / 0.38);
 }
 
@@ -104,7 +104,7 @@
 
 .prayer-on-parchment .figure-parchment-group {
   padding: 14px 16px 16px;
-  border-top: 1px solid rgb(var(--ab-c-rust-700-rgb) / 0.22);
+  border-top: 1px solid rgb(var(--ab-c-amber-800-rgb) / 0.22);
 }
 
 .prayer-on-parchment .figure-parchment-group:first-child {
@@ -176,7 +176,7 @@
   font-weight: 600;
   color: var(--ab-c-ink-900);
   text-decoration: underline;
-  text-decoration-color: rgb(var(--ab-c-rust-700-rgb) / 0.38);
+  text-decoration-color: rgb(var(--ab-c-amber-800-rgb) / 0.38);
   text-underline-offset: 0.22em;
   cursor: pointer;
 }
@@ -222,8 +222,8 @@
 .prayer-on-parchment .figure-parchment-sub {
   margin-top: 4px;
   border-radius: 12px;
-  border: 1px solid rgb(var(--ab-c-rust-700-rgb) / 0.14);
-  background: rgb(var(--ab-c-rust-700-rgb) / 0.06);
+  border: 1px solid rgb(var(--ab-c-amber-800-rgb) / 0.14);
+  background: rgb(var(--ab-c-amber-800-rgb) / 0.06);
   padding: 10px 12px;
 }
 
@@ -252,7 +252,7 @@
   font-weight: 600;
   color: var(--ab-c-ink-900);
   text-decoration: underline;
-  text-decoration-color: rgb(var(--ab-c-rust-700-rgb) / 0.38);
+  text-decoration-color: rgb(var(--ab-c-amber-800-rgb) / 0.38);
   text-underline-offset: 0.22em;
 }
 

@@ -70,13 +70,13 @@ export const BRAND_PRESET_CANVAS: Record<Exclude<BrandPresetId, "custom">, strin
 /** 读经羊皮（默认）：与 `--read-parchment-bg-canvas` 白天一致 */
 export const DEFAULT_BRAND_COLORS: BrandColors = {
   canvas: READ_PARCHMENT_CANVAS_LIGHT,
-  surface: "#F5EBE0",
-  border: "#C9A672",
+  surface: "#F4EBE1",
+  border: "#9E8E78",
   muted: "#5C4030",
   ink: "#1C1410",
-  sand: "#9C7447",
-  appLight: "#F7F3E9",
-  appDark: "#5B4636",
+  sand: "#75614B",
+  appLight: "#FAF5EC",
+  appDark: "#5C4030",
   ...ADMIN_WARM,
 };
 

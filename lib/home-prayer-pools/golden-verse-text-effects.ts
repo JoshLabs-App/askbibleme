@@ -4,8 +4,8 @@ const MR = "motion-reduce:[text-shadow:none]";
 
 /** 金句字效只用三种色板颜色：暖白亮边、深棕暗影、赭色柔光，各档只调透明度（D-278）。 */
 const glint = (a: number) => `rgb(var(--ab-c-paper-50-rgb) / ${a})`;
-const shade = (a: number) => `rgb(var(--ab-c-rust-950-rgb) / ${a})`;
-const bloom = (a: number) => `rgb(var(--ab-c-rust-575-rgb) / ${a})`;
+const shade = (a: number) => `rgb(var(--ab-c-ink-900-rgb) / ${a})`;
+const bloom = (a: number) => `rgb(var(--ab-c-amber-800-rgb) / ${a})`;
 
 export type GoldenVerseTextShadowTier = "primary" | "secondary" | "ref";
 

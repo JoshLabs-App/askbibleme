@@ -111,7 +111,7 @@
   gap: 0.375rem;
   min-height: 2.125rem;
   border-radius: 6px;
-  border: 1px solid var(--parchment-control-border, rgb(var(--ab-c-rust-700-rgb) / 0.28));
+  border: 1px solid var(--parchment-control-border, rgb(var(--ab-c-amber-800-rgb) / 0.28));
   background: var(--parchment-control-fill, rgb(var(--ab-c-paper-50-rgb) / 0.52));
   padding: 0.4375rem 0.625rem;
   text-align: left;
@@ -165,7 +165,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: 6px;
-  border: 1px solid var(--parchment-control-border, rgb(var(--ab-c-rust-700-rgb) / 0.28));
+  border: 1px solid var(--parchment-control-border, rgb(var(--ab-c-amber-800-rgb) / 0.28));
   background-color: var(--parchment-control-fill-strong, rgb(var(--ab-c-paper-50-rgb) / 0.96));
   background-image: none;
   box-shadow: 0 8px 24px rgb(var(--ab-c-ink-900-rgb) / 0.12);
@@ -236,8 +236,8 @@
   display: block;
   width: 0.45rem;
   height: 0.25rem;
-  border-bottom: 1.5px solid color-mix(in srgb, #3d2a10 88%, transparent);
-  border-left: 1.5px solid color-mix(in srgb, #3d2a10 88%, transparent);
+  border-bottom: 1.5px solid color-mix(in srgb, var(--ab-c-bark-700) 88%, transparent);
+  border-left: 1.5px solid color-mix(in srgb, var(--ab-c-bark-700) 88%, transparent);
   transform: rotate(-45deg) translateY(-1px);
   opacity: 0;
 }
@@ -257,8 +257,8 @@
 }
 
 .dark .read-bible-settings-select__check::after {
-  border-bottom-color: var(--ab-c-gold-300);
-  border-left-color: var(--ab-c-gold-300);
+  border-bottom-color: var(--ab-c-gold);
+  border-left-color: var(--ab-c-gold);
 }
 
 .read-bible-settings-select__option-label {

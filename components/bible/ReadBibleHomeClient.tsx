@@ -109,7 +109,7 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
       {lastRead ? (
         <Link
           href={`/read/${encodeURIComponent(lastRead.bookId)}/${lastRead.chapter}`}
-          className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-ab-ember/30 bg-ab-paper-50/95 px-3.5 py-2.5 no-underline shadow-sm transition hover:border-ab-ember/55 dark:border-ab-amber-300/30 dark:bg-ab-bark-850"
+          className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-ab-amber-600/30 bg-ab-paper-50/95 px-3.5 py-2.5 no-underline shadow-sm transition hover:border-ab-amber-600/55 dark:border-ab-amber-300/30 dark:bg-ab-bark-850"
         >
           <div className="flex min-w-0 items-center gap-2">
             <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ab-accent)]" aria-hidden />
@@ -119,7 +119,7 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
                 : pickCopy(`继续上次阅读：${lastRead.bookName} 第 ${lastRead.chapter} 章`, "", locale)}
             </span>
           </div>
-          <span className="shrink-0 text-[13px] font-semibold text-[var(--ab-c-ember)] dark:text-[var(--ab-c-amber-300)]">›</span>
+          <span className="shrink-0 text-[13px] font-semibold text-[var(--ab-c-amber-800)] dark:text-[var(--ab-c-amber-300)]">›</span>
         </Link>
       ) : null}
 

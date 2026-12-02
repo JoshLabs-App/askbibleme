@@ -6,7 +6,7 @@
   align-items: stretch;
   column-gap: 0;
   width: 100%;
-  border: 1px solid color-mix(in srgb, var(--ab-read-walnut) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ab-c-bark-700) 16%, transparent);
   border-radius: 0.75rem;
   background-color: var(--post-reading-panel-bg-canvas);
   background-image: var(--post-reading-panel-bg);
@@ -14,8 +14,8 @@
   background-position: center;
   background-size: 100% 100%;
   box-shadow:
-    0 1px 0 color-mix(in srgb, var(--ab-read-paper-bright) 35%, transparent) inset,
-    0 6px 20px color-mix(in srgb, var(--ab-read-espresso) 10%, transparent);
+    0 1px 0 color-mix(in srgb, var(--ab-c-paper-50) 35%, transparent) inset,
+    0 6px 20px color-mix(in srgb, var(--ab-c-ink-900) 10%, transparent);
   overflow: hidden;
 }
 
@@ -31,14 +31,14 @@
   background: linear-gradient(
     to right,
     transparent,
-    color-mix(in srgb, var(--ab-read-walnut) 10%, transparent) 46%,
-    color-mix(in srgb, var(--ab-read-walnut) 18%, transparent) 50%,
-    color-mix(in srgb, var(--ab-read-walnut) 10%, transparent) 54%,
+    color-mix(in srgb, var(--ab-c-bark-700) 10%, transparent) 46%,
+    color-mix(in srgb, var(--ab-c-bark-700) 18%, transparent) 50%,
+    color-mix(in srgb, var(--ab-c-bark-700) 10%, transparent) 54%,
     transparent
   );
   box-shadow:
-    -6px 0 14px color-mix(in srgb, var(--ab-read-espresso) 12%, transparent),
-    4px 0 10px color-mix(in srgb, var(--ab-read-paper-bright) 7%, transparent);
+    -6px 0 14px color-mix(in srgb, var(--ab-c-ink-900) 12%, transparent),
+    4px 0 10px color-mix(in srgb, var(--ab-c-paper-50) 7%, transparent);
   pointer-events: none;
 }
 
@@ -51,33 +51,33 @@
   z-index: 3;
   width: 1px;
   transform: translateX(-50%);
-  background: color-mix(in srgb, var(--ab-read-walnut) 32%, transparent);
+  background: color-mix(in srgb, var(--ab-c-bark-700) 32%, transparent);
   pointer-events: none;
 }
 
 .dark .read-chapter-post-reading-editions-book {
-  border-color: color-mix(in srgb, var(--ab-read-vellum) 14%, transparent);
+  border-color: color-mix(in srgb, var(--ab-c-cream-200) 14%, transparent);
   box-shadow:
-    0 1px 0 color-mix(in srgb, var(--ab-read-paper-bright) 8%, transparent) inset,
-    0 8px 24px color-mix(in srgb, var(--ab-read-black) 22%, transparent);
+    0 1px 0 color-mix(in srgb, var(--ab-c-paper-50) 8%, transparent) inset,
+    0 8px 24px color-mix(in srgb, var(--ab-c-black) 22%, transparent);
 }
 
 .dark .read-chapter-post-reading-editions-book::before {
   background: linear-gradient(
     to right,
     transparent,
-    color-mix(in srgb, var(--ab-read-black) 14%, transparent) 46%,
-    color-mix(in srgb, var(--ab-read-black) 24%, transparent) 50%,
-    color-mix(in srgb, var(--ab-read-black) 14%, transparent) 54%,
+    color-mix(in srgb, var(--ab-c-black) 14%, transparent) 46%,
+    color-mix(in srgb, var(--ab-c-black) 24%, transparent) 50%,
+    color-mix(in srgb, var(--ab-c-black) 14%, transparent) 54%,
     transparent
   );
   box-shadow:
-    -6px 0 16px color-mix(in srgb, var(--ab-read-black) 22%, transparent),
-    4px 0 10px color-mix(in srgb, var(--ab-read-paper-bright) 4%, transparent);
+    -6px 0 16px color-mix(in srgb, var(--ab-c-black) 22%, transparent),
+    4px 0 10px color-mix(in srgb, var(--ab-c-paper-50) 4%, transparent);
 }
 
 .dark .read-chapter-post-reading-editions-book::after {
-  background: color-mix(in srgb, var(--ab-read-vellum) 22%, transparent);
+  background: color-mix(in srgb, var(--ab-c-cream-200) 22%, transparent);
 }
 
 .read-chapter-post-reading-editions-board {
@@ -108,19 +108,19 @@
 }
 
 .read-chapter-post-reading-editions-panel--discover {
-  box-shadow: inset -14px 0 18px -14px color-mix(in srgb, var(--ab-read-walnut) 14%, transparent);
+  box-shadow: inset -14px 0 18px -14px color-mix(in srgb, var(--ab-c-bark-700) 14%, transparent);
 }
 
 .read-chapter-post-reading-editions-panel--consult {
-  box-shadow: inset 14px 0 18px -14px color-mix(in srgb, var(--ab-read-walnut) 14%, transparent);
+  box-shadow: inset 14px 0 18px -14px color-mix(in srgb, var(--ab-c-bark-700) 14%, transparent);
 }
 
 .dark .read-chapter-post-reading-editions-panel--discover {
-  box-shadow: inset -14px 0 18px -14px color-mix(in srgb, var(--ab-read-black) 20%, transparent);
+  box-shadow: inset -14px 0 18px -14px color-mix(in srgb, var(--ab-c-black) 20%, transparent);
 }
 
 .dark .read-chapter-post-reading-editions-panel--consult {
-  box-shadow: inset 14px 0 18px -14px color-mix(in srgb, var(--ab-read-black) 20%, transparent);
+  box-shadow: inset 14px 0 18px -14px color-mix(in srgb, var(--ab-c-black) 20%, transparent);
 }
 
 .read-chapter-post-reading-editions-book .read-chapter-post-reading-editions-panel:hover {
@@ -130,14 +130,14 @@
 .read-chapter-post-reading-editions-panel--active.read-chapter-post-reading-editions-panel--discover {
   background: color-mix(in srgb, var(--post-reading-discover) 7%, transparent);
   box-shadow:
-    inset -14px 0 18px -14px color-mix(in srgb, var(--ab-read-walnut) 14%, transparent),
+    inset -14px 0 18px -14px color-mix(in srgb, var(--ab-c-bark-700) 14%, transparent),
     inset 0 0 0 1px color-mix(in srgb, var(--post-reading-discover) 18%, transparent);
 }
 
 .read-chapter-post-reading-editions-panel--active.read-chapter-post-reading-editions-panel--consult {
   background: color-mix(in srgb, var(--post-reading-consult) 7%, transparent);
   box-shadow:
-    inset 14px 0 18px -14px color-mix(in srgb, var(--ab-read-walnut) 14%, transparent),
+    inset 14px 0 18px -14px color-mix(in srgb, var(--ab-c-bark-700) 14%, transparent),
     inset 0 0 0 1px color-mix(in srgb, var(--post-reading-consult) 18%, transparent);
 }
 
@@ -150,7 +150,7 @@
   padding-top: 0.6rem;
   flex-shrink: 0;
   box-sizing: border-box;
-  color: var(--ab-read-espresso);
+  color: var(--ab-c-ink-900);
 }
 
 .read-chapter-post-reading-editions-panel--discover .read-chapter-post-reading-editions-panel-art {
@@ -180,7 +180,7 @@
   font-size: 0.625rem;
   font-weight: 600;
   letter-spacing: 0.06em;
-  color: var(--ab-read-paper-bright);
+  color: var(--ab-c-paper-50);
 }
 
 .read-chapter-post-reading-editions-panel--discover .read-chapter-post-reading-editions-panel-badge {
@@ -212,7 +212,7 @@
   width: 2.75rem;
   height: 1px;
   margin: 0.1rem 0 0.15rem;
-  background: color-mix(in srgb, var(--ab-read-walnut) 22%, transparent);
+  background: color-mix(in srgb, var(--ab-c-bark-700) 22%, transparent);
 }
 
 .read-chapter-post-reading-editions-panel--discover .read-chapter-post-reading-editions-panel-title-rule {
@@ -230,7 +230,7 @@
   font-size: clamp(0.6875rem, 3vw, 0.75rem);
   line-height: 1.55;
   letter-spacing: 0.02em;
-  color: color-mix(in srgb, var(--ab-read-stone-dark) 78%, transparent);
+  color: color-mix(in srgb, var(--ab-c-bark-850) 78%, transparent);
 }
 
 .dark .read-chapter-post-reading-editions-panel {
@@ -242,7 +242,7 @@
 }
 
 .dark .read-chapter-post-reading-editions-panel-blurb {
-  color: color-mix(in srgb, var(--ab-read-cream) 70%, transparent);
+  color: color-mix(in srgb, var(--ab-c-cream-100) 70%, transparent);
 }
 
 .read-chapter-post-reading-editions-panels .read-chapter-info-edition-invite {
@@ -275,7 +275,7 @@
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.2;
-  color: color-mix(in srgb, var(--ab-read-ochre) 90%, transparent);
+  color: color-mix(in srgb, var(--ab-c-amber-800) 90%, transparent);
   text-decoration: none;
 }
 
@@ -287,7 +287,7 @@
   font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.2;
-  color: color-mix(in srgb, var(--ab-read-ochre) 84%, transparent);
+  color: color-mix(in srgb, var(--ab-c-amber-800) 84%, transparent);
   cursor: pointer;
 }
 

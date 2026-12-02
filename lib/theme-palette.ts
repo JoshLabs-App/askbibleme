@@ -28,26 +28,26 @@ export const PIGMENT_HIGHLIGHT_PALETTE = {
 /** 浅色主题（`:root`）系统语义变量 */
 export const LIGHT_THEME_TOKENS: Record<string, string> = {
   "--ab-bg": "#ECD9B9",
-  "--ab-bg-site": "#FBF6EC",
-  "--ab-bg-glow": "#FFFCF5",
-  "--ab-bg-deep": "#F4EADB",
-  "--ab-surface": "#F5EBE0",
+  "--ab-bg-site": "#FAF5EC",
+  "--ab-bg-glow": "#FAF5EC",
+  "--ab-bg-deep": "#F4EBE1",
+  "--ab-surface": "#F4EBE1",
   "--ab-surface-elevated": "#FAF5EC",
-  "--ab-surface-translucent": "rgba(245, 235, 224, 0.92)",
+  "--ab-surface-translucent": "rgba(244, 235, 225, 0.92)",
   "--ab-surface-scrim": "rgba(28, 20, 16, 0.42)",
   "--ab-ink": "#1C1410",
   "--ab-ink-secondary": "#5C4030",
   "--ab-ink-muted": "rgba(92, 64, 48, 0.68)",
   "--ab-ink-faint": "rgba(92, 64, 48, 0.44)",
-  "--ab-border": "rgba(120, 90, 52, 0.24)",
-  "--ab-border-strong": "rgba(120, 53, 15, 0.42)",
+  "--ab-border": "rgba(117, 97, 75, 0.24)",
+  "--ab-border-strong": "rgba(154, 82, 6, 0.42)",
   "--ab-hairline": "rgba(92, 64, 48, 0.16)",
   "--ab-accent": "#D97707",
   "--ab-accent-ink": "#9A5206",
   "--ab-accent-soft": "rgba(217, 119, 7, 0.14)",
   "--ab-logo-gold": PIGMENT_HIGHLIGHT_PALETTE.lampGold,
-  "--ab-agarwood": "#3D2E24",
-  "--ab-agarwood-panel": "#4A382C",
+  "--ab-agarwood": "#3E3328",
+  "--ab-agarwood-panel": "#3E3328",
   "--ab-agarwood-ink": "#F4EBE1",
   "--ab-status-ok": STATUS_PALETTE.ok.light,
   "--ab-status-warn": STATUS_PALETTE.warn.light,
@@ -57,73 +57,24 @@ export const LIGHT_THEME_TOKENS: Record<string, string> = {
   "--ab-pigment-olive": PIGMENT_HIGHLIGHT_PALETTE.oliveGreen,
   "--ab-pigment-slate": PIGMENT_HIGHLIGHT_PALETTE.slateBlue,
   "--ab-pigment-garnet": PIGMENT_HIGHLIGHT_PALETTE.garnetRed,
-  "--ab-stage-bg": "#241C16",
+  "--ab-stage-bg": "#241E18",
   "--ab-stage-pill-active-bg": "#ECD9B9",
   /* 读经页 / 羊皮卷专属精调令牌（成对主题色 + 纸墨矿物基色） */
   "--ab-read-ot-speech": "#38486C",
   "--ab-read-oracle-speech": "#994812",
-  "--ab-read-open-book-paper": "#F4EFE6",
-  "--ab-read-control-fill": "rgba(255, 252, 245, 0.52)",
-  "--ab-read-control-fill-muted": "rgba(255, 252, 245, 0.38)",
-  "--ab-read-control-fill-strong": "rgba(255, 252, 245, 0.62)",
-  "--ab-read-control-border": "rgba(120, 53, 15, 0.28)",
-  "--ab-read-black": "#000000",
-  "--ab-read-white": "#FFFFFF",
-  "--ab-read-espresso": "#1C1410",
-  "--ab-read-obsidian": "#1A1208",
-  "--ab-read-dark-canvas": "#1A1512",
-  "--ab-read-cream": "#F4EBE1",
-  "--ab-read-vellum": "#F5E6D2",
-  "--ab-read-sand-light": "#EADBC4",
-  "--ab-read-sand-gold": "#E8CFA3",
-  "--ab-read-taupe-light": "#D8C8B4",
-  "--ab-read-paper-bright": "#FFFCF5",
-  "--ab-read-paper-warm": "#FAF3E8",
-  "--ab-read-paper-tan": "#E0C9A8",
-  "--ab-read-umber": "#3D2A10",
-  "--ab-read-walnut": "#483422",
-  "--ab-read-mahogany": "#5C3A18",
-  "--ab-read-muted-ink": "#5C4030",
-  "--ab-read-sepia": "#784B1E",
-  "--ab-read-amber-bark": "#78350F",
-  "--ab-read-brass": "#8B6914",
-  "--ab-read-bronze": "#6B4F1A",
-  "--ab-read-ochre": "#8B5A2B",
-  "--ab-read-olive-bark": "#765F3E",
-  "--ab-read-gold-soft": "#DAB26E",
-  "--ab-read-amber-warm": "#E2A84B",
-  "--ab-read-peach-glow": "#FFC68C",
-  "--ab-read-done-glow": "#B98B2E",
-  "--ab-read-bookmark-gold": "#FFAF00",
-  "--ab-read-discover": "#2F5C44",
-  "--ab-read-consult": "#355A78",
-  "--ab-read-discover-gold": "#E5A525",
-  "--ab-read-consult-terracotta": "#8A3B2D",
-  "--ab-read-consult-rose": "#D08A78",
-  "--ab-read-ot-strong": "#C2410C",
-  "--ab-read-ot-accent": "#B45309",
-  "--ab-read-ot-gold": "#D97707",
-  "--ab-read-ot-amber": "#F59E0B",
-  "--ab-read-ot-peach": "#F0B88A",
-  "--ab-read-ot-tint-light": "#F0DCC0",
-  "--ab-read-nt-strong": "#1D4ED8",
-  "--ab-read-nt-accent": "#2563EB",
-  "--ab-read-nt-navy": "#1E3A5F",
-  "--ab-read-nt-royal": "#1E40AF",
-  "--ab-read-nt-sky": "#60A5FA",
-  "--ab-read-nt-ice": "#93C5FD",
-  "--ab-read-nt-tint-light": "#E4E9F4",
-  "--ab-read-stone-dark": "#292524",
-  "--ab-read-stone-mid": "#44403C",
-  "--ab-read-stone-soft": "#57534E",
+  "--ab-read-open-book-paper": "#F4EBE1",
+  "--ab-read-control-fill": "rgba(250, 245, 236, 0.52)",
+  "--ab-read-control-fill-muted": "rgba(250, 245, 236, 0.38)",
+  "--ab-read-control-fill-strong": "rgba(250, 245, 236, 0.62)",
+  "--ab-read-control-border": "rgba(154, 82, 6, 0.28)",
 };
 
 /** 深色主题（`html.dark`）系统语义变量 */
 export const DARK_THEME_TOKENS: Record<string, string> = {
-  "--ab-bg": "#1A1512",
-  "--ab-bg-site": "#1A1512",
-  "--ab-bg-glow": "#261E19",
-  "--ab-bg-deep": "#14100D",
+  "--ab-bg": "#1C1410",
+  "--ab-bg-site": "#1C1410",
+  "--ab-bg-glow": "#241E18",
+  "--ab-bg-deep": "#1C1410",
   "--ab-surface": "#241E18",
   "--ab-surface-elevated": "#2C241D",
   "--ab-surface-translucent": "rgba(36, 30, 24, 0.92)",
@@ -132,84 +83,91 @@ export const DARK_THEME_TOKENS: Record<string, string> = {
   "--ab-ink-secondary": "#D8C8B4",
   "--ab-ink-muted": "rgba(216, 200, 180, 0.68)",
   "--ab-ink-faint": "rgba(216, 200, 180, 0.42)",
-  "--ab-border": "rgba(220, 198, 166, 0.18)",
-  "--ab-border-strong": "rgba(220, 198, 166, 0.32)",
+  "--ab-border": "rgba(236, 217, 185, 0.18)",
+  "--ab-border-strong": "rgba(236, 217, 185, 0.32)",
   "--ab-hairline": "rgba(216, 200, 180, 0.16)",
-  "--ab-accent": "#E8952C",
-  "--ab-accent-ink": "#E3A04A",
-  "--ab-accent-soft": "rgba(232, 149, 44, 0.18)",
+  "--ab-accent": "#D97707",
+  "--ab-accent-ink": "#E2A84B",
+  "--ab-accent-soft": "rgba(217, 119, 7, 0.18)",
   "--ab-status-ok": STATUS_PALETTE.ok.dark,
   "--ab-status-warn": STATUS_PALETTE.warn.dark,
   "--ab-status-danger": STATUS_PALETTE.danger.dark,
   "--ab-status-disabled": STATUS_PALETTE.disabled.dark,
-  "--ab-stage-bg": "#110D0A",
+  "--ab-stage-bg": "#000000",
   "--ab-read-ot-speech": "#9DB2DE",
   "--ab-read-oracle-speech": "#FFDCB9",
-  "--ab-read-open-book-paper": "#221C17",
-  "--ab-read-control-fill": "rgba(41, 37, 36, 0.72)",
-  "--ab-read-control-fill-muted": "rgba(41, 37, 36, 0.58)",
-  "--ab-read-control-fill-strong": "rgba(41, 37, 36, 0.88)",
+  "--ab-read-open-book-paper": "#241E18",
+  "--ab-read-control-fill": "rgba(44, 36, 29, 0.72)",
+  "--ab-read-control-fill-muted": "rgba(44, 36, 29, 0.58)",
+  "--ab-read-control-fill-strong": "rgba(44, 36, 29, 0.88)",
   "--ab-read-control-border": "rgba(244, 235, 225, 0.16)",
 };
 
 /**
  * 固定色板（D-272）：明暗两套主题下值都不变，用来收编各页手抄的同一批色值。
- * 页面里不再写 #C1660B 这类色值，统一写 var(--ab-c-ember)；要随主题变的颜色仍用上面的语义令牌。
+ * 页面里不再写 #D97707 这类色值，统一写 var(--ab-c-amber-600)；要随主题变的颜色仍用上面的语义令牌。
  */
 export const STATIC_PALETTE_TOKENS: Record<string, string> = {
-  "--ab-c-ember": "#C1660B",
   "--ab-c-ink-900": "#1C1410",
   "--ab-c-cream-200": "#EDE2CF",
   "--ab-c-cream-100": "#F4EBE1",
   "--ab-c-umber-500": "#75614B",
   "--ab-c-umber-700": "#5C4030",
-  "--ab-c-sand-400": "#A99A84",
   "--ab-c-sand-500": "#9E8E78",
   "--ab-c-amber-600": "#D97707",
+  "--ab-c-amber-800": "#9A5206",
   "--ab-c-amber-300": "#E2A84B",
   "--ab-c-bark-700": "#3E3328",
   "--ab-c-bark-800": "#241E18",
   "--ab-c-bark-850": "#2C241D",
   "--ab-c-gold": "#FFB101",
-  "--ab-c-gold-300": "#FFC845",
   "--ab-c-paper-50": "#FAF5EC",
   "--ab-c-black": "#000000",
-  "--ab-c-blue-100": "#D9E5F3",
-  "--ab-c-blue-150": "#C1D6F5",
-  "--ab-c-blue-250": "#A0B6DE",
-  "--ab-c-blue-50": "#E5F2FF",
-  "--ab-c-brown-500": "#A56A2D",
-  "--ab-c-brown-625": "#8A5A0B",
-  "--ab-c-brown-675": "#784B1E",
-  "--ab-c-gray-50": "#EAEEF4",
-  "--ab-c-gray-800": "#26332C",
   "--ab-c-green-500": "#65775C",
-  "--ab-c-red-650": "#991B1B",
-  "--ab-c-rust-300": "#D8A97A",
-  "--ab-c-rust-550": "#B45309",
-  "--ab-c-rust-575": "#8B5A2B",
-  "--ab-c-rust-700": "#78350F",
-  "--ab-c-rust-725": "#5F2E00",
-  "--ab-c-rust-950": "#2A1400",
   "--ab-c-tan-150": "#ECD9B9",
   "--ab-c-tan-200": "#D8C8B4",
-  "--ab-c-tan-300": "#B9A896",
-  "--ab-c-tan-350": "#B79B66",
-  "--ab-c-tan-375": "#D2951A",
   "--ab-c-white": "#FFFFFF",
-  /** 书卷目录分区强调色的暗色版（只在 html.dark 下用，2026-12-02） */
-  "--ab-c-canon-history-dk": "#F0A35E",
-  "--ab-c-canon-wisdom-dk": "#B5C77A",
-  "--ab-c-canon-major-dk": "#F2899E",
-  "--ab-c-canon-minor-dk": "#9BB8D6",
-  "--ab-c-canon-gospels-dk": "#8FB0F5",
-  "--ab-c-canon-church-dk": "#5FCFC0",
-  "--ab-c-canon-pauline-dk": "#B99BF5",
-  "--ab-c-canon-epistles-dk": "#5FD1A6",
-  "--ab-c-canon-apoc-dk": "#F08A8A",
 };
 
-/** `--ab-c-ember-rgb: 193 102 11`，供 `rgb(var(--ab-c-ember-rgb) / 0.14)` 与 Tailwind `bg-ab-ember/15` 带透明度使用。 */
+/**
+ * Tailwind 自带色阶（amber / stone / zinc / sky …）一律改指核心色（D-286）：
+ * 组件里写的 `text-amber-800`、`bg-stone-50` 实际画出的是最近的核心色，全站不再出现第 19 种颜色。
+ * 红 / 玫红 / 绿 / 翠绿保留 Tailwind 原色，只用于报错与成功提示。表由脚本按色差（CIELAB ΔE）就近生成。
+ */
+export const TAILWIND_NAMED_TO_CORE: Record<string, Record<string, string>> = {
+  slate: { "50": "white", "100": "white", "200": "white", "300": "cream-100", "400": "sand-500", "500": "sand-500", "600": "bark-700", "700": "bark-700", "800": "bark-800", "900": "black", "950": "black" },
+  gray: { "50": "white", "100": "white", "200": "cream-100", "300": "cream-100", "400": "sand-500", "500": "umber-500", "600": "bark-700", "700": "bark-700", "800": "bark-800", "900": "black", "950": "black" },
+  zinc: { "50": "white", "100": "white", "200": "cream-100", "300": "cream-100", "400": "sand-500", "500": "umber-500", "600": "bark-700", "700": "bark-700", "800": "bark-800", "900": "ink-900", "950": "black" },
+  neutral: { "50": "white", "100": "white", "200": "cream-100", "300": "cream-100", "400": "sand-500", "500": "umber-500", "600": "bark-700", "700": "bark-700", "800": "bark-800", "900": "ink-900", "950": "black" },
+  stone: { "50": "white", "100": "white", "200": "cream-100", "300": "cream-100", "400": "sand-500", "500": "umber-500", "600": "umber-500", "700": "bark-700", "800": "bark-850", "900": "ink-900", "950": "black" },
+  orange: { "50": "paper-50", "100": "cream-200", "200": "tan-150", "300": "amber-300", "400": "amber-600", "500": "amber-600", "600": "amber-600", "700": "amber-800", "800": "amber-800", "900": "amber-800", "950": "umber-700" },
+  amber: { "50": "paper-50", "100": "tan-150", "200": "amber-300", "300": "amber-300", "400": "gold", "500": "gold", "600": "amber-600", "700": "amber-800", "800": "amber-800", "900": "amber-800", "950": "umber-700" },
+  yellow: { "50": "paper-50", "100": "tan-150", "200": "amber-300", "300": "gold", "400": "gold", "500": "gold", "600": "amber-300", "700": "amber-800", "800": "amber-800", "900": "amber-800", "950": "umber-700" },
+  lime: { "50": "paper-50", "100": "tan-150", "200": "tan-150", "300": "amber-300", "400": "amber-300", "500": "amber-300", "600": "amber-300", "700": "umber-500", "800": "umber-500", "900": "umber-500", "950": "bark-700" },
+  teal: { "50": "white", "100": "white", "200": "paper-50", "300": "paper-50", "400": "cream-200", "500": "sand-500", "600": "sand-500", "700": "umber-500", "800": "bark-700", "900": "bark-700", "950": "bark-800" },
+  cyan: { "50": "white", "100": "white", "200": "white", "300": "white", "400": "white", "500": "white", "600": "sand-500", "700": "bark-700", "800": "bark-700", "900": "bark-700", "950": "bark-800" },
+  sky: { "50": "white", "100": "white", "200": "white", "300": "white", "400": "white", "500": "white", "600": "sand-500", "700": "bark-700", "800": "bark-700", "900": "bark-850", "950": "bark-800" },
+  blue: { "50": "white", "100": "white", "200": "white", "300": "white", "400": "white", "500": "sand-500", "600": "bark-850", "700": "bark-850", "800": "ink-900", "900": "ink-900", "950": "ink-900" },
+  indigo: { "50": "white", "100": "white", "200": "white", "300": "white", "400": "white", "500": "bark-700", "600": "ink-900", "700": "ink-900", "800": "ink-900", "900": "ink-900", "950": "ink-900" },
+  violet: { "50": "white", "100": "white", "200": "white", "300": "white", "400": "white", "500": "umber-700", "600": "bark-850", "700": "ink-900", "800": "ink-900", "900": "ink-900", "950": "ink-900" },
+  purple: { "50": "white", "100": "white", "200": "white", "300": "white", "400": "white", "500": "umber-700", "600": "umber-700", "700": "ink-900", "800": "ink-900", "900": "ink-900", "950": "ink-900" },
+  fuchsia: { "50": "white", "100": "white", "200": "white", "300": "white", "400": "white", "500": "umber-700", "600": "umber-700", "700": "umber-700", "800": "umber-700", "900": "umber-700", "950": "ink-900" },
+  pink: { "50": "white", "100": "white", "200": "cream-100", "300": "tan-200", "400": "sand-500", "500": "umber-700", "600": "umber-700", "700": "umber-700", "800": "umber-700", "900": "umber-700", "950": "umber-700" },
+};
+
+/** tailwind.config 用：`amber: { 800: "rgb(var(--ab-c-amber-800-rgb) / <alpha-value>)", … }` */
+export function tailwindNamedPaletteOverrides(): Record<string, Record<string, string>> {
+  const out: Record<string, Record<string, string>> = {};
+  for (const [fam, shades] of Object.entries(TAILWIND_NAMED_TO_CORE)) {
+    out[fam] = {};
+    for (const [shade, core] of Object.entries(shades)) {
+      out[fam][shade] = `rgb(var(--ab-c-${core}-rgb) / <alpha-value>)`;
+    }
+  }
+  return out;
+}
+
+/** `--ab-c-amber-600-rgb: 217 119 7`，供 `rgb(var(--ab-c-amber-600-rgb) / 0.14)` 与 Tailwind `bg-ab-amber-600/15` 带透明度使用。 */
 export function staticPaletteRgbTokens(): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [k, hex] of Object.entries(STATIC_PALETTE_TOKENS)) {
@@ -220,7 +178,7 @@ export function staticPaletteRgbTokens(): Record<string, string> {
   return out;
 }
 
-/** Tailwind 颜色名：`ab-ember` → `rgb(var(--ab-c-ember-rgb) / <alpha-value>)`。 */
+/** Tailwind 颜色名：`ab-amber-600` → `rgb(var(--ab-c-amber-600-rgb) / <alpha-value>)`。 */
 export function staticPaletteTailwindColors(): Record<string, string> {
   const out: Record<string, string> = {};
   for (const k of Object.keys(STATIC_PALETTE_TOKENS)) {

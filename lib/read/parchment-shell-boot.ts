@@ -33,7 +33,7 @@ export const PARCHMENT_SHELL_BOOT_SCRIPT = `
 
   var html = document.documentElement;
   var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-  var canvas = dark ? "#1a1512" : "#ecd9b9";
+  var canvas = dark ? "#1C1410" : "#ecd9b9";
   var ua = navigator.userAgent || "";
   var samsung =
     /SamsungBrowser/i.test(ua) || /Samsung/i.test(ua) || /\\bSM-[A-Z]\\d/i.test(ua);

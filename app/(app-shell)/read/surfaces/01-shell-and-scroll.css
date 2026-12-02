@@ -35,16 +35,16 @@
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0,
-    var(--ab-read-white) var(--read-parchment-edge-fade-top),
-    var(--ab-read-white) calc(100% - var(--read-parchment-edge-clear-bottom) - var(--read-parchment-edge-fade-bottom)),
+    var(--ab-c-white) var(--read-parchment-edge-fade-top),
+    var(--ab-c-white) calc(100% - var(--read-parchment-edge-clear-bottom) - var(--read-parchment-edge-fade-bottom)),
     transparent calc(100% - var(--read-parchment-edge-clear-bottom)),
     transparent 100%
   );
   mask-image: linear-gradient(
     to bottom,
     transparent 0,
-    var(--ab-read-white) var(--read-parchment-edge-fade-top),
-    var(--ab-read-white) calc(100% - var(--read-parchment-edge-clear-bottom) - var(--read-parchment-edge-fade-bottom)),
+    var(--ab-c-white) var(--read-parchment-edge-fade-top),
+    var(--ab-c-white) calc(100% - var(--read-parchment-edge-clear-bottom) - var(--read-parchment-edge-fade-bottom)),
     transparent calc(100% - var(--read-parchment-edge-clear-bottom)),
     transparent 100%
   );
@@ -143,7 +143,7 @@ html[data-plan-play-dock="1"] .read-bible-parchment-scroll {
 }
 
 .read-chapter-top-action {
-  filter: drop-shadow(0 1px 6px color-mix(in srgb, var(--ab-read-black) 55%, transparent)) drop-shadow(0 0 1px color-mix(in srgb, var(--ab-read-black) 80%, transparent));
+  filter: drop-shadow(0 1px 6px color-mix(in srgb, var(--ab-c-black) 55%, transparent)) drop-shadow(0 0 1px color-mix(in srgb, var(--ab-c-black) 80%, transparent));
 }
 
 .read-chapter-header {
@@ -151,7 +151,7 @@ html[data-plan-play-dock="1"] .read-bible-parchment-scroll {
   width: 100%;
   padding: 0.25rem 0 1.5rem;
   margin-bottom: 0.75rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--ab-read-sepia) 22%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--ab-c-amber-800) 22%, transparent);
   text-align: center;
 }
 
@@ -164,7 +164,7 @@ html[data-plan-play-dock="1"] .read-bible-parchment-scroll {
   letter-spacing: -0.01em;
   text-align: center;
   text-wrap: balance;
-  color: var(--ab-read-espresso);
+  color: var(--ab-c-ink-900);
 }
 
 .read-chapter-title-chapter {
@@ -202,13 +202,13 @@ html[data-plan-play-dock="1"] .read-bible-parchment-scroll {
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.25;
-  color: color-mix(in srgb, var(--ab-read-muted-ink) 78%, transparent);
+  color: color-mix(in srgb, var(--ab-c-umber-700) 78%, transparent);
   text-decoration: none;
   transition: color 0.15s ease;
 }
 
 .read-chapter-end-nav-link:hover {
-  color: var(--ab-read-espresso);
+  color: var(--ab-c-ink-900);
 }
 
 .read-chapter-end-nav-link--next {
@@ -225,7 +225,7 @@ html[data-plan-play-dock="1"] .read-bible-parchment-scroll {
   font-weight: 600;
   line-height: 1.25;
   text-align: center;
-  color: var(--ab-read-espresso);
+  color: var(--ab-c-ink-900);
   cursor: pointer;
 }
 
@@ -235,10 +235,10 @@ html[data-plan-play-dock="1"] .read-bible-parchment-scroll {
   margin-bottom: 0.875rem;
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--ab-read-walnut) 22%, transparent) 0%,
-    color-mix(in srgb, var(--ab-read-walnut) 14%, transparent) 28%,
-    color-mix(in srgb, var(--ab-read-walnut) 7%, transparent) 58%,
-    color-mix(in srgb, var(--ab-read-walnut) 3%, transparent) 82%,
+    color-mix(in srgb, var(--ab-c-bark-700) 22%, transparent) 0%,
+    color-mix(in srgb, var(--ab-c-bark-700) 14%, transparent) 28%,
+    color-mix(in srgb, var(--ab-c-bark-700) 7%, transparent) 58%,
+    color-mix(in srgb, var(--ab-c-bark-700) 3%, transparent) 82%,
     transparent 100%
   );
 }
@@ -260,15 +260,15 @@ html[data-plan-play-dock="1"] .read-bible-parchment-scroll {
 
 .dark .read-chapter-title,
 .dark .read-chapter-end-nav-center {
-  color: var(--ab-read-paper-bright);
+  color: var(--ab-c-paper-50);
 }
 
 .dark .read-chapter-end-nav-link {
-  color: color-mix(in srgb, var(--ab-read-taupe-light) 82%, transparent);
+  color: color-mix(in srgb, var(--ab-c-tan-200) 82%, transparent);
 }
 
 .dark .read-chapter-header {
-  border-bottom-color: color-mix(in srgb, var(--ab-read-cream) 18%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--ab-c-cream-100) 18%, transparent);
 }
 
 .read-scripture-search {
@@ -284,7 +284,7 @@ html[data-plan-play-dock="1"] .read-bible-parchment-scroll {
   font-weight: 600;
   line-height: 1.3;
   text-align: center;
-  color: color-mix(in srgb, var(--ab-read-espresso) 94%, transparent);
+  color: color-mix(in srgb, var(--ab-c-ink-900) 94%, transparent);
 }
 
 .read-scripture-search-lead {
@@ -292,7 +292,7 @@ html[data-plan-play-dock="1"] .read-bible-parchment-scroll {
   font-size: 0.8125rem;
   line-height: 1.55;
   text-align: center;
-  color: color-mix(in srgb, var(--ab-read-muted-ink) 88%, transparent);
+  color: color-mix(in srgb, var(--ab-c-umber-700) 88%, transparent);
 }
 
 .read-scripture-search-scope {
@@ -303,9 +303,9 @@ html[data-plan-play-dock="1"] .read-bible-parchment-scroll {
   max-width: 100%;
   margin: 0 auto 0.875rem;
   padding: 0.2rem;
-  border: 1px solid color-mix(in srgb, var(--ab-read-amber-bark) 28%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ab-c-amber-800) 28%, transparent);
   border-radius: 0.65rem;
-  background: color-mix(in srgb, var(--ab-read-paper-bright) 88%, transparent);
+  background: color-mix(in srgb, var(--ab-c-paper-50) 88%, transparent);
 }
 
 .read-scripture-search-scope-btn {
@@ -316,14 +316,14 @@ html[data-plan-play-dock="1"] .read-bible-parchment-scroll {
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.2;
-  color: color-mix(in srgb, var(--ab-read-muted-ink) 88%, transparent);
+  color: color-mix(in srgb, var(--ab-c-umber-700) 88%, transparent);
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
 .read-scripture-search-scope-btn.is-active {
-  background: color-mix(in srgb, var(--ab-read-espresso) 92%, transparent);
-  color: color-mix(in srgb, var(--ab-read-paper-bright) 96%, transparent);
+  background: color-mix(in srgb, var(--ab-c-ink-900) 92%, transparent);
+  color: color-mix(in srgb, var(--ab-c-paper-50) 96%, transparent);
 }
 
 .read-scripture-search-field {
@@ -339,5 +339,5 @@ html[data-plan-play-dock="1"] .read-bible-parchment-scroll {
   margin: 0;
   font-size: 0.75rem;
   line-height: 1.35;
-  color: color-mix(in srgb, var(--ab-read-muted-ink) 82%, transparent);
+  color: color-mix(in srgb, var(--ab-c-umber-700) 82%, transparent);
 }

@@ -116,7 +116,7 @@ function SectionTitle({ title, sub }: { title: string; sub: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
       <h2 className="m-0 text-[17px] font-bold">{title}</h2>
-      <span className="text-[12px] tabular-nums text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">{sub}</span>
+      <span className="text-[12px] tabular-nums text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-500)]">{sub}</span>
     </div>
   );
 }
@@ -151,7 +151,7 @@ function MedalCell({
       >
         {medalText(def.name, locale)}
       </span>
-      <span className="block w-full truncate text-center text-[10.5px] tabular-nums text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
+      <span className="block w-full truncate text-center text-[10.5px] tabular-nums text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-500)]">
         {next != null ? `${current} / ${next}` : medalCondition(def.condition, target, locale)}
       </span>
     </div>
@@ -166,7 +166,7 @@ function SoundToggle({ locale }: { locale: AppLocale }) {
     <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-[var(--ab-c-tan-200)] bg-ab-paper-50/90 px-4 py-3 dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.90]">
       <span className="flex flex-1 flex-col gap-0.5">
         <span className="text-[15px] font-semibold">{achCopy("native.achievementSound", locale)}</span>
-        <span className="text-[12px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
+        <span className="text-[12px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-500)]">
           {achCopy("native.achievementSoundHint", locale)}
         </span>
       </span>
@@ -179,7 +179,7 @@ function SoundToggle({ locale }: { locale: AppLocale }) {
           setAchievementSoundEnabled(next);
           if (next) playAchievementCue("chapter");
         }}
-        style={{ width: 20, height: 20, accentColor: "var(--ab-c-ember)" }}
+        style={{ width: 20, height: 20, accentColor: "var(--ab-c-amber-600)" }}
       />
     </label>
   );

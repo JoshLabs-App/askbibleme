@@ -496,7 +496,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
             <h1 className="ab-page-title">
               {pickPlanCopy("今日同行", "Today's Walk", locale)}
             </h1>
-            <p className="mt-0.5 truncate text-[12.5px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
+            <p className="mt-0.5 truncate text-[12.5px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-500)]">
               {plan.hydrated ? (
                 <>
                   {planName}
@@ -551,7 +551,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
                       className={[
                         "text-[11px]",
                         d.isSelected
-                          ? "font-semibold text-[var(--ab-c-ember)] dark:text-[var(--ab-c-amber-300)]"
+                          ? "font-semibold text-[var(--ab-c-amber-800)] dark:text-[var(--ab-c-amber-300)]"
                           : "font-medium text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-500)]",
                       ].join(" ")}
                     >
@@ -561,9 +561,9 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
                       className={[
                         "flex h-[28px] w-[34px] items-center justify-center rounded-full text-[13.5px] tabular-nums transition",
                         d.isSelected
-                          ? "bg-[var(--ab-c-ember)] font-bold text-[var(--ab-c-paper-50)] shadow-sm dark:bg-[var(--ab-c-amber-600)] dark:text-[var(--ab-c-paper-50)]"
+                          ? "bg-[var(--ab-c-amber-800)] font-bold text-[var(--ab-c-paper-50)] shadow-sm dark:bg-[var(--ab-c-amber-600)] dark:text-[var(--ab-c-paper-50)]"
                           : d.isToday
-                            ? "border border-ab-ember/50 bg-ab-ember/15 font-bold text-[var(--ab-c-bark-800)] dark:border-ab-amber-300/50 dark:bg-ab-amber-300/15 dark:text-[var(--ab-c-cream-200)]"
+                            ? "border border-ab-amber-600/50 bg-ab-amber-600/15 font-bold text-[var(--ab-c-bark-800)] dark:border-ab-amber-300/50 dark:bg-ab-amber-300/15 dark:text-[var(--ab-c-cream-200)]"
                             : "font-bold text-ab-bark-700 dark:text-ab-tan-200",
                       ].join(" ")}
                     >
@@ -573,7 +573,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
                       className={[
                         "h-1.5 w-1.5 rounded-full",
                         d.listened
-                          ? "bg-[var(--ab-c-ember)] dark:bg-[var(--ab-c-amber-300)]"
+                          ? "bg-[var(--ab-c-amber-600)] dark:bg-[var(--ab-c-amber-300)]"
                           : "bg-transparent",
                       ].join(" ")}
                       aria-hidden
@@ -621,7 +621,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
                 type="button"
                 disabled={busy}
                 onClick={() => void onTogglePlay()}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ab-c-ember)] px-3 py-1 text-[12px] font-semibold text-ab-paper-50 shadow-sm transition hover:bg-[#A85607] active:scale-[0.98] disabled:opacity-50 dark:bg-[#D9822B] dark:text-ab-ink-900"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ab-c-amber-800)] px-3 py-1 text-[12px] font-semibold text-ab-paper-50 shadow-sm transition hover:bg-[var(--ab-c-amber-800)] active:scale-[0.98] disabled:opacity-50 dark:bg-[var(--ab-c-amber-600)] dark:text-ab-ink-900"
               >
                 {isScripturePlaying ? (
                   <>
@@ -651,7 +651,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
                       className={[
                         "flex items-center gap-2 rounded-2xl border px-3.5 py-2 transition",
                         active
-                          ? "border-ab-ember/45 bg-ab-paper-50 shadow-sm dark:border-ab-amber-300/40 dark:bg-ab-bark-850"
+                          ? "border-ab-amber-600/45 bg-ab-paper-50 shadow-sm dark:border-ab-amber-300/40 dark:bg-ab-bark-850"
                           : "border-ab-tan-200 bg-ab-paper-50/80 hover:bg-[var(--ab-c-paper-50)] dark:border-ab-bark-700 dark:bg-ab-bark-800/80",
                       ].join(" ")}
                     >
@@ -664,7 +664,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
                           className={[
                             "w-6 shrink-0 text-[12px] tabular-nums",
                             active
-                              ? "font-bold text-[var(--ab-c-ember)] dark:text-[var(--ab-c-amber-300)]"
+                              ? "font-bold text-[var(--ab-c-amber-800)] dark:text-[var(--ab-c-amber-300)]"
                               : "text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-500)]",
                           ].join(" ")}
                         >
@@ -695,7 +695,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
                         className={[
                           "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition active:scale-95 disabled:opacity-45",
                           rowPlaying
-                            ? "border-[var(--ab-c-ember)] bg-[var(--ab-c-ember)] text-ab-paper-50 dark:border-[var(--ab-c-amber-300)] dark:bg-[var(--ab-c-amber-300)] dark:text-ab-ink-900"
+                            ? "border-[var(--ab-c-amber-800)] bg-[var(--ab-c-amber-800)] text-ab-paper-50 dark:border-[var(--ab-c-amber-300)] dark:bg-[var(--ab-c-amber-300)] dark:text-ab-ink-900"
                             : "border-[var(--ab-c-tan-200)] bg-[var(--ab-c-cream-200)] text-ab-umber-700 hover:bg-ab-cream-200 dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-850 dark:text-[var(--ab-c-cream-200)]",
                         ].join(" ")}
                       >

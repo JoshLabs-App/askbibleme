@@ -45,7 +45,7 @@ function detectPlatform(): Platform {
 
 function PlatformCard({ guide }: { guide: PlatformGuide }) {
   return (
-    <section className="rounded-[var(--ab-radius-card)] border border-ab-rust-700/[0.2] bg-ab-paper-50/[0.92] px-4 py-5">
+    <section className="rounded-[var(--ab-radius-card)] border border-ab-amber-800/[0.2] bg-ab-paper-50/[0.92] px-4 py-5">
       <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ab-umber-700/[0.55]">
         {guide.eyebrow}
       </p>
@@ -63,7 +63,7 @@ function PlatformCard({ guide }: { guide: PlatformGuide }) {
         {...(guide.external
           ? { target: "_blank", rel: "noopener noreferrer" }
           : {})}
-        className="mt-6 inline-flex w-full items-center justify-center rounded-full border border-ab-rust-700/[0.22] bg-ab-paper-50/[0.88] px-4 py-3 text-[15px] font-semibold text-[var(--ab-c-bark-850)] transition hover:border-ab-rust-700/[0.32] active:scale-[0.99]"
+        className="mt-6 inline-flex w-full items-center justify-center rounded-full border border-ab-amber-800/[0.22] bg-ab-paper-50/[0.88] px-4 py-3 text-[15px] font-semibold text-[var(--ab-c-bark-850)] transition hover:border-ab-amber-800/[0.32] active:scale-[0.99]"
       >
         <ShellMaterialCommunityIcon name={guide.actionIcon} size={20} className="mr-2" />
         {guide.actionLabel}
@@ -73,7 +73,7 @@ function PlatformCard({ guide }: { guide: PlatformGuide }) {
           href={guide.secondaryHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2.5 inline-flex w-full items-center justify-center rounded-full border border-ab-rust-700/[0.14] bg-transparent px-4 py-3 text-[14px] font-medium text-ab-bark-850/[0.72] transition hover:border-ab-rust-700/[0.28] hover:text-[var(--ab-c-bark-850)] active:scale-[0.99]"
+          className="mt-2.5 inline-flex w-full items-center justify-center rounded-full border border-ab-amber-800/[0.14] bg-transparent px-4 py-3 text-[14px] font-medium text-ab-bark-850/[0.72] transition hover:border-ab-amber-800/[0.28] hover:text-[var(--ab-c-bark-850)] active:scale-[0.99]"
         >
           {guide.secondaryIcon ? (
             <ShellMaterialCommunityIcon name={guide.secondaryIcon} size={18} className="mr-2" />
@@ -154,9 +154,9 @@ export function AppInstallGuidePage() {
 
   return (
     <div className="narrow-parchment-root select-text">
-      <header className="border-b border-ab-rust-700/[0.12] pb-8 text-center">
+      <header className="border-b border-ab-amber-800/[0.12] pb-8 text-center">
         <div
-          className="mx-auto flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-[18px] border border-ab-rust-700/[0.14] shadow-[0_8px_24px_-12px_rgba(15,40,60,0.14)]"
+          className="mx-auto flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-[18px] border border-ab-amber-800/[0.14] shadow-[0_8px_24px_-12px_rgb(var(--ab-c-bark-800-rgb)/0.14)]"
           style={{ backgroundColor: LOGO_GOLD }}
         >
           <Image

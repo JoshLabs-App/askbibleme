@@ -48,7 +48,7 @@
   margin: 0 0 0.9rem;
   font-size: 0.9375rem;
   line-height: 1.75;
-  color: color-mix(in srgb, var(--ab-read-espresso) 82%, transparent);
+  color: color-mix(in srgb, var(--ab-c-ink-900) 82%, transparent);
 }
 
 .read-chapter-info-edition-md .read-info-edition-p:last-child {
@@ -56,33 +56,33 @@
 }
 
 .dark .read-chapter-info-edition-md .read-info-edition-p {
-  color: color-mix(in srgb, var(--ab-read-vellum) 82%, transparent);
+  color: color-mix(in srgb, var(--ab-c-cream-200) 82%, transparent);
 }
 
 .read-chapter-info-edition-md :is(.read-info-edition-h1, .read-info-edition-h2, .read-info-edition-h3) {
-  color: color-mix(in srgb, var(--ab-read-discover-gold) 68%, var(--ab-read-umber));
+  color: color-mix(in srgb, var(--ab-c-amber-600) 68%, var(--ab-c-bark-700));
 }
 
 .read-chapter-info-edition-md strong {
-  color: color-mix(in srgb, var(--ab-read-discover-gold) 72%, var(--ab-read-umber));
+  color: color-mix(in srgb, var(--ab-c-amber-600) 72%, var(--ab-c-bark-700));
 }
 
 .read-chapter-info-edition--consult .read-chapter-info-edition-md :is(.read-info-edition-h1, .read-info-edition-h2, .read-info-edition-h3),
 .read-chapter-info-edition--consult .read-chapter-info-edition-md strong {
-  color: color-mix(in srgb, var(--ab-read-consult-terracotta) 82%, var(--ab-read-umber));
+  color: color-mix(in srgb, var(--ab-c-amber-800) 82%, var(--ab-c-bark-700));
 }
 
 .dark .read-chapter-info-edition-md :is(.read-info-edition-h1, .read-info-edition-h2, .read-info-edition-h3) {
-  color: color-mix(in srgb, var(--ab-read-discover-gold) 78%, var(--ab-read-cream));
+  color: color-mix(in srgb, var(--ab-c-amber-600) 78%, var(--ab-c-cream-100));
 }
 
 .dark .read-chapter-info-edition-md strong {
-  color: color-mix(in srgb, var(--ab-read-discover-gold) 82%, var(--ab-read-cream));
+  color: color-mix(in srgb, var(--ab-c-amber-600) 82%, var(--ab-c-cream-100));
 }
 
 .dark .read-chapter-info-edition--consult .read-chapter-info-edition-md :is(.read-info-edition-h1, .read-info-edition-h2, .read-info-edition-h3),
 .dark .read-chapter-info-edition--consult .read-chapter-info-edition-md strong {
-  color: color-mix(in srgb, var(--ab-read-consult-rose) 80%, var(--ab-read-cream));
+  color: color-mix(in srgb, var(--ab-c-amber-300) 80%, var(--ab-c-cream-100));
 }
 
 .read-chapter-info-edition-md ul,

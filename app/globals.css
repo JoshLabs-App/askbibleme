@@ -8,12 +8,12 @@
 .nature-home-settings-sheet {
   gap: 9px;
   color: var(--ab-c-ink-900);
-  border-color: rgb(var(--ab-c-rust-700-rgb) / 0.42);
+  border-color: rgb(var(--ab-c-amber-800-rgb) / 0.42);
 }
 
 .nature-home-settings-segment,
 .nature-home-settings-select-trigger {
-  border-color: rgb(var(--ab-c-rust-700-rgb) / 0.3);
+  border-color: rgb(var(--ab-c-amber-800-rgb) / 0.3);
   background: var(--ab-c-cream-200);
 }
 
@@ -45,19 +45,19 @@
   --brand-canvas: var(--ab-c-tan-150);
   --brand-canvas-rgb: 236 217 185;
   --brand-surface: var(--ab-c-cream-100);
-  --brand-surface-rgb: 245 235 224;
-  --brand-border: #c9a672;
-  --brand-border-rgb: 201 166 114;
+  --brand-surface-rgb: 244 235 225;
+  --brand-border: var(--ab-c-sand-500);
+  --brand-border-rgb: 158 142 120;
   --brand-muted: var(--ab-c-umber-700);
   --brand-muted-rgb: 92 64 48;
   --brand-ink: var(--ab-c-ink-900);
   --brand-ink-rgb: 28 20 16;
-  --brand-sand: #9c7447;
-  --brand-sand-rgb: 156 116 71;
+  --brand-sand: var(--ab-c-umber-500);
+  --brand-sand-rgb: 117 97 75;
   --brand-app-light: var(--ab-c-paper-50);
-  --brand-app-light-rgb: 247 243 233;
-  --brand-app-dark: #5b4636;
-  --brand-app-dark-rgb: 91 70 54;
+  --brand-app-light-rgb: 250 245 236;
+  --brand-app-dark: var(--ab-c-umber-700);
+  --brand-app-dark-rgb: 92 64 48;
   --brand-logo-background: var(--ab-c-tan-150);
   --brand-logo-background-rgb: 236 217 185;
   --brand-admin-bg: var(--ab-c-bark-700);
@@ -68,7 +68,7 @@
   --brand-admin-line-rgb: 110 82 64;
   --brand-admin-fg: var(--ab-c-cream-100);
   --brand-admin-fg-rgb: 244 235 225;
-  --brand-admin-muted: var(--ab-c-tan-300);
+  --brand-admin-muted: var(--ab-c-sand-500);
   --brand-admin-muted-rgb: 185 168 150;
   /**
    * 不设底栏槽占位；自然页路由叠在视频上，其它页为 fixed 浮层。回退 `calc(100dvh - slot)` 中 slot 多为 0。
@@ -416,11 +416,11 @@ select,
 
 html.dark .home-bottom-nav--docked,
 html.dark .read-parchment-pinned-bottom {
-  background-color: var(--ab-read-dark-canvas);
+  background-color: var(--ab-c-ink-900);
   background-image: linear-gradient(
       180deg,
-      color-mix(in srgb, var(--ab-read-dark-canvas) 42%, transparent),
-      color-mix(in srgb, var(--ab-read-obsidian) 78%, transparent)
+      color-mix(in srgb, var(--ab-c-ink-900) 42%, transparent),
+      color-mix(in srgb, var(--ab-c-ink-900) 78%, transparent)
     ),
     var(--read-parchment-bg-image);
   background-blend-mode: multiply, normal;
@@ -437,7 +437,7 @@ html.dark .read-scripture-dock__track {
 
 .read-scripture-dock__play--playing {
   background-color: var(--ab-logo-gold);
-  color: var(--ab-read-espresso);
+  color: var(--ab-c-ink-900);
 }
 
 .read-scripture-dock__play--paused {
@@ -447,7 +447,7 @@ html.dark .read-scripture-dock__track {
 
 html.dark .read-scripture-dock__play--paused {
   background-color: var(--ab-ink);
-  color: var(--ab-read-espresso);
+  color: var(--ab-c-ink-900);
 }
 
 .read-scripture-dock__loop--active {
@@ -531,13 +531,13 @@ html[data-app-immersive] .app-pwa-install-prompt {
 .home-bottom-nav__bar--scenery,
 .home-bottom-nav__bar--parchment {
   background: var(--ab-c-cream-200);
-  border: 1px solid rgba(120, 90, 52, 0.24);
+  border: 1px solid rgb(var(--ab-c-umber-500-rgb) / 0.24);
 }
 
 .dark .home-bottom-nav__bar--scenery,
 .dark .home-bottom-nav__bar--parchment {
   background: var(--ab-c-bark-800);
-  border: 1px solid rgba(220, 198, 166, 0.18);
+  border: 1px solid rgb(var(--ab-c-tan-150-rgb) / 0.18);
 }
 
 .home-bottom-nav__tab {
@@ -568,8 +568,8 @@ html[data-app-immersive] .app-pwa-install-prompt {
 }
 
 .home-bottom-nav__tab--active {
-  background: rgba(181, 93, 8, 0.16);
-  color: #b55d08;
+  background: rgb(var(--ab-c-amber-800-rgb) / 0.16);
+  color: var(--ab-c-amber-800);
 }
 
 .dark .home-bottom-nav__tab--active {
@@ -646,7 +646,7 @@ html[data-app-immersive] .app-pwa-install-prompt {
   height: 14px;
   margin-top: -5px;
   border-radius: 9999px;
-  background: rgba(254, 243, 199, 0.96);
+  background: rgb(var(--ab-c-tan-150-rgb) / 0.96);
   box-shadow: 0 0 0 1px rgb(var(--ab-c-black-rgb) / 0.28);
 }
 .read-scripture-dock-seek::-moz-range-track {
@@ -659,7 +659,7 @@ html[data-app-immersive] .app-pwa-install-prompt {
   height: 14px;
   border: 0;
   border-radius: 9999px;
-  background: rgba(254, 243, 199, 0.96);
+  background: rgb(var(--ab-c-tan-150-rgb) / 0.96);
   box-shadow: 0 0 0 1px rgb(var(--ab-c-black-rgb) / 0.28);
 }
 .read-scripture-dock-seek:disabled::-webkit-slider-thumb {

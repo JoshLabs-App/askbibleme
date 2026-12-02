@@ -185,7 +185,7 @@ export function VerseShareCardModal({
                   "rounded-full border-0 px-4 py-1.5 text-[12.5px] font-semibold transition",
                   active
                     ? "bg-white text-[var(--ab-c-bark-800)] shadow-sm dark:bg-ab-bark-700 dark:text-[var(--ab-c-cream-200)]"
-                    : "bg-transparent text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]",
+                    : "bg-transparent text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-500)]",
                 ].join(" ")}
               >
                 {opt.label}
@@ -197,7 +197,7 @@ export function VerseShareCardModal({
         <button
           type="button"
           onClick={() => void shareImage()}
-          className="mt-4 flex h-12 w-full items-center justify-center rounded-xl border-0 bg-[var(--ab-c-ember)] text-[15px] font-bold text-[var(--ab-c-paper-50)] transition hover:opacity-95"
+          className="mt-4 flex h-12 w-full items-center justify-center rounded-xl border-0 bg-[var(--ab-c-amber-800)] text-[15px] font-bold text-[var(--ab-c-paper-50)] transition hover:opacity-95"
         >
           {pickCopy("发送金句书签图", "Share Verse Card", locale)}
         </button>
@@ -210,7 +210,7 @@ export function VerseShareCardModal({
               .then(() => onCopied?.());
             onClose();
           }}
-          className="mt-2.5 block w-full border-0 bg-transparent py-1.5 text-center text-[13px] font-medium text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]"
+          className="mt-2.5 block w-full border-0 bg-transparent py-1.5 text-center text-[13px] font-medium text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-500)]"
         >
           {pickCopy("仅复制文字", "Copy Text Only", locale)}
         </button>
@@ -265,7 +265,7 @@ export function InstantVerseHighlightPopover({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[12px] font-semibold text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
+          <span className="text-[12px] font-semibold text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-500)]">
             {pickCopy(`第 ${verseNumber} 节`, `v.${verseNumber}`, locale)}
           </span>
           <div className="flex items-center gap-3">
@@ -299,7 +299,7 @@ export function InstantVerseHighlightPopover({
           <button
             type="button"
             onClick={onOpenFineBrush}
-            className="border-0 bg-transparent text-[11.5px] font-medium text-[var(--ab-c-ember)]"
+            className="border-0 bg-transparent text-[11.5px] font-medium text-[var(--ab-c-amber-800)]"
           >
             {pickCopy("细涂", "Brush", locale)}
           </button>

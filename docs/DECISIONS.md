@@ -1743,3 +1743,8 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
 - **为什么**：JOSHUA「继续收剩下的 1187 处」。生产构建下 29 页 × 明暗共 11216 个元素逐个比对（颜色、底色、边框、背景图、阴影、fill），零差异。
 - **剩下 607 处**：约 330 处是内容配色数据（`template-preview-themes`、`AmbientBackdrop`、金句特效、书卷分区配色、专辑配色）和分享图 canvas，属于数据不是界面；其余约 270 处是只出现一两次的一次性颜色。见 O-42。
 - **日期**：2026-12-02
+
+## D-278 删 5 个无引用旧文件 + 金句阴影收成 3 个色板色，写死色值 607 → 487（2026-12-02）
+- **决定了什么**：① 删除全仓库零引用的 `components/home/HomeDashboard.tsx`（旧首页）、`components/home/HomeVerseTypographyTopAccessory.tsx`、`components/music/AmbientBackdrop.tsx`、`lib/shell/chrome-on-canvas.ts`、`lib/auth/mobile-oauth-landing-html.ts`；② 金句字效阴影 `lib/home-prayer-pools/golden-verse-text-effects.ts` 的 13 个近似值收成暖白亮边 `tan-25`、深棕暗影（新增 `--ab-c-rust-950: #2A1400`）、赭色柔光 `rust-575` 三色，各档只调透明度。
+- **为什么**：JOSHUA 看首页后指出「这页只要 3 个色」，查明首页清单里的 56 处大多是没人用的旧首页、看不出差别的阴影透明度变体和别页弹层；JOSHUA「都做」。阴影改前改后渲染比对，差异像素 0.02%（格子边缘），肉眼无差。
+- **日期**：2026-12-02

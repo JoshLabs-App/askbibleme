@@ -25,7 +25,7 @@ function IconGear(props: { className?: string }) {
 }
 
 /**
- * 金句页顶栏右上：与首页 `HomeDashboard` 用户菜单同构（圆钮 + 深色磨砂浮层 + 点外关闭 / Esc）。
+ * 金句页顶栏右上：（圆钮 + 深色磨砂浮层 + 点外关闭 / Esc）。
  * @param variant `dark`：叠在全幅背景图上时用浅色图标（与 `AppShellTopBar` onDark 一致）。
  */
 export function GoldenVersesSettingsTopBar({ variant = "light" }: { variant?: "light" | "dark" }) {

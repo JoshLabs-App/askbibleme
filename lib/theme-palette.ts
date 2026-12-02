@@ -236,6 +236,7 @@ export const STATIC_PALETTE_TOKENS: Record<string, string> = {
   "--ab-c-rust-800": "#3D2E24",
   "--ab-c-rust-850": "#2C1E12",
   "--ab-c-rust-875": "#2F241A",
+  "--ab-c-rust-950": "#2A1400",
   "--ab-c-rust-900": "#2A1810",
   "--ab-c-stone-800": "#37352F",
   "--ab-c-stone-850": "#292524",

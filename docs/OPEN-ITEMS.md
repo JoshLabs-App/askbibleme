@@ -9,7 +9,8 @@
 - **现状**：D-51 已上线 Worker 与网页（含热更 app-pack，原生壳里的网页登录页随热更生效）。iOS `EmailOtpForm`、安卓 `EmailOtpForm` 原生登录页已改好并编译通过（iOS 模拟器 Debug 构建、`:app:compileDebugKotlin`），**未提审、未装机实测**；旧版原生 App 照旧只用验证码，不受影响。`kernel/src/bridge/web-fallback.ts` 的 `auth.signIn` 是离线兜底桥，路径本来就是旧的 `/api/sync/auth/otp/verify`，没接新流程。另：`node tools/gen-site-copy.mjs` 现在会删掉约 36 条在用的 `pages.read.*` 等文案（`--check` 本来就红），这次 SiteCopy 只手改了 6 条，没跑生成器。
 - **影响**：原生登录页的「大号配对数字 + 自动登进」要等下一版 iOS / 安卓上架才到用户手里；生成器不修的话下次有人跑会误删文案。
 - **Selah 复用**：Selah 会话转述「JOSHUA 选复用 AskBible 后台、轮询返回 Supabase 会话」。这需要把 Supabase service-role key 放进 askbible-sync Worker 并替 Selah 签会话，属于凭据 / 账号改动，转述不算本人批准，**没做**。
-- **需要 JOSHUA 决定**：① Selah 是否让 askbible-sync 持有 Supabase service-role key 并签 Supabase 会话（推荐：可以，但 key 只进 wrangler secret，正本存 00）；② 下次原生发版时一起带上即可（推荐，不单独为此提审）。生成器漂移由代理后续修，不需决定。
+- **Selah 那条已作废 2026-12-01**：JOSHUA「也不用Supabase，让我们全系列工具保持一致的技术接口与能力」，Selah 直接用 askbible-sync 自家会话（`app=selah` 已上线），不放 Supabase key。
+- **需要 JOSHUA 决定**：下次原生发版时一起带上即可（推荐，不单独为此提审）。生成器漂移由代理后续修，不需决定。
 
 ### 迁出 joshlabs.app，全部换到 askbible.me（2026-11-26）
 - **现状**：`askbible-media.joshlabs.app`、`askbible-site.joshlabs.app` 已 NXDOMAIN；`media.askbible.me` 已挂在 R2 桶上可用；`askbible-sync.joshlabs.app` 仍通。线上 `version.json` 的 `apkUrl` 还指向已死的 joshlabs 域，**站外安卓 App 内更新下载现在是坏的**。代码已全部改成 `media.askbible.me` / `sync.askbible.me`（分支 `claude/project-thread-j5cdxp`）。

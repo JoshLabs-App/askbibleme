@@ -170,6 +170,32 @@
 - `L890` — `fun DevotionalDock`
 - `L940` — `fun clock`
 
+### `workers/askbible-sync/src/index.js`（共 881 行）
+- `L14` — `const OTP_TTL_MS`
+- `L15` — `const OTP_COOLDOWN_MS`
+- `L16` — `const MAX_OTP_ATTEMPTS`
+- `L17` — `const SESSION_TTL_MS`
+- `L18` — `const DISPLAY_NAME_MAX_LEN`
+- `L25` — `const CHADAO_SYNC_MAX_BYTES`
+- `L26` — `function ensureChadaoSyncTable`
+- `L39` — `function ensureMcpProposalsTable`
+- `L62` — `const CORS_HEADERS`
+- `L68` — `function json`
+- `L79` — `function sha256Hex`
+- `L85` — `function randomHex`
+- `L91` — `function generateOtpCode`
+- `L97` — `function normalizeEmail`
+- `L101` — `function isValidEmail`
+- `L105` — `function getReviewerDemoConfig`
+- `L112` — `function normalizeDisplayName`
+- `L116` — `function isValidDisplayName`
+- `L122` — `function formatUser`
+- `L133` — `function ensureUserAndCreateSession`
+- `L198` — `const APP_BRANDS`
+- `L199` — `function appBrand`
+- `L204` — `function sendOtpEmail`
+- `L251` — `function authenticate`
+
 ### `apps/askbible-ios/AskBible/Read/DevotionalView.swift`（共 868 行）
 - `L5` — `struct DevotionalCard`
 - `L156` — `struct DevotionalCatalogView`
@@ -190,31 +216,6 @@
 - `L250` — `scrollToTopCard` (callback/handler)
 - `L308` — `playDay` (callback/handler)
 - `L768` — `export function ReadDevotionalPlaybackDock`
-
-### `workers/askbible-sync/src/index.js`（共 812 行）
-- `L14` — `const OTP_TTL_MS`
-- `L15` — `const OTP_COOLDOWN_MS`
-- `L16` — `const MAX_OTP_ATTEMPTS`
-- `L17` — `const SESSION_TTL_MS`
-- `L18` — `const DISPLAY_NAME_MAX_LEN`
-- `L21` — `function ensureMcpProposalsTable`
-- `L44` — `const CORS_HEADERS`
-- `L50` — `function json`
-- `L61` — `function sha256Hex`
-- `L67` — `function randomHex`
-- `L73` — `function generateOtpCode`
-- `L79` — `function normalizeEmail`
-- `L83` — `function isValidEmail`
-- `L87` — `function getReviewerDemoConfig`
-- `L94` — `function normalizeDisplayName`
-- `L98` — `function isValidDisplayName`
-- `L104` — `function formatUser`
-- `L115` — `function ensureUserAndCreateSession`
-- `L180` — `const APP_BRANDS`
-- `L181` — `function appBrand`
-- `L186` — `function sendOtpEmail`
-- `L233` — `function authenticate`
-- `L270` — `function normalizePath`
 
 ### `lib/bible/scripture-book-notes.ts`（共 810 行）
 - `L1` — `export type ScriptureBookSpiritualFrame`
@@ -243,25 +244,26 @@
 ## 3. Cloudflare Workers & D1 数据库全图
 
 ### A. `workers/askbible-sync` 认证与读经同步路由（自动扫描 `workers/askbible-sync/src/index.js`）
-- `GET /healthz.txt` → `workers/askbible-sync/src/index.js`(L283)
-- `GET /health` → `workers/askbible-sync/src/index.js`(L283)
-- `GET /` → `workers/askbible-sync/src/index.js`(L283)
-- `POST /v1/auth/otp/send` → `workers/askbible-sync/src/index.js`(L291)
-- `GET /v1/auth/confirm` → `workers/askbible-sync/src/index.js`(L343)
-- `POST /v1/auth/link-info` → `workers/askbible-sync/src/index.js`(L346)
-- `POST /v1/auth/link-confirm` → `workers/askbible-sync/src/index.js`(L350)
-- `POST /v1/auth/otp/verify` → `workers/askbible-sync/src/index.js`(L356)
-- `POST /v1/auth/oauth/apple` → `workers/askbible-sync/src/index.js`(L429)
-- `POST /v1/auth/oauth/google` → `workers/askbible-sync/src/index.js`(L429)
-- `GET /v1/auth/session` → `workers/askbible-sync/src/index.js`(L455)
-- `PATCH /v1/auth/profile` → `workers/askbible-sync/src/index.js`(L462)
-- `POST /v1/auth/logout` → `workers/askbible-sync/src/index.js`(L487)
-- `DELETE /v1/auth/account` → `workers/askbible-sync/src/index.js`(L496)
-- `ANY /v1/sync/reading` → `workers/askbible-sync/src/index.js`(L513)
-- `POST /v1/feedback` → `workers/askbible-sync/src/index.js`(L583)
-- `POST /v1/corrections` → `workers/askbible-sync/src/index.js`(L583)
-- `GET /v1/mcp/summary` → `workers/askbible-sync/src/index.js`(L604)
-- `ANY /v1/mcp/proposals` → `workers/askbible-sync/src/index.js`(L653)
+- `GET /healthz.txt` → `workers/askbible-sync/src/index.js`(L301)
+- `GET /health` → `workers/askbible-sync/src/index.js`(L301)
+- `GET /` → `workers/askbible-sync/src/index.js`(L301)
+- `POST /v1/auth/otp/send` → `workers/askbible-sync/src/index.js`(L309)
+- `GET /v1/auth/confirm` → `workers/askbible-sync/src/index.js`(L361)
+- `POST /v1/auth/link-info` → `workers/askbible-sync/src/index.js`(L364)
+- `POST /v1/auth/link-confirm` → `workers/askbible-sync/src/index.js`(L368)
+- `POST /v1/auth/otp/verify` → `workers/askbible-sync/src/index.js`(L374)
+- `POST /v1/auth/oauth/apple` → `workers/askbible-sync/src/index.js`(L447)
+- `POST /v1/auth/oauth/google` → `workers/askbible-sync/src/index.js`(L447)
+- `GET /v1/auth/session` → `workers/askbible-sync/src/index.js`(L473)
+- `PATCH /v1/auth/profile` → `workers/askbible-sync/src/index.js`(L480)
+- `POST /v1/auth/logout` → `workers/askbible-sync/src/index.js`(L505)
+- `DELETE /v1/auth/account` → `workers/askbible-sync/src/index.js`(L514)
+- `ANY /v1/sync/reading` → `workers/askbible-sync/src/index.js`(L533)
+- `ANY /v1/sync/chadao` → `workers/askbible-sync/src/index.js`(L603)
+- `POST /v1/feedback` → `workers/askbible-sync/src/index.js`(L652)
+- `POST /v1/corrections` → `workers/askbible-sync/src/index.js`(L652)
+- `GET /v1/mcp/summary` → `workers/askbible-sync/src/index.js`(L673)
+- `ANY /v1/mcp/proposals` → `workers/askbible-sync/src/index.js`(L722)
 - 边缘代理 Worker：`workers/site-proxy/worker.js`（白名单路径透传上游 + `/healthz.txt` 探针）
 - Web 主站 Worker 配置：`cloudflare.config.ts`（Worker 名 `askbible-web`，Service Binding `ASKBIBLE_SYNC`）
 
@@ -272,8 +274,9 @@
 | `otp_codes` | L13 | `email` | `email`, `code_hash`, `expires_at`, `attempts`, `created_at` |
 | `sessions` | L21 | `token_hash` | `token_hash`, `user_id`, `email`, `device_id`, `device_name`, `platform`, `expires_at`, `created_at` 等 9 列 |
 | `reading_sync_docs` | L35 | `user_id` | `user_id`, `schema_version`, `revision`, `blobs_json`, `updated_at` |
-| `feedback_items` | L43 | `id` | `id`, `kind`, `email`, `locale`, `payload_json`, `created_at` |
-| `mcp_proposals` | L55 | `id` | `id`, `user_id`, `action`, `payload_json`, `summary`, `source_agent`, `status`, `created_at` 等 9 列 |
+| `chadao_sync_docs` | L44 | `user_id` | `user_id`, `schema_version`, `revision`, `blobs_json`, `updated_at` |
+| `feedback_items` | L52 | `id` | `id`, `kind`, `email`, `locale`, `payload_json`, `created_at` |
+| `mcp_proposals` | L64 | `id` | `id`, `user_id`, `action`, `payload_json`, `summary`, `source_agent`, `status`, `created_at` 等 9 列 |
 
 ---
 

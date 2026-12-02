@@ -15,7 +15,7 @@ export default async function ReadPlanPlayPage() {
   const readingPlanRegistry = readReadingPlanRegistrySync(process.cwd())?.plans ?? [];
 
   return (
-    <ScriptureChrome scrollHome hideTypographyControl>
+    <ScriptureChrome scrollHome>
       <ReadPlanPlayClient readingPlanRegistry={readingPlanRegistry} />
     </ScriptureChrome>
   );

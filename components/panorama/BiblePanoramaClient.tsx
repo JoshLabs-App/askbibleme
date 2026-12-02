@@ -129,7 +129,7 @@ export function BiblePanoramaClient() {
     <div className="mx-auto w-full max-w-[480px] px-5 pb-28 pt-5 text-[#231A12] dark:text-[#EDE2CF]">
       <header className="mb-5 flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <h1 className="m-0 text-[28px] font-bold tracking-tight">
+          <h1 className="ab-page-title">
             {pickCopy("救赎全景", "Redemption Story", locale)}
           </h1>
           <p className="mt-1 text-[13.5px] leading-relaxed text-[#75614B] dark:text-[#A99A84]">

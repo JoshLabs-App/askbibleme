@@ -5,6 +5,7 @@ import "@/app/tokens.css";
 import "@/app/globals.css";
 import "@/app/(app-shell)/read/read-parchment-background.css";
 import "@/app/(app-shell)/read/read-parchment-shell-chrome.css";
+import "./tokens/page-titles.css";
 import "./tokens/native-shell-overrides.css";
 import { installKernelRuntimePatches } from "./shims/native-api-shim";
 import { App } from "./App";

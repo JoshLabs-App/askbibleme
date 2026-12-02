@@ -23,7 +23,7 @@ export function ExploreHistoricalCreedsContent() {
       </Link>
 
       <header className="mt-4 text-center">
-        <h1 className="font-serif text-[clamp(1.8rem,4.8vw,2.35rem)] font-medium leading-[1.24] tracking-[-0.015em] text-ink/92">
+        <h1 className="ab-doc-title">
           {t("pages.explore.historicalCreedsTitle")}
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-[1.95] text-ink/76">

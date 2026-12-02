@@ -134,6 +134,7 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
         NativeMediaBridge.hardenWebView(webView)
         webView.underPageBackgroundColor = underPageColor
         webView.navigationDelegate = coord
+        webView.uiDelegate = coord
         coord.webView = webView
 
         let queryItems = [
@@ -230,7 +231,7 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
     }
 
     @MainActor
-    final class Coordinator: NSObject, WKNavigationDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         let bridge = NativeMediaBridge()
         let appPackStore: AppPackStore
         weak var webView: WKWebView?
@@ -284,6 +285,46 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
             }
             bridge.detach(from: webView)
             webView.navigationDelegate = nil
+            webView.uiDelegate = nil
+        }
+
+        /// 外站链接（听到 / 查到 / 更多 App / App Store 等）交给系统打开，不在 app-pack 容器里整页跳走（D-270）。
+        static func shouldOpenExternally(_ url: URL) -> Bool {
+            guard let scheme = url.scheme?.lowercased() else { return false }
+            // 自身容器（askbible-pack）与内联资源留在 WebView；其余（https / tingdao: / chadao: / mailto 等）交给系统
+            switch scheme {
+            case "askbible-pack", "about", "blob", "data", "javascript", "file": return false
+            default: return true
+            }
+        }
+
+        func webView(
+            _ webView: WKWebView,
+            decidePolicyFor navigationAction: WKNavigationAction,
+            decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+        ) {
+            let isMainFrame = navigationAction.targetFrame?.isMainFrame ?? true
+            if isMainFrame,
+               let url = navigationAction.request.url,
+               Self.shouldOpenExternally(url) {
+                UIApplication.shared.open(url)
+                decisionHandler(.cancel)
+                return
+            }
+            decisionHandler(.allow)
+        }
+
+        /// `target="_blank"`：WKWebView 默认什么都不做，这里改为交给系统打开。
+        func webView(
+            _ webView: WKWebView,
+            createWebViewWith configuration: WKWebViewConfiguration,
+            for navigationAction: WKNavigationAction,
+            windowFeatures: WKWindowFeatures
+        ) -> WKWebView? {
+            if let url = navigationAction.request.url, Self.shouldOpenExternally(url) {
+                UIApplication.shared.open(url)
+            }
+            return nil
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {

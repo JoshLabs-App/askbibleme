@@ -129,7 +129,7 @@ export function ReadPlansPageClient({ plans }: ListProps) {
         </Link>
       </p>
       <header className="text-center">
-        <h1 className="text-balance text-[1.65rem] font-semibold tracking-tight text-amber-950 dark:text-stone-50 sm:text-[1.85rem]">
+        <h1 className="ab-page-title">
           {t("pages.read.plansTitle")}
         </h1>
         <p className="mx-auto mt-3 max-w-md text-pretty text-[0.875rem] leading-relaxed text-amber-900/78 dark:text-stone-400">
@@ -241,7 +241,7 @@ export function ReadPlanDetailClient({ bundle }: DetailProps) {
       </p>
 
       <header className="border-b border-amber-900/10 pb-5 dark:border-stone-600/25">
-        <h1 className="text-balance text-[1.5rem] font-semibold tracking-tight text-amber-950 dark:text-stone-50 sm:text-[1.65rem]">
+        <h1 className="ab-page-title">
           {title}
         </h1>
         {subtitle ? (

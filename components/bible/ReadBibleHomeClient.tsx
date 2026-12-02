@@ -55,7 +55,7 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
     <div className="read-bible-home-root relative mx-auto flex w-full max-w-[420px] shrink-0 flex-col">
       {/* 顶栏：圣经 + 译本排版胶囊 + 书签/笔记 */}
       <header className="mb-3 flex items-center justify-between gap-2">
-        <h1 className="font-serif text-[28px] font-bold leading-tight tracking-tight text-[#231A12] dark:text-[#EDE2CF]">
+        <h1 className="ab-page-title">
           {t("pages.read.title")}
         </h1>
         <div className="flex items-center gap-2">

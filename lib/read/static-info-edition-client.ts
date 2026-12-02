@@ -157,7 +157,7 @@ export async function fetchStaticInfoEditionChapter(
   // 1. 原生壳 0ms SQLite 直查桥
   if (isNativePackRuntime()) {
     try {
-      const qs = new URLSearchParams({ book: normBook, ch: String(chapter) });
+      const qs = new URLSearchParams({ b: normBook, c: String(chapter) });
       const res = await fetch(`/local-db/info-edition?${qs.toString()}`);
       if (res.ok) {
         const local = (await res.json()) as BookShardChapter;

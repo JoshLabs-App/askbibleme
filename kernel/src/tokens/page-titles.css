@@ -1,0 +1,24 @@
+/*
+ * 全站页面标题唯一样式（D-270）。各页 <h1> 只挂类名，不再自写字号 / 字重 / 颜色。
+ * 规格来自 tokens.css 的 --ab-title-*；改标题观感只改令牌。
+ */
+.ab-page-title {
+  margin: 0;
+  font-family: var(--ab-font-serif);
+  font-size: var(--ab-title-page-size);
+  font-weight: var(--ab-title-page-weight);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--ab-ink);
+  text-wrap: balance;
+}
+
+.ab-doc-title {
+  font-family: var(--ab-font-serif);
+  font-size: var(--ab-title-doc-size);
+  font-weight: var(--ab-title-doc-weight);
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: var(--ab-ink);
+  text-wrap: balance;
+}

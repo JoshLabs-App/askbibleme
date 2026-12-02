@@ -280,11 +280,23 @@ export async function loadReadChapterXrefsClient(
   if (!isSafeStaticXrefBookId(bookId)) return null;
   if (isNativePackRuntime()) {
     try {
-      const qs = new URLSearchParams({ book: bookId.toUpperCase(), ch: String(chapter) });
+      const qs = new URLSearchParams({ b: bookId.toUpperCase(), c: String(chapter) });
       const res = await fetch(`/local-db/xrefs?${qs.toString()}`);
       if (res.ok) {
-        const data = (await res.json()) as { xrefs?: Record<string, ScriptureXrefTarget[]> };
-        if (data?.xrefs && typeof data.xrefs === "object") {
+        const data = (await res.json()) as {
+          xrefs?: Record<string, ScriptureXrefTarget[]> | Array<{ verse: number; outgoing?: ScriptureXrefTarget[] }>;
+        };
+        // iOS LocalDBRouter / Android NativeMediaBridge 返回 [{ verse, outgoing }] 数组（D-270）
+        if (Array.isArray(data?.xrefs) && data.xrefs.length > 0) {
+          return data.xrefs
+            .map((row) => ({
+              verse: Number(row.verse),
+              incoming: [] as ScriptureXrefTarget[],
+              outgoing: Array.isArray(row.outgoing) ? row.outgoing : [],
+            }))
+            .filter((x) => x.verse > 0 && x.outgoing.length > 0);
+        }
+        if (data?.xrefs && !Array.isArray(data.xrefs) && typeof data.xrefs === "object") {
           return Object.entries(data.xrefs)
             .map(([v, targets]) => ({
               verse: Number(v),

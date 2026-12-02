@@ -19,7 +19,7 @@
 | **双端极薄原生壳 & 离线包热更（D-44 / D-46）** | Android：`apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`<br>iOS：`apps/askbible-ios/AskBible/AskBibleApp.swift` | 离线包构建：`tools/build-web-pack.mjs`<br>多域名选线：`tools/endpoints-sync.mjs`（`data/endpoints.json`）<br>CF 直发：`scripts/deploy-direct.sh` | `npm run check:native`<br>`npm run check:web-pack` |
 
 - **`components/*` 模块分布**：`components/about/`(2) · `components/achievements/`(6) · `components/app-shell/`(12) · `components/auth/`(5) · `components/bible/`(63) · `components/calm/`(1) · `components/content-correction/`(1) · `components/explore/`(29) · `components/feedback/`(1) · `components/figures/`(0) · `components/home/`(16) · `components/i18n/`(3) · `components/install/`(3) · `components/legacy/`(3) · `components/media/`(1) · `components/member/`(2) · `components/music/`(18) · `components/nature/`(17) · `components/onboarding/`(2) · `components/panorama/`(2) · `components/pwa/`(3) · `components/relax/`(1) · `components/scripture/`(2) · `components/shell/`(20) · `components/site/`(5) · `components/tv/`(0) · `components/tvscreen/`(2) · `components/ui/`(3) · `components/verse/`(7)
-- **`lib/*` 模块分布**：`lib/__tests__/`(1) · `lib/achievements/`(4) · `lib/admin/`(6) · `lib/ai/`(21) · `lib/auth/`(7) · `lib/bible/`(165) · `lib/content-corrections/`(2) · `lib/daily-verse/`(2) · `lib/devotional/`(2) · `lib/dom/`(3) · `lib/endpoints/`(3) · `lib/explore/`(93) · `lib/feedback/`(1) · `lib/figures/`(5) · `lib/generated/`(0) · `lib/golden-verses/`(2) · `lib/home/`(14) · `lib/home-listening/`(3) · `lib/home-prayer-pools/`(18) · `lib/http/`(1) · `lib/i18n/`(9) · `lib/media/`(3) · `lib/member-reading-sync/`(16) · `lib/music/`(14) · `lib/music-companion/`(11) · `lib/nature/`(25) · `lib/notifications/`(3) · `lib/onboarding/`(4) · `lib/prayer/`(1) · `lib/pwa/`(8) · `lib/read/`(79) · `lib/relax/`(3) · `lib/scripture/`(13) · `lib/shell/`(15) · `lib/studio/`(1) · `lib/ui/`(2) · `lib/verse/`(3) · `lib/widget/`(2)
+- **`lib/*` 模块分布**：`lib/__tests__/`(1) · `lib/achievements/`(4) · `lib/admin/`(6) · `lib/ai/`(21) · `lib/auth/`(7) · `lib/bible/`(165) · `lib/content-corrections/`(2) · `lib/daily-verse/`(2) · `lib/devotional/`(2) · `lib/dom/`(3) · `lib/endpoints/`(3) · `lib/explore/`(93) · `lib/feedback/`(1) · `lib/figures/`(5) · `lib/generated/`(0) · `lib/golden-verses/`(2) · `lib/home/`(14) · `lib/home-listening/`(3) · `lib/home-prayer-pools/`(18) · `lib/http/`(1) · `lib/i18n/`(9) · `lib/media/`(3) · `lib/member-reading-sync/`(16) · `lib/music/`(14) · `lib/music-companion/`(11) · `lib/nature/`(25) · `lib/notifications/`(3) · `lib/onboarding/`(4) · `lib/prayer/`(1) · `lib/pwa/`(8) · `lib/read/`(80) · `lib/relax/`(3) · `lib/scripture/`(13) · `lib/shell/`(15) · `lib/studio/`(1) · `lib/ui/`(2) · `lib/verse/`(3) · `lib/widget/`(2)
 
 ---
 
@@ -44,31 +44,31 @@
 - `L795` — `fun planNext`
 - `L1336` — `fun copyText`
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1266 行）
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1307 行）
 - `L76` — `class NativeMediaBridge`
 - `L199` — `fun configureWebView`
-- `L296` — `fun loadInlinePack`
-- `L324` — `fun loadLocalPack`
-- `L333` — `fun beginWatchdogIfHotPack`
-- `L357` — `fun cancelWatchdog`
-- `L362` — `fun release`
-- `L371` — `fun emit`
-- `L380` — `fun emitKeyboardHeight`
-- `L396` — `fun emitAudioState`
-- `L402` — `fun emitTabSelected`
-- `L408` — `fun emitBackPressed`
-- `L412` — `fun emitPackReadyToSwap`
-- `L419` — `fun callBridge`
-- `L609` — `fun resolveBridgeOk`
-- `L620` — `fun resolveBridgeErr`
-- `L633` — `fun postMessage`
-- `L673` — `fun markBootHealthy`
-- `L681` — `fun handleAudioIntent`
-- `L755` — `fun buildAudioStateJson`
-- `L804` — `fun triggerHaptic`
-- `L837` — `fun readSessionJson`
-- `L858` — `fun userToJson`
-- `L867` — `fun shareImageOrText`
+- `L304` — `fun loadInlinePack`
+- `L332` — `fun loadLocalPack`
+- `L341` — `fun beginWatchdogIfHotPack`
+- `L365` — `fun cancelWatchdog`
+- `L370` — `fun release`
+- `L379` — `fun emit`
+- `L388` — `fun emitKeyboardHeight`
+- `L404` — `fun emitAudioState`
+- `L410` — `fun emitTabSelected`
+- `L416` — `fun emitBackPressed`
+- `L420` — `fun emitPackReadyToSwap`
+- `L427` — `fun callBridge`
+- `L617` — `fun resolveBridgeOk`
+- `L628` — `fun resolveBridgeErr`
+- `L641` — `fun postMessage`
+- `L681` — `fun markBootHealthy`
+- `L689` — `fun handleAudioIntent`
+- `L763` — `fun buildAudioStateJson`
+- `L812` — `fun triggerHaptic`
+- `L845` — `fun readSessionJson`
+- `L866` — `fun userToJson`
+- `L875` — `fun shareImageOrText`
 
 ### `components/bible/ReadChapterVersesClient.tsx`（共 1204 行）
 - `L56` — `function useVerseLongPress`

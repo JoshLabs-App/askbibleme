@@ -118,7 +118,7 @@ function ReadChapterPageBody({ bookId, chapter }: Props) {
   const missing = state.status === "missing" && state.key === loadKey;
 
   return (
-    <ScriptureChrome hideTypographyControl parchmentColumnClassName="read-bible-parchment-column--read-chapter">
+    <ScriptureChrome parchmentColumnClassName="read-bible-parchment-column--read-chapter">
       <ReadChapterTopActions />
       <Suspense fallback={null}>
         <ReadChapterPlanFlowSync />

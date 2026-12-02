@@ -6,7 +6,6 @@ export function AuthParchmentChrome({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh w-full flex-col">
       <ScriptureChrome
-        hideTypographyControl
         parchmentScrollClassName="read-bible-parchment-scroll--narrow"
         parchmentColumnClassName="read-bible-parchment-column--narrow prayer-on-parchment flex min-h-[min(100dvh,100vh)] flex-col items-center justify-center"
       >

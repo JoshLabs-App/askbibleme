@@ -89,7 +89,7 @@ export function ReadNtDeepRepeatPlanDetailClient() {
       </p>
 
       <header className="border-b border-amber-900/10 pb-5 dark:border-stone-600/25">
-        <h1 className="text-balance text-[1.5rem] font-semibold tracking-tight text-amber-950 dark:text-stone-50 sm:text-[1.65rem]">
+        <h1 className="ab-page-title">
           {title}
         </h1>
         {subtitle ? (

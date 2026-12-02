@@ -138,7 +138,7 @@ export function AboutPage() {
             {ASKBIBLE_PRODUCT_NAME}
           </p>
           <div className="mx-auto mt-2 h-px w-[86px]" style={{ backgroundColor: "rgba(255,177,1,0.62)" }} />
-          <h1 className="mt-4 font-serif text-[clamp(1.35rem,4.5vw,1.75rem)] font-medium leading-snug tracking-[0.02em] text-[#2b1d15]">
+          <h1 className="ab-doc-title mt-4">
             {copy.tagline}
           </h1>
           <p className="mx-auto mt-4 max-w-md text-[15px] leading-[1.75] text-[rgba(43,29,21,0.76)]">

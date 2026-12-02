@@ -40,7 +40,7 @@ export function ReadHomeRoute() {
 
   return (
     <ReadLayoutWrap>
-      <ScriptureChrome scrollHome hideTypographyControl>
+      <ScriptureChrome scrollHome>
         <ReadBibleHomeClient
           readingPlanRegistry={bootstrapShell.readingPlanRegistry}
           homeVerses={homeVerses}
@@ -97,7 +97,7 @@ export function ReadTranslationsRoute() {
 export function ReadPlanPlayRoute() {
   return (
     <ReadLayoutWrap>
-      <ScriptureChrome scrollHome hideTypographyControl>
+      <ScriptureChrome scrollHome>
         <ReadPlanPlayClient readingPlanRegistry={bootstrapShell.readingPlanRegistry} />
       </ScriptureChrome>
     </ReadLayoutWrap>

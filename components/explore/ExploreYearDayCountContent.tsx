@@ -202,7 +202,7 @@ export function ExploreYearDayCountContent({
       </Link>
 
       <header className="mt-4 text-center">
-        <h1 className="font-serif text-[clamp(1.5rem,4vw,1.9rem)] font-medium text-ink/92">
+        <h1 className="ab-doc-title">
           {t("pages.explore.yearDayCountTitle")}
         </h1>
         <div className="mx-auto mt-4 h-px w-10 bg-border/55" />

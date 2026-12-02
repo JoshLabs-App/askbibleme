@@ -176,7 +176,7 @@ export default function PrivacyPage() {
           <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[rgba(77,53,34,0.55)]">
             Privacy Policy · 隐私政策
           </p>
-          <h1 className="mt-3 font-serif text-[clamp(1.35rem,4.5vw,1.75rem)] font-medium tracking-[0.02em] text-[#2b1d15]">
+          <h1 className="ab-doc-title mt-3">
             {ASKBIBLE_PRODUCT_NAME}
           </h1>
           <p className="mt-4 text-[14px] leading-relaxed text-[rgba(43,29,21,0.68)]">

@@ -124,7 +124,7 @@ export function ExploreHomeContent({ exploreModulesBundle, featuredByLocale }: P
           onClick={onGreetingPress}
           aria-label={user ? t("pages.explore.greetingEditA11y") : greetingTitle}
         >
-          <h1 className="m-0 text-[26px] font-bold tracking-tight text-[#231A12] dark:text-[#EDE2CF]">
+          <h1 className="ab-page-title">
             {greetingTitle}
           </h1>
           <p

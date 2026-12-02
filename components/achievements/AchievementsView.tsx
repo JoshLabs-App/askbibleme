@@ -48,7 +48,7 @@ export function AchievementsView() {
           >
             ‹
           </Link>
-          <h1 className="m-0 text-[19px] font-bold">
+          <h1 className="ab-page-title">
             {pickCopy(`书卷印鉴 · ${sealCount} / 66 卷`, `Book Seals · ${sealCount} / 66`, locale)}
           </h1>
         </div>

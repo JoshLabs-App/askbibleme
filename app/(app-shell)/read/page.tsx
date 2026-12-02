@@ -28,7 +28,7 @@ export default async function ReadPlaceholderPage() {
   });
 
   return (
-    <ScriptureChrome scrollHome hideTypographyControl>
+    <ScriptureChrome scrollHome>
       <ReadBibleHomeClient
         readingPlanRegistry={readingPlanRegistry}
         homeVerses={homeVerses}

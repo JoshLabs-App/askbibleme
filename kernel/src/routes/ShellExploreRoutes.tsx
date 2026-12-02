@@ -145,7 +145,7 @@ export function OfflineRoute() {
 export function PanoramaRoute({ withExploreChrome = true }: { withExploreChrome?: boolean }) {
   if (withExploreChrome) {
     return (
-      <ScriptureChrome scrollHome hideTypographyControl>
+      <ScriptureChrome scrollHome>
         <div className="explore-parchment-root">
           <PanoramaClient />
         </div>

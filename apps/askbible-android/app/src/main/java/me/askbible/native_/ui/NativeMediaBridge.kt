@@ -228,6 +228,14 @@ class NativeMediaBridge(
             }
         }
         webView.webViewClient = object : WebViewClient() {
+            /** 外站链接与 intent://（听到 / 查到 / 更多 App）交给系统打开，不在 app-pack 容器里整页跳走（D-270）。 */
+            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                val url = request?.url ?: return false
+                if (!request.isForMainFrame) return false
+                if (url.host == HOST) return false
+                return openExternalUrl(url)
+            }
+
             override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
                 val url = request?.url ?: return null
                 if (url.host != HOST) return null
@@ -1073,6 +1081,39 @@ class NativeMediaBridge(
         }.getOrDefault(JSONObject())
         cachedCompanionChapters = loaded
         return loaded
+    }
+
+    private fun openExternalUrl(url: Uri): Boolean {
+        val scheme = url.scheme?.lowercase() ?: return false
+        return when (scheme) {
+            "intent" -> {
+                val intent = runCatching { Intent.parseUri(url.toString(), Intent.URI_INTENT_SCHEME) }.getOrNull()
+                    ?: return true
+                intent.addCategory(Intent.CATEGORY_BROWSABLE)
+                intent.component = null
+                intent.selector = null
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                val launched = runCatching { appContext.startActivity(intent); true }.getOrDefault(false)
+                if (!launched) {
+                    intent.getStringExtra("browser_fallback_url")?.let { fb ->
+                        runCatching {
+                            appContext.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse(fb)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            )
+                        }
+                    }
+                }
+                true
+            }
+            "about", "blob", "data", "javascript", "file" -> false
+            else -> {
+                // https / mailto / tingdao: / chadao: 等一律交给系统；没装对应 App 时吞掉异常，不让 WebView 落到错误页
+                runCatching {
+                    appContext.startActivity(Intent(Intent.ACTION_VIEW, url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+                true
+            }
+        }
     }
 
     private fun handleLocalDbXrefs(url: Uri): WebResourceResponse {

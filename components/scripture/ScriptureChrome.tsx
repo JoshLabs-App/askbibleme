@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { ReadBibleTypographySettingsControl } from "@/components/bible/ReadBibleTypographySettingsControl";
 import { ShellTemplateChromeLayout } from "@/components/shell/ShellTemplateChromeLayout";
 import { PRAYER_SHELL_FILL_LIGHT } from "@/lib/prayer/prayer-shell-fill";
 
@@ -11,26 +10,23 @@ type Props = {
   parchmentScrollClassName?: string;
   /** 叠加在 `.read-bible-parchment-column`（如目录页 `read-bible-parchment-column--catalog`） */
   parchmentColumnClassName?: string;
-  /** 登录 / 注册等静态页不显示阅读版式角标 */
-  hideTypographyControl?: boolean;
 };
 
 /**
- * 圣经 /read 与祷告 /prayer 共用：immersive 壳 + 右上阅读版式 + 羊皮卷滚动区。
+ * 圣经 /read、探索与窄栏页共用：immersive 壳 + 羊皮卷滚动区。
+ * 设置只留左上抽屉一处（字号 / 圣经版本 / 语言等，D-270）；章页与读经首页自带阅读设置胶囊。
  */
 export function ScriptureChrome({
   children,
   scrollHome = false,
   parchmentScrollClassName,
   parchmentColumnClassName,
-  hideTypographyControl = false,
 }: Props) {
   return (
     <ShellTemplateChromeLayout
         contentClassName="gap-0"
         appShellBackground={PRAYER_SHELL_FILL_LIGHT}
         immersive
-        topBarRightAccessory={hideTypographyControl ? undefined : <ReadBibleTypographySettingsControl />}
       >
       <div className="read-bible-parchment-shell flex-1 text-amber-950 dark:text-stone-50">
         <div

@@ -96,7 +96,7 @@ export function XPBar({ compact = false }: { compact?: boolean }) {
         <>
           <div className="h-[0.5px] w-full bg-[#DFD0B8] dark:bg-[#3E3328]" />
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+            <div className="flex min-w-0 items-center gap-2 overflow-hidden">
               {PREVIEW_BOOK_IDS.map((bid) => {
                 const meta = scriptureBooks.find((b) => b.bookId === bid);
                 const key = meta ? sealKeyForBookNumber(meta.bookNumber) : null;
@@ -106,7 +106,7 @@ export function XPBar({ compact = false }: { compact?: boolean }) {
                 ) : null;
               })}
             </div>
-            <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#231A12] dark:text-[#EDE2CF]">
+            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[13px] font-semibold text-[#231A12] dark:text-[#EDE2CF]">
               <span>{pickCopy("印鉴墙", "Seals", locale)}</span>
               <span aria-hidden>›</span>
             </span>

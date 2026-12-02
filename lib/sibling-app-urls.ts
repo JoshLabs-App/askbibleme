@@ -7,7 +7,7 @@
 export const SIBLING_TINGDAO_URL = "https://td.askbible.me/" as const;
 
 /** 听到：安卓下载页 */
-export const SIBLING_TINGDAO_ANDROID_URL = "https://my-class-media.joshlabs.app/download.html" as const;
+export const SIBLING_TINGDAO_ANDROID_URL = "https://td-media.askbible.me/download.html" as const;
 
 /** 听到：App Store */
 export const SIBLING_TINGDAO_IOS_URL = "https://apps.apple.com/app/id6812104595" as const;

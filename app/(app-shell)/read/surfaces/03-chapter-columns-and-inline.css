@@ -290,8 +290,8 @@
   margin: 0 0 0.9rem;
   font-size: var(--read-bible-verse-font-size, 1.1875rem);
   font-weight: 500;
-  /* 经节内换行行距（非节与节间距） */
-  line-height: 1.5;
+  /* 经节内换行行距（非节与节间距）；中文 1.5 偏挤，2026-12-02 定 1.8 */
+  line-height: 1.8;
   letter-spacing: 0.012em;
   /* 朗读跟读 scrollIntoView：避开 fixed 顶栏与卷首渐隐 */
   scroll-margin-top: var(--read-chapter-verse-scroll-margin-top, 5.5rem);
@@ -322,10 +322,10 @@
 }
 
 .read-chapter-verse-paragraph-flow {
-  margin: 0 0 0.65rem;
+  margin: 0 0 0.9rem;
   font-size: var(--read-bible-verse-font-size, 1.1875rem);
   font-weight: 500;
-  line-height: 1.5;
+  line-height: 1.8;
   letter-spacing: 0.012em;
   text-wrap: pretty;
 }

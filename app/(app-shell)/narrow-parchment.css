@@ -36,9 +36,9 @@ html[data-app-shell-safe-fill="parchment"]:has(.narrow-parchment-root) {
   width: 100%;
   max-width: min(var(--read-parchment-column-max, 28rem), 100%);
   margin-inline: auto;
-  color: color-mix(in srgb, rgb(28 20 16) 94%, transparent);
+  color: color-mix(in srgb, var(--ab-c-ink-900) 94%, transparent);
 }
 
 .dark .narrow-parchment-root {
-  color: color-mix(in srgb, rgb(244 235 225) 94%, transparent);
+  color: color-mix(in srgb, var(--ab-c-cream-100) 94%, transparent);
 }

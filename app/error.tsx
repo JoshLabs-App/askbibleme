@@ -25,7 +25,7 @@ export default function GlobalError({
         gap: "1rem",
         padding: "2rem",
         textAlign: "center",
-        backgroundColor: "#ecd9b9",
+        backgroundColor: "var(--ab-c-tan-150)",
         color: "var(--ab-c-ink-800)",
       }}
     >
@@ -35,7 +35,7 @@ export default function GlobalError({
           fontWeight: 600,
           letterSpacing: "0.14em",
           textTransform: "uppercase",
-          color: "rgba(77,53,34,0.62)",
+          color: "rgb(var(--ab-c-rust-750-rgb) / 0.62)",
         }}
       >
         出了一点小问题

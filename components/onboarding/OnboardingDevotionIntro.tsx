@@ -55,7 +55,7 @@ function OnboardingNeedStep({
               "inline-flex min-h-9 items-center justify-center rounded-full border px-3.5 text-[13px] font-semibold transition",
               locale === item
                 ? "border-ab-gold/[0.72] bg-ab-gold/[0.16]"
-                : "border-[rgba(120,53,15,0.18)] dark:border-[var(--ab-border)] bg-white/70 dark:bg-[var(--ab-surface-elevated)]",
+                : "border-ab-rust-700/[0.18] dark:border-[var(--ab-border)] bg-white/70 dark:bg-[var(--ab-surface-elevated)]",
             ].join(" ")}
           >
             {getLocalePickerLabel(item)}
@@ -77,7 +77,7 @@ function OnboardingNeedStep({
                 "flex w-full items-center gap-2.5 rounded-[var(--ab-radius-card)] border px-3 py-3 text-left transition",
                 selected
                   ? "border-ab-gold/[0.55] bg-ab-paper-25/[0.95] dark:bg-[var(--ab-surface-elevated)]"
-                  : "border-[rgba(120,53,15,0.2)] dark:border-[var(--ab-border)] bg-ab-paper-25/[0.88] dark:bg-[var(--ab-surface-elevated)]",
+                  : "border-ab-rust-700/[0.2] dark:border-[var(--ab-border)] bg-ab-paper-25/[0.88] dark:bg-[var(--ab-surface-elevated)]",
               ].join(" ")}
             >
               <span
@@ -97,7 +97,7 @@ function OnboardingNeedStep({
               <span
                 className={[
                   "inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full text-[14px] font-bold",
-                  selected ? "text-[var(--ab-c-gold)]" : "text-[rgba(138,90,11,0.45)] dark:text-[var(--ab-ink-faint)]",
+                  selected ? "text-[var(--ab-c-gold)]" : "text-ab-brown-625/[0.45] dark:text-[var(--ab-ink-faint)]",
                 ].join(" ")}
                 aria-hidden
               >
@@ -132,7 +132,7 @@ function OnboardingSolutionStep({ locale, cards }: { locale: AppLocale; cards: S
         {cards.map((card) => (
           <article
             key={card.id}
-            className="flex items-center gap-2.5 rounded-[var(--ab-radius-card)] border border-[rgba(120,53,15,0.2)] dark:border-[var(--ab-border)] bg-ab-paper-25/[0.88] dark:bg-[var(--ab-surface-elevated)] px-3 py-3"
+            className="flex items-center gap-2.5 rounded-[var(--ab-radius-card)] border border-ab-rust-700/[0.2] dark:border-[var(--ab-border)] bg-ab-paper-25/[0.88] dark:bg-[var(--ab-surface-elevated)] px-3 py-3"
           >
             <span className="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[11px] bg-ab-gold/[0.16] text-[18px]">
               <DevotionOptionIcon icon={card.icon} />
@@ -193,7 +193,7 @@ export function OnboardingDevotionIntro({ onComplete }: OnboardingDevotionIntroP
   };
 
   return (
-    <div className="fixed inset-0 z-[130] overflow-y-auto bg-[#efe1c8] dark:bg-[var(--ab-bg)]">
+    <div className="fixed inset-0 z-[130] overflow-y-auto bg-ab-tan-100 dark:bg-[var(--ab-bg)]">
       <div className="pointer-events-none absolute -bottom-9 -left-11 h-[148px] w-[148px] rounded-full bg-[rgba(147,111,70,0.09)]" />
       <div className="pointer-events-none absolute -bottom-14 -right-13 h-[180px] w-[180px] rounded-full bg-ab-gold/[0.1]" />
 
@@ -203,14 +203,14 @@ export function OnboardingDevotionIntro({ onComplete }: OnboardingDevotionIntroP
             <button
               type="button"
               onClick={() => void handleSkip()}
-              className="px-1 text-[14px] font-semibold text-[rgba(77,53,34,0.76)] dark:text-[var(--ab-ink-secondary)]"
+              className="px-1 text-[14px] font-semibold text-ab-rust-750/[0.76] dark:text-[var(--ab-ink-secondary)]"
             >
               {locale === "en" ? "Skip" : zhText("跳过")}
             </button>
           </div>
-          <p className="text-center text-[18px] font-semibold tracking-[0.04em] text-[#4d3522] dark:text-[var(--ab-ink)]">AskBible.me</p>
+          <p className="text-center text-[18px] font-semibold tracking-[0.04em] text-ab-rust-750 dark:text-[var(--ab-ink)]">AskBible.me</p>
           <div className="mx-auto mt-2 h-px w-[86px] bg-ab-gold/[0.62]" />
-          <p className="mt-3 text-center text-[13px] text-[rgba(77,53,34,0.76)] dark:text-[var(--ab-ink-secondary)]">{progressText}</p>
+          <p className="mt-3 text-center text-[13px] text-ab-rust-750/[0.76] dark:text-[var(--ab-ink-secondary)]">{progressText}</p>
           <div className="mt-2 flex justify-center gap-2">
             <span className="h-[5px] w-6 rounded-full bg-[var(--ab-c-gold)]" />
             <span

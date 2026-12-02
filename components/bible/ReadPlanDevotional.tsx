@@ -111,7 +111,7 @@ export function ReadPlanDevotional({
   return (
     <section
       aria-label={tw ? "每日靈修" : "每日灵修"}
-      className="mt-3 rounded-2xl border border-[var(--ab-c-parch-300)] bg-ab-paper-50/95 px-3.5 py-2.5 text-[var(--ab-c-ink-850)] shadow-sm dark:border-ab-bark-700 dark:bg-[#221C16]/95 dark:text-[var(--ab-c-cream-200)]"
+      className="mt-3 rounded-2xl border border-[var(--ab-c-parch-300)] bg-ab-paper-50/95 px-3.5 py-2.5 text-[var(--ab-c-ink-850)] shadow-sm dark:border-ab-bark-700 dark:bg-ab-stone-900/95 dark:text-[var(--ab-c-cream-200)]"
     >
       <button
         type="button"
@@ -145,7 +145,7 @@ export function ReadPlanDevotional({
               ) : null}
             </div>
             {brief ? (
-              <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-[#5A4632] dark:text-[#C8B79E]">
+              <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-ab-brown-700 dark:text-[#C8B79E]">
                 {brief}
               </p>
             ) : null}
@@ -161,7 +161,7 @@ export function ReadPlanDevotional({
         )}
       </button>
 
-      <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#E6D9C3]/80 pt-2 dark:border-[#362C22]">
+      <div className="mt-2 flex items-center justify-between gap-2 border-t border-ab-tan-175/80 pt-2 dark:border-ab-brown-825">
         <label className="inline-flex min-h-7 cursor-pointer items-center gap-1.5 text-[12.5px] font-medium text-[#6E5A44] dark:text-[var(--ab-c-sand-400)]">
           <input
             type="checkbox"
@@ -398,7 +398,7 @@ export function ReadPlanDevotionalCatalog({
           <>
             {/* 置顶当前选定篇卡片 */}
             {selectedDay ? (
-              <section className="rounded-2xl border border-ab-ember/45 bg-[var(--ab-c-paper-50)] p-4 shadow-sm dark:border-ab-amber-300/40 dark:bg-[#241E18]">
+              <section className="rounded-2xl border border-ab-ember/45 bg-[var(--ab-c-paper-50)] p-4 shadow-sm dark:border-ab-amber-300/40 dark:bg-ab-bark-800">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <button
@@ -444,7 +444,7 @@ export function ReadPlanDevotionalCatalog({
 
                 {/* 朗读控制条 */}
                 {selectedSrc ? (
-                  <div className="mt-3 flex items-center gap-3 rounded-xl border border-[var(--ab-c-parch-300)] bg-ab-paper-100/85 px-3 py-2.5 dark:border-ab-bark-700 dark:bg-[#1C1712]/85">
+                  <div className="mt-3 flex items-center gap-3 rounded-xl border border-[var(--ab-c-parch-300)] bg-ab-paper-100/85 px-3 py-2.5 dark:border-ab-bark-700 dark:bg-ab-stone-925/85">
                     <button
                       type="button"
                       aria-label={selectedPlaying ? (tw ? "暫停朗讀" : "暂停朗读") : (tw ? "播放朗讀" : "播放朗读")}
@@ -489,7 +489,7 @@ export function ReadPlanDevotionalCatalog({
                 ) : null}
 
                 {articleExpanded ? (
-                  <div className="mt-4 space-y-3.5 text-[16px] leading-[1.78] text-[#2F241A] dark:text-[#DDD0BC]">
+                  <div className="mt-4 space-y-3.5 text-[16px] leading-[1.78] text-ab-rust-875 dark:text-[#DDD0BC]">
                     {selectedDay.verse ? (
                       <blockquote className="border-l-[3px] border-ab-ember/55 pl-3.5 text-[15.5px] leading-relaxed text-[var(--ab-c-ink-850)] dark:border-ab-amber-300/55 dark:text-[var(--ab-c-cream-200)]">
                         <p>{selectedDay.verse}</p>
@@ -505,7 +505,7 @@ export function ReadPlanDevotionalCatalog({
                     ))}
                   </div>
                 ) : (
-                  <p className="mt-3 line-clamp-2 text-[14.5px] leading-relaxed text-[#4E3B28] dark:text-ab-parch-400">
+                  <p className="mt-3 line-clamp-2 text-[14.5px] leading-relaxed text-ab-brown-750 dark:text-ab-parch-400">
                     {devotionalBrief(selectedDay)}
                   </p>
                 )}
@@ -530,7 +530,7 @@ export function ReadPlanDevotionalCatalog({
             ) : null}
 
             {/* 搜索栏 */}
-            <div className="mt-4 flex min-h-[48px] shrink-0 items-center gap-2.5 rounded-xl border border-[var(--ab-c-parch-400)] bg-[var(--ab-c-paper-50)] px-3.5 py-2 dark:border-[var(--ab-c-bark-700)] dark:bg-[#221C16]">
+            <div className="mt-4 flex min-h-[48px] shrink-0 items-center gap-2.5 rounded-xl border border-[var(--ab-c-parch-400)] bg-[var(--ab-c-paper-50)] px-3.5 py-2 dark:border-[var(--ab-c-bark-700)] dark:bg-ab-stone-900">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -599,7 +599,7 @@ export function ReadPlanDevotionalCatalog({
                       "shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] transition",
                       active
                         ? "border-transparent bg-[var(--ab-c-ember)] font-bold text-[var(--ab-c-paper-25)] dark:bg-[var(--ab-c-amber-600)]"
-                        : "border-[var(--ab-c-parch-300)] bg-ab-paper-50/90 font-medium text-[#3C2E20] hover:bg-[var(--ab-c-paper-100)] dark:border-ab-bark-700 dark:bg-[#221C16] dark:text-ab-parch-400",
+                        : "border-[var(--ab-c-parch-300)] bg-ab-paper-50/90 font-medium text-ab-brown-800 hover:bg-[var(--ab-c-paper-100)] dark:border-ab-bark-700 dark:bg-ab-stone-900 dark:text-ab-parch-400",
                     ].join(" ")}
                   >
                     {label}
@@ -655,7 +655,7 @@ export function ReadPlanDevotionalCatalog({
                                 "flex items-center gap-3 rounded-2xl border px-3.5 py-3 transition",
                                 isSelected
                                   ? "border-ab-ember/50 bg-ab-paper-50 shadow-sm dark:border-ab-amber-300/45 dark:bg-ab-bark-850"
-                                  : "border-ab-parch-300 bg-ab-paper-50/80 hover:bg-[var(--ab-c-paper-50)] dark:border-[#362C22] dark:bg-[#211B15]/85",
+                                  : "border-ab-parch-300 bg-ab-paper-50/80 hover:bg-[var(--ab-c-paper-50)] dark:border-ab-brown-825 dark:bg-ab-stone-900/85",
                               ].join(" ")}
                             >
                               <button

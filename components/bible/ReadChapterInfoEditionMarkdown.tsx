@@ -67,7 +67,7 @@ const components: Partial<Components> = {
   li: ({ children }) => <li className="text-amber-950/80 dark:text-stone-300/85">{children}</li>,
   strong: ({ children }) => <strong className="font-semibold text-amber-950/95 dark:text-stone-100">{children}</strong>,
   blockquote: ({ children }) => (
-    <blockquote className="my-3 space-y-2 border-l-[3px] border-[#A56A2D] py-0.5 pl-3 text-[0.9rem] leading-relaxed text-[#8C562A] dark:border-[#A56A2D] dark:text-[#D8A97A] [&>p]:mb-0">
+    <blockquote className="my-3 space-y-2 border-l-[3px] border-ab-brown-500 py-0.5 pl-3 text-[0.9rem] leading-relaxed text-[#8C562A] dark:border-ab-brown-500 dark:text-ab-rust-300 [&>p]:mb-0">
       {children}
     </blockquote>
   ),

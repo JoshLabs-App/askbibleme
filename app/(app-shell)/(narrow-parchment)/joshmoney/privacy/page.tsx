@@ -173,7 +173,7 @@ function PolicySections({ sections, idPrefix }: { sections: Section[]; idPrefix:
             ))}
           </div>
           {section.bullets?.length ? (
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px] leading-[1.75] text-ab-ink-800/[0.78] marker:text-[rgba(77,53,34,0.35)]">
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px] leading-[1.75] text-ab-ink-800/[0.78] marker:text-ab-rust-750/[0.35]">
               {section.bullets.map((item) => (
                 <li key={item}>{item}</li>
               ))}
@@ -189,8 +189,8 @@ export default function JoshMoneyPrivacyPage() {
   return (
     <NarrowParchmentChrome>
       <div className="narrow-parchment-root select-text">
-        <header className="border-b border-[rgba(120,53,15,0.12)] pb-8 text-center">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[rgba(77,53,34,0.55)]">
+        <header className="border-b border-ab-rust-700/[0.12] pb-8 text-center">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ab-rust-750/[0.55]">
             Privacy Policy · 隐私政策
           </p>
           <h1 className="mt-3 font-serif text-[clamp(1.35rem,4.5vw,1.75rem)] font-medium tracking-[0.02em] text-[var(--ab-c-ink-800)]">
@@ -204,17 +204,17 @@ export default function JoshMoneyPrivacyPage() {
           </p>
           <nav
             aria-label="Language sections"
-            className="mt-6 flex flex-wrap justify-center gap-4 text-[14px] text-[rgba(77,53,34,0.62)]"
+            className="mt-6 flex flex-wrap justify-center gap-4 text-[14px] text-ab-rust-750/[0.62]"
           >
             <a
               href="#zh"
-              className="underline decoration-[rgba(77,53,34,0.25)] underline-offset-4 transition hover:text-[var(--ab-c-ink-800)]"
+              className="underline decoration-ab-rust-750/[0.25] underline-offset-4 transition hover:text-[var(--ab-c-ink-800)]"
             >
               中文
             </a>
             <a
               href="#en"
-              className="underline decoration-[rgba(77,53,34,0.25)] underline-offset-4 transition hover:text-[var(--ab-c-ink-800)]"
+              className="underline decoration-ab-rust-750/[0.25] underline-offset-4 transition hover:text-[var(--ab-c-ink-800)]"
             >
               English
             </a>
@@ -231,7 +231,7 @@ export default function JoshMoneyPrivacyPage() {
             </div>
           </div>
 
-          <hr className="border-[rgba(120,53,15,0.12)]" />
+          <hr className="border-ab-rust-700/[0.12]" />
 
           <div id="en" className="scroll-mt-8">
             <h2 className="font-serif text-[1.35rem] font-medium tracking-[0.02em] text-[var(--ab-c-ink-800)]">
@@ -246,7 +246,7 @@ export default function JoshMoneyPrivacyPage() {
         <p className="mt-10 text-center text-[14px] leading-relaxed text-ab-ink-800/[0.68]">
           Contact · 联系：{" "}
           <a
-            className="underline decoration-[rgba(77,53,34,0.25)] underline-offset-4 transition hover:text-[var(--ab-c-ink-800)]"
+            className="underline decoration-ab-rust-750/[0.25] underline-offset-4 transition hover:text-[var(--ab-c-ink-800)]"
             href={`mailto:${CONTACT_EMAIL}`}
           >
             {CONTACT_EMAIL}

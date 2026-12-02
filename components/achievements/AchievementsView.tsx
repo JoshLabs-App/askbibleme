@@ -179,7 +179,7 @@ function SoundToggle({ locale }: { locale: AppLocale }) {
           setAchievementSoundEnabled(next);
           if (next) playAchievementCue("chapter");
         }}
-        style={{ width: 20, height: 20, accentColor: "#C1660B" }}
+        style={{ width: 20, height: 20, accentColor: "var(--ab-c-ember)" }}
       />
     </label>
   );

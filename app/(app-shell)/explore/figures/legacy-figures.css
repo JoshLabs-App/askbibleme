@@ -52,9 +52,9 @@
 .prayer-on-parchment .figure-library-page .explore-prose-blockquote.explore-prose-scripture-block {
   margin: 0.65rem 0 1.1rem;
   padding: 0.85rem 0.95rem 0.75rem;
-  border-left: 3px solid rgba(165, 106, 45, 0.72);
+  border-left: 3px solid rgb(var(--ab-c-brown-500-rgb) / 0.72);
   border-radius: 0 10px 10px 0;
-  background: rgba(120, 53, 15, 0.06);
+  background: rgb(var(--ab-c-rust-700-rgb) / 0.06);
   font-size: calc(15px * var(--app-text-scale, 1));
   line-height: 1.72;
   color: rgb(var(--ab-c-ink-900-rgb) / 0.92);
@@ -70,13 +70,13 @@
 }
 
 .dark .prayer-on-parchment .figure-library-page .explore-prose-blockquote.explore-prose-scripture-block {
-  background: color-mix(in srgb, rgb(244 235 225) 6%, transparent);
-  border-left-color: #a56a2d;
-  color: color-mix(in srgb, rgb(244 235 225) 92%, transparent);
+  background: color-mix(in srgb, var(--ab-c-cream-100) 6%, transparent);
+  border-left-color: var(--ab-c-brown-500);
+  color: color-mix(in srgb, var(--ab-c-cream-100) 92%, transparent);
 }
 
 .dark .prayer-on-parchment .figure-library-page .explore-prose-scripture-block > p:last-child {
-  color: color-mix(in srgb, rgb(244 235 225) 58%, transparent);
+  color: color-mix(in srgb, var(--ab-c-cream-100) 58%, transparent);
 }
 
 
@@ -128,14 +128,14 @@
   height: 10px;
   margin-top: 0.5rem;
   border-radius: 999px;
-  border: 2px solid rgba(120, 53, 15, 0.42);
+  border: 2px solid rgb(var(--ab-c-rust-700-rgb) / 0.42);
   background: rgb(var(--ab-c-paper-25-rgb) / 0.92);
   box-sizing: border-box;
 }
 
 .dark .prayer-on-parchment .figure-library-timeline-dot {
-  border-color: color-mix(in srgb, rgb(244 235 225) 38%, transparent);
-  background: color-mix(in srgb, rgb(28 20 16) 88%, transparent);
+  border-color: color-mix(in srgb, var(--ab-c-cream-100) 38%, transparent);
+  background: color-mix(in srgb, var(--ab-c-ink-900) 88%, transparent);
 }
 
 .prayer-on-parchment .figure-library-timeline-dot--testament {
@@ -143,11 +143,11 @@
   height: 12px;
   margin-top: 0.35rem;
   border-width: 2px;
-  background: rgba(120, 53, 15, 0.18);
+  background: rgb(var(--ab-c-rust-700-rgb) / 0.18);
 }
 
 .dark .prayer-on-parchment .figure-library-timeline-dot--testament {
-  background: color-mix(in srgb, rgb(244 235 225) 14%, transparent);
+  background: color-mix(in srgb, var(--ab-c-cream-100) 14%, transparent);
 }
 
 .prayer-on-parchment .figure-library-timeline-line {
@@ -157,7 +157,7 @@
   bottom: -1.85rem;
   width: 2px;
   transform: translateX(-50%);
-  background: rgba(120, 53, 15, 0.28);
+  background: rgb(var(--ab-c-rust-700-rgb) / 0.28);
 }
 
 .prayer-on-parchment .figure-library-timeline-row--testament .figure-library-timeline-line {
@@ -166,7 +166,7 @@
 }
 
 .dark .prayer-on-parchment .figure-library-timeline-line {
-  background: color-mix(in srgb, rgb(244 235 225) 22%, transparent);
+  background: color-mix(in srgb, var(--ab-c-cream-100) 22%, transparent);
 }
 
 .prayer-on-parchment .figure-library-timeline-body {
@@ -183,7 +183,7 @@
 }
 
 .dark .prayer-on-parchment .figure-library-testament-label {
-  color: color-mix(in srgb, rgb(244 235 225) 52%, transparent);
+  color: color-mix(in srgb, var(--ab-c-cream-100) 52%, transparent);
 }
 
 .prayer-on-parchment .figure-library-book-header {
@@ -211,7 +211,7 @@
 }
 
 .dark .prayer-on-parchment .figure-library-book-order {
-  color: color-mix(in srgb, rgb(244 235 225) 88%, transparent);
+  color: color-mix(in srgb, var(--ab-c-cream-100) 88%, transparent);
 }
 
 .prayer-on-parchment .figure-library-book-name {
@@ -237,17 +237,17 @@
 }
 
 .dark .prayer-on-parchment .figure-library-book-era {
-  color: color-mix(in srgb, rgb(244 235 225) 48%, transparent);
+  color: color-mix(in srgb, var(--ab-c-cream-100) 48%, transparent);
 }
 
 .prayer-on-parchment .figure-library-book-figures {
   margin-top: 1.05rem;
   padding-top: 0.85rem;
-  border-top: 1px solid rgba(120, 53, 15, 0.14);
+  border-top: 1px solid rgb(var(--ab-c-rust-700-rgb) / 0.14);
 }
 
 .dark .prayer-on-parchment .figure-library-book-figures {
-  border-top-color: color-mix(in srgb, rgb(244 235 225) 14%, transparent);
+  border-top-color: color-mix(in srgb, var(--ab-c-cream-100) 14%, transparent);
 }
 
 .prayer-on-parchment .figure-library-figure-list {
@@ -273,7 +273,7 @@
 }
 
 .prayer-on-parchment .figure-library-figure-link--primary:hover {
-  color: #5c3a1e;
+  color: var(--ab-c-rust-675);
 }
 
 .dark .prayer-on-parchment .figure-library-figure-link--primary {
@@ -281,7 +281,7 @@
 }
 
 .dark .prayer-on-parchment .figure-library-figure-link--primary:hover {
-  color: color-mix(in srgb, rgb(244 235 225) 88%, rgb(180 130 80));
+  color: color-mix(in srgb, var(--ab-c-cream-100) 88%, rgb(180 130 80));
 }
 
 .prayer-on-parchment .figure-library-figure-link--secondary {
@@ -295,15 +295,15 @@
 }
 
 .dark .prayer-on-parchment .figure-library-figure-link--secondary {
-  color: color-mix(in srgb, rgb(244 235 225) 58%, transparent);
+  color: color-mix(in srgb, var(--ab-c-cream-100) 58%, transparent);
 }
 
 .dark .prayer-on-parchment .figure-library-figure-link--secondary:hover {
-  color: color-mix(in srgb, rgb(244 235 225) 76%, transparent);
+  color: color-mix(in srgb, var(--ab-c-cream-100) 76%, transparent);
 }
 
 .prayer-on-parchment .figure-library-figure-flag {
-  color: #a56a2d;
+  color: var(--ab-c-brown-500);
   font-weight: 700;
 }
 
@@ -312,7 +312,7 @@
 }
 
 .dark .prayer-on-parchment .figure-library-empty-cell {
-  color: color-mix(in srgb, rgb(244 235 225) 38%, transparent);
+  color: color-mix(in srgb, var(--ab-c-cream-100) 38%, transparent);
 }
 
 /* 详情页 */
@@ -331,13 +331,13 @@
   line-height: 1.45;
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
-  border: 1px solid rgba(120, 53, 15, 0.2);
+  border: 1px solid rgb(var(--ab-c-rust-700-rgb) / 0.2);
   color: var(--ab-c-umber-600);
 }
 
 .dark .prayer-on-parchment .figure-library-meta-chip {
-  border-color: color-mix(in srgb, rgb(244 235 225) 18%, transparent);
-  color: color-mix(in srgb, rgb(244 235 225) 52%, transparent);
+  border-color: color-mix(in srgb, var(--ab-c-cream-100) 18%, transparent);
+  color: color-mix(in srgb, var(--ab-c-cream-100) 52%, transparent);
 }
 
 .prayer-on-parchment .figure-library-article-body {

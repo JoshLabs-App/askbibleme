@@ -6,7 +6,7 @@
   transform: translateY(-50%);
   text-align: center;
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
-  text-shadow: 0 .3vh 1vh rgba(0, 0, 0, .9), 0 0 .4vh rgba(0, 0, 0, .8);
+  text-shadow: 0 .3vh 1vh rgb(var(--ab-c-black-rgb) / 0.9), 0 0 .4vh rgb(var(--ab-c-black-rgb) / 0.8);
 }
 
 .lines {
@@ -16,7 +16,7 @@
 
 .current {
   margin: 0;
-  color: #fff;
+  color: var(--ab-c-white);
   font-size: calc(4.6vh * var(--lyric-scale, 1));
   font-weight: 700;
   line-height: 1.35;
@@ -47,7 +47,7 @@
 
 .reference {
   margin: 2vh 0 0;
-  color: #fff;
+  color: var(--ab-c-white);
   opacity: 1;
   font-size: calc(3.2vh * var(--reference-scale, 1));
   font-weight: 700;
@@ -91,7 +91,7 @@
 
 .parchment .current,
 .parchment .reference {
-  color: #3f3024;
+  color: var(--ab-c-rust-800);
 }
 
 .parchment .paragraph [aria-current="true"] {

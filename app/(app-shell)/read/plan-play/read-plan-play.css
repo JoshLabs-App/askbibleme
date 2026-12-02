@@ -39,14 +39,14 @@
   width: 36px;
   align-items: center;
   justify-content: center;
-  color: var(--bc-read-book, #3d2e24);
+  color: var(--bc-read-book, var(--ab-c-rust-800));
 }
 
 .read-plan-play-calendar__month-title {
   font-size: 1.25rem;
   font-weight: 700;
   line-height: 1.2;
-  color: var(--bc-read-book, #3d2e24);
+  color: var(--bc-read-book, var(--ab-c-rust-800));
 }
 
 .read-plan-play-calendar__week-row {
@@ -62,7 +62,7 @@
   font-size: 1rem;
   line-height: 1.125;
   font-weight: 500;
-  color: var(--bc-read-muted, rgba(61, 46, 36, 0.55));
+  color: var(--bc-read-muted, rgb(var(--ab-c-rust-800-rgb) / 0.55));
 }
 
 .read-plan-play-calendar__cell {
@@ -78,7 +78,7 @@
   font-size: 1.125rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: var(--bc-read-book, #3d2e24);
+  color: var(--bc-read-book, var(--ab-c-rust-800));
   cursor: pointer;
 }
 

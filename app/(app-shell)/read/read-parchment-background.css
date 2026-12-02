@@ -9,7 +9,7 @@
  * 默认 **1**。在 `<html data-read-parchment-bg="1"|"2"|"3">` 上切换。
  */
 :root {
-  --read-parchment-bg-canvas: #ecd9b9;
+  --read-parchment-bg-canvas: var(--ab-c-tan-150);
   --read-parchment-bg-image: url("/read/parchment-scroll-bg.jpg");
   --read-parchment-bg-image-wide: url("/read/parchment-scroll-bg-wide.jpg");
 }
@@ -59,7 +59,7 @@ html[data-read-parchment-bg="3"] {
 
 /** 弹出层 / Sheet 羊皮底（对齐 App ReadParchmentBackgroundImage） */
 .read-parchment-modal-surface {
-  background-color: var(--read-parchment-bg-canvas, #ecd9b9);
+  background-color: var(--read-parchment-bg-canvas, var(--ab-c-tan-150));
   background-image: var(--read-parchment-bg-image);
   background-size: 100% 100%;
   background-repeat: no-repeat;
@@ -71,13 +71,13 @@ html[data-read-parchment-bg="3"] {
 
 /** 弹出层内按钮 / 格子（半透羊皮控件，fallback 供非 shell 上下文） */
 .read-parchment-modal-control {
-  border: 1px solid var(--parchment-control-border, rgba(120, 53, 15, 0.28));
+  border: 1px solid var(--parchment-control-border, rgb(var(--ab-c-rust-700-rgb) / 0.28));
   background: var(--parchment-control-fill, rgb(var(--ab-c-paper-25-rgb) / 0.52));
 }
 
 .dark .read-parchment-modal-control {
-  border-color: var(--parchment-control-border, color-mix(in srgb, rgb(244 235 225) 16%, transparent));
-  background: var(--parchment-control-fill, color-mix(in srgb, rgb(41 37 36) 72%, transparent));
+  border-color: var(--parchment-control-border, color-mix(in srgb, var(--ab-c-cream-100) 16%, transparent));
+  background: var(--parchment-control-fill, color-mix(in srgb, var(--ab-c-stone-850) 72%, transparent));
 }
 
 .read-parchment-chip-btn {
@@ -88,7 +88,7 @@ html[data-read-parchment-bg="3"] {
   align-items: center;
   justify-content: center;
   border-radius: var(--parchment-control-radius-sm, 10px);
-  border: 1px solid var(--parchment-control-border, rgba(120, 53, 15, 0.28));
+  border: 1px solid var(--parchment-control-border, rgb(var(--ab-c-rust-700-rgb) / 0.28));
   background: var(--parchment-control-fill, rgb(var(--ab-c-paper-25-rgb) / 0.52));
   padding: 0 0.5rem;
   font-size: calc(17px * var(--app-text-scale, 1));
@@ -112,7 +112,7 @@ html[data-read-parchment-bg="3"] {
 }
 
 .read-parchment-chip-btn--active {
-  border-color: var(--parchment-control-border-focus, rgba(120, 53, 15, 0.42));
+  border-color: var(--parchment-control-border-focus, rgb(var(--ab-c-rust-700-rgb) / 0.42));
   background: var(--parchment-control-fill-strong, rgb(var(--ab-c-paper-25-rgb) / 0.62));
 }
 

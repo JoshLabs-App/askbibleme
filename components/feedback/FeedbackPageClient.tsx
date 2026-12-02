@@ -172,7 +172,7 @@ export function FeedbackPageClient() {
         <p className="mt-6 text-center text-[12px] leading-relaxed text-ink/[0.55]">
           {isZh ? "也可直接邮件联系：" : "Or email us directly:"}{" "}
           <a
-            className="underline decoration-[rgba(77,53,34,0.25)] underline-offset-4"
+            className="underline decoration-ab-rust-750/[0.25] underline-offset-4"
             href={`mailto:${supportEmail}`}
           >
             {supportEmail}

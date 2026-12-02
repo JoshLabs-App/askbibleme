@@ -46,7 +46,7 @@ export function ReadingPlannerDirectionStep({ locale, cards }: Props) {
         {cards.map((card) => (
           <li key={card.id} className="reading-planner-card">
             <span className="reading-planner-card__icon" aria-hidden>
-              <ShellMaterialCommunityIcon name={mapIcon(card.icon)} size={22} color="#ffb101" />
+              <ShellMaterialCommunityIcon name={mapIcon(card.icon)} size={22} color="var(--ab-c-gold)" />
             </span>
             <div>
               <p className="reading-planner-card__title">{card.title}</p>

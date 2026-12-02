@@ -47,7 +47,7 @@ export function HomeSceneThumb({ selected, thumbSrc, fallbackLabel, onPress, ari
         ) : (
           <span className="nature-home-scene-thumb__fallback" aria-hidden>
             {icon ? (
-              <ShellMaterialCommunityIcon name={icon} size={28} color="rgba(255,255,255,0.88)" />
+              <ShellMaterialCommunityIcon name={icon} size={28} color="rgb(var(--ab-c-white-rgb) / 0.88)" />
             ) : (
               initial
             )}

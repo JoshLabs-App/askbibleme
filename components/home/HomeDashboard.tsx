@@ -96,7 +96,7 @@ function AtmosphereLayers({ preset }: { preset: HomeAtmospherePresetId }) {
     case "dawn":
       return (
         <>
-          <div className="absolute inset-0 bg-[#d8e4f2]" aria-hidden />
+          <div className="absolute inset-0 bg-ab-blue-100" aria-hidden />
           <div
             className="pointer-events-none absolute -inset-[36%] bg-gradient-to-br from-sky-200/50 via-cyan-100/22 to-indigo-100/38"
             aria-hidden
@@ -170,9 +170,9 @@ function AtmosphereLayers({ preset }: { preset: HomeAtmospherePresetId }) {
     case "ember":
       return (
         <>
-          <div className="absolute inset-0 bg-[#0a0807]" aria-hidden />
+          <div className="absolute inset-0 bg-ab-gray-950" aria-hidden />
           <div
-            className="absolute inset-0 bg-gradient-to-t from-red-950/40 via-[#140d0a] to-[#050403]"
+            className="absolute inset-0 bg-gradient-to-t from-red-950/40 via-ab-stone-950 to-ab-black"
             aria-hidden
           />
           <div

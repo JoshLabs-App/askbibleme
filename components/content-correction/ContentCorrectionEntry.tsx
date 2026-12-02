@@ -125,7 +125,7 @@ export function ContentCorrectionEntry({ context, tone = "explore" }: Props) {
               {t("contentCorrection.sheetIntro")}
             </p>
             {contextHint ? (
-              <p className="mt-2 text-center text-[12px] text-[rgba(77,53,34,0.55)] dark:text-ab-cream-100/[0.5]">
+              <p className="mt-2 text-center text-[12px] text-ab-rust-750/[0.55] dark:text-ab-cream-100/[0.5]">
                 {contextHint}
               </p>
             ) : null}
@@ -150,7 +150,7 @@ export function ContentCorrectionEntry({ context, tone = "explore" }: Props) {
                     className={`${fieldClassName} resize-y leading-relaxed`}
                     disabled={state.kind === "submitting"}
                   />
-                  <p className="mt-1 text-right text-[11px] text-[rgba(77,53,34,0.55)]">
+                  <p className="mt-1 text-right text-[11px] text-ab-rust-750/[0.55]">
                     {t("contentCorrection.remainingChars", { count: String(remain) })}
                   </p>
                 </label>

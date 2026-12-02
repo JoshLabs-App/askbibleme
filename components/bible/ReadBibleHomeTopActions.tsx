@@ -59,7 +59,7 @@ export function ReadBibleHomeTopActions() {
           aria-label={t("pages.read.chapterChromeSearch")}
           onClick={() => openPanel("search")}
         >
-          <ShellMaterialIcon name="search" size={28} color="#fff" />
+          <ShellMaterialIcon name="search" size={28} color="var(--ab-c-white)" />
         </button>
       ) : (
         <Link
@@ -67,7 +67,7 @@ export function ReadBibleHomeTopActions() {
           className={`${btnClass} pointer-events-auto`}
           aria-label={t("pages.read.chapterChromeSearch")}
         >
-          <ShellMaterialIcon name="search" size={28} color="#fff" />
+          <ShellMaterialIcon name="search" size={28} color="var(--ab-c-white)" />
         </Link>
       )}
       {isWideScreen ? (
@@ -77,7 +77,7 @@ export function ReadBibleHomeTopActions() {
           aria-label={t("pages.read.chapterChromeFavorites")}
           onClick={() => openPanel("favorites")}
         >
-          <ShellMaterialIcon name="bookmark-border" size={28} color="#fff" />
+          <ShellMaterialIcon name="bookmark-border" size={28} color="var(--ab-c-white)" />
         </button>
       ) : (
         <Link
@@ -85,7 +85,7 @@ export function ReadBibleHomeTopActions() {
           className={`${btnClass} pointer-events-auto`}
           aria-label={t("pages.read.chapterChromeFavorites")}
         >
-          <ShellMaterialIcon name="bookmark-border" size={28} color="#fff" />
+          <ShellMaterialIcon name="bookmark-border" size={28} color="var(--ab-c-white)" />
         </Link>
       )}
       <button
@@ -117,7 +117,7 @@ export function ReadBibleHomeTopActions() {
           router.push(lastReadHref(lastRead));
         }}
       >
-        <ShellMaterialIcon name="history" size={28} color="#fff" />
+        <ShellMaterialIcon name="history" size={28} color="var(--ab-c-white)" />
       </button>
     </div>
   );

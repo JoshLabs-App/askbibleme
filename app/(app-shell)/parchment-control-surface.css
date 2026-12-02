@@ -5,8 +5,8 @@ html[data-app-shell-safe-fill="parchment"] {
   --parchment-control-fill: rgb(var(--ab-c-paper-25-rgb) / 0.52);
   --parchment-control-fill-muted: rgb(var(--ab-c-paper-25-rgb) / 0.38);
   --parchment-control-fill-strong: rgb(var(--ab-c-paper-25-rgb) / 0.62);
-  --parchment-control-border: rgba(120, 53, 15, 0.28);
-  --parchment-control-border-focus: rgba(120, 53, 15, 0.42);
+  --parchment-control-border: rgb(var(--ab-c-rust-700-rgb) / 0.28);
+  --parchment-control-border-focus: rgb(var(--ab-c-rust-700-rgb) / 0.42);
   --parchment-control-selection-band: rgb(var(--ab-c-bark-850-rgb) / 0.06);
   --parchment-control-wheel-row-height: 44px;
   --parchment-control-radius-md: 12px;
@@ -14,12 +14,12 @@ html[data-app-shell-safe-fill="parchment"] {
 }
 
 .dark html[data-app-shell-safe-fill="parchment"] {
-  --parchment-control-fill: color-mix(in srgb, rgb(41 37 36) 72%, transparent);
-  --parchment-control-fill-muted: color-mix(in srgb, rgb(41 37 36) 58%, transparent);
-  --parchment-control-fill-strong: color-mix(in srgb, rgb(41 37 36) 88%, transparent);
-  --parchment-control-border: color-mix(in srgb, rgb(244 235 225) 16%, transparent);
-  --parchment-control-border-focus: color-mix(in srgb, rgb(244 235 225) 24%, transparent);
-  --parchment-control-selection-band: color-mix(in srgb, rgb(244 235 225) 8%, transparent);
+  --parchment-control-fill: color-mix(in srgb, var(--ab-c-stone-850) 72%, transparent);
+  --parchment-control-fill-muted: color-mix(in srgb, var(--ab-c-stone-850) 58%, transparent);
+  --parchment-control-fill-strong: color-mix(in srgb, var(--ab-c-stone-850) 88%, transparent);
+  --parchment-control-border: color-mix(in srgb, var(--ab-c-cream-100) 16%, transparent);
+  --parchment-control-border-focus: color-mix(in srgb, var(--ab-c-cream-100) 24%, transparent);
+  --parchment-control-selection-band: color-mix(in srgb, var(--ab-c-cream-100) 8%, transparent);
 }
 
 .parchment-control-label {
@@ -34,7 +34,7 @@ html[data-app-shell-safe-fill="parchment"] {
 }
 
 .dark .parchment-control-label {
-  color: color-mix(in srgb, rgb(244 235 225) 66%, transparent);
+  color: color-mix(in srgb, var(--ab-c-cream-100) 66%, transparent);
 }
 
 .parchment-control-field {
@@ -68,7 +68,7 @@ html[data-app-shell-safe-fill="parchment"] {
   overflow: hidden;
   border-radius: 16px;
   border: 1px solid var(--parchment-control-border);
-  background-color: var(--read-parchment-bg-canvas, #ecd9b9);
+  background-color: var(--read-parchment-bg-canvas, var(--ab-c-tan-150));
   background-image: var(--read-parchment-bg-image);
   background-size: 100% 100%;
   background-repeat: no-repeat;
@@ -76,7 +76,7 @@ html[data-app-shell-safe-fill="parchment"] {
 }
 
 .dark .parchment-control-sheet {
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 18px 48px rgb(var(--ab-c-black-rgb) / 0.35);
 }
 
 .parchment-control-modal-backdrop {
@@ -87,7 +87,7 @@ html[data-app-shell-safe-fill="parchment"] {
   flex-direction: column;
   justify-content: flex-end;
   padding: 1rem;
-  background-color: var(--read-parchment-bg-canvas, #ecd9b9);
+  background-color: var(--read-parchment-bg-canvas, var(--ab-c-tan-150));
   background-image: var(--read-parchment-bg-image);
   background-size: 100% 100%;
   background-repeat: no-repeat;
@@ -102,7 +102,7 @@ html[data-app-shell-safe-fill="parchment"] {
   flex-direction: column;
   justify-content: flex-end;
   padding: 1rem;
-  background-color: var(--read-parchment-bg-canvas, #ecd9b9);
+  background-color: var(--read-parchment-bg-canvas, var(--ab-c-tan-150));
   background-image: var(--read-parchment-bg-image);
   background-size: 100% 100%;
   background-repeat: no-repeat;
@@ -240,7 +240,7 @@ html[data-app-shell-safe-fill="parchment"] {
 }
 
 .dark .parchment-control-picker__row {
-  color: color-mix(in srgb, rgb(244 235 225) 52%, transparent);
+  color: color-mix(in srgb, var(--ab-c-cream-100) 52%, transparent);
 }
 
 .dark .parchment-control-picker__row--selected {

@@ -45,15 +45,15 @@ function detectPlatform(): Platform {
 
 function PlatformCard({ guide }: { guide: PlatformGuide }) {
   return (
-    <section className="rounded-[var(--ab-radius-card)] border border-[rgba(120,53,15,0.2)] bg-ab-paper-25/[0.92] px-4 py-5">
-      <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[rgba(77,53,34,0.55)]">
+    <section className="rounded-[var(--ab-radius-card)] border border-ab-rust-700/[0.2] bg-ab-paper-25/[0.92] px-4 py-5">
+      <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ab-rust-750/[0.55]">
         {guide.eyebrow}
       </p>
       <h2 className="mt-2 font-serif text-[1.15rem] font-medium tracking-[0.02em] text-[var(--ab-c-ink-800)]">
         {guide.title}
       </h2>
       <p className="mt-3 text-[15px] leading-[1.75] text-ab-ink-800/[0.76]">{guide.intro}</p>
-      <ol className="mt-4 list-decimal space-y-2 pl-5 text-[15px] leading-[1.75] text-ab-ink-800/[0.78] marker:text-[rgba(77,53,34,0.35)]">
+      <ol className="mt-4 list-decimal space-y-2 pl-5 text-[15px] leading-[1.75] text-ab-ink-800/[0.78] marker:text-ab-rust-750/[0.35]">
         {guide.steps.map((step) => (
           <li key={step}>{step}</li>
         ))}
@@ -63,7 +63,7 @@ function PlatformCard({ guide }: { guide: PlatformGuide }) {
         {...(guide.external
           ? { target: "_blank", rel: "noopener noreferrer" }
           : {})}
-        className="mt-6 inline-flex w-full items-center justify-center rounded-full border border-[rgba(120,53,15,0.22)] bg-ab-paper-25/[0.88] px-4 py-3 text-[15px] font-semibold text-[var(--ab-c-ink-800)] transition hover:border-[rgba(120,53,15,0.32)] active:scale-[0.99]"
+        className="mt-6 inline-flex w-full items-center justify-center rounded-full border border-ab-rust-700/[0.22] bg-ab-paper-25/[0.88] px-4 py-3 text-[15px] font-semibold text-[var(--ab-c-ink-800)] transition hover:border-ab-rust-700/[0.32] active:scale-[0.99]"
       >
         <ShellMaterialCommunityIcon name={guide.actionIcon} size={20} className="mr-2" />
         {guide.actionLabel}
@@ -73,7 +73,7 @@ function PlatformCard({ guide }: { guide: PlatformGuide }) {
           href={guide.secondaryHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2.5 inline-flex w-full items-center justify-center rounded-full border border-[rgba(120,53,15,0.14)] bg-transparent px-4 py-3 text-[14px] font-medium text-ab-ink-800/[0.72] transition hover:border-[rgba(120,53,15,0.28)] hover:text-[var(--ab-c-ink-800)] active:scale-[0.99]"
+          className="mt-2.5 inline-flex w-full items-center justify-center rounded-full border border-ab-rust-700/[0.14] bg-transparent px-4 py-3 text-[14px] font-medium text-ab-ink-800/[0.72] transition hover:border-ab-rust-700/[0.28] hover:text-[var(--ab-c-ink-800)] active:scale-[0.99]"
         >
           {guide.secondaryIcon ? (
             <ShellMaterialCommunityIcon name={guide.secondaryIcon} size={18} className="mr-2" />
@@ -154,9 +154,9 @@ export function AppInstallGuidePage() {
 
   return (
     <div className="narrow-parchment-root select-text">
-      <header className="border-b border-[rgba(120,53,15,0.12)] pb-8 text-center">
+      <header className="border-b border-ab-rust-700/[0.12] pb-8 text-center">
         <div
-          className="mx-auto flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-[18px] border border-[rgba(120,53,15,0.14)] shadow-[0_8px_24px_-12px_rgba(15,40,60,0.14)]"
+          className="mx-auto flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-[18px] border border-ab-rust-700/[0.14] shadow-[0_8px_24px_-12px_rgba(15,40,60,0.14)]"
           style={{ backgroundColor: LOGO_GOLD }}
         >
           <Image
@@ -168,10 +168,10 @@ export function AppInstallGuidePage() {
             priority
           />
         </div>
-        <p className="mt-5 text-[12px] font-semibold uppercase tracking-[0.14em] text-[rgba(77,53,34,0.62)]">
+        <p className="mt-5 text-[12px] font-semibold uppercase tracking-[0.14em] text-ab-rust-750/[0.62]">
           {isZh ? "安装 App" : "Install the app"}
         </p>
-        <h1 className="mt-3 text-[18px] font-semibold tracking-[0.04em] text-[#4d3522]">
+        <h1 className="mt-3 text-[18px] font-semibold tracking-[0.04em] text-ab-rust-750">
           {ASKBIBLE_PRODUCT_NAME}
         </h1>
         <div className="mx-auto mt-2 h-px w-[86px]" style={{ backgroundColor: "rgb(var(--ab-c-gold-rgb) / 0.62)" }} />

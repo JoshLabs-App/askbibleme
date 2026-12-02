@@ -129,7 +129,7 @@ export function ExploreHomeContent({ exploreModulesBundle, featuredByLocale }: P
           </h1>
           <p
             className="mt-1 mb-0 text-[13px]"
-            style={{ color: user ? "#75614B" : "#C1660B" }}
+            style={{ color: user ? "var(--ab-c-umber-500)" : "var(--ab-c-ember)" }}
           >
             {greetingSubtitle}
           </p>

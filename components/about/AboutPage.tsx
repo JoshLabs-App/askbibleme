@@ -194,7 +194,7 @@ export function AboutPage() {
           <ul className="mt-3 space-y-2 text-[14px] leading-relaxed text-ink/[0.74]">
             {copy.notItems.map((item) => (
               <li key={item} className="flex gap-2.5">
-                <span className="mt-[0.55rem] h-1 w-1 shrink-0 rounded-full bg-[rgba(77,53,34,0.35)]" aria-hidden />
+                <span className="mt-[0.55rem] h-1 w-1 shrink-0 rounded-full bg-ab-rust-750/[0.35]" aria-hidden />
                 <span>{item}</span>
               </li>
             ))}

@@ -248,7 +248,7 @@ function ReadChapterCompletionPlanPanel({
 
   return (
     <>
-      <section className="read-chapter-completion-plan mx-auto mt-10 w-full max-w-[360px] rounded-2xl border border-[rgba(113,84,53,0.34)] bg-[rgba(249,240,222,0.95)] px-4 py-4 text-center shadow-[0_5px_14px_rgba(58,39,24,0.14)] dark:border-stone-600/35 dark:bg-stone-900/90">
+      <section className="read-chapter-completion-plan mx-auto mt-10 w-full max-w-[360px] rounded-2xl border border-ab-brown-575/[0.34] bg-ab-tan-50/[0.95] px-4 py-4 text-center shadow-[0_5px_14px_rgba(58,39,24,0.14)] dark:border-stone-600/35 dark:bg-stone-900/90">
         <p className="text-[clamp(1.75rem,5vw,2.125rem)] font-bold leading-tight text-[#2A170A] dark:text-stone-50">
           {displayName || (isEnglishDisplay ? "Friend" : localeZhText("你"))}
         </p>
@@ -282,11 +282,11 @@ function ReadChapterCompletionPlanPanel({
                     "flex min-h-[38px] flex-1 items-center justify-between gap-2 py-1 text-[18px] font-medium leading-snug",
                     done
                       ? "text-[#6A5B49] line-through dark:text-stone-400"
-                      : "text-[#2F2014] dark:text-stone-100",
+                      : "text-ab-rust-850 dark:text-stone-100",
                   ].join(" ")}
                 >
                   <span>{label}</span>
-                  <span aria-hidden className="text-[#6A543B] dark:text-stone-400">
+                  <span aria-hidden className="text-ab-brown-650 dark:text-stone-400">
                     ›
                   </span>
                 </Link>
@@ -295,7 +295,7 @@ function ReadChapterCompletionPlanPanel({
           })}
         </ul>
 
-        <div className="mt-3.5 border-t border-[rgba(113,84,53,0.25)] pt-3 dark:border-stone-600/40">
+        <div className="mt-3.5 border-t border-ab-brown-575/[0.25] pt-3 dark:border-stone-600/40">
           {nextTarget ? (
             <Link
               href={readingPlanChapterHref(nextTarget.bookId, nextTarget.chapter, true)}
@@ -307,7 +307,7 @@ function ReadChapterCompletionPlanPanel({
           ) : (
             <Link
               href="/read"
-              className="inline-flex min-h-[54px] w-full items-center justify-center rounded-[14px] border border-[rgba(116,87,57,0.28)] bg-ab-paper-25/[0.9] px-3 py-3 text-[18px] font-semibold text-[#2C1E12] dark:border-stone-600/40 dark:bg-stone-800/80 dark:text-stone-100"
+              className="inline-flex min-h-[54px] w-full items-center justify-center rounded-[14px] border border-ab-brown-575/[0.28] bg-ab-paper-25/[0.9] px-3 py-3 text-[18px] font-semibold text-ab-rust-850 dark:border-stone-600/40 dark:bg-stone-800/80 dark:text-stone-100"
             >
               {isEnglishDisplay ? "Back to Read Home" : localeZhText("回到读经首页")}
             </Link>
@@ -322,7 +322,7 @@ function ReadChapterCompletionPlanPanel({
         {neighbors.prev ? (
           <Link
             href={chapterHref(neighbors.prev.bookId, neighbors.prev.chapter)}
-            className="inline-flex min-h-8 min-w-8 items-center justify-center text-[26px] leading-none text-[#6A543B] dark:text-stone-400"
+            className="inline-flex min-h-8 min-w-8 items-center justify-center text-[26px] leading-none text-ab-brown-650 dark:text-stone-400"
             aria-label={isEnglishDisplay ? "Previous chapter" : localeZhText("上一章")}
           >
             {"<"}
@@ -332,14 +332,14 @@ function ReadChapterCompletionPlanPanel({
         )}
         <Link
           href="/read"
-          className="px-2 py-1 text-[17px] font-medium text-[#6A543B] dark:text-stone-400"
+          className="px-2 py-1 text-[17px] font-medium text-ab-brown-650 dark:text-stone-400"
         >
           {isEnglishDisplay ? "Back Home" : localeZhText("返回主页")}
         </Link>
         {neighbors.next ? (
           <Link
             href={chapterHref(neighbors.next.bookId, neighbors.next.chapter)}
-            className="inline-flex min-h-8 min-w-8 items-center justify-center text-[26px] leading-none text-[#6A543B] dark:text-stone-400"
+            className="inline-flex min-h-8 min-w-8 items-center justify-center text-[26px] leading-none text-ab-brown-650 dark:text-stone-400"
             aria-label={isEnglishDisplay ? "Next chapter" : localeZhText("下一章")}
           >
             {">"}
@@ -350,7 +350,7 @@ function ReadChapterCompletionPlanPanel({
       </nav>
 
       {celebrateVisible ? (
-        <div className="fixed inset-0 z-[125] flex items-center justify-center bg-[rgba(15,11,8,0.45)] p-5">
+        <div className="fixed inset-0 z-[125] flex items-center justify-center bg-ab-gray-950/[0.45] p-5">
           <div
             role="dialog"
             aria-modal="true"
@@ -371,7 +371,7 @@ function ReadChapterCompletionPlanPanel({
               <button
                 type="button"
                 onClick={() => setCelebrateVisible(false)}
-                className="inline-flex min-h-[54px] w-full items-center justify-center rounded-[14px] border border-[rgba(116,87,57,0.28)] bg-ab-paper-25/[0.9] px-3 py-3 text-[18px] font-semibold text-[#2C1E12] dark:border-stone-600/40 dark:bg-stone-800/80 dark:text-stone-100"
+                className="inline-flex min-h-[54px] w-full items-center justify-center rounded-[14px] border border-ab-brown-575/[0.28] bg-ab-paper-25/[0.9] px-3 py-3 text-[18px] font-semibold text-ab-rust-850 dark:border-stone-600/40 dark:bg-stone-800/80 dark:text-stone-100"
               >
                 {isEnglishDisplay ? "Keep Reading" : localeZhText("继续阅读")}
               </button>

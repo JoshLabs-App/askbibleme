@@ -196,8 +196,8 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
               className={[
                 "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12.5px] font-semibold transition",
                 active
-                  ? "border-[var(--ab-c-ink-850)] bg-[var(--ab-c-ink-850)] text-[var(--ab-c-paper-50)] dark:border-[var(--ab-c-cream-200)] dark:bg-[var(--ab-c-cream-200)] dark:text-[#1C1712]"
-                  : "border-[var(--ab-c-parch-300)] bg-ab-paper-50/85 text-[var(--ab-c-ink-850)] dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019] dark:text-[var(--ab-c-cream-200)]",
+                  ? "border-[var(--ab-c-ink-850)] bg-[var(--ab-c-ink-850)] text-[var(--ab-c-paper-50)] dark:border-[var(--ab-c-cream-200)] dark:bg-[var(--ab-c-cream-200)] dark:text-ab-stone-925"
+                  : "border-[var(--ab-c-parch-300)] bg-ab-paper-50/85 text-[var(--ab-c-ink-850)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800 dark:text-[var(--ab-c-cream-200)]",
               ].join(" ")}
             >
               {f.hex ? (

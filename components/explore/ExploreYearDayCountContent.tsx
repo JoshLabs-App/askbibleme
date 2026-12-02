@@ -60,7 +60,7 @@ function LifeDayBattery({ filledSegments }: { filledSegments: number }) {
           {Array.from({ length: LIFE_BATTERY_SEGMENT_COUNT }, (_, i) => (
             <div
               key={i}
-              className={`flex-1 rounded-sm ${i < filled ? "bg-ab-gold" : "bg-[#65775C]"}`}
+              className={`flex-1 rounded-sm ${i < filled ? "bg-ab-gold" : "bg-ab-green-500"}`}
             />
           ))}
         </div>

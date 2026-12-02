@@ -79,7 +79,7 @@ export function MusicHomeTransportButtonRow({
           <ShellMaterialIcon
             name={playing ? "pause" : "play-arrow"}
             size={34}
-            color="#1C1410"
+            color="var(--ab-c-ink-900)"
             className={playing ? undefined : "music-home-transport-play-btn__icon-nudge"}
           />
         </button>

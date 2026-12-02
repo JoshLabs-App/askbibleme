@@ -59,7 +59,7 @@ export function ReadingPlanStartDayPicker({ locale, value, max, onChange }: Prop
           className="reading-planner-start-day__step"
           onClick={() => step(-1)}
         >
-          <ShellMaterialCommunityIcon name="minus" size={22} color="#2b1d15" />
+          <ShellMaterialCommunityIcon name="minus" size={22} color="var(--ab-c-ink-800)" />
         </button>
         <div className="reading-planner-start-day__value">
           <span className="reading-planner-start-day__prefix">
@@ -87,7 +87,7 @@ export function ReadingPlanStartDayPicker({ locale, value, max, onChange }: Prop
           className="reading-planner-start-day__step"
           onClick={() => step(1)}
         >
-          <ShellMaterialCommunityIcon name="plus" size={22} color="#2b1d15" />
+          <ShellMaterialCommunityIcon name="plus" size={22} color="var(--ab-c-ink-800)" />
         </button>
       </div>
     </section>

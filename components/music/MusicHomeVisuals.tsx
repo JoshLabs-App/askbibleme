@@ -477,7 +477,7 @@ function CoffeeVisual({
         <span className="music-home-coffee-glow" style={{ opacity: active ? cupGlowOpacity : 0.16 }} />
         <MusicHomeAlbumIconGlyph
           kind="coffee"
-          color="#fff7ef"
+          color="var(--ab-c-paper-50)"
           className="music-home-coffee-cup-icon"
         />
       </div>

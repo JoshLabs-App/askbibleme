@@ -181,7 +181,7 @@ html.dark {
   align-items: center;
   gap: 0.625rem;
   border-radius: 1.125rem;
-  border: 1px solid rgba(120, 53, 15, 0.2);
+  border: 1px solid rgb(var(--ab-c-rust-700-rgb) / 0.2);
   background: rgb(var(--rp-card-rgb) / 0.88);
   padding: 0.75rem;
 }
@@ -254,7 +254,7 @@ html.dark {
   position: relative;
   width: 100%;
   border-radius: 1.125rem;
-  border: 1px solid rgba(120, 53, 15, 0.2);
+  border: 1px solid rgb(var(--ab-c-rust-700-rgb) / 0.2);
   background: rgb(var(--rp-card-rgb) / 0.92);
   padding: 0.875rem 2.75rem 0.875rem 0.875rem;
   text-align: left;
@@ -314,7 +314,7 @@ html.dark {
 
 .reading-planner-other {
   margin-top: 1.25rem;
-  border-top: 1px solid rgba(120, 53, 15, 0.18);
+  border-top: 1px solid rgb(var(--ab-c-rust-700-rgb) / 0.18);
   padding-top: 0.875rem;
 }
 
@@ -355,7 +355,7 @@ html.dark {
   align-items: flex-start;
   gap: 0.5rem;
   border-radius: 0.75rem;
-  border: 1px solid rgba(120, 53, 15, 0.14);
+  border: 1px solid rgb(var(--ab-c-rust-700-rgb) / 0.14);
   background: rgb(var(--rp-card-rgb) / 0.55);
   padding: 0.625rem;
   text-align: left;
@@ -391,7 +391,7 @@ html.dark {
 
 .reading-planner-start-day {
   margin-top: 0.75rem;
-  border-top: 1px solid rgba(120, 53, 15, 0.14);
+  border-top: 1px solid rgb(var(--ab-c-rust-700-rgb) / 0.14);
   padding-top: 0.875rem;
 }
 
@@ -423,7 +423,7 @@ html.dark {
   align-items: center;
   justify-content: center;
   border-radius: 9999px;
-  border: 1px solid rgba(120, 53, 15, 0.2);
+  border: 1px solid rgb(var(--ab-c-rust-700-rgb) / 0.2);
   background: rgb(var(--rp-card-rgb) / 0.92);
 }
 

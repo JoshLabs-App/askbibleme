@@ -503,7 +503,7 @@ export function TvScreen({ videos, translations }: { videos: Video[]; translatio
       onFocusCapture={showLegend}
       onKeyDownCapture={showLegend}
       onChangeCapture={showLegend}
-      style={{ position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh", background: "linear-gradient(160deg, #3b6f8f 0%, #5b8a6a 55%, #b0884a 100%)", overflow: "hidden", color: "#fff" }}
+      style={{ position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh", background: "linear-gradient(160deg, #3b6f8f 0%, #5b8a6a 55%, #b0884a 100%)", overflow: "hidden", color: "var(--ab-c-white)" }}
     >
       {!showParchment && video?.posterSrc ? (
         // 普通 img 不占媒体解码器，电视音频播放期间仍能显示风景。
@@ -531,7 +531,7 @@ export function TvScreen({ videos, translations }: { videos: Video[]; translatio
         />
       ) : null}
       <div style={{ position: "absolute", left: "3vw", bottom: "3vh", textShadow: showParchment ? "none" : "0 1px 6px rgba(0,0,0,0.8)" }}>
-        {toast ? <p style={{ margin: "0 0 1vh", fontSize: "min(1.8vw, 2.8vh)", fontWeight: 600, color: showParchment ? "#3f3024" : "inherit" }}>{toast}</p> : null}
+        {toast ? <p style={{ margin: "0 0 1vh", fontSize: "min(1.8vw, 2.8vh)", fontWeight: 600, color: showParchment ? "var(--ab-c-rust-800)" : "inherit" }}>{toast}</p> : null}
         {legendOn ? (
           <div data-tv-controls
             style={{
@@ -540,19 +540,19 @@ export function TvScreen({ videos, translations }: { videos: Video[]; translatio
               width: "94vw",
               boxSizing: "border-box",
               fontSize: "min(1.3vw, 2.2vh)",
-              background: showParchment ? "rgba(48,35,24,.88)" : "rgba(0,0,0,0.45)",
+              background: showParchment ? "rgb(var(--ab-c-rust-875-rgb) / 0.88)" : "rgba(0,0,0,0.45)",
               borderRadius: 16,
             }}
           >
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "1vh 1.6vw", marginBottom: "1.2vh" }}>
-              <label>{copy("语言", "Language")} <select aria-label={copy("语言", "Language")} value={locale} onChange={(e) => changeLanguage(e.target.value as AppLocale)} style={{ color: "white", background: "#26332c", font: "inherit" }}><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option></select></label>
-              <label>{copy("圣经版本", "Bible version")} <select aria-label={copy("圣经版本", "Bible version")} value={version} onChange={(e) => changeVersion(e.target.value)} style={{ color: "white", background: "#26332c", font: "inherit", maxWidth: "36vw" }}>{translations.filter((t) => locale === "en" ? t.language.startsWith("en") : t.language.startsWith("zh")).map((t) => <option key={t.id} value={t.id}>{locale === "en" ? t.labelEn : locale === "zh-TW" ? toZhTwText(t.labelZh) : t.labelZh} · {translationSupportsChapterAudio(t.id) ? copy("可朗读", "Audio") : copy("不能朗读", "No audio")}</option>)}</select></label>
-              <label>{copy("字号", "Text size")} <select aria-label={copy("字号", "Text size")} value={fontStep} onChange={(e) => { const step = Number(e.target.value); setFontStep(step); saveSettings(version, step); }} style={{ color: "white", background: "#26332c", font: "inherit" }}>{[copy("小", "Small"), copy("标准", "Standard"), copy("大", "Large"), copy("特大", "Extra large")].map((label, i) => <option key={i} value={i}>{label}</option>)}</select></label>
+              <label>{copy("语言", "Language")} <select aria-label={copy("语言", "Language")} value={locale} onChange={(e) => changeLanguage(e.target.value as AppLocale)} style={{ color: "white", background: "var(--ab-c-gray-800)", font: "inherit" }}><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option></select></label>
+              <label>{copy("圣经版本", "Bible version")} <select aria-label={copy("圣经版本", "Bible version")} value={version} onChange={(e) => changeVersion(e.target.value)} style={{ color: "white", background: "var(--ab-c-gray-800)", font: "inherit", maxWidth: "36vw" }}>{translations.filter((t) => locale === "en" ? t.language.startsWith("en") : t.language.startsWith("zh")).map((t) => <option key={t.id} value={t.id}>{locale === "en" ? t.labelEn : locale === "zh-TW" ? toZhTwText(t.labelZh) : t.labelZh} · {translationSupportsChapterAudio(t.id) ? copy("可朗读", "Audio") : copy("不能朗读", "No audio")}</option>)}</select></label>
+              <label>{copy("字号", "Text size")} <select aria-label={copy("字号", "Text size")} value={fontStep} onChange={(e) => { const step = Number(e.target.value); setFontStep(step); saveSettings(version, step); }} style={{ color: "white", background: "var(--ab-c-gray-800)", font: "inherit" }}>{[copy("小", "Small"), copy("标准", "Standard"), copy("大", "Large"), copy("特大", "Extra large")].map((label, i) => <option key={i} value={i}>{label}</option>)}</select></label>
               {planActive ? <button
                 type="button"
                 aria-pressed={parchmentOn}
                 onClick={toggleParchment}
-                style={{ color: "inherit", font: "inherit", border: "1px solid currentColor", borderRadius: 6, padding: "0.4vh 0.8vw", background: parchmentOn ? "rgba(255,255,255,.2)" : "transparent", cursor: "pointer" }}
+                style={{ color: "inherit", font: "inherit", border: "1px solid currentColor", borderRadius: 6, padding: "0.4vh 0.8vw", background: parchmentOn ? "rgb(var(--ab-c-white-rgb) / 0.2)" : "transparent", cursor: "pointer" }}
               >{copy("羊皮卷", "Parchment")}</button> : null}
               <span role="status" style={{ opacity: 0.8 }}>{!translationSupportsChapterAudio(version) ? noAudio : !goldenVersion ? copy("整章可朗读 · 金句暂无音频", "Chapter audio available · No verse audio") : copy("整章与金句均可朗读", "Chapter and verse audio available")}</span>
             </div>

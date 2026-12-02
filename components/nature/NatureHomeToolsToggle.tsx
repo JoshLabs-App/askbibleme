@@ -41,7 +41,7 @@ export function NatureHomeToolsToggle({ open, ambientActive, onToggle }: Props) 
       <ShellMaterialIcon
         name="settings"
         size={28}
-        color={lit ? "var(--brand-logo-background)" : "#FFFFFF"}
+        color={lit ? "var(--brand-logo-background)" : "var(--ab-c-white)"}
         legibilityShadow
       />
     </button>

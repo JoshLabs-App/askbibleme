@@ -27,7 +27,7 @@ const HIT =
   "flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full transition active:scale-[0.97]";
 
 function IconGear(props: { className?: string; size?: number; useCurrentColor?: boolean }) {
-  const stroke = props.useCurrentColor ? "currentColor" : "#fff";
+  const stroke = props.useCurrentColor ? "currentColor" : "var(--ab-c-white)";
   return (
     <svg viewBox="0 0 24 24" fill="none" width={props.size} height={props.size} className={props.className} aria-hidden>
       <path
@@ -174,7 +174,7 @@ export function ReadBibleTypographySettingsControl({
           aria-expanded={open}
           aria-haspopup="dialog"
           aria-controls={open ? titleId : undefined}
-          className="inline-flex h-9 max-w-[11rem] items-center gap-1.5 rounded-full border border-[var(--ab-c-parch-400)] bg-ab-paper-50/[0.92] px-3 text-[12.5px] font-semibold text-[#3C2E20] shadow-sm transition hover:bg-[var(--ab-c-paper-100)] active:scale-[0.97] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92] dark:text-[var(--ab-c-cream-200)]"
+          className="inline-flex h-9 max-w-[11rem] items-center gap-1.5 rounded-full border border-[var(--ab-c-parch-400)] bg-ab-paper-50/[0.92] px-3 text-[12.5px] font-semibold text-ab-brown-800 shadow-sm transition hover:bg-[var(--ab-c-paper-100)] active:scale-[0.97] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92] dark:text-[var(--ab-c-cream-200)]"
         >
           <span className="truncate">{shortPrimaryLabel}</span>
           <span className="text-[10px] opacity-70">▾</span>
@@ -202,7 +202,7 @@ export function ReadBibleTypographySettingsControl({
         >
           {showTranslation ? (
             <div className="read-bible-settings-row">
-              <ShellMaterialIcon name="menu_book" size={18} color="#6e5240" />
+              <ShellMaterialIcon name="menu_book" size={18} color="var(--ab-c-umber-600)" />
               <div className="min-w-0 flex-1 space-y-2">
                 <ReadBibleSettingsSelect
                   value={translation.primaryTranslationId}
@@ -251,7 +251,7 @@ export function ReadBibleTypographySettingsControl({
 
           {showTranslation ? (
             <div className="read-bible-settings-row read-bible-settings-audio-row">
-              <ShellMaterialIcon name="record_voice_over" size={18} color="#6e5240" />
+              <ShellMaterialIcon name="record_voice_over" size={18} color="var(--ab-c-umber-600)" />
               <div className="min-w-0 flex-1">
                 <ReadChapterAudioVoiceSettingsFields
                   open={openMenu === "audioVoice"}
@@ -262,7 +262,7 @@ export function ReadBibleTypographySettingsControl({
           ) : null}
 
           <div className="read-bible-settings-row">
-            <ShellMaterialIcon name="format_size" size={18} color="#6e5240" />
+            <ShellMaterialIcon name="format_size" size={18} color="var(--ab-c-umber-600)" />
             <div className="flex min-w-0 flex-1 items-center justify-between gap-1.5">
               <button
                 type="button"

@@ -203,7 +203,7 @@ export function ReadScriptureSearchClient({ routeChapterRef: routeChapterRefProp
             type="button"
             aria-label={locale === "en" ? "Clear search" : "清除输入"}
             onClick={() => setQuery("")}
-            className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border-0 bg-black/10 text-xs text-[#6E563A] dark:bg-white/10 dark:text-[var(--ab-c-cream-200)]"
+            className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border-0 bg-black/10 text-xs text-ab-brown-525 dark:bg-white/10 dark:text-[var(--ab-c-cream-200)]"
           >
             ×
           </button>
@@ -216,7 +216,7 @@ export function ReadScriptureSearchClient({ routeChapterRef: routeChapterRefProp
             parsedRef.verse != null ? `?verse=${parsedRef.verse}` : ""
           }`}
           onClick={() => pushRecentSearch(query)}
-          className="mb-3 mt-2 flex items-center justify-between gap-3 rounded-2xl border border-ab-ember/40 bg-[#FBF4E4] px-4 py-3 no-underline shadow-sm transition hover:border-ab-ember/70 dark:border-ab-amber-300/40 dark:bg-[#2A2218]"
+          className="mb-3 mt-2 flex items-center justify-between gap-3 rounded-2xl border border-ab-ember/40 bg-ab-tan-50 px-4 py-3 no-underline shadow-sm transition hover:border-ab-ember/70 dark:border-ab-amber-300/40 dark:bg-ab-brown-850"
         >
           <div className="min-w-0">
             <div className="text-[11px] font-bold tracking-wider text-[var(--ab-c-ember)] dark:text-[var(--ab-c-amber-300)]">

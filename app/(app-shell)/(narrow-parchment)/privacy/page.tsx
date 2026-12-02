@@ -192,13 +192,13 @@ export default function PrivacyPage() {
           >
             <a
               href="#zh"
-              className="underline decoration-[rgba(77,53,34,0.25)] underline-offset-4 transition hover:text-ink"
+              className="underline decoration-ab-rust-750/[0.25] underline-offset-4 transition hover:text-ink"
             >
               中文
             </a>
             <a
               href="#en"
-              className="underline decoration-[rgba(77,53,34,0.25)] underline-offset-4 transition hover:text-ink"
+              className="underline decoration-ab-rust-750/[0.25] underline-offset-4 transition hover:text-ink"
             >
               English
             </a>
@@ -230,7 +230,7 @@ export default function PrivacyPage() {
         <p className="mt-10 text-center text-[14px] leading-relaxed text-ink/[0.68]">
           Contact · 联系：{" "}
           <a
-            className="underline decoration-[rgba(77,53,34,0.25)] underline-offset-4 transition hover:text-ink"
+            className="underline decoration-ab-rust-750/[0.25] underline-offset-4 transition hover:text-ink"
             href={`mailto:${CONTACT_EMAIL}`}
           >
             {CONTACT_EMAIL}

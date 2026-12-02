@@ -56,7 +56,7 @@ html[data-app-shell-safe-fill="parchment"]::before {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background-color: var(--read-parchment-bg-canvas, #ecd9b9);
+  background-color: var(--read-parchment-bg-canvas, var(--ab-c-tan-150));
   background-image: var(--read-parchment-bg-image);
   background-repeat: no-repeat;
   background-size: 100% 100%;
@@ -71,7 +71,7 @@ html[data-read-parchment-samsung="1"][data-app-shell-safe-fill="parchment"]::bef
 
 html.dark[data-app-shell-safe-fill="parchment"]::before {
   background-color: var(--ab-c-ink-900);
-  background-image: linear-gradient(180deg, rgb(var(--ab-c-ink-900-rgb) / 0.42), rgba(14, 11, 9, 0.78)),
+  background-image: linear-gradient(180deg, rgb(var(--ab-c-ink-900-rgb) / 0.42), rgb(var(--ab-c-gray-950-rgb) / 0.78)),
     var(--read-parchment-bg-image);
   background-blend-mode: multiply, normal;
 }
@@ -79,23 +79,23 @@ html.dark[data-app-shell-safe-fill="parchment"]::before {
 /* 只有真正的超大屏「读经章页」才去掉羊皮卷；`/read` 首页仍保留纸面质感。 */
 @media (min-width: 1536px) and (orientation: landscape) {
   html[data-app-shell-safe-fill="parchment"]:has(.read-chapter-header)::before {
-    background-color: #746553;
+    background-color: var(--ab-c-brown-550);
     background-image: none;
   }
 
   html.dark[data-app-shell-safe-fill="parchment"]:has(.read-chapter-header)::before {
-    background-color: #746553;
+    background-color: var(--ab-c-brown-550);
     background-image: none;
     background-blend-mode: normal;
   }
 
   html[data-read-parchment-samsung="1"][data-app-shell-safe-fill="parchment"]:has(.read-chapter-header) .app-shell-parchment-backdrop {
-    background-color: #746553;
+    background-color: var(--ab-c-brown-550);
     background-image: none;
   }
 
   html.dark[data-read-parchment-samsung="1"][data-app-shell-safe-fill="parchment"]:has(.read-chapter-header) .app-shell-parchment-backdrop {
-    background-color: #746553;
+    background-color: var(--ab-c-brown-550);
     background-image: none;
     background-blend-mode: normal;
   }
@@ -124,7 +124,7 @@ html[data-read-parchment-samsung="1"][data-app-shell-safe-fill="parchment"] .app
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background-color: var(--read-parchment-bg-canvas, #ecd9b9);
+  background-color: var(--read-parchment-bg-canvas, var(--ab-c-tan-150));
   background-image: var(--read-parchment-bg-image);
   background-repeat: no-repeat;
   background-size: 100% 100%;
@@ -133,7 +133,7 @@ html[data-read-parchment-samsung="1"][data-app-shell-safe-fill="parchment"] .app
 
 html.dark[data-read-parchment-samsung="1"][data-app-shell-safe-fill="parchment"] .app-shell-parchment-backdrop {
   background-color: var(--ab-c-ink-900);
-  background-image: linear-gradient(180deg, rgb(var(--ab-c-ink-900-rgb) / 0.42), rgba(14, 11, 9, 0.78)),
+  background-image: linear-gradient(180deg, rgb(var(--ab-c-ink-900-rgb) / 0.42), rgb(var(--ab-c-gray-950-rgb) / 0.78)),
     var(--read-parchment-bg-image);
   background-blend-mode: multiply, normal;
 }

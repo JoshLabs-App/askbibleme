@@ -32,7 +32,7 @@
   border: 0;
   background: transparent;
   padding: 0;
-  color: #fff;
+  color: var(--ab-c-white);
   transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
@@ -54,13 +54,13 @@
   justify-content: center;
   border: 0;
   border-radius: 9999px;
-  background: #fff;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  background: var(--ab-c-white);
+  box-shadow: 0 1px 6px rgb(var(--ab-c-black-rgb) / 0.55);
   transition: opacity 0.15s ease, transform 0.15s ease, background-color 0.2s ease;
 }
 
 .music-home-transport-play-btn--playing {
-  background: rgba(255, 255, 255, 0.92);
+  background: rgb(var(--ab-c-white-rgb) / 0.92);
 }
 
 .music-home-transport-play-btn:active:not(:disabled) {

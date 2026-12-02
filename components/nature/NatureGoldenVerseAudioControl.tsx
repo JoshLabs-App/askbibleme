@@ -51,7 +51,7 @@ export function NatureGoldenVerseAudioControl({ verseKey, variant = "standalone"
         <ShellMaterialCommunityIcon
           name="account-voice"
           size={33}
-          color={active ? "var(--brand-logo-background)" : "rgba(255,255,255,0.9)"}
+          color={active ? "var(--brand-logo-background)" : "rgb(var(--ab-c-white-rgb) / 0.9)"}
           style={{ textShadow: "0 1px 6px rgba(0,0,0,0.55)" }}
         />
       </button>

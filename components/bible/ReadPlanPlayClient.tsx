@@ -509,7 +509,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
           </div>
           <Link
             href="/read/plans"
-            className="mt-0.5 inline-flex shrink-0 items-center rounded-full border border-[var(--ab-c-parch-400)] bg-ab-paper-50/90 px-3 py-1 text-[12px] font-semibold text-[#6E563A] no-underline transition hover:bg-[var(--ab-c-paper-100)] dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019] dark:text-ab-parch-400"
+            className="mt-0.5 inline-flex shrink-0 items-center rounded-full border border-[var(--ab-c-parch-400)] bg-ab-paper-50/90 px-3 py-1 text-[12px] font-semibold text-ab-brown-525 no-underline transition hover:bg-[var(--ab-c-paper-100)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800 dark:text-ab-parch-400"
           >
             {pickPlanCopy("换计划", "Plans", locale)}
           </Link>
@@ -522,12 +522,12 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
         ) : (
           <div className="read-plan-play-screen__queue space-y-2.5">
             {/* 7 日温和周条（点击月份展开完整月历） */}
-            <section className="rounded-2xl border border-[var(--ab-c-parch-300)] bg-ab-paper-50/90 px-3.5 py-2.5 shadow-sm dark:border-ab-bark-700 dark:bg-[#221C16]/90">
+            <section className="rounded-2xl border border-[var(--ab-c-parch-300)] bg-ab-paper-50/90 px-3.5 py-2.5 shadow-sm dark:border-ab-bark-700 dark:bg-ab-stone-900/90">
               <div className="mb-1.5 flex items-center justify-between">
                 <button
                   type="button"
                   onClick={() => setMonthExpanded((prev) => !prev)}
-                  className="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-[13px] font-semibold text-[#3C2E20] dark:text-[#E5D7C1]"
+                  className="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-[13px] font-semibold text-ab-brown-800 dark:text-ab-tan-175"
                 >
                   <span>{weekStrip.monthTitle}</span>
                   <span className="text-[11px] opacity-70">{monthExpanded ? "▴" : "▾"}</span>
@@ -564,7 +564,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
                           ? "bg-[var(--ab-c-ember)] font-bold text-[var(--ab-c-paper-25)] shadow-sm dark:bg-[var(--ab-c-amber-600)] dark:text-[var(--ab-c-paper-25)]"
                           : d.isToday
                             ? "border border-ab-ember/50 bg-ab-ember/15 font-bold text-[var(--ab-c-ink-850)] dark:border-ab-amber-300/50 dark:bg-ab-amber-300/15 dark:text-[var(--ab-c-cream-200)]"
-                            : "font-bold text-[#3C2E20] dark:text-ab-parch-400",
+                            : "font-bold text-ab-brown-800 dark:text-ab-parch-400",
                       ].join(" ")}
                     >
                       {d.dayNum}
@@ -583,7 +583,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
               </div>
 
               {monthExpanded ? (
-                <div className="mt-3 border-t border-[#E6D9C3] pt-3 dark:border-[#362C22]">
+                <div className="mt-3 border-t border-ab-tan-175 pt-3 dark:border-ab-brown-825">
                   <ReadPlanPlayMonthCalendar
                     prefs={plan.prefs}
                     dayCount={plan.dayCount ?? plan.prefs.dayCount}
@@ -652,7 +652,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
                         "flex items-center gap-2 rounded-2xl border px-3.5 py-2 transition",
                         active
                           ? "border-ab-ember/45 bg-ab-paper-50 shadow-sm dark:border-ab-amber-300/40 dark:bg-ab-bark-850"
-                          : "border-ab-parch-300 bg-ab-paper-50/80 hover:bg-[var(--ab-c-paper-50)] dark:border-[#362C22] dark:bg-[#211B15]/80",
+                          : "border-ab-parch-300 bg-ab-paper-50/80 hover:bg-[var(--ab-c-paper-50)] dark:border-ab-brown-825 dark:bg-ab-stone-900/80",
                       ].join(" ")}
                     >
                       <button
@@ -696,7 +696,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
                           "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition active:scale-95 disabled:opacity-45",
                           rowPlaying
                             ? "border-[var(--ab-c-ember)] bg-[var(--ab-c-ember)] text-ab-paper-25 dark:border-[var(--ab-c-amber-300)] dark:bg-[var(--ab-c-amber-300)] dark:text-ab-ink-900"
-                            : "border-[var(--ab-c-parch-400)] bg-[var(--ab-c-paper-100)] text-[#4E3B28] hover:bg-[#EADBC3] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-850 dark:text-[var(--ab-c-cream-200)]",
+                            : "border-[var(--ab-c-parch-400)] bg-[var(--ab-c-paper-100)] text-ab-brown-750 hover:bg-ab-tan-175 dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-850 dark:text-[var(--ab-c-cream-200)]",
                         ].join(" ")}
                       >
                         {rowPlaying ? (

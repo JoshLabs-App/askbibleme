@@ -691,7 +691,7 @@ export function BibleCatalogReadOutline({
                               {totalChapters > 0 ? (
                                 <span className="mt-1 block h-1 w-full max-w-[9rem] overflow-hidden rounded-sm bg-amber-900/10 dark:bg-stone-600/30">
                                   <span
-                                    className="block h-full rounded-sm bg-[#65775C]"
+                                    className="block h-full rounded-sm bg-ab-green-500"
                                     style={{ width: `${Math.round(progressRatio * 100)}%` }}
                                   />
                                 </span>

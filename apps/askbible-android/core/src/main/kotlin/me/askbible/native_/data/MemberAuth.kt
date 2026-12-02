@@ -260,30 +260,6 @@ object AskBibleSyncClient {
         }
     } catch (_: Exception) { EmailLinkPoll.Network }
 
-    /** 3. 原生 Apple / Google ID Token 直验 */
-    fun signInWithOAuthIdToken(provider: String, idToken: String, nonce: String?, fallbackName: String?, locale: String?): MemberAuthResult = try {
-        val body = JSONObject()
-            .put("idToken", idToken)
-            .put("deviceId", deviceId)
-            .put("platform", "android")
-        if (!nonce.isNullOrEmpty()) body.put("nonce", nonce)
-        if (!fallbackName.isNullOrBlank()) body.put("displayName", fallbackName.trim())
-        if (!locale.isNullOrBlank()) body.put("locale", locale.trim())
-        val path = if (provider == "apple") "/v1/auth/oauth/apple" else "/v1/auth/oauth/google"
-        val r = request(path, "POST", body = body, timeoutMs = 30_000)
-        val o = json(r.body)
-        val s = if (r.status in 200..299 && o != null) parseSessionResponse(o) else null
-        when {
-            s != null -> MemberAuthResult.Ok(s)
-            r.status == 429 || r.status >= 500 -> MemberAuthResult.Failed("network", "network")
-            else -> {
-                val msg = errorMessage(o, r.status)
-                if (MemberOAuthRules.isNetworkMessage(msg)) MemberAuthResult.Failed("network", "network")
-                else MemberAuthResult.Failed(msg, MemberOAuthRules.idTokenFailureCode(provider, msg))
-            }
-        }
-    } catch (_: Exception) { MemberAuthResult.Failed("network", "network") }
-
     /** 4. 校验并滑动续期会话：401/403 返回 Unauthorized；429/5xx 或断网返回 TransientFailure（保留本机会话） */
     fun verify(token: String): VerifyOutcome = try {
         val r = request("/v1/auth/session", "GET", token)

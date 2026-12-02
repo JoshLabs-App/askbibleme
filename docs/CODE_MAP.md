@@ -14,7 +14,7 @@
 | **读经计划 · 今日跟读 · 灵修（Solid Joys）** | 计划总览：`app/(app-shell)/read/plans/page.tsx`<br>跟读播放：`components/bible/ReadPlanPlayClient.tsx`<br>灵修视图：`components/bible/ReadPlanDevotional.tsx` | 计划队列：`lib/read/reading-plan-chapter-queue.ts`<br>灵修交接：`lib/devotional/solid-joys.ts`<br>跟读时间轴：`tools/build-verse-timings-db.mjs` | `npm run check:reading-plan`<br>`npm run check:verse-timings` |
 | **自然首页 · 金句轮播 · 羊皮卷五栏壳层（D-45）** | 首页/自然页：`components/nature/NatureVideoExperience.tsx`<br>首页仪表盘：`components/home/HomeDashboard.tsx`<br>金句轮播：`components/home/HomeVerseRotator.tsx` | 场景生成：`tools/gen-nature-scenes.mjs`<br>金句池：`lib/daily-verse/*` · `lib/golden-verses/*` | `npm run check:endpoints` |
 | **探索 · 人物馆 · 历史信经 · 去游戏化藏书票** | 探索入口：`app/(app-shell)/explore/page.tsx`<br>人物馆：`app/(app-shell)/explore/figures/page.tsx`<br>藏书票：`app/(app-shell)/explore/achievements/page.tsx` | 人物数据：`lib/figures/*` · `lib/legacy-figure-preview.ts`<br>信经链接：`lib/explore/historical-creeds-scripture-links.mjs`<br>藏书票生成：`tools/gen-medals.mjs` | `npm run check:medals`<br>`npm run check:explore-articles` |
-| **账号认证（OTP / Apple / Google）& 读经云同步（D-44）** | 登录页：`app/(narrow-auth)/login/page.tsx`<br>用户态：`components/auth/AskbibleUserProvider.tsx`<br>Web 代理：`app/api/sync/[...path]/route.ts` | 同步 Worker：`workers/askbible-sync/src/index.js`<br>JWKS 直验：`workers/askbible-sync/src/jwks.js`<br>单点合并：`workers/askbible-sync/src/merge.js`<br>Web 本地同步：`lib/member-reading-sync/*` | `lib/askbible-web-auth-client.test.ts` |
+| **账号认证（只留邮箱：确认链接 + 6 位码，D-51）& 读经云同步（D-44）** | 登录页：`app/(narrow-auth)/login/page.tsx`<br>用户态：`components/auth/AskbibleUserProvider.tsx`<br>Web 代理：`app/api/sync/[...path]/route.ts` | 同步 Worker：`workers/askbible-sync/src/index.js`<br>邮件确认登录：`workers/askbible-sync/src/email-link-login.js`<br>单点合并：`workers/askbible-sync/src/merge.js`<br>Web 本地同步：`lib/member-reading-sync/*` | `lib/askbible-web-auth-client.test.ts` |
 | **唯一纯静态内核 & 边缘薄 SEO（D-50）** | 静态内核：`kernel/src/App.tsx` · `kernel/src/routes/*` · `kernel/src/shims/*`<br>单色图标：`components/shell/sf-vector-glyphs.tsx` | 边缘托管：`workers/askbible-edge/src/index.js`<br>静态载荷：`scripts/gen-kernel-static-api.ts`<br>热更清单：`tools/build-app-pack.mjs` · `tools/check-contracts.mjs` | `npm run check:contracts`<br>`npm run test:edge` |
 | **双端极薄原生壳 & 离线包热更（D-44 / D-46）** | Android：`apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`<br>iOS：`apps/askbible-ios/AskBible/AskBibleApp.swift` | 离线包构建：`tools/build-web-pack.mjs`<br>多域名选线：`tools/endpoints-sync.mjs`（`data/endpoints.json`）<br>CF 直发：`scripts/deploy-direct.sh` | `npm run check:native`<br>`npm run check:web-pack` |
 
@@ -170,32 +170,6 @@
 - `L890` — `fun DevotionalDock`
 - `L940` — `fun clock`
 
-### `workers/askbible-sync/src/index.js`（共 881 行）
-- `L14` — `const OTP_TTL_MS`
-- `L15` — `const OTP_COOLDOWN_MS`
-- `L16` — `const MAX_OTP_ATTEMPTS`
-- `L17` — `const SESSION_TTL_MS`
-- `L18` — `const DISPLAY_NAME_MAX_LEN`
-- `L25` — `const CHADAO_SYNC_MAX_BYTES`
-- `L26` — `function ensureChadaoSyncTable`
-- `L39` — `function ensureMcpProposalsTable`
-- `L62` — `const CORS_HEADERS`
-- `L68` — `function json`
-- `L79` — `function sha256Hex`
-- `L85` — `function randomHex`
-- `L91` — `function generateOtpCode`
-- `L97` — `function normalizeEmail`
-- `L101` — `function isValidEmail`
-- `L105` — `function getReviewerDemoConfig`
-- `L112` — `function normalizeDisplayName`
-- `L116` — `function isValidDisplayName`
-- `L122` — `function formatUser`
-- `L133` — `function ensureUserAndCreateSession`
-- `L198` — `const APP_BRANDS`
-- `L199` — `function appBrand`
-- `L204` — `function sendOtpEmail`
-- `L251` — `function authenticate`
-
 ### `apps/askbible-ios/AskBible/Read/DevotionalView.swift`（共 868 行）
 - `L5` — `struct DevotionalCard`
 - `L156` — `struct DevotionalCatalogView`
@@ -216,6 +190,32 @@
 - `L250` — `scrollToTopCard` (callback/handler)
 - `L308` — `playDay` (callback/handler)
 - `L768` — `export function ReadDevotionalPlaybackDock`
+
+### `workers/askbible-sync/src/index.js`（共 854 行）
+- `L13` — `const OTP_TTL_MS`
+- `L14` — `const OTP_COOLDOWN_MS`
+- `L15` — `const MAX_OTP_ATTEMPTS`
+- `L16` — `const SESSION_TTL_MS`
+- `L17` — `const DISPLAY_NAME_MAX_LEN`
+- `L24` — `const CHADAO_SYNC_MAX_BYTES`
+- `L25` — `function ensureChadaoSyncTable`
+- `L38` — `function ensureMcpProposalsTable`
+- `L61` — `const CORS_HEADERS`
+- `L67` — `function json`
+- `L78` — `function sha256Hex`
+- `L84` — `function randomHex`
+- `L90` — `function generateOtpCode`
+- `L96` — `function normalizeEmail`
+- `L100` — `function isValidEmail`
+- `L104` — `function getReviewerDemoConfig`
+- `L111` — `function normalizeDisplayName`
+- `L115` — `function isValidDisplayName`
+- `L121` — `function formatUser`
+- `L132` — `function ensureUserAndCreateSession`
+- `L197` — `const APP_BRANDS`
+- `L198` — `function appBrand`
+- `L203` — `function sendOtpEmail`
+- `L250` — `function authenticate`
 
 ### `lib/bible/scripture-book-notes.ts`（共 810 行）
 - `L1` — `export type ScriptureBookSpiritualFrame`
@@ -244,26 +244,24 @@
 ## 3. Cloudflare Workers & D1 数据库全图
 
 ### A. `workers/askbible-sync` 认证与读经同步路由（自动扫描 `workers/askbible-sync/src/index.js`）
-- `GET /healthz.txt` → `workers/askbible-sync/src/index.js`(L301)
-- `GET /health` → `workers/askbible-sync/src/index.js`(L301)
-- `GET /` → `workers/askbible-sync/src/index.js`(L301)
-- `POST /v1/auth/otp/send` → `workers/askbible-sync/src/index.js`(L309)
-- `GET /v1/auth/confirm` → `workers/askbible-sync/src/index.js`(L361)
-- `POST /v1/auth/link-info` → `workers/askbible-sync/src/index.js`(L364)
-- `POST /v1/auth/link-confirm` → `workers/askbible-sync/src/index.js`(L368)
-- `POST /v1/auth/otp/verify` → `workers/askbible-sync/src/index.js`(L374)
-- `POST /v1/auth/oauth/apple` → `workers/askbible-sync/src/index.js`(L447)
-- `POST /v1/auth/oauth/google` → `workers/askbible-sync/src/index.js`(L447)
-- `GET /v1/auth/session` → `workers/askbible-sync/src/index.js`(L473)
-- `PATCH /v1/auth/profile` → `workers/askbible-sync/src/index.js`(L480)
-- `POST /v1/auth/logout` → `workers/askbible-sync/src/index.js`(L505)
-- `DELETE /v1/auth/account` → `workers/askbible-sync/src/index.js`(L514)
-- `ANY /v1/sync/reading` → `workers/askbible-sync/src/index.js`(L533)
-- `ANY /v1/sync/chadao` → `workers/askbible-sync/src/index.js`(L603)
-- `POST /v1/feedback` → `workers/askbible-sync/src/index.js`(L652)
-- `POST /v1/corrections` → `workers/askbible-sync/src/index.js`(L652)
-- `GET /v1/mcp/summary` → `workers/askbible-sync/src/index.js`(L673)
-- `ANY /v1/mcp/proposals` → `workers/askbible-sync/src/index.js`(L722)
+- `GET /healthz.txt` → `workers/askbible-sync/src/index.js`(L300)
+- `GET /health` → `workers/askbible-sync/src/index.js`(L300)
+- `GET /` → `workers/askbible-sync/src/index.js`(L300)
+- `POST /v1/auth/otp/send` → `workers/askbible-sync/src/index.js`(L308)
+- `GET /v1/auth/confirm` → `workers/askbible-sync/src/index.js`(L360)
+- `POST /v1/auth/link-info` → `workers/askbible-sync/src/index.js`(L363)
+- `POST /v1/auth/link-confirm` → `workers/askbible-sync/src/index.js`(L367)
+- `POST /v1/auth/otp/verify` → `workers/askbible-sync/src/index.js`(L373)
+- `GET /v1/auth/session` → `workers/askbible-sync/src/index.js`(L446)
+- `PATCH /v1/auth/profile` → `workers/askbible-sync/src/index.js`(L453)
+- `POST /v1/auth/logout` → `workers/askbible-sync/src/index.js`(L478)
+- `DELETE /v1/auth/account` → `workers/askbible-sync/src/index.js`(L487)
+- `ANY /v1/sync/reading` → `workers/askbible-sync/src/index.js`(L506)
+- `ANY /v1/sync/chadao` → `workers/askbible-sync/src/index.js`(L576)
+- `POST /v1/feedback` → `workers/askbible-sync/src/index.js`(L625)
+- `POST /v1/corrections` → `workers/askbible-sync/src/index.js`(L625)
+- `GET /v1/mcp/summary` → `workers/askbible-sync/src/index.js`(L646)
+- `ANY /v1/mcp/proposals` → `workers/askbible-sync/src/index.js`(L695)
 - 边缘代理 Worker：`workers/site-proxy/worker.js`（白名单路径透传上游 + `/healthz.txt` 探针）
 - Web 主站 Worker 配置：`cloudflare.config.ts`（Worker 名 `askbible-web`，Service Binding `ASKBIBLE_SYNC`）
 

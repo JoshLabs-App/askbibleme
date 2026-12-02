@@ -1,12 +1,11 @@
 // AskBible Sync Worker (Pure JS, ~20KB, Zero Rust/WASM/Supabase bloat, D-44)
 // Supports:
 // - 6-digit Email OTP via Resend
-// - Native Apple & Google ID Token direct public-key JWKS verification (zero browser redirect!)
+// - 只留邮箱登录（JOSHUA 2026-12-01「全部只留邮箱」）：Apple / Google 登录与 JWKS 校验已删
 // - Multi-device sessions, profile update, atomic account deletion
 // - Authoritative single-point server-side reading sync merge
 // - Anonymous/authenticated feedback & content corrections
 
-import { APPLE_AUDIENCES, GOOGLE_AUDIENCES, verifyOidcIdToken } from "./jwks.js";
 import { mergeSyncBlobs } from "./merge.js";
 import { confirmLink, createEmailLink, describeDevice, linkInfo, pollLink } from "./email-link-login.js";
 import { renderEmailLinkConfirmPage } from "./email-link-confirm-page.js";
@@ -439,32 +438,6 @@ export default {
           deviceId: body.deviceId,
           deviceName: body.deviceName,
           platform: body.platform || "web",
-        });
-        return json({ ok: true, ...session });
-      }
-
-      // 3. Direct Apple / Google Native ID Token Sign-In (Zero Browser OAuth Redirect!)
-      if (request.method === "POST" && (path === "/v1/auth/oauth/apple" || path === "/v1/auth/oauth/google")) {
-        const body = await request.json().catch(() => ({}));
-        const isApple = path.endsWith("/apple");
-        const claims = await verifyOidcIdToken({
-          idToken: body.idToken,
-          jwksUrl: isApple
-            ? "https://appleid.apple.com/auth/keys"
-            : "https://www.googleapis.com/oauth2/v3/certs",
-          issuers: isApple
-            ? new Set(["https://appleid.apple.com"])
-            : new Set(["https://accounts.google.com", "accounts.google.com"]),
-          audiences: isApple ? APPLE_AUDIENCES : GOOGLE_AUDIENCES,
-          expectedNonce: typeof body.nonce === "string" ? body.nonce.trim() : "",
-        });
-        const session = await ensureUserAndCreateSession(env, {
-          email: claims.email,
-          preferredName: body.displayName || body.name || claims.name || "",
-          locale: body.locale,
-          deviceId: body.deviceId,
-          deviceName: body.deviceName,
-          platform: body.platform || (isApple ? "ios" : "android"),
         });
         return json({ ok: true, ...session });
       }

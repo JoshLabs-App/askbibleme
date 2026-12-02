@@ -119,14 +119,12 @@ struct WelcomeView: View {
     }
 }
 
-/// 登录面板（Apple 原生登录 + 折叠的 6 位邮箱验证码）。从欢迎页右上角「登录」拉起，不占首屏。
+/// 登录面板（只留邮箱登录：确认链接 + 6 位码，JOSHUA 2026-12-01）。从欢迎页右上角「登录」拉起，不占首屏。
 struct WelcomeSignInSheet: View {
     @ObservedObject var auth: MemberAuthStore
     let locale: AppLocale
     var onDone: () -> Void
 
-    @State private var emailOpen = false
-    @StateObject private var social = SocialSignInState()
 
     @Environment(\.parchment) private var theme
 
@@ -139,27 +137,7 @@ struct WelcomeSignInSheet: View {
                         .askFont(size: 24, weight: .bold)
                         .foregroundStyle(theme.ink)
                         .padding(.bottom, 2)
-                    SocialSignInButtons(auth: auth, locale: locale, state: social, onDone: onDone)
-                    if emailOpen {
-                        EmailOtpForm(
-                            auth: auth,
-                            locale: locale,
-                            externalBusy: social.busy,
-                            onBeforeSubmit: { social.clearErrors() },
-                            onDone: onDone
-                        )
-                    } else {
-                        Button { emailOpen = true } label: {
-                            Text(SiteCopy.t("native.welcomeEmailSignIn", locale))
-                                .askFont(size: 15, weight: .semibold)
-                                .foregroundStyle(theme.ink)
-                                .frame(maxWidth: .infinity).frame(minHeight: 48)
-                                .background(RoundedRectangle(cornerRadius: 12).fill(Color(parchment: 0xF8F1E3, opacity: 0.72)))
-                                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(theme.border, lineWidth: 0.5))
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                    }
+                    EmailOtpForm(auth: auth, locale: locale, onDone: onDone)
                 }
                 .frame(maxWidth: 420, alignment: .leading)
                 .padding(.horizontal, 24)

@@ -288,39 +288,6 @@ enum AskBibleSyncClient {
         }
     }
 
-    /// 3. Apple / Google 原生 ID Token 直验（WebCrypto JWKS，零浏览器跳转）
-    static func signInWithOAuthIdToken(
-        provider: String,
-        idToken: String,
-        nonce: String?,
-        fallbackName: String?,
-        locale: String?
-    ) async -> MemberAuthResult {
-        var body: [String: Any] = [
-            "idToken": idToken,
-            "deviceId": deviceId,
-            "platform": "ios",
-        ]
-        if let nonce, !nonce.isEmpty { body["nonce"] = nonce }
-        if let n = fallbackName?.trimmingCharacters(in: .whitespaces), !n.isEmpty { body["displayName"] = n }
-        if let locale, !locale.isEmpty { body["locale"] = locale }
-        let path = provider == "apple" ? "/v1/auth/oauth/apple" : "/v1/auth/oauth/google"
-        do {
-            let (status, json) = try await request(path, method: "POST", body: body, timeout: 30)
-            if status >= 200, status < 300, let o = json as? [String: Any], let s = parseSessionResponse(o) {
-                return .ok(s)
-            }
-            if status == 429 || status >= 500 {
-                return .failed(error: "network", code: "network")
-            }
-            let msg = errorMessage(json, status: status)
-            if MemberOAuthRules.isNetworkMessage(msg) { return .failed(error: "network", code: "network") }
-            return .failed(error: msg, code: MemberOAuthRules.idTokenFailureCode(provider: provider, message: msg))
-        } catch {
-            return .failed(error: "network", code: "network")
-        }
-    }
-
     /// 4. 校验并滑动续期当前会话：401/403 返回 nil（作废）；429/5xx 或断网抛错（保留本机会话，不误踢下线）
     static func verify(token: String) async throws -> VerifiedSession? {
         let (status, json) = try await request("/v1/auth/session", method: "GET", token: token)

@@ -1,7 +1,7 @@
 import Foundation
 import Combine
 
-/// 会员登录状态（DECISIONS D-44：`askbible-sync` 1 年滑动会话 + 6 位邮箱验证码 + 系统 Apple 原生登录）。
+/// 会员登录状态（DECISIONS D-44：`askbible-sync` 1 年滑动会话 + 6 位邮箱验证码 ）。
 /// 保留完整的 `sessionGeneration` 隔离：退出或切换账号后，任何在途旧请求绝不能恢复旧会话或覆盖新昵称。
 @MainActor
 final class MemberAuthStore: ObservableObject {
@@ -178,37 +178,6 @@ final class MemberAuthStore: ObservableObject {
     func clearEmailLink() {
         emailLinkPendingId = nil
         emailLinkPick = nil
-    }
-
-    enum SocialOutcome { case done, cancelled, failed(String) }
-
-    /// 系统原生 Apple 登录 → identityToken → `POST /v1/auth/oauth/apple`（无浏览器重定向）
-    func signInWithApple(locale: String) async -> SocialOutcome {
-        let generation = invalidatePendingAuthentication()
-        let rawNonce = MemberOAuthRules.randomNonce()
-        switch await AppleSignInCoordinator.shared.signIn(hashedNonce: MemberOAuthRules.sha256Hex(rawNonce)) {
-        case .cancelled:
-            return .cancelled
-        case .failed(let code):
-            return .failed(MemberOAuthRules.resolveError(provider: "apple", code: code, error: code) ?? MemberOAuthRules.appleFailedText)
-        case .ok(let idToken, let name):
-            guard generation == sessionGeneration, !Task.isCancelled else { return .cancelled }
-            let r = await AskBibleSyncClient.signInWithOAuthIdToken(
-                provider: "apple",
-                idToken: idToken,
-                nonce: rawNonce,
-                fallbackName: name,
-                locale: locale
-            )
-            guard generation == sessionGeneration, !Task.isCancelled else { return .cancelled }
-            switch r {
-            case .ok(let s):
-                persist(s)
-                return .done
-            case .failed(let error, let code):
-                return .failed(MemberOAuthRules.resolveError(provider: "apple", code: code, error: error) ?? MemberOAuthRules.appleFailedText)
-            }
-        }
     }
 
     func signOut() {

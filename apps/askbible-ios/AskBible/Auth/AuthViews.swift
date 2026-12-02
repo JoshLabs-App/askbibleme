@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 登录页（DECISIONS D-44：全屏羊皮卷底、窄栏版心，Apple 原生一键登录 + 6 位邮箱验证码无密码登录/自动建号）。
+/// 登录页（DECISIONS D-44：全屏羊皮卷底、窄栏版心，只留邮箱登录：邮件确认链接 + 6 位码兜底，无密码/自动建号（D-51））。
 struct LoginView: View {
     @ObservedObject var auth: MemberAuthStore
     let locale: AppLocale
@@ -8,12 +8,9 @@ struct LoginView: View {
     var onRegister: () -> Void = {}
     var onDone: () -> Void
 
-    @StateObject private var social = SocialSignInState()
-
     var body: some View {
         AuthPage(locale: locale, title: SiteCopy.t("auth.pageTitle", locale), onBack: onBack) {
-            SocialSignInButtons(auth: auth, locale: locale, state: social, onDone: onDone)
-            EmailOtpForm(auth: auth, locale: locale, externalBusy: social.busy, onBeforeSubmit: { social.clearErrors() }, onDone: onDone)
+            EmailOtpForm(auth: auth, locale: locale, onDone: onDone)
         }
     }
 }
@@ -199,111 +196,6 @@ struct EmailOtpForm: View {
                 onDone()
             }
         }
-    }
-}
-
-final class SocialSignInState: ObservableObject {
-    @Published var applePending = false
-    @Published var appleError: String?
-    var busy: Bool { applePending }
-    func clearErrors() { appleError = nil }
-}
-
-/// 系统原生 Apple 一键登录 + 「或」分隔线
-struct SocialSignInButtons: View {
-    @ObservedObject var auth: MemberAuthStore
-    let locale: AppLocale
-    @ObservedObject var state: SocialSignInState
-    var onDone: () -> Void
-
-    var body: some View {
-        VStack(spacing: 6) {
-            AuthProviderButton(
-                label: SiteCopy.t("auth.continueWithApple", locale),
-                pending: state.applePending,
-                disabled: state.busy,
-                locale: locale
-            ) { apple() }
-            if let e = state.appleError { AuthOAuthError(e, locale: locale) }
-        }
-        AuthMethodDivider(locale: locale)
-    }
-
-    private func apple() {
-        guard !state.busy else { return }
-        state.applePending = true; state.clearErrors()
-        Task {
-            let outcome = await auth.signInWithApple(locale: locale.rawValue)
-            state.applePending = false
-            switch outcome {
-            case .done: onDone()
-            case .cancelled: break
-            case .failed(let msg): state.appleError = msg
-            }
-        }
-    }
-}
-
-private struct AuthProviderButton: View {
-    let label: String
-    let pending: Bool
-    let disabled: Bool
-    let locale: AppLocale
-    let action: () -> Void
-    @Environment(\.parchment) private var theme
-
-    var body: some View {
-        Button(action: { if !(disabled || pending) { action() } }) {
-            ZStack {
-                if pending {
-                    ProgressView().tint(theme.ink)
-                } else {
-                    HStack(spacing: 0) {
-                        AppleBrandMark(color: theme.ink)
-                            .frame(width: 20, height: 20)
-                        Text(locale.zh(label)).askFont(size: 15, weight: .semibold).lineSpacing(5).foregroundStyle(theme.ink)
-                            .multilineTextAlignment(.center).lineLimit(2).frame(maxWidth: .infinity)
-                        Color.clear.frame(width: 20, height: 20)
-                    }
-                    .padding(.horizontal, 16)
-                }
-            }
-            .frame(maxWidth: .infinity).frame(minHeight: 48)
-            .background(RoundedRectangle(cornerRadius: 12).fill(Color(parchment: 0xF8F1E3, opacity: 0.72)))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(theme.border, lineWidth: 0.5))
-        }
-        .buttonStyle(AuthPressStyle())
-        .disabled(disabled || pending)
-        .opacity(disabled || pending ? 0.55 : 1)
-    }
-}
-
-private struct AuthPressStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label.opacity(configuration.isPressed ? 0.88 : 1)
-    }
-}
-
-private struct AuthOAuthError: View {
-    let text: String
-    let locale: AppLocale
-    init(_ text: String, locale: AppLocale) { self.text = text; self.locale = locale }
-    var body: some View {
-        Text(locale.zh(text)).askFont(size: 13, weight: .medium).lineSpacing(5).foregroundStyle(Color(rgb: 0xB42318))
-            .multilineTextAlignment(.center).frame(maxWidth: .infinity)
-    }
-}
-
-private struct AuthMethodDivider: View {
-    let locale: AppLocale
-    @Environment(\.parchment) private var theme
-    var body: some View {
-        HStack(spacing: 12) {
-            Rectangle().fill(theme.border).frame(height: 0.5)
-            Text(SiteCopy.t("auth.orDivider", locale)).askFont(size: 11, weight: .semibold).tracking(0.6).textCase(.uppercase).foregroundStyle(theme.faint)
-            Rectangle().fill(theme.border).frame(height: 0.5)
-        }
-        .padding(.vertical, 6)
     }
 }
 

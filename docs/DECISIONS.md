@@ -5,6 +5,12 @@
 
 ## 决定
 
+### D-268 只留邮箱登录：删掉 Apple / Google 登录（2026-12-01）
+
+- **决定了什么**（JOSHUA 2026-12-01「只留邮箱登录，其它APP也是」「全部只留邮箱」）：askbible-sync 删 `/v1/auth/oauth/apple|google` 与 `src/jwks.js`（含查到 / Selah 的 audience）；iOS 删 Apple 登录按钮、`SocialSignIn.swift`、`MemberOAuth.swift` 和 Sign in with Apple 权限；安卓删 OAuth 客户端函数（界面本来就只有邮箱）；网页本来就只有邮箱。
+- **老用户**：账号按邮箱匹配（`users.email` 唯一，发码时统一转小写；线上 29 个账号无大写、无重复），用同一邮箱登录仍是原账号。只用过 Apple 匿名中转邮箱的 3 人见 O-38。
+- **日期**：2026-12-01
+
 ### D-52 askbible-sync 承接查到账号层：独立同步表 + Apple audience（2026-12-01）
 - **决定**：查到（JOSHUA 选方案 A，查到 D-46）不再直连 Supabase，登录 / 资料 / 注销走 askbible-sync；新增 `GET|PUT /v1/sync/chadao`（表 `chadao_sync_docs`，客户端合并后整份写回、最后写入为准，2MB 上限），账号注销同批删除；`APPLE_AUDIENCES` 加 `app.joshlabs.chadao`。
 - **为什么**：查到没有自有后台，复用 askbible-sync 才能用上邮件确认登录 + 三选一配对；同步数据结构与 AskBible 读经文档不同，独立表不混用、不走 `mergeSyncBlobs`。

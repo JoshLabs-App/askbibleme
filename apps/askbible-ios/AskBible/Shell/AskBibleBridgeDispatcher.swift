@@ -261,19 +261,13 @@ final class AskBibleBridgeDispatcher {
     }
 
     private func handleAuthSignIn(_ params: [String: Any]) async -> [String: Any] {
-        let provider = (params["provider"] as? String)?.lowercased() ?? "apple"
+        let provider = (params["provider"] as? String)?.lowercased() ?? "email"
         let locale = (params["locale"] as? String) ?? AppLocale.current.rawValue
         guard let authStore else {
             onOpenAuth?()
             return ["ok": false, "error": "auth_store_unavailable"]
         }
         switch provider {
-        case "apple":
-            switch await authStore.signInWithApple(locale: locale) {
-            case .done: return currentSessionDictionary(ok: true)
-            case .cancelled: return ["ok": false, "cancelled": true]
-            case .failed(let message): return ["ok": false, "error": message]
-            }
         case "email":
             let email = (params["email"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             let code = (params["code"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""

@@ -5,6 +5,11 @@
 **仓库**：`/Users/joshua/Desktop/APP/圣经项目/01AskBible`（重缓存与归档外置至 `/Users/joshua/Desktop/APP/TEMP/AskBible-TEMP/`）  
 **对外名称**：**AskBible.me**（域名 `askbible.me`）。内部名 `selah-*`、包名 `me.askbible` **不得**出现在用户界面。
 
+## 当前状态 / 下一步（2026-12-01）
+- 登录只留邮箱：邮件「确认登录」+ 确认页三选一配对数字 + 原窗口轮询，6 位码兜底（D-51、D-268）。askbible-sync 也给查到（app=chadao）、Selah（app=selah）用。
+- 已发：Worker 707f0b7d、网页 90d076f2、安卓 1.0.71 (269) Play production、iOS 1.1.13 (153) 已提审。
+- 下一步：等 iOS 审核；修 `tools/gen-site-copy.mjs` 漂移（O-37，跑生成器会删在用文案，先别跑）。3 个 Apple 中转邮箱账号先不动（O-38）。
+
 ---
 
 ## 0. 启动顺序（强制）

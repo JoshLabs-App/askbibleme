@@ -1,3 +1,2 @@
-• Watch the Home screen in full-screen landscape: rotate your phone and only the scenery and verse remain
-• Tap the screen in landscape to show music, read-aloud and ambience controls on the right; they fade after 3 seconds
-• Other screens stay in portrait
+• Easier sign-in: tap "Confirm sign-in" in the email, then the number shown on screen, and the app signs you in. The 6-digit code still works
+• Sign-in is now email only; use the same email to reach your existing account

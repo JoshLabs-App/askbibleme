@@ -1,7 +1,7 @@
 {
   "_note": "android_dir 相对于此文件所在目录（01AskBible/）",
   "app_name": "AskBible.me",
-  "version": "1.0.73",
+  "version": "1.0.74",
   "max_apk_mb": 18,
   "apk_prefix": "AskBible",
   "bucket": "askbible-media",

@@ -16,23 +16,56 @@
     <link rel="icon" type="image/png" href="/icons/icon-192.png" />
     <script>
       (function () {
-        try {
-          var mode = localStorage.getItem("askbible-theme-mode") || "system";
-          var dark =
-            mode === "dark" ||
-            (mode === "system" &&
-              window.matchMedia &&
-              window.matchMedia("(prefers-color-scheme: dark)").matches);
-          if (dark) document.documentElement.classList.add("dark");
-        } catch (e) {}
+        /* D-289 全端锁浅色：不再按系统或本地记录加 html.dark */
+        document.documentElement.classList.remove("dark");
+      })();
+      /* O-44：发版传播的那一分钟，新旧 index.html 与 /assets/ 分包可能对不上（404 → 白屏）。
+         只在网页（http/https）上：/assets/ 脚本或样式、懒加载分包失败时延迟刷新，60 秒内最多 2 次。 */
+      (function () {
+        if (!/^https?:$/.test(location.protocol)) return;
+        if (/^(pack\.askbible\.local|appassets\.androidplatform\.net)$/.test(location.hostname)) return;
+        var KEY = "askbible-asset-reload";
+        var fired = false;
+        function reloadSoon() {
+          if (fired) return true;
+          try {
+            var now = Date.now();
+            var log = JSON.parse(sessionStorage.getItem(KEY) || "[]").filter(function (t) {
+              return now - t < 60000;
+            });
+            if (log.length >= 2) return false;
+            log.push(now);
+            sessionStorage.setItem(KEY, JSON.stringify(log));
+          } catch (e) {
+            return false;
+          }
+          fired = true;
+          setTimeout(function () {
+            location.reload();
+          }, 1500);
+          return true;
+        }
+        window.addEventListener(
+          "error",
+          function (ev) {
+            var el = ev.target;
+            if (!el || el === window) return;
+            var url = el.src || el.href || "";
+            if ((el.tagName === "SCRIPT" || el.tagName === "LINK") && url.indexOf("/assets/") !== -1) reloadSoon();
+          },
+          true,
+        );
+        window.addEventListener("vite:preloadError", function (ev) {
+          if (reloadSoon()) ev.preventDefault();
+        });
       })();
     </script>
-    <script type="module" crossorigin src="/assets/index-D7Aqel8x.js"></script>
+    <script type="module" crossorigin src="/assets/index-CLohnKHn.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/vendor-react-CCnUEGxr.js">
-    <link rel="modulepreload" crossorigin href="/assets/shell-i18n-DBJSfzaG.js">
-    <link rel="modulepreload" crossorigin href="/assets/shell-services-DGi0-xI_.js">
-    <link rel="stylesheet" crossorigin href="/assets/shell-services-CogV8QjT.css">
-    <link rel="stylesheet" crossorigin href="/assets/index-t0GphwS8.css">
+    <link rel="modulepreload" crossorigin href="/assets/shell-i18n-BTmL2fla.js">
+    <link rel="modulepreload" crossorigin href="/assets/shell-services-BX3U_tsB.js">
+    <link rel="stylesheet" crossorigin href="/assets/shell-services-CEz69h56.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-DxLUuCod.css">
   </head>
   <body>
     <div id="root"></div>

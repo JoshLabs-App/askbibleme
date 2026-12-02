@@ -34,6 +34,6 @@ export function shellTabMaterialIcon(tab: "home" | "panorama" | "today" | "music
     case "read":
       return "menu-book";
     case "explore":
-      return "auto-stories";
+      return "explore"; // 指南针，与 iOS / 安卓一致（O-51）
   }
 }

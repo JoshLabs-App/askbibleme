@@ -16,6 +16,7 @@
 - 2026-12-01 D-272：固定色板 `--ab-c-*`（`lib/theme-palette.ts` → `app/tokens.css`），手抄色值 2145 → 1600；D-273 第 2 步（RGB 通道令牌 + Tailwind `ab-*` 颜色名）→ 1239；剩余见 O-42，O-43（29 处失效透明度类）2026-12-02 已按原设计生效上线。
 - 2026-12-02 D-274：App 内章末「陪你探索 / 查到 / 听到」内容空白＝垫片把 `/read/info-edition/`、`/read/companion/`、`/verse-timings/` 转到 askbible.me，但 Worker 没给这些路径 CORS 头，被 WebView 拦。Worker 改为统一清单 `CORS_PUBLIC_READ_PREFIXES`，`edge.test.mjs` 与垫片转发清单对拍。**以后垫片新增转发路径，Worker 清单同步加。**
 - 2026-12-02 D-275：暗色模式看不清——组件手写深色字 / 浅色底没配暗色版，按逐页对比度扫描修完（全局 amber 兜底、书卷目录分区色、读经首页 inline 色走令牌、读经规划页、引导页）；金底「下一步」按钮字改深色，O-45 已关闭。**新组件写 `text-amber-7xx/8xx` 或 inline 颜色时要自带暗色版。**
+- 2026-12-02 D-276（关 O-44）：发版不再白屏——`tools/carry-previous-edge-assets.mjs` 发布时按线上 `/pack-manifest.json` 把上一版 `assets/` 带进新产物（sha256 校验，失败只告警）；`kernel/index.html` 内联脚本在网页上遇 `/assets/` 加载失败或 `vite:preloadError` 时 1.5 秒后自动刷新，60 秒内最多 2 次，原生壳不启用。
 - 下一步：等 iOS 审核；O-39 iOS 随下一版提审；修 `tools/gen-site-copy.mjs` 漂移（O-37，跑生成器会删在用文案，先别跑）。3 个 Apple 中转邮箱账号先不动（O-38）。
 
 ---

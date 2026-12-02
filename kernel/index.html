@@ -26,6 +26,46 @@
           if (dark) document.documentElement.classList.add("dark");
         } catch (e) {}
       })();
+      /* O-44：发版传播的那一分钟，新旧 index.html 与 /assets/ 分包可能对不上（404 → 白屏）。
+         只在网页（http/https）上：/assets/ 脚本或样式、懒加载分包失败时延迟刷新，60 秒内最多 2 次。 */
+      (function () {
+        if (!/^https?:$/.test(location.protocol)) return;
+        if (/^(pack\.askbible\.local|appassets\.androidplatform\.net)$/.test(location.hostname)) return;
+        var KEY = "askbible-asset-reload";
+        var fired = false;
+        function reloadSoon() {
+          if (fired) return true;
+          try {
+            var now = Date.now();
+            var log = JSON.parse(sessionStorage.getItem(KEY) || "[]").filter(function (t) {
+              return now - t < 60000;
+            });
+            if (log.length >= 2) return false;
+            log.push(now);
+            sessionStorage.setItem(KEY, JSON.stringify(log));
+          } catch (e) {
+            return false;
+          }
+          fired = true;
+          setTimeout(function () {
+            location.reload();
+          }, 1500);
+          return true;
+        }
+        window.addEventListener(
+          "error",
+          function (ev) {
+            var el = ev.target;
+            if (!el || el === window) return;
+            var url = el.src || el.href || "";
+            if ((el.tagName === "SCRIPT" || el.tagName === "LINK") && url.indexOf("/assets/") !== -1) reloadSoon();
+          },
+          true,
+        );
+        window.addEventListener("vite:preloadError", function (ev) {
+          if (reloadSoon()) ev.preventDefault();
+        });
+      })();
     </script>
   </head>
   <body>

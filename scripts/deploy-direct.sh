@@ -76,6 +76,8 @@ fi
 node tools/build-app-pack.mjs --bundle-id "$STAMP"
 node tools/build-app-pack.mjs --check
 node tools/build-edge-assets.mjs
+# O-44：带上线上上一版 assets/，发版传播期间旧页面不白屏
+node tools/carry-previous-edge-assets.mjs
 
 BASE_NODE_OPTS="${NODE_OPTIONS:-}"
 CF_PATCH_FLAG=""

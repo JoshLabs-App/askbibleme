@@ -38,7 +38,7 @@ const box=document.getElementById('box');const msg=document.getElementById('msg'
 const hp=new URLSearchParams(location.hash.slice(1));const token=hp.get('t')||'';
 const B={chadao:'查到',selah:'Selah'}[hp.get('app')||'']||'AskBible.me';for(const k in T)T[k]=T[k].split('AskBible.me').join(B);document.title=B;
 history.replaceState(null,'',location.pathname);
-const base=location.pathname.replace(/\/confirm\/?$/,'');
+const base=location.pathname.replace(/\\/confirm\\/?$/,'');
 async function post(path,body){const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
 return r.json().catch(()=>({}))}
 function say(text,cls){box.replaceChildren();const p=document.createElement('p');p.textContent=text;if(cls)p.className=cls;box.append(p)}

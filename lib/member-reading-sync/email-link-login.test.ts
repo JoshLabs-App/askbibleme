@@ -71,6 +71,10 @@ describe("email link login", () => {
     const html = await page.text();
     expect(html).toContain("/link-confirm");
     expect(html).toContain("chadao:'查到'");
+    // 2026-12-02 白屏回归：模板字符串吃掉 \/ 让正则变成 // 注释，整段脚本语法错误
+    const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? "";
+    expect(() => new Function(script)).not.toThrow();
+    expect(script).toContain("replace(/\\/confirm\\/?$/,'')");
     const prefixed = await worker.fetch(new Request(`${BASE}/api/sync/v1/auth/confirm`), env as never);
     expect(prefixed.status).toBe(200);
 

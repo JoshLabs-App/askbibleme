@@ -9,7 +9,7 @@
 - 登录只留邮箱：邮件「确认登录」+ 确认页三选一配对数字 + 原窗口轮询，6 位码兜底（D-51、D-268）。askbible-sync 也给查到（app=chadao）、Selah（app=selah）用。
 - 已发：Worker 707f0b7d、网页 90d076f2、安卓 1.0.71 (269) Play production、iOS 1.1.13 (153) 已提审。
 - 2026-12-01 修安卓/iOS 原生读经页「暂时无法取得本章经文」：1.0.68 起网页端调 `/local-db/chapter` 用了 `translation/book/ch`，原生壳只认 `t/b/c`，且返回行被转成元组解析为空；兜底取 askbible.me `/scripture/` 又缺 CORS 被 WebView 拦。已改 `lib/read/read-chapter-client.ts`（+ 回归测试 `read-chapter-client.native.test.ts`）与 edge Worker 给 `/scripture/ /xrefs/ /data/` 加 `Access-Control-Allow-Origin: *`，走 R2 热更，无需重发 APK。**改原生 local-db 路由参数前务必同步改这里。**
-- 2026-12-01 主 Tab 页底部渐隐抬到底栏上方（底栏上沿淡到 0，`--read-parchment-edge-clear-bottom`，章页/播放坞置 0）；探索页入口图标恢复原版 MDI 造型（`components/shell/mdi-original-glyphs.ts`，从 `@mdi/font` 导出路径，仍是单色内联 SVG）；本地 `npm run dev` 读经页取不到经文/讲解＝kernel dev 不发根 `public/`，已在 `kernel/vite.config.ts` 加 dev 兜底。
+- 2026-12-01 主 Tab 页底部渐隐抬到底栏上方（`--read-parchment-edge-clear-bottom`，章页/播放坞置 0）；全站图标恢复原版 Material / MDI 造型、章末两卡去插画（D-269，`components/shell/original-icon-glyphs.ts`，新图标名用 `tools/export-original-icon-glyphs.py` 补导出）；本地 `npm run dev` 读经页取不到经文/讲解＝kernel dev 不发根 `public/`，已在 `kernel/vite.config.ts` 加 dev 兜底。
 - 下一步：等 iOS 审核；修 `tools/gen-site-copy.mjs` 漂移（O-37，跑生成器会删在用文案，先别跑）。3 个 Apple 中转邮箱账号先不动（O-38）。
 
 ---

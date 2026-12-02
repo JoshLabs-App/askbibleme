@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { ReadChapterInfoEditionBlock } from "@/components/bible/ReadChapterInfoEditionBlock";
+import { ShellMaterialCommunityIcon } from "@/components/shell/ShellMaterialCommunityIcon";
 import { useReadChapterSpreadLayout } from "@/hooks/useReadChapterSpreadLayout";
 import type { InfoEditionReaderVariant } from "@/lib/bible/info-edition-v1-publish";
 import type { InfoEditionV1PublishedChapter } from "@/lib/bible/info-edition-v1-published-types";
@@ -11,8 +12,9 @@ import type { InfoEditionV1PublishedChapter } from "@/lib/bible/info-edition-v1-
 const INFO_EDITION_V1_EN_ROLE_ID = "info_edition_v1_en";
 const INFO_EDITION_GUIDE_V2_EN_ROLE_ID = "role_guide_v2_en";
 
-const DISCOVER_ART = "/read/post-reading/discover-self.png";
-const CONSULT_ART = "/read/post-reading/consult-materials.png";
+/** 章末两卡只用图标，不放插画（JOSHUA 2026-12-01「这2个图我们APP已经没有用了」，与原生版主题图标卡对齐） */
+const DISCOVER_ICON = "compass-outline";
+const CONSULT_ICON = "bookshelf";
 
 type Props = {
   bookId: string;
@@ -27,7 +29,7 @@ type Props = {
 
 type PanelCopy = {
   side: "guide" | "info";
-  art: string;
+  icon: string;
   tag: string;
   title: string;
   blurb: string;
@@ -134,8 +136,7 @@ function PostReadingPanel({
       onClick={onToggle}
     >
       <div className="read-chapter-post-reading-editions-panel-art" aria-hidden>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={panel.art} alt="" className="read-chapter-post-reading-editions-panel-art-img" />
+        <ShellMaterialCommunityIcon name={panel.icon} size={30} />
       </div>
       <div className="read-chapter-post-reading-editions-panel-body">
         <span className="read-chapter-post-reading-editions-panel-title read-chapter-post-reading-editions-panel-title--choice">
@@ -212,7 +213,7 @@ export function ReadChapterPostReadingEditions({
   const panels: PanelCopy[] = [
     {
       side: "guide",
-      art: DISCOVER_ART,
+      icon: DISCOVER_ICON,
       tag: t("pages.read.postReadingEditionGuideTag"),
       title: t("pages.read.postReadingEditionGuideTitle"),
       blurb: t("pages.read.postReadingEditionGuideBlurb"),
@@ -220,7 +221,7 @@ export function ReadChapterPostReadingEditions({
     },
     {
       side: "info",
-      art: CONSULT_ART,
+      icon: CONSULT_ICON,
       tag: t("pages.read.postReadingEditionInfoTag"),
       title: t("pages.read.postReadingEditionInfoTitle"),
       blurb: t("pages.read.postReadingEditionInfoBlurb"),

@@ -1688,3 +1688,8 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
   4. **iOS / Android 10% 原生轻壳一步到位接管**：双端（`AskBibleApp.swift`、`MainActivity.kt`）将全景、读经计划、圣经阅读、探索四大业务域统一挂载至常驻热实例 `AppPackWebView`（补齐 `/local-db/xrefs`、`/local-db/info-edition`、`/local-db/verse-timings` 原生 SQLite 直查路由，保留三星防黑屏实底遮罩与 48px 防挤压输入行高），归档退役双端 24 个重复业务页面与无用 Studio。
   5. **正式站切换边缘薄 SEO Worker（`workers/askbible-edge` -> `askbible-web`）**：卸载生产端 Next.js/`vinext` SSR 运行时，由极轻边缘 Worker 对所有请求统一注入 `<title>` / `og:*` / JSON-LD 与静态摘要，保留 Remote MCP、`/api/sync/*` Service Binding 与旧客户端兼容路由，同步推送 `v3/app-pack/` 至 R2 供移动端静默无感热更。
 - **日期**：2026-12-01
+
+## D-269 图标恢复原版造型；章末两卡去插画（2026-12-01）
+- **决定了什么**：① 全站图标换回 1.0.68 之前的原版造型——`ShellMaterialIcon` 用 Google Material Icons 实心版、`ShellMaterialCommunityIcon` 用 MDI，路径从两套字体导出到 `components/shell/original-icon-glyphs.ts`（单色内联 SVG，不加载字体；未收录的名字才回落 `sf-vector-glyphs`；导出脚本 `tools/export-original-icon-glyphs.py`）。取代 D-50 第 3 条里「统一手画 SF 图标」的部分。② 章末「继续阅读与思考」两卡去掉插画，只留图标（指南针 / 书架）+ 标题 + 简介，与原生 App 旧版主题图标卡一致；D-49 的两卡结构不变。
+- **为什么**：JOSHUA「这几个图标不好看，原来的图标还好看」「其他页面的图标也换回原来的」「这2个图我们APP已经没有用了，现在保持多端都是对齐的」。原生壳已统一加载同一份 app-pack，改网页即五端对齐。
+- **日期**：2026-12-01

@@ -395,6 +395,7 @@
 | `tools/check-contracts.mjs` | 405 | D-47 三端 NativeBridge 双向契约与热更协议静态门禁（tools/check-contracts.mjs） |
 | `tools/endpoints-live-check.mjs` | 58 | 防封换线的联网自检（docs/anti-block-endpoints.md）。要联网，所以不进 check:native。 |
 | `tools/endpoints-sync.mjs` | 91 | 防封换线的候选域表（docs/anti-block-endpoints.md、DECISIONS D-20）。 |
+| `tools/export-original-icon-glyphs.py` | 46 | """从原版图标字体导出 24×24 矢量路径（components/shell/original-icon-glyphs.ts 的来源）。 |
 | `tools/gen-achievement-sfx.py` | 89 | AskBible 成就音效合成。 |
 | `tools/gen-chapter-segments.mts` | 61 | 章节分段（小标题 + 段落起点）→ 两端静态 JSON。 |
 | `tools/gen-explore-articles.mjs` | 117 | 探索页精选文章（查经资料）→ 两端原生。 |

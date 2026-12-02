@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { MDI_ORIGINAL_GLYPH_PATHS } from "./mdi-original-glyphs";
+import { MATERIAL_ORIGINAL_GLYPH_PATHS, MDI_ORIGINAL_GLYPH_PATHS } from "./original-icon-glyphs";
 import { renderSfVectorGlyph } from "./sf-vector-glyphs";
 
 export type ShellMaterialCommunityIconName = string;
@@ -14,7 +14,7 @@ type Props = {
   style?: CSSProperties;
 };
 
-/** 内联单色矢量图标（零 MDI Webfont、0ms 离线直绘）：有原版 MDI 路径的（探索入口）用原版造型，其余走 SF 风格 */
+/** 内联单色矢量图标（零 MDI Webfont、0ms 离线直绘）：原版 MDI 造型（original-icon-glyphs），未收录的回落 SF 风格 */
 export function ShellMaterialCommunityIcon({
   name,
   size,
@@ -22,7 +22,9 @@ export function ShellMaterialCommunityIcon({
   className = "",
   style,
 }: Props) {
-  const mdiPath = MDI_ORIGINAL_GLYPH_PATHS[name];
+  const key = name.trim();
+  const mdiPath =
+    MDI_ORIGINAL_GLYPH_PATHS[key.replace(/_/g, "-")] ?? MATERIAL_ORIGINAL_GLYPH_PATHS[key.replace(/-/g, "_")];
   if (mdiPath) {
     return (
       <svg

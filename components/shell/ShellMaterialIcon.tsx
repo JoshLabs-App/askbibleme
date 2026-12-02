@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import { SHELL_ICON_TEXT_SHADOW } from "@/lib/shell/shell-chrome-icons";
+import { MATERIAL_ORIGINAL_GLYPH_PATHS, MDI_ORIGINAL_GLYPH_PATHS } from "./original-icon-glyphs";
 import { renderSfVectorGlyph } from "./sf-vector-glyphs";
 
 export type ShellMaterialIconName = string;
@@ -16,7 +17,7 @@ type Props = {
   legibilityShadow?: boolean;
 };
 
-/** 苹果 SF Symbols 风格内联单色矢量图标（零外部图标字体、0ms 离线直绘） */
+/** 原版 Google Material Icons 造型的内联单色矢量（original-icon-glyphs，零图标字体）；未收录的回落 SF 风格 */
 export function ShellMaterialIcon({
   name,
   size,
@@ -25,6 +26,9 @@ export function ShellMaterialIcon({
   style,
   legibilityShadow = false,
 }: Props) {
+  const key = name.trim();
+  const materialPath =
+    MATERIAL_ORIGINAL_GLYPH_PATHS[key.replace(/-/g, "_")] ?? MDI_ORIGINAL_GLYPH_PATHS[key.replace(/_/g, "-")];
   return (
     <span
       className={`shell-material-icon inline-flex select-none items-center justify-center ${className}`}
@@ -37,7 +41,13 @@ export function ShellMaterialIcon({
       }}
       aria-hidden
     >
-      {renderSfVectorGlyph(name, size, "currentColor")}
+      {materialPath ? (
+        <svg width={size} height={size} viewBox="0 0 24 24" className="block" aria-hidden="true">
+          <path d={materialPath} fill="currentColor" />
+        </svg>
+      ) : (
+        renderSfVectorGlyph(name, size, "currentColor")
+      )}
     </span>
   );
 }

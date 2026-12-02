@@ -48,7 +48,7 @@ export function ReadChapterTopActions() {
   return (
     <>
       <div
-        className="read-chapter-top-actions read-chapter-top-actions--left pointer-events-none absolute left-[max(0.75rem,env(safe-area-inset-left))] top-[calc(env(safe-area-inset-top,0px)+0.55rem)] z-50 flex items-center gap-1.5"
+        className="read-chapter-top-actions read-chapter-top-actions--left pointer-events-none absolute left-[max(0.75rem,env(safe-area-inset-left))] top-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+0.55rem)] z-50 flex items-center gap-1.5"
       >
         <button
           type="button"
@@ -86,7 +86,7 @@ export function ReadChapterTopActions() {
       <div
         className="read-chapter-top-actions read-chapter-top-actions--right pointer-events-none absolute z-50 flex items-center gap-1.5"
         style={{
-          top: "calc(env(safe-area-inset-top, 0px) + 0.55rem)",
+          top: "calc(var(--askbible-safe-top, env(safe-area-inset-top, 0px)) + 0.55rem)",
           right: "max(0.75rem, env(safe-area-inset-right, 0px))",
         }}
       >

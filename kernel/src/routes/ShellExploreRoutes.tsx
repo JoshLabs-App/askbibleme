@@ -21,6 +21,7 @@ import { BiblePanoramaClient as PanoramaClient } from "@/components/panorama/Bib
 import { OfflinePageClient } from "@/components/pwa/OfflinePageClient";
 import { RelaxCalmExperience } from "@/components/relax/RelaxCalmExperience";
 import { NarrowParchmentChrome } from "@/components/shell/NarrowParchmentChrome";
+import { ScriptureChrome } from "@/components/scripture/ScriptureChrome";
 import { ShellTemplateChromeLayout } from "@/components/shell/ShellTemplateChromeLayout";
 import PrivacyRoutePage from "@/app/(app-shell)/(narrow-parchment)/privacy/page";
 import type { readExploreFeaturedArticles } from "@/lib/explore/explore-featured-articles";
@@ -134,15 +135,21 @@ export function WelcomeRoute() {
 }
 
 export function OfflineRoute() {
-  return <OfflinePageClient />;
+  return (
+    <NarrowParchmentChrome>
+      <OfflinePageClient />
+    </NarrowParchmentChrome>
+  );
 }
 
-export function PanoramaRoute({ withExploreChrome = false }: { withExploreChrome?: boolean }) {
+export function PanoramaRoute({ withExploreChrome = true }: { withExploreChrome?: boolean }) {
   if (withExploreChrome) {
     return (
-      <ExploreParchmentChrome>
-        <PanoramaClient />
-      </ExploreParchmentChrome>
+      <ScriptureChrome scrollHome hideTypographyControl>
+        <div className="explore-parchment-root">
+          <PanoramaClient />
+        </div>
+      </ScriptureChrome>
     );
   }
   return <PanoramaClient />;

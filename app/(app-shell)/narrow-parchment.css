@@ -25,7 +25,7 @@ html[data-app-shell-safe-fill="parchment"]:has(.narrow-parchment-root) {
 
 .read-bible-parchment-column--narrow {
   --read-parchment-pad-top: calc(
-    3.25rem + var(--app-shell-safe-top-effective, env(safe-area-inset-top, 0px))
+    3.25rem + var(--askbible-safe-top, env(safe-area-inset-top, 0px))
   );
   --read-parchment-pad-x: max(1.25rem, calc(env(safe-area-inset-left, 0px) + 0.25rem));
   --read-parchment-pad-x-end: max(1.25rem, calc(env(safe-area-inset-right, 0px) + 0.25rem));

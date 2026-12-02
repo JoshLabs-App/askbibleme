@@ -18,6 +18,7 @@ import {
   subscribeAskbibleWebAuth,
   type AskbibleWebUser,
 } from "@/lib/askbible-web-auth-client";
+import { callNativeBridgeMethod, isNativeAppShellRuntime } from "@/lib/auth/native-shell-auth";
 import {
   discardMemberReadingOwnerArchiveWeb,
   handleMemberReadingAuthChangeWeb,
@@ -65,6 +66,37 @@ export function AskbibleUserProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     const generation = ++refreshGeneration.current;
     try {
+      if (isNativeAppShellRuntime()) {
+        const nativeSession = await callNativeBridgeMethod<{
+          signedIn?: boolean;
+          isAdmin?: boolean;
+          user?: {
+            id?: string;
+            email?: string;
+            name?: string;
+            createdAt?: string | null;
+            isAdmin?: boolean;
+          } | null;
+        }>("auth.getSession");
+        if (generation !== refreshGeneration.current) return;
+        if (nativeSession?.signedIn && nativeSession.user?.id && nativeSession.user?.email) {
+          setConfigured(true);
+          setUser({
+            id: nativeSession.user.id,
+            email: nativeSession.user.email,
+            name: nativeSession.user.name || nativeSession.user.email.split("@")[0] || nativeSession.user.email,
+            createdAt: nativeSession.user.createdAt ?? null,
+          });
+          setIsAdmin(Boolean(nativeSession.isAdmin ?? nativeSession.user.isAdmin));
+          return;
+        }
+        if (nativeSession && nativeSession.signedIn === false) {
+          setConfigured(true);
+          setUser(null);
+          setIsAdmin(false);
+          return;
+        }
+      }
       const session = await fetchAskbibleWebSessionUser();
       if (generation !== refreshGeneration.current) return;
       setConfigured(session.configured);
@@ -105,9 +137,21 @@ export function AskbibleUserProvider({ children }: { children: ReactNode }) {
     });
 
     void refresh();
+    const onNativeState = () => {
+      if (mounted) void refresh();
+    };
+    const onVis = () => {
+      if (mounted && document.visibilityState === "visible") void refresh();
+    };
+    window.addEventListener("askbible:shell.stateChanged", onNativeState);
+    window.addEventListener("focus", onNativeState);
+    document.addEventListener("visibilitychange", onVis);
     return () => {
       mounted = false;
       refreshGeneration.current += 1;
+      window.removeEventListener("askbible:shell.stateChanged", onNativeState);
+      window.removeEventListener("focus", onNativeState);
+      document.removeEventListener("visibilitychange", onVis);
       unsubscribe();
     };
   }, [refresh]);
@@ -116,6 +160,9 @@ export function AskbibleUserProvider({ children }: { children: ReactNode }) {
     const generation = authGeneration.current;
     const targetUserId = user?.id;
     try {
+      if (isNativeAppShellRuntime()) {
+        await callNativeBridgeMethod("auth.signOut");
+      }
       const { flushMemberReadingSyncWebNow } = await import(
         "@/lib/member-reading-sync/client/run-member-reading-sync-web"
       );

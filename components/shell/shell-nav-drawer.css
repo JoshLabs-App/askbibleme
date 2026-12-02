@@ -327,7 +327,7 @@
   justify-content: center;
   background: rgba(28, 20, 16, 0.42);
   padding: 12px;
-  padding-top: max(24px, env(safe-area-inset-top));
+  padding-top: max(24px, var(--askbible-safe-top, env(safe-area-inset-top, 0px)));
   padding-bottom: max(12px, env(safe-area-inset-bottom));
 }
 

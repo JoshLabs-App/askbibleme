@@ -9,7 +9,7 @@
   min-height: 100%;
   max-width: 32rem;
   flex-direction: column;
-  padding: max(1rem, env(safe-area-inset-top, 0px)) 1.25rem max(1rem, env(safe-area-inset-bottom, 0px));
+  padding: calc(var(--askbible-safe-top, env(safe-area-inset-top, 0px)) + 1rem) 1.25rem max(1rem, env(safe-area-inset-bottom, 0px));
 }
 
 .reading-planner-flow__header {

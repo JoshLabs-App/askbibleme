@@ -91,6 +91,10 @@ export const PARCHMENT_SHELL_BOOT_SCRIPT = `
 
   var topPx = 0;
   try {
+    var initTop = Number((window.__ASKBIBLE_INIT__ && window.__ASKBIBLE_INIT__.topInset) || 0);
+    if (initTop > 0) {
+      topPx = Math.round(initTop);
+    }
     var probe = document.createElement("div");
     probe.style.cssText =
       "position:fixed;top:0;left:0;height:0;width:0;visibility:hidden;" +
@@ -98,11 +102,12 @@ export const PARCHMENT_SHELL_BOOT_SCRIPT = `
     html.appendChild(probe);
     var envTop = probe.getBoundingClientRect().height;
     probe.remove();
-    if (envTop > 0) {
+    if (envTop > topPx) {
       topPx = Math.round(envTop);
     } else if (
-      window.matchMedia("(display-mode: standalone)").matches ||
-      window.matchMedia("(display-mode: fullscreen)").matches
+      topPx === 0 &&
+      (window.matchMedia("(display-mode: standalone)").matches ||
+        window.matchMedia("(display-mode: fullscreen)").matches)
     ) {
       topPx = samsung ? 32 : 28;
     }

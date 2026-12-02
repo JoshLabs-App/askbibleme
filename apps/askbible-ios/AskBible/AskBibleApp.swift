@@ -16,6 +16,7 @@ struct AskBibleApp: App {
 
 struct RootView: View {
     @Environment(\.parchment) private var parchmentTheme
+    @Environment(\.nativeSafeTopInset) private var nativeSafeTopInset
     @StateObject private var store = ScriptureStore()
     @StateObject private var devotionals = SolidJoys()
     @StateObject private var devotional = DevotionalPlayer()
@@ -949,12 +950,14 @@ struct RootView: View {
             AppPackWebView(
                 initialRoute: kernelRoute,
                 locale: appLocale,
-                topInset: 50,
+                topInset: Double(nativeSafeTopInset),
                 bottomInset: bottomPad,
                 extraState: [
                     "book": activeBookId,
                     "ch": activeChap,
                     "locateRequest": panoramaLocate,
+                    "userId": auth.user?.id ?? "",
+                    "userName": auth.user?.name ?? "",
                 ],
                 chapterAudio: audio,
                 musicPlayer: music,

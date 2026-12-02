@@ -203,7 +203,7 @@
 
 .read-chapter-catalog-popover {
   position: absolute;
-  top: calc(var(--app-shell-safe-top-effective, env(safe-area-inset-top, 0px)) + 3.25rem);
+  top: calc(var(--askbible-safe-top, env(safe-area-inset-top, 0px)) + 3.25rem);
   right: max(0.75rem, calc(env(safe-area-inset-right, 0px) + 0.5rem));
   width: min(22rem, calc(100vw - 1.5rem));
   max-height: min(74dvh, 34rem);

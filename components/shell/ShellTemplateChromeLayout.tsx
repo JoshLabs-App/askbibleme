@@ -173,10 +173,10 @@ export function ShellTemplateChromeLayout({
   const mainPadClass = immersive
     ? parchmentRoute
       ? "overflow-hidden pb-0 pl-0 pr-0 pt-0"
-      : "overflow-hidden pb-0 pl-0 pr-0 pt-[env(safe-area-inset-top,0px)]"
+      : "overflow-hidden pb-0 pl-0 pr-0 pt-[var(--askbible-safe-top,env(safe-area-inset-top,0px))]"
     : embedPreview
-      ? "min-h-0 overflow-hidden pb-6 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[env(safe-area-inset-top,0px)]"
-      : "overflow-visible pb-10 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[env(safe-area-inset-top,0px)]";
+      ? "min-h-0 overflow-hidden pb-6 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[var(--askbible-safe-top,env(safe-area-inset-top,0px))]"
+      : "overflow-visible pb-10 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[var(--askbible-safe-top,env(safe-area-inset-top,0px))]";
 
   const mainMinClass = embedPreview ? "min-h-0 h-full flex-1" : immersive ? "min-h-0 flex-1" : "";
 

@@ -33,6 +33,22 @@ function isDisplayStandalone(): boolean {
   );
 }
 
+function readNativeTopInsetPx(): number {
+  if (typeof window === "undefined") return 0;
+  const winAny = window as unknown as {
+    __ASKBIBLE_INIT__?: { topInset?: unknown };
+    __ASKBIBLE_INIT_STATE__?: { topInset?: unknown };
+  };
+  const initTop = Number(winAny.__ASKBIBLE_INIT__?.topInset ?? winAny.__ASKBIBLE_INIT_STATE__?.topInset ?? 0);
+  if (Number.isFinite(initTop) && initTop > 0) return Math.round(initTop);
+  if (typeof document !== "undefined") {
+    const raw = document.documentElement.style.getPropertyValue("--askbible-top-inset").trim();
+    const parsed = Number.parseFloat(raw);
+    if (Number.isFinite(parsed) && parsed > 0) return Math.round(parsed);
+  }
+  return 0;
+}
+
 /**
  * 顶栏 / 刘海与布局视口重叠高度（px）。
  * 供壳层安全区条与羊皮卷 `margin-top` 出血共用。
@@ -40,8 +56,10 @@ function isDisplayStandalone(): boolean {
 export function measureAppShellSafeTopPx(): number {
   if (typeof window === "undefined") return 0;
 
+  const nativeTop = readNativeTopInsetPx();
   const envTop = readSafeAreaInsetTopPx();
-  if (envTop > 0) return envTop;
+  const resolvedTop = Math.max(nativeTop, envTop);
+  if (resolvedTop > 0) return resolvedTop;
 
   const vv = window.visualViewport;
   if (vv) {

@@ -138,7 +138,7 @@ function resolveKernelRoute(pathname: string): ResolvedRoute {
   if (clean === "/tv") {
     return { shell: false, node: <TvRoute />, params: {} };
   }
-  if (clean === "/login") {
+  if (clean === "/login" || clean === "/register") {
     return { shell: false, node: <LoginRoute />, params: {} };
   }
 

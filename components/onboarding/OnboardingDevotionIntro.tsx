@@ -219,7 +219,7 @@ export function OnboardingDevotionIntro({ onComplete }: OnboardingDevotionIntroP
       <div className="pointer-events-none absolute -bottom-9 -left-11 h-[148px] w-[148px] rounded-full bg-[rgba(147,111,70,0.09)]" />
       <div className="pointer-events-none absolute -bottom-14 -right-13 h-[180px] w-[180px] rounded-full bg-[rgba(255,177,1,0.1)]" />
 
-      <div className="relative mx-auto flex min-h-full w-full max-w-lg flex-col px-5 pb-6 pt-[max(1rem,env(safe-area-inset-top))]">
+      <div className="relative mx-auto flex min-h-full w-full max-w-lg flex-col px-5 pb-6 pt-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+1rem)]">
         <div className="pt-1.5">
           <div className="flex min-h-6 items-center justify-end">
             <button

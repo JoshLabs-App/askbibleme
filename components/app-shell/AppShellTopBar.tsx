@@ -91,7 +91,7 @@ function TopShellInsetTime({
         "pointer-events-none fixed left-1/2 z-[52] -translate-x-1/2 select-none font-medium tabular-nums portrait:opacity-100",
         relaxRoute ? "landscape:opacity-95" : natureHomeShell ? "landscape:opacity-100" : "landscape:opacity-50",
         "text-[14px] tracking-[0.04em] sm:text-[15px] sm:tracking-[0.05em]",
-        "portrait:top-[calc(env(safe-area-inset-top,0px)+0.2rem)] portrait:bottom-auto portrait:translate-y-0",
+        "portrait:top-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+0.25rem)] portrait:bottom-auto portrait:translate-y-0",
         "landscape:translate-y-0",
         relaxRoute
           ? `${landscapeTimeAboveBottomNav} landscape:text-[clamp(1.125rem,3.8vmin,1.375rem)] landscape:tracking-[0.05em] landscape:sm:text-[clamp(1.1875rem,3.6vmin,1.4375rem)]`
@@ -306,10 +306,10 @@ export function AppShellTopBar({
     toggleNavMenu();
   };
 
-  const edgeStripTopClass = "top-[calc(env(safe-area-inset-top,0px)+3.75rem)]";
+  const edgeStripTopClass = "top-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+3.75rem)]";
   const topChromePadClass = natureHomeShell
-    ? "pt-[calc(env(safe-area-inset-top,0px)+6px)] pl-[max(0.5rem,env(safe-area-inset-left,0px))] pr-[max(0.625rem,env(safe-area-inset-right,0px))]"
-    : "pt-[max(0.35rem,env(safe-area-inset-top,0px))] pl-[max(0.35rem,env(safe-area-inset-left,0px))] pr-[max(0.35rem,env(safe-area-inset-right,0px))]";
+    ? "pt-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+6px)] pl-[max(0.5rem,env(safe-area-inset-left,0px))] pr-[max(0.625rem,env(safe-area-inset-right,0px))]"
+    : "pt-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+0.375rem)] pl-[max(0.35rem,env(safe-area-inset-left,0px))] pr-[max(0.35rem,env(safe-area-inset-right,0px))]";
 
   const menuBtnClass = natureHomeShell
     ? "flex shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 transition active:scale-[0.97]"
@@ -442,7 +442,7 @@ export function AppShellTopBar({
                   "shell-nav-drawer-panel absolute bottom-0 left-0 top-0 flex w-[min(22.5rem,calc(100vw-1rem))] min-h-0 flex-col overflow-hidden",
                   drawerMotion,
                   drawerEntered ? "translate-x-0 opacity-100" : "-translate-x-[102%] opacity-100",
-                  "pt-[max(0.5rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] pl-[max(0.875rem,env(safe-area-inset-left,0px))] pr-2",
+                  "pt-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+0.5rem)] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] pl-[max(0.875rem,env(safe-area-inset-left,0px))] pr-2",
                 ].join(" ")}
               >
                 <div className="flex shrink-0 items-center justify-between gap-2 pb-2 pl-0.5 pr-0.5 pt-1">

@@ -75,6 +75,11 @@
    */
   --home-bottom-nav-slot: 0px;
   --shell-bottom-dock-clearance: 0px;
+  --askbible-safe-top: max(
+    env(safe-area-inset-top, 0px),
+    var(--askbible-top-inset, 0px),
+    var(--app-shell-safe-top-effective, 0px)
+  );
 }
 
 /**

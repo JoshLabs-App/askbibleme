@@ -21,7 +21,16 @@ function LoginPageInner() {
   const { locale, t } = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const safeNext = sanitizeAuthNextPath(searchParams.get("next"));
+  const rawNext = searchParams.get("next");
+  const safeNext = sanitizeAuthNextPath(rawNext);
+  const backHref = rawNext ? safeNext : WEB_APP_HOME_PATH;
+  const backLabel = rawNext
+    ? locale === "en"
+      ? "Back"
+      : locale === "zh-TW"
+        ? "返回"
+        : "返回"
+    : t("auth.backHome");
 
   const { bootstrapped, user, refresh } = useAskbibleUser();
   const [email, setEmail] = useState("");
@@ -195,8 +204,8 @@ function LoginPageInner() {
           )}
         </div>
 
-        <Link href={WEB_APP_HOME_PATH} className={`mt-8 block text-center ${authLinkClass}`}>
-          {t("auth.backHome")}
+        <Link href={backHref} className={`mt-8 block text-center ${authLinkClass}`}>
+          {backLabel}
         </Link>
       </div>
     </AuthParchmentChrome>

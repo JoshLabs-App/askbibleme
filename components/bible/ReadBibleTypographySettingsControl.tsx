@@ -26,18 +26,19 @@ function translationOptionLabel(
 const HIT =
   "flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full transition active:scale-[0.97]";
 
-function IconGear(props: { className?: string; size?: number }) {
+function IconGear(props: { className?: string; size?: number; useCurrentColor?: boolean }) {
+  const stroke = props.useCurrentColor ? "currentColor" : "#fff";
   return (
     <svg viewBox="0 0 24 24" fill="none" width={props.size} height={props.size} className={props.className} aria-hidden>
       <path
         d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"
-        stroke="#fff"
+        stroke={stroke}
         strokeWidth="1.5"
         strokeLinejoin="round"
       />
       <path
         d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"
-        stroke="#fff"
+        stroke={stroke}
         strokeWidth="1.5"
         strokeLinejoin="round"
       />
@@ -84,6 +85,7 @@ export function ReadBibleTypographySettingsControl({
   const titleId = useId();
 
   const showTranslation = pathname?.startsWith("/read") ?? false;
+  const isExploreRoute = pathname === "/explore" || (pathname?.startsWith("/explore/") ?? false);
   const onChapterRoute = /^\/read\/[^/]+\/\d+\/?$/.test(pathname ?? "");
 
   useEffect(() => {
@@ -143,7 +145,9 @@ export function ReadBibleTypographySettingsControl({
           .join(", ")
       : t("pages.read.typography.contrastNone");
 
-  const iconBtn = `${HIT} text-white transition active:scale-[0.97] [filter:drop-shadow(0_1px_6px_rgba(0,0,0,0.55))_drop-shadow(0_0_1px_rgba(0,0,0,0.8))]`;
+  const iconBtn = isExploreRoute
+    ? `${HIT} text-ink/85 hover:bg-ink/[0.06]`
+    : `${HIT} text-white transition active:scale-[0.97] [filter:drop-shadow(0_1px_6px_rgba(0,0,0,0.55))_drop-shadow(0_0_1px_rgba(0,0,0,0.8))]`;
   const shortPrimaryLabel =
     primaryDisplay.split(/[（(]/)[0]?.trim() ||
     (locale === "en" ? "Bible" : locale === "zh-TW" ? "譯本" : "译本");
@@ -186,7 +190,7 @@ export function ReadBibleTypographySettingsControl({
           className={iconBtn}
           style={{ width: buttonSize, height: buttonSize }}
         >
-          <IconGear className="opacity-100" size={iconSize} />
+          <IconGear className="opacity-100" size={iconSize} useCurrentColor={isExploreRoute} />
         </button>
       )}
       {open ? (

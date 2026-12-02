@@ -334,7 +334,7 @@ export function ReadPlanDevotionalCatalog({
 
   return (
     <div className="read-plan-play-screen relative flex min-h-0 flex-1 flex-col">
-      <div className="read-plan-play-screen__scroll mx-auto w-full max-w-[460px] flex-1 overflow-y-auto px-4 pb-12 pt-[calc(env(safe-area-inset-top,0px)+0.85rem)]">
+      <div className="read-plan-play-screen__scroll mx-auto w-full max-w-[460px] flex-1 overflow-y-auto px-4 pb-12 pt-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+0.85rem)]">
         <div ref={topAnchorRef} />
 
         {/* 顶栏 */}

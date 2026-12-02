@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { AppTextSizePicker } from "@/components/app-shell/AppTextSizeProvider";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useHomeVerseAdvanceGapSec, writeHomeVerseAdvanceGapSec } from "@/components/home/useHomeVerseAdvanceGap";
 import { useAskbibleUser } from "@/components/auth/AskbibleUserProvider";
+import { openAskBibleSignIn, isNativeAppShellRuntime } from "@/lib/auth/native-shell-auth";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import {
   ShellNavDrawerHomeTranslationSection,
@@ -288,10 +289,12 @@ function ShellNavDrawerCompanionModulesRow() {
 
 export function ShellNavDrawerContent({ onClose }: Props) {
   const router = useRouter();
+  const pathname = usePathname() ?? "";
   const { locale, t } = useLocale();
   const { bootstrapped, user, logout, deleteAccount } = useAskbibleUser();
   const registerOpen = isMemberRegisterEnabledClient();
   const zh = locale === "zh-CN" || locale === "zh-TW";
+  const inNativeShell = isNativeAppShellRuntime();
 
   return (
     <>
@@ -328,25 +331,43 @@ export function ShellNavDrawerContent({ onClose }: Props) {
       {bootstrapped && !user ? (
         <>
           <div className="h-1" aria-hidden />
-          <ShellNavDrawerMenuRow label={t("auth.drawerLogin")} href="/login" onClick={onClose} />
+          <ShellNavDrawerMenuRow
+            label={t("auth.drawerLogin")}
+            onClick={() => {
+              onClose();
+              openAskBibleSignIn((href) => router.push(href), pathname);
+            }}
+          />
           {registerOpen ? (
-            <ShellNavDrawerMenuRow label={t("auth.drawerRegister")} href="/register" onClick={onClose} />
+            <ShellNavDrawerMenuRow
+              label={t("auth.drawerRegister")}
+              onClick={() => {
+                onClose();
+                openAskBibleSignIn((href) => router.push(href), pathname);
+              }}
+            />
           ) : null}
         </>
       ) : null}
-      <div className="h-1" aria-hidden />
-      {/* 回官网主页（askbible.me/）：网页版首页是 /web，这里故意写 "/"，不是 WEB_APP_HOME_PATH */}
-      <ShellNavDrawerMenuRow
-        label={zh ? "回主页" : "Back to homepage"}
-        detail="askbible.me"
-        href="/"
-        onClick={onClose}
-      />
-      <ShellNavDrawerMenuRow
-        label={t("install.menuAction")}
-        href="/install"
-        onClick={onClose}
-      />
+      {!inNativeShell ? (
+        <>
+          <div className="h-1" aria-hidden />
+          {/* 回官网主页（askbible.me/）：网页版首页是 /web，这里故意写 "/"，不是 WEB_APP_HOME_PATH */}
+          <ShellNavDrawerMenuRow
+            label={zh ? "回主页" : "Back to homepage"}
+            detail="askbible.me"
+            href="/"
+            onClick={onClose}
+          />
+          <ShellNavDrawerMenuRow
+            label={t("install.menuAction")}
+            href="/install"
+            onClick={onClose}
+          />
+        </>
+      ) : (
+        <div className="h-1" aria-hidden />
+      )}
       <ShellNavDrawerMenuRow
         label={t("feedback.menuAction")}
         detail={SUPPORT_EMAIL}

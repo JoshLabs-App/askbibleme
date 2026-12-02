@@ -111,6 +111,17 @@ struct ShellTabBar: View {
     }
 }
 
+private struct NativeSafeTopInsetKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 50
+}
+
+extension EnvironmentValues {
+    var nativeSafeTopInset: CGFloat {
+        get { self[NativeSafeTopInsetKey.self] }
+        set { self[NativeSafeTopInsetKey.self] = newValue }
+    }
+}
+
 struct AskTabShell<Screen: View, Dock: View>: View {
     @Environment(\.parchment) private var theme
     @Binding var selection: ShellTab
@@ -127,8 +138,10 @@ struct AskTabShell<Screen: View, Dock: View>: View {
     var body: some View {
         GeometryReader { geo in
             let bottomPad = max(geo.safeAreaInsets.bottom, ShellMetrics.tabBarMinBottomInset)
+            let topPad = max(geo.safeAreaInsets.top, 44)
             ZStack(alignment: .bottom) {
                 screen(selection)
+                    .environment(\.nativeSafeTopInset, topPad)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
 
                 if showTabBar {

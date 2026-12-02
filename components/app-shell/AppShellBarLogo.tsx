@@ -25,7 +25,7 @@ export function AppShellBarLogo() {
 
   return (
     <div
-      className="chrome-float-hit pointer-events-none fixed left-1/2 z-[50] -translate-x-1/2 pt-[max(0.35rem,env(safe-area-inset-top,0px))]"
+      className="chrome-float-hit pointer-events-none fixed left-1/2 z-[50] -translate-x-1/2 pt-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+0.375rem)]"
       aria-hidden
     >
       <div

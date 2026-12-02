@@ -74,6 +74,7 @@ export function ScriptureParchmentShellChromeEffect() {
     window.visualViewport?.addEventListener("resize", onViewport);
     window.visualViewport?.addEventListener("scroll", onViewport);
     window.addEventListener("resize", onViewport);
+    window.addEventListener("askbible:shell.stateChanged", onViewport);
 
     const darkObs = new MutationObserver(() => syncParchmentThemeColor());
     darkObs.observe(html, { attributes: true, attributeFilter: ["class"] });
@@ -83,6 +84,7 @@ export function ScriptureParchmentShellChromeEffect() {
       window.visualViewport?.removeEventListener("resize", onViewport);
       window.visualViewport?.removeEventListener("scroll", onViewport);
       window.removeEventListener("resize", onViewport);
+      window.removeEventListener("askbible:shell.stateChanged", onViewport);
       darkObs.disconnect();
       Reflect.deleteProperty(html.dataset, SCRIPTURE_PARCHMENT_SHELL_DATASET_KEY);
       Reflect.deleteProperty(html.dataset, SCRIPTURE_PARCHMENT_SAMSUNG_DATASET_KEY);

@@ -64,8 +64,8 @@ html[data-app-shell-safe-fill="parchment"]::before {
 }
 
 html[data-read-parchment-samsung="1"][data-app-shell-safe-fill="parchment"]::before {
-  top: calc(-1 * max(env(safe-area-inset-top, 0px), var(--app-shell-safe-top-effective, 0px)));
-  height: calc(100dvh + max(env(safe-area-inset-top, 0px), var(--app-shell-safe-top-effective, 0px)));
+  top: calc(-1 * var(--askbible-safe-top, env(safe-area-inset-top, 0px)));
+  height: calc(100dvh + var(--askbible-safe-top, env(safe-area-inset-top, 0px)));
   min-height: 100lvh;
 }
 

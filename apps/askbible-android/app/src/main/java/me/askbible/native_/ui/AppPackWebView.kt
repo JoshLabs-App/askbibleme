@@ -11,6 +11,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
@@ -97,13 +98,21 @@ fun AppPackWebView(
 
     val normalizedRoute = remember(initialRoute) { normalizeKernelRoute(initialRoute) }
     val sysInsets = WindowInsets.systemBars.asPaddingValues()
-    val resolvedTopInsetDp = topInsetDp ?: sysInsets.calculateTopPadding().value.roundToInt()
+    val cutoutInsets = WindowInsets.displayCutout.asPaddingValues()
+    val resolvedTopInsetDp = topInsetDp
+        ?: maxOf(
+            sysInsets.calculateTopPadding().value.roundToInt(),
+            cutoutInsets.calculateTopPadding().value.roundToInt(),
+            28,
+        )
     val resolvedBottomInsetDp = bottomInsetDp
         ?: (ShellMetrics.tabRowHeight.dp + shellTabBarBottomInset() + 36.dp).value.roundToInt()
 
     val imeBottomPx = WindowInsets.ime.getBottom(density)
     val imeDp = (imeBottomPx / density.density.coerceAtLeast(1f)).roundToInt()
 
+    val authUserId = authStore?.user?.id ?: ""
+    val authUserName = authStore?.user?.name ?: ""
     val stateJson = remember(
         normalizedRoute,
         locale,
@@ -113,6 +122,8 @@ fun AppPackWebView(
         locateRequest,
         resolvedTopInsetDp,
         resolvedBottomInsetDp,
+        authUserId,
+        authUserName,
     ) {
         JSONObject().apply {
             put("route", normalizedRoute)
@@ -126,6 +137,8 @@ fun AppPackWebView(
             put("locateRequest", locateRequest)
             put("topInset", resolvedTopInsetDp)
             put("bottomInset", resolvedBottomInsetDp)
+            put("userId", authUserId)
+            put("userName", authUserName)
         }.toString()
     }
 

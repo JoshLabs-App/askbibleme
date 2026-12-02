@@ -47,7 +47,7 @@ export function ReadBibleHomeTopActions() {
 
   return (
     <div
-      className="read-bible-home-top-actions pointer-events-none absolute right-[max(1rem,env(safe-area-inset-right))] top-[calc(env(safe-area-inset-top,0px)+0.5rem)] z-50 flex flex-col items-center gap-1"
+      className="read-bible-home-top-actions pointer-events-none absolute right-[max(1rem,env(safe-area-inset-right))] top-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+0.5rem)] z-50 flex flex-col items-center gap-1"
     >
       <div className="pointer-events-auto">
         <ReadBibleTypographySettingsControl buttonSize={52} iconSize={28} />

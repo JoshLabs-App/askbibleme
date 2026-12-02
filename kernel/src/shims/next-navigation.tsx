@@ -86,17 +86,32 @@ function emitSnapshot(next: LocationSnapshot) {
   }
 }
 
-function resolveTabForPath(pathname: string): ShellTabId {
+function resolveTabForPath(pathname: string): ShellTabId | null {
   if (pathname === "/panorama" || pathname === "/journey") return "panorama";
   if (pathname.startsWith("/read/plan") || pathname === "/plan") return "plan";
   if (pathname.startsWith("/read")) return "read";
-  if (pathname.startsWith("/explore")) return "explore";
-  return "home";
+  if (pathname.startsWith("/explore") || pathname === "/ex-libris" || pathname === "/figures" || pathname === "/prayer") {
+    return "explore";
+  }
+  if (
+    pathname === "/" ||
+    pathname === "/web" ||
+    pathname === "/nature" ||
+    pathname === "/index" ||
+    pathname === "/music" ||
+    pathname === "/scenes" ||
+    pathname === "/relax"
+  ) {
+    return "home";
+  }
+  // 独立内页（如 /login, /register, /settings, /about, /feedback, /privacy, /install）保持当前宿主 Tab，不强制跳回原生首页销毁 WebView
+  return null;
 }
 
 function syncNativeRouteSideEffects(pathname: string) {
   if (!isNativeShell()) return;
   const tab = resolveTabForPath(pathname);
+  if (!tab) return;
   void platformBridge.call("shell.setTab", { tab, route: pathname });
 }
 

@@ -66,11 +66,13 @@ export function AppShellFixedChrome({ children }: Props) {
     window.visualViewport?.addEventListener("resize", onViewport);
     window.visualViewport?.addEventListener("scroll", onViewport);
     window.addEventListener("resize", onViewport);
+    window.addEventListener("askbible:shell.stateChanged", onViewport);
     return () => {
       offWide();
       window.visualViewport?.removeEventListener("resize", onViewport);
       window.visualViewport?.removeEventListener("scroll", onViewport);
       window.removeEventListener("resize", onViewport);
+      window.removeEventListener("askbible:shell.stateChanged", onViewport);
     };
   }, [parchmentShell]);
 
@@ -93,7 +95,7 @@ export function AppShellFixedChrome({ children }: Props) {
         style={
           parchmentShell
             ? PARCHMENT_SHELL_SURFACE_STYLE
-            : { ...safeFill, height: "env(safe-area-inset-top, 0px)" }
+            : { ...safeFill, height: "var(--askbible-safe-top, env(safe-area-inset-top, 0px))" }
         }
       />
       <div

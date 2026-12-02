@@ -31,6 +31,7 @@ import {
   readingPlannerHref,
 } from "@/lib/explore/reading-planner-routes";
 import { achCopy } from "@/lib/achievements/achievement-copy";
+import { openAskBibleSignIn } from "@/lib/auth/native-shell-auth";
 
 type Props = {
   exploreModulesBundle: ExploreModulesBundle;
@@ -87,8 +88,11 @@ export function ExploreHomeContent({ exploreModulesBundle, featuredByLocale }: P
   );
 
   const onGreetingPress = useCallback(() => {
-    if (user) setNameEditorOpen(true);
-    else router.push("/login");
+    if (user) {
+      setNameEditorOpen(true);
+      return;
+    }
+    openAskBibleSignIn((href) => router.push(href), "/explore");
   }, [router, user]);
 
   const renderFeaturedArticleTile = (article: ExploreFeaturedArticleView) => {

@@ -225,7 +225,7 @@ export function BiblePanoramaClient() {
                   <span
                     className={[
                       "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[13px] font-bold",
-                      expanded ? "bg-[var(--ab-c-ember)] text-[var(--ab-c-paper-25)]" : "bg-ab-ember/15 text-[var(--ab-c-ember)]",
+                      expanded ? "bg-[var(--ab-c-ember)] text-[var(--ab-c-paper-25)]" : "bg-ab-ember/15 text-[var(--ab-c-ember)] dark:text-[var(--ab-c-gold-300)]",
                     ].join(" ")}
                   >
                     {badge}
@@ -274,7 +274,7 @@ export function BiblePanoramaClient() {
                                         {pickCopy(lk.reasonZh, lk.reasonEn, locale)}
                                       </span>
                                     </span>
-                                    <span className="text-[var(--ab-c-ember)]" aria-hidden>
+                                    <span className="text-[var(--ab-c-ember)] dark:text-[var(--ab-c-gold-300)]" aria-hidden>
                                       ›
                                     </span>
                                   </Link>

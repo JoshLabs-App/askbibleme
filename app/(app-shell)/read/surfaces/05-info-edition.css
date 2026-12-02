@@ -316,7 +316,7 @@
 }
 
 .dark .read-chapter-info-edition-disclaimer {
-  color: color-mix(in srgb, var(--ab-read-vellum) 42%, transparent);
+  color: color-mix(in srgb, var(--ab-read-vellum) 62%, transparent);
 }
 
 .read-chapter-content-correction-link {
@@ -341,7 +341,7 @@
 }
 
 .dark .read-chapter-content-correction-link {
-  color: color-mix(in srgb, var(--ab-read-vellum) 42%, transparent);
+  color: color-mix(in srgb, var(--ab-read-vellum) 62%, transparent);
 }
 
 .read-chapter-info-edition-panel {
@@ -370,6 +370,11 @@
   line-height: 1.2;
   color: color-mix(in srgb, var(--ab-read-ochre) 92%, transparent);
   cursor: pointer;
+}
+
+/* 赭色在暗底上只有 2.4:1，暗色改用强调墨（2026-12-02） */
+.dark .read-chapter-info-edition-back {
+  color: var(--ab-accent-ink);
 }
 
 .read-chapter-info-edition--discover .read-chapter-info-edition-panel {

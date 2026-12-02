@@ -57,7 +57,7 @@
 }
 
 .dark .read-chapter-jump-book-num {
-  color: color-mix(in srgb, var(--ab-read-taupe-light) 72%, transparent);
+  color: color-mix(in srgb, var(--ab-read-taupe-light) 90%, transparent);
 }
 
 .dark .read-chapter-jump-book-name {

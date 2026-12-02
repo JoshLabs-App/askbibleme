@@ -456,3 +456,13 @@ html.dark {
   font-weight: 700;
   color: rgb(var(--rp-ink-rgb));
 }
+
+/* 暗色：第二页的弱化小标题、说明与「建议起步」徽章在暗底上只有 3.7–4.5:1，提亮（2026-12-02） */
+html.dark .reading-planner-section-label--muted,
+html.dark .reading-planner-other__hint {
+  color: rgb(var(--rp-brown-rgb) / 0.78);
+}
+
+html.dark .reading-planner-pace-card__badge {
+  color: rgb(var(--rp-ink-rgb));
+}

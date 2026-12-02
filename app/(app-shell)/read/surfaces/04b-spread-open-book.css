@@ -290,3 +290,9 @@
   color: color-mix(in srgb, var(--ab-read-ochre) 84%, transparent);
   cursor: pointer;
 }
+
+/* 章末「上一章 / 下一章 / 返回顶部」：赭色在暗底上只有 2.5–2.8:1，暗色改用强调墨（2026-12-02） */
+.dark .read-chapter-post-reading-bottom-nav,
+.dark .read-chapter-post-reading-back-top {
+  color: var(--ab-accent-ink);
+}

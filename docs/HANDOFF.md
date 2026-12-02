@@ -28,7 +28,7 @@
 - 2026-12-02 D-291：用户菜单 = 探索右上头像 → 底部弹卡（`ShellUserSheetContent.tsx`），左侧抽屉已删；探索问候改「平安，天路客」。
 - 2026-12-02 D-292：一级页上滑后顶部淡入羊皮卷底小标题栏（`ShellCompactTitleBar.tsx`，挂在壳层，不用逐页接）。D-293：操作能仿 iPhone 的都仿 iPhone（通用原则）。
 - 2026-12-02 D-294：探索页头像放大标题行右侧，滑上去后进顶部小标题栏右侧（`ShellUserAvatarButton`）。
-- 2026-12-02 安卓 1.0.74 (272) 官网 APK 已上传（1.0.73 自带的网页包是早上的旧版，1.0.74 重新打进最新网页包）。**出 APK 前先跑 `npm run build:kernel`**（同步 iOS / 安卓自带网页包），再 `python3 ~/bin/deploy_android.py`；`.android-deploy.json` 的 `version` 要和 build.gradle 的 versionName 一起改。网页版面改动不用重出安装包：已装的 App 打开后后台下载，切到后台再回来（或重开）就换上。未上 Play。
+- 2026-12-02 安卓 1.0.74 (272) 官网 APK 已上传（1.0.73 自带的网页包是早上的旧版，1.0.74 重新打进最新网页包）。出 APK 只跑 `python3 ~/bin/deploy_android.py`：`.android-deploy.json` 的 `prebuild` 会先自动跑 `npm run build:kernel`（同步 iOS / 安卓自带网页包，跑完记得把同步出来的 app-pack 一起提交）；版本号只改 build.gradle 的 versionName（配置里不再写 `version`，脚本自动读 build.gradle）。网页版面改动不用重出安装包：已装的 App 打开后后台下载，切到后台再回来（或重开）就换上。未上 Play。
 - 下一步：等 iOS 审核；O-39 iOS 随下一版提审；改原生文案后跑 `npm run gen:site-copy`（O-37 已关，`npm run check` 含自检）。3 个 Apple 中转邮箱账号先不动（O-38）。
 
 ---

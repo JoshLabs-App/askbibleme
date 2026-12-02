@@ -22,7 +22,7 @@
 - 2026-12-02 D-284：iPhone 底栏图标由 SF Symbols 改 Material（与安卓同一套），已构建未发版（O-50）；网页「探索」已改指南针，三端底栏图标一致（O-51 已关）。外壳图标改用 App 真实字体，资源在 `kernel/phone-frame-assets/`（同样只在本机、不进 git）。
 - 2026-12-02 D-285：手机跳章目录改左右两栏（旧约 / 新约切换 + 左书卷右章号），`JumpCatalogTwoPane.tsx` + `08c-chapter-jump-two-pane.css`；App 内底部让出原生栏。已上线；书卷行 38、章格 40（紧凑版）。
 - 2026-12-02 D-287：章页播放栏左键由搜索改「上一章」（跨卷），网页已上线；iOS / 安卓已改已编译，随下一版发（O-50）。
-- 下一步：等 iOS 审核；O-39 iOS 随下一版提审；修 `tools/gen-site-copy.mjs` 漂移（O-37，跑生成器会删在用文案，先别跑）。3 个 Apple 中转邮箱账号先不动（O-38）。
+- 下一步：等 iOS 审核；O-39 iOS 随下一版提审；改原生文案后跑 `npm run gen:site-copy`（O-37 已关，`npm run check` 含自检）。3 个 Apple 中转邮箱账号先不动（O-38）。
 
 ---
 

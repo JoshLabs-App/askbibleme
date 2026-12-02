@@ -35,7 +35,8 @@
 - **已定 2026-12-01**：JOSHUA「先不动」。有人来问再人工把账号邮箱改成其真实邮箱。
 - **原生发版（已关闭 2026-12-01，JOSHUA「直接发布」）**：iOS 1.1.13 (153) 已上传并提交审核；安卓 1.0.71 (269) 已上 Play production 与官网下载页。旧版 App 点 Apple 登录会报错（接口 404），邮箱登录不受影响。
 
-### O-37 邮箱登录新流程：原生已随 iOS 1.1.13 / 安卓 1.0.71 发布（2026-12-01）；剩生成器漂移
+### O-37 邮箱登录新流程 + SiteCopy 生成器漂移 —— 已关闭 2026-12-02
+- **关闭说明（2026-12-02）**：生成器本身没错。提交里的 SiteCopy 多了 35 条原生已退役页面（D-50 收藏 / 经文搜索 / 章末版本卡等）留下的文案，原生源码已无引用（`localizeKnown` 只反查登录 / 同步报错，也不涉及）；另 `native.link*` 两条是手插的、排序不对。已按生成器重新生成两端 SiteCopy（403 条）。漂移没人发现的原因：报错提示的 `npm run gen:site-copy` 在 package.json 里不存在、`check` 没接自检——已补 `gen:site-copy` / `check:site-copy` 并接进 `npm run check`。随下一版 iOS / 安卓一起发，不单独发版。
 - **现状**：D-51 已上线 Worker 与网页（含热更 app-pack，原生壳里的网页登录页随热更生效）。iOS `EmailOtpForm`、安卓 `EmailOtpForm` 原生登录页已改好并编译通过（iOS 模拟器 Debug 构建、`:app:compileDebugKotlin`），**未提审、未装机实测**；旧版原生 App 照旧只用验证码，不受影响。`kernel/src/bridge/web-fallback.ts` 的 `auth.signIn` 是离线兜底桥，路径本来就是旧的 `/api/sync/auth/otp/verify`，没接新流程。另：`node tools/gen-site-copy.mjs` 现在会删掉约 36 条在用的 `pages.read.*` 等文案（`--check` 本来就红），这次 SiteCopy 只手改了 6 条，没跑生成器。
 - **影响**：原生登录页的「大号配对数字 + 自动登进」要等下一版 iOS / 安卓上架才到用户手里；生成器不修的话下次有人跑会误删文案。
 - **Selah 复用**：Selah 会话转述「JOSHUA 选复用 AskBible 后台、轮询返回 Supabase 会话」。这需要把 Supabase service-role key 放进 askbible-sync Worker 并替 Selah 签会话，属于凭据 / 账号改动，转述不算本人批准，**没做**。

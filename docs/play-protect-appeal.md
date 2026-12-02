@@ -1,6 +1,6 @@
 # Play Protect 申诉材料（O-57，2026-12-02）
 
-官网 APK 安装时出现红色「有害应用」警告，向 Google 申诉误报。**需要 JOSHUA 本人登录开发者账号提交**（对外提交，我不代填）。
+官网 APK 安装时出现红色「有害应用」警告，向 Google 申诉误报。2026-12-02 JOSHUA 登录后让我代为提交，已提交。
 
 ## 申诉入口
 
@@ -41,5 +41,8 @@ AskBible.me 是我们在 Google Play 上架的读经与音频 App。官网另提
 
 ## 结果
 
-- 提交日期：
-- 回复：
+- 提交日期：2026-12-02（Claude 代填，JOSHUA 已登录的 Google 账号；页面回执「Your email has been sent」）
+- 填写：Developer name `JoshLabs`；包名 `me.askbible`；SHA256 `94b2336b501cee17275dbb4cdb0072af22e44583db94e4525645f4dae87a3eaa`（1.0.75 官网包）；说明即上方英文（968 字符，表单上限 1000）
+- 表单要求先把 APK 传到 VirusTotal：已上传，结果 **0/67 无引擎报毒**：<https://www.virustotal.com/gui/file/94b2336b501cee17275dbb4cdb0072af22e44583db94e4525645f4dae87a3eaa>
+- 回复：Google 说明「申诉决定为终审、不会回复」。只能过几天在新手机上重装官网包看红色警告还在不在。
+- 以后新版本若又被标：同一表单再交一次，SHA256 换成新包的（version.json 里的 `apkSha256`），先传 VirusTotal。

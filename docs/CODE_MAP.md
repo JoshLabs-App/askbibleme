@@ -9,7 +9,7 @@
 
 | 业务域 | 前端视图与状态（`app/*` / `components/*` / `hooks/*`） | 数据逻辑与后端（`lib/*` / `workers/*` / `tools/*`） | 验证命令 / 单测 |
 | :--- | :--- | :--- | :--- |
-| **三路音频与壳层播放（音乐 · 读经 · 金句）** | 壳层播放核：`components/music/music-shell-playback-types.ts`(163L) · `components/music/MusicShellPlaybackContext.tsx`(523L) · `components/music/use-music-shell-audio-events.ts`(162L) · `components/music/use-music-shell-media-session.ts`(216L) · `components/music/use-music-shell-persistence.ts`(354L) · `components/music/use-music-shell-scripture-and-ended.ts`(661L) · `components/music/use-music-shell-sleep-and-hooks.ts`(131L)<br>全屏音乐页：`components/music/DeviceMusicLibrarySection.tsx`(256L) · `components/music/music-home-album-theme.ts`(39L) · `components/music/MusicAlbumGlyph.tsx`(35L) · `components/music/MusicHomeBackdropScene.tsx`(279L) · `components/music/MusicHomeClient.tsx`(947L) · `components/music/MusicHomeIcons.tsx`(92L) · `components/music/MusicHomeProgressBar.tsx`(81L) · `components/music/MusicHomeQueue.tsx`(229L) · `components/music/MusicHomeTransportButtonRow.tsx`(93L) · `components/music/MusicHomeVisuals.tsx`(567L) | 默认「安静」曲池：`lib/music-companion/*`<br>专辑推进：`lib/music/album-playback.ts` · `lib/music/shell-music-advance.ts`<br>媒体锁屏桥：`lib/music/shell-media-session-web.ts` | `npm test`<br>`npm run check:chapter-audio` |
+| **三路音频与壳层播放（音乐 · 读经 · 金句）** | 壳层播放核：`components/music/music-shell-playback-types.ts`(163L) · `components/music/MusicShellPlaybackContext.tsx`(523L) · `components/music/use-music-shell-audio-events.ts`(162L) · `components/music/use-music-shell-media-session.ts`(216L) · `components/music/use-music-shell-persistence.ts`(354L) · `components/music/use-music-shell-scripture-and-ended.ts`(661L) · `components/music/use-music-shell-sleep-and-hooks.ts`(131L)<br>全屏音乐页：`components/music/music-home-album-theme.ts`(28L) · `components/music/MusicAlbumGlyph.tsx`(35L) · `components/music/MusicHomeBackdropScene.tsx`(279L) · `components/music/MusicHomeClient.tsx`(946L) · `components/music/MusicHomeIcons.tsx`(92L) · `components/music/MusicHomeProgressBar.tsx`(81L) · `components/music/MusicHomeQueue.tsx`(229L) · `components/music/MusicHomeVisuals.tsx`(567L) | 默认「安静」曲池：`lib/music-companion/*`<br>专辑推进：`lib/music/album-playback.ts` · `lib/music/shell-music-advance.ts`<br>媒体锁屏桥：`lib/music/shell-media-session-web.ts` | `npm test`<br>`npm run check:chapter-audio` |
 | **圣经阅读 · 双语对照 · 译本与搜经** | 章页阅读：`app/(app-shell)/read/[bookId]/[chapter]/page.tsx`<br>经文渲染：`components/bible/ReadChapterVersesClient.tsx`<br>目录大纲：`components/bible/BibleCatalogReadOutline.tsx` | 译本选择：`lib/bible/pick-translation-for-locale.ts`<br>章节音频：`lib/bible/read-chapter-audio.ts`<br>静态分包：`scripts/build-static-scripture.ts` | `npm run check:scripture-data`<br>`npm run check:book-catalog` |
 | **读经计划 · 今日跟读 · 灵修（Solid Joys）** | 计划总览：`app/(app-shell)/read/plans/page.tsx`<br>跟读播放：`components/bible/ReadPlanPlayClient.tsx`<br>灵修视图：`components/bible/ReadPlanDevotional.tsx` | 计划队列：`lib/read/reading-plan-chapter-queue.ts`<br>灵修交接：`lib/devotional/solid-joys.ts`<br>跟读时间轴：`tools/build-verse-timings-db.mjs` | `npm run check:reading-plan`<br>`npm run check:verse-timings` |
 | **自然首页 · 金句轮播 · 羊皮卷五栏壳层（D-45）** | 首页/自然页：`components/nature/NatureVideoExperience.tsx`<br>金句轮播：`components/home/HomeVerseRotator.tsx` | 场景生成：`tools/gen-nature-scenes.mjs`<br>金句池：`lib/daily-verse/*` · `lib/golden-verses/*` | `npm run check:endpoints` |
@@ -18,8 +18,8 @@
 | **唯一纯静态内核 & 边缘薄 SEO（D-50）** | 静态内核：`kernel/src/App.tsx` · `kernel/src/routes/*` · `kernel/src/shims/*`<br>单色图标：`components/shell/sf-vector-glyphs.tsx` | 边缘托管：`workers/askbible-edge/src/index.js`<br>静态载荷：`scripts/gen-kernel-static-api.ts`<br>热更清单：`tools/build-app-pack.mjs` · `tools/check-contracts.mjs` | `npm run check:contracts`<br>`npm run test:edge` |
 | **双端极薄原生壳 & 离线包热更（D-44 / D-46）** | Android：`apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`<br>iOS：`apps/askbible-ios/AskBible/AskBibleApp.swift` | 离线包构建：`tools/build-web-pack.mjs`<br>多域名选线：`tools/endpoints-sync.mjs`（`data/endpoints.json`）<br>CF 直发：`scripts/deploy-direct.sh` | `npm run check:native`<br>`npm run check:web-pack` |
 
-- **`components/*` 模块分布**：`components/about/`(2) · `components/achievements/`(6) · `components/app-shell/`(12) · `components/auth/`(5) · `components/bible/`(64) · `components/calm/`(1) · `components/content-correction/`(1) · `components/explore/`(29) · `components/feedback/`(1) · `components/figures/`(0) · `components/home/`(14) · `components/i18n/`(3) · `components/install/`(3) · `components/legacy/`(3) · `components/media/`(1) · `components/member/`(2) · `components/music/`(17) · `components/nature/`(17) · `components/onboarding/`(2) · `components/panorama/`(2) · `components/pwa/`(3) · `components/relax/`(1) · `components/scripture/`(2) · `components/shell/`(18) · `components/site/`(5) · `components/tvscreen/`(2) · `components/ui/`(3) · `components/verse/`(7)
-- **`lib/*` 模块分布**：`lib/__tests__/`(1) · `lib/achievements/`(4) · `lib/admin/`(6) · `lib/ai/`(21) · `lib/auth/`(6) · `lib/bible/`(165) · `lib/content-corrections/`(2) · `lib/daily-verse/`(2) · `lib/devotional/`(2) · `lib/dom/`(3) · `lib/endpoints/`(3) · `lib/explore/`(93) · `lib/feedback/`(1) · `lib/figures/`(5) · `lib/generated/`(0) · `lib/golden-verses/`(2) · `lib/home/`(14) · `lib/home-listening/`(3) · `lib/home-prayer-pools/`(18) · `lib/http/`(1) · `lib/i18n/`(9) · `lib/media/`(3) · `lib/member-reading-sync/`(16) · `lib/music/`(14) · `lib/music-companion/`(11) · `lib/nature/`(25) · `lib/notifications/`(3) · `lib/onboarding/`(4) · `lib/prayer/`(1) · `lib/pwa/`(8) · `lib/read/`(80) · `lib/relax/`(3) · `lib/scripture/`(13) · `lib/shell/`(14) · `lib/studio/`(1) · `lib/ui/`(2) · `lib/verse/`(3) · `lib/widget/`(2)
+- **`components/*` 模块分布**：`components/about/`(2) · `components/achievements/`(6) · `components/app-shell/`(9) · `components/auth/`(3) · `components/bible/`(55) · `components/calm/`(1) · `components/content-correction/`(1) · `components/explore/`(26) · `components/feedback/`(1) · `components/figures/`(0) · `components/home/`(12) · `components/i18n/`(1) · `components/install/`(3) · `components/legacy/`(3) · `components/media/`(1) · `components/member/`(2) · `components/music/`(15) · `components/nature/`(14) · `components/onboarding/`(1) · `components/panorama/`(1) · `components/pwa/`(1) · `components/relax/`(1) · `components/scripture/`(2) · `components/shell/`(16) · `components/site/`(5) · `components/tv/`(0) · `components/tvscreen/`(2) · `components/ui/`(2) · `components/verse/`(7)
+- **`lib/*` 模块分布**：`lib/__tests__/`(1) · `lib/achievements/`(4) · `lib/admin/`(6) · `lib/ai/`(11) · `lib/auth/`(6) · `lib/bible/`(150) · `lib/content-corrections/`(2) · `lib/daily-verse/`(2) · `lib/devotional/`(2) · `lib/dom/`(3) · `lib/endpoints/`(3) · `lib/explore/`(91) · `lib/feedback/`(1) · `lib/figures/`(3) · `lib/generated/`(0) · `lib/golden-verses/`(2) · `lib/home/`(13) · `lib/home-listening/`(3) · `lib/home-prayer-pools/`(16) · `lib/http/`(1) · `lib/i18n/`(9) · `lib/media/`(3) · `lib/member-reading-sync/`(16) · `lib/music/`(13) · `lib/music-companion/`(10) · `lib/nature/`(23) · `lib/onboarding/`(2) · `lib/prayer/`(1) · `lib/pwa/`(5) · `lib/read/`(79) · `lib/relax/`(3) · `lib/scripture/`(7) · `lib/shell/`(13) · `lib/ui/`(2) · `lib/verse/`(3)
 
 ---
 
@@ -71,43 +71,41 @@
 - `L866` — `fun userToJson`
 - `L875` — `fun shareImageOrText`
 
-### `components/bible/ReadChapterVersesClient.tsx`（共 1204 行）
-- `L56` — `function useVerseLongPress`
-- `L125` — `export function ReadChapterVersesClient`
-- `L402` — `scrollVerseIntoReadableCenter` (callback/handler)
-- `L464` — `runToggleBookmarkFromMenu` (callback/handler)
-- `L505` — `runInstantPickColor` (callback/handler)
-- `L523` — `openShareCardFromMenu` (callback/handler)
-- `L565` — `cancelVerseSelectionMode` (callback/handler)
-- `L570` — `toggleSelectedVerse` (callback/handler)
-- `L576` — `copySelectedVerses` (callback/handler)
-- `L600` — `shareCurrentVerse` (callback/handler)
-- `L951` — `function ReadChapterInlineVerseChunk`
-- `L1078` — `function ReadChapterVerseParagraph`
-- `L1201` — `function verseHasSearchKeyword`
+### `components/nature/NatureVideoExperience.tsx`（共 1188 行）
+- `L71` — `const NATURE_SCENE_DWELL_MS`
+- `L74` — `const NATURE_VERSE_FIT_COMPRESS_MIN`
+- `L86` — `const NATURE_VIDEO_STAGE_FRAME`
+- `L90` — `const NATURE_BG_COVER_MEDIA`
+- `L94` — `const INTRO_REVEAL_MIN_DELAY_MS`
+- `L97` — `function isNatureVideoFullyLoaded`
+- `L111` — `const SLOW_INTRO_HINT_DELAY_MS`
+- `L113` — `const PLAYBACK_WAIT_HINT_DELAY_MS`
+- `L116` — `const HOME_CHROME_AUTO_HIDE_MS`
+- `L121` — `export function NatureVideoExperience`
+- `L282` — `selectScene` (callback/handler)
+- `L305` — `onToggleAmbientSlot` (callback/handler)
+- `L447` — `clearPlaybackWaitHint` (callback/handler)
+- `L455` — `schedulePlaybackWaitHint` (callback/handler)
+- `L463` — `commitIntroReveal` (callback/handler)
+- `L478` — `maybeRevealIntroFromBuffer` (callback/handler)
+- `L499` — `onTimeUpdatePollIntroReveal` (callback/handler)
+- `L827` — `onNatureVideoBlankClick` (callback/handler)
+- `L854` — `onNatureHomePrefsChanged` (callback/handler)
+- `L859` — `onToggleLiveVideo` (callback/handler)
 
-### `components/nature/NatureVideoExperience.tsx`（共 1197 行）
-- `L72` — `const NATURE_SCENE_DWELL_MS`
-- `L75` — `const NATURE_VERSE_FIT_COMPRESS_MIN`
-- `L87` — `const NATURE_VIDEO_STAGE_FRAME`
-- `L91` — `const NATURE_BG_COVER_MEDIA`
-- `L95` — `const INTRO_REVEAL_MIN_DELAY_MS`
-- `L98` — `function isNatureVideoFullyLoaded`
-- `L112` — `const SLOW_INTRO_HINT_DELAY_MS`
-- `L114` — `const PLAYBACK_WAIT_HINT_DELAY_MS`
-- `L117` — `const HOME_CHROME_AUTO_HIDE_MS`
-- `L122` — `export function NatureVideoExperience`
-- `L283` — `selectScene` (callback/handler)
-- `L305` — `onSelectLoopAll` (callback/handler)
-- `L314` — `onToggleAmbientSlot` (callback/handler)
-- `L456` — `clearPlaybackWaitHint` (callback/handler)
-- `L464` — `schedulePlaybackWaitHint` (callback/handler)
-- `L472` — `commitIntroReveal` (callback/handler)
-- `L487` — `maybeRevealIntroFromBuffer` (callback/handler)
-- `L508` — `onTimeUpdatePollIntroReveal` (callback/handler)
-- `L836` — `onNatureVideoBlankClick` (callback/handler)
-- `L863` — `onNatureHomePrefsChanged` (callback/handler)
-- `L868` — `onToggleLiveVideo` (callback/handler)
+### `components/bible/ReadChapterVersesClient.tsx`（共 1179 行）
+- `L55` — `function useVerseLongPress`
+- `L124` — `export function ReadChapterVersesClient`
+- `L401` — `scrollVerseIntoReadableCenter` (callback/handler)
+- `L463` — `runToggleBookmarkFromMenu` (callback/handler)
+- `L504` — `runInstantPickColor` (callback/handler)
+- `L522` — `openShareCardFromMenu` (callback/handler)
+- `L564` — `cancelVerseSelectionMode` (callback/handler)
+- `L569` — `toggleSelectedVerse` (callback/handler)
+- `L575` — `copySelectedVerses` (callback/handler)
+- `L926` — `function ReadChapterInlineVerseChunk`
+- `L1053` — `function ReadChapterVerseParagraph`
+- `L1176` — `function verseHasSearchKeyword`
 
 ### `lib/explore/years-days-eternity-content.ts`（共 1131 行）
 - `L3` — `const YEARS_DAYS_ETERNITY_ZH`
@@ -138,7 +136,7 @@
 - `L478` — `func planNext`
 - `L483` — `func startPlanFlow`
 
-### `components/music/MusicHomeClient.tsx`（共 947 行）
+### `components/music/MusicHomeClient.tsx`（共 946 行）
 - `L60` — `const DEFAULT_ALBUM`
 - `L61` — `const MUSIC_UI_AUTO_HIDE_MS`
 - `L65` — `function pickScene`
@@ -150,15 +148,15 @@
 - `L119` — `function MusicHomeTrackFromQuery`
 - `L142` — `function countTracksWithSrc`
 - `L146` — `export function MusicHomeClient`
-- `L186` — `bumpUserSkip` (callback/handler)
-- `L361` — `selectTrack` (callback/handler)
-- `L373` — `selectAlbum` (callback/handler)
-- `L452` — `resetUiAutoHide` (callback/handler)
-- `L506` — `onLandscapeStageToggle` (callback/handler)
-- `L555` — `onPrev` (callback/handler)
-- `L565` — `onNext` (callback/handler)
-- `L571` — `onMusicSwipe` (callback/handler)
-- `L585` — `cycleSleepTimer` (callback/handler)
+- `L185` — `bumpUserSkip` (callback/handler)
+- `L360` — `selectTrack` (callback/handler)
+- `L372` — `selectAlbum` (callback/handler)
+- `L451` — `resetUiAutoHide` (callback/handler)
+- `L505` — `onLandscapeStageToggle` (callback/handler)
+- `L554` — `onPrev` (callback/handler)
+- `L564` — `onNext` (callback/handler)
+- `L570` — `onMusicSwipe` (callback/handler)
+- `L584` — `cycleSleepTimer` (callback/handler)
 
 ### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/DevotionalScreen.kt`（共 943 行）
 - `L75` — `fun zh`
@@ -237,8 +235,6 @@
 - `L780` — `function PlanPlayPinnedBottomDock`
 
 ### `lib/bible/scripture-book-notes.ts`（共 810 行）
-- `L1` — `export type ScriptureBookSpiritualFrame`
-- `L7` — `export type ScriptureBookNote`
 - `L17` — `export const scriptureBookNotes`
 
 ---

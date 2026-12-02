@@ -25,6 +25,7 @@ import {
 } from "@/lib/read/scripture-parchment-shell";
 import { isShellPrimaryAppRoute, shellSecondaryBackHref } from "@/lib/shell/shell-primary-route";
 import { ShellSecondaryBackButton } from "@/components/shell/ShellSecondaryBackButton";
+import { ShellCompactTitleBar } from "@/components/shell/ShellCompactTitleBar";
 import {
   getMusicAutoHideChrome,
   isMusicShellPath,
@@ -195,6 +196,7 @@ export function ShellTemplateChromeLayout({
         >
           {children}
         </div>
+        {showTopMenu ? <ShellCompactTitleBar /> : null}
         {showTopMenu ? (
           <AppShellTopBar
             tone={topBarTone}

@@ -124,7 +124,7 @@ export function ExploreHomeContent({ exploreModulesBundle, featuredByLocale }: P
           onClick={onGreetingPress}
           aria-label={user ? t("pages.explore.greetingEditA11y") : greetingTitle}
         >
-          <h1 className="ab-page-title">
+          <h1 className="ab-page-title" data-compact-title={locale === "en" ? "Explore" : locale === "zh-TW" ? "探索" : "探索"}>
             {greetingTitle}
           </h1>
           <p

@@ -1,0 +1,52 @@
+/* 一级页上滑后的顶部小标题栏（D-292，O-56 方案 A，ShellCompactTitleBar.tsx）。羊皮卷底（JOSHUA「上面的停留部分也可以是羊皮卷底」）。 */
+.shell-compact-title-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 45; /* 低于壳层右上按钮（z-50），高于页面内容 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--askbible-safe-top, env(safe-area-inset-top, 0px)) + 44px);
+  padding: var(--askbible-safe-top, env(safe-area-inset-top, 0px)) 3.5rem 0;
+  border-bottom: 0.5px solid var(--ab-hairline);
+  /* 羊皮卷底：与底部固定栏（globals.css .read-parchment-pinned-bottom）同一张图、同样按整屏铺，取顶部一截，和页面底图接得上 */
+  background-color: var(--read-parchment-bg-canvas, var(--ab-surface));
+  background-image: var(--read-parchment-bg-image);
+  background-repeat: no-repeat;
+  background-size: 100vw 100dvh;
+  background-position: top center;
+  box-shadow: 0 1px 8px color-mix(in srgb, var(--ab-ink) 8%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+html.dark .shell-compact-title-bar {
+  background-image:
+    linear-gradient(
+      color-mix(in srgb, var(--ab-c-ink-900) 42%, transparent),
+      color-mix(in srgb, var(--ab-c-ink-900) 78%, transparent)
+    ),
+    var(--read-parchment-bg-image);
+  background-size: 100% 100%, 100vw 100dvh;
+  background-blend-mode: multiply, normal;
+}
+
+.shell-compact-title-bar.is-shown {
+  opacity: 1;
+}
+
+.shell-compact-title-bar__title {
+  overflow: hidden;
+  color: var(--ab-ink);
+  font-size: 17px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell-compact-title-bar {
+    transition: none;
+  }
+}

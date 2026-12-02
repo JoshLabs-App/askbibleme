@@ -848,6 +848,7 @@ class NativeMediaBridge(
             return JSONObject()
                 .put("signedIn", true)
                 .put("isAdmin", authStore.isAdmin)
+                .put("sessionToken", authStore.sessionToken ?: JSONObject.NULL)
                 .put("user", userToJson(storeUser))
         }
         val raw = appContext.getSharedPreferences("member-auth", Context.MODE_PRIVATE)
@@ -858,6 +859,7 @@ class NativeMediaBridge(
                 .put("signedIn", true)
                 .put("isAdmin", parsed.user.isAdmin == true)
                 .put("expiresAt", parsed.expiresAt)
+                .put("sessionToken", parsed.sessionToken)
                 .put("user", userToJson(parsed.user))
         }
         return JSONObject().put("signedIn", false).put("user", JSONObject.NULL)

@@ -101,6 +101,39 @@ function clearStoredAskbibleWebSession(emit = true): void {
   }
 }
 
+/**
+ * 原生壳（iOS / Android）登录后，把原生会话同步成网页会话：WebView 里的读经同步只认网页会话令牌，
+ * 不接过来就会「登录了但没有同步」。令牌没变时不发事件，避免 refresh 循环。
+ */
+export function adoptNativeAskbibleSession(input: {
+  sessionToken: string;
+  expiresAt?: string | null;
+  user: { id: string; email: string; name?: string; locale?: string | null; isAdmin?: boolean; createdAt?: string | null };
+}): void {
+  const current = readStoredAskbibleWebSession();
+  const changed = current?.sessionToken !== input.sessionToken || current?.user.id !== input.user.id;
+  writeStoredAskbibleWebSession(
+    {
+      sessionToken: input.sessionToken,
+      expiresAt: input.expiresAt || current?.expiresAt || new Date(Date.now() + 365 * 86400_000).toISOString(),
+      user: {
+        id: input.user.id,
+        email: input.user.email,
+        name: input.user.name || input.user.email.split("@")[0] || input.user.email,
+        locale: input.user.locale ?? null,
+        isAdmin: Boolean(input.user.isAdmin),
+        createdAt: input.user.createdAt ?? null,
+      },
+    },
+    changed,
+  );
+}
+
+/** 原生已退出时清掉网页会话（本来就没有则不发事件） */
+export function dropNativeAskbibleSession(): void {
+  if (readStoredAskbibleWebSession()) clearStoredAskbibleWebSession(true);
+}
+
 export function subscribeAskbibleWebAuth(
   fn: (event: "SIGNED_IN" | "SIGNED_OUT", session: AskbibleWebSession | null) => void,
 ): () => void {

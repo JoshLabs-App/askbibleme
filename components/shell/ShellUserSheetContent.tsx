@@ -179,6 +179,12 @@ export function ShellUserSheetContent({ onClose }: { onClose: () => void }) {
         </span>
       </button>
 
+      {bootstrapped && !user ? (
+        <button type="button" className="shell-user-sheet__signin" onClick={signIn}>
+          {t("auth.drawerLogin")}
+        </button>
+      ) : null}
+
       <div className="shell-user-sheet__seg" role="radiogroup" aria-label={tx("全局字号", "App text size")}>
         {TEXT_SIZES.map((value) => (
           <button

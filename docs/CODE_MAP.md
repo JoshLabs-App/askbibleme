@@ -45,7 +45,7 @@
 - `L830` — `fun planPrev`
 - `L1372` — `fun copyText`
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1307 行）
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1309 行）
 - `L76` — `class NativeMediaBridge`
 - `L199` — `fun configureWebView`
 - `L304` — `fun loadInlinePack`
@@ -68,8 +68,8 @@
 - `L763` — `fun buildAudioStateJson`
 - `L812` — `fun triggerHaptic`
 - `L845` — `fun readSessionJson`
-- `L866` — `fun userToJson`
-- `L875` — `fun shareImageOrText`
+- `L868` — `fun userToJson`
+- `L877` — `fun shareImageOrText`
 
 ### `components/nature/NatureVideoExperience.tsx`（共 1188 行）
 - `L71` — `const NATURE_SCENE_DWELL_MS`

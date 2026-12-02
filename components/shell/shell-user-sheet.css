@@ -95,6 +95,18 @@
   cursor: default;
 }
 
+.shell-user-sheet__signin {
+  width: 100%;
+  padding: 0.7rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ab-logo-gold);
+  color: var(--ab-surface);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .shell-user-sheet__avatar {
   display: flex;
   flex: none;

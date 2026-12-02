@@ -11,6 +11,8 @@ import {
   type ReactNode,
 } from "react";
 import {
+  adoptNativeAskbibleSession,
+  dropNativeAskbibleSession,
   deleteAskbibleWebAccount,
   fetchAskbibleWebSessionUser,
   readStoredAskbibleWebSession,
@@ -69,6 +71,8 @@ export function AskbibleUserProvider({ children }: { children: ReactNode }) {
       if (isNativeAppShellRuntime()) {
         const nativeSession = await callNativeBridgeMethod<{
           signedIn?: boolean;
+          sessionToken?: string;
+          expiresAt?: string | null;
           isAdmin?: boolean;
           user?: {
             id?: string;
@@ -81,6 +85,19 @@ export function AskbibleUserProvider({ children }: { children: ReactNode }) {
         if (generation !== refreshGeneration.current) return;
         if (nativeSession?.signedIn && nativeSession.user?.id && nativeSession.user?.email) {
           setConfigured(true);
+          if (nativeSession.sessionToken) {
+            adoptNativeAskbibleSession({
+              sessionToken: nativeSession.sessionToken,
+              expiresAt: nativeSession.expiresAt,
+              user: {
+                id: nativeSession.user.id,
+                email: nativeSession.user.email,
+                name: nativeSession.user.name,
+                createdAt: nativeSession.user.createdAt,
+                isAdmin: Boolean(nativeSession.isAdmin ?? nativeSession.user.isAdmin),
+              },
+            });
+          }
           setUser({
             id: nativeSession.user.id,
             email: nativeSession.user.email,
@@ -91,6 +108,7 @@ export function AskbibleUserProvider({ children }: { children: ReactNode }) {
           return;
         }
         if (nativeSession && nativeSession.signedIn === false) {
+          dropNativeAskbibleSession();
           setConfigured(true);
           setUser(null);
           setIsAdmin(false);

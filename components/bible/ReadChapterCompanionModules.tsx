@@ -219,6 +219,23 @@ function buildTingdaoWebOrIntentHref(queryWithoutLeadingQuestionMark: string): s
   return `https://td.askbible.me/?${queryWithoutLeadingQuestionMark}&install_if_missing=1`;
 }
 
+/** 伴读卡片头：兄弟 App 图标 + 名称 + 「App」标签，让人一眼认出这是另一个 App 的内容 */
+function AppIdentityHead({ icon, name, sub, appLabel }: { icon: string; name: string; sub: string; appLabel: string }) {
+  return (
+    <div className="read-companion-app-head">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={icon} alt="" width={40} height={40} className="read-companion-app-icon" />
+      <span className="read-companion-app-text">
+        <span className="read-companion-app-name">
+          {name}
+          <em>{appLabel}</em>
+        </span>
+        <span className="read-companion-app-sub">{sub}</span>
+      </span>
+    </div>
+  );
+}
+
 function formatClock(sec: number): string {
   if (!Number.isFinite(sec) || sec < 0) return "0:00";
   const total = Math.floor(sec);
@@ -388,11 +405,12 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
 
       {prefs.chadao && cd && cd.qs.length > 0 ? (
         <div className="read-companion-card" data-companion-module="chadao">
-          <div className="read-companion-card-head">
-            <span className="read-companion-card-kicker">
-              {locale === "en" ? "Chadao · Inductive Study" : zhText("查到 · 本章思考提问")}
-            </span>
-          </div>
+          <AppIdentityHead
+            icon="/site/sibling-chadao.png"
+            name={locale === "en" ? "Chadao" : zhText("查到")}
+            sub={locale === "en" ? "Inductive Study · this chapter" : zhText("本章思考提问")}
+            appLabel={locale === "en" ? "App" : "App"}
+          />
           {cd.t ? <p className="read-companion-card-theme">{zhText(cd.t)}</p> : null}
           <ol className="read-companion-questions">
             {cd.qs.map((q, idx) => (
@@ -406,8 +424,8 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
             >
               <span>
                 {locale === "en"
-                  ? "Open full study guide in Chadao"
-                  : zhText("去查到看完整讲义与小组带查")}
+                  ? "Open in Chadao App"
+                  : zhText("在查到 App 打开完整讲义")}
               </span>
               <SfArrowUpRightIcon />
             </a>
@@ -417,11 +435,12 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
 
       {prefs.tingdao ? (
         <div className="read-companion-card" data-companion-module="tingdao">
-          <div className="read-companion-card-head">
-            <span className="read-companion-card-kicker">
-              {locale === "en" ? "Tingdao · Chapter Sermons" : zhText("听到 · 本章讲道伴听")}
-            </span>
-          </div>
+          <AppIdentityHead
+            icon="/site/sibling-tingdao.png"
+            name={locale === "en" ? "Tingdao" : zhText("听到")}
+            sub={locale === "en" ? "Chapter sermons" : zhText("本章讲道伴听")}
+            appLabel="App"
+          />
           {td && td.ls.length > 0 ? (
             <>
               <div className="read-companion-sermon-list">

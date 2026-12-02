@@ -102,6 +102,54 @@
   margin-bottom: 0.55rem;
 }
 
+.read-companion-app-head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.75rem;
+}
+
+.read-companion-app-icon {
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 22%;
+  border: 1px solid var(--ab-border);
+  object-fit: cover;
+}
+
+.read-companion-app-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.read-companion-app-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ab-ink);
+}
+
+.read-companion-app-name em {
+  font-style: normal;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--ab-border-strong);
+  background: var(--ab-accent-soft);
+  color: var(--ab-accent-ink);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.read-companion-app-sub {
+  font-size: 0.76rem;
+  color: var(--ab-ink-muted);
+}
+
 .read-companion-card-kicker {
   font-size: 0.78rem;
   font-weight: 600;
@@ -365,8 +413,12 @@
   display: inline-flex;
   align-items: center;
   gap: 0.28rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--ab-border-strong);
+  background: var(--ab-accent-soft);
   font-size: 0.8rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--ab-accent-ink);
   text-decoration: none;
 }

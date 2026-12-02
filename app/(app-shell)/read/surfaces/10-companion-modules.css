@@ -135,12 +135,18 @@
 
 .read-companion-sermon-row {
   display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.55rem 0.65rem;
+  flex-direction: column;
+  padding: 0.6rem 0.65rem;
   border-radius: 0.68rem;
   border: 1px solid var(--ab-hairline);
   background: var(--ab-surface);
+}
+
+ /* D-286（O-54 方案 A）：播放键 | 标题通栏 | 右上文稿小图标；正在播的那篇下方展开控制条 */
+.read-companion-sermon-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
 }
 
 .read-companion-play-btn {
@@ -182,7 +188,7 @@
 .read-companion-sermon-title {
   display: block;
   margin: 0;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.38;
   color: var(--ab-ink);
@@ -197,25 +203,151 @@
   color: var(--ab-ink-muted);
 }
 
-.read-companion-ext-link {
+.read-companion-doc-btn {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.32rem 0.62rem;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: 999px;
   border: 1px solid var(--ab-border);
   background: var(--ab-surface-elevated);
   color: var(--ab-ink-secondary);
-  font-size: 0.76rem;
-  font-weight: 500;
-  text-decoration: none;
-  white-space: nowrap;
 }
 
-.read-companion-ext-link:hover {
+.read-companion-doc-btn:hover {
   border-color: var(--ab-border-strong);
   color: var(--ab-ink);
+}
+
+.read-companion-sermon-bar {
+  container-type: inline-size;
+  align-self: stretch;
+  margin-top: 0.6rem;
+  padding-top: 0.55rem;
+  border-top: 0.5px solid var(--ab-border);
+}
+
+.read-companion-sermon-bar__scrub {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ab-ink-muted);
+}
+
+.read-companion-sermon-bar__scrub span {
+  min-width: 2.4rem;
+}
+
+.read-companion-sermon-bar__scrub span:last-child {
+  text-align: right;
+}
+
+.read-companion-sermon-bar__track {
+  position: relative;
+  flex: 1;
+  height: 28px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.read-companion-sermon-bar__track::before {
+  content: "";
+  position: absolute;
+  inset: 12px 0;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ab-ink-secondary) 18%, transparent);
+}
+
+.read-companion-sermon-bar__track i {
+  position: absolute;
+  left: 0;
+  top: 12px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ab-logo-gold);
+}
+
+.read-companion-sermon-bar__track b {
+  position: absolute;
+  top: 14px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ab-surface-elevated);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--ab-ink) 30%, transparent);
+  transform: translate(-50%, -50%);
+}
+
+.read-companion-sermon-bar__btns {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  max-width: 19rem;
+  margin: 0 auto;
+}
+
+.read-companion-sermon-bar__btns > * {
+  flex: none;
+}
+
+.read-companion-sermon-bar__btns button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ab-ink);
+  cursor: pointer;
+}
+
+.read-companion-sermon-bar__rate,
+.read-companion-sermon-bar__spacer {
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.read-companion-sermon-bar__icon {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.read-companion-sermon-bar__btns .read-companion-sermon-bar__play {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  background: var(--ab-ink);
+  color: var(--ab-surface);
+}
+
+.read-companion-sermon-bar__play svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* 宽屏侧栏里卡片只有两百来像素：去掉占位、按钮收小，免得挤出卡片 */
+@container (max-width: 15rem) {
+  .read-companion-sermon-bar__spacer {
+    display: none;
+  }
+
+  .read-companion-sermon-bar__rate,
+  .read-companion-sermon-bar__icon {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .read-companion-sermon-bar__btns .read-companion-sermon-bar__play {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
 }
 
 .read-companion-card-foot {
@@ -260,11 +392,4 @@
   text-decoration: underline;
 }
 
-@media (max-width: 460px) {
-  .read-companion-sermon-row {
-    flex-wrap: wrap;
-  }
-  .read-companion-ext-link {
-    margin-left: 2.8rem;
-  }
-}
+

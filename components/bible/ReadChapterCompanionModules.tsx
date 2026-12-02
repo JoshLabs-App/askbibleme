@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
@@ -61,6 +61,139 @@ function SfPauseIcon() {
   );
 }
 
+function SfDocIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+      <path d="M14 3v5h5M9 13h6M9 17h4" />
+    </svg>
+  );
+}
+
+function SfSkipIcon({ forward, seconds }: { forward: boolean; seconds: number }) {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {forward ? (
+        <>
+          <path d="M20.5 12a8.5 8.5 0 1 1-2.8-6.3" />
+          <path d="M20.5 3.5v4.5H16" />
+        </>
+      ) : (
+        <>
+          <path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3" />
+          <path d="M3.5 3.5v4.5H8" />
+        </>
+      )}
+      <text x="12" y="15.2" textAnchor="middle" fontSize="7.5" fontWeight="700" fill="currentColor" stroke="none">
+        {seconds}
+      </text>
+    </svg>
+  );
+}
+
+const SERMON_RATES = [1, 1.25, 1.5, 2, 0.75] as const;
+
+/** 正在播放（或暂停中）的那篇讲道下方展开的控制条（D-286，O-54 方案 A） */
+function SermonPlaybackBar({
+  playing,
+  currentSec,
+  durationSec,
+  rate,
+  locale,
+  onToggle,
+  onSeekRatio,
+  onSkip,
+  onCycleRate,
+}: {
+  playing: boolean;
+  currentSec: number;
+  durationSec: number;
+  rate: number;
+  locale: string;
+  onToggle: () => void;
+  onSeekRatio: (ratio: number) => void;
+  onSkip: (deltaSec: number) => void;
+  onCycleRate: () => void;
+}) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [drag, setDrag] = useState<number | null>(null);
+  const durOk = durationSec > 0;
+  const fraction = drag ?? (durOk ? Math.min(1, Math.max(0, currentSec / durationSec)) : 0);
+  const ratioAt = (clientX: number) => {
+    const el = trackRef.current;
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 ? Math.min(1, Math.max(0, (clientX - r.left) / r.width)) : null;
+  };
+  const en = locale === "en";
+  return (
+    <div className="read-companion-sermon-bar">
+      <div className="read-companion-sermon-bar__scrub">
+        <span>{formatClock(durOk ? fraction * durationSec : currentSec)}</span>
+        <div
+          ref={trackRef}
+          role="slider"
+          tabIndex={durOk ? 0 : -1}
+          aria-label={en ? "Seek" : "拖动进度"}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(fraction * 100)}
+          className="read-companion-sermon-bar__track"
+          onPointerDown={(e) => {
+            if (!durOk) return;
+            try {
+              e.currentTarget.setPointerCapture(e.pointerId);
+            } catch {
+              /* ignore */
+            }
+            const v = ratioAt(e.clientX);
+            if (v != null) setDrag(v);
+          }}
+          onPointerMove={(e) => {
+            if (drag == null) return;
+            const v = ratioAt(e.clientX);
+            if (v != null) setDrag(v);
+          }}
+          onPointerUp={(e) => {
+            const v = ratioAt(e.clientX) ?? drag;
+            setDrag(null);
+            if (durOk && v != null) onSeekRatio(v);
+          }}
+          onPointerCancel={() => setDrag(null)}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowLeft") onSkip(-15);
+            if (e.key === "ArrowRight") onSkip(30);
+          }}
+        >
+          <i style={{ width: `${fraction * 100}%` }} />
+          <b style={{ left: `${fraction * 100}%` }} />
+        </div>
+        <span>{durOk ? formatClock(durationSec) : "—:—"}</span>
+      </div>
+      <div className="read-companion-sermon-bar__btns">
+        <button type="button" className="read-companion-sermon-bar__rate" aria-label={en ? "Playback speed" : "语速"} onClick={onCycleRate}>
+          {rate}x
+        </button>
+        <button type="button" className="read-companion-sermon-bar__icon" aria-label={en ? "Back 15 seconds" : "后退 15 秒"} onClick={() => onSkip(-15)}>
+          <SfSkipIcon forward={false} seconds={15} />
+        </button>
+        <button
+          type="button"
+          className="read-companion-sermon-bar__play"
+          aria-label={playing ? (en ? "Pause sermon" : "暂停讲道") : en ? "Play sermon" : "播放讲道"}
+          onClick={onToggle}
+        >
+          {playing ? <SfPauseIcon /> : <SfPlayIcon />}
+        </button>
+        <button type="button" className="read-companion-sermon-bar__icon" aria-label={en ? "Forward 30 seconds" : "前进 30 秒"} onClick={() => onSkip(30)}>
+          <SfSkipIcon forward seconds={30} />
+        </button>
+        <span className="read-companion-sermon-bar__spacer" aria-hidden />
+      </div>
+    </div>
+  );
+}
+
 function SfArrowUpRightIcon() {
   return (
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -104,7 +237,26 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
     durationSec,
     setPlaybackSrc,
     pausePlayback,
+    seekRatio,
+    getAudioElement,
   } = useMusicShellPlayback();
+  // 讲道语速只作用于当前音频，不写入读经语速偏好
+  const [sermonRate, setSermonRate] = useState(1);
+  useEffect(() => {
+    const a = getAudioElement();
+    if (a && a.playbackRate !== sermonRate) a.playbackRate = sermonRate;
+  }, [getAudioElement, sermonRate, effectiveSrc, playing]);
+  const skipSermon = useCallback(
+    (delta: number) => {
+      const a = getAudioElement();
+      if (!a || !Number.isFinite(a.duration)) return;
+      a.currentTime = Math.max(0, Math.min(a.duration, a.currentTime + delta));
+    },
+    [getAudioElement],
+  );
+  const cycleSermonRate = useCallback(() => {
+    setSermonRate((r) => SERMON_RATES[(SERMON_RATES.indexOf(r as (typeof SERMON_RATES)[number]) + 1) % SERMON_RATES.length]);
+  }, []);
 
   const [entry, setEntry] = useState<CompanionChapterEntry | null>(null);
   const [sermonsExpanded, setSermonsExpanded] = useState(false);
@@ -283,8 +435,8 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
                   const metaParts = [
                     lesson.s ? zhText(lesson.s) : "",
                     lesson.b ? zhText(lesson.b) : "",
-                    isCurrent && durationSec > 0
-                      ? `${formatClock(currentSec)} / ${formatClock(durationSec)}`
+                    isCurrent
+                      ? ""
                       : lesson.ts
                         ? locale === "en"
                           ? "Transcript available"
@@ -293,49 +445,65 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
                   ].filter(Boolean);
 
                   return (
-                    <div key={lesson.k} className="read-companion-sermon-row">
-                      <button
-                        type="button"
-                        className="read-companion-play-btn"
-                        data-playing={isPlayingNow ? "true" : "false"}
-                        aria-label={
-                          isPlayingNow
-                            ? locale === "en"
-                              ? "Pause sermon"
-                              : zhText("暂停讲道")
-                            : locale === "en"
-                              ? "Play sermon"
-                              : zhText("播放本章讲道")
-                        }
-                        onClick={() => handleToggleSermonPlay(lesson)}
-                      >
-                        {isPlayingNow ? <SfPauseIcon /> : <SfPlayIcon />}
-                      </button>
-                      <button
-                        type="button"
-                        className="read-companion-sermon-main read-companion-sermon-main-btn"
-                        onClick={() => handleToggleSermonPlay(lesson)}
-                      >
-                        <span className="read-companion-sermon-title">{zhText(lesson.t)}</span>
-                        {metaParts.length > 0 ? (
-                          <span className="read-companion-sermon-meta">{metaParts.join(" · ")}</span>
-                        ) : null}
-                      </button>
-                      <a
-                        href={transcriptHref}
-                        className="read-companion-ext-link"
-                        onClick={(ev) => {
-                          if (playing) pausePlayback();
-                          const targetHref = buildTingdaoWebOrIntentHref(transcriptQuery);
-                          if (targetHref !== transcriptHref) {
-                            ev.preventDefault();
-                            window.location.href = targetHref;
+                    <div key={lesson.k} className="read-companion-sermon-row" data-current={isCurrent ? "true" : undefined}>
+                      <div className="read-companion-sermon-head">
+                        <button
+                          type="button"
+                          className="read-companion-play-btn"
+                          data-playing={isPlayingNow ? "true" : "false"}
+                          aria-label={
+                            isPlayingNow
+                              ? locale === "en"
+                                ? "Pause sermon"
+                                : zhText("暂停讲道")
+                              : locale === "en"
+                                ? "Play sermon"
+                                : zhText("播放本章讲道")
                           }
-                        }}
-                      >
-                        <span>{locale === "en" ? "Transcript & Notes" : zhText("文稿与笔记")}</span>
-                        <SfArrowUpRightIcon />
-                      </a>
+                          onClick={() => handleToggleSermonPlay(lesson)}
+                        >
+                          {isPlayingNow ? <SfPauseIcon /> : <SfPlayIcon />}
+                        </button>
+                        <button
+                          type="button"
+                          className="read-companion-sermon-main read-companion-sermon-main-btn"
+                          onClick={() => handleToggleSermonPlay(lesson)}
+                        >
+                          <span className="read-companion-sermon-title">{zhText(lesson.t)}</span>
+                          {metaParts.length > 0 ? (
+                            <span className="read-companion-sermon-meta">{metaParts.join(" · ")}</span>
+                          ) : null}
+                        </button>
+                        <a
+                          href={transcriptHref}
+                          className="read-companion-doc-btn"
+                          aria-label={locale === "en" ? "Transcript & Notes" : zhText("文稿与笔记")}
+                          title={locale === "en" ? "Transcript & Notes" : zhText("文稿与笔记")}
+                          onClick={(ev) => {
+                            if (playing) pausePlayback();
+                            const targetHref = buildTingdaoWebOrIntentHref(transcriptQuery);
+                            if (targetHref !== transcriptHref) {
+                              ev.preventDefault();
+                              window.location.href = targetHref;
+                            }
+                          }}
+                        >
+                          <SfDocIcon />
+                        </a>
+                      </div>
+                      {isCurrent ? (
+                        <SermonPlaybackBar
+                          playing={playing}
+                          currentSec={currentSec}
+                          durationSec={durationSec}
+                          rate={sermonRate}
+                          locale={locale}
+                          onToggle={() => handleToggleSermonPlay(lesson)}
+                          onSeekRatio={seekRatio}
+                          onSkip={skipSermon}
+                          onCycleRate={cycleSermonRate}
+                        />
+                      ) : null}
                     </div>
                   );
                 })}

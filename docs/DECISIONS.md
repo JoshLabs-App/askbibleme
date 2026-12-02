@@ -1808,3 +1808,10 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
 - **三端**：网页 `ReadScriptureAudioDockStrip` + 播放上下文新增 `skipScripturePrev`（`getPrevScriptureChapter`），已上线；iOS `PlaybackDock.onSkipPrev` / 安卓 `PlaybackDock(onSkipPrev)` 已改已编译，随下一版发（O-50）。
 - **为什么**：搜索在章页顶栏已有入口；播放时来回切章比搜索常用。
 - **日期**：2026-12-02
+
+## D-288 章末「听到 · 本章讲道伴听」改标题通栏 + 就地播放控制条（2026-12-02，O-54 选 A）
+
+- **决定了什么**：每篇讲道标题占满一行（不再被「文稿与笔记」药丸挤成 4–5 行），文稿入口改成右上角 36px 圆形文档图标；正在播的那篇下方就地展开控制条：可拖进度条 + 时间、语速（1 / 1.25 / 1.5 / 2 / 0.75 循环）、后退 15 秒、播放暂停、前进 30 秒。
+- **怎么做**：`components/bible/ReadChapterCompanionModules.tsx` 的 `SermonPlaybackBar`，接 `useMusicShellPlayback` 的 `seekRatio` / `getAudioElement`；讲道语速只设在 audio 元素上，不写经文语速设置。样式 `10-companion-modules.css`，宽屏侧栏卡片窄（约 200px）时用容器查询收小按钮、去掉右侧占位。
+- **为什么**：标题是主信息，药丸占宽不值；讲道一小时上下，没有进度和快进基本没法听。
+- **日期**：2026-12-02

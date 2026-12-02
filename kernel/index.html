@@ -16,15 +16,8 @@
     <link rel="icon" type="image/png" href="/icons/icon-192.png" />
     <script>
       (function () {
-        try {
-          var mode = localStorage.getItem("askbible-theme-mode") || "system";
-          var dark =
-            mode === "dark" ||
-            (mode === "system" &&
-              window.matchMedia &&
-              window.matchMedia("(prefers-color-scheme: dark)").matches);
-          if (dark) document.documentElement.classList.add("dark");
-        } catch (e) {}
+        /* D-289 全端锁浅色：不再按系统或本地记录加 html.dark */
+        document.documentElement.classList.remove("dark");
       })();
       /* O-44：发版传播的那一分钟，新旧 index.html 与 /assets/ 分包可能对不上（404 → 白屏）。
          只在网页（http/https）上：/assets/ 脚本或样式、懒加载分包失败时延迟刷新，60 秒内最多 2 次。 */

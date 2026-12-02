@@ -46,17 +46,14 @@ struct DailyVerseProvider: TimelineProvider {
 // MARK: - View（支持日夜羊皮自适应 + 无衬线统一字体 + AskBible.me 品牌署名 + 锁屏矩形组件 + 点击深链直达）
 
 private let lightCanvas = Color(red: 0xEC / 255, green: 0xD9 / 255, blue: 0xB9 / 255)
-private let darkCanvas  = Color(red: 0x22 / 255, green: 0x1C / 255, blue: 0x18 / 255)
 private let lightInk    = Color(red: 0x1C / 255, green: 0x14 / 255, blue: 0x10 / 255)
-private let darkInk     = Color(red: 0xF4 / 255, green: 0xEB / 255, blue: 0xE1 / 255)
 private let amberAccent = Color(red: 0xD9 / 255, green: 0x77 / 255, blue: 0x07 / 255)
 
 struct DailyVerseWidgetView: View {
     let entry: VerseEntry
     @Environment(\.widgetFamily) private var family
-    @Environment(\.colorScheme) private var colorScheme
 
-    private var ink: Color { colorScheme == .dark ? darkInk : lightInk }
+    private var ink: Color { lightInk } // D-289 全端锁浅色
     private var deepLinkURL: URL? {
         let encoded = entry.verseKey.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? sampleKey
         return URL(string: "askbible://verse?key=\(encoded)")
@@ -125,9 +122,8 @@ struct DailyVerseWidgetView: View {
 }
 
 struct AdaptiveWidgetBackground: View {
-    @Environment(\.colorScheme) private var colorScheme
     var body: some View {
-        colorScheme == .dark ? darkCanvas : lightCanvas
+        lightCanvas // D-289 全端锁浅色
     }
 }
 

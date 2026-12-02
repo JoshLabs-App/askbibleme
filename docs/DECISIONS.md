@@ -1721,6 +1721,8 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
 - **日期**：2026-12-02
 
 ## D-275 暗色模式看不清：按扫描结果逐处补暗色（2026-12-02）
+
+- **已作废（2026-12-02）**：暗色模式停用，见 D-289。
 - **决定了什么**（JOSHUA「暗黑模式下，很多看不清楚」）：用脚本在暗色下逐页扫 25 个路由（390 / 1280 宽），算每段文字与实际底色的对比度，低于 4.5（大字 3）的按来源修：
   - `app/globals.css`：`html.dark` 下没配 `dark:text-*` 的 `text-amber-700/800` 统一改用 `--ab-accent-ink`（信经、窄门、年日、祷告等探索长文的编号 / 小标题 / 链接，原来 2:1）。
   - 书卷目录分区色（律法书、大先知书、保罗书信、启示录等标题与书号徽章）：暗色提亮版收进色板 `--ab-c-canon-*-dk`；读经首页这些色由 `BibleCatalogReadOutline` 写在 inline style，所以暗色规则带 `!important`、只针对带 inline 色的块。旧约蓝统一走已有令牌 `--ab-read-ot-speech`。
@@ -1820,4 +1822,13 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
 
 - **决定了什么**：① 左上用户菜单（抽屉）只在 `/explore` 显示，其他页（圣经、全景、今日、首页、听到等）都不显示，也不能从左边缘划出（`AppShellTopBar` 里 `userMenuAllowed`）。部分取代 D-270 / D-271「一级页左上都显示菜单」。② App 底栏「今日」打开的是 `/plan`，原来不算一级页，被当二级页加了回退键；现在 `/plan` 与 `/read/plan-play` 同为一级页。③ 今日页滚动区不再重复加顶部安全区，标题从 178px 上移到 119px（iPhone 外壳实测），与其他一级页对齐。
 - **为什么**：JOSHUA「这个页是今天同行页，上面不应该还有回退，另外这里空太多了」「用户左菜单放探索里就好，其它地方不要」。
+- **日期**：2026-12-02
+
+## D-289 全端锁浅色，暗色模式停用（2026-12-02）
+
+- **决定了什么**：JOSHUA「我想关闭暗黑模式，好统一版面」，选方案 A：网页、iOS、安卓（含网页壳与 iOS 小组件）一律浅色羊皮纸，不再跟随系统深色；iOS / 安卓左上抽屉里的「外观：跟随系统 / 浅色 / 深色」选择器删掉（留着点了也没用，违反「显示与数据一致」），三条文案同步从 `tools/native-copy-extra.json` 删除。
+- **怎么做**：网页开机脚本 `lib/read/sync-html-dark-class.ts`、`kernel/index.html` 只摘 `html.dark`；`kernel/src/bridge/web-fallback.ts` 的 `resolveThemeMode` 恒为浅色；`app/globals.css` `color-scheme: light`；删全景、首页调节面板里的 `@media (prefers-color-scheme: dark)`。iOS `ParchmentSchemeInjector` 固定 `.light` + `Info.plist` `UIUserInterfaceStyle=Light`；安卓 `AppAppearance` 固定 `dark=false`。
+- **没删的**：全站 322 条 `.dark` CSS 和 609 处 `dark:` 写法、iOS `Parchment.dark` / 安卓 `Parchment.dark` 色板都留着，只是不再生效；以后真要夜读，按「一份令牌定义暗色、五端同源」重做（方案 B），不用整页反转色（`filter: invert` 会让底栏等固定定位元素失效、羊皮纸变脏灰）。
+- **为什么**：网页和 iOS 原生的暗色各写各的，版面对不齐；先统一成一套浅色。
+- **作废**：D-275（暗色逐处补色）不再适用；2026-09-16「iOS 支持深色模式」作废。
 - **日期**：2026-12-02

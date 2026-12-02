@@ -32,7 +32,7 @@ export const PARCHMENT_SHELL_BOOT_SCRIPT = `
   var narrowPaths = ${NARROW_PARCHMENT_PATHS_JSON};
 
   var html = document.documentElement;
-  var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var dark = false; /* D-289 全端锁浅色 */
   var canvas = dark ? "#1C1410" : "#ecd9b9";
   var ua = navigator.userAgent || "";
   var samsung =

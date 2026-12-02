@@ -3,7 +3,6 @@ import SwiftUI
 /// 首页左上角的用户菜单，对齐 RN `ShellNavDrawer`：自左侧滑出、宽度 80%、羊皮卷底。
 /// 行样式来自 `shellNavDrawerMenuStyles`（圆角 10、内边 12 × 10、正文 16、右侧细节 12）。
 struct NavDrawerView: View {
-    @AppStorage("askbible.appearance") private var appearance = "system"
     let locale: AppLocale
     /// 界面语言手动设置（nil = 跟随系统）
     let localeOverride: AppLocale?
@@ -55,8 +54,6 @@ struct NavDrawerView: View {
                         VStack(alignment: .leading, spacing: 14) {
                             settingsGroup(AppLocale.pick("阅读与陪伴", "Reading & Companion", locale)) {
                                 localeRow
-                                Divider().overlay(theme.border)
-                                appearanceRow
                                 Divider().overlay(theme.border)
                                 menuRow(SiteCopy.t("native.bibleVersion", locale), detail: "\(translationLabel) \u{203A}", action: onOpenTranslations)
                                 Divider().overlay(theme.border)
@@ -199,38 +196,6 @@ struct NavDrawerView: View {
                 localeChip(nil, label: SiteCopy.t("native.followSystem", locale))
                 ForEach([AppLocale.zhCN, .zhTW, .en], id: \.rawValue) { l in
                     localeChip(l, label: l.settingLabel)
-                }
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-    }
-
-    private var appearanceRow: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(SiteCopy.t("native.appearance", locale))
-                .askFont(size: 16)
-                .foregroundStyle(theme.ink)
-            HStack(spacing: 6) {
-                ForEach([("system", "native.followSystem"), ("light", "native.appearanceLight"), ("dark", "native.appearanceDark")], id: \.0) { mode, key in
-                    let on = appearance == mode
-                    Button { appearance = mode } label: {
-                        Text(SiteCopy.t(key, locale))
-                            .askFont(size: 12, weight: .semibold)
-                            .foregroundStyle(on ? Color(parchment: 0x784b1e) : theme.ink.opacity(0.72))
-                            .lineLimit(1)
-                            .frame(maxWidth: .infinity, minHeight: 32)
-                            .background(
-                                RoundedRectangle(cornerRadius: 999)
-                                    .fill(on ? Color(rgb: 0xffb101, opacity: 0.18) : Color(parchment: 0xfff8eb, opacity: 0.45))
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 999)
-                                    .stroke(on ? Color(rgb: 0xffb101, opacity: 0.75) : theme.border, lineWidth: 0.5)
-                            )
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
                 }
             }
         }

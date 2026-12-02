@@ -90,11 +90,8 @@ function createEmptyStream(title: string) {
   };
 }
 
-export function resolveThemeMode(mode: ThemeMode): "light" | "dark" {
-  if (mode === "light" || mode === "dark") return mode;
-  if (typeof window !== "undefined" && window.matchMedia) {
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  }
+/** D-289 全端锁浅色：任何模式都解析成浅色。 */
+export function resolveThemeMode(_mode: ThemeMode): "light" | "dark" {
   return "light";
 }
 

@@ -3,7 +3,6 @@ package me.askbible.native_.ui
 import android.app.Activity
 import android.content.Context
 import android.content.SharedPreferences
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -31,8 +30,8 @@ fun AppAppearance(content: @Composable () -> Unit) {
         prefs.registerOnSharedPreferenceChangeListener(listener)
         onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
-    val systemDark = isSystemInDarkTheme()
-    val dark = when (choice) { "dark" -> true; "light" -> false; else -> systemDark }
+    // D-289 全端锁浅色：不再跟随系统深色，旧的外观设置也不再生效。
+    val dark = false
     val theme = if (dark) Parchment.dark else Parchment.light
     SideEffect {
         (context as? Activity)?.window?.let { window ->

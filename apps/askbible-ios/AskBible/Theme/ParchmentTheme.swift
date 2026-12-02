@@ -202,17 +202,12 @@ extension Parchment {
     var isDark: Bool { canvas == Parchment.dark.canvas }
 }
 
-/// 在根视图上挂一次：读系统 colorScheme，注入对应的羊皮主题
+/// 在根视图上挂一次：全端锁浅色（D-289），不再跟随系统深色，也不读旧的外观设置。
 struct ParchmentSchemeInjector: ViewModifier {
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage("askbible.appearance") private var appearance = "system"
-    private var override: ColorScheme? {
-        appearance == "dark" ? .dark : appearance == "light" ? .light : nil
-    }
     func body(content: Content) -> some View {
         content
-            .environment(\.parchment, (override ?? scheme) == .dark ? .dark : .light)
-            .preferredColorScheme(override)
+            .environment(\.parchment, .light)
+            .preferredColorScheme(.light)
     }
 }
 

@@ -1,16 +1,11 @@
 /**
- * 与羊皮卷等 `.dark` 自定义 CSS 对齐：Tailwind `darkMode: "class"` 依赖 `html.dark`，
- * 勿仅靠 `prefers-color-scheme`（否则会出现浅羊皮底 + `dark:text-stone-*` 浅字）。
+ * 全端锁浅色（D-289）：不再跟随系统深色。开机时摘掉可能残留的 `html.dark`，
+ * Tailwind `darkMode: "class"` 与羊皮卷 `.dark` 自定义 CSS 因此全部不生效。
  */
 export const SYNC_HTML_DARK_CLASS_BOOT_SCRIPT = `
 (function () {
-  var mq = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
-  if (!mq) return;
-  function sync() {
-    document.documentElement.classList.toggle("dark", mq.matches);
-  }
-  sync();
-  if (mq.addEventListener) mq.addEventListener("change", sync);
-  else if (mq.addListener) mq.addListener(sync);
+  var root = document.documentElement;
+  root.classList.remove("dark");
+  root.style.colorScheme = "light";
 })();
 `.trim();

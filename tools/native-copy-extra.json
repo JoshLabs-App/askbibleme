@@ -664,18 +664,6 @@
     "zh": "正在看",
     "en": "Viewing"
   },
-  "native.appearance": {
-    "zh": "外观",
-    "en": "Appearance"
-  },
-  "native.appearanceLight": {
-    "zh": "浅色",
-    "en": "Light"
-  },
-  "native.appearanceDark": {
-    "zh": "深色",
-    "en": "Dark"
-  },
   "native.linkPick": {
     "zh": "在邮件里点「确认登录」，再点这个数字",
     "en": "Tap “Confirm sign-in” in the email, then tap this number"

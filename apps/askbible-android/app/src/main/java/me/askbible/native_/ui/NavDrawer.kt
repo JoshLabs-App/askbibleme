@@ -184,17 +184,6 @@ fun NavDrawer(
                                     fontWeight = FontWeight.SemiBold,
                                 )
                             }
-                            SheetHairline(theme)
-                            val appearance = LocalAppearance.current
-                            Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-                                Text(SiteCopy.t("native.appearance", locale), color = theme.ink.toColor(), fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                                Spacer(Modifier.height(8.dp))
-                                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    for ((mode, key) in listOf("system" to "native.followSystem", "light" to "native.appearanceLight", "dark" to "native.appearanceDark")) {
-                                        DrawerLocaleChip(SiteCopy.t(key, locale), appearance.value == mode, theme) { appearance.select(mode) }
-                                    }
-                                }
-                            }
                         }
 
                         // 分组二：账号与云端同步

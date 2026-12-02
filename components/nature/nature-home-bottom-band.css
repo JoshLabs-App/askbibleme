@@ -350,12 +350,7 @@
 .nature-home-adjustment .nature-home-scale-timer-row svg { color: var(--ab-c-umber-500); }
 .nature-home-adjustment .nature-home-scale-timer-btn { width: 44px; height: 44px; }
 .nature-home-adjustment .nature-home-scale-timer-badge { color: var(--ab-c-bark-700); background: var(--ab-c-tan-200); }
-@media (prefers-color-scheme: dark) {
-  .nature-home-album-popup, .nature-home-adjustment { background: var(--ab-c-bark-850); color: var(--ab-c-cream-200); }
-  .nature-home-adjustment .nature-home-ambient-chip:not([aria-pressed=true]) { color: var(--ab-c-tan-200) !important; }
-}
 .nature-home-adjustment { color-scheme: light; }
 .nature-home-adjustment-scroll > * { flex-shrink: 0; }
 .nature-home-adjustment .nature-home-ambient-scroll-wrap { min-height: 44px; }
 .nature-home-adjustment .nature-home-ambient-chip span { color: inherit !important; }
-@media (prefers-color-scheme: dark) { .nature-home-adjustment { color-scheme: dark; } }

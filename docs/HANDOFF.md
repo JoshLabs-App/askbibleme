@@ -20,6 +20,7 @@
 - 2026-12-02 D-281：读经正文行距 1.5 → 1.8（段落连排 + 逐节两种），段间距 0.9rem。本地手机外壳 `http://localhost:4173/phone-frame.html`（`npm run dev` 后打开；文件 `kernel/phone-frame.html` 写在 `.git/info/exclude`，不进 git / 构建）：按 iOS 壳模拟 59px 顶部留白、原生胶囊 Tab 栏、`data-native-shell=1`；顶上「样稿」按钮往页面注入临时 CSS 做对比，选定后改真源。
 - 2026-12-02 D-283：播放栏三端以 iPhone 为准对齐——网页已上线；安卓两处数字已改未发版（O-50，随下一版 APK）。外壳 `phone-frame.html` 开章时画原生播放坞（实际高 118）。
 - 2026-12-02 D-284：iPhone 底栏图标由 SF Symbols 改 Material（与安卓同一套），已构建未发版（O-50）；网页「探索」已改指南针，三端底栏图标一致（O-51 已关）。外壳图标改用 App 真实字体，资源在 `kernel/phone-frame-assets/`（同样只在本机、不进 git）。
+- 2026-12-02 D-285：手机跳章目录改左右两栏（旧约 / 新约切换 + 左书卷右章号），`JumpCatalogTwoPane.tsx` + `08c-chapter-jump-two-pane.css`；App 内底部让出原生栏。样稿页 `kernel/picker-mockups.html`（本机、不进 git）。
 - 下一步：等 iOS 审核；O-39 iOS 随下一版提审；修 `tools/gen-site-copy.mjs` 漂移（O-37，跑生成器会删在用文案，先别跑）。3 个 Apple 中转邮箱账号先不动（O-38）。
 
 ---

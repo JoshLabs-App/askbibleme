@@ -1,0 +1,180 @@
+/* 手机跳章目录：旧约 / 新约切换 + 左书卷右章号同屏（D-285，O-52 方案 B，components/bible/JumpCatalogTwoPane.tsx）
+   只用语义令牌（--ab-surface / --ab-ink* / --ab-border / --ab-accent），浅深色自动跟随。 */
+
+.read-chapter-jump-catalog-scroll--two-pane {
+  display: flex;
+  flex-direction: column;
+  height: min(600px, 66dvh);
+  max-height: none;
+  overflow: hidden;
+  padding: 0;
+}
+
+.read-jump-two-pane {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.read-jump-two-pane__seg {
+  display: flex;
+  flex: none;
+  gap: 3px;
+  margin: 0.35rem 0 0.6rem;
+  padding: 3px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ab-ink-secondary) 10%, transparent);
+}
+
+.read-jump-two-pane__seg button {
+  flex: 1;
+  height: 34px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ab-ink-secondary);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.read-jump-two-pane__seg button.is-on {
+  background: var(--ab-surface-elevated);
+  color: var(--ab-ink);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--ab-ink) 14%, transparent);
+}
+
+.read-jump-two-pane__count {
+  margin-left: 0.3em;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ab-ink-muted);
+}
+
+.read-jump-two-pane__body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  border-top: 0.5px solid var(--ab-border);
+}
+
+.read-jump-two-pane__books,
+.read-jump-two-pane__chapters {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.read-jump-two-pane__books::-webkit-scrollbar,
+.read-jump-two-pane__chapters::-webkit-scrollbar {
+  display: none;
+}
+
+.read-jump-two-pane__books {
+  flex: none;
+  width: 144px;
+  padding-bottom: 1.25rem;
+  border-right: 0.5px solid var(--ab-border);
+}
+
+.read-jump-two-pane__section {
+  margin: 0;
+  padding: 0.75rem 0.75rem 0.25rem 0.4rem;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ab-ink-secondary);
+}
+
+.read-jump-two-pane__book {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin-bottom: 2px;
+  padding: 0 0.5rem;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: 10px 0 0 10px;
+  background: transparent;
+  color: var(--ab-ink);
+  font-size: 17px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.read-jump-two-pane__book.is-reading {
+  color: var(--ab-accent);
+}
+
+.read-jump-two-pane__book.is-on {
+  border-left-color: var(--ab-accent);
+  background: var(--ab-surface-elevated);
+  color: var(--ab-accent);
+  font-weight: 700;
+}
+
+.read-jump-two-pane__chapters {
+  flex: 1;
+  min-width: 0;
+  padding: 0 0 1.25rem 0.75rem;
+}
+
+.read-jump-two-pane__book-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0.7rem 0.1rem 0.15rem;
+}
+
+.read-jump-two-pane__book-title strong {
+  font-size: 18px;
+  color: var(--ab-ink);
+}
+
+.read-jump-two-pane__book-title span {
+  font-size: 12px;
+  color: var(--ab-ink-muted);
+}
+
+/* 右栏章号固定 4 列，单格约 52px 宽、44px 高（够手指点） */
+.read-jump-two-pane__chapters .read-jump-chapter-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  justify-content: stretch;
+}
+
+.read-jump-two-pane__chapters .read-jump-chapter-picker-grid .bible-catalog-chapter-cell {
+  width: auto;
+  min-width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ab-surface-elevated);
+  color: var(--ab-ink);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.read-jump-two-pane__chapters .read-jump-chapter-picker-grid .bible-catalog-chapter-cell--current {
+  border: 0;
+  background: var(--ab-ink);
+  color: var(--ab-surface);
+  font-weight: 700;
+}
+
+/* App 原生壳：底部压着原生播放栏 + Tab 栏（壳传 --askbible-bottom-inset，开章时 177；但实际坞高 118 比标称 97 多，再多让 3rem），弹层底部让出来，免得两栏和「关闭」被盖住 */
+html[data-native-shell="1"] .read-chapter-jump-panel--catalog {
+  padding-bottom: calc(var(--askbible-bottom-inset, 0px) + 3rem);
+}
+
+html[data-native-shell="1"] .read-chapter-jump-catalog-scroll--two-pane {
+  height: min(560px, calc(88dvh - var(--askbible-bottom-inset, 0px) - 10rem));
+}

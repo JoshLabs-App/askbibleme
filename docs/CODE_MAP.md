@@ -25,7 +25,7 @@
 
 ## 2. >800 行源码文件精确行号目录（严禁整读，按 `L<N>` 直达）
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1363 行）
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1374 行）
 - `L136` — `object VerseDeepLinkBus`
 - `L138` — `fun deliver`
 - `L146` — `class MainActivity`
@@ -37,12 +37,13 @@
 - `L440` — `fun loadChapterAudioNow`
 - `L477` — `fun openPlanChapter`
 - `L487` — `fun listenPlanChapter`
-- `L786` — `fun markPlanListened`
-- `L792` — `fun planPlay`
-- `L803` — `fun planRead`
-- `L814` — `fun planTogglePlay`
-- `L819` — `fun planNext`
-- `L1360` — `fun copyText`
+- `L794` — `fun markPlanListened`
+- `L800` — `fun planPlay`
+- `L811` — `fun planRead`
+- `L822` — `fun planTogglePlay`
+- `L827` — `fun planNext`
+- `L830` — `fun planPrev`
+- `L1371` — `fun copyText`
 
 ### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1307 行）
 - `L76` — `class NativeMediaBridge`
@@ -111,31 +112,31 @@
 ### `lib/explore/years-days-eternity-content.ts`（共 1131 行）
 - `L3` — `const YEARS_DAYS_ETERNITY_ZH`
 
-### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1022 行）
+### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1031 行）
 - `L4` — `struct AskBibleApp`
 - `L17` — `struct RootView`
 - `L69` — `func openSupportMail`
 - `L74` — `func applyLocaleChoice`
 - `L186` — `func loadChapterAudioNow`
 - `L235` — `func skipToPrevChapter`
-- `L254` — `func skipToNextChapter`
-- `L295` — `func setSleepTimerAll`
-- `L306` — `func toggleBookmark`
-- `L314` — `func copyVerse`
-- `L320` — `func chapterHighlights`
-- `L329` — `func shareVerse`
-- `L338` — `func openVerseByKey`
-- `L357` — `func showToast`
-- `L368` — `func openToday`
-- `L373` — `func openPlanChapter`
-- `L383` — `func listenPlanChapter`
-- `L428` — `func markPlanListened`
-- `L435` — `func planPlay`
-- `L447` — `func planRead`
-- `L459` — `func planTogglePlay`
-- `L465` — `func planNext`
-- `L470` — `func startPlanFlow`
-- `L637` — `func bookLabel`
+- `L262` — `func skipToNextChapter`
+- `L303` — `func setSleepTimerAll`
+- `L314` — `func toggleBookmark`
+- `L322` — `func copyVerse`
+- `L328` — `func chapterHighlights`
+- `L337` — `func shareVerse`
+- `L346` — `func openVerseByKey`
+- `L365` — `func showToast`
+- `L376` — `func openToday`
+- `L381` — `func openPlanChapter`
+- `L391` — `func listenPlanChapter`
+- `L436` — `func markPlanListened`
+- `L443` — `func planPlay`
+- `L455` — `func planRead`
+- `L467` — `func planTogglePlay`
+- `L473` — `func planPrev`
+- `L478` — `func planNext`
+- `L483` — `func startPlanFlow`
 
 ### `components/music/MusicHomeClient.tsx`（共 947 行）
 - `L60` — `const DEFAULT_ALBUM`
@@ -217,12 +218,7 @@
 - `L203` — `function sendOtpEmail`
 - `L250` — `function authenticate`
 
-### `lib/bible/scripture-book-notes.ts`（共 810 行）
-- `L1` — `export type ScriptureBookSpiritualFrame`
-- `L7` — `export type ScriptureBookNote`
-- `L17` — `export const scriptureBookNotes`
-
-### `components/bible/ReadPlanPlayClient.tsx`（共 806 行）
+### `components/bible/ReadPlanPlayClient.tsx`（共 815 行）
 - `L68` — `function pickPlanCopy`
 - `L74` — `const WEEKDAY_LABELS_ZH`
 - `L75` — `const WEEKDAY_LABELS_EN`
@@ -232,12 +228,18 @@
 - `L289` — `playAtIndex` (callback/handler)
 - `L334` — `onTogglePlay` (callback/handler)
 - `L361` — `onNext` (callback/handler)
-- `L370` — `onSelectCalendarAhead` (callback/handler)
-- `L375` — `openDevotionalCatalog` (callback/handler)
-- `L384` — `closeDevotionalCatalog` (callback/handler)
-- `L406` — `onConfirmDay` (callback/handler)
-- `L417` — `onReadChapter` (callback/handler)
-- `L771` — `function PlanPlayPinnedBottomDock`
+- `L370` — `onPrev` (callback/handler)
+- `L379` — `onSelectCalendarAhead` (callback/handler)
+- `L384` — `openDevotionalCatalog` (callback/handler)
+- `L393` — `closeDevotionalCatalog` (callback/handler)
+- `L415` — `onConfirmDay` (callback/handler)
+- `L426` — `onReadChapter` (callback/handler)
+- `L780` — `function PlanPlayPinnedBottomDock`
+
+### `lib/bible/scripture-book-notes.ts`（共 810 行）
+- `L1` — `export type ScriptureBookSpiritualFrame`
+- `L7` — `export type ScriptureBookNote`
+- `L17` — `export const scriptureBookNotes`
 
 ---
 

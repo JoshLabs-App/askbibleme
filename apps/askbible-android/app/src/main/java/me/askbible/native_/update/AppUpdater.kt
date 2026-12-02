@@ -1,5 +1,6 @@
 package me.askbible.native_.update
 
+import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -12,6 +13,7 @@ import androidx.core.content.FileProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.askbible.native_.BuildConfig
@@ -20,7 +22,6 @@ import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
-import java.security.MessageDigest
 
 /**
  * 站外分发（从下载页装的包）的自助更新。
@@ -28,10 +29,6 @@ import java.security.MessageDigest
  * 只在 `web` 变体里生效（BuildConfig.SELF_UPDATE）——Play 版严禁自带下载安装逻辑，
  * 商店渠道的更新由 Play 自己推。真源是 deploy_android.py 每次发版写的
  * 桶根的 `version.json`（走当前 media 线路，见 Endpoints.kt）。
- *
- * 流程（JOSHUA 2026-12-02 定，D-296）：打开 App 发现新版 → 顶部一行小提示「发现新版 x · 14.3 MB，正在后台下载」
- * → 后台静默下载（不进通知栏），严格核对大小（= version.json 的 apkSize，且 ≤ [MAX_APK_BYTES]）和 sha256
- * → 下好后顶部提示「新版 x 已下载好 · 14.3 MB　立即更新」，点了才拉起系统安装器。不弹阻塞对话框。
  */
 object AppUpdater {
 
@@ -42,25 +39,7 @@ object AppUpdater {
         val versionCode: Int,
         val apkUrl: String,
         val notes: String,
-        /** APK 字节数（deploy_android.py 写进 version.json）；0 = 老格式没写 */
-        val apkSize: Long = 0L,
-        /** APK 的 sha256 十六进制；空 = 老格式没写 */
-        val apkSha256: String = "",
     )
-
-    /** 安装包硬上限，与 .android-deploy.json 的 max_apk_mb（18）一致：超过就不下、不装 */
-    const val MAX_APK_BYTES: Long = 18L * 1024 * 1024
-
-    enum class Phase { IDLE, DOWNLOADING, READY }
-
-    /** 后台下载阶段；UpdateGate 据此显示「正在后台下载」/「已下载好 · 立即更新」 */
-    var phase by mutableStateOf(Phase.IDLE)
-        private set
-    /** 用户点了「以后再说」：本次运行不再提示，下次打开再提醒（包已下好不用重下） */
-    var bannerDismissed by mutableStateOf(false)
-    private var readyFile: File? = null
-
-    fun formatSize(bytes: Long): String = String.format(java.util.Locale.US, "%.1f MB", bytes / 1024.0 / 1024.0)
 
     enum class CheckStatus {
         DISABLED,
@@ -81,8 +60,9 @@ object AppUpdater {
     private val bgScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private const val PREFS = "app_update"
+    private const val KEY_SKIPPED = "skipped_code"
     private const val KEY_LAST_CHECK = "last_check_at"
-    /** 自动轮询节流：1 分钟（「以后再说」只收起本次提示，见 skip） */
+    /** 自动轮询节流：1 分钟（用户点过「以后再说」的版本仍由 KEY_SKIPPED 永久静默，互不干扰） */
     private const val QUIET_MS = 60 * 1000L
 
     /** 启动或回前台时静默自检（受 6 小时节流与跳过版本约束） */
@@ -109,14 +89,14 @@ object AppUpdater {
             if (info.versionCode <= BuildConfig.VERSION_CODE) {
                 return@withContext CheckOutcome(CheckStatus.UP_TO_DATE)
             }
+            if (!force && prefs.getInt(KEY_SKIPPED, 0) >= info.versionCode) {
+                return@withContext CheckOutcome(CheckStatus.THROTTLED)
+            }
             CheckOutcome(CheckStatus.AVAILABLE, info)
         }
         withContext(Dispatchers.Main.immediate) {
             when (outcome.status) {
-                CheckStatus.AVAILABLE -> {
-                    pendingInfo = outcome.info
-                    outcome.info?.let { startBackgroundDownload(context.applicationContext, it) }
-                }
+                CheckStatus.AVAILABLE -> pendingInfo = outcome.info
                 CheckStatus.UP_TO_DATE -> pendingInfo = null
                 else -> {}
             }
@@ -128,10 +108,10 @@ object AppUpdater {
     suspend fun check(context: Context, force: Boolean = false): Info? =
         checkOutcome(context, force).info
 
-    /** 「以后再说」：只收起本次提示，不压掉这个版本，下次打开再提醒 */
-    @Suppress("UNUSED_PARAMETER")
     fun skip(context: Context, info: Info) {
-        bannerDismissed = true
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putInt(KEY_SKIPPED, info.versionCode).apply()
+        pendingInfo = null
     }
 
     fun clearPending() {
@@ -156,8 +136,6 @@ object AppUpdater {
                     // version.json 里写死的是其中一条线路，换到当前通的那条上（老版本只认原字段，所以不改数据格式）
                     apkUrl = Endpoints.rebasedMedia(url),
                     notes = o.optString("notes"),
-                    apkSize = o.optLong("apkSize", 0L),
-                    apkSha256 = o.optString("apkSha256", ""),
                 )
             }
         }
@@ -179,95 +157,52 @@ object AppUpdater {
         )
     }
 
-    private fun apkFile(context: Context, info: Info): File =
-        File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "AskBible-${info.version}-${info.versionCode}.apk")
-
-    /** 已下好的包是否完整：大小与 version.json 一致、不超上限、sha256 对得上 */
-    private fun isValidApk(file: File, info: Info): Boolean {
-        if (!file.isFile) return false
-        val len = file.length()
-        if (len <= 0L || len > MAX_APK_BYTES) return false
-        if (info.apkSize > 0L && len != info.apkSize) return false
-        if (info.apkSha256.isNotBlank()) {
-            val md = MessageDigest.getInstance("SHA-256")
-            file.inputStream().use { input ->
-                val buf = ByteArray(64 * 1024)
-                while (true) {
-                    val n = input.read(buf)
-                    if (n <= 0) break
-                    md.update(buf, 0, n)
-                }
-            }
-            val hex = md.digest().joinToString("") { "%02x".format(it) }
-            if (!hex.equals(info.apkSha256, ignoreCase = true)) return false
-        }
-        return true
-    }
-
     /**
-     * 后台静默下载（自己用 HttpURLConnection 写文件，不走 DownloadManager，所以不进通知栏）。
-     * 边下边数字节：超过 version.json 声明的大小或 [MAX_APK_BYTES] 立刻停下删掉；下完再核对大小和 sha256。
-     * 失败不提示，下次打开再试。
+     * 下载 APK 并拉起系统安装器。[onProgress] 回 0f..1f，失败回 false。
+     * 用系统 DownloadManager：断网续传、通知栏进度都是它自带的，不自己造。
      */
-    fun startBackgroundDownload(context: Context, info: Info) {
-        if (!BuildConfig.SELF_UPDATE || phase != Phase.IDLE) return
-        if (info.apkSize > MAX_APK_BYTES) return // 声明就超上限：不下
-        val target = apkFile(context, info)
-        phase = Phase.DOWNLOADING
-        bgScope.launch {
-            val ok = withContext(Dispatchers.IO) {
-                if (isValidApk(target, info)) return@withContext true
-                // 清掉旧版本留下的包和半截包
-                target.parentFile?.listFiles()?.forEach { f -> if (f.name.startsWith("AskBible-")) f.delete() }
-                val part = File(target.parentFile, target.name + ".part")
-                val limit = if (info.apkSize > 0L) info.apkSize else MAX_APK_BYTES
-                runCatching {
-                    val conn = (URL(info.apkUrl).openConnection() as HttpURLConnection).apply {
-                        connectTimeout = 15_000
-                        readTimeout = 30_000
+    suspend fun downloadAndInstall(
+        context: Context,
+        info: Info,
+        onProgress: (Float) -> Unit,
+    ): Boolean = withContext(Dispatchers.IO) {
+        val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+        val name = "AskBible-${info.version}.apk"
+        // 每次重下，避免拿到上次下坏的半截包
+        File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), name).delete()
+
+        val id = dm.enqueue(
+            DownloadManager.Request(Uri.parse(info.apkUrl))
+                .setTitle("AskBible ${info.version}")
+                .setDescription("正在下载更新…")
+                .setMimeType("application/vnd.android.package-archive")
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
+                .setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, name)
+        )
+
+        while (true) {
+            val q = DownloadManager.Query().setFilterById(id)
+            val c = dm.query(q) ?: return@withContext false
+            c.use {
+                if (!it.moveToFirst()) return@withContext false
+                val status = it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
+                val got = it.getLong(it.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
+                val total = it.getLong(it.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES))
+                when (status) {
+                    DownloadManager.STATUS_SUCCESSFUL -> {
+                        onProgress(1f)
+                        val file = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), name)
+                        install(context, file)
+                        return@withContext true
                     }
-                    conn.use { c ->
-                        if (c.responseCode != 200) return@runCatching false
-                        val declared = c.contentLengthLong
-                        if (declared > 0L && (declared > MAX_APK_BYTES || (info.apkSize > 0L && declared != info.apkSize))) {
-                            return@runCatching false
-                        }
-                        var total = 0L
-                        c.inputStream.use { input ->
-                            part.outputStream().use { out ->
-                                val buf = ByteArray(64 * 1024)
-                                while (true) {
-                                    val n = input.read(buf)
-                                    if (n <= 0) break
-                                    total += n
-                                    if (total > limit) return@runCatching false
-                                    out.write(buf, 0, n)
-                                }
-                            }
-                        }
-                        part.renameTo(target) && isValidApk(target, info)
-                    }
-                }.getOrDefault(false).also { good ->
-                    part.delete()
-                    if (!good) target.delete()
+                    DownloadManager.STATUS_FAILED -> return@withContext false
+                    else -> if (total > 0) onProgress((got.toFloat() / total).coerceIn(0f, 1f))
                 }
             }
-            readyFile = if (ok) target else null
-            phase = if (ok) Phase.READY else Phase.IDLE
+            delay(400)
         }
-    }
-
-    /** 「立即更新」：包已下好且核对通过才拉起系统安装器 */
-    fun installReady(context: Context): Boolean {
-        val info = pendingInfo ?: return false
-        val file = readyFile ?: return false
-        if (!isValidApk(file, info)) {
-            readyFile = null
-            phase = Phase.IDLE
-            return false
-        }
-        install(context, file)
-        return true
+        @Suppress("UNREACHABLE_CODE")
+        return@withContext false
     }
 
     private fun install(context: Context, apk: File) {

@@ -200,7 +200,7 @@ object AskBibleSyncClient {
         if (!clean.contains("@") || !clean.contains(".")) {
             OtpSendResult.Failed("请输入有效的邮箱地址。", "invalid_email")
         } else {
-            val body = JSONObject().put("email", clean)
+            val body = JSONObject().put("email", clean).put("link", true)
             if (!locale.isNullOrBlank()) body.put("locale", locale)
             val r = request("/v1/auth/otp/send", "POST", body = body)
             val o = json(r.body)

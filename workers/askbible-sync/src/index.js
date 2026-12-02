@@ -203,28 +203,32 @@ function appBrand(raw) {
 async function sendOtpEmail(env, email, code, locale, confirmUrl, app = "askbible") {
   const brand = APP_BRANDS[app];
   if (!env.RESEND_API_KEY) {
-    if (env.DEV_MODE === "1") return { sent: true, devCode: code };
+    if (env.DEV_MODE === "1") return { sent: true, dev: true, devCode: code };
     throw new Error("邮件服务尚未配置 RESEND_API_KEY");
   }
   const isEn = typeof locale === "string" && locale.toLowerCase().startsWith("en");
+  // code 为 null：新客户端只走「确认登录」，邮件里不放验证码（JOSHUA 2026-12-02 O-58）
   const subject = isEn
-    ? `Sign in to ${brand} · code ${code}`
-    : `登录 ${brand} · 验证码 ${code}`;
+    ? (code ? `Sign in to ${brand} · code ${code}` : `Sign in to ${brand}`)
+    : (code ? `登录 ${brand} · 验证码 ${code}` : `登录 ${brand}`);
+  const codeBox = code
+    ? `<div style="font-size:32px;font-weight:700;letter-spacing:8px;padding:16px;background:#f0e8d8;border-radius:10px;text-align:center;margin:18px 0;">${code}</div>`
+    : "";
   const html = isEn
     ? `<div style="font-family:Georgia,-apple-system,sans-serif;max-width:440px;margin:0 auto;padding:28px;background:#faf6ee;color:#2c241b;border-radius:12px;">
          <h2 style="margin:0 0 12px;font-weight:600;">${brand}</h2>
          <p style="color:#5c5042;font-size:14px;line-height:1.6;">No password needed. Valid for 10 minutes.</p>
          ${confirmUrl ? `<a href="${confirmUrl}" style="display:block;text-align:center;background:#8a5a2b;color:#fff;text-decoration:none;font-size:17px;font-weight:600;padding:14px;border-radius:10px;margin:18px 0 6px;">Confirm sign-in</a>
-         <p style="color:#5c5042;font-size:13px;text-align:center;">Then tap the number shown on your sign-in screen. Or enter this code:</p>` : ""}
-         <div style="font-size:32px;font-weight:700;letter-spacing:8px;padding:16px;background:#f0e8d8;border-radius:10px;text-align:center;margin:18px 0;">${code}</div>
-         <p style="color:#888;font-size:12px;">If you did not request this code, you may ignore this email.</p>
+         <p style="color:#5c5042;font-size:13px;text-align:center;">Then tap the number shown on your sign-in screen.${code ? " Or enter this code:" : ""}</p>` : ""}
+         ${codeBox}
+         <p style="color:#888;font-size:12px;">If you did not request this, you may ignore this email.</p>
        </div>`
     : `<div style="font-family:-apple-system,BlinkMacSystemFont,serif;max-width:440px;margin:0 auto;padding:28px;background:#faf6ee;color:#2c241b;border-radius:12px;">
          <h2 style="margin:0 0 12px;font-weight:600;">登录 ${brand}</h2>
          <p style="color:#5c5042;font-size:14px;line-height:1.6;">不用设密码，在邮件里点确认就能登录（10 分钟内有效）。</p>
          ${confirmUrl ? `<a href="${confirmUrl}" style="display:block;text-align:center;background:#8a5a2b;color:#fff;text-decoration:none;font-size:17px;font-weight:600;padding:14px;border-radius:10px;margin:18px 0 6px;">确认登录</a>
-         <p style="color:#5c5042;font-size:13px;text-align:center;">点开后选和登录屏幕上一样的数字。或者输入验证码：</p>` : ""}
-         <div style="font-size:32px;font-weight:700;letter-spacing:8px;padding:16px;background:#f0e8d8;border-radius:10px;text-align:center;margin:18px 0;">${code}</div>
+         <p style="color:#5c5042;font-size:13px;text-align:center;">点开后选和登录屏幕上一样的数字。${code ? "或者输入验证码：" : ""}</p>` : ""}
+         ${codeBox}
          <p style="color:#888;font-size:12px;">如果不是您本人操作，请忽略此邮件。</p>
        </div>`;
 
@@ -327,7 +331,9 @@ export default {
           const waitSec = Math.ceil((OTP_COOLDOWN_MS - (now - Number(existing.created_at))) / 1000);
           return json({ ok: false, code: "rate_limited", error: `发送过于频繁，请 ${waitSec} 秒后再试。` }, 429);
         }
-        const code = generateOtpCode();
+        // 新客户端带 link:true → 不发验证码；库里存一个猜不中的非数字串占冷却位（旧版 App 仍走 6 位码）
+        const linkOnly = body.link === true;
+        const code = linkOnly ? `x-${crypto.randomUUID()}` : generateOtpCode();
         const codeHash = await sha256Hex(`${email}:${code}`);
         await env.DB.prepare(
           `INSERT INTO otp_codes (email, code_hash, expires_at, attempts, created_at)
@@ -345,14 +351,14 @@ export default {
         const confirmBase = `${url.origin}${url.pathname.startsWith("/api/sync/") ? "/api/sync" : ""}`;
         const app = appBrand(body.app);
         const confirmUrl = `${confirmBase}/v1/auth/confirm#t=${link.linkToken}${app === "askbible" ? "" : `&app=${app}`}`;
-        const delivery = await sendOtpEmail(env, email, code, body.locale, confirmUrl, app);
+        const delivery = await sendOtpEmail(env, email, linkOnly ? null : code, body.locale, confirmUrl, app);
         return json({
           ok: true,
           email,
           expiresInSec: Math.floor(OTP_TTL_MS / 1000),
           pendingId: link.pendingId,
           pick: link.pick,
-          ...(delivery.devCode ? { devCode: delivery.devCode, devLinkToken: link.linkToken } : {}),
+          ...(delivery.dev ? { ...(delivery.devCode ? { devCode: delivery.devCode } : {}), devLinkToken: link.linkToken } : {}),
         });
       }
 

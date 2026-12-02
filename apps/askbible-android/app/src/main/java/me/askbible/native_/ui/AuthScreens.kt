@@ -95,6 +95,8 @@ fun EmailOtpForm(
     var email by remember { mutableStateOf("") }
     var code by remember { mutableStateOf("") }
     var stepSent by remember { mutableStateOf(false) }
+    // 有配对数字 = 只走「确认登录」，邮件里没有验证码（JOSHUA 2026-12-02 O-58）；只有商店审核演示账号才露验证码框
+    var linkOnly by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var cooldown by remember { mutableIntStateOf(0) }
@@ -122,6 +124,7 @@ fun EmailOtpForm(
                 error = if (err == "network") SiteCopy.t("auth.errorNetwork", locale) else SiteCopy.localizeKnown(err, locale)
             } else {
                 email = clean
+                linkOnly = auth.emailLinkPick != null
                 stepSent = true
                 cooldown = 45
             }
@@ -200,16 +203,20 @@ fun EmailOtpForm(
                 textAlign = TextAlign.Center,
             )
         }
-        AuthField(
-            SiteCopy.t("native.otpCodeLabel", locale),
-            code,
-            { next -> code = next.filter { it.isDigit() }.take(6) },
-            locale,
-            theme,
-            KeyboardType.Number,
-        )
+        if (!linkOnly) {
+            AuthField(
+                SiteCopy.t("native.otpCodeLabel", locale),
+                code,
+                { next -> code = next.filter { it.isDigit() }.take(6) },
+                locale,
+                theme,
+                KeyboardType.Number,
+            )
+        }
         error?.let { AuthErrorText(it, locale) }
-        AuthSubmit(SiteCopy.t("native.otpVerifySubmit", locale), pending, locale, theme) { verifyCode() }
+        if (!linkOnly) {
+            AuthSubmit(SiteCopy.t("native.otpVerifySubmit", locale), pending, locale, theme) { verifyCode() }
+        }
         Row(
             Modifier.fillMaxWidth().padding(top = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,

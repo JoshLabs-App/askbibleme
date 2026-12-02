@@ -226,7 +226,7 @@ enum AskBibleSyncClient {
         guard cleanEmail.contains("@"), cleanEmail.contains(".") else {
             return .failed(error: "请输入有效的邮箱地址。", code: "invalid_email")
         }
-        var body: [String: Any] = ["email": cleanEmail]
+        var body: [String: Any] = ["email": cleanEmail, "link": true]
         if let locale, !locale.isEmpty { body["locale"] = locale }
         do {
             let (status, json) = try await request("/v1/auth/otp/send", method: "POST", body: body)

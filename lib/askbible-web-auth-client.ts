@@ -184,7 +184,7 @@ export async function signInAskbibleWebWithOtp(
     const res = await fetch(`${syncApiBase()}/v1/auth/otp/send`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ email: trimmed, locale }),
+      body: JSON.stringify({ email: trimmed, locale, link: true }),
     });
     const data = (await res.json().catch(() => ({}))) as {
       ok?: boolean;

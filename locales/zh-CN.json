@@ -144,7 +144,7 @@
     "resetMismatch": "两次输入的密码不一致。",
     "linkIntro": "不用设密码，在邮件里点确认就能登录。",
     "linkPick": "在邮件里点「确认登录」，再点这个数字",
-    "linkExpired": "确认链接已失效，请输入验证码或重发。"
+    "linkExpired": "确认链接已失效，请重新发送。"
   },
   "scenesPage": {
     "title": "场景",

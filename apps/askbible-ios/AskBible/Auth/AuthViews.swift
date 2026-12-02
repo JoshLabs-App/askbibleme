@@ -39,6 +39,8 @@ struct EmailOtpForm: View {
     @State private var email = ""
     @State private var code = ""
     @State private var stepSent = false
+    /// 有配对数字 = 只走「确认登录」，邮件里没有验证码（JOSHUA 2026-12-02 O-58）；只有商店审核演示账号才露验证码框
+    @State private var linkOnly = false
     @State private var pending = false
     @State private var error: String?
     @State private var cooldown = 0
@@ -86,6 +88,7 @@ struct EmailOtpForm: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
                 }
+                if !linkOnly {
                 AuthField(
                     label: SiteCopy.t("native.otpCodeLabel", locale),
                     text: Binding(
@@ -99,9 +102,12 @@ struct EmailOtpForm: View {
                     keyboard: .numberPad,
                     contentType: .oneTimeCode
                 )
+                }
                 if let error { AuthErrorText(error, locale: locale) }
-                AuthSubmit(title: SiteCopy.t("native.otpVerifySubmit", locale), pending: pending, locale: locale) {
-                    verifyCode()
+                if !linkOnly {
+                    AuthSubmit(title: SiteCopy.t("native.otpVerifySubmit", locale), pending: pending, locale: locale) {
+                        verifyCode()
+                    }
                 }
                 HStack {
                     Button {
@@ -160,6 +166,7 @@ struct EmailOtpForm: View {
                 error = err == "network" ? SiteCopy.t("auth.errorNetwork", locale) : SiteCopy.localizeKnown(err, locale)
             } else {
                 email = clean
+                linkOnly = auth.emailLinkPick != nil
                 stepSent = true
                 cooldown = 45
             }

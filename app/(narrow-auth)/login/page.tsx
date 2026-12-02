@@ -40,6 +40,8 @@ function LoginPageInner() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [link, setLink] = useState<{ pendingId: string; pick: number } | null>(null);
+  // 这次发信是否只走确认登录（有配对数字 = 邮件里没有验证码）；链接过期后也不露输入框
+  const [linkOnly, setLinkOnly] = useState(false);
   const validCode = /^\d{6}$/.test(code.trim());
 
   useEffect(() => {
@@ -69,7 +71,9 @@ function LoginPageInner() {
         }
         setSentEmail(address);
         setCode("");
-        setLink(result.pendingId && typeof result.pick === "number" ? { pendingId: result.pendingId, pick: result.pick } : null);
+        const hasLink = Boolean(result.pendingId) && typeof result.pick === "number";
+        setLinkOnly(hasLink);
+        setLink(hasLink ? { pendingId: result.pendingId!, pick: result.pick! } : null);
       } catch {
         setError(t("auth.errorNetwork"));
       } finally {
@@ -161,6 +165,8 @@ function LoginPageInner() {
                   </div>
                 ) : null}
               </div>
+              {/* 只走「确认登录」，不再有验证码（JOSHUA 2026-12-02 O-58）；服务端没给配对数字时（仅商店审核演示账号）才露输入框 */}
+              {linkOnly ? null : (
               <label className="flex flex-col gap-1.5">
                 <span className={authLabelClass}>{t("auth.otpInputLabel")}</span>
                 <input
@@ -175,14 +181,17 @@ function LoginPageInner() {
                   required
                 />
               </label>
+              )}
               {error ? (
                 <p className="text-center text-[13px] text-red-700/90 dark:text-red-300/95" role="alert">
                   {error}
                 </p>
               ) : null}
-              <button type="submit" disabled={pending || !validCode} className={authSubmitClass}>
-                {pending ? t("auth.verifyingOtp") : t("auth.verifyAndLogin")}
-              </button>
+              {linkOnly ? null : (
+                <button type="submit" disabled={pending || !validCode} className={authSubmitClass}>
+                  {pending ? t("auth.verifyingOtp") : t("auth.verifyAndLogin")}
+                </button>
+              )}
               <div className="flex items-center justify-center gap-4 text-[13px]">
                 <button
                   type="button"

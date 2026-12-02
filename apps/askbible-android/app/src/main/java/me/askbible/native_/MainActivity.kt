@@ -158,7 +158,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             me.askbible.native_.ui.AppAppearance { me.askbible.native_.ui.AppTextSizingHost {
             RootScreen()
-            // 站外版原生壳更新：顶部一行小提示 → 后台静默下载（严格核对大小 / sha256）→ 下好提示「立即更新」（D-296）
+            // 仅当用户在抽屉/设置中手动点击「检查更新」发现原生壳升级时展示下载确认；启动与回前台严禁自动弹窗
             UpdateGate()
             // 商店版 → 站外版的迁移提示；默认关，开关在远端 migrate.json
             MigrateGate.Host()

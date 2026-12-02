@@ -144,7 +144,7 @@
     "resetMismatch": "The two passwords do not match.",
     "linkIntro": "No password needed — just confirm in the email.",
     "linkPick": "Tap “Confirm sign-in” in the email, then tap this number",
-    "linkExpired": "The confirm link has expired. Enter the code or resend."
+    "linkExpired": "The confirm link has expired. Please resend."
   },
   "scenesPage": {
     "title": "Scenes",

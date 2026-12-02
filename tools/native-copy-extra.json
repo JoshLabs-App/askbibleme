@@ -604,14 +604,6 @@
     "zh": "更新后请在弹出的安装界面点「安装」。",
     "en": "Tap Install when the system installer appears."
   },
-  "native.updateFoundBackground": {
-    "zh": "发现新版 {{version}} · {{size}}，正在后台下载",
-    "en": "New version {{version}} · {{size}} — downloading in the background"
-  },
-  "native.updateReadyToInstall": {
-    "zh": "新版 {{version}} 已下载好 · {{size}}",
-    "en": "Version {{version}} is ready · {{size}}"
-  },
   "native.updateHintIOS": {
     "zh": "在 App Store 点「更新」就好，读经进度不受影响。",
     "en": "Tap Update in the App Store — your reading progress is safe."

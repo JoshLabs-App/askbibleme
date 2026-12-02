@@ -124,6 +124,17 @@ describe("email link login", () => {
     expect(byCode.status).toBe(200);
   });
 
+  it("新客户端 link:true 不发验证码，也没法靠猜 6 位码登进；只能确认登录（O-58）", async () => {
+    const env = newEnv();
+    const r = await post(env, "/v1/auth/otp/send", { email: "n@example.com", link: true });
+    const s = (await r.json()) as { pendingId: string; pick: number; devLinkToken: string; devCode?: string };
+    expect(s.devCode).toBeUndefined();
+    expect(s.devLinkToken).toBeTruthy();
+    expect((await post(env, "/v1/auth/otp/verify", { email: "n@example.com", code: "000000" })).status).toBe(401);
+    expect(((await (await post(env, "/v1/auth/link-confirm", { token: s.devLinkToken, pick: s.pick })).json()) as { result: string }).result).toBe("ok");
+    expect((await post(env, "/v1/auth/otp/verify", { pendingId: s.pendingId })).status).toBe(200);
+  });
+
   it("兄弟 App（app=chadao）共用同一套确认流程", async () => {
     const env = newEnv();
     const r = await post(env, "/v1/auth/otp/send", { email: "c@example.com", app: "chadao" });

@@ -213,6 +213,11 @@ export interface AskBibleBridgeMethodMap {
     args: { tab: ShellTabId; route?: string };
     result: { ok: boolean };
   };
+  /** 内核开到某一章时告诉原生壳（壳据此设当前章、出原生播放坞、记阅读进度）。iOS / 安卓壳都已实现。 */
+  "reader.openChapter": {
+    args: { bookId: string; chapter: number };
+    result: { ok?: boolean; bookId: string; chapter: number };
+  };
   "shell.setTheme": {
     args: { mode: ThemeMode };
     result: { ok: boolean; resolved: "light" | "dark" };

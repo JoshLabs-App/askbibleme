@@ -1875,3 +1875,10 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
 - **发布侧**：`~/bin/deploy_android.py` 往 version.json 写 `apkSize` / `apkSizeMB` / `apkSha256`；上传后 HEAD 核对线上大小 = 本地，不一致不写 version.json；`--page-only` 沿用线上 sha（大小一致时）。
 - **为什么**：JOSHUA「以后打开 APP，有新版，有简单提示，然后后台无感下载，再提醒点击立即更新」「这次的下载文件有多大，里面要体现，要严格守住大小」。
 - **日期**：2026-12-02
+
+## D-297 内核开章必报原生壳（`reader.openChapter`），App 章页才出原生播放坞（2026-12-02）
+
+- **决定了什么**：App 里网页播放坞被 `native-shell-overrides.css` 隐藏、改由原生壳画，但壳只在知道「当前开着哪章」时出坞；此前只有原生入口（原生搜索 / 计划 / 点播）会设这个状态，内核里开章、站内跳章、返回键换章都不通知壳，所以安卓（以及 iOS 首次进圣经 Tab）看经文底下没有播放栏。改为内核在路由层（`kernel/src/shims/next-navigation.tsx` 的 `reportNativeChapterRoute`，挂在 `KernelNavigationProvider` 的 pathname 变化上）每到 `/read/<书>/<章>` 就调 `reader.openChapter`（契约补进 `kernel/src/bridge/contracts.ts`）；同章只报一次，离开章页清掉、回来重报。iOS / 安卓壳原本就实现了这个方法，**只改内核，走热更新，不用重出安装包**。
+- **顺带对齐**：安卓点「圣经」Tab 原来没开过章时进 `/read` 目录，iOS 直接进上次那章；安卓 `MainActivity.kt` 改成与 iOS 一致（原生改动，随下一版 APK，记 O-50）。
+- **为什么**：JOSHUA「安卓打开经文没有看到下面的播放栏……查清楚是不是严格按多端同步，同一个内核，同一个排版」。经文正文、版式都是同一个内核；原生只负责底栏和播放坞，两者之间的状态必须由内核单向报给壳，不能靠各壳自己猜。**以后原生壳要依赖的内核状态（当前章、当前页），一律由内核主动报，不在壳里另算。**
+- **日期**：2026-12-02

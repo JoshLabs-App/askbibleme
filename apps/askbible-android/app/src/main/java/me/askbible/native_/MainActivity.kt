@@ -912,7 +912,8 @@ private fun RootScreen() {
                     val kernelRoute = when (tab) {
                         ShellTab.MAP -> "/panorama"
                         ShellTab.PLAN -> "/plan"
-                        ShellTab.READ -> if (openedBook != null) "/read/$activeBookId/$activeChap" else "/read"
+                        // 与 iOS 一致：圣经 Tab 直接进当前章（没开过就进上次读到的那章），不落 /read 目录页
+                        ShellTab.READ -> "/read/$activeBookId/$activeChap"
                         ShellTab.EXPLORE -> exploreArticle?.slug?.takeIf { it.isNotEmpty() }?.let { "/explore/$it" } ?: "/explore"
                         else -> "/"
                     }

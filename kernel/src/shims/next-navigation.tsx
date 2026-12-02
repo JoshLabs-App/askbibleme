@@ -115,6 +115,32 @@ function syncNativeRouteSideEffects(pathname: string) {
   void platformBridge.call("shell.setTab", { tab, route: pathname });
 }
 
+/**
+ * 原生壳（iOS / 安卓）的播放坞由壳自己画，壳只在知道「当前开着哪章」时才出坞。
+ * 章页由内核渲染，所以内核每到一个章路由都要报给壳（含首屏、站内跳章、返回键），
+ * 否则 App 里看经文底下没有播放栏。同一章只报一次；离开章页后清掉，回来再报。
+ */
+let lastReportedChapterKey: string | null = null;
+const NATIVE_CHAPTER_ROUTE = /^\/read\/([A-Za-z0-9_]+)\/(\d+)\/?$/;
+
+export function reportNativeChapterRoute(pathname: string) {
+  if (!isNativeShell()) return;
+  const m = pathname.match(NATIVE_CHAPTER_ROUTE);
+  if (!m) {
+    lastReportedChapterKey = null;
+    return;
+  }
+  const bookId = String(m[1]).toUpperCase();
+  const chapter = Number(m[2]);
+  if (!Number.isInteger(chapter) || chapter < 1) return;
+  const key = `${bookId}.${chapter}`;
+  if (key === lastReportedChapterKey) return;
+  lastReportedChapterKey = key;
+  void platformBridge.call("reader.openChapter", { bookId, chapter }).catch(() => {
+    lastReportedChapterKey = null;
+  });
+}
+
 export function navigateSpa(href: string, opts?: { replace?: boolean; scroll?: boolean }) {
   if (typeof window === "undefined") return;
   if (/^(https?:|mailto:|tel:|tingdao:|chadao:|askbible:)/i.test(href)) {
@@ -170,6 +196,10 @@ export function KernelNavigationProvider({
   children: ReactNode;
 }) {
   const [snap, setSnap] = useState<LocationSnapshot>(() => currentSnapshot);
+
+  useEffect(() => {
+    reportNativeChapterRoute(snap.pathname);
+  }, [snap.pathname]);
 
   useEffect(() => {
     const listener = (next: LocationSnapshot) => setSnap(next);

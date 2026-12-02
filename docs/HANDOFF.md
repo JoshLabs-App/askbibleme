@@ -31,6 +31,7 @@
 - 2026-12-02 D-294：探索页头像放大标题行右侧，滑上去后进顶部小标题栏右侧（`ShellUserAvatarButton`）。
 - 2026-12-02 安卓 1.0.74 (272) 官网 APK 已上传（1.0.73 自带的网页包是早上的旧版，1.0.74 重新打进最新网页包）。出 APK 只跑 `python3 ~/bin/deploy_android.py`：`.android-deploy.json` 的 `prebuild` 会先自动跑 `npm run build:kernel`（同步 iOS / 安卓自带网页包，跑完记得把同步出来的 app-pack 一起提交）；版本号只改 build.gradle 的 versionName（配置里不再写 `version`，脚本自动读 build.gradle）。网页版面改动不用重出安装包：已装的 App 打开后后台下载，切到后台再回来（或重开）就换上。未上 Play。
 - 2026-12-02 D-296：安卓官网版原生更新改「小提示 → 后台静默下载（核大小 / sha256，≤18 MB）→ 立即更新」（`update/AppUpdater.kt` + `UpdateGate.kt`），version.json 带 `apkSize` / `apkSha256`。O-57 申诉材料 `docs/play-protect-appeal.md` 等 JOSHUA 提交。
+- 2026-12-02 D-297：App 章页没有播放栏＝内核开章从不通知原生壳。内核路由层改为每到 `/read/<书>/<章>` 调 `reader.openChapter`（热更生效）；安卓圣经 Tab 路由对齐 iOS 随下一版 APK（O-50）。**原生壳依赖的内核状态一律由内核主动报。**
 - 下一步：等 iOS 审核；O-39 iOS 随下一版提审；改原生文案后跑 `npm run gen:site-copy`（O-37 已关，`npm run check` 含自检）。3 个 Apple 中转邮箱账号先不动（O-38）。
 
 ---

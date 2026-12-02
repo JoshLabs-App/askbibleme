@@ -196,19 +196,25 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
               aria-label={f.label}
               aria-pressed={active}
               title={f.label}
-              className={[
-                "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border text-[12.5px] font-semibold transition",
-                f.hex ? "w-11" : "px-3.5",
-                active
-                  ? "border-[var(--ab-c-bark-800)] bg-[var(--ab-c-bark-800)] text-[var(--ab-c-paper-50)] dark:border-[var(--ab-c-cream-200)] dark:bg-[var(--ab-c-cream-200)] dark:text-ab-ink-900"
-                  : "border-[var(--ab-c-tan-200)] bg-ab-paper-50/85 text-[var(--ab-c-bark-800)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800 dark:text-[var(--ab-c-cream-200)]",
-              ].join(" ")}
+              style={f.hex ? { backgroundColor: f.hex } : undefined}
+              className={
+                f.hex
+                  ? // 色块整块填色、平分剩余宽度；选中加一圈墨色描边（JOSHUA「4 个色直接填满就好」）
+                    [
+                      "h-9 min-w-0 flex-1 rounded-full border-0 transition",
+                      active
+                        ? "ring-2 ring-[var(--ab-ink)] ring-offset-2 ring-offset-[var(--ab-surface)]"
+                        : "",
+                    ].join(" ")
+                  : [
+                      "inline-flex h-9 shrink-0 items-center justify-center rounded-full border px-3.5 text-[12.5px] font-semibold transition",
+                      active
+                        ? "border-[var(--ab-c-bark-800)] bg-[var(--ab-c-bark-800)] text-[var(--ab-c-paper-50)] dark:border-[var(--ab-c-cream-200)] dark:bg-[var(--ab-c-cream-200)] dark:text-ab-ink-900"
+                        : "border-[var(--ab-c-tan-200)] bg-ab-paper-50/85 text-[var(--ab-c-bark-800)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800 dark:text-[var(--ab-c-cream-200)]",
+                    ].join(" ")
+              }
             >
-              {f.hex ? (
-                <span className="h-3.5 w-3.5 rounded-full" style={{ backgroundColor: f.hex }} aria-hidden />
-              ) : (
-                <span>{f.label}</span>
-              )}
+              {f.hex ? null : <span>{f.label}</span>}
             </button>
           );
         })}

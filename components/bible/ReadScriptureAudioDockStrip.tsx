@@ -73,6 +73,7 @@ export function ReadScriptureAudioDockStrip({ placement }: Props) {
     setScriptureAudioRepeatMode,
     playScriptureChapter,
     skipScriptureNext,
+    skipScripturePrev,
     pauseScripturePlayback,
     togglePlayScripture,
   } = useMusicShellPlayback();
@@ -134,15 +135,9 @@ export function ReadScriptureAudioDockStrip({ placement }: Props) {
     setScriptureAudioRepeatMode(next);
   }, [scriptureAudioRepeatMode, setScriptureAudioRepeatMode]);
 
-  const onOpenSearch = useCallback(() => {
-    if (chapterRoute) {
-      router.push(
-        `/read/search?bookId=${encodeURIComponent(chapterRoute.bookId)}&chapter=${chapterRoute.chapter}`,
-      );
-      return;
-    }
-    router.push("/read/search");
-  }, [chapterRoute, router]);
+  const onPrev = useCallback(() => {
+    void skipScripturePrev();
+  }, [skipScripturePrev]);
 
   if (placement !== "fixedShell" || !show) return null;
 
@@ -166,9 +161,9 @@ export function ReadScriptureAudioDockStrip({ placement }: Props) {
       loopMode={loopMode}
       onTogglePlay={onTogglePlay}
       onNext={onNext}
-      onRead={onOpenSearch}
-      readIconName="search"
-      readAccessibilityLabel={t("pages.read.chapterChromeSearch")}
+      onRead={onPrev}
+      readIconName="skip-previous"
+      readAccessibilityLabel={t("pages.read.planPlayPrevChapter")}
       onCycleRate={onCycleRate}
       onCycleLoop={onCycleLoop}
     />

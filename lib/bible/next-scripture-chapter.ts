@@ -29,3 +29,17 @@ export function getNextScriptureChapterInBook(
   const nextCh = chapter < meta.chapters ? chapter + 1 : 1;
   return { bookId: id, chapter: nextCh };
 }
+
+/** 正序上一章（跨卷）；已是全书首章则返回 null。 */
+export function getPrevScriptureChapter(
+  bookId: string,
+  chapter: number,
+): { bookId: string; chapter: number } | null {
+  const id = String(bookId || "").trim().toUpperCase();
+  const idx = scriptureBooks.findIndex((b) => b.bookId === id);
+  if (idx < 0 || !Number.isInteger(chapter) || chapter < 1) return null;
+  if (chapter > 1) return { bookId: id, chapter: chapter - 1 };
+  if (idx === 0) return null;
+  const prev = scriptureBooks[idx - 1]!;
+  return { bookId: prev.bookId, chapter: prev.chapters };
+}

@@ -231,6 +231,26 @@ struct RootView: View {
         }
     }
 
+    /// 上一章：本卷第 1 章时跨到上一卷末章；创世记 1 章不动
+    private func skipToPrevChapter() {
+        guard let cur = audioTarget else { return }
+        var book = cur.book
+        var chapter = cur.chapter - 1
+        if chapter < 1 {
+            guard let idx = BibleCatalog.all.firstIndex(where: { $0.id == cur.book.id }), idx > 0 else { return }
+            book = BibleCatalog.all[idx - 1]
+            let count = store.chapterCount(translationId: store.translation.id, bookId: book.id)
+            chapter = count > 0 ? count : book.chapterCount
+        }
+        autoPlayPending = false
+        if openedChapter != nil {
+            openedChapter = (book, chapter)
+        } else {
+            listenChapter = (book, chapter)
+        }
+        loadChapterAudioNow(book: book, chapter: chapter, autoPlay: true)
+    }
+
     private func skipToNextChapter() {
         if planFlowActive {
             if let cur = audioTarget {
@@ -659,11 +679,8 @@ struct RootView: View {
                     PlaybackDock(
                         audio: audio,
                         available: audioURL != nil,
-                        onSearch: {
-                            if let o = openedChapter { searchRef = SearchChapterRef(bookId: o.book.id, chapter: o.chapter) }
-                            showSearch = true
-                        },
-                        onSkipNext: skipToNextChapter
+                        onSkipNext: skipToNextChapter,
+                        onSkipPrev: skipToPrevChapter
                     )
                 } else if planDockActive {
                     PlaybackDock(

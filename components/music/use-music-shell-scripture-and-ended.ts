@@ -14,6 +14,7 @@ import {
 import {
   getNextScriptureChapter,
   getNextScriptureChapterInBook,
+  getPrevScriptureChapter,
 } from "@/lib/bible/next-scripture-chapter";
 import {
   isCuvChapterAudioEffectiveSrc,
@@ -482,6 +483,18 @@ export function useMusicShellScriptureAndEnded({
     await playScriptureChapter({ bookId: next.bookId, chapter: next.chapter });
   }, [effectiveSrcRef, pathname, playScriptureChapter]);
 
+  const skipScripturePrev = useCallback(async () => {
+    const cur = effectiveSrcRef.current.trim();
+    const parsed = cur ? tryParseCuvChapterAudioEffectiveSrc(cur) : null;
+    const route = parseReadChapterPath(pathname);
+    const bookId = parsed?.bookId ?? route?.bookId;
+    const chapter = parsed?.chapter ?? route?.chapter;
+    if (!bookId || !chapter) return;
+    const prev = getPrevScriptureChapter(bookId, chapter);
+    if (!prev) return;
+    await playScriptureChapter({ bookId: prev.bookId, chapter: prev.chapter });
+  }, [effectiveSrcRef, pathname, playScriptureChapter]);
+
   const togglePlayScripture = useCallback(async () => {
     flushSync(() => {
       setShellAudioHomePrimed(true);
@@ -641,6 +654,7 @@ export function useMusicShellScriptureAndEnded({
     pauseScripturePlayback,
     playScriptureChapter,
     skipScriptureNext,
+    skipScripturePrev,
     togglePlayScripture,
     togglePlayMusic,
   };

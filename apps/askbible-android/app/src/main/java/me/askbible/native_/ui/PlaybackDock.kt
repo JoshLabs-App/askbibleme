@@ -69,6 +69,8 @@ fun PlaybackDock(
     theme: Parchment = LocalParchment.current,
     onSearch: () -> Unit = {},
     onSkipNext: () -> Unit = {},
+    /** 有值时左键为「上一章」（章页播放坞，JOSHUA 2026-12-02）；null 为搜索 */
+    onSkipPrev: (() -> Unit)? = null,
     /** 播放键的自定义动作（计划播放页：没建池时从选中章起播）；null 走 audio.toggle() */
     onToggle: (() -> Unit)? = null,
 ) {
@@ -169,7 +171,13 @@ fun PlaybackDock(
                 Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = ShellMetrics.dockMarginBottom.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                GlyphBox(ShellMetrics.transportButtonSize, ShellMetrics.loopIconSize, MI.SEARCH, ink, onSearch)
+                if (onSkipPrev != null) {
+                    GlyphBox(ShellMetrics.transportButtonSize, ShellMetrics.skipIconSize, MI.SKIP_PREVIOUS, ink.copy(alpha = if (available) 1f else 0.35f)) {
+                        if (available) onSkipPrev()
+                    }
+                } else {
+                    GlyphBox(ShellMetrics.transportButtonSize, ShellMetrics.loopIconSize, MI.SEARCH, ink, onSearch)
+                }
 
                 Spacer(Modifier.weight(1f))
 

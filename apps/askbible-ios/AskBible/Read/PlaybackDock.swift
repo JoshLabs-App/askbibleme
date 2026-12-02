@@ -7,6 +7,8 @@ struct PlaybackDock: View {
     var available: Bool = true
     var onSearch: () -> Void = {}
     var onSkipNext: () -> Void = {}
+    /// 有值时左键为「上一章」（章页播放坞，JOSHUA 2026-12-02）；否则为搜索
+    var onSkipPrev: (() -> Void)? = nil
     var onToggle: (() -> Void)? = nil
 
     @Environment(\.parchment) private var theme
@@ -83,7 +85,13 @@ struct PlaybackDock: View {
 
     private var transport: some View {
         HStack(spacing: 0) {
-            glyphButton(MI.search, size: ShellMetrics.loopIconSize, frame: ShellMetrics.transportButtonSize, action: onSearch)
+            if let onSkipPrev {
+                glyphButton(MI.skipPrevious, size: ShellMetrics.skipIconSize, frame: ShellMetrics.transportButtonSize, action: onSkipPrev)
+                    .disabled(!available)
+                    .opacity(available ? 1 : 0.35)
+            } else {
+                glyphButton(MI.search, size: ShellMetrics.loopIconSize, frame: ShellMetrics.transportButtonSize, action: onSearch)
+            }
 
             Spacer(minLength: 0)
 

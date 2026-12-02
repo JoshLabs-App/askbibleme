@@ -38,7 +38,7 @@ type Props = {
   onRead?: () => void;
   onCycleRate: () => void;
   onCycleLoop: () => void;
-  readIconName?: "search" | "menu-book";
+  readIconName?: "search" | "menu-book" | "skip-previous";
   readAccessibilityLabel?: string;
 };
 
@@ -212,7 +212,11 @@ export function ReadScripturePlaybackDock({
             aria-label={readAccessibilityLabel ?? t("pages.read.planPlayReadChapter")}
             onClick={onRead}
           >
-            <ShellMaterialIcon name={readIconName} size={24} color="currentColor" />
+            <ShellMaterialIcon
+              name={readIconName}
+              size={readIconName === "skip-previous" ? 36 : 24}
+              color="currentColor"
+            />
           </button>
         ) : (
           <div className="h-12 w-12 shrink-0" aria-hidden />

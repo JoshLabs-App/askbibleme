@@ -351,6 +351,7 @@ export function MusicShellPlaybackProvider({ children }: { children: ReactNode }
     pauseScripturePlayback,
     playScriptureChapter,
     skipScriptureNext,
+    skipScripturePrev,
     togglePlayScripture,
     togglePlayMusic,
   } = useMusicShellScriptureAndEnded({
@@ -428,6 +429,7 @@ export function MusicShellPlaybackProvider({ children }: { children: ReactNode }
       togglePlayScripture,
       playScriptureChapter,
       skipScriptureNext,
+      skipScripturePrev,
       pauseScripturePlayback,
       scripturePlaybackRate,
       setScripturePlaybackRate,
@@ -469,6 +471,7 @@ export function MusicShellPlaybackProvider({ children }: { children: ReactNode }
       togglePlayScripture,
       playScriptureChapter,
       skipScriptureNext,
+      skipScripturePrev,
       pauseScripturePlayback,
       scripturePlaybackRate,
       setScripturePlaybackRate,

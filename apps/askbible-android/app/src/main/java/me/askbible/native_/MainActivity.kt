@@ -538,6 +538,30 @@ private fun RootScreen() {
         }
     }
     val currentSkipNext = androidx.compose.runtime.rememberUpdatedState(skipNext)
+    // 上一章：本卷第 1 章时跨到上一卷末章；创世记 1 章不动
+    val skipPrev: () -> Unit = {
+        val b = openedBook
+        val cur = b ?: listenBook
+        val at = if (b != null) chapter else listenChapter
+        if (cur != null) {
+            var book: BookRef = cur
+            var prevChapter = at - 1
+            val idx = BibleCatalog.all.indexOfFirst { it.id == cur.id }
+            if (prevChapter < 1 && idx > 0) {
+                book = BibleCatalog.all[idx - 1]
+                prevChapter = book.chapterCount
+            }
+            if (prevChapter >= 1) {
+                autoPlayPending = false
+                if (b != null) {
+                    openedBook = book; chapter = prevChapter
+                } else {
+                    listenBook = book; listenChapter = prevChapter
+                }
+                loadChapterAudioNow(book, prevChapter, autoPlay = true)
+            }
+        }
+    }
     val music = remember { MusicPlayer(context, scope) }
     DisposableEffect(lifecycle, music) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
@@ -949,8 +973,8 @@ private fun RootScreen() {
                 PlaybackDock(
                     audio = audio,
                     available = audioUrl != null,
-                    onSearch = { targetBook?.let { b -> searchRef = SearchChapterRef(b.id, targetChapter) }; showSearch = true },
                     onSkipNext = skipNext,
+                    onSkipPrev = skipPrev,
                 )
                 // RN shellTabBarStyles.wrap.gap：坞与 Tab 行之间 6
                 Spacer(Modifier.height(ShellMetrics.tabBarDockGap.dp))

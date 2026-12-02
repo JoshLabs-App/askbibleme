@@ -51,6 +51,8 @@ export type MusicShellPlaybackValue = {
   }) => Promise<void>;
   /** 下一章（经朗读） */
   skipScriptureNext: () => Promise<void>;
+  /** 上一章（经朗读） */
+  skipScripturePrev: () => Promise<void>;
   /** 暂停经朗读（保留会话，便于续播） */
   pauseScripturePlayback: () => void;
   /** 经朗读倍速 */

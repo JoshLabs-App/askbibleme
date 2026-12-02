@@ -63,6 +63,32 @@ const buildHash = process.env.ASKBIBLE_BUNDLE_ID || "";
 const shortVersion = buildHash || `${formatUtcStamp(new Date())}-dev`;
 const repoRoot = resolve(__dirname, "..");
 
+/**
+ * 仅 dev：kernel/public 里没有的静态数据（/scripture 经文、/read/info-edition 本章讲解、/xrefs 等）
+ * 回落到仓库根 public/。线上由 askbible-edge 发这些文件，dev 不兜底时读经页显示「暂时无法取得本章经文」。
+ */
+function repoPublicFallbackPlugin(): Plugin {
+  const rootPublic = resolve(repoRoot, "public");
+  return {
+    name: "askbible-repo-public-fallback",
+    apply: "serve",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.method !== "GET" && req.method !== "HEAD") return next();
+        const urlPath = decodeURIComponent((req.url || "").split("?")[0]);
+        if (!/\.(json|txt|webp|png|jpg|m4a|mp3)$/.test(urlPath)) return next();
+        const file = resolve(rootPublic, `.${urlPath}`);
+        if (!file.startsWith(`${rootPublic}/`)) return next();
+        if (existsSync(resolve(__dirname, "public", `.${urlPath}`))) return next();
+        if (!existsSync(file) || !statSync(file).isFile()) return next();
+        const type = urlPath.endsWith(".json") ? "application/json; charset=utf-8" : undefined;
+        if (type) res.setHeader("Content-Type", type);
+        res.end(req.method === "HEAD" ? undefined : readFileSync(file));
+      });
+    },
+  };
+}
+
 export default defineConfig({
   base: "/",
   define: {
@@ -71,7 +97,7 @@ export default defineConfig({
     "process.env.NODE_ENV": JSON.stringify(process.env.NODE_ENV || "production"),
     "process.env.NEXT_PUBLIC_APP_BUILD_ID": JSON.stringify(process.env.NEXT_PUBLIC_APP_BUILD_ID || shortVersion),
   },
-  plugins: [react(), packManifestPlugin("dist-pack", buildHash)],
+  plugins: [react(), repoPublicFallbackPlugin(), packManifestPlugin("dist-pack", buildHash)],
   resolve: {
     dedupe: ["react", "react-dom"],
     alias: [

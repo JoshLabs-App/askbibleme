@@ -1,4 +1,4 @@
-/* 圣经 /read 与祷告 /prayer 共用：羊皮卷全幅底 + 内层滚动（顶/底缘 mask 渐隐，底缘更重） */
+/* 圣经 /read 与祷告 /prayer 共用：羊皮卷全幅底 + 内层滚动（顶/底缘 mask 渐隐；底缘渐隐区在底栏上方） */
 .read-bible-parchment-shell,
 .read-chapter-shell {
   box-sizing: border-box;
@@ -18,7 +18,9 @@
 .read-bible-parchment-scroll,
 .read-chapter-scroll {
   --read-parchment-edge-fade-top: 0px;
-  --read-parchment-edge-fade-bottom: 120px;
+  /* 主 Tab 页：渐隐区整体抬到底栏上方，底栏上沿处正好淡到 0（原先从屏幕最底起算，大半截被实底底栏盖住，底栏上沿仍 57% 不透明＝硬切） */
+  --read-parchment-edge-fade-bottom: 72px;
+  --read-parchment-edge-clear-bottom: var(--shell-bottom-dock-clearance, 0px);
   box-sizing: border-box;
   flex: 1;
   min-height: 0;
@@ -28,20 +30,22 @@
   -webkit-overflow-scrolling: touch;
   padding-bottom: max(
     calc(5.75rem + env(safe-area-inset-bottom, 0px)),
-    calc(var(--shell-bottom-dock-clearance, 0px) + 1rem)
+    calc(var(--shell-bottom-dock-clearance, 0px) + var(--read-parchment-edge-fade-bottom) + 1rem)
   );
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0,
     var(--ab-read-white) var(--read-parchment-edge-fade-top),
-    var(--ab-read-white) calc(100% - var(--read-parchment-edge-fade-bottom)),
+    var(--ab-read-white) calc(100% - var(--read-parchment-edge-clear-bottom) - var(--read-parchment-edge-fade-bottom)),
+    transparent calc(100% - var(--read-parchment-edge-clear-bottom)),
     transparent 100%
   );
   mask-image: linear-gradient(
     to bottom,
     transparent 0,
     var(--ab-read-white) var(--read-parchment-edge-fade-top),
-    var(--ab-read-white) calc(100% - var(--read-parchment-edge-fade-bottom)),
+    var(--ab-read-white) calc(100% - var(--read-parchment-edge-clear-bottom) - var(--read-parchment-edge-fade-bottom)),
+    transparent calc(100% - var(--read-parchment-edge-clear-bottom)),
     transparent 100%
   );
   -webkit-mask-size: 100% 100%;
@@ -60,7 +64,7 @@
 /* @deprecated 探索/长文已与 shell tab scroll mask 对齐；保留类名避免旧链接失效 */
 .read-bible-parchment-scroll.read-bible-parchment-scroll--explore-prose {
   --read-parchment-edge-fade-top: 0px;
-  --read-parchment-edge-fade-bottom: 120px;
+  --read-parchment-edge-fade-bottom: 72px;
 }
 
 .read-bible-parchment-scroll--read-home > .read-bible-parchment-column {
@@ -108,6 +112,7 @@
 .read-bible-parchment-scroll:has(.read-chapter-header) {
   --read-parchment-edge-fade-top: 56px;
   --read-parchment-edge-fade-bottom: 0px;
+  --read-parchment-edge-clear-bottom: 0px;
   padding-bottom: max(
     calc(13.5rem + env(safe-area-inset-bottom, 0px)),
     calc(var(--shell-bottom-dock-clearance, 0px) + 1.5rem)
@@ -118,6 +123,7 @@ html[data-shell-scripture-dock="1"] .read-bible-parchment-scroll,
 html[data-plan-play-dock="1"] .read-bible-parchment-scroll,
 .read-bible-parchment-scroll:has(.read-plan-play-screen__dock--active) {
   --read-parchment-edge-fade-bottom: 0px;
+  --read-parchment-edge-clear-bottom: 0px;
   padding-bottom: max(
     calc(13.5rem + env(safe-area-inset-bottom, 0px)),
     calc(var(--shell-bottom-dock-clearance, 0px) + 1.5rem)

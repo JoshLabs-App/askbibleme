@@ -216,7 +216,7 @@ export function HomeDockChromeProvider({ children }: { children: ReactNode }) {
   return <HomeDockChromeContext.Provider value={value}>{children}</HomeDockChromeContext.Provider>;
 }
 
-export function useHomeDockChrome(): Value {
+function useHomeDockChrome(): Value {
   const ctx = useContext(HomeDockChromeContext);
   if (!ctx) throw new Error("useHomeDockChrome must be used within HomeDockChromeProvider");
   return ctx;

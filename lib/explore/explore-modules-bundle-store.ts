@@ -9,7 +9,7 @@ import {
 
 const REL_BUNDLE = path.join("data", "explore-modules", "bundle.json");
 
-export function exploreModulesBundlePath(cwd: string): string {
+function exploreModulesBundlePath(cwd: string): string {
   return path.join(cwd, REL_BUNDLE);
 }
 

@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-export const QUEUE_VIEWPORT_HEIGHT = 168;
-export const QUEUE_ROW_HEIGHT = 40;
+const QUEUE_VIEWPORT_HEIGHT = 168;
+const QUEUE_ROW_HEIGHT = 40;
 const QUEUE_FADE_BAND = 46;
 const QUEUE_RECENTER_IDLE_MS = 5000;
 
@@ -13,7 +13,7 @@ function clamp01(v: number): number {
   return v;
 }
 
-export function rowOpacityByScroll(rowIndex: number, scrollY: number, active: boolean): number {
+function rowOpacityByScroll(rowIndex: number, scrollY: number, active: boolean): number {
   const rowCenter = rowIndex * QUEUE_ROW_HEIGHT + QUEUE_ROW_HEIGHT / 2 - scrollY;
   if (rowCenter <= 0 || rowCenter >= QUEUE_VIEWPORT_HEIGHT) return 0;
   const topFade = clamp01(rowCenter / QUEUE_FADE_BAND);
@@ -24,7 +24,7 @@ export function rowOpacityByScroll(rowIndex: number, scrollY: number, active: bo
   return Math.max(0, base * 0.92);
 }
 
-export function rowScaleByScroll(rowIndex: number, scrollY: number, active: boolean): number {
+function rowScaleByScroll(rowIndex: number, scrollY: number, active: boolean): number {
   const rowCenter = rowIndex * QUEUE_ROW_HEIGHT + QUEUE_ROW_HEIGHT / 2 - scrollY;
   const center = QUEUE_VIEWPORT_HEIGHT / 2;
   const nearCenter = 1 - clamp01(Math.abs(rowCenter - center) / Math.max(1, center * 0.85));

@@ -6,7 +6,3 @@ export type MultipartForm = {
 export async function readMultipartForm(req: Request): Promise<MultipartForm> {
   return (await req.formData()) as unknown as MultipartForm;
 }
-
-export function readFormString(form: MultipartForm, name: string): string {
-  return String(form.get(name) ?? "").trim();
-}

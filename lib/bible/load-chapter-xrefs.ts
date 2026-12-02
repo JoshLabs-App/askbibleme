@@ -3,7 +3,6 @@ import { readPublicAssetText } from "@/lib/read-public-asset";
 import { getScriptureXrefDatabase } from "@/lib/bible/scripture-xref-db";
 import {
   isSafeStaticXrefBookId,
-  staticXrefsBookRelPath,
   staticXrefsBookUrlPath,
   type StaticXrefsBookFile,
 } from "@/lib/bible/static-xrefs-shape";

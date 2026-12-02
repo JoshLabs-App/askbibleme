@@ -42,7 +42,7 @@ function parseVerseKey(verseKey: string): VerseRef | null {
   };
 }
 
-export type WriteCuratedPrayerPoolResult = {
+type WriteCuratedPrayerPoolResult = {
   scopeId: string;
   verseCount: number;
   chunkCount: number;

@@ -1,18 +1,16 @@
 /** 与 App `HomeSceneThumb` / `HomeNatureScreen` 对齐的横向场景条尺寸 */
-export const HOME_SCENE_THUMB_SIZE = 64;
-export const HOME_SCENE_THUMB_GAP = 10;
-export const HOME_SCENE_THUMB_SLOT_PAD = 10;
-export const HOME_SCENE_THUMB_SLOT_WIDTH = HOME_SCENE_THUMB_SIZE + HOME_SCENE_THUMB_SLOT_PAD;
-export const HOME_SCENE_THUMB_STRIDE = HOME_SCENE_THUMB_SLOT_WIDTH + HOME_SCENE_THUMB_GAP;
-export const HOME_SCENE_STRIP_EDGE_PAD = 22;
+const HOME_SCENE_THUMB_SIZE = 64;
+const HOME_SCENE_THUMB_GAP = 10;
+const HOME_SCENE_THUMB_SLOT_PAD = 10;
+const HOME_SCENE_THUMB_SLOT_WIDTH = HOME_SCENE_THUMB_SIZE + HOME_SCENE_THUMB_SLOT_PAD;
+const HOME_SCENE_THUMB_STRIDE = HOME_SCENE_THUMB_SLOT_WIDTH + HOME_SCENE_THUMB_GAP;
+const HOME_SCENE_STRIP_EDGE_PAD = 22;
 
 export const AMBIENT_ICON_SIZE = 28;
-export const AMBIENT_ICON_GAP = 10;
+const AMBIENT_ICON_GAP = 10;
 
 /** 浮层 Tab 占位（与 App `SHELL_TAB_BAR_CLEARANCE` 一致） */
 export const NATURE_HOME_TAB_BAR_CLEARANCE_PX = 72;
-
-export const SCENE_LOOP_ALL_ID = "__askbible_all_scene_loop__";
 export const SCENE_LOOP_SWITCH_MS = 30 * 60 * 1000;
 
 export function homeSceneStripContentWidth(itemCount: number): number {

@@ -28,7 +28,7 @@ import { readVerseTextHighlightStore } from "@/lib/read/read-verse-text-highligh
 import { getScriptureListenTotalSec } from "@/lib/read/scripture-listen-totals-web";
 import { toLocalDateString } from "@/lib/read/local-date-string";
 
-export const ACHIEVEMENTS_LEDGER_KEY = "askbible-achievements-ledger-v1";
+const ACHIEVEMENTS_LEDGER_KEY = "askbible-achievements-ledger-v1";
 const MONTH_TAG_KEY = "askbible-achievements-month-tag";
 const MONTH_ANCHOR_KEY = "askbible-achievements-month-anchor";
 
@@ -435,16 +435,6 @@ export function noteChapterOpened(bookId: string, chapter: number): void {
       reason: "firstOpenOfDay",
     });
   }
-  refreshAchievements();
-}
-
-/** 读过 n 节经文（滚动经过即算，微反馈） */
-export function noteVersesRead(n: number): void {
-  if (!Number.isFinite(n) || n <= 0) return;
-  const s = state();
-  s.versesRead += n;
-  const base = n * MEDAL_XP.perVerseRead;
-  emitEvent({ kind: "xp", amount: base + addBonus(base), reason: "verses" });
   refreshAchievements();
 }
 

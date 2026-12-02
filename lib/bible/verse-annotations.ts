@@ -6,11 +6,9 @@ import {
 } from "@/lib/bible/golden-verse-theme-markers";
 
 /** SQLite `verse.flags` 保留扩展；金句展示见 `theme_repeat_count` + `MIN_GOLDEN_THEME_REPEAT_COUNT`。 */
-export const VERSE_FLAG_GOLDEN = 1;
+const VERSE_FLAG_GOLDEN = 1;
 
 export { MIN_GOLDEN_THEME_REPEAT_COUNT, verseShowsGoldenThemeMarker };
-
-export type VerseSpeechSpanKind = "divine" | "human";
 
 /** 存库 JSON：`[[start,end,kindCode],…]`，kindCode 1=神言 2=人话 */
 export type StoredSpeechSpanTuple = [number, number, 1 | 2];
@@ -19,11 +17,6 @@ export type VerseSpeechPart = { kind: SpeechHighlightKind; text: string };
 
 export function verseAnnotationKey(bookId: string, chapter: number, verse: number): string {
   return `${String(bookId).trim().toUpperCase()}:${chapter}:${verse}`;
-}
-
-/** @deprecated 请用 `theme_repeat_count` 与 `verseShowsGoldenThemeMarker`。 */
-export function isGoldenVerseFlag(flags: number): boolean {
-  return (flags & VERSE_FLAG_GOLDEN) !== 0;
 }
 
 export function encodeSpeechSpans(
@@ -40,7 +33,7 @@ export function encodeSpeechSpans(
   return tuples.length ? JSON.stringify(tuples) : "";
 }
 
-export function decodeSpeechSpans(raw: string | null | undefined): StoredSpeechSpanTuple[] {
+function decodeSpeechSpans(raw: string | null | undefined): StoredSpeechSpanTuple[] {
   const s = String(raw ?? "").trim();
   if (!s) return [];
   try {

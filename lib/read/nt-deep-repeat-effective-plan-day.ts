@@ -48,15 +48,6 @@ export function inferNtDeepRepeatAheadDays(
   return Math.max(0, fromProgress - calendarDay);
 }
 
-export function reconcileNtDeepRepeatAheadDays(
-  prefs: ReadingPlanPrefs,
-  _progress?: Partial<NtDeepRepeatReadingState> | null,
-  _now = new Date(),
-): ReadingPlanPrefs {
-  // Prefs win. Raising aheadDays from farther progress undoes「设为今日」after sync.
-  return prefs;
-}
-
 export function ntDeepRepeatPlanPointersEqual(
   a: NtDeepRepeatReadingState,
   b: NtDeepRepeatReadingState,

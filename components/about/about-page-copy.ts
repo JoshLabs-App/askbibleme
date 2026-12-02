@@ -9,7 +9,7 @@ export type AboutHighlight = {
   body: string;
 };
 
-export type AboutPageCopy = {
+type AboutPageCopy = {
   eyebrow: string;
   tagline: string;
   lead: string;

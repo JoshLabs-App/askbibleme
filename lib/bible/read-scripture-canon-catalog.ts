@@ -1,4 +1,3 @@
-import rawCanonCatalog from "@/data/bible/scripture_canon_catalog.json";
 import { scriptureBookNotes } from "@/lib/bible/scripture-book-notes";
 import { scriptureBooks } from "@/lib/bible/scripture-books";
 
@@ -18,7 +17,7 @@ export type ScriptureCanonCatalogSection = {
   books: ScriptureCanonCatalogBook[];
 };
 
-export type ScriptureCanonCatalogRoot = {
+type ScriptureCanonCatalogRoot = {
   version: number;
   sections: ScriptureCanonCatalogSection[];
 };
@@ -109,18 +108,3 @@ function normalizeSections(raw: RawSection[] | undefined): ScriptureCanonCatalog
   return sections.sort((a, b) => a.order - b.order);
 }
 
-function parseRoot(parsed: RawRoot | null | undefined): ScriptureCanonCatalogRoot {
-  if (!parsed?.sections || !Array.isArray(parsed.sections) || parsed.sections.length === 0) {
-    throw new Error("[scripture-canon-catalog] invalid root");
-  }
-  const version = typeof parsed.version === "number" && parsed.version >= 1 ? parsed.version : 1;
-  return {
-    version,
-    sections: normalizeSections(parsed.sections),
-  };
-}
-
-/** 读 `data/bible/scripture_canon_catalog.json` 并与 66 卷 / 书卷注释对齐（服务端）。 */
-export function readScriptureCanonCatalog(): ScriptureCanonCatalogRoot {
-  return parseRoot(rawCanonCatalog as RawRoot);
-}

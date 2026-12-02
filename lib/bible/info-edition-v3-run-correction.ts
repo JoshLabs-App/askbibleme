@@ -1,6 +1,5 @@
 import type { GenerationRole } from "@/lib/admin/generation-roles-types";
 import { createChatCompletion } from "@/lib/ai/openai-compatible";
-import { resolveAISettings } from "@/lib/ai/resolve-settings";
 import type { AISettings, ResolvedAISettings } from "@/lib/ai/types";
 import { infoEditionReaderMaxTokens } from "@/lib/bible/info-edition-reader-max-tokens";
 import {
@@ -12,7 +11,6 @@ import {
 import { validateInfoEditionOutput } from "@/lib/bible/info-edition-v1-output-validate";
 import { buildInfoEditionV3CorrectionMessages } from "@/lib/bible/info-edition-v3-correction-prompt";
 import {
-  correctionPhaseFromRoleId,
   INFO_EDITION_V3_CRITIQUE_ROLE_ID,
   INFO_EDITION_V3_REVISE_GUIDE_ROLE_ID,
   INFO_EDITION_V3_REVISE_INFO_ROLE_ID,
@@ -91,48 +89,7 @@ async function runV3Phase(
   return generationFromResult(opts.profile, opts.role, result);
 }
 
-/** 多 AI 并行：同时诊断已发布讲解版 V1 + 发现版 V2，只输出问题清单。 */
-export async function runInfoEditionV3CritiqueCompare(opts: {
-  source: InfoEditionV3ChapterSource;
-  profiles: CritiqueProfile[];
-  roles: GenerationRole[];
-  editorNotes?: string;
-}): Promise<InfoEditionV1Generation[]> {
-  const { source, profiles, roles, editorNotes = "" } = opts;
-  const critiqueRoles = roles.filter((r) => correctionPhaseFromRoleId(r.id) === "critique");
-  const generations: InfoEditionV1Generation[] = [];
-
-  for (const role of critiqueRoles) {
-    for (const profile of profiles) {
-      const resolved = resolveAISettings(profile.settings, { profileId: profile.id });
-      if ("error" in resolved) {
-        generations.push({
-          profileId: profile.id,
-          profileName: profile.name,
-          generationRoleId: role.id,
-          generationRoleLabel: role.label,
-          text: "",
-          charCount: 0,
-          error: resolved.error,
-        });
-        continue;
-      }
-
-      const gen = await runV3Phase("critique", {
-        source,
-        profile,
-        role,
-        settings: resolved,
-        editorNotes,
-      });
-      generations.push(gen);
-    }
-  }
-
-  return generations;
-}
-
-export type V3CorrectionPipelineResult = {
+type V3CorrectionPipelineResult = {
   bookId: string;
   chapter: number;
   critique: InfoEditionV1Generation;

@@ -1,6 +1,6 @@
 import type { ReadingPlanChapterRef } from "@/lib/read/reading-plan-chapter-queue";
 
-export const READING_PLAN_AUDIO_SESSION_KEY = "selah-reading-plan-audio-v1";
+const READING_PLAN_AUDIO_SESSION_KEY = "selah-reading-plan-audio-v1";
 
 export type ReadingPlanAudioSession = {
   version: 1;

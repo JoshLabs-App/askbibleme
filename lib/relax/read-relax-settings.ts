@@ -5,7 +5,7 @@ import type { RelaxSettingsV1 } from "./types";
 
 const DATA_FILE = "relax-settings.json";
 
-export function defaultRelaxSettings(): RelaxSettingsV1 {
+function defaultRelaxSettings(): RelaxSettingsV1 {
   return {
     version: 1,
     videoSrc: "",
@@ -18,7 +18,7 @@ function clampRate(n: number): number {
   return Math.min(4, Math.max(0.25, n));
 }
 
-export function parseRelaxSettings(raw: unknown): RelaxSettingsV1 {
+function parseRelaxSettings(raw: unknown): RelaxSettingsV1 {
   const d = defaultRelaxSettings();
   if (!raw || typeof raw !== "object") return d;
   const o = raw as Record<string, unknown>;

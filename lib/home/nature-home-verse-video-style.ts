@@ -4,13 +4,12 @@ import type { NatureHomeVerseTextEffectV1 } from "@/lib/home/nature-home-verse-a
 /** 与 App `HomeVerseOverlay` 淡入时长一致（淡出略短，见 `homeVerseFadeTiming.ts`） */
 export const NATURE_HOME_VERSE_FADE_MS = 800;
 
-export const NATURE_HOME_VERSE_BODY_PX = 18;
-export const NATURE_HOME_VERSE_REF_PX = 13;
+const NATURE_HOME_VERSE_BODY_PX = 18;
 
 type Tier = "body" | "ref";
 
 /** 镜像 App `verseTextStyle.ts` `effectShadow` → CSS `text-shadow` */
-export function natureHomeVerseVideoTextShadow(
+function natureHomeVerseVideoTextShadow(
   effect: NatureHomeVerseTextEffectV1,
   tier: Tier,
 ): string | undefined {

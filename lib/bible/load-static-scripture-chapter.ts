@@ -41,18 +41,6 @@ function parseBookFile(raw: string): StaticScriptureBookFile | null {
   }
 }
 
-async function readViaFs(cwd: string, translationId: string, bookId: string): Promise<string | null> {
-  try {
-    const [{ default: fs }, { default: path }] = await Promise.all([
-      import("node:fs/promises"),
-      import("node:path"),
-    ]);
-    const abs = path.join(cwd, staticScriptureBookRelPath(translationId, bookId));
-    return await fs.readFile(abs, "utf8");
-  } catch {
-    return null;
-  }
-}
 
 /**
  * 无 fs 时的同域取法。绝对地址只取显式配置；

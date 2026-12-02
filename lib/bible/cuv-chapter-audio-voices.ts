@@ -2,9 +2,9 @@ import { scriptureBooks, testamentForBookNumber } from "@/lib/bible/scripture-bo
 
 export type CuvChapterAudioVoiceId = "mandarin" | "teochew-nt";
 
-export const CUV_CHAPTER_AUDIO_VOICE_STORAGE_KEY = "selah-cuv-chapter-audio-voice-v1";
+const CUV_CHAPTER_AUDIO_VOICE_STORAGE_KEY = "selah-cuv-chapter-audio-voice-v1";
 
-export type CuvChapterAudioVoice = {
+type CuvChapterAudioVoice = {
   id: CuvChapterAudioVoiceId;
   labelKey: string;
   /** mandarin: full Bible audio when hosted; teochew-nt: NT only */

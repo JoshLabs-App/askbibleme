@@ -4,7 +4,7 @@ import { resolveLocalTodayReadingScopeKey } from "@/lib/read/today-reading-done"
 
 const STORAGE_KEY = "askbible-today-plan-scripture-resume-v1";
 
-export type TodayPlanScriptureResume = {
+type TodayPlanScriptureResume = {
   version: 1;
   scopeKey: string;
   bookId: string;
@@ -13,7 +13,7 @@ export type TodayPlanScriptureResume = {
   updatedAt: number;
 };
 
-export type TodayPlanScriptureStartTarget = {
+type TodayPlanScriptureStartTarget = {
   target: PlanChapterRef;
   startAtSec: number;
 };

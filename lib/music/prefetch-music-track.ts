@@ -15,7 +15,7 @@ function absoluteMusicUrl(src: string): string | null {
 }
 
 /** 播放时在后台预拉下一首（音频走 `<audio preload="metadata">` 预热分片头，分析 JSON 走同源 prefetch） */
-export function prefetchMusicTrackSrc(src: string | null | undefined): void {
+function prefetchMusicTrackSrc(src: string | null | undefined): void {
   if (typeof window === "undefined") return;
   const href = absoluteMusicUrl(src ?? "");
   if (!href || prefetchedMusicUrls.has(href)) return;

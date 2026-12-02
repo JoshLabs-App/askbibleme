@@ -9,14 +9,10 @@ import {
   type ReadingPlanPrefs,
 } from "@/lib/read/reading-plan-prefs";
 import {
-  advanceNtDeepRepeatOnePlanDay,
   jumpNtDeepRepeatProgressToPlanDay,
-  resetNtDeepRepeatToCalendarToday,
 } from "@/lib/read/nt-deep-repeat-progress";
 import {
-  advanceTripleLoopOnePlanDay,
   jumpTripleLoopProgressToPlanDay,
-  resetTripleLoopToCalendarToday,
 } from "@/lib/read/triple-loop-progress";
 import { flushMemberReadingSyncWebNow } from "@/lib/member-reading-sync/client/run-member-reading-sync-web";
 import {
@@ -54,68 +50,9 @@ export function resolveEffectiveReadingPlanDayIndex(
   return next;
 }
 
-export function canAdvanceReadingPlanOneDay(
-  prefs: ReadingPlanPrefs,
-  dayCount: number | undefined,
-  now = new Date(),
-): boolean {
-  if (isTripleLoopPlanId(prefs.planId) || isNtDeepRepeatPlanId(prefs.planId)) return true;
-  const count = dayCount ?? prefs.dayCount ?? 365;
-  if (!Number.isFinite(count) || count < 1) return false;
-  const calendarIndex = resolveReadingPlanDayIndex(prefs, count, now);
-  return calendarIndex + readAheadDays(prefs) < count - 1;
-}
 
 function notifyReadingPlanChangedWeb(): void {
   flushMemberReadingSyncWebNow("readingPlanPrefs");
-}
-
-export function advanceReadingPlanOneDay(now = new Date()): ReadingPlanPrefs {
-  const prefs = readEffectiveReadingPlanPrefs();
-  const dayCount = prefs.dayCount ?? 365;
-  if (!canAdvanceReadingPlanOneDay(prefs, dayCount, now)) return prefs;
-
-  const nextPrefs: ReadingPlanPrefs = {
-    ...prefs,
-    aheadDays: readAheadDays(prefs) + 1,
-    chosen: true,
-  };
-  writeReadingPlanPrefs(nextPrefs);
-
-  if (isTripleLoopPlanId(prefs.planId)) {
-    advanceTripleLoopOnePlanDay(now);
-  } else if (isNtDeepRepeatPlanId(prefs.planId)) {
-    advanceNtDeepRepeatOnePlanDay(now);
-  }
-
-  notifyReadingPlanChangedWeb();
-  return nextPrefs;
-}
-
-export function resetReadingPlanAheadToToday(now = new Date()): ReadingPlanPrefs {
-  const prefs = readEffectiveReadingPlanPrefs();
-  const isPointer = isTripleLoopPlanId(prefs.planId) || isNtDeepRepeatPlanId(prefs.planId);
-  if (readAheadDays(prefs) === 0 && !isPointer) {
-    return prefs;
-  }
-
-  const nextPrefs: ReadingPlanPrefs = { ...prefs, aheadDays: 0, chosen: true };
-  writeReadingPlanPrefs(nextPrefs);
-
-  if (isTripleLoopPlanId(prefs.planId)) {
-    resetTripleLoopToCalendarToday(now);
-  } else if (isNtDeepRepeatPlanId(prefs.planId)) {
-    resetNtDeepRepeatToCalendarToday(now);
-  }
-
-  notifyReadingPlanChangedWeb();
-  return nextPrefs;
-}
-
-export function stripAheadDaysFromPrefs(prefs: ReadingPlanPrefs): ReadingPlanPrefs {
-  if (readAheadDays(prefs) === 0) return prefs;
-  const { aheadDays: _omit, ...rest } = prefs;
-  return rest as ReadingPlanPrefs;
 }
 
 /** 将超前进度设为指定天数（0 = 日历今天）。 */

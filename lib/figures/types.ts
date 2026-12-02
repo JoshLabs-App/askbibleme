@@ -5,7 +5,7 @@ export type FigureScriptureRef = {
   verseEnd?: number;
 };
 
-export type FigureScriptureSubGroup = {
+type FigureScriptureSubGroup = {
   id: string;
   titleZh: string;
   titleEn?: string;
@@ -13,14 +13,14 @@ export type FigureScriptureSubGroup = {
   defaultExpanded?: boolean;
 };
 
-export type FigureReadWholeChapter = {
+type FigureReadWholeChapter = {
   bookId: string;
   chapter: number;
   labelZh: string;
   labelEn?: string;
 };
 
-export type FigureScriptureGroup = {
+type FigureScriptureGroup = {
   id: string;
   titleZh: string;
   titleEn?: string;
@@ -35,7 +35,7 @@ export type FigureScriptureGroup = {
 };
 
 /** 人物页末尾：贯穿一生的正统神学梳理（无经文块，默认展示） */
-export type FigureSynthesisSection = {
+type FigureSynthesisSection = {
   titleZh: string;
   titleEn?: string;
   introZh?: string;
@@ -44,43 +44,10 @@ export type FigureSynthesisSection = {
   pointsEn?: string[];
 };
 
-export type FigurePageContent = {
-  slug: string;
-  displayNameZh: string;
-  englishName: string;
-  periodLabelZh?: string;
-  periodLabelEn?: string;
-  primaryBookId: string;
-  introZh: string;
-  introEn?: string;
-  scriptureGroups: FigureScriptureGroup[];
-  synthesisSection?: FigureSynthesisSection;
-  relatedFigureSlugs?: string[];
-};
 
-export type FigureRegistryEntry = {
-  slug: string;
-  displayNameZh: string;
-  englishName: string;
-  primaryBookId: string;
-  periodLabelZh?: string;
-  periodLabelEn?: string;
-  contentPath: string;
-};
-
-export type FigureRegistry = {
-  schemaVersion: number;
-  figures: FigureRegistryEntry[];
-};
-
-export type FiguresBundle = {
-  schemaVersion: number;
-  contentVersion?: string;
-  figures: FigurePageContent[];
-};
 
 /** 人物在某一人生阶段的视觉设定,供场景配图 prompt 拼装与参考图使用 */
-export type FigureAppearanceStage = {
+type FigureAppearanceStage = {
   stageId: string;
   ageRangeLabelZh?: string;
   appearanceZh: string;
@@ -92,37 +59,9 @@ export type FigureAppearanceStage = {
   referenceImageAssetId?: string;
 };
 
-export type FigureVisualProfile = {
-  slug: string;
-  stages: FigureAppearanceStage[];
-};
 
-export type FigureVisualProfileBundle = {
-  schemaVersion: number;
-  profiles: FigureVisualProfile[];
-};
-
-export type SceneCharacterRef = {
+type SceneCharacterRef = {
   slug: string;
   stageId: string;
 };
 
-/** 一章拆解出的一格场景配图 */
-export type ChapterScene = {
-  order: number;
-  titleZh: string;
-  verseRef: FigureScriptureRef;
-  charactersInScene: SceneCharacterRef[];
-  settingZh: string;
-  /** 仅描述该场景独有的构图/动作,不重复风格与人物外貌(由 buildSceneImagePrompt 统一拼装) */
-  imagePrompt: string;
-  assetId?: string;
-  status: "draft" | "generated" | "approved";
-};
-
-export type ChapterSceneBundle = {
-  schemaVersion: number;
-  bookId: string;
-  chapter: number;
-  scenes: ChapterScene[];
-};

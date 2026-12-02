@@ -163,9 +163,6 @@ export function AppShellTopBar({
     !immersive && !hideTopShellInsetTime && (insetClockEnv || landscapeImmersive || showTopInsetTime);
   const { t } = useLocale();
   const onLight = tone === "onLight";
-  const iconBtn =
-    HIT +
-    (onLight ? " text-ink/85 hover:bg-ink/[0.06]" : " text-white/[0.9] hover:bg-white/[0.1]");
   const [navOpen, setNavOpen] = useState(false);
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [drawerEntered, setDrawerEntered] = useState(false);
@@ -176,9 +173,6 @@ export function AppShellTopBar({
     setBodyPortalReady(true);
   }, []);
 
-  const toggleNavMenu = useCallback(() => {
-    setNavOpen((o) => !o);
-  }, []);
 
   const closeNavMenu = useCallback(() => {
     setNavOpen(false);

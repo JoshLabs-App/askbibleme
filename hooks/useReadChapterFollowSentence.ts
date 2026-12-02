@@ -16,7 +16,7 @@ import { activeVerseProgressAt } from "@/lib/read/verse-timing-lookup";
 
 type VerseLike = { verse: number; text: string };
 
-export type ReadChapterFollow = {
+type ReadChapterFollow = {
   /** 当前正在读的节号；null = 没在跟读 */
   verse: number | null;
   /** 当前正在读的那一句在节正文里的字符区间（前闭后开） */

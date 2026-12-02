@@ -40,7 +40,7 @@ export type MedalDef = {
 
 export const MEDAL_CATALOG: MedalDef[] = medals.medals as MedalDef[];
 
-export const MEDAL_SEAL_FILES: string[] = medals.seals.files;
+const MEDAL_SEAL_FILES: string[] = medals.seals.files;
 
 /** 66 卷印章按正典顺序，第 n 卷（1 起）对应 MEDAL_SEAL_FILES[n - 1] */
 export function sealKeyForBookNumber(bookNumber: number): string | null {
@@ -48,10 +48,7 @@ export function sealKeyForBookNumber(bookNumber: number): string | null {
 }
 
 /** 勋章图在桶里的目录 */
-export const MEDAL_IMAGE_DIR = "medals/";
-
-/** 勋章图默认基址：`media` 角色内置表第一条（r2.dev），服务端渲染用这个 */
-export const MEDAL_IMAGE_BASE = `${endpointDefaultBase("media")}/${MEDAL_IMAGE_DIR}`;
+const MEDAL_IMAGE_DIR = "medals/";
 
 /** `mediaBase` 传 `useEndpointBase("media")` 的值（防封换线）；不传就是默认线路 */
 export function medalImageUrl(key: string, mediaBase: string = endpointDefaultBase("media")): string {

@@ -28,7 +28,7 @@ function clamp(raw: unknown): number {
   return nearest;
 }
 
-export function readHomeVerseAdvanceGapSec(): number {
+function readHomeVerseAdvanceGapSec(): number {
   if (typeof window === "undefined") return DEFAULT_GAP_SEC;
   if (!hydrated) {
     try {

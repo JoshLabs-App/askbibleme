@@ -1,13 +1,3 @@
-/**
- * 媒体控件图标（循环图标逐路径对齐安卓 `PlaybackDock.kt` 的 `RepeatGlyph`）。
- * 避免用 ▶ ⏸ Unicode，以免在 iOS/Android 上变成彩色 emoji。
- */
-const stroke = {
-  stroke: "currentColor",
-  strokeWidth: 2,
-  strokeLinecap: "round" as const,
-  strokeLinejoin: "round" as const,
-};
 
 /** 圆角楔形播放（24×24 视口）。 */
 export function IconPlay({ className }: { className?: string }) {
@@ -28,24 +18,6 @@ export function IconPause({ className }: { className?: string }) {
     <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
       <rect x="6.75" y="5.25" width="3.75" height="13.5" rx="1.875" ry="1.875" />
       <rect x="13.5" y="5.25" width="3.75" height="13.5" rx="1.875" ry="1.875" />
-    </svg>
-  );
-}
-
-/** 上一段 / 上一场景（竖条 + 向左三角） */
-export function IconSkipBack({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
-      <path d="M5 6.5v11M18.25 7l-7.25 5 7.25 5" {...stroke} />
-    </svg>
-  );
-}
-
-/** 下一段 / 下一场景（向右三角 + 竖条） */
-export function IconSkipForward({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
-      <path d="M19 6.5v11M5.75 7l7.25 5-7.25 5" {...stroke} />
     </svg>
   );
 }

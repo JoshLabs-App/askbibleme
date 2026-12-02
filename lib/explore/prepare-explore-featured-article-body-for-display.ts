@@ -4,7 +4,7 @@ import { linkifyExploreArticleScriptureRefsForLocale } from "@/lib/explore/linki
 import { splitExploreFeaturedArticleIntoSections } from "@/lib/explore/split-explore-featured-article-sections";
 import { stripExploreArticleBodyLeadHeading } from "@/lib/explore/strip-explore-article-body-lead-heading";
 
-export type PreparedExploreFeaturedArticleLocaleBlock = {
+type PreparedExploreFeaturedArticleLocaleBlock = {
   body: string;
   sections: ExploreFeaturedArticleSection[];
 };

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef } from "react";
 
-export type ReadBibleSettingsSelectOption = {
+type ReadBibleSettingsSelectOption = {
   id: string;
   label: string;
   shortLabel?: string;

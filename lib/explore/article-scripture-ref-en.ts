@@ -46,7 +46,7 @@ const BOOK_TOKENS = buildBookTokens();
 const BOOK_PATTERN = BOOK_TOKENS.map(({ token }) => escapeRegex(token)).join("|");
 const TOKEN_TO_ID = new Map(BOOK_TOKENS.map(({ token, bookId }) => [token, bookId]));
 
-export const EN_ARTICLE_SCRIPTURE_REF_RE = new RegExp(
+const EN_ARTICLE_SCRIPTURE_REF_RE = new RegExp(
   `(?:\\()?(${BOOK_PATTERN})\\s+(?:` +
     `(\\d+)\\s*[:：]\\s*([\\d]+(?:\\s*[–\\-—]\\s*\\d+)?(?:\\s*[,;]\\s*(?:\\d+\\s*[:：]\\s*)?\\d+(?:\\s*[–\\-—]\\s*\\d+)?)*)` +
     `|` +
@@ -55,7 +55,7 @@ export const EN_ARTICLE_SCRIPTURE_REF_RE = new RegExp(
   "g",
 );
 
-export function parseEnArticleScriptureRefMatch(
+function parseEnArticleScriptureRefMatch(
   full: string,
   bookName: string | undefined,
   chapterNum: string | undefined,

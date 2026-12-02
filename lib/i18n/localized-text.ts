@@ -7,12 +7,6 @@ import { toZhTwText } from "@/lib/i18n/zh-tw-text";
  */
 export type LocalizedField = string | { "zh-CN": string; en?: string };
 
-export function primaryLocaleText(field: LocalizedField | undefined | null): string {
-  if (field == null) return "";
-  if (typeof field === "string") return field.trim();
-  return (field["zh-CN"] ?? "").trim();
-}
-
 /**
  * - `zh-CN`：优先中文，缺则用英文。
  * - `zh-TW`：优先中文（简转繁），缺则用英文——与中文变体应优先中文而非英文的原则一致，避免繁体用户看到英文歌名/备注。

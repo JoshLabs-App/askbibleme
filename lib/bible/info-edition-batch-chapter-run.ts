@@ -7,7 +7,7 @@ import type { InfoEditionReaderVariant } from "@/lib/bible/info-edition-v1-publi
 import type { InfoEditionV1PublishedChapter } from "@/lib/bible/info-edition-v1-published-types";
 import type { ResolvedInfoEditionReaderTarget } from "@/lib/bible/info-edition-v1-reader-persistence";
 
-export type GenerateChapterWithValidationResult = {
+type GenerateChapterWithValidationResult = {
   ok: boolean;
   published: InfoEditionV1PublishedChapter | null;
   check: InfoEditionOutputValidation | null;
@@ -16,7 +16,7 @@ export type GenerateChapterWithValidationResult = {
   checkSummary?: string;
 };
 
-export function infoEditionBatchValidateRetries(): number {
+function infoEditionBatchValidateRetries(): number {
   const raw = process.env.INFO_EDITION_BATCH_VALIDATE_RETRIES?.trim();
   if (!raw) return 2;
   const n = Number(raw);

@@ -2,7 +2,6 @@
 
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import { useAppImmersive } from "@/components/app-shell/AppImmersiveProvider";
 import { isNatureHomeShellPath } from "@/components/home/HomeDockChromeContext";
 import { HomeShellFloatingRouteNav } from "@/components/home/HomeShellFloatingRouteNav";
 import {

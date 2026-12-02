@@ -5,9 +5,9 @@ import {
   infoEditionV3BatchStatePath,
 } from "@/lib/bible/info-edition-v3-batch-paths";
 
-export const INFO_EDITION_V3_BATCH_STATE_VERSION = 1 as const;
+const INFO_EDITION_V3_BATCH_STATE_VERSION = 1 as const;
 
-export type InfoEditionV3BatchChapterStatus = "ok" | "failed" | "skipped" | "partial";
+type InfoEditionV3BatchChapterStatus = "ok" | "failed" | "skipped" | "partial";
 
 export type InfoEditionV3BatchChapterRecord = {
   status: InfoEditionV3BatchChapterStatus;
@@ -19,14 +19,14 @@ export type InfoEditionV3BatchChapterRecord = {
   durationSec?: number;
 };
 
-export type InfoEditionV3BatchBookState = {
+type InfoEditionV3BatchBookState = {
   bookId: string;
   bookName: string;
   chapters: number;
   byChapter: Record<string, InfoEditionV3BatchChapterRecord>;
 };
 
-export type InfoEditionV3BatchState = {
+type InfoEditionV3BatchState = {
   version: typeof INFO_EDITION_V3_BATCH_STATE_VERSION;
   startedAt: string;
   updatedAt: string;
@@ -195,25 +195,4 @@ export function recomputeV3BatchStats(state: InfoEditionV3BatchState): void {
     }
   }
   state.stats = { ok, failed, skipped, partial };
-}
-
-export function countV3BatchProgress(
-  state: InfoEditionV3BatchState,
-  totalChapters: number,
-): {
-  totalTasks: number;
-  doneTasks: number;
-  percent: number;
-} {
-  const totalTasks = totalChapters;
-  let doneTasks = 0;
-  for (const book of Object.values(state.books)) {
-    for (const rec of Object.values(book.byChapter)) {
-      if (rec.status === "ok" || rec.status === "skipped" || rec.status === "partial" || rec.status === "failed") {
-        doneTasks += 1;
-      }
-    }
-  }
-  const percent = totalTasks > 0 ? Math.min(100, Math.round((doneTasks / totalTasks) * 100)) : 0;
-  return { totalTasks, doneTasks, percent };
 }

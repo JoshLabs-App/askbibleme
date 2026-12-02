@@ -1,18 +1,18 @@
 import type { YearsDaysEternityDocument } from "./years-days-eternity-types";
 
-export type ExploreModulesPrayerScenario = {
+type ExploreModulesPrayerScenario = {
   title: string;
   titleTw: string;
   titleEn: string;
   refs: string[];
 };
 
-export type ExploreModulesCategory = {
+type ExploreModulesCategory = {
   title: string;
   refs: string[];
 };
 
-export type ExploreModulesBiblicalLifespanEntry = {
+type ExploreModulesBiblicalLifespanEntry = {
   id: string;
   era: string;
   name: string;
@@ -25,7 +25,7 @@ export type ExploreModulesBiblicalLifespanEntry = {
   verseEnd?: number;
 };
 
-export type ExploreModulesYearDayCountScriptureRef = {
+type ExploreModulesYearDayCountScriptureRef = {
   bookId: string;
   chapter: number;
   verseStart: number;

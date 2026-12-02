@@ -5,11 +5,11 @@ import {
 import type { InfoEditionV1PublishedChapter } from "@/lib/bible/info-edition-v1-published-types";
 import type { ResolvedInfoEditionReaderTarget } from "@/lib/bible/info-edition-v1-reader-persistence";
 
-export type GenerateReaderChapterResult =
+type GenerateReaderChapterResult =
   | { ok: true; published: InfoEditionV1PublishedChapter }
   | { ok: false; error: string };
 
-export type GenerateInfoEditionReaderOpts = {
+type GenerateInfoEditionReaderOpts = {
   /** 与后台「讲解版投送」相同：仅 info 使用；guide 始终忽略 */
   descriptionRulesOverride?: string | null;
   translationIdOverride?: string | null;

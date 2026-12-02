@@ -10,11 +10,11 @@ import type { ReadingPlanBundle, ReadingPlanRegistry } from "@/lib/bible/reading
 const REL_REGISTRY = path.join("data", "bible-reading-plans", "registry.json");
 const REL_BUILT_DIR = path.join("data", "bible-reading-plans", "built");
 
-export function readingPlansRegistryPath(cwd: string): string {
+function readingPlansRegistryPath(cwd: string): string {
   return path.join(cwd, REL_REGISTRY);
 }
 
-export function readingPlanBundlePath(cwd: string, planId: string): string {
+function readingPlanBundlePath(cwd: string, planId: string): string {
   const safe = planId.replace(/[^a-z0-9_-]/gi, "");
   return path.join(cwd, REL_BUILT_DIR, `${safe}.json`);
 }
@@ -57,7 +57,7 @@ export function readReadingPlanRegistrySync(cwd: string): ReadingPlanRegistry | 
   }
 }
 
-export function readReadingPlanBundleSync(cwd: string, planId: string): ReadingPlanBundle | null {
+function readReadingPlanBundleSync(cwd: string, planId: string): ReadingPlanBundle | null {
   if (isTripleLoopPlanId(planId) || isNtDeepRepeatPlanId(planId)) return null;
   const p = readingPlanBundlePath(cwd, planId);
   try {

@@ -8,7 +8,7 @@ import {
   type HistoricalCreedItem,
 } from "./historical-creeds-content";
 
-export type MappedHistoricalCreedRow = HistoricalCreedItem & {
+type MappedHistoricalCreedRow = HistoricalCreedItem & {
   groupLabel: string;
   title: string;
   yearLeft: string;
@@ -31,7 +31,7 @@ function resolveCreedField(
 }
 
 /** 中文年份：451 → 451年；325–381 → 325–381年；已含「世纪」「年」则不改。 */
-export function formatHistoricalCreedYearLabel(label: string, locale: AppLocale): string {
+function formatHistoricalCreedYearLabel(label: string, locale: AppLocale): string {
   if (locale === "en") return label;
   const trimmed = label.trim();
   if (!trimmed || /世纪|年/.test(trimmed)) return label;
@@ -39,7 +39,7 @@ export function formatHistoricalCreedYearLabel(label: string, locale: AppLocale)
   return label;
 }
 
-export function resolveHistoricalCreedGroupLabel(
+function resolveHistoricalCreedGroupLabel(
   group: HistoricalCreedGroup,
   locale: AppLocale,
 ): string {
@@ -53,7 +53,7 @@ export function resolveHistoricalCreedGroupLabel(
   return locale === "en" ? entry.en : entry.zh;
 }
 
-export function mapHistoricalCreedRow(
+function mapHistoricalCreedRow(
   item: HistoricalCreedItem,
   locale: AppLocale,
   groupLabel: string,

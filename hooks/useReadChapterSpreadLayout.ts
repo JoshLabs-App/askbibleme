@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { isMobileModelActive, subscribeMobileModelChange } from "@/lib/shell/app-shell-portal-root";
 
 /** 读经章「书页」双栏：仅网站版章页，宽屏左经文 / 右讲解+发现；1:1 手机模型下对齐单栏移动阅读 */
-export const READ_CHAPTER_SPREAD_MEDIA = "(min-width: 1024px)";
+const READ_CHAPTER_SPREAD_MEDIA = "(min-width: 1024px)";
 
 function subscribe(onStoreChange: () => void): () => void {
   if (typeof window === "undefined") return () => {};

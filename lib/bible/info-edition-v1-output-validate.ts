@@ -1,7 +1,7 @@
 import { normalizeInfoEditionCompareMarkdown } from "@/lib/bible/info-edition-v1-format";
 import type { InfoEditionReaderVariant } from "@/lib/bible/info-edition-v1-publish";
 
-export type InfoEditionOutputCheck = {
+type InfoEditionOutputCheck = {
   id: string;
   level: "error" | "warn";
   message: string;

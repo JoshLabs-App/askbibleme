@@ -7,7 +7,7 @@ import type { ResolvedAISettings } from "@/lib/ai/types";
 import { INFO_EDITION_V1_PUBLISH_PROFILE_ID } from "@/lib/bible/info-edition-v1-publish";
 import type { CritiqueProfile } from "@/lib/bible/info-edition-v3-run-correction";
 
-export type ResolvedV3DeepSeek = {
+type ResolvedV3DeepSeek = {
   profile: CritiqueProfile;
   settings: ResolvedAISettings;
 };

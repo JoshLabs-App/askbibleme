@@ -10,8 +10,6 @@ export type NtDeepRepeatSegment = {
   ranges: NtDeepRepeatChapterRange[];
 };
 
-/** @deprecated 固定 30 天已弃用；节奏见 `nt-deep-repeat-pace.ts`（7 / 14 / 28 天）。 */
-export const NT_DEEP_REPEAT_SEGMENT_DAYS = 30;
 
 type CurriculumUnit = {
   bookIds: readonly string[];
@@ -41,7 +39,7 @@ const CURRICULUM_UNITS: CurriculumUnit[] = [
   { bookIds: ["REV"], segmentSizes: [5, 5, 5, 4, 3] },
 ];
 
-export const NT_DEEP_REPEAT_NT_BOOK_IDS: string[] = [
+const NT_DEEP_REPEAT_NT_BOOK_IDS: string[] = [
   ...new Set(CURRICULUM_UNITS.flatMap((u) => [...u.bookIds])),
 ];
 
@@ -103,10 +101,6 @@ function buildCurriculum(): NtDeepRepeatSegment[] {
 
 export const NT_DEEP_REPEAT_CURRICULUM: NtDeepRepeatSegment[] = buildCurriculum();
 
-/** @deprecated 一轮天数因节奏与开局日而异；见 `ntDeepRepeatOneCycleDays`。 */
-export const NT_DEEP_REPEAT_NT_CYCLE_DAYS =
-  NT_DEEP_REPEAT_CURRICULUM.length * NT_DEEP_REPEAT_SEGMENT_DAYS;
-
 const NT_START = scriptureBooks.findIndex((b) => b.bookId === "MAT");
 
 export const NT_DEEP_REPEAT_OT_BOOK_IDS: string[] =
@@ -121,17 +115,6 @@ export function getNtDeepRepeatSegment(index: number): NtDeepRepeatSegment | nul
 
 export function ntDeepRepeatSegmentPrimaryRange(segment: NtDeepRepeatSegment): NtDeepRepeatChapterRange {
   return segment.ranges[0]!;
-}
-
-export function ntDeepRepeatSegmentIncludesChapter(
-  segment: NtDeepRepeatSegment,
-  bookId: string,
-  chapter: number,
-): boolean {
-  const id = bookId.trim().toUpperCase();
-  return segment.ranges.some(
-    (r) => r.bookId === id && chapter >= r.startChapter && chapter <= r.endChapter,
-  );
 }
 
 export function ntDeepRepeatSegmentKey(segment: NtDeepRepeatSegment): string {

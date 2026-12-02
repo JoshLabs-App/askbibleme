@@ -7,9 +7,7 @@ import {
   AI_API_CONFIG_MASK,
   AI_API_CONFIG_VERSION,
   type AiApiConfigFile,
-  type AiApiConfigPublic,
   type AiApiConfigSlot,
-  type AiApiConfigSlotPublic,
   type StudioConnectionMeta,
   type StudioConnectionPublic,
 } from "@/lib/admin/ai-api-config-types";
@@ -56,7 +54,7 @@ function normalizeConnection(raw: unknown): StudioConnectionMeta | null {
   };
 }
 
-export function connectionsToPublic(
+function connectionsToPublic(
   connections: StudioConnectionMeta[],
   profileKeys: Record<string, string>,
   opts?: { source?: "studio" | "gateway"; forceHasKey?: boolean },
@@ -71,7 +69,7 @@ export function connectionsToPublic(
 }
 
 /** 已在后台配置密钥的网关（OpenAI / DeepSeek 等）→ 可加入 V1 多选 */
-export function buildGatewayConnections(file: AiApiConfigFile): StudioConnectionMeta[] {
+function buildGatewayConnections(file: AiApiConfigFile): StudioConnectionMeta[] {
   const syncedAt = new Date().toISOString();
   const out: StudioConnectionMeta[] = [];
   for (const slot of file.slots) {
@@ -104,42 +102,6 @@ export function listAllConnectionsPublic(file: AiApiConfigFile): StudioConnectio
   return dedupeByEndpoint([...gatewayPublic, ...studioPublic]);
 }
 
-function maskKey(key: string): string | null {
-  const k = key.trim();
-  if (!k) return null;
-  if (k.length <= 8) return AI_API_CONFIG_MASK;
-  return `${AI_API_CONFIG_MASK}${k.slice(-4)}`;
-}
-
-export function toPublicConfig(file: AiApiConfigFile): AiApiConfigPublic {
-  const slots: AiApiConfigSlotPublic[] = file.slots.map((s) => ({
-    id: s.id,
-    label: s.label,
-    hostContains: s.hostContains,
-    enabled: s.enabled,
-    hasKey: Boolean(s.apiKey.trim()),
-    maskedKey: maskKey(s.apiKey),
-  }));
-  const profileKeys: AiApiConfigPublic["profileKeys"] = {};
-  for (const [id, key] of Object.entries(file.profileKeys)) {
-    const k = String(key ?? "").trim();
-    profileKeys[id] = { hasKey: Boolean(k), maskedKey: maskKey(k) };
-  }
-  const studioConnections = file.studioConnections ?? [];
-  let connectionsSyncedAt: string | null = null;
-  for (const c of studioConnections) {
-    if (c.syncedAt && (!connectionsSyncedAt || c.syncedAt > connectionsSyncedAt)) {
-      connectionsSyncedAt = c.syncedAt;
-    }
-  }
-  return {
-    version: AI_API_CONFIG_VERSION,
-    slots,
-    profileKeys,
-    studioConnections: listAllConnectionsPublic(file),
-    connectionsSyncedAt,
-  };
-}
 
 function normalizeSlot(raw: unknown): AiApiConfigSlot | null {
   if (!raw || typeof raw !== "object") return null;
@@ -190,30 +152,6 @@ function normalizeFile(raw: unknown): AiApiConfigFile {
   };
 }
 
-export function writeStudioConnectionsSync(
-  cwd: string,
-  connections: Omit<StudioConnectionMeta, "syncedAt">[],
-): AiApiConfigFile {
-  const prev = readAiApiConfigSync(cwd);
-  const now = new Date().toISOString();
-  const studioConnections: StudioConnectionMeta[] = dedupeByEndpoint(
-    connections
-      .map((c) => ({
-        id: c.id.trim(),
-        name: c.name.trim() || c.id,
-        baseUrl: c.baseUrl.trim(),
-        model: c.model.trim(),
-      }))
-      .filter((c) => c.id && c.baseUrl),
-  ).map((c) => ({
-    ...c,
-    syncedAt: now,
-  }));
-  const next: AiApiConfigFile = { ...prev, studioConnections };
-  writeAiApiConfigSync(cwd, next);
-  return next;
-}
-
 export function readAiApiConfigSync(cwd: string): AiApiConfigFile {
   const file = absPath(cwd);
   if (!fs.existsSync(file)) return defaultFile();
@@ -224,15 +162,3 @@ export function readAiApiConfigSync(cwd: string): AiApiConfigFile {
   }
 }
 
-export function writeAiApiConfigSync(cwd: string, next: AiApiConfigFile): void {
-  const file = absPath(cwd);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const normalized = normalizeFile(next);
-  fs.writeFileSync(file, `${JSON.stringify(normalized, null, 2)}\n`, "utf8");
-}
-
-export function newAiApiSlotId(): string {
-  return `custom_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-}
-
-export const AI_API_CONFIG_REL = REL;

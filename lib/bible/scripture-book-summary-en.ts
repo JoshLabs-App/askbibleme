@@ -2,7 +2,7 @@ import type { AppLocale } from "@/lib/i18n/config";
 import { toZhTwText } from "@/lib/i18n/zh-tw-text";
 
 /** English one-line summaries for canon catalog (zh source in scripture-book-notes). */
-export const scriptureBookSummaryEn: Record<string, string> = {
+const scriptureBookSummaryEn: Record<string, string> = {
   GEN: "God creates the world, humanity falls, and God begins His covenant through Abraham's family.",
   EXO: "Through Moses, God delivers Israel from Egypt and makes a covenant with them.",
   LEV: "God teaches Israel how to worship Him and live a holy life.",

@@ -1,4 +1,3 @@
-import type { ExploreEntry } from "./exploreEntries";
 
 export type ExploreStagedEntry = {
   id: string;
@@ -17,7 +16,7 @@ export const EXPLORE_SCRIPTURE_POOL_ENTRY_IDS = [
   "scripture-pool-05",
 ] as const;
 
-export type ExploreScripturePoolEntryId = (typeof EXPLORE_SCRIPTURE_POOL_ENTRY_IDS)[number];
+type ExploreScripturePoolEntryId = (typeof EXPLORE_SCRIPTURE_POOL_ENTRY_IDS)[number];
 
 const SCRIPTURE_POOL_ID_SET = new Set<string>(EXPLORE_SCRIPTURE_POOL_ENTRY_IDS);
 
@@ -25,7 +24,7 @@ export function isExploreScripturePoolEntryId(id: string): id is ExploreScriptur
   return SCRIPTURE_POOL_ID_SET.has(id);
 }
 
-export const EXPLORE_STAGED_ENTRY_IDS = [
+const EXPLORE_STAGED_ENTRY_IDS = [
   "bible-maps",
   "historical-creeds",
   "history-timeline",
@@ -44,7 +43,7 @@ function stagedHref(id: string): `/explore/${string}` {
   return `/explore/${id}`;
 }
 
-export const EXPLORE_STAGED_ENTRIES: ExploreStagedEntry[] = [
+const EXPLORE_STAGED_ENTRIES: ExploreStagedEntry[] = [
   {
     id: "bible-maps",
     href: stagedHref("bible-maps"),
@@ -118,14 +117,4 @@ const STAGED_BY_ID = Object.fromEntries(
 export function getExploreStagedEntry(id: string): ExploreStagedEntry | undefined {
   if (!isExploreStagedEntryId(id)) return undefined;
   return STAGED_BY_ID[id];
-}
-
-export function asExploreEntryIconShape(entry: ExploreStagedEntry): ExploreEntry {
-  return {
-    id: entry.id,
-    href: entry.href,
-    iconSet: "material-community",
-    icon: entry.icon,
-    labelKey: entry.id,
-  };
 }

@@ -10,7 +10,7 @@ import type {
   LegacyFiguresTimelineBundle,
 } from "@/lib/legacy-figures-timeline-types";
 
-export function toLegacyFigureTimelineEntry(profile: LegacyFigureProfile): LegacyFigureTimelineEntry {
+function toLegacyFigureTimelineEntry(profile: LegacyFigureProfile): LegacyFigureTimelineEntry {
   return {
     id: profile.id,
     slug: profile.slug,
@@ -23,7 +23,7 @@ export function toLegacyFigureTimelineEntry(profile: LegacyFigureProfile): Legac
   };
 }
 
-export function buildLegacyFiguresTimelineBookRows(cwd = process.cwd()): LegacyFigureTimelineBookRow[] {
+function buildLegacyFiguresTimelineBookRows(cwd = process.cwd()): LegacyFigureTimelineBookRow[] {
   const profiles = buildLegacyFiguresForBookTable(cwd);
   return groupLegacyFiguresByBook(profiles)
     .filter((row) => row.figures.length > 0)

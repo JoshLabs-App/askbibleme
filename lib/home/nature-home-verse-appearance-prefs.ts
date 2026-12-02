@@ -1,6 +1,5 @@
 import type { GoldenVerseFontFamilyV1, GoldenVerseTextEffectV1 } from "@/lib/home-prayer-pools/types";
 import {
-  normalizeGoldenVerseFontFamily,
   normalizeGoldenVerseTextEffect,
 } from "@/lib/home-prayer-pools/golden-verse-normalize";
 import { NATURE_HOME_VERSE_TEXT_EFFECTS } from "@/lib/home/nature-home-verse-effects";
@@ -9,7 +8,7 @@ const STORAGE_KEY = "askbible-nature-home-verse-appearance-v1";
 const STORAGE_KEY_LEGACY = "selah-nature-home-verse-appearance-v1";
 
 /** 同标签页内自然首页经文外观变更（字体 / 字面） */
-export const NATURE_HOME_VERSE_APPEARANCE_UPDATED_EVENT = "selah:nature-home-verse-appearance-updated";
+const NATURE_HOME_VERSE_APPEARANCE_UPDATED_EVENT = "selah:nature-home-verse-appearance-updated";
 
 /** 金句字面 id + 自然首页专有「早期首页原版」；`bold` / `barStrip` 与 App `natureHomePrefs` 对齐 */
 export type NatureHomeVerseTextEffectV1 = GoldenVerseTextEffectV1 | "classic" | "bold" | "barStrip";
@@ -20,7 +19,7 @@ export type NatureHomeVerseAppearanceV1 = {
   textEffect: NatureHomeVerseTextEffectV1;
 };
 
-export function normalizeNatureHomeVerseTextEffect(raw: unknown): NatureHomeVerseTextEffectV1 {
+function normalizeNatureHomeVerseTextEffect(raw: unknown): NatureHomeVerseTextEffectV1 {
   if (raw === "classic" || raw === "bold" || raw === "barStrip") return raw;
   const normalized = normalizeGoldenVerseTextEffect(raw);
   if (NATURE_HOME_VERSE_TEXT_EFFECTS.includes(normalized as NatureHomeVerseTextEffectV1)) {

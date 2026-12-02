@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import {
   isValidExploreDisplayName,
-  normalizeExploreDisplayName,
 } from "@/lib/explore/explore-birth-year-prefs";
 
 type Props = {

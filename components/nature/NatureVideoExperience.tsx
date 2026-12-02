@@ -19,7 +19,6 @@ import {
 import { DEFAULT_BRAND_COLORS } from "@/lib/site-branding-colors";
 import {
   NATURE_HOME_TEXT_SCALE_DEFAULT_STEP_INDEX,
-  NATURE_HOME_TEXT_SCALE_STEPS,
   natureHomeTextScaleAtStep,
   readNatureHomeTextScaleStepIndex,
 } from "@/lib/home/nature-home-text-scale-prefs";
@@ -302,14 +301,6 @@ export function NatureVideoExperience({ initial, settingsRevision, shellRoot = "
     [],
   );
 
-  const onSelectLoopAll = useCallback(() => {
-    setLoopAllScenesEnabled(true);
-    writeNatureHomeLoopAllScenesEnabled(true);
-    if (!activeVideoId.trim() && sceneEntries.length > 0) {
-      const firstId = sceneEntries[0]?.id;
-      if (firstId) selectScene(firstId, { keepLoopMode: true });
-    }
-  }, [activeVideoId, sceneEntries, selectScene]);
 
   const onToggleAmbientSlot = useCallback((slotId: NatureAmbientSceneSlotId) => {
     setActiveAmbientSlotId((prev) => {

@@ -12,7 +12,7 @@ function translationLangFamily(language: string): "en" | "zh-hant" | "zh-hans" |
   return "other";
 }
 
-export function uiLocaleScriptureLangFamily(locale: AppLocale): "en" | "zh-hant" | "zh-hans" {
+function uiLocaleScriptureLangFamily(locale: AppLocale): "en" | "zh-hant" | "zh-hans" {
   if (locale === "en") return "en";
   if (locale === "zh-TW") return "zh-hant";
   return "zh-hans";
@@ -34,11 +34,11 @@ export function resolveReadChapterPrimaryTranslationId(
 
 export const READ_BIBLE_TRANSLATION_STORAGE_KEY = "selah_read_bible_translation_v1";
 
-export const READ_BIBLE_PRIMARY_TRANSLATION_COOKIE = "selah_read_primary_tid";
+const READ_BIBLE_PRIMARY_TRANSLATION_COOKIE = "selah_read_primary_tid";
 
-export const READ_BIBLE_CONTRAST_TRANSLATION_COOKIE = "selah_read_contrast_tid";
+const READ_BIBLE_CONTRAST_TRANSLATION_COOKIE = "selah_read_contrast_tid";
 
-export const READ_BIBLE_AUDIO_TRANSLATION_COOKIE = "selah_read_audio_tid";
+const READ_BIBLE_AUDIO_TRANSLATION_COOKIE = "selah_read_audio_tid";
 
 const COOKIE_MAX_AGE_SEC = 60 * 60 * 24 * 400;
 
@@ -52,7 +52,7 @@ export type ReadBibleTranslationPrefsV1 = {
   audioTranslationId: string | null;
 };
 
-export const DEFAULT_READ_BIBLE_TRANSLATION_PREFS: ReadBibleTranslationPrefsV1 = {
+const DEFAULT_READ_BIBLE_TRANSLATION_PREFS: ReadBibleTranslationPrefsV1 = {
   version: 1,
   primaryTranslationId: "cuv-simp",
   contrastTranslationIds: [],
@@ -89,7 +89,7 @@ export function resolveDefaultPrimaryTranslationId(
   );
 }
 
-export function normalizeReadBiblePrimaryTranslationId(
+function normalizeReadBiblePrimaryTranslationId(
   raw: unknown,
   index: BibleTranslationsIndex,
   locale?: AppLocale,
@@ -99,7 +99,7 @@ export function normalizeReadBiblePrimaryTranslationId(
   return s && allowedIds(index).has(s) ? s : fallback;
 }
 
-export function normalizeReadBibleContrastTranslationIds(
+function normalizeReadBibleContrastTranslationIds(
   raw: unknown,
   index: BibleTranslationsIndex,
   primaryId: string,
@@ -121,11 +121,6 @@ export function normalizeReadBibleContrastTranslationIds(
   return [single];
 }
 
-/** 首项对照（兼容旧 UI / Cookie 单值读取） */
-export function firstContrastTranslationId(prefs: ReadBibleTranslationPrefsV1): string | null {
-  return prefs.contrastTranslationIds[0] ?? null;
-}
-
 function parseContrastIdsFromCookie(raw: string | null | undefined): string[] {
   if (!raw?.trim()) return [];
   try {
@@ -139,7 +134,7 @@ function parseContrastIdsFromCookie(raw: string | null | undefined): string[] {
   }
 }
 
-export function parseReadBibleTranslationPrefs(
+function parseReadBibleTranslationPrefs(
   raw: string | null,
   index: BibleTranslationsIndex,
   locale?: AppLocale,
@@ -197,7 +192,7 @@ export function readReadBibleTranslationPrefsFromStorage(
   }
 }
 
-export function persistReadBibleTranslationCookies(prefs: ReadBibleTranslationPrefsV1): void {
+function persistReadBibleTranslationCookies(prefs: ReadBibleTranslationPrefsV1): void {
   if (typeof document === "undefined") return;
   try {
     const base = `path=/;max-age=${COOKIE_MAX_AGE_SEC};SameSite=Lax`;

@@ -8,7 +8,7 @@ import type { ScriptureVerseXrefs } from "@/lib/bible/scripture-xref-types";
  * 读一章不必把整库读进内存，也不需要 fs。
  */
 export const STATIC_XREFS_DIR_REL = "public/xrefs";
-export const STATIC_XREFS_URL_PREFIX = "/xrefs";
+const STATIC_XREFS_URL_PREFIX = "/xrefs";
 
 export type StaticXrefsBookFile = {
   /** 结构版本；改形状时读取端据此拒绝旧产物，而不是静默错读。 */

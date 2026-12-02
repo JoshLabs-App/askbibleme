@@ -12,7 +12,7 @@ import {
   type ParsedExploreRef,
 } from "@/lib/explore/explore-scripture-ref-parse";
 
-export type ExploreScriptureCategory = {
+type ExploreScriptureCategory = {
   title: string;
   titleTw?: string;
   titleEn?: string;

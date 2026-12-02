@@ -62,7 +62,7 @@ type ReadBibleReadSettingsContextValue = {
   chapterAudioTranslationId: string;
 };
 
-export const ReadBibleReadSettingsContext = createContext<ReadBibleReadSettingsContextValue | null>(null);
+const ReadBibleReadSettingsContext = createContext<ReadBibleReadSettingsContextValue | null>(null);
 
 function applyTypographyToDocument(prefs: ReadBibleTypographyPrefsV1) {
   const root = document.documentElement;

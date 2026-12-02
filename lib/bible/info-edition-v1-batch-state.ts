@@ -6,11 +6,11 @@ import {
   infoEditionBatchStatePath,
 } from "@/lib/bible/info-edition-batch-paths";
 
-export const INFO_EDITION_BATCH_STATE_VERSION = 1 as const;
+const INFO_EDITION_BATCH_STATE_VERSION = 1 as const;
 
-export type InfoEditionBatchChapterStatus = "ok" | "failed" | "skipped";
+type InfoEditionBatchChapterStatus = "ok" | "failed" | "skipped";
 
-export type InfoEditionBatchBookState = {
+type InfoEditionBatchBookState = {
   bookId: string;
   bookName: string;
   chapters: number;

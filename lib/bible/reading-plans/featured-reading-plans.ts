@@ -8,9 +8,9 @@ export function isFeaturedReadingPlanId(planId: string): boolean {
 }
 
 /** 目录页排序：轻松读经优先，其次正式研读。 */
-export const FEATURED_READING_PLAN_ORDER = [TRIPLE_LOOP_PLAN_ID, NT_DEEP_REPEAT_PLAN_ID] as const;
+const FEATURED_READING_PLAN_ORDER = [TRIPLE_LOOP_PLAN_ID, NT_DEEP_REPEAT_PLAN_ID] as const;
 
-export function compareReadingPlanCatalogOrder(
+function compareReadingPlanCatalogOrder(
   a: Pick<ReadingPlanRegistryEntry, "planId">,
   b: Pick<ReadingPlanRegistryEntry, "planId">,
 ): number {

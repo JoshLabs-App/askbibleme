@@ -4,14 +4,14 @@ const LEGACY_NUMERIC_TITLE_RE = /^\d{1,2}$/;
 
 type LocalizedTitle = string | { "zh-CN"?: string; en?: string };
 
-export type MusicCompanionTrackMergeInput = {
+type MusicCompanionTrackMergeInput = {
   id: string;
   title: LocalizedTitle;
   artist?: LocalizedTitle;
   analysisSrc?: string;
 };
 
-export type MusicCompanionStoreMergeInput = {
+type MusicCompanionStoreMergeInput = {
   audioTracks: MusicCompanionTrackMergeInput[];
 };
 

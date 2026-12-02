@@ -6,7 +6,7 @@ import type { NatureAmbientClipEntry, NatureVideoMixLayer } from "./types";
  */
 export const NATURE_VIDEO_AMBIENT_AUDIO_ENABLED = false;
 
-export type NatureAmbientPlaybackLayer = {
+type NatureAmbientPlaybackLayer = {
   layerId: string;
   src: string;
   volume: number;

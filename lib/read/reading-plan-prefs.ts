@@ -31,8 +31,8 @@ export type ReadingPlanPrefs = {
   selectedAt?: string;
 };
 
-export const READING_PLAN_PREFS_STORAGE_KEY = "askbible-reading-plan-prefs-v1";
-export const READING_PLAN_PREFS_STORAGE_KEY_LEGACY = "selah-reading-plan-prefs-v1";
+const READING_PLAN_PREFS_STORAGE_KEY = "askbible-reading-plan-prefs-v1";
+const READING_PLAN_PREFS_STORAGE_KEY_LEGACY = "selah-reading-plan-prefs-v1";
 
 export { READING_PLAN_EASTER_EPOCH_DATE } from "@/lib/read/reading-plan-epoch";
 export { getReadingPlanDaySinceEpoch } from "@/lib/read/reading-plan-epoch";
@@ -40,8 +40,7 @@ export { getReadingPlanDaySinceEpoch } from "@/lib/read/reading-plan-epoch";
 /** Implicit plan when the user has not chosen one in local storage. */
 export const DEFAULT_READING_PLAN_ID = TRIPLE_LOOP_PLAN_ID;
 export const DEFAULT_READING_PLAN_ANCHOR: ReadingPlanAnchor = "calendar-easter";
-export const DEFAULT_READING_PLAN_DAY_COUNT = TRIPLE_LOOP_PLAN_DAY_COUNT;
-export const DEFAULT_NT_DEEP_REPEAT_PACE: NtDeepRepeatPace = NT_DEEP_REPEAT_DEFAULT_PACE;
+const DEFAULT_READING_PLAN_DAY_COUNT = TRIPLE_LOOP_PLAN_DAY_COUNT;
 
 /**
  * `useSyncExternalStore` requires a stable snapshot reference when storage is unchanged.
@@ -103,11 +102,11 @@ export function localDaysBetween(from: string, to: string): number {
   return Math.round((b.getTime() - a.getTime()) / 86_400_000);
 }
 
-export function jan1OfYear(year: number): string {
+function jan1OfYear(year: number): string {
   return `${year}-01-01`;
 }
 
-export function parseReadingPlanPrefs(raw: string | null): ReadingPlanPrefs | null {
+function parseReadingPlanPrefs(raw: string | null): ReadingPlanPrefs | null {
   if (!raw) return null;
   try {
     const j = JSON.parse(raw) as ReadingPlanPrefs;

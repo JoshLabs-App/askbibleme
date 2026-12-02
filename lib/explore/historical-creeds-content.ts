@@ -25,13 +25,13 @@ export const HISTORICAL_CREED_GROUP_ORDER: HistoricalCreedGroup[] = [
 ];
 
 /** 普世大公信经「三信经」：使徒、尼西亚、迦克墩。 */
-export const CORE_ECUMENICAL_CREED_IDS = [
+const CORE_ECUMENICAL_CREED_IDS = [
   "apostles-creed",
   "nicene-creed",
   "chalcedonian-definition",
 ] as const;
 
-export type CoreEcumenicalCreedId = (typeof CORE_ECUMENICAL_CREED_IDS)[number];
+type CoreEcumenicalCreedId = (typeof CORE_ECUMENICAL_CREED_IDS)[number];
 
 export function isCoreEcumenicalCreed(id: string): id is CoreEcumenicalCreedId {
   return (CORE_ECUMENICAL_CREED_IDS as readonly string[]).includes(id);
@@ -237,5 +237,3 @@ export const HISTORICAL_CREEDS: HistoricalCreedItem[] = [
       "Some affirmed inerrancy yet relativized interpretation; the church needed clear principles for reading and preaching Scripture faithfully.",
   },
 ];
-
-export const HISTORICAL_CREEDS_BOTTOM_PAD = 140;

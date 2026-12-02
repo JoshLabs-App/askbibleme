@@ -1,9 +1,9 @@
 import { endpointBase } from "@/lib/endpoints";
 import { parseVerseKey } from "./parse-verse-key";
 
-export const GOLDEN_VERSE_AUDIO_SUBDIR = "golden-verses";
-export const GOLDEN_VERSE_WEBP_AUDIO_SUBDIR = "golden-verses-web-en";
-export const GOLDEN_VERSE_AUDIO_SUFFIX = "-32kbps.mp3";
+const GOLDEN_VERSE_AUDIO_SUBDIR = "golden-verses";
+const GOLDEN_VERSE_WEBP_AUDIO_SUBDIR = "golden-verses-web-en";
+const GOLDEN_VERSE_AUDIO_SUFFIX = "-32kbps.mp3";
 
 export type GoldenVerseAudioTranslationId = "cuv-simp" | "web-en";
 
@@ -28,7 +28,7 @@ export function buildGoldenVerseAudioRelativePath(
  * 与移动端共用的公开 R2 桶。域名走 `media` 角色的当前线路（防封换线，lib/endpoints），默认仍是 r2.dev。
  * `mediaBase` 由调用方传入（渲染里用 `useEndpointBase("media")`），不传就取当前线路。
  */
-export function goldenVerseAudioRemoteBaseUrl(mediaBase: string = endpointBase("media")): string {
+function goldenVerseAudioRemoteBaseUrl(mediaBase: string = endpointBase("media")): string {
   const fromEnv = process.env.NEXT_PUBLIC_GOLDEN_VERSE_AUDIO_BASE_URL?.trim();
   return (fromEnv || mediaBase).replace(/\/$/, "");
 }

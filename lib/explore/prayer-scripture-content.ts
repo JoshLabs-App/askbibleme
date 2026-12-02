@@ -7,12 +7,6 @@ type PrayerScenario = {
   refs: string[];
 };
 
-export function resolvePrayerScenarioTitle(scenario: PrayerScenario, locale: string): string {
-  if (locale === "en") return scenario.titleEn;
-  if (locale === "zh-TW") return scenario.titleTw;
-  return scenario.title;
-}
-
 export const PRAYER_SCRIPTURE_BOOK_ABBR_TO_ID: Record<string, string> = {
   创世记: "GEN",
   创: "GEN",

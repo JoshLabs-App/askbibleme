@@ -3,7 +3,7 @@ import { scriptureBooks } from "@/lib/bible/scripture-books";
 import raw from "@/data/bible/bible_book_history_eras.json";
 
 /** 与 `data/bible/bible_book_history_eras.json` 单条一致：bc 与 ce 二选一。 */
-export type BibleBookHistoryEraBook = {
+type BibleBookHistoryEraBook = {
   bookId: string;
   bc?: number;
   ce?: number;
@@ -64,9 +64,3 @@ if (process.env.NODE_ENV !== "production") {
     );
   }
 }
-
-export function getBibleBookHistoryEraBook(bookId: string): BibleBookHistoryEraBook | undefined {
-  return eraByBookId.get(String(bookId || "").trim().toUpperCase());
-}
-
-export const bibleBookHistoryEraVersion = root.version ?? 2;

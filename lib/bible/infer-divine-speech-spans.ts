@@ -5,19 +5,10 @@
  * 移动端副本：`apps/askbible-mobile/src/bible/infer-divine-speech-spans.ts`（改规则时请两处同步）。
  */
 
-export type DivineSpeechSpan = { start: number; end: number };
+type DivineSpeechSpan = { start: number; end: number };
 
-const PILOT_CHAPTERS: readonly { bookId: string; chapter: number }[] = [
-  { bookId: "GEN", chapter: 1 },
-  { bookId: "EXO", chapter: 20 },
-  { bookId: "JHN", chapter: 3 },
-];
 
-export function isDivineSpeechPilotChapter(bookId: string, chapter: number): boolean {
-  return PILOT_CHAPTERS.some((e) => e.bookId === bookId && e.chapter === chapter);
-}
-
-export type DivineSpeechInferContext = {
+type DivineSpeechInferContext = {
   translationId: string;
   bookId: string;
   chapter: number;
@@ -59,7 +50,7 @@ export function translationSupportsSpeechHighlight(translationId: string): boole
 
 export type SpeechHighlightKind = "plain" | "divine" | "human";
 
-export function inferDivineSpeechSpans(text: string, ctx: DivineSpeechInferContext): DivineSpeechSpan[] {
+function inferDivineSpeechSpans(text: string, ctx: DivineSpeechInferContext): DivineSpeechSpan[] {
   const loc = heuristicLocale(ctx.translationId);
   if (!loc) return [];
   const spans: DivineSpeechSpan[] = [];
@@ -75,26 +66,8 @@ export function inferDivineSpeechSpans(text: string, ctx: DivineSpeechInferConte
   return mergeDivineSpeechSpans(spans).filter((s) => s.start < s.end && s.end <= text.length);
 }
 
-/** 供 UI 切分渲染；`spans` 已为合并后的区间亦可。 */
-export function splitTextByDivineSpeechSpans(
-  text: string,
-  spans: readonly DivineSpeechSpan[],
-): Array<{ divine: boolean; text: string }> {
-  const merged = mergeDivineSpeechSpans([...spans]).filter((s) => s.start < s.end && s.end <= text.length);
-  if (!merged.length) return [{ divine: false, text }];
-  const parts: Array<{ divine: boolean; text: string }> = [];
-  let cur = 0;
-  for (const sp of merged) {
-    if (sp.start > cur) parts.push({ divine: false, text: text.slice(cur, sp.start) });
-    parts.push({ divine: true, text: text.slice(sp.start, sp.end) });
-    cur = sp.end;
-  }
-  if (cur < text.length) parts.push({ divine: false, text: text.slice(cur) });
-  return parts;
-}
-
 /** 经文中所有引号内对白（「」、"" 等），供与神言区间相减后标「人说话」。 */
-export function inferAllQuotedSpeechSpans(text: string, translationId: string): DivineSpeechSpan[] {
+function inferAllQuotedSpeechSpans(text: string, translationId: string): DivineSpeechSpan[] {
   const loc = heuristicLocale(translationId);
   if (!loc) return [];
   const spans = loc === "zh" ? zhAllQuotedSpans(text) : enAllQuotedSpans(text);
@@ -444,16 +417,3 @@ function enInnerSpanBalancedAsciiDoubleQuote(text: string, openIdx: number): Div
   return { start: openIdx + 1, end: k - 1 };
 }
 
-function enLeadingAsciiOrCurlyQuoteInnerSpan(text: string): DivineSpeechSpan | null {
-  let i = 0;
-  while (i < text.length && /\s/.test(text[i]!)) i++;
-  if (i >= text.length) return null;
-  const c = text[i]!;
-  if (c === "\u201c") {
-    const end = text.indexOf("\u201d", i + 1);
-    if (end === -1) return { start: i + 1, end: text.length };
-    return { start: i + 1, end: end };
-  }
-  if (c === '"') return enInnerSpanBalancedAsciiDoubleQuote(text, i);
-  return null;
-}

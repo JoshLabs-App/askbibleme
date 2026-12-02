@@ -1,6 +1,6 @@
-export type ShellMediaSessionWebKind = "music" | "scripture";
+type ShellMediaSessionWebKind = "music" | "scripture";
 
-export type ShellMediaSessionWebPayload = {
+type ShellMediaSessionWebPayload = {
   title: string;
   artist: string;
   album?: string;
@@ -11,7 +11,7 @@ export type ShellMediaSessionWebPayload = {
   kind: ShellMediaSessionWebKind;
 };
 
-export type ShellMediaSessionWebBridge = {
+type ShellMediaSessionWebBridge = {
   onPlay: () => void;
   onPause: () => void;
   onNext: () => void;

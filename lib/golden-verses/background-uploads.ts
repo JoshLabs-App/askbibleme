@@ -2,17 +2,17 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 
-export const GOLDEN_VERSE_BG_UPLOAD_URL_PREFIX = "/golden-verses/bg-uploads/";
+const GOLDEN_VERSE_BG_UPLOAD_URL_PREFIX = "/golden-verses/bg-uploads/";
 
-export const GOLDEN_VERSE_BG_ALLOWED_EXT = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif"]);
+const GOLDEN_VERSE_BG_ALLOWED_EXT = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif"]);
 
-export const GOLDEN_VERSE_BG_MAX_BYTES = 25 * 1024 * 1024;
+const GOLDEN_VERSE_BG_MAX_BYTES = 25 * 1024 * 1024;
 
 export function goldenVerseBgUploadsDir(cwd: string): string {
   return path.resolve(cwd, "public", "golden-verses", "bg-uploads");
 }
 
-export function extFromUploadName(name: string): string {
+function extFromUploadName(name: string): string {
   const n = name.toLowerCase();
   const i = n.lastIndexOf(".");
   if (i < 0) return "";
@@ -45,7 +45,7 @@ export type GoldenVerseBackgroundItem = {
   addedAt?: string;
 };
 
-export type SaveGoldenVerseBackgroundFileResult = {
+type SaveGoldenVerseBackgroundFileResult = {
   id: string;
   url: string;
   filename: string;

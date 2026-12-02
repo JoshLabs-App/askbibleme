@@ -1,6 +1,6 @@
 import type { VerseRef } from "@/lib/bible/verse-ref";
 
-export const SITE_VERSE_POOL_MAX_REFS = 240;
+const SITE_VERSE_POOL_MAX_REFS = 240;
 
 function verseRefKey(ref: VerseRef): string {
   const tid = ref.translationId?.trim() ?? "";

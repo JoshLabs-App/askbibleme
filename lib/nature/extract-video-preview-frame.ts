@@ -3,16 +3,16 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 /** 预览静图最长边上限（真 4K）；不放大低于此宽度的源 */
-export const NATURE_PREVIEW_FRAME_MAX_WIDTH = 3840;
+const NATURE_PREVIEW_FRAME_MAX_WIDTH = 3840;
 
-export type ExtractVideoPreviewFrameOptions = {
+type ExtractVideoPreviewFrameOptions = {
   /** 最长边上限，默认 3840；仅缩小、不放大 */
   maxWidth?: number;
   /** ffmpeg JPEG 质量 -q:v，2 更清晰，默认 2 */
   quality?: number;
 };
 
-export type ExtractVideoSquareThumbOptions = {
+type ExtractVideoSquareThumbOptions = {
   /** 正方形边长，默认 768 */
   size?: number;
   /** ffmpeg JPEG 质量 -q:v，2 更清晰，默认 3 */

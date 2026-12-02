@@ -250,7 +250,7 @@ function resolveReaderTargetRoleId(
 
 let asyncAssetCache: InfoEditionV1PublishedFile | null = null;
 
-export async function readInfoEditionV1PublishedAsync(cwd: string): Promise<InfoEditionV1PublishedFile> {
+async function readInfoEditionV1PublishedAsync(cwd: string): Promise<InfoEditionV1PublishedFile> {
   const syncFile = readInfoEditionV1PublishedSync(cwd);
   if (Object.keys(syncFile.chapters).length > 0) return syncFile;
   if (asyncAssetCache) return asyncAssetCache;

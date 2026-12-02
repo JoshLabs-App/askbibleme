@@ -10,7 +10,6 @@ import { isFeaturedReadingPlanId } from "@/lib/bible/reading-plans/featured-read
 import { stripReadingPlanHtml } from "@/lib/bible/reading-plans/strip-html-description";
 import {
   NT_DEEP_REPEAT_PACE_OPTIONS,
-  type NtDeepRepeatPace,
 } from "@/lib/bible/reading-plans/nt-deep-repeat-pace";
 import { exploreArticleHref } from "@/lib/explore/explore-featured-article-slugs";
 import {

@@ -7,14 +7,14 @@ import {
 
 const STORAGE_KEY = "selah-golden-verse-page-template-v1";
 
-export const GOLDEN_VERSE_PAGE_TEMPLATE_UPDATED_EVENT = "selah:golden-verse-page-template-updated";
+const GOLDEN_VERSE_PAGE_TEMPLATE_UPDATED_EVENT = "selah:golden-verse-page-template-updated";
 
-export type GoldenVersePageTemplatePrefsV1 = {
+type GoldenVersePageTemplatePrefsV1 = {
   version: 1;
   templateId: GoldenVersePageTemplateId;
 };
 
-export function readGoldenVersePageTemplatePrefs(
+function readGoldenVersePageTemplatePrefs(
   backgrounds: readonly GoldenVerseBackgroundItem[],
 ): GoldenVersePageTemplatePrefsV1 {
   const fallback: GoldenVersePageTemplatePrefsV1 = {

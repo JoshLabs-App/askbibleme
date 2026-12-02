@@ -35,7 +35,7 @@ export type TripleLoopReadingState = {
  * 存档里的状态字段是可选的（旧版本可能没写），但 `normalizeTripleLoopReadingState`
  * 的职责就是把它们补齐——返回类型说清楚这件事，调用方才不用在每个读取点再判一次空。
  */
-export type NormalizedTripleLoopReadingState = TripleLoopReadingState & {
+type NormalizedTripleLoopReadingState = TripleLoopReadingState & {
   chaptersReadKeys: TripleLoopChaptersReadKeys;
   chaptersRead: TripleLoopChaptersRead;
 };
@@ -125,15 +125,6 @@ export function normalizeTripleLoopReadingState(
   };
 }
 
-export function tripleLoopChapterUnitLabel(bookId: string): "章" | "篇" {
-  return bookId === "PSA" ? "篇" : "章";
-}
-
-export function formatTripleLoopReadingLine(bookId: string, chapter: number): string {
-  const name = bookMeta(bookId)?.bookName || bookId;
-  return `${name} ${chapter}`;
-}
-
 export function formatTripleLoopReadingLineVerbose(bookId: string, chapter: number): string {
   const name = bookMeta(bookId)?.bookName || bookId;
   if (bookId === "PSA") {
@@ -149,7 +140,7 @@ export function trackForBookId(bookId: string): TripleLoopTrack | null {
   return null;
 }
 
-export function advanceTripleLoopPointer(current: TripleLoopPointer, order: string[]): TripleLoopPointer {
+function advanceTripleLoopPointer(current: TripleLoopPointer, order: string[]): TripleLoopPointer {
   const meta = bookMeta(current.bookId);
   const idx = order.indexOf(current.bookId);
   const safeIdx = idx >= 0 ? idx : 0;
@@ -258,16 +249,6 @@ export function clipCoordinatedTripleLoopAheadToPlanDay(
     chaptersReadKeys: state.chaptersReadKeys,
     startedAt: state.startedAt,
   });
-}
-
-export function pointerMatchesTrack(
-  state: TripleLoopReadingState,
-  track: TripleLoopTrack,
-  bookId: string,
-  chapter: number,
-): boolean {
-  const p = state[track];
-  return p.bookId === bookId && p.chapter === chapter;
 }
 
 export function tripleLoopTrackTitle(track: TripleLoopTrack): string {

@@ -15,11 +15,11 @@ function isChunkValid(data: HomePrayerChunkV1): boolean {
   return data?.version === 1 && Array.isArray(data.verses);
 }
 
-export function manifestUrl(scopeId: string): string {
+function manifestUrl(scopeId: string): string {
   return `${HOME_PRAYER_POOL_PUBLIC_BASE}/${encodeURIComponent(scopeId)}/manifest.json`;
 }
 
-export function chunkUrl(scopeId: string, chunkIndex: number): string {
+function chunkUrl(scopeId: string, chunkIndex: number): string {
   return `${HOME_PRAYER_POOL_PUBLIC_BASE}/${encodeURIComponent(scopeId)}/chunk-${chunkIndex}.json`;
 }
 
@@ -34,7 +34,7 @@ export async function fetchHomePrayerManifest(scopeId: string): Promise<HomePray
   }
 }
 
-export async function fetchHomePrayerChunk(scopeId: string, chunkIndex: number): Promise<HomePrayerChunkV1 | null> {
+async function fetchHomePrayerChunk(scopeId: string, chunkIndex: number): Promise<HomePrayerChunkV1 | null> {
   try {
     const res = await fetch(chunkUrl(scopeId, chunkIndex), { cache: "force-cache" });
     if (!res.ok) return null;
@@ -45,7 +45,7 @@ export async function fetchHomePrayerChunk(scopeId: string, chunkIndex: number):
   }
 }
 
-export type VerseBodyRow = HomePrayerChunkVerseV1;
+type VerseBodyRow = HomePrayerChunkVerseV1;
 
 export type VerseBodyMap = Map<string, VerseBodyRow>;
 

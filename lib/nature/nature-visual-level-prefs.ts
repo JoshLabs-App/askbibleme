@@ -9,12 +9,7 @@ const STORAGE_KEY = "askbible-nature-visual-levels-v1";
 const STORAGE_KEY_LEGACY = "selah-nature-visual-levels-v1";
 
 /** 压暗 / 模糊：关（不选）+ 四档 极淡 / 微微 / 轻 / 深 */
-export type NatureVisualLevel = 0 | 1 | 2 | 3 | 4;
-
-export const NATURE_VISUAL_LEVELS: readonly NatureVisualLevel[] = [0, 1, 2, 3, 4];
-
-/** 设置面板四钮；关=不选中（再点已选档关闭） */
-export const NATURE_VISUAL_EFFECT_LEVELS: readonly NatureVisualLevel[] = [1, 2, 3, 4];
+type NatureVisualLevel = 0 | 1 | 2 | 3 | 4;
 
 /** 与 App `natureHomePrefs` `DIM_OPACITY` / `BLUR_PX` 一致 */
 const DIM_OPACITY: Record<NatureVisualLevel, number> = {
@@ -33,8 +28,8 @@ const BLUR_PX: Record<NatureVisualLevel, number> = {
   4: 15,
 };
 
-export const DEFAULT_DIM_LEVEL: NatureVisualLevel = 0;
-export const DEFAULT_BLUR_LEVEL: NatureVisualLevel = 0;
+const DEFAULT_DIM_LEVEL: NatureVisualLevel = 0;
+const DEFAULT_BLUR_LEVEL: NatureVisualLevel = 0;
 
 export type NatureVisualLevels = {
   dimLevel: NatureVisualLevel;
@@ -74,7 +69,7 @@ function levelFromLegacyBlur(blurPx: number): NatureVisualLevel {
   return 4;
 }
 
-export function mergeNatureVisualPrefs(
+function mergeNatureVisualPrefs(
   dimLevel: NatureVisualLevel,
   blurLevel: NatureVisualLevel,
 ): NatureSoftFocusPrefs {
@@ -157,15 +152,6 @@ export function writeNatureVisualLevels(levels: NatureVisualLevels): void {
   } catch {
     /* ignore */
   }
-}
-
-export function readNatureSoftFocusFromLevels(): NatureSoftFocusPrefs {
-  const { dimLevel, blurLevel } = readNatureVisualLevels();
-  return mergeNatureVisualPrefs(dimLevel, blurLevel);
-}
-
-export function isNatureSoftFocusActive(levels: NatureVisualLevels = readNatureVisualLevels()): boolean {
-  return levels.dimLevel > 0 || levels.blurLevel > 0;
 }
 
 export { NATURE_SOFT_FOCUS_DEFAULTS };

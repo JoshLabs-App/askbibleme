@@ -8,7 +8,7 @@ import {
 import { shellPlaybackUrlsEqual } from "@/lib/music-companion/shell-playback-storage";
 import type { MusicCompanionStore } from "@/lib/music-companion/types";
 
-export type ShellMusicEndedAction =
+type ShellMusicEndedAction =
   | { kind: "loop_same"; src: string }
   | { kind: "advance"; src: string }
   | { kind: "stop" };

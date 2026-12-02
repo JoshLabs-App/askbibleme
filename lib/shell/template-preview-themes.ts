@@ -31,15 +31,6 @@ function mainFillRgbComponents(pageCanvasHex: string): { r: number; g: number; b
   };
 }
 
-/**
- * 壳模板页 `main` 铺色：在 JS 里把 `pageCanvas` 略向白/黑偏一点得到 `rgb()`，
- * 避免 `color-mix()` 在部分 WebView 失效；渐变叠在其上才有稳定对比。
- */
-export function shellTemplateMainFillFromPageCanvas(pageCanvasHex: string): string {
-  const f = mainFillRgbComponents(pageCanvasHex);
-  return `rgb(${f.r},${f.g},${f.b})`;
-}
-
 function isLightPageCanvas(pageCanvasHex: string): boolean {
   const raw = parseHexRgb(pageCanvasHex) ?? parseHexRgb(DEFAULT_BRAND_COLORS.appDark)!;
   const lum = (raw.r * 299 + raw.g * 587 + raw.b * 114) / 1000;
@@ -185,16 +176,16 @@ export function shellChromeBottomLayerStyleForNatureVideoStage(
 }
 
 /** 壳主题色板：APP 只用羊皮纸这一套（其余 12 套预览主题随设计参考页一并删除，D-279）。 */
-export type ShellTemplatePreviewThemeId = "parchmentShell";
+type ShellTemplatePreviewThemeId = "parchmentShell";
 
-export type ShellTemplatePreviewTheme = {
+type ShellTemplatePreviewTheme = {
   id: ShellTemplatePreviewThemeId;
   /** 壳内浅色主区基准，与 `colors.appLight` 一致 */
   pageCanvas: string;
   colors: BrandColors;
 };
 
-export const SHELL_TEMPLATE_PREVIEW_THEMES: ShellTemplatePreviewTheme[] = [
+const SHELL_TEMPLATE_PREVIEW_THEMES: ShellTemplatePreviewTheme[] = [
   {
     id: "parchmentShell",
     pageCanvas: DEFAULT_BRAND_COLORS.canvas,
@@ -209,8 +200,4 @@ export function shellTemplatePreviewThemeById(id: ShellTemplatePreviewThemeId): 
 
 export function shellTemplatePreviewCssVars(theme: ShellTemplatePreviewTheme): Record<string, string> {
   return brandColorsToCssVars(theme.colors);
-}
-
-export function isShellTemplatePreviewThemeId(id: string): id is ShellTemplatePreviewThemeId {
-  return SHELL_TEMPLATE_PREVIEW_THEMES.some((t) => t.id === id);
 }

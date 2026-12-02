@@ -18,10 +18,6 @@ export const NATURE_AMBIENT_SCENE_SLOTS = [
 
 export type NatureAmbientSceneSlotId = (typeof NATURE_AMBIENT_SCENE_SLOTS)[number]["id"];
 
-export function natureAmbientSceneSlotLabel(id: string): string {
-  return NATURE_AMBIENT_SCENE_SLOTS.find((slot) => slot.id === id)?.label ?? id;
-}
-
 /** 与原生场景一致；只有用户已开启环境音时才跟随。 */
 export const SCENE_DEFAULT_AMBIENT: Record<string, NatureAmbientSceneSlotId> = {
   "9cc949f2-3c1d-49c0-8357-2dc1d32bd954": "scene-water",

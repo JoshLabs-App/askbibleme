@@ -6,7 +6,7 @@
  */
 
 /** 目前仅实现 openai-compatible；预留便于以后扩展其它协议 */
-export type AIProviderId = "openai-compatible";
+type AIProviderId = "openai-compatible";
 
 /** 一次实际调用所需的连接参数（无展示名；可由「连接配置」脱壳得到） */
 export type AISettings = {
@@ -25,13 +25,6 @@ export type AIConnectionProfile = AISettings & {
   name: string;
 };
 
-/** 持久化多组配置时的推荐结构（localStorage / 日后数据库） */
-export type AIProfilesBundle = {
-  version: 1;
-  activeProfileId: string | null;
-  profiles: AIConnectionProfile[];
-};
-
 /** 已解析、可向上游发起请求（baseUrl / model 必填；apiKey 可选） */
 export type ResolvedAISettings = AISettings & {
   baseUrl: string;
@@ -39,32 +32,14 @@ export type ResolvedAISettings = AISettings & {
   apiKey?: string;
 };
 
-/** 与 POST /api/ai/chat 对齐的请求体 */
-export type AIChatRequestBody = {
-  action: AssistantActionId;
-  context: AIChatContext;
-  /** 当前选中的连接；其它调用方也可只依赖环境变量 */
-  settings?: Partial<AISettings>;
-  /** 与 Studio 连接 id 对齐时，优先用后台 profileKeys 中的密钥 */
-  profileId?: string;
-};
-
 /** 右侧 Studio 对话的一条（不含前端专用 id） */
-export type DialogTurn = {
+type DialogTurn = {
   role: "user" | "assistant";
   content: string;
 };
 
-export type AIChatContext = {
-  docTitle: string;
-  docBody: string;
-  captureSnippet?: string;
-  panelDraft?: string;
-  /** studio_chat 必填；协作动作可选附带，便于模型理解刚才聊过什么 */
-  dialogMessages?: DialogTurn[];
-};
 
-export const ASSISTANT_ACTION_IDS = [
+const ASSISTANT_ACTION_IDS = [
   "studio_chat",
   "clarify_intent",
   "summarize_insight",
@@ -78,8 +53,3 @@ export const ASSISTANT_ACTION_IDS = [
   "suggest_next_focus",
 ] as const;
 
-export type AssistantActionId = (typeof ASSISTANT_ACTION_IDS)[number];
-
-export function isAssistantActionId(v: string): v is AssistantActionId {
-  return (ASSISTANT_ACTION_IDS as readonly string[]).includes(v);
-}

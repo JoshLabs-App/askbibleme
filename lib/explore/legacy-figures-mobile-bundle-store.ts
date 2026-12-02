@@ -8,7 +8,7 @@ import {
 
 const REL_BUNDLE = path.join("data", "legacy-figures-mobile.json");
 
-export function legacyFiguresMobileBundlePath(cwd: string): string {
+function legacyFiguresMobileBundlePath(cwd: string): string {
   return path.join(cwd, REL_BUNDLE);
 }
 

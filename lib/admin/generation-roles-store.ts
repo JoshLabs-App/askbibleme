@@ -1,7 +1,6 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
 import staticGenerationRoles from "@/data/admin/generation-roles.json";
 import {
   GENERATION_ROLE_BUILTIN_INFO_V1,
@@ -9,7 +8,6 @@ import {
   INFO_EDITION_V1_DEFAULT_SYSTEM,
   type GenerationRole,
   type GenerationRolesFile,
-  type GenerationRolesPublic,
 } from "@/lib/admin/generation-roles-types";
 import { infoEditionV4BuiltinRoles } from "@/lib/bible/info-edition-v4-generation-roles";
 
@@ -102,10 +100,6 @@ function normalizeFile(raw: unknown): GenerationRolesFile {
   };
 }
 
-export function newGenerationRoleId(): string {
-  return `role_${randomUUID().slice(0, 8)}`;
-}
-
 export function readGenerationRolesSync(cwd: string): GenerationRolesFile {
   if (cwd === process.cwd()) {
     return normalizeFile(staticGenerationRoles as unknown);
@@ -118,21 +112,6 @@ export function readGenerationRolesSync(cwd: string): GenerationRolesFile {
   } catch {
     return defaultFile();
   }
-}
-
-export function writeGenerationRolesSync(cwd: string, file: GenerationRolesFile): void {
-  const normalized = normalizeFile(file);
-  const dir = path.dirname(absPath(cwd));
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(absPath(cwd), `${JSON.stringify(normalized, null, 2)}\n`, "utf8");
-}
-
-export function toPublicRoles(file: GenerationRolesFile): GenerationRolesPublic {
-  return {
-    version: file.version,
-    defaultRoleId: file.defaultRoleId,
-    roles: file.roles.map((r) => ({ ...r })),
-  };
 }
 
 export function resolveGenerationRole(

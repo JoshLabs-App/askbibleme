@@ -3,7 +3,7 @@ import { getScriptureBookDisplayName } from "@/lib/bible/scripture-book-display-
 import { readTranslationsIndexSync } from "@/lib/bible/translations-store";
 import type { AppLocale } from "@/lib/i18n/config";
 
-export const READ_HOME_VERSE_ROTATION = [
+const READ_HOME_VERSE_ROTATION = [
   { bookId: "JHN", chapter: 3, verse: 16 },
   { bookId: "LUK", chapter: 19, verse: 10 },
   { bookId: "1TI", chapter: 1, verse: 15 },

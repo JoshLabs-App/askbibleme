@@ -27,9 +27,9 @@ export type HomeVersePoolMenuScopeId =
 /** 首页默认全量池；不再用 curated700 当「未解锁降级池」。 */
 export const DEFAULT_HOME_VERSE_POOL_MENU_SCOPE: HomeVersePoolMenuScopeId = "repeatGe5All";
 
-export const THEME_REPEAT_GE5_MENU_MIN_COUNT = DEFAULT_THEME_REPEAT_MIN_COUNT;
+const THEME_REPEAT_GE5_MENU_MIN_COUNT = DEFAULT_THEME_REPEAT_MIN_COUNT;
 
-export const THEME_REPEAT_GE5_POOL_SCOPE_ID = themeRepeatPoolScopeId(THEME_REPEAT_GE5_MENU_MIN_COUNT);
+const THEME_REPEAT_GE5_POOL_SCOPE_ID = themeRepeatPoolScopeId(THEME_REPEAT_GE5_MENU_MIN_COUNT);
 
 const BOOK_SCOPE_PREFIX = "repeatGe5Book:" as const;
 
@@ -121,7 +121,7 @@ function appendCount(label: string, count: number, locale: AppLocale): string {
   return locale === "en" ? `${label} (${count})` : `${label}（${count}）`;
 }
 
-export function menuScopeVerseCount(menuScope: HomeVersePoolMenuScopeId): number {
+function menuScopeVerseCount(menuScope: HomeVersePoolMenuScopeId): number {
   if (menuScope === "curated700") return HOME_VERSE_POOL_MENU_COUNTS.curated700;
   if (menuScope === "repeatGe5All") return HOME_VERSE_POOL_MENU_COUNTS.repeatGe5All;
   if (menuScope === "repeatGe5Old") return HOME_VERSE_POOL_MENU_COUNTS.repeatGe5Old;
@@ -177,35 +177,12 @@ export function resolveHomeVersePoolMenuLabel(
   return resolveHomeVersePoolMenuLabel(DEFAULT_HOME_VERSE_POOL_MENU_SCOPE, locale);
 }
 
-export type HomeVersePoolMenuRow =
+type HomeVersePoolMenuRow =
   | { kind: "header"; label: string }
   | { kind: "option"; scopeId: HomeVersePoolMenuScopeId; label: string; indent?: 1 };
 
-export function buildHomeVersePoolMenuRows(locale: AppLocale): HomeVersePoolMenuRow[] {
-  const rows: HomeVersePoolMenuRow[] = [
-    { kind: "option", scopeId: "repeatGe5All", label: resolveHomeVersePoolMenuLabel("repeatGe5All", locale) },
-    { kind: "header", label: localizeMenuText(locale, "新约") },
-    { kind: "option", scopeId: "repeatGe5New", label: resolveHomeVersePoolMenuLabel("repeatGe5New", locale) },
-  ];
-  appendGroupedScopeRow(rows, locale, "repeatGe5Gospels");
-  appendGroupedScopeRow(rows, locale, "repeatGe5Epistles");
-  rows.push({ kind: "header", label: localizeMenuText(locale, "旧约") });
-  rows.push({ kind: "option", scopeId: "repeatGe5Old", label: resolveHomeVersePoolMenuLabel("repeatGe5Old", locale) });
-  appendGroupedScopeRow(rows, locale, "repeatGe5Pentateuch");
-  appendGroupedScopeRow(rows, locale, "repeatGe5Wisdom");
-  appendGroupedScopeRow(rows, locale, "repeatGe5OldOther");
-  return rows;
-}
 
-function appendGroupedScopeRow(
-  rows: HomeVersePoolMenuRow[],
-  locale: AppLocale,
-  groupedScope: HomeVersePoolMenuScopeId,
-): void {
-  rows.push({ kind: "option", scopeId: groupedScope, label: resolveHomeVersePoolMenuLabel(groupedScope, locale), indent: 1 });
-}
-
-export function bookIdFromMenuScope(menuScope: HomeVersePoolMenuScopeId): string | null {
+function bookIdFromMenuScope(menuScope: HomeVersePoolMenuScopeId): string | null {
   if (!menuScope.startsWith(BOOK_SCOPE_PREFIX)) return null;
   return menuScope.slice(BOOK_SCOPE_PREFIX.length).toUpperCase();
 }

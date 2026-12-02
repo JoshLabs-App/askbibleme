@@ -1,7 +1,6 @@
 import { isTripleLoopPlanId } from "@/lib/bible/reading-plans/triple-loop-plan";
 import {
   buildReadingPlanChapterQueue,
-  indexInReadingPlanQueue,
   type ReadingPlanChapterRef,
 } from "@/lib/read/reading-plan-chapter-queue";
 import {
@@ -15,7 +14,7 @@ import {
 } from "@/lib/read/reading-plan-prefs";
 import { loadTodayReadingPlanPayload } from "@/lib/read/today-reading-plan-payload";
 
-export type TodayReadingAudioStart = {
+type TodayReadingAudioStart = {
   first: ReadingPlanChapterRef;
   session: ReadingPlanAudioSession;
   queue: ReadingPlanChapterRef[];
@@ -51,15 +50,4 @@ export async function prepareTodayReadingAudioSessionFromStart(
   if (!start) return null;
   writeReadingPlanAudioSession(start.session);
   return start;
-}
-
-export function nextChapterInTodayReadingQueue(
-  queue: readonly ReadingPlanChapterRef[],
-  bookId: string,
-  chapter: number,
-): ReadingPlanChapterRef | null {
-  if (queue.length <= 1) return null;
-  const idx = indexInReadingPlanQueue(queue, bookId, chapter);
-  if (idx < 0) return null;
-  return queue[(idx + 1) % queue.length] ?? null;
 }

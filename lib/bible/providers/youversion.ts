@@ -25,7 +25,7 @@ const YOUVERSION_LICENSED_VERSION_IDS = new Set<string>([
   "36", "43", "3354", "1392", "312",
 ]);
 
-export function youVersionVersionIsLicensed(versionId: string): boolean {
+function youVersionVersionIsLicensed(versionId: string): boolean {
   return YOUVERSION_LICENSED_VERSION_IDS.has(String(versionId || "").trim());
 }
 

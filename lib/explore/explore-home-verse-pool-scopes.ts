@@ -33,21 +33,6 @@ export type HomeVersePoolScopeId =
   | "prayer_scripture"
   | "all";
 
-export type HomeVersePoolScopeOption = {
-  id: HomeVersePoolScopeId;
-  labelZh: string;
-  labelEn: string;
-};
-
-export const HOME_VERSE_POOL_SCOPE_OPTIONS: HomeVersePoolScopeOption[] = [
-  { id: "all", labelZh: "全部", labelEn: "All" },
-  { id: "comprehensive", labelZh: "综合", labelEn: "Comprehensive" },
-  { id: "praise_worship", labelZh: "赞美敬拜", labelEn: "Praise & Worship" },
-  { id: "word_of_god", labelZh: "话语之光", labelEn: "Word of God" },
-  { id: "years_days_eternity", labelZh: "年日与永恒", labelEn: "Years, Days & Eternity" },
-  { id: "narrow_gate", labelZh: "窄门之路", labelEn: "Narrow Gate" },
-  { id: "prayer_scripture", labelZh: "祷告与经文", labelEn: "Prayer & Scripture" },
-];
 
 export const DEFAULT_HOME_VERSE_POOL_SCOPE: HomeVersePoolScopeId = "all";
 
@@ -252,10 +237,6 @@ export function homeVersePoolAllPriority(verseKey: string): number {
   return allPriorityLookup.get(verseKey) ?? 9999;
 }
 
-export function homeVersePoolPrayerPriority(verseKey: string): number {
-  return prayerPriorityLookup.get(verseKey) ?? 9999;
-}
-
 export const HOME_VERSE_POOL_SCOPE_KEYS: Record<HomeVersePoolScopeId, Set<string>> = {
   comprehensive: comprehensiveKeys,
   praise_worship: praiseWorshipKeys,
@@ -268,18 +249,6 @@ export const HOME_VERSE_POOL_SCOPE_KEYS: Record<HomeVersePoolScopeId, Set<string
 
 export function isHomeVersePoolScopeId(v: string): v is HomeVersePoolScopeId {
   return v in HOME_VERSE_POOL_SCOPE_KEYS;
-}
-
-export function getHomeVersePoolScopeVerseCount(scopeId: HomeVersePoolScopeId): number {
-  return HOME_VERSE_POOL_SCOPE_KEYS[scopeId].size;
-}
-
-export function appendHomeVersePoolScopeCount(
-  label: string,
-  count: number,
-  locale: "en" | "zh-CN" | "zh-TW",
-): string {
-  return locale === "en" ? `${label} (${count})` : `${label}（${count}）`;
 }
 
 /** 用户菜单「主页经文池」：默认池展示文案。 */

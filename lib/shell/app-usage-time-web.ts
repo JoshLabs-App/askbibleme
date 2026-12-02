@@ -59,19 +59,6 @@ function schedulePersist(): void {
   }, 2500);
 }
 
-export function subscribeAppUsageTime(onStore: () => void): () => void {
-  hydrate();
-  listeners.add(onStore);
-  return () => {
-    listeners.delete(onStore);
-  };
-}
-
-export function getAppUsageTotalSec(): number {
-  hydrate();
-  return Math.floor(cachedTotalSec + liveSessionSec());
-}
-
 export function clearAppUsageTimeForAccountSwitch(): void {
   if (persistTimer) clearTimeout(persistTimer);
   persistTimer = null;
@@ -87,14 +74,14 @@ export function clearAppUsageTimeForAccountSwitch(): void {
   emit();
 }
 
-export function noteAppUsageForeground(): void {
+function noteAppUsageForeground(): void {
   hydrate();
   if (sessionStartedAtMs != null) return;
   sessionStartedAtMs = Date.now();
   emit();
 }
 
-export function noteAppUsageBackground(): void {
+function noteAppUsageBackground(): void {
   if (sessionStartedAtMs == null) return;
   cachedTotalSec += liveSessionSec();
   sessionStartedAtMs = null;
@@ -102,30 +89,13 @@ export function noteAppUsageBackground(): void {
   schedulePersist();
 }
 
-export function flushAppUsageTick(): void {
+function flushAppUsageTick(): void {
   if (sessionStartedAtMs == null) return;
   const now = Date.now();
   cachedTotalSec += Math.max(0, (now - sessionStartedAtMs) / 1000);
   sessionStartedAtMs = now;
   emit();
   schedulePersist();
-}
-
-export function formatAppUsageDuration(totalSec: number, locale: string): string {
-  const sec = Math.max(0, Math.floor(totalSec));
-  const hours = Math.floor(sec / 3600);
-  const minutes = Math.floor((sec % 3600) / 60);
-  const seconds = sec % 60;
-  if (locale === "en") {
-    if (hours <= 0 && minutes <= 0) return `${seconds} sec`;
-    if (hours <= 0) return minutes > 0 && seconds === 0 ? `${minutes} min` : `${minutes} min ${seconds} sec`;
-    if (minutes <= 0) return `${hours} hr`;
-    return `${hours} hr ${minutes} min`;
-  }
-  if (hours <= 0 && minutes <= 0) return `${seconds} 秒`;
-  if (hours <= 0) return seconds === 0 ? `${minutes} 分钟` : `${minutes} 分 ${seconds} 秒`;
-  if (minutes <= 0) return `${hours} 小时`;
-  return `${hours} 小时 ${minutes} 分钟`;
 }
 
 if (typeof window !== "undefined") {

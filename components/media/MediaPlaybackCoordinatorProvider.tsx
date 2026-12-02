@@ -16,7 +16,7 @@ import type { MediaPlaybackPolicyTier } from "@/lib/media/media-playback-policy"
 
 type VideoGetter = () => HTMLVideoElement | null;
 
-export type MediaPlaybackCoordinatorValue = {
+type MediaPlaybackCoordinatorValue = {
   policy: MediaPlaybackPolicyTier;
   /** 电视 + 壳层音乐在播/将播：背景改静图，卸载视频解码器 */
   shellAudioBlocksVideo: boolean;

@@ -12,9 +12,7 @@ import {
 } from "@/lib/bible/kjv-chapter-audio-url";
 
 export const WEB_CHAPTER_AUDIO_SUBDIR = "web-en";
-export const BLM_ES_CHAPTER_AUDIO_SUBDIR = "blm-es";
-export const BLM_ES_CHAPTER_AUDIO_REMOTE_BASE = "https://ebible.org/spablm/mp3";
-export const KJV_CHAPTER_AUDIO_SUBDIR = "kjv";
+const BLM_ES_CHAPTER_AUDIO_REMOTE_BASE = "https://ebible.org/spablm/mp3";
 export { KJV_CHAPTER_AUDIO_REMOTE_BASE };
 
 const BLM_ES_CANONICAL_ALIAS: Record<string, string> = {

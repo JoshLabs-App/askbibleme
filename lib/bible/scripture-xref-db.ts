@@ -26,14 +26,3 @@ export async function getScriptureXrefDatabase(cwd: string): Promise<Database | 
   cache = { mtimeMs: st.mtimeMs, db };
   return db;
 }
-
-export function invalidateScriptureXrefCache(): void {
-  if (cache) {
-    try {
-      cache.db.close();
-    } catch {
-      /* ignore */
-    }
-    cache = null;
-  }
-}

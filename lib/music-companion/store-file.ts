@@ -20,7 +20,7 @@ const MAX_ITEMS = 300;
 
 const ID_RE = /^[a-zA-Z0-9_-]{1,64}$/;
 
-export function defaultMusicCompanionStore(): MusicCompanionStore {
+function defaultMusicCompanionStore(): MusicCompanionStore {
   return {
     version: 1,
     audioTracks: [
@@ -270,7 +270,7 @@ export function parseAndValidateMusicStore(raw: unknown): MusicCompanionStore {
   };
 }
 
-export function musicCompanionDataPath(cwd: string): string {
+function musicCompanionDataPath(cwd: string): string {
   return path.resolve(cwd, "data", DATA_FILE);
 }
 

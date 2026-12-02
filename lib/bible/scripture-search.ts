@@ -25,18 +25,6 @@ export type ScriptureSearchScope = "all" | ScriptureTestament | "chapter";
 
 export const DEFAULT_SCRIPTURE_SEARCH_SCOPE: ScriptureSearchScope = "all";
 
-/** 关键词搜索时在 SQL 中追加 `AND book_id IN (...)` */
-export function scriptureSearchScopeSqlFilter(scope: ScriptureSearchScope): {
-  sql: string;
-  params: string[];
-} {
-  if (scope === "all" || scope === "chapter") return { sql: "", params: [] };
-  const ids = scriptureBooks
-    .filter((b) => testamentForBookNumber(b.bookNumber) === scope)
-    .map((b) => b.bookId);
-  return { sql: ` AND book_id IN (${ids.map(() => "?").join(",")})`, params: ids };
-}
-
 export function isBookInScriptureSearchScope(bookId: string, scope: ScriptureSearchScope): boolean {
   if (scope === "all") return true;
   if (scope === "chapter") return false;
@@ -74,7 +62,7 @@ export function parseScriptureSearchQueryParam(
   return normalizeScriptureSearchQuery(s ?? "");
 }
 
-export type ScriptureSearchTextSegment = {
+type ScriptureSearchTextSegment = {
   text: string;
   match: boolean;
 };
@@ -103,10 +91,6 @@ export function splitTextByScriptureSearchKeyword(
     cursor = idx + q.length;
   }
   return segments.length ? segments : [{ text, match: false }];
-}
-
-export function escapeSqliteLikePattern(raw: string): string {
-  return raw.replace(/\\/g, "\\\\").replace(/%/g, "\\%").replace(/_/g, "\\_");
 }
 
 function bookNameForId(bookId: string): string {

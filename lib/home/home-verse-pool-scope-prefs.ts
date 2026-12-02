@@ -2,7 +2,6 @@ import {
   DEFAULT_HOME_VERSE_POOL_MENU_SCOPE,
   type HomeVersePoolMenuScopeId,
   isHomeVersePoolMenuScopeId,
-  memoryNamespaceFromMenuScope,
   parseHomeVersePoolMenuScopeId,
 } from "@/lib/home-prayer-pools/home-verse-pool-menu-scopes";
 
@@ -33,11 +32,6 @@ export function getHomeVersePoolScope(): HomeVersePoolMenuScopeId {
   return currentScope;
 }
 
-export function subscribeHomeVersePoolScope(onStore: () => void): () => void {
-  listeners.add(onStore);
-  return () => listeners.delete(onStore);
-}
-
 export function hydrateHomeVersePoolScope(): HomeVersePoolMenuScopeId {
   if (hydrated) return currentScope;
   if (typeof window === "undefined") return currentScope;
@@ -66,10 +60,6 @@ export function setHomeVersePoolScope(next: HomeVersePoolMenuScopeId): void {
     window.dispatchEvent(new Event(HOME_VERSE_POOL_SCOPE_UPDATED_EVENT));
   }
   emit();
-}
-
-export function memoryNamespaceFromExploreScope(scopeId: HomeVersePoolMenuScopeId): string {
-  return memoryNamespaceFromMenuScope(scopeId);
 }
 
 export { isHomeVersePoolMenuScopeId as isHomeVersePoolScopeId };

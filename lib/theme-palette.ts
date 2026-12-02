@@ -107,7 +107,7 @@ export const DARK_THEME_TOKENS: Record<string, string> = {
  * 固定色板（D-272）：明暗两套主题下值都不变，用来收编各页手抄的同一批色值。
  * 页面里不再写 #D97707 这类色值，统一写 var(--ab-c-amber-600)；要随主题变的颜色仍用上面的语义令牌。
  */
-export const STATIC_PALETTE_TOKENS: Record<string, string> = {
+const STATIC_PALETTE_TOKENS: Record<string, string> = {
   "--ab-c-ink-900": "#1C1410",
   "--ab-c-cream-200": "#EDE2CF",
   "--ab-c-cream-100": "#F4EBE1",
@@ -134,7 +134,7 @@ export const STATIC_PALETTE_TOKENS: Record<string, string> = {
  * 组件里写的 `text-amber-800`、`bg-stone-50` 实际画出的是最近的核心色，全站不再出现第 19 种颜色。
  * 红 / 玫红 / 绿 / 翠绿保留 Tailwind 原色，只用于报错与成功提示。表由脚本按色差（CIELAB ΔE）就近生成。
  */
-export const TAILWIND_NAMED_TO_CORE: Record<string, Record<string, string>> = {
+const TAILWIND_NAMED_TO_CORE: Record<string, Record<string, string>> = {
   slate: { "50": "white", "100": "white", "200": "white", "300": "cream-100", "400": "sand-500", "500": "sand-500", "600": "bark-700", "700": "bark-700", "800": "bark-800", "900": "black", "950": "black" },
   gray: { "50": "white", "100": "white", "200": "cream-100", "300": "cream-100", "400": "sand-500", "500": "umber-500", "600": "bark-700", "700": "bark-700", "800": "bark-800", "900": "black", "950": "black" },
   zinc: { "50": "white", "100": "white", "200": "cream-100", "300": "cream-100", "400": "sand-500", "500": "umber-500", "600": "bark-700", "700": "bark-700", "800": "bark-800", "900": "ink-900", "950": "black" },
@@ -168,7 +168,7 @@ export function tailwindNamedPaletteOverrides(): Record<string, Record<string, s
 }
 
 /** `--ab-c-amber-600-rgb: 217 119 7`，供 `rgb(var(--ab-c-amber-600-rgb) / 0.14)` 与 Tailwind `bg-ab-amber-600/15` 带透明度使用。 */
-export function staticPaletteRgbTokens(): Record<string, string> {
+function staticPaletteRgbTokens(): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [k, hex] of Object.entries(STATIC_PALETTE_TOKENS)) {
     const h = hex.replace("#", "");

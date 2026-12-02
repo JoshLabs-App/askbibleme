@@ -1,4 +1,4 @@
-export type VerseScrollFocusOpts = {
+type VerseScrollFocusOpts = {
   topInsetRatio?: number;
   bottomInsetRatio?: number;
   contentHeight?: number;
@@ -11,7 +11,7 @@ export const READ_VERSE_SCROLL_BOTTOM_INSET_RATIO = 0.18;
 /** 朗读中底栏音频条额外占视口比例 */
 export const READ_VERSE_SCROLL_AUDIO_DOCK_INSET_RATIO = 0.16;
 
-export type ReadChapterScrollChromePx = {
+type ReadChapterScrollChromePx = {
   safeTop: number;
   safeBottom: number;
   audioDockVisible?: boolean;
@@ -19,7 +19,7 @@ export type ReadChapterScrollChromePx = {
 };
 
 /** 读经时经节应对齐的可读区中心。底部空间会计入音频条留白。 */
-export function readChapterReadableCenterWindowY(
+function readChapterReadableCenterWindowY(
   scrollWindowY: number,
   scrollViewportHeight: number,
   chrome: ReadChapterScrollChromePx,
@@ -35,7 +35,7 @@ export function readChapterReadableCenterWindowY(
 }
 
 /** 按整屏阅读区（顶栏到音频条之间）取几何中心，避免 ScrollView 高度把目标抬得太高。 */
-export function readChapterReadableCenterFromScreen(
+function readChapterReadableCenterFromScreen(
   chrome: Pick<
     ReadChapterScrollChromePx,
     "safeTop" | "safeBottom" | "audioDockVisible" | "screenHeight"
@@ -60,7 +60,7 @@ export function readVerseScrollFocusRatio(
   return top + (1 - top - bottom) / 2;
 }
 
-export function clampScrollY(
+function clampScrollY(
   y: number,
   viewportHeight: number,
   contentHeight?: number,
@@ -72,7 +72,7 @@ export function clampScrollY(
   return Math.max(0, Math.min(y, maxY));
 }
 
-export type VerseLayout = { y: number; height: number };
+type VerseLayout = { y: number; height: number };
 
 export function scrollYToCenterVerse(
   layout: VerseLayout,
@@ -115,31 +115,4 @@ export function nextScrollYFromWindowDelta(
   contentHeight?: number,
 ): number {
   return clampScrollY(currentScrollY + delta, viewportHeight, contentHeight);
-}
-
-/** 由 content y + 屏幕目标中心直接算 scrollY，不依赖 scrollOffsetRef。 */
-export function scrollYToCenterVerseFromContentAndWindowTarget(opts: {
-  verseContentY: number;
-  verseHeight: number;
-  scrollWindowY: number;
-  targetCenterWindow: number;
-  viewportHeight: number;
-  contentHeight?: number;
-}): number {
-  const ideal =
-    opts.verseContentY +
-    opts.verseHeight / 2 -
-    (opts.targetCenterWindow - opts.scrollWindowY);
-  return clampScrollY(ideal, opts.viewportHeight, opts.contentHeight);
-}
-
-export function readChapterAudioScrollFocusOpts(
-  audioDockVisible = false,
-): Pick<VerseScrollFocusOpts, "topInsetRatio" | "bottomInsetRatio"> {
-  return {
-    topInsetRatio: READ_VERSE_SCROLL_TOP_INSET_RATIO,
-    bottomInsetRatio:
-      READ_VERSE_SCROLL_BOTTOM_INSET_RATIO +
-      (audioDockVisible ? READ_VERSE_SCROLL_AUDIO_DOCK_INSET_RATIO : 0),
-  };
 }

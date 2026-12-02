@@ -109,5 +109,3 @@ export function useTodayReadingPlan(registryPlans: ReadingPlanRegistryEntry[]) {
     epochDay: effectiveEpochDay,
   };
 }
-
-export type TodayReadingPlanState = ReturnType<typeof useTodayReadingPlan>;

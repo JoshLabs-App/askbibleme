@@ -96,33 +96,7 @@ function productionRoleScore(r: Pick<GenerationRole, "id" | "label">): number {
   return 0;
 }
 
-/** V1 后台：DeepSeek 等生产默认连接排在最前 */
-export function sortProfilesForInfoEditionProduction<T extends AIConnectionProfile>(profiles: T[]): T[] {
-  return [...profiles].sort((a, b) => productionProfileScore(b) - productionProfileScore(a));
-}
 
-/** V1 后台：基础版排在最前 */
-export function sortRolesForInfoEditionProduction<T extends GenerationRole>(roles: T[]): T[] {
-  return [...roles].sort((a, b) => productionRoleScore(b) - productionRoleScore(a));
-}
-
-/** 无已选连接时：默认 deepseek-chat（网关 slot:deepseek） */
-export function pickDefaultInfoEditionProfileIds(
-  profiles: Pick<AIConnectionProfile, "id" | "model" | "name">[],
-): string[] {
-  const sorted = sortProfilesForInfoEditionProduction([...profiles] as AIConnectionProfile[]);
-  const top = sorted[0];
-  if (!top || productionProfileScore(top) === 0) return [];
-  return [top.id];
-}
-
-/** 无已选角色时：默认基础版 */
-export function pickDefaultInfoEditionRoleIds(roles: Pick<GenerationRole, "id" | "label">[]): string[] {
-  const sorted = sortRolesForInfoEditionProduction([...roles] as GenerationRole[]);
-  const top = sorted[0];
-  if (!top || productionRoleScore(top) === 0) return [];
-  return [top.id];
-}
 
 export function infoEditionChapterKey(bookId: string, chapter: number): string {
   return `${bookId.trim().toUpperCase()}:${chapter}`;
@@ -158,16 +132,6 @@ export function pickPublishedGeneration(
   };
 
   return [...list].sort((a, b) => score(b) - score(a))[0] ?? null;
-}
-
-/** 展示用：把默认发布项排在最前 */
-export function sortGenerationsWithPublishedFirst(
-  generations: InfoEditionV1Generation[],
-): InfoEditionV1Generation[] {
-  const picked = pickPublishedGeneration(generations);
-  if (!picked) return generations;
-  const rest = generations.filter((g) => g !== picked);
-  return [picked, ...rest];
 }
 
 export function generationToPublishedChapter(

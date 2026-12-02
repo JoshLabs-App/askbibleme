@@ -49,10 +49,6 @@ export function readLegacyFigureEnBlockBySlug(
   );
 }
 
-export function legacyFigureArticlesEnContentVersion(cwd = process.cwd()): string | null {
-  return readBundle(cwd)?.contentVersion ?? null;
-}
-
 export function computeLegacyFigureArticlesEnContentVersion(
   profiles: Array<{ id: string; slug: string; en: LegacyFigureEnProfileBlock }>,
 ): string {

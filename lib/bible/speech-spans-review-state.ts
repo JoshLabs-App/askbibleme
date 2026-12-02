@@ -13,7 +13,7 @@ export type SpeechSpansReviewState = {
   verseOverrides?: Record<string, Record<string, string>>;
 };
 
-export type LoadedSpeechSpansReviewState = {
+type LoadedSpeechSpansReviewState = {
   absolutePath: string;
   chapterStatus: Map<string, SpeechReviewChapterStatus>;
   verseOverrides: Map<string, Map<string, string>>;

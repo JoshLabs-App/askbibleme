@@ -4,7 +4,7 @@ import { readPublicAssetJson } from "@/lib/read-public-asset";
 import { SCRIPTURE_BOOK_NAME_EN } from "@/lib/bible/scripture-book-names-en";
 import { scriptureBooks } from "@/lib/bible/scripture-books";
 
-export type ChapterSegmentType = "heading" | "paragraph" | "poetry" | "break";
+type ChapterSegmentType = "heading" | "paragraph" | "poetry" | "break";
 
 export type ChapterSegment = {
   id: string;

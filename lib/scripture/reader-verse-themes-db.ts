@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import initSqlJs, { type Database } from "sql.js";
 
-export const READER_VERSE_THEMES_SQLITE_REL = "data/scripture/reader-verse-themes.sqlite";
+const READER_VERSE_THEMES_SQLITE_REL = "data/scripture/reader-verse-themes.sqlite";
 
 export function readerVerseThemesSqlitePath(cwd: string): string {
   return path.join(cwd, READER_VERSE_THEMES_SQLITE_REL);

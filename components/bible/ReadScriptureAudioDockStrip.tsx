@@ -26,7 +26,6 @@ type Props = { placement: Placement };
 /** 读经章页播放坞 — 对齐 App `ReadScriptureAudioDockStrip`。 */
 export function ReadScriptureAudioDockStrip({ placement }: Props) {
   const pathname = usePathname() ?? "";
-  const router = useRouter();
   const { t } = useLocale();
   const { chapterAudioTranslationId } = useReadBibleTranslationSettings();
   const { effectiveVoiceId } = useCuvChapterAudioVoice();

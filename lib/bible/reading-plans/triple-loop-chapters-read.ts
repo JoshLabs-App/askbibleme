@@ -2,11 +2,10 @@ import type {
   TripleLoopChaptersRead,
   TripleLoopChaptersReadKeys,
   TripleLoopReadingState,
-  TripleLoopTrack,
 } from "./triple-loop-reading";
 import { trackForBookId } from "./triple-loop-reading";
 
-export function tripleLoopChapterReadKey(bookId: string, chapter: number): string {
+function tripleLoopChapterReadKey(bookId: string, chapter: number): string {
   return `${bookId.trim().toUpperCase()}:${Math.floor(chapter)}`;
 }
 
@@ -22,14 +21,6 @@ export function normalizeTripleLoopChaptersReadKeys(
     nt: pick(raw?.nt),
     wisdom: pick(raw?.wisdom),
   };
-}
-
-export function countUserChaptersReadInTrack(
-  state: TripleLoopReadingState,
-  track: TripleLoopTrack,
-): number {
-  const keys = normalizeTripleLoopChaptersReadKeys(state.chaptersReadKeys);
-  return keys[track].length;
 }
 
 /** 记录用户实际读完的一章（同一章不重复计数） */

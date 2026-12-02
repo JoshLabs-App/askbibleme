@@ -7,7 +7,7 @@ import {
 } from "./explore-birth-date";
 
 /** 人生电量与「今天」进度条满格刻度（岁） */
-export const CENTURY_SPAN_YEARS = 90;
+const CENTURY_SPAN_YEARS = 90;
 
 /** 5 格电量；满格 = {@link CENTURY_SPAN_YEARS} 年，每格 18 年 */
 export const LIFE_BATTERY_SEGMENT_COUNT = 5;

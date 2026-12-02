@@ -6,19 +6,19 @@ import {
   HEIDELBERG_PARTS,
 } from "./heidelberg-catechism-outline.mjs";
 
-export const CREED_BODY_SECTION_MIN_INDEXED = 11;
+const CREED_BODY_SECTION_MIN_INDEXED = 11;
 
 /** Full text always visible — no per-article accordion (Chicago statements). */
-export const CREEDS_FLAT_FULL_BODY: ReadonlySet<string> = new Set([
+const CREEDS_FLAT_FULL_BODY: ReadonlySet<string> = new Set([
   "chicago-inerrancy",
   "chicago-hermeneutics",
 ]);
 
-export function shouldRenderCreedBodyFlat(creedId: string): boolean {
+function shouldRenderCreedBodyFlat(creedId: string): boolean {
   return CREEDS_FLAT_FULL_BODY.has(creedId);
 }
 
-export type CreedBodySectionUnit =
+type CreedBodySectionUnit =
   | "article"
   | "chapter"
   | "lords-day"
@@ -41,7 +41,7 @@ export function creedBodySectionHasSubsections(
   return Array.isArray(section.subsections) && section.subsections.length > 0;
 }
 
-export type SectionedCreedBodyLayout = "default" | "heidelberg-outline";
+type SectionedCreedBodyLayout = "default" | "heidelberg-outline";
 
 export type SectionedCreedBody = {
   intro: string[];
@@ -63,7 +63,7 @@ function isDoctrineSectionHead(paragraph: string): boolean {
 }
 
 /** Leading index: 第 N 条 / 第 N 章 / 主日 N / 问 N / Article N */
-export function extractCreedParagraphIndex(paragraph: string): number | null {
+function extractCreedParagraphIndex(paragraph: string): number | null {
   const line = firstLine(paragraph);
   const patterns = [
     /^主日\s*(\d+)/,

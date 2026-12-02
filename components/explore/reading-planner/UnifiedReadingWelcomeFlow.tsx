@@ -29,7 +29,7 @@ import "@/components/explore/reading-planner/reading-planner.css";
 const LOGO_YELLOW = "#ffb101";
 const STEP_COUNT = 2;
 
-export type UnifiedReadingWelcomeFlowProps = {
+type UnifiedReadingWelcomeFlowProps = {
   entry: "welcome" | "explore";
   onComplete?: () => void;
   registryPlans: ReadingPlanRegistryEntry[];

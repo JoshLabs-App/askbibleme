@@ -117,7 +117,7 @@ function collectFromBook(
   return matched;
 }
 
-export type ScriptureSearchWebResult = { hits: ScriptureSearchHit[]; total: number };
+type ScriptureSearchWebResult = { hits: ScriptureSearchHit[]; total: number };
 
 /** 返回最多 SCRIPTURE_SEARCH_LIMIT 条命中 + 实际总数（D-30：要报总数，所以范围内的卷都要搜完，卷文件有缓存） */
 export async function searchScriptureVersesWeb(

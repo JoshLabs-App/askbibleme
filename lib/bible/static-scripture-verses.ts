@@ -5,7 +5,7 @@ import type { StaticScriptureVerse } from "@/lib/bible/static-scripture-shape";
  * 静态经文条目 → 读经页的节。纯函数，服务端加载器与网页客户端读经页共用。
  * 条目为纯字符串时没有朗读分色与金句标注（见 static-scripture-shape.ts）。
  */
-export function staticScriptureEntryToLoadedVerse(
+function staticScriptureEntryToLoadedVerse(
   entry: StaticScriptureVerse,
   index: number,
 ): LoadedChapterVerse | null {

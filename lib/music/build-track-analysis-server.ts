@@ -40,7 +40,7 @@ function normalize01(arr: number[]): number[] {
   return arr.map((x) => Math.min(1, Math.max(0, x / m)));
 }
 
-export function buildTrackAnalysisFromMonoSamples(
+function buildTrackAnalysisFromMonoSamples(
   samples: Float32Array,
   sampleRate: number,
   hopMs = 50,
@@ -82,12 +82,12 @@ export function buildTrackAnalysisFromMonoSamples(
   };
 }
 
-export type DecodeAudioPcmOptions = {
+type DecodeAudioPcmOptions = {
   /** 最多解码时长（秒），上限为 MAX_ANALYSIS_SEC；上传后能量分析应使用较短片段以免阻塞。 */
   maxSeconds?: number;
 };
 
-export async function decodeFileToMonoF32Pcm(
+async function decodeFileToMonoF32Pcm(
   filePath: string,
   opts?: DecodeAudioPcmOptions,
 ): Promise<{ samples: Float32Array; sampleRate: number }> {

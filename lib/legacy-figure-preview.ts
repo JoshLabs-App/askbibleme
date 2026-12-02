@@ -66,15 +66,11 @@ function readRoot(_cwd = process.cwd()): LegacyFigurePreviewRoot {
   return cache;
 }
 
-export function readLegacyFigurePreviewStats(cwd = process.cwd()) {
-  return readRoot(cwd).stats;
-}
-
-export function readLegacyFigureProfiles(cwd = process.cwd()): LegacyFigureProfile[] {
+function readLegacyFigureProfiles(cwd = process.cwd()): LegacyFigureProfile[] {
   return readRoot(cwd).profiles;
 }
 
-export function readLegacyFigureOrphanArticles(cwd = process.cwd()): LegacyFigureArticle[] {
+function readLegacyFigureOrphanArticles(cwd = process.cwd()): LegacyFigureArticle[] {
   return readRoot(cwd).orphanArticles;
 }
 
@@ -689,33 +685,7 @@ export function legacyFigureEntryHref(
   return `/explore/figures/${profile.slug}`;
 }
 
-export function groupLegacyFigureProfiles(profiles: LegacyFigureProfile[]): Array<{
-  groupId: string;
-  groupLabel: string;
-  items: LegacyFigureProfile[];
-}> {
-  const linked = profiles.filter((p) => p.linkedArticleSlug);
-  const unlinked = profiles.filter((p) => !p.linkedArticleSlug);
-  const groups: Array<{ groupId: string; groupLabel: string; items: LegacyFigureProfile[] }> = [];
-
-  if (linked.length) {
-    groups.push({
-      groupId: "linked",
-      groupLabel: "已绑文章",
-      items: linked,
-    });
-  }
-  if (unlinked.length) {
-    groups.push({
-      groupId: "unlinked",
-      groupLabel: "档案在、未绑文章",
-      items: unlinked,
-    });
-  }
-  return groups;
-}
-
-export type LegacyFigureBookRow = {
+type LegacyFigureBookRow = {
   bookNumber: number;
   bookId: string;
   bookName: string;
@@ -773,10 +743,6 @@ export function groupLegacyFiguresByBook(
       figures,
     };
   });
-}
-
-export function legacyFigureBookRowsWithCharacters(rows: LegacyFigureBookRow[]) {
-  return rows.filter((row) => row.figures.length > 0);
 }
 
 export { OLD_TESTAMENT_MAX_BOOK_NUMBER };

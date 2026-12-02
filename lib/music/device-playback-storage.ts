@@ -1,6 +1,6 @@
-export const DEVICE_PLAYBACK_STORAGE_KEY = "selah-device-playback-v1";
+const DEVICE_PLAYBACK_STORAGE_KEY = "selah-device-playback-v1";
 
-export type DevicePlaybackPersistedV1 = {
+type DevicePlaybackPersistedV1 = {
   v: 1;
   trackId: string;
   timeSec: number;

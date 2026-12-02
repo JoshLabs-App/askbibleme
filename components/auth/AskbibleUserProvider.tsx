@@ -24,7 +24,7 @@ import {
   handleMemberReadingAuthChangeWeb,
 } from "@/lib/member-reading-sync/client/run-member-reading-sync-web";
 
-export type AskbibleAppUser = {
+type AskbibleAppUser = {
   id: string;
   email: string;
   name: string;

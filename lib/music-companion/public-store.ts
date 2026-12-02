@@ -1,6 +1,6 @@
 import type { AudioTrack, MusicCompanionStore } from "./types";
 
-export function isMusicTrackPublic(track: AudioTrack): boolean {
+function isMusicTrackPublic(track: AudioTrack): boolean {
   return track.hidden !== true;
 }
 

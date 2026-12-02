@@ -4,7 +4,7 @@ const SAME_AS_PREVIOUS_VERSE_PATTERNS = [
   /^[\s]*[（(][见見]上[节節][）)][。.]?[\s]*$/,
 ] as const;
 
-export function isSameAsPreviousVerseMarker(text: string): boolean {
+function isSameAsPreviousVerseMarker(text: string): boolean {
   const t = text.trim();
   return SAME_AS_PREVIOUS_VERSE_PATTERNS.some((re) => re.test(t));
 }

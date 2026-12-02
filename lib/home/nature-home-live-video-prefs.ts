@@ -2,7 +2,7 @@ const STORAGE_KEY = "askbible-nature-home-live-video-v1";
 export const NATURE_HOME_LIVE_VIDEO_PREFS_EVENT = "askbible:nature-home-live-video-updated";
 
 /** 默认开：开 App 直接播循环视频；点模糊图标才切预烘焙静帧。 */
-export const DEFAULT_NATURE_LIVE_VIDEO = true;
+const DEFAULT_NATURE_LIVE_VIDEO = true;
 
 export function readNatureLiveVideoEnabled(): boolean {
   if (typeof window === "undefined") return DEFAULT_NATURE_LIVE_VIDEO;

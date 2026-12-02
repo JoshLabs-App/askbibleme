@@ -24,13 +24,6 @@ export function ShellTemplateDockPreviewProvider({ children }: { children: React
   );
 }
 
-export function useShellTemplateDockPreview(): ShellTemplateDockPreviewValue {
-  const v = useContext(ShellTemplateDockPreviewContext);
-  if (!v) {
-    throw new Error("useShellTemplateDockPreview must be used within ShellTemplateDockPreviewProvider");
-  }
-  return v;
-}
 
 export function useShellTemplateDockPreviewOptional(): ShellTemplateDockPreviewValue | null {
   return useContext(ShellTemplateDockPreviewContext);

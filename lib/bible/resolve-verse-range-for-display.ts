@@ -14,9 +14,9 @@ import {
 } from "@/lib/bible/resolve-same-as-previous-verse";
 
 /** 缺章 / 缺节 / 节内部分缺失时的策略（计划：统一在 resolver）。 */
-export type ResolveVerseRefWhenIncomplete = "skip" | "ref-only" | "partial-span";
+type ResolveVerseRefWhenIncomplete = "skip" | "ref-only" | "partial-span";
 
-export type ResolveVerseRefOptions = {
+type ResolveVerseRefOptions = {
   /** 默认 `partial-span`：有则展示已有节，脚注缩为实际起止节；全无则 `skip`。 */
   whenIncomplete?: ResolveVerseRefWhenIncomplete;
 };
@@ -70,7 +70,7 @@ function splitZhVerseTextToDisplayLines(t: string): string[] {
 }
 
 /** 将一节或连续多节正文拆成多行，便于首页排版（与旧 hand-split 接近）。 */
-export function splitVerseTextToDisplayLines(text: string, locale: AppLocale): string[] {
+function splitVerseTextToDisplayLines(text: string, locale: AppLocale): string[] {
   const t = text.trim();
   if (!t) return [];
   if (locale === "zh-CN") {

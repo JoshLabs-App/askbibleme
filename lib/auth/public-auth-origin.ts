@@ -1,7 +1,7 @@
 /**
  * 网页备用入口域名列表（当前不启用独立网页备用域名，统一走主域 `askbible.me`）。
  */
-export const BACKUP_ENTRY_HOSTNAMES: readonly string[] = [];
+const BACKUP_ENTRY_HOSTNAMES: readonly string[] = [];
 
 const PUBLIC_AUTH_HOSTNAMES = new Set([
   "askbible.me",

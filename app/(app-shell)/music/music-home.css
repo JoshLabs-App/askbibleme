@@ -151,18 +151,6 @@ html[data-music-home-shell="1"][data-music-bottom-nav-hidden="1"] .music-home-fo
 
 /* —— 安静：呼吸圆环 —— */
 
-@keyframes music-home-calm-breathe {
-  0%,
-  100% {
-    transform: scale(0.92);
-    opacity: 0.82;
-  }
-  50% {
-    transform: scale(1.04);
-    opacity: 1;
-  }
-}
-
 /* —— 下午茶：太阳 + 鱼群 —— */
 
 .music-home-fish-layer {
@@ -193,41 +181,7 @@ html[data-music-home-shell="1"][data-music-bottom-nav-hidden="1"] .music-home-fo
 
 /* —— 专注工作：行星 —— */
 
-@keyframes music-home-work-orbit-a {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes music-home-work-orbit-b {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 /* —— 睡眠：星野 + 流星 + 月 —— */
-
-@keyframes music-home-meteor {
-  0%,
-  72%,
-  100% {
-    opacity: 0;
-    transform: translate(0, 0) scale(1);
-  }
-  74% {
-    opacity: 1;
-  }
-  88% {
-    opacity: 0;
-    transform: translate(72px, 48px) scale(0.6);
-  }
-}
 
 .music-home-panel {
   flex-shrink: 0;

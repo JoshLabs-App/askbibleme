@@ -17,16 +17,6 @@ export function webChapterAudioBookNameEn(bookId: string): string {
   return SCRIPTURE_BOOK_NAME_EN[id] ?? id;
 }
 
-export function isOldTestamentBookId(bookId: string): boolean {
-  const n = bookNumberById.get(String(bookId || "").trim().toUpperCase());
-  return n != null && n <= OLD_TESTAMENT_MAX_BOOK_NUMBER;
-}
-
-export function webChapterAudioRemoteBase(bookId: string): string {
-  return isOldTestamentBookId(bookId)
-    ? "https://theaudiopower.org/WEB2/Recordings"
-    : "https://theaudiopower.org/WEB/Recordings";
-}
 
 /** eBible.org WEBP 专属完整录音（OGG）逐章地址。 */
 export function webpChapterAudioUrl(bookId: string, chapter: number): string {

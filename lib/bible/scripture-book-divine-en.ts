@@ -2,7 +2,7 @@ import type { AppLocale } from "@/lib/i18n/config";
 import { toZhTwText } from "@/lib/i18n/zh-tw-text";
 
 /** English divine-role labels for canon catalog (zh from scripture-book-notes). */
-export const scriptureBookDivineEn: Record<string, string> = {
+const scriptureBookDivineEn: Record<string, string> = {
   GEN: "Creator",
   EXO: "Deliverer",
   LEV: "Holy God",

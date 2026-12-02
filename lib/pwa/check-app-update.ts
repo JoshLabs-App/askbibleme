@@ -3,12 +3,10 @@ import {
   refreshServiceWorkerRegistration,
   skipWaitingServiceWorker,
 } from "@/lib/pwa/sw-client";
-
-export const ASKBIBLE_MANUAL_CHECK_EVENT = "askbible:manual-check-updates";
 export const ASKBIBLE_UPDATE_APPLIED_EVENT = "askbible:trigger-update-reload";
-export const ASKBIBLE_UPDATE_STAGED_EVENT = "askbible:update-staged";
+const ASKBIBLE_UPDATE_STAGED_EVENT = "askbible:update-staged";
 
-export type RemoteBuildMeta = {
+type RemoteBuildMeta = {
   id: string;
   builtAt?: string;
 };
@@ -29,12 +27,6 @@ export function stageRemoteBuildMeta(meta: RemoteBuildMeta): void {
   }
 }
 
-export function subscribeStagedBuildMeta(onChange: () => void): () => void {
-  if (typeof window === "undefined") return () => {};
-  window.addEventListener(ASKBIBLE_UPDATE_STAGED_EVENT, onChange);
-  return () => window.removeEventListener(ASKBIBLE_UPDATE_STAGED_EVENT, onChange);
-}
-
 /** 本地开发或未写入构建 id 时跳过强制刷新，避免误报 */
 export function shouldSkipBuildId(id: string | null | undefined): boolean {
   const v = (id ?? "").trim();
@@ -48,7 +40,7 @@ export function formatShortBuildId(raw: string | null | undefined): string {
   return `v2.0 · ${id.slice(0, 8)}`;
 }
 
-export function formatLocalDateTime(input?: string | Date | null): string {
+function formatLocalDateTime(input?: string | Date | null): string {
   const date =
     input instanceof Date
       ? input
@@ -74,7 +66,7 @@ export function getLoadedBuildId(): string {
   return document.body?.getAttribute("data-app-build")?.trim() ?? "";
 }
 
-export function getLoadedBuiltAt(): string {
+function getLoadedBuiltAt(): string {
   if (typeof document === "undefined") return "";
   return document.body?.getAttribute("data-app-built-at")?.trim() ?? "";
 }
@@ -103,14 +95,7 @@ export async function fetchRemoteBuildMeta(
   }
 }
 
-export async function fetchRemoteBuildId(
-  fetchImpl: typeof fetch = fetch,
-): Promise<string | null> {
-  const meta = await fetchRemoteBuildMeta(fetchImpl);
-  return meta?.id ?? null;
-}
-
-export type WebUpdateCheckOutcome =
+type WebUpdateCheckOutcome =
   | { status: "update-available"; remoteId: string; loadedId: string; builtAt?: string }
   | { status: "up-to-date"; buildId: string; builtAt?: string }
   | { status: "failed" };
@@ -155,22 +140,4 @@ export function isPageSafeForSilentReload(doc: Document | undefined = typeof doc
   const audios = Array.from(doc.querySelectorAll("audio"));
   if (audios.some((a) => !a.paused && !a.ended)) return false;
   return true;
-}
-
-export function triggerWebBuildReload(delayMs = 900): void {
-  void purgeOfflineCachesForBuildUpdate();
-  void skipWaitingServiceWorker();
-  void refreshServiceWorkerRegistration();
-  if (typeof window === "undefined") return;
-  const handled = !window.dispatchEvent(
-    new CustomEvent(ASKBIBLE_UPDATE_APPLIED_EVENT, {
-      cancelable: true,
-      detail: { delayMs },
-    }),
-  );
-  if (!handled) {
-    window.setTimeout(() => {
-      window.location.reload();
-    }, delayMs);
-  }
 }

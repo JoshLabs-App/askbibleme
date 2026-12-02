@@ -1,5 +1,5 @@
 /** 通知 Service Worker 清理旧版本缓存（与 app-build 更新联动） */
-export async function postMessageToServiceWorker(message: Record<string, unknown>): Promise<void> {
+async function postMessageToServiceWorker(message: Record<string, unknown>): Promise<void> {
   if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
   try {
     const reg = await navigator.serviceWorker.ready;

@@ -21,7 +21,7 @@ export function parseLocale(raw: string | null | undefined): AppLocale {
  * 将 BCP 47 语言标签映射到已支持的应用语言。
  * 非中文、非英文（如 ja、fr）回落 **`en`**：产品仅完整维护中英文案，其余语言无包时用英文而非中文。
  */
-export function mapLanguageTagToAppLocale(tag: string): AppLocale {
+function mapLanguageTagToAppLocale(tag: string): AppLocale {
   const t = tag.trim().toLowerCase();
   if (!t) return DEFAULT_LOCALE;
   if (t === "en" || t.startsWith("en-")) return "en";

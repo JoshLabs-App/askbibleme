@@ -20,14 +20,6 @@ export type CuvChapterVerseTiming = {
   end: number;
 };
 
-export function buildChapterVerseTimingsUrl(
-  translationId: string,
-  voiceId: CuvChapterAudioVoiceId,
-  bookId: string,
-  chapter: number,
-): string {
-  return buildChapterVerseTimingsCandidates(translationId, voiceId, bookId, chapter)[0] ?? "";
-}
 
 export function buildChapterVerseTimingsCandidates(
   translationId: string,
@@ -54,11 +46,6 @@ export function buildChapterVerseTimingsCandidates(
     `/verse-timings/cuv-v20/${id}-${chapter}.json`,
     `/verse-timings/${id}-${chapter}.json`,
   ];
-}
-
-/** @deprecated use buildChapterVerseTimingsUrl(translationId, voiceId, …) */
-export function buildCuvChapterVerseTimingsUrl(bookId: string, chapter: number): string {
-  return buildChapterVerseTimingsUrl("cuv-simp", "mandarin", bookId, chapter);
 }
 
 export function parseCuvChapterVerseTimingsPayload(data: unknown): CuvChapterVerseTiming[] | null {
@@ -95,14 +82,6 @@ export function verseNumberAtChapterAudioTime(
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-export function verseIndexForVerseNumber(
-  verses: readonly { verse: number }[],
-  verseNumber: number,
-): number | null {
-  const idx = verses.findIndex((v) => v.verse === verseNumber);
-  return idx >= 0 ? idx : null;
-}
-
 export async function fetchChapterVerseTimings(
   translationId: string,
   voiceId: CuvChapterAudioVoiceId,
@@ -123,11 +102,4 @@ export async function fetchChapterVerseTimings(
     }
   }
   return null;
-}
-
-export async function fetchCuvChapterVerseTimings(
-  bookId: string,
-  chapter: number,
-): Promise<CuvChapterVerseTiming[] | null> {
-  return fetchChapterVerseTimings("cuv-simp", "mandarin", bookId, chapter);
 }

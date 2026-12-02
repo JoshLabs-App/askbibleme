@@ -11,9 +11,3 @@ export type ScriptureVerseXrefs = {
   incoming: ScriptureXrefTarget[];
   outgoing: ScriptureXrefTarget[];
 };
-
-export type ScriptureChapterXrefs = {
-  bookId: string;
-  chapter: number;
-  byVerse: Map<number, ScriptureVerseXrefs>;
-};

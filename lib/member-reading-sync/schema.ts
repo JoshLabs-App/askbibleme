@@ -1,4 +1,4 @@
-export const MEMBER_READING_SYNC_SCHEMA_VERSION = 1;
+
 
 export const MEMBER_READING_SYNC_BLOB_KEYS = [
   "bookmarks",

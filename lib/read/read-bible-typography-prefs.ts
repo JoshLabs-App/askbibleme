@@ -21,7 +21,7 @@ export type ReadBibleTypographyPrefsV1 = {
 export type ChapterSegmentMode = ReadBibleTypographyPrefsV1["chapterSegmentMode"];
 
 /** 羊皮卷 / 读经 / 祷告正文：系统界面黑体栈（不再提供字体切换） */
-export const READ_BIBLE_FONT_STACK_SYSTEM =
+const READ_BIBLE_FONT_STACK_SYSTEM =
   'ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans","Noto Sans CJK SC","Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC","WenQuanYi Micro Hei",sans-serif';
 
 type SizeTokens = {
@@ -136,7 +136,7 @@ export function readBibleTypographyCssVars(prefs: ReadBibleTypographyPrefsV1): R
   };
 }
 
-export const READ_BIBLE_SIZE_ORDER: ReadBibleSizeId[] = [
+const READ_BIBLE_SIZE_ORDER: ReadBibleSizeId[] = [
   "s",
   "m",
   "l",

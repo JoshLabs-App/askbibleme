@@ -11,14 +11,6 @@ type ApiBibleVersion = {
   nameLong?: string;
 };
 
-type ApiBiblePassageResponse = {
-  data?: {
-    content?: string;
-    reference?: string;
-  };
-  content?: string;
-  reference?: string;
-};
 
 async function apiBibleFetchJson(url: string): Promise<unknown | null> {
   if (!API_BIBLE_KEY) return null;
@@ -58,29 +50,6 @@ function findFirstStringValue(value: unknown, depth = 0): string | null {
   return null;
 }
 
-function extractRemoteContent(raw: unknown): string | null {
-  if (!raw || typeof raw !== "object") return findFirstStringValue(raw);
-  const obj = raw as Record<string, unknown>;
-  const directContent =
-    typeof obj.content === "string" && obj.content.trim()
-      ? obj.content
-      : typeof obj.text === "string" && obj.text.trim()
-        ? obj.text
-        : null;
-  if (directContent) return directContent;
-  const data = obj.data;
-  if (data && typeof data === "object") {
-    const nested = data as Record<string, unknown>;
-    const nestedContent =
-      typeof nested.content === "string" && nested.content.trim()
-        ? nested.content
-        : typeof nested.text === "string" && nested.text.trim()
-          ? nested.text
-          : null;
-    if (nestedContent) return nestedContent;
-  }
-  return findFirstStringValue(raw);
-}
 
 function stripHtmlTags(raw: string): string {
   return String(raw || "")

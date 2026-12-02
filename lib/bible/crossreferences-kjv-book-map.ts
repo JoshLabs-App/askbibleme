@@ -1,5 +1,5 @@
 /** KJV abbreviations in CrossReferences-org `crossreferences_kjv.tsv` → AskBible `bookId`. */
-export const KJV_BOOK_ABBR_TO_BOOK_ID: Record<string, string> = {
+const KJV_BOOK_ABBR_TO_BOOK_ID: Record<string, string> = {
   Gen: "GEN",
   Exod: "EXO",
   Lev: "LEV",

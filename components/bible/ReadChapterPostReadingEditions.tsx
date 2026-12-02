@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { ReadChapterInfoEditionBlock } from "@/components/bible/ReadChapterInfoEditionBlock";
 import { ShellMaterialCommunityIcon } from "@/components/shell/ShellMaterialCommunityIcon";
@@ -83,38 +83,6 @@ function BookIcon() {
   );
 }
 
-function PostReadingEditionPill({
-  panel,
-  active,
-  onSelect,
-}: {
-  panel: PanelCopy;
-  active: boolean;
-  onSelect: () => void;
-}) {
-  const variant = panel.side === "guide" ? "guide" : "info";
-
-  return (
-    <button
-      type="button"
-      role="tab"
-      id={`read-edition-tab-${variant}`}
-      aria-selected={active}
-      aria-controls={`read-edition-panel-${variant}`}
-      className={[
-        "read-chapter-edition-pill",
-        panel.side === "guide" ? "read-chapter-edition-pill--discover" : "read-chapter-edition-pill--consult",
-        active ? "read-chapter-edition-pill--active" : "",
-      ]
-        .filter(Boolean)
-        .join(" ")}
-      onClick={onSelect}
-    >
-      {panel.tagIcon}
-      {panel.tag}
-    </button>
-  );
-}
 
 function PostReadingPanel({
   panel,

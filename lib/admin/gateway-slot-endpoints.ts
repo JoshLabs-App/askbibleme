@@ -1,5 +1,5 @@
 /** 后台「API 密钥」网关槽位 → 默认可调用的 OpenAI 兼容端点（无密钥） */
-export type GatewaySlotEndpoint = {
+type GatewaySlotEndpoint = {
   baseUrl: string;
   model: string;
   /** V1 芯片短名 */
@@ -8,7 +8,7 @@ export type GatewaySlotEndpoint = {
   hint: string;
 };
 
-export const GATEWAY_SLOT_ENDPOINTS: Record<string, GatewaySlotEndpoint> = {
+const GATEWAY_SLOT_ENDPOINTS: Record<string, GatewaySlotEndpoint> = {
   openai: {
     baseUrl: "https://api.openai.com/v1",
     model: "gpt-4o-mini",

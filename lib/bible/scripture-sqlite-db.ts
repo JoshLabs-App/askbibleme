@@ -3,7 +3,7 @@ import path from "node:path";
 import type { Database } from "sql.js";
 import { getSqlJsStatic } from "@/lib/bible/sql-js-wasm";
 
-export const SCRIPTURE_SQLITE_DIR_REL = path.join("data", "bible", "sqlite");
+const SCRIPTURE_SQLITE_DIR_REL = path.join("data", "bible", "sqlite");
 
 export const SELAH_SCRIPTURE_SQLITE_FORMAT = "selah-scripture-sqlite-v3";
 

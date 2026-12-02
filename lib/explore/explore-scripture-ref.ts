@@ -5,7 +5,6 @@ import { DEFAULT_SCRIPTURE_TRANSLATION_ID } from "@/lib/bible/translations-types
 import type { AppLocale } from "@/lib/i18n/config";
 import {
   type ParsedExploreRef,
-  formatExploreRefLabel,
   parseExploreRef,
 } from "./explore-scripture-ref-parse";
 
@@ -30,7 +29,7 @@ function verseTextForParsedRef(
   return parts.join(hasHan ? "" : " ");
 }
 
-export async function loadExploreRefVerseTexts(args: {
+async function loadExploreRefVerseTexts(args: {
   refs: string[];
   bookAbbrMap: Record<string, string>;
   locale: AppLocale;

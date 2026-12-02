@@ -12,7 +12,3 @@ const bundle = timelineJson as TimelineBundle;
 export function readLegacyFiguresTimelineBookRows(): LegacyFigureTimelineBookRow[] {
   return bundle.bookRows;
 }
-
-export function readLegacyFiguresTimelineContentVersion(): string {
-  return bundle.contentVersion;
-}

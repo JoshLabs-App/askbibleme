@@ -1,4 +1,4 @@
-export type YearsDaysEternityProseBlock = {
+type YearsDaysEternityProseBlock = {
   type: "prose";
   lines: string[];
 };
@@ -9,7 +9,7 @@ export type YearsDaysEternityScriptureBlock = {
   ref: string;
 };
 
-export type YearsDaysEternityDividerBlock = {
+type YearsDaysEternityDividerBlock = {
   type: "divider";
 };
 

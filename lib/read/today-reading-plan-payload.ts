@@ -11,7 +11,6 @@ import {
 } from "@/lib/bible/reading-plans/nt-deep-repeat-reading";
 import { buildTripleLoopReadingPlanDay, isTripleLoopPlanId, TRIPLE_LOOP_PLAN_DAY_COUNT } from "@/lib/bible/reading-plans/triple-loop-plan";
 import { tripleLoopStateForPlanDay } from "@/lib/bible/reading-plans/triple-loop-reading";
-import type { ReadingPlanDay } from "@/lib/bible/reading-plans/types";
 import { fetchReadingPlanDayClient, type ReadingPlanDayPayload } from "@/lib/read/fetch-reading-plan-day-client";
 import { resolveNtDeepRepeatPlanDay } from "@/lib/read/nt-deep-repeat-plan-day";
 import { readNtDeepRepeatProgress } from "@/lib/read/nt-deep-repeat-progress";
@@ -31,7 +30,7 @@ export function todayReadingPayloadMatchesPrefs(
   return payload.planId === prefs.planId;
 }
 
-export function buildTripleLoopDayPayload(prefs?: ReadingPlanPrefs): TodayReadingPlanPayload {
+function buildTripleLoopDayPayload(prefs?: ReadingPlanPrefs): TodayReadingPlanPayload {
   const ahead = prefs ? readAheadDays(prefs) : 0;
   const planDay = Math.max(1, getReadingPlanDaySinceEpoch() + ahead);
   return {
@@ -43,7 +42,7 @@ export function buildTripleLoopDayPayload(prefs?: ReadingPlanPrefs): TodayReadin
   };
 }
 
-export function buildNtDeepRepeatDayPayload(
+function buildNtDeepRepeatDayPayload(
   prefs?: ReadingPlanPrefs,
   progress?: Partial<NtDeepRepeatReadingState> | null,
 ): TodayReadingPlanPayload {
@@ -117,8 +116,4 @@ export async function loadReadingPlanPayloadAtAhead(
   const calendarIndex = resolveReadingPlanDayIndex(prefs, dayCount);
   const dayIndex = Math.max(0, Math.min(dayCount - 1, calendarIndex + ahead));
   return fetchReadingPlanDayClient(prefs.planId, dayIndex);
-}
-
-export function getTodayReadingsFromPayload(payload: TodayReadingPlanPayload | null): ReadingPlanDay["readings"] {
-  return payload?.day?.readings ?? [];
 }

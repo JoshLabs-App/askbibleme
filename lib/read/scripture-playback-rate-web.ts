@@ -1,6 +1,6 @@
 const STORAGE_KEY = "askbible-web-scripture-playback-rate-v1";
 
-export const SCRIPTURE_PLAYBACK_RATES = [0.75, 1, 1.25, 1.5, 1.75, 2] as const;
+const SCRIPTURE_PLAYBACK_RATES = [0.75, 1, 1.25, 1.5, 1.75, 2] as const;
 
 export function normalizeScripturePlaybackRate(raw: number | null | undefined): number {
   if (!Number.isFinite(raw)) return 1;

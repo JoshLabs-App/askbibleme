@@ -5,7 +5,7 @@ import { parseVerseRefFromUnknown } from "@/lib/bible/verse-ref-json";
 
 const REL = path.join("data", "scripture", "external-home-verse-rotation.json");
 
-export type ExternalHomeVerseRotationFile = {
+type ExternalHomeVerseRotationFile = {
   version: number;
   verseRefs: VerseRef[];
 };

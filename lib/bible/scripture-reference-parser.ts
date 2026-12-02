@@ -1,7 +1,7 @@
 import { getScriptureBookDisplayName } from "@/lib/bible/scripture-book-display-name";
 import { scriptureBooks, type ScriptureBook } from "@/lib/bible/scripture-books";
 
-export type ParsedScriptureReference = {
+type ParsedScriptureReference = {
   book: ScriptureBook;
   chapter: number;
   verse: number | null;

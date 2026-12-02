@@ -5,7 +5,7 @@ const maxChapterByBookId = new Map(scriptureBooks.map((b) => [b.bookId, b.chapte
 
 export type ReadingPlanChapterRef = { bookId: string; chapter: number };
 
-export function expandReadingPlanRangeToChapters(range: ReadingPlanRange): ReadingPlanChapterRef[] {
+function expandReadingPlanRangeToChapters(range: ReadingPlanRange): ReadingPlanChapterRef[] {
   const max = maxChapterByBookId.get(range.bookId) ?? range.endChapter;
   const end = Math.min(range.endChapter, max);
   const start = Math.max(1, range.startChapter);

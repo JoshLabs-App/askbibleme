@@ -1,14 +1,14 @@
 import type { HomeVersePoolMenuScopeId } from "@/lib/home-prayer-pools/home-verse-pool-menu-scopes";
 
-export const HOME_LISTENING_PROGRESS_STORAGE_KEY = "askbible-home-listening-progress-v1";
-export const HOME_LISTENING_PROGRESS_UPDATED_EVENT = "selah:home-listening-progress-updated";
+const HOME_LISTENING_PROGRESS_STORAGE_KEY = "askbible-home-listening-progress-v1";
+const HOME_LISTENING_PROGRESS_UPDATED_EVENT = "selah:home-listening-progress-updated";
 
-export type HomeListeningScopeProgress = {
+type HomeListeningScopeProgress = {
   cursor: number;
   completedPlays: number;
 };
 
-export type HomeListeningProgress = {
+type HomeListeningProgress = {
   version: 1;
   totalListeningSeconds: number;
   progressByScope: Partial<Record<HomeVersePoolMenuScopeId, HomeListeningScopeProgress>>;
@@ -54,7 +54,7 @@ function sanitize(raw: unknown): HomeListeningProgress {
   };
 }
 
-export function readHomeListeningProgress(): HomeListeningProgress {
+function readHomeListeningProgress(): HomeListeningProgress {
   if (cache) return cache;
   if (typeof window === "undefined") return EMPTY;
   try {
@@ -133,17 +133,4 @@ export function completeHomeListeningVerse(
 
 export function homeListeningCursor(scope: HomeVersePoolMenuScopeId): number {
   return Math.max(0, readHomeListeningProgress().progressByScope[scope]?.cursor ?? 0);
-}
-
-export function subscribeHomeListeningProgress(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
-export function getHomeListeningProgressSnapshot(): HomeListeningProgress {
-  return readHomeListeningProgress();
-}
-
-export function getHomeListeningProgressServerSnapshot(): HomeListeningProgress {
-  return EMPTY;
 }

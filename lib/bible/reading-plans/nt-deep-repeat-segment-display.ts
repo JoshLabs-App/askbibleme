@@ -2,7 +2,7 @@ import { getScriptureBookDisplayName } from "@/lib/bible/scripture-book-display-
 import type { NtDeepRepeatChapterRange, NtDeepRepeatSegment } from "@/lib/bible/reading-plans/nt-deep-repeat-curriculum";
 import type { AppLocale } from "@/lib/i18n/config";
 
-export function formatNtDeepRepeatChapterRangeLine(
+function formatNtDeepRepeatChapterRangeLine(
   range: NtDeepRepeatChapterRange,
   locale: AppLocale,
 ): string {

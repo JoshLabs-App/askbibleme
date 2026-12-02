@@ -8,7 +8,7 @@ import {
   NT_DEEP_REPEAT_OT_BOOK_IDS,
 } from "@/lib/bible/reading-plans/nt-deep-repeat-curriculum";
 
-export function ntDeepRepeatChapterReadKey(bookId: string, chapter: number): string {
+function ntDeepRepeatChapterReadKey(bookId: string, chapter: number): string {
   return `${bookId.trim().toUpperCase()}:${Math.max(1, Math.floor(chapter))}`;
 }
 

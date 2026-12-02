@@ -2,7 +2,7 @@ import type { LocalizedField } from "@/lib/i18n/localized-text";
 import type { AudioTrack } from "@/lib/music-companion/types";
 
 export const MUSIC_ALBUMS = ["安静", "下午茶", "赞美诗", "钢琴", "睡眠", "专注工作"] as const;
-export type MusicAlbumLabel = (typeof MUSIC_ALBUMS)[number] | string;
+type MusicAlbumLabel = (typeof MUSIC_ALBUMS)[number] | string;
 export const DEFAULT_MUSIC_ALBUM: MusicAlbumLabel = "安静";
 
 export type MusicAlbumRepeatMode = "off" | "one" | "all";
@@ -72,20 +72,6 @@ export function defaultRepeatModeForAlbum(album: string): MusicAlbumRepeatMode |
 
 export function defaultMusicGainForAlbum(album: string): number {
   return normalizeMusicAlbumLabel(album) === "睡眠" ? 0.3 : 1;
-}
-
-export function albumUsesInAlbumLoop(album: string): boolean {
-  return defaultRepeatModeForAlbum(album) === "all";
-}
-
-export function pickRandomNextIndex(current: number, total: number): number {
-  if (total <= 1) return 0;
-  let next = current;
-  for (let i = 0; i < 8 && next === current; i += 1) {
-    next = Math.floor(Math.random() * total);
-  }
-  if (next === current) return (current + 1) % total;
-  return next;
 }
 
 export function pickRandomNextTrackIndexInAlbum(

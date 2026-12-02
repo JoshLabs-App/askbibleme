@@ -8,7 +8,7 @@ import { effectiveVoiceForBook, voiceSupportsBook } from "@/lib/bible/cuv-chapte
 import { scriptureBooks } from "@/lib/bible/scripture-books";
 import { resolveTeochewNtChapterAudioPlayableSrc, teochewNtVoiceActive } from "@/lib/bible/teochew-nt-audio";
 
-export const CUV_CHAPTER_AUDIO_REMOTE_BASE = "https://media.fhl.net/unvdavid";
+const CUV_CHAPTER_AUDIO_REMOTE_BASE = "https://media.fhl.net/unvdavid";
 
 export function translationSupportsCuvChapterAudio(translationId: string): boolean {
   return String(translationId || "")
@@ -17,30 +17,13 @@ export function translationSupportsCuvChapterAudio(translationId: string): boole
     .startsWith("cuv");
 }
 
-export function buildExternalCuvChapterAudioUrl(bookId: string, chapter: number): string {
+function buildExternalCuvChapterAudioUrl(bookId: string, chapter: number): string {
   const id = String(bookId || "").trim().toUpperCase();
   if (!id || !Number.isInteger(chapter) || chapter < 1) return "";
   const meta = scriptureBooks.find((b) => b.bookId === id);
   if (!meta) return "";
   const bid = meta.bookNumber;
   return `${CUV_CHAPTER_AUDIO_REMOTE_BASE}/${bid}/${bid}_${String(chapter).padStart(3, "0")}.mp3`;
-}
-
-/** 与 AskBible `readerAudioSourceSameAs` 一致：比较时归一化为绝对 URL。 */
-export function readerChapterAudioSourceSameAs(audio: HTMLAudioElement, candidateUrl: string): boolean {
-  const trimmed = String(candidateUrl || "").trim();
-  if (!trimmed) return false;
-  if (typeof window === "undefined") {
-    return (audio.currentSrc || audio.src || "").trim() === trimmed;
-  }
-  try {
-    const target = new URL(trimmed, window.location.href).href;
-    const raw = (audio.currentSrc || audio.src || "").trim();
-    if (!raw) return false;
-    return new URL(raw, window.location.href).href === target;
-  } catch {
-    return (audio.currentSrc || audio.src || "").trim() === trimmed;
-  }
 }
 
 export function resolveCuvChapterAudioPlayableSrcSync(args: {

@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 import { MATERIAL_ORIGINAL_GLYPH_PATHS, MDI_ORIGINAL_GLYPH_PATHS } from "./original-icon-glyphs";
 import { renderSfVectorGlyph } from "./sf-vector-glyphs";
 
-export type ShellMaterialCommunityIconName = string;
+type ShellMaterialCommunityIconName = string;
 
 type Props = {
   name: ShellMaterialCommunityIconName;

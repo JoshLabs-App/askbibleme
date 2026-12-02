@@ -5,7 +5,7 @@ import { SHELL_ICON_TEXT_SHADOW } from "@/lib/shell/shell-chrome-icons";
 import { MATERIAL_ORIGINAL_GLYPH_PATHS, MDI_ORIGINAL_GLYPH_PATHS } from "./original-icon-glyphs";
 import { renderSfVectorGlyph } from "./sf-vector-glyphs";
 
-export type ShellMaterialIconName = string;
+type ShellMaterialIconName = string;
 
 type Props = {
   name: ShellMaterialIconName;

@@ -7,11 +7,9 @@ export const BIBLICAL_LIFESPAN_SCALE_YEARS = 1000;
 /** 新约 / 今天：单独刻度（岁） */
 export const BIBLICAL_LIFESPAN_NT_SCALE_YEARS = 100;
 
-export const BIBLICAL_LIFESPAN_MODERN_ERA = "今天";
-const BIBLICAL_LIFESPAN_MODERN_ERA_EN = "Today";
 
 /** 简化时代（图表左侧分类） */
-export const BIBLICAL_LIFESPAN_ERA = {
+const BIBLICAL_LIFESPAN_ERA = {
   preFlood: "大洪水前时代",
   postFlood: "大洪水后时代",
   patriarchs: "列祖时代",
@@ -21,7 +19,7 @@ export const BIBLICAL_LIFESPAN_ERA = {
   newTestament: "新约时代",
 } as const;
 
-export type BiblicalLifespanEntry = {
+type BiblicalLifespanEntry = {
   id: string;
   era: string;
   name: string;
@@ -74,7 +72,7 @@ const BIBLICAL_LIFESPANS_CHRONOLOGICAL: BiblicalLifespanEntry[] = [
   { id: "luk-jesus", era: BIBLICAL_LIFESPAN_ERA.newTestament, name: "耶稣", lifespanDisplay: "在世约33年", years: 33, refDisplay: "路加福音 3:23；福音书综合推算", bookId: "LUK", chapter: 3, verseStart: 23 },
 ];
 
-export const BIBLICAL_LIFESPANS: BiblicalLifespanEntry[] = [...BIBLICAL_LIFESPANS_CHRONOLOGICAL].reverse();
+const BIBLICAL_LIFESPANS: BiblicalLifespanEntry[] = [...BIBLICAL_LIFESPANS_CHRONOLOGICAL].reverse();
 
 export function isBiblicalLifespanNewTestamentEra(era: string): boolean {
   return era === BIBLICAL_LIFESPAN_ERA.newTestament || era === EN_ERA_BY_ZH[BIBLICAL_LIFESPAN_ERA.newTestament];
@@ -136,10 +134,6 @@ function toEnglishEntry(entry: BiblicalLifespanEntry): BiblicalLifespanEntry {
 }
 
 const BIBLICAL_LIFESPANS_EN: BiblicalLifespanEntry[] = BIBLICAL_LIFESPANS.map(toEnglishEntry);
-
-export function getBiblicalLifespanModernEra(locale: AppLocale): string {
-  return locale === "en" ? BIBLICAL_LIFESPAN_MODERN_ERA_EN : BIBLICAL_LIFESPAN_MODERN_ERA;
-}
 
 export function getBiblicalLifespans(locale: AppLocale): BiblicalLifespanEntry[] {
   return locale === "en" ? BIBLICAL_LIFESPANS_EN : BIBLICAL_LIFESPANS;

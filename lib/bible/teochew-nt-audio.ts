@@ -2,7 +2,7 @@ import manifest from "@/data/bible/teochew-nt-audio-manifest.json";
 import type { CuvChapterAudioVoiceId } from "@/lib/bible/cuv-chapter-audio-voices";
 import { voiceSupportsBook } from "@/lib/bible/cuv-chapter-audio-voices";
 
-export type TeochewNtAudioManifestEntry = {
+type TeochewNtAudioManifestEntry = {
   bookId: string;
   chapter: number;
   tstsccSlug: string;
@@ -24,7 +24,7 @@ for (const e of MANIFEST.entries) {
   BY_KEY.set(`${e.bookId}:${e.chapter}`, e);
 }
 
-export function getTeochewNtManifestEntry(
+function getTeochewNtManifestEntry(
   bookId: string,
   chapter: number,
 ): TeochewNtAudioManifestEntry | null {
@@ -34,7 +34,7 @@ export function getTeochewNtManifestEntry(
 }
 
 /** 众生命堂 TSTSCC 原始公开 URL（唯一音源）。 */
-export function buildExternalTeochewNtChapterAudioUrl(bookId: string, chapter: number): string {
+function buildExternalTeochewNtChapterAudioUrl(bookId: string, chapter: number): string {
   const entry = getTeochewNtManifestEntry(bookId, chapter);
   return entry?.remoteUrl?.trim() ?? "";
 }

@@ -14,7 +14,7 @@ type FigureAppearanceProfile = {
 };
 
 /** 各卷叙事中出现顺序（源自 AskOLD primaryCharactersByBook，已校正拆分后的犹大）。 */
-export const LEGACY_FIGURE_BOOK_APPEARANCE_ORDER: Partial<Record<string, readonly string[]>> = {
+const LEGACY_FIGURE_BOOK_APPEARANCE_ORDER: Partial<Record<string, readonly string[]>> = {
   GEN: ["亚当", "夏娃", "亚伯拉罕", "撒拉", "以撒", "利百加", "族长·雅各", "旧约·犹大", "创世·约瑟", "约瑟时代的法老"],
   EXO: ["摩西", "亚伦", "米利暗", "出埃及·法老"],
   LEV: ["摩西", "亚伦"],
@@ -323,7 +323,7 @@ function pickEarliestScriptureMention(mentions: ScriptureMention[]): ScriptureMe
 }
 
 /** 从文章推断人物在该卷首次出现的章、节（优先「人物首次出现」一节）。 */
-export function extractScriptureMentionInBook(
+function extractScriptureMentionInBook(
   profile: FigureAppearanceProfile,
   bookId: string,
 ): ScriptureMention | null {
@@ -392,7 +392,7 @@ function orderIndexForName(name: string, orderList: readonly string[]): number |
 }
 
 /** 正典顺序下，该人物首次有叙事出现的书卷（据文章章节引用推断）。 */
-export function findLegacyFigureFirstAppearanceBookId(
+function findLegacyFigureFirstAppearanceBookId(
   profile: FigureAppearanceProfile & { primaryBookId?: string },
 ): string | null {
   let best: { bookNumber: number; bookId: string; sortKey: number } | null = null;
@@ -419,7 +419,7 @@ export function findLegacyFigureFirstAppearanceBookId(
   return null;
 }
 
-export function figureMatchesBookPrimaryCast(
+function figureMatchesBookPrimaryCast(
   profile: FigureAppearanceProfile,
   bookId: string,
 ): boolean {
@@ -458,7 +458,7 @@ export function resolveLegacyFigureDisplayBookIds(
 }
 
 /** 本卷时间线排序：纯按章、节先后；主、次人物混排。 */
-export function legacyFigureAppearanceSortKey(
+function legacyFigureAppearanceSortKey(
   profile: FigureAppearanceProfile,
   bookId: string,
 ): number {

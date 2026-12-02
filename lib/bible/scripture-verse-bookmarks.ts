@@ -1,9 +1,9 @@
 export const SCRIPTURE_VERSE_BOOKMARKS_STORAGE_KEY = "selah-scripture-verse-bookmarks-v1";
 export const SCRIPTURE_VERSE_BOOKMARK_TOMBSTONES_STORAGE_KEY =
   "askbible-scripture-verse-bookmark-tombstones-v1";
-export const SCRIPTURE_VERSE_BOOKMARK_TOMBSTONE_TTL_MS = 60 * 24 * 60 * 60 * 1000;
+const SCRIPTURE_VERSE_BOOKMARK_TOMBSTONE_TTL_MS = 60 * 24 * 60 * 60 * 1000;
 
-export type ScriptureVerseBookmark = {
+type ScriptureVerseBookmark = {
   bookId: string;
   bookName: string;
   chapter: number;
@@ -13,7 +13,7 @@ export type ScriptureVerseBookmark = {
   savedAt: number;
 };
 
-export type ScriptureVerseBookmarkTombstone = {
+type ScriptureVerseBookmarkTombstone = {
   deleted: true;
   deletedAt: number;
 };

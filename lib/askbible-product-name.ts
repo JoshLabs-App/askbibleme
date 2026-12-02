@@ -3,5 +3,5 @@
  * 站点默认标题见 `site-metadata-defaults.ts`（与之相同）。
  */
 export const ASKBIBLE_PRODUCT_NAME = "AskBible.me" as const;
-export const ASKBIBLE_PRODUCT_DOMAIN = "askbible.me" as const;
+const ASKBIBLE_PRODUCT_DOMAIN = "askbible.me" as const;
 export const ASKBIBLE_PRODUCT_URL = `https://${ASKBIBLE_PRODUCT_DOMAIN}` as const;

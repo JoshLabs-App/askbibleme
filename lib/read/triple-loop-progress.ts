@@ -1,6 +1,5 @@
 import {
   advanceTripleLoopOneCalendarDay,
-  advanceTripleLoopTrack,
   createDefaultTripleLoopReadingState,
   normalizeTripleLoopReadingState,
   clipCoordinatedTripleLoopAheadToPlanDay,
@@ -8,14 +7,13 @@ import {
   tripleLoopPointersEqual,
   tripleLoopStateForPlanDay,
   type TripleLoopReadingState,
-  type TripleLoopTrack,
 } from "@/lib/bible/reading-plans/triple-loop-reading";
 import { addUserChapterReadToState } from "@/lib/bible/reading-plans/triple-loop-chapters-read";
 import { getReadingPlanDaySinceEpoch, READING_PLAN_EASTER_EPOCH_DATE } from "@/lib/read/reading-plan-epoch";
 import { readEffectiveReadingPlanPrefs } from "@/lib/read/reading-plan-prefs";
 
-export const TRIPLE_LOOP_PROGRESS_STORAGE_KEY = "askbible-triple-loop-progress-v1";
-export const TRIPLE_LOOP_PROGRESS_STORAGE_KEY_LEGACY = "selah-triple-loop-progress-v1";
+const TRIPLE_LOOP_PROGRESS_STORAGE_KEY = "askbible-triple-loop-progress-v1";
+const TRIPLE_LOOP_PROGRESS_STORAGE_KEY_LEGACY = "selah-triple-loop-progress-v1";
 
 let snapshotRaw: string | undefined;
 let snapshotStored: TripleLoopReadingState | null = null;
@@ -58,7 +56,7 @@ export function subscribeTripleLoopProgress(onStore: () => void): () => void {
   };
 }
 
-export function parseTripleLoopProgress(raw: string | null): TripleLoopReadingState | null {
+function parseTripleLoopProgress(raw: string | null): TripleLoopReadingState | null {
   if (!raw) return null;
   try {
     const j = JSON.parse(raw) as Partial<TripleLoopReadingState>;
@@ -118,7 +116,7 @@ function readTripleLoopAheadDays(): number {
 }
 
 /** 无记录用复活节历元；落后的轨对齐今天；三轨一起超前则拉回（aheadDays 为准）。 */
-export function resolveEffectiveTripleLoopProgress(
+function resolveEffectiveTripleLoopProgress(
   stored: TripleLoopReadingState,
   hasSaved: boolean,
   now = new Date(),
@@ -241,17 +239,6 @@ export function jumpTripleLoopProgressToPlanDay(planDay: number): TripleLoopRead
   });
   writeTripleLoopProgress(state);
   return state;
-}
-
-export function advanceTripleLoopProgressTrack(track: TripleLoopTrack, now = new Date()): TripleLoopReadingState {
-  const { stored, hasSaved } = refreshStoredSnapshot();
-  const base = resolveEffectiveTripleLoopProgress(stored, hasSaved, now, readTripleLoopAheadDays());
-  let next = advanceTripleLoopTrack(base, track);
-  if (!next.startedAt) {
-    next = { ...next, startedAt: READING_PLAN_EASTER_EPOCH_DATE };
-  }
-  writeTripleLoopProgress(next);
-  return next;
 }
 
 /** 清除本机三循环指针，回到「按复活节历元 + 默认顺序」的推算位置。 */

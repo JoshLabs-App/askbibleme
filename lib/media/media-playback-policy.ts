@@ -14,7 +14,7 @@ function isIosTabletOrPhoneUa(ua: string): boolean {
 /**
  * 手机 / 平板（含 iPad）：永不进入 TV 协调，避免影响「动图 + 音乐」。
  */
-export function isLikelyMobilePhoneUserAgent(ua: string = typeof navigator !== "undefined" ? navigator.userAgent : ""): boolean {
+function isLikelyMobilePhoneUserAgent(ua: string = typeof navigator !== "undefined" ? navigator.userAgent : ""): boolean {
   if (!ua) return false;
   if (isIosTabletOrPhoneUa(ua)) return true;
   if (/Android/i.test(ua)) {
@@ -27,7 +27,7 @@ export function isLikelyMobilePhoneUserAgent(ua: string = typeof navigator !== "
 }
 
 /** 电视 / 机顶盒 / 游戏主机浏览器等。 */
-export function isTvLikeUserAgent(ua: string = typeof navigator !== "undefined" ? navigator.userAgent : ""): boolean {
+function isTvLikeUserAgent(ua: string = typeof navigator !== "undefined" ? navigator.userAgent : ""): boolean {
   if (!ua) return false;
   if (isLikelyMobilePhoneUserAgent(ua)) return false;
   return TV_UA_RE.test(ua);

@@ -1,4 +1,4 @@
-export type MobileLegacyFigureEnBlock = {
+type MobileLegacyFigureEnBlock = {
   displayName: string;
   scripturePersonality?: string;
   periodLabel?: string;
@@ -11,7 +11,7 @@ export type MobileLegacyFigureEnBlock = {
   };
 };
 
-export type MobileLegacyFigureArticle = {
+type MobileLegacyFigureArticle = {
   slug: string;
   title: string;
   summary: string;
@@ -35,7 +35,7 @@ export type MobileLegacyFigureProfile = {
   en?: MobileLegacyFigureEnBlock | null;
 };
 
-export type MobileLegacyFigureTimelineEntry = {
+type MobileLegacyFigureTimelineEntry = {
   id: string;
   slug: string;
   displayNameZh: string;
@@ -47,7 +47,7 @@ export type MobileLegacyFigureTimelineEntry = {
   article: null;
 };
 
-export type MobileLegacyFigureBookRow = {
+type MobileLegacyFigureBookRow = {
   bookNumber: number;
   bookId: string;
   testament: "old" | "new";

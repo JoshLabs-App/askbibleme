@@ -1,5 +1,3 @@
-import { STUDIO_DOC_ENTRIES } from "./studio-config";
-import { isExtraStudioDocId } from "./studio-doc-manifest";
 
 /**
  * 是否允许将 Studio 文档写回项目 docs/*.md。
@@ -24,9 +22,4 @@ export function isStudioDiskSaveAllowed(req: Request): boolean {
   const auth =
     req.headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim() ?? "";
   return auth === secret;
-}
-
-export function isStudioDocId(id: string): boolean {
-  if (STUDIO_DOC_ENTRIES.some((e) => e.id === id)) return true;
-  return isExtraStudioDocId(id);
 }

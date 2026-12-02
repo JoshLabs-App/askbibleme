@@ -2,7 +2,7 @@
  * 正典各段目录配色。D-286（JOSHUA「全部并成最少的使用色」）：十段不再各用一色，统一走核心橙色；
  * 暗色版由 bible-catalog.css 的 html.dark 规则换成 amber-300。分区靠标题区分。
  */
-export type CanonSectionTheme = {
+type CanonSectionTheme = {
   accent: string;
   accentMuted: string;
   bgTint: string;

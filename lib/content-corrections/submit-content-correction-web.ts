@@ -5,7 +5,7 @@ import { endpointBase } from "@/lib/endpoints";
 
 const MAX_MESSAGE_CHARS = 800;
 
-export type SubmitContentCorrectionWebResult =
+type SubmitContentCorrectionWebResult =
   | { ok: true; id: string }
   | { ok: false; error: string };
 

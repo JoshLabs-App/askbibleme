@@ -49,7 +49,7 @@ function getHtmlDarkSnapshot(): string {
   return document.documentElement.classList.contains("dark") ? "1" : "0";
 }
 
-export type ShellTemplateChromeLayoutProps = {
+type ShellTemplateChromeLayoutProps = {
   children: ReactNode;
   /**
    * 不传时：使用本机已保存的压边参数（与首页自然场景同源；在管理后台「系统 → 壳层压边」调节）。

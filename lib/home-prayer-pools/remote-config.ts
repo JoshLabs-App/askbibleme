@@ -16,7 +16,7 @@ type RemotePoolPayloadV1 = {
   allowlistedScopeIds: string[];
 };
 
-export type VerifiedHomePrayerPoolConfig = {
+type VerifiedHomePrayerPoolConfig = {
   selectedScopeId: string;
   allowlistedScopeIds: string[];
 };

@@ -21,7 +21,7 @@ import {
 } from "@/lib/scripture/theme-repeat-pool-scope-id";
 import { EXPLORE_CURATED_700_POOL_SCOPE_ID } from "@/lib/scripture/explore-curated-pool-scope-id";
 
-export const DEFAULT_VERSE_SCOPE: VerseScopeV1 = { type: "curated700" };
+const DEFAULT_VERSE_SCOPE: VerseScopeV1 = { type: "curated700" };
 
 export { normalizeGoldenVerseFontFamily, normalizeGoldenVerseTextEffect };
 
@@ -57,7 +57,7 @@ export const DEFAULT_HOME_PRAYER_PREFS: HomePrayerVersePrefsV1 = {
   goldenVerseTextEffect: "insetCarved",
 };
 
-export function defaultHomePrimaryTranslationIdForLocale(locale: AppLocale): string {
+function defaultHomePrimaryTranslationIdForLocale(locale: AppLocale): string {
   if (locale === "en") return "web-en";
   if (locale === "zh-TW") return "cuv-trad";
   return "cuv-simp";
@@ -70,26 +70,22 @@ function normalizePrimaryTranslationMode(raw: unknown): HomePrimaryTranslationMo
 /** 任意 prefs 写入后派发（同标签页）；用于金句页字体等无需重拉祷告池的 UI 同步 */
 export const HOME_PRAYER_PREFS_UPDATED_EVENT = "selah:home-prayer-verse-prefs-updated";
 
-export function normalizeVerseZhTranslationId(raw: unknown): string {
+function normalizeVerseZhTranslationId(raw: unknown): string {
   const s = typeof raw === "string" && raw.trim() ? raw.trim() : "";
   return s || "cuv-simp";
 }
 
-export function normalizeVerseEnTranslationId(raw: unknown): string {
+function normalizeVerseEnTranslationId(raw: unknown): string {
   if (typeof raw !== "string") return "";
   return raw.trim();
 }
 
-export function normalizeHomeVerseStableSec(raw: unknown): number {
+function normalizeHomeVerseStableSec(raw: unknown): number {
   const n = typeof raw === "string" ? Number(raw) : typeof raw === "number" ? raw : NaN;
   const sec = Number.isFinite(n) ? Math.floor(n) : HOME_VERSE_DEFAULT_STABLE_SEC;
   return HOME_VERSE_STABLE_SEC_OPTIONS.includes(sec as (typeof HOME_VERSE_STABLE_SEC_OPTIONS)[number])
     ? sec
     : HOME_VERSE_DEFAULT_STABLE_SEC;
-}
-
-export function memoryNamespaceFromScope(scope: VerseScopeV1): string {
-  return scopeIdFromPrefs(scope);
 }
 
 /**

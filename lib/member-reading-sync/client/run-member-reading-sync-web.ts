@@ -353,11 +353,7 @@ export function flushMemberReadingSyncWebNow(reason?: string): Promise<MemberRea
   return scheduleMemberReadingSyncWeb(reason ?? "local-change");
 }
 
-export function syncMemberReadingAfterLoginWeb(): void {
-  void scheduleMemberReadingSyncWeb();
-}
-
-export function markMemberReadingSyncPullOnlyWeb(): void {
+function markMemberReadingSyncPullOnlyWeb(): void {
   accountGeneration += 1;
   pendingFlushReason = undefined;
   const meta = readMetaNow();
@@ -370,7 +366,7 @@ export function markMemberReadingSyncPullOnlyWeb(): void {
   });
 }
 
-export function clearMemberReadingAfterSignOutWeb(): void {
+function clearMemberReadingAfterSignOutWeb(): void {
   const meta = readMetaNow();
   const owner = meta.boundUserId ?? activeAuthOwner;
   if (owner) archiveOwner(owner);

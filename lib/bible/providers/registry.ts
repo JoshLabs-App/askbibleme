@@ -1,8 +1,8 @@
 import type { BibleTranslationMeta, BibleTranslationsIndex } from "@/lib/bible/translations-types";
 import { readTranslationsIndexSync } from "@/lib/bible/translations-store";
 
-export type BibleTranslationProvider = "local" | "youversion" | "api-bible" | "esv";
-export type BibleTranslationDelivery = "bundled" | "local-download" | "chapter-api";
+type BibleTranslationProvider = "local" | "youversion" | "api-bible" | "esv";
+type BibleTranslationDelivery = "bundled" | "local-download" | "chapter-api";
 
 type RegistryMeta = BibleTranslationMeta & {
   provider: BibleTranslationProvider;
@@ -391,10 +391,4 @@ export function resolveBibleTranslationMeta(cwd: string, translationId: string):
   if (!id) return null;
   const index = readBibleTranslationRegistry(cwd);
   return index.translations.find((meta) => meta.id === id) ?? null;
-}
-
-export function isRemoteBibleTranslationMeta(
-  meta: BibleTranslationMeta | null | undefined,
-): meta is RegistryMeta {
-  return Boolean(meta && meta.provider && meta.provider !== "local" && meta.enabled !== false);
 }

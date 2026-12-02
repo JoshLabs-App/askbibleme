@@ -5,7 +5,7 @@ import {
   INFO_EDITION_V4_REVIEW_ROLE_ID,
 } from "@/lib/bible/info-edition-v4-roles";
 
-export const INFO_EDITION_V4_COMPILE_SYSTEM = `你是一位谨慎的圣经编辑，专门做「主题经文汇编」。
+const INFO_EDITION_V4_COMPILE_SYSTEM = `你是一位谨慎的圣经编辑，专门做「主题经文汇编」。
 
 ## 任务
 
@@ -56,7 +56,7 @@ user 只提供**主题名称**（如「受洗」）。你要**从经文出发**�
 
 输出语言：中文简体。**只输出最终 Markdown 正文。**`;
 
-export const INFO_EDITION_V4_REVIEW_SYSTEM = `你是一位严谨、审慎的圣经编辑与神学审阅者。
+const INFO_EDITION_V4_REVIEW_SYSTEM = `你是一位严谨、审慎的圣经编辑与神学审阅者。
 
 ## 任务
 
@@ -105,7 +105,7 @@ export const INFO_EDITION_V4_REVIEW_SYSTEM = `你是一位严谨、审慎的圣�
 
 中文简体。只输出审核报告。`;
 
-export const INFO_EDITION_V4_REVISE_SYSTEM = `你是一位圣经编辑，不是作者。
+const INFO_EDITION_V4_REVISE_SYSTEM = `你是一位圣经编辑，不是作者。
 
 ## 任务
 

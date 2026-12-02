@@ -227,7 +227,7 @@ function collectYearsDaysEternityVerseKeys(target: Set<string>) {
   }
 }
 
-export function collectExploreHomeVersePoolVerseKeys(): Set<string> {
+function collectExploreHomeVersePoolVerseKeys(): Set<string> {
   const out = new Set<string>();
   collectWordOfGodVerseKeys(out);
   collectYearDayCountVerseKeys(out);

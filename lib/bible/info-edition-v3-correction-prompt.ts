@@ -15,7 +15,7 @@ function scriptureBlock(chapter: LoadedChapter | InfoEditionV3ChapterSource): st
   return chapter.scripture;
 }
 
-export type BuildV3CorrectionMessagesOpts = {
+type BuildV3CorrectionMessagesOpts = {
   phase: InfoEditionV3CorrectionPhase;
   systemPrompt: string;
   source: InfoEditionV3ChapterSource;

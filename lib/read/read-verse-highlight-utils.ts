@@ -15,7 +15,7 @@ export function countHighlightedChars(input: ChapterHighlightMap): number {
   return total;
 }
 
-export type HighlightUnit = {
+type HighlightUnit = {
   text: string;
   start: number;
   end: number;

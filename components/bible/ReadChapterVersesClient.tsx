@@ -24,7 +24,6 @@ import { formatScriptureVerseClipboard } from "@/lib/bible/format-scripture-vers
 import { useReadBibleTranslationSettings, useReadBibleTypography } from "@/components/bible/ReadBibleTypographyProvider";
 import { resolveChapterSegmentHeadingText } from "@/lib/bible/chapter-segment-display";
 import { toZhTwText } from "@/lib/i18n/zh-tw-text";
-import type { AppLocale } from "@/lib/i18n/config";
 import { useReadChapterSpreadLayout } from "@/hooks/useReadChapterSpreadLayout";
 import { useReadChapterAudioPrefetch } from "@/hooks/useReadChapterAudioPrefetch";
 import { ReadChapterVerseXrefSheet } from "@/components/bible/ReadChapterVerseXrefSheet";
@@ -597,30 +596,6 @@ export function ReadChapterVersesClient({
     cancelVerseSelectionMode();
   }, [bookName, cancelVerseSelectionMode, chapter, selectedVerses, t, verses]);
 
-  const shareCurrentVerse = useCallback(async () => {
-    if (!verseActionMenu) return;
-    const payload = formatScriptureVerseClipboard({
-      bookName,
-      chapter,
-      verse: verseActionMenu.verse,
-      text: verseActionMenu.text,
-    });
-    try {
-      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
-        await navigator.share({
-          title: `${bookName} ${chapter}:${verseActionMenu.verse}`,
-          text: payload,
-        });
-        setBookmarkFeedback(t("pages.read.verseShared"));
-      } else {
-        await navigator.clipboard.writeText(payload);
-        setBookmarkFeedback(t("pages.read.verseShared"));
-      }
-    } catch {
-      setBookmarkFeedback(t("pages.read.verseCopyFailed"));
-    }
-    setVerseActionMenu(null);
-  }, [bookName, chapter, t, verseActionMenu]);
 
   const runOpenHighlightEditor = () => {
     const draft = cloneHighlightMap(highlightedVerseIndexes);

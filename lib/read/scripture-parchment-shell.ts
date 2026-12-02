@@ -1,6 +1,5 @@
 import {
   NATURE_HOME_THEME_LOCK_DATASET_KEY,
-  NATURE_HOME_THEME_LOCK_VALUE,
 } from "@/lib/nature/root-theme";
 import { isParchmentShellPath } from "@/lib/shell/parchment-shell-path";
 
@@ -20,11 +19,11 @@ export const SCRIPTURE_PARCHMENT_THEME_COLOR = "#ecd9b9";
 export const SCRIPTURE_PARCHMENT_THEME_COLOR_DARK = "#1C1410";
 
 /** 顶栏透明，让羊皮底延伸到状态栏下（Chrome 109+ / iOS 半透明顶栏） */
-export const SCRIPTURE_PARCHMENT_STATUS_BAR_THEME = "transparent";
+const SCRIPTURE_PARCHMENT_STATUS_BAR_THEME = "transparent";
 
 /** Samsung / 部分 WebView 对 `transparent` 无效时用 8 位 hex 透明 */
-export const SCRIPTURE_PARCHMENT_STATUS_BAR_THEME_ALPHA_LIGHT = "#ecd9b900";
-export const SCRIPTURE_PARCHMENT_STATUS_BAR_THEME_ALPHA_DARK = "#1a151200";
+const SCRIPTURE_PARCHMENT_STATUS_BAR_THEME_ALPHA_LIGHT = "#ecd9b900";
+const SCRIPTURE_PARCHMENT_STATUS_BAR_THEME_ALPHA_DARK = "#1a151200";
 
 export const SCRIPTURE_PARCHMENT_SAMSUNG_DATASET_KEY = "readParchmentSamsung";
 export const SCRIPTURE_PARCHMENT_SAMSUNG_DATASET_VALUE = "1";
@@ -49,10 +48,4 @@ export function scriptureParchmentStatusBarTheme(dark: boolean, samsung: boolean
 /** 前台默认：全站羊皮卷壳；自然首页 / 场景 / 音乐 / 后台等见 {@link isParchmentShellExcludedPath} */
 export function isScriptureParchmentPath(pathname: string): boolean {
   return isParchmentShellPath(pathname);
-}
-
-export function isThemeColorManagedOnDocument(): boolean {
-  if (typeof document === "undefined") return false;
-  const v = document.documentElement.dataset[NATURE_HOME_THEME_LOCK_DATASET_KEY];
-  return v === NATURE_HOME_THEME_LOCK_VALUE || v === SCRIPTURE_PARCHMENT_THEME_LOCK_VALUE;
 }

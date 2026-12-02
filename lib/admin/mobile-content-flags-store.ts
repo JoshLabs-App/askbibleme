@@ -3,14 +3,14 @@ import fs from "node:fs";
 import path from "node:path";
 import staticMobileContentFlags from "@/data/admin/mobile-content-flags.json";
 
-export type MobileContentFlags = {
+type MobileContentFlags = {
   memberRegisterEnabled: boolean;
   remoteContentManifestEnabled: boolean;
   exploreCategoriesRemoteEnabled: boolean;
 };
 
-export type MobileContentAnnouncementLevel = "normal" | "important" | "critical";
-export type MobileLocalizedField = string | { "zh-CN"?: string; en?: string };
+type MobileContentAnnouncementLevel = "normal" | "important" | "critical";
+type MobileLocalizedField = string | { "zh-CN"?: string; en?: string };
 
 export type MobileContentAnnouncement = {
   announcementId: string;
@@ -127,25 +127,3 @@ export function readMobileContentFlagsSync(cwd: string): MobileContentFlagsFile 
     return { version: 1, flags: defaultsFromEnv(), announcement: null, updatedAt: new Date(0).toISOString() };
   }
 }
-
-export function writeMobileContentFlagsSync(
-  cwd: string,
-  payload: { flags: MobileContentFlags; announcement?: MobileContentAnnouncement | null },
-): MobileContentFlagsFile {
-  const next: MobileContentFlagsFile = {
-    version: 1,
-    flags: {
-      memberRegisterEnabled: Boolean(payload.flags.memberRegisterEnabled),
-      remoteContentManifestEnabled: Boolean(payload.flags.remoteContentManifestEnabled),
-      exploreCategoriesRemoteEnabled: Boolean(payload.flags.exploreCategoriesRemoteEnabled),
-    },
-    announcement: normalizeAnnouncement(payload.announcement ?? null),
-    updatedAt: new Date().toISOString(),
-  };
-  const file = filePath(cwd);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, `${JSON.stringify(next, null, 2)}\n`, "utf8");
-  return next;
-}
-
-export const MOBILE_CONTENT_FLAGS_REL = REL;

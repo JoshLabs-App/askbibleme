@@ -44,7 +44,7 @@ export type GoldenVerseTextEffectV1 =
   | "letterpress"
   | "softBloom";
 
-export type PrayerMemoryRowV1 = {
+type PrayerMemoryRowV1 = {
   lastShownAt: number;
   intervalMs: number;
   level: number;

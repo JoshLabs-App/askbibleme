@@ -34,8 +34,6 @@ type Props = {
   onSceneToolsOpenChange: (open: boolean) => void;
 };
 
-/** 展开后闲置多久自动收起（安卓 `HomeMetrics.TOOLS_AUTO_CLOSE_MS`） */
-const SCENE_TOOLS_AUTO_CLOSE_MS = 7000;
 
 /** 自然首页底区：专辑 transport + 可折叠场景/环境音/字号定时（对齐 App `HomeNatureScreenBottomBand`） */
 export function NatureHomeBottomBand({

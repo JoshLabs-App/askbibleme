@@ -22,7 +22,7 @@ function writeStoredRevision(rev: string) {
   }
 }
 
-export function shouldSkipNatureSettingsClientFetch(initialRevision: string): boolean {
+function shouldSkipNatureSettingsClientFetch(initialRevision: string): boolean {
   return storedRevision() === initialRevision;
 }
 

@@ -9,7 +9,7 @@ function clipChapterText(chapter: LoadedChapter, maxChars: number): string {
   return `${body.slice(0, maxChars)}\n\n[…经文已截断]`;
 }
 
-export type BuildInfoEditionV1MessagesOpts = {
+type BuildInfoEditionV1MessagesOpts = {
   /** 角色完整规范，作为 API 的 system 消息原样发送 */
   systemPrompt?: string;
   variant?: InfoEditionReaderVariant;

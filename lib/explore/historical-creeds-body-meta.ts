@@ -1,6 +1,6 @@
 import { INLINE_HISTORICAL_CREED_BODIES } from "./historical-creeds-bodies";
 
-export const LAZY_HISTORICAL_CREED_BODY_IDS = [
+const LAZY_HISTORICAL_CREED_BODY_IDS = [
   "chicago-inerrancy",
   "chicago-hermeneutics",
   "heidelberg-catechism",

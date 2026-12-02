@@ -1,12 +1,8 @@
-import { translationSupportsChapterAudio } from "@/lib/bible/read-chapter-audio";
 import type { BibleTranslationsIndex } from "@/lib/bible/translations-types";
 import type { ReadBibleTranslationPrefsV1 } from "@/lib/read/read-bible-translation-prefs";
 import { resolveCorrespondingChapterAudioTranslationId } from "@/lib/read/resolve-corresponding-chapter-audio-translation";
 import { translationUsesWebChapterAudio } from "@/lib/bible/web-chapter-audio";
 import { translationHasVerifiedYouVersionChapterAudio } from "@/lib/bible/youversion-chapter-audio";
-
-/** 设置项：朗读译本与屏幕主译本相同 */
-export const READ_BIBLE_AUDIO_TRANSLATION_FOLLOW_PRIMARY = "";
 
 export function resolveChapterAudioTranslationId(
   prefs: Pick<ReadBibleTranslationPrefsV1, "primaryTranslationId" | "audioTranslationId">,
@@ -31,10 +27,4 @@ export function normalizeReadBibleAudioTranslationId(
   }
   void primaryId;
   return null;
-}
-
-export function translationCatalogWithChapterAudio(
-  index: BibleTranslationsIndex,
-): BibleTranslationsIndex["translations"] {
-  return index.translations.filter((t) => translationSupportsChapterAudio(t.id));
 }

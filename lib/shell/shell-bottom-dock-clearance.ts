@@ -1,6 +1,6 @@
 export const SHELL_BOTTOM_DOCK_CLEARANCE_VAR = "--shell-bottom-dock-clearance";
 
-export type ShellBottomClearanceInput = {
+type ShellBottomClearanceInput = {
   /** `window.innerHeight`（可视窗口高度） */
   viewportHeight: number;
   /** 实际滚动容器（如 `.read-bible-parchment-scroll`）的 `getBoundingClientRect().bottom` */

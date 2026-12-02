@@ -1,9 +1,5 @@
 import type { AppLocale } from "@/lib/i18n/config";
 import {
-  EXPLORE_FEATURED_ARTICLE_SLUGS,
-  isExploreFeaturedArticleSlug,
-} from "@/lib/explore/explore-featured-article-slugs";
-import {
   exploreFeaturedArticleLabelForLocale,
   readExploreFeaturedArticleSlugs,
   readExploreFeaturedArticleView,

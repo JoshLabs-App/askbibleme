@@ -76,7 +76,6 @@ export function ReadBibleTypographySettingsControl({
     setPrimaryTranslationId,
     setContrastTranslationIds,
     contrastTranslationIds,
-    chapterAudioTranslationId,
   } = useReadBibleTranslationSettings();
   const [open, setOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<SettingsMenu>(null);

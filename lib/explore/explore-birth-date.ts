@@ -94,8 +94,3 @@ export function birthDateAgeYears(d: ExploreBirthDate, now: Date = new Date()): 
   if (nowKey < birthKey) age -= 1;
   return Math.max(0, age);
 }
-
-export function formatExploreBirthDateLabel(d: ExploreBirthDate, locale: string): string {
-  if (!/^en\b/i.test(locale)) return `${d.year}年${d.month}月${d.day}日`;
-  return `${d.month}/${d.day}/${d.year}`;
-}

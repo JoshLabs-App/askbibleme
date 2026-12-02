@@ -54,7 +54,7 @@ function poolOutDir(cwd: string, scopeId: string): string {
   return path.join(cwd, "public", "data", "home-prayer-pools", scopeId);
 }
 
-export type WriteThemeRepeatPrayerPoolOptions = {
+type WriteThemeRepeatPrayerPoolOptions = {
   minCount: number;
   maxCount?: number;
   cap?: number;
@@ -64,7 +64,7 @@ export type WriteThemeRepeatPrayerPoolOptions = {
   sortBy?: VerseRepeatRankSortBy;
 };
 
-export type WriteThemeRepeatPrayerPoolResult = {
+type WriteThemeRepeatPrayerPoolResult = {
   scopeId: string;
   minCount: number;
   verseCount: number;

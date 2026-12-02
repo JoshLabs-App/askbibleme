@@ -5,10 +5,10 @@
  * 布局：`public/scripture/{translationId}/{BOOK}.json`，一卷一个文件（约 100KB），
  * 读一章只取一个文件，可被 CDN 全缓存，且不需要 fs。
  */
-export const STATIC_SCRIPTURE_DIR_REL = "public/scripture";
+const STATIC_SCRIPTURE_DIR_REL = "public/scripture";
 
 /** 对外 URL 前缀（public/ 之下即站点根）。 */
-export const STATIC_SCRIPTURE_URL_PREFIX = "/scripture";
+const STATIC_SCRIPTURE_URL_PREFIX = "/scripture";
 
 /**
  * 有 `speech_spans`（朗读分色）或 `theme_repeat_count`（金句色带）时用对象，

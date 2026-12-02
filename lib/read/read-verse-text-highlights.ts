@@ -1,5 +1,5 @@
-export const READ_VERSE_TEXT_HIGHLIGHTS_STORAGE_KEY = "askbible-read-verse-text-highlights-v1";
-export const READ_VERSE_TEXT_HIGHLIGHTS_TIMESTAMPS_STORAGE_KEY =
+const READ_VERSE_TEXT_HIGHLIGHTS_STORAGE_KEY = "askbible-read-verse-text-highlights-v1";
+const READ_VERSE_TEXT_HIGHLIGHTS_TIMESTAMPS_STORAGE_KEY =
   "askbible-read-verse-text-highlights-timestamps-v1";
 export const READ_VERSE_TEXT_HIGHLIGHT_TOMBSTONE_TTL_MS = 60 * 24 * 60 * 60 * 1000;
 export const DEFAULT_VERSE_TEXT_HIGHLIGHT_COLOR = "#FFB103";
@@ -32,16 +32,6 @@ const VERSE_TEXT_HIGHLIGHT_ALPHA: Record<string, readonly [number, number]> = {
 
 const HIGHLIGHT_COLOR_SET = new Set<string>(VERSE_TEXT_HIGHLIGHT_PALETTE);
 
-/** 颜料 hex → 实际铺的 rgba()。渲染端一律走这里，不要直接用调色板 hex。 */
-export function verseTextHighlightFill(color: string, dark = false): string {
-  const hex = normalizeVerseTextHighlightColor(color);
-  const [light, night] = VERSE_TEXT_HIGHLIGHT_ALPHA[hex] ?? [0.45, 0.28];
-  const r = Number.parseInt(hex.slice(1, 3), 16);
-  const g = Number.parseInt(hex.slice(3, 5), 16);
-  const b = Number.parseInt(hex.slice(5, 7), 16);
-  return `rgba(${r}, ${g}, ${b}, ${dark ? night : light})`;
-}
-
 /**
  * 渲染用的内联样式：只给「颜料 RGB + 两档 alpha」，实际合成交给 CSS
  * （`.read-chapter-verse-text-highlight` 用 `--vh-a`，`.dark` 那条用 `--vh-a-dark`），
@@ -73,7 +63,7 @@ type VerseTextHighlightRef = {
 
 type VerseCharHighlightMap = Map<number, string>;
 type VerseTextHighlightEntry = { i: number; c: string };
-export type VerseTextHighlightStore = Record<string, VerseTextHighlightEntry[]>;
+type VerseTextHighlightStore = Record<string, VerseTextHighlightEntry[]>;
 export type VerseTextHighlightTimestampStore = Record<string, number>;
 
 function highlightKey(ref: VerseTextHighlightRef): string {
@@ -139,7 +129,7 @@ function writeStore(store: VerseTextHighlightStore): void {
   localStorage.setItem(READ_VERSE_TEXT_HIGHLIGHTS_STORAGE_KEY, JSON.stringify(store));
 }
 
-export function pruneVerseTextHighlightTimestamps(
+function pruneVerseTextHighlightTimestamps(
   timestamps: VerseTextHighlightTimestampStore,
   liveStore: VerseTextHighlightStore,
   nowMs = Date.now(),

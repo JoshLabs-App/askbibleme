@@ -13,7 +13,7 @@ function getByPath(obj: unknown, path: string): unknown {
   return cur;
 }
 
-export function interpolate(template: string, vars?: Record<string, string>): string {
+function interpolate(template: string, vars?: Record<string, string>): string {
   if (!vars) return template;
   return template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => vars[key] ?? "");
 }

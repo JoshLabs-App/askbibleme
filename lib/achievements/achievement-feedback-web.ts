@@ -15,7 +15,7 @@
  * `chapter` = 读完一章：木与钟之间的一记小钵。GPT 2026-09-20：
  * 「我读完这一章了」比「我获得了 200 XP」重要得多，这该是全 App 最完整的一次反馈。
  */
-export type AchievementCue = "xp" | "chapter" | "earn" | "levelUp";
+type AchievementCue = "xp" | "chapter" | "earn" | "levelUp";
 
 const SRC: Record<AchievementCue, string> = {
   xp: "/sfx/xp.m4a",
@@ -32,7 +32,7 @@ const VOLUME: Record<AchievementCue, number> = {
   levelUp: 0.85,
 };
 
-export const ACHIEVEMENT_SOUND_KEY = "askbible-achievement-sound-v1";
+const ACHIEVEMENT_SOUND_KEY = "askbible-achievement-sound-v1";
 
 /** 默认开。读不到（隐私模式 / 禁了站点数据）也当开。 */
 export function achievementSoundEnabled(): boolean {
@@ -132,10 +132,4 @@ function vibrate(cue: AchievementCue): void {
   } catch {
     /* ignore */
   }
-}
-
-/** 预热：首次用户交互后调一次，让浏览器把音频解码好，第一声不至于迟到 */
-export function warmAchievementCues(): void {
-  if (typeof window === "undefined") return;
-  for (const cue of ["xp", "chapter", "earn", "levelUp"] as AchievementCue[]) element(cue);
 }

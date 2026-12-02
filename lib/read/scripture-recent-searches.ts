@@ -1,7 +1,7 @@
 import { SCRIPTURE_SEARCH_MIN_LEN } from "@/lib/bible/scripture-search";
 
-export const SCRIPTURE_RECENT_SEARCHES_STORAGE_KEY = "askbible-read-scripture-recent-searches-v1";
-export const SCRIPTURE_RECENT_SEARCH_MAX_ITEMS = 10;
+const SCRIPTURE_RECENT_SEARCHES_STORAGE_KEY = "askbible-read-scripture-recent-searches-v1";
+const SCRIPTURE_RECENT_SEARCH_MAX_ITEMS = 10;
 
 export type ScriptureRecentSearchesRecord = {
   version: 1;
@@ -25,7 +25,7 @@ function normalizeTerms(raw: unknown): string[] {
   return out;
 }
 
-export function parseScriptureRecentSearchesRecord(raw: string | null): ScriptureRecentSearchesRecord {
+function parseScriptureRecentSearchesRecord(raw: string | null): ScriptureRecentSearchesRecord {
   if (!raw?.trim()) return { version: 1, terms: [] };
   try {
     const parsed = JSON.parse(raw) as unknown;

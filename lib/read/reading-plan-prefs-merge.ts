@@ -1,4 +1,4 @@
-export type ReadingPlanPrefsMergeValue = {
+type ReadingPlanPrefsMergeValue = {
   version: 1;
   planId: string;
   anchor: "from-today" | "calendar-jan1" | "calendar-easter";

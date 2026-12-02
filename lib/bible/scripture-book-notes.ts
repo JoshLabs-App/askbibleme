@@ -1,10 +1,10 @@
-export type ScriptureBookSpiritualFrame = {
+type ScriptureBookSpiritualFrame = {
   divine: string;
   human: string;
   invitation: string;
 };
 
-export type ScriptureBookNote = {
+type ScriptureBookNote = {
   bookId: string;
   stageId: string;
   groupId: string;

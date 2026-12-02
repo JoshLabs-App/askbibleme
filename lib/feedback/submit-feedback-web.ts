@@ -2,7 +2,7 @@
 
 import { endpointBase } from "@/lib/endpoints";
 
-export type SubmitFeedbackWebInput = {
+type SubmitFeedbackWebInput = {
   type: "idea" | "bug" | "content" | "other";
   message: string;
   email?: string;
@@ -10,7 +10,7 @@ export type SubmitFeedbackWebInput = {
   locale?: string;
 };
 
-export type SubmitFeedbackWebResult = { ok: true; id: string } | { ok: false; error: string };
+type SubmitFeedbackWebResult = { ok: true; id: string } | { ok: false; error: string };
 
 export async function submitFeedbackWeb(
   input: SubmitFeedbackWebInput,

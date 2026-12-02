@@ -8,7 +8,7 @@ import type { CuvChapterVerseTiming } from "@/lib/bible/cuv-chapter-verse-timing
  * 时间轴按 start 升序，用二分找最后一个 start <= time 的节；
  * 落在两节之间的空隙（朗读停顿）算作前一节仍在朗读。
  */
-export function activeVerseAt(
+function activeVerseAt(
   time: number,
   timings: readonly CuvChapterVerseTiming[],
 ): number | null {

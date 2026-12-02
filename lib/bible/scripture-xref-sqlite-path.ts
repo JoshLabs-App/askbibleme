@@ -1,6 +1,6 @@
 import path from "node:path";
 
-export const SCRIPTURE_XREF_SQLITE_REL = path.join("data", "bible", "sqlite", "scripture-xrefs.sqlite");
+const SCRIPTURE_XREF_SQLITE_REL = path.join("data", "bible", "sqlite", "scripture-xrefs.sqlite");
 
 export const SCRIPTURE_XREF_SQLITE_FORMAT = "selah-scripture-xrefs-v1";
 

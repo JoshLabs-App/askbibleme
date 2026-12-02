@@ -1,14 +1,12 @@
 import { toLocalDateString } from "@/lib/read/reading-plan-prefs";
 
-export const READING_HABIT_STATS_STORAGE_KEY = "askbible-reading-habit-stats-v1";
-export const READING_HABIT_STATS_STORAGE_KEY_LEGACY = "selah-reading-habit-stats-v1";
+const READING_HABIT_STATS_STORAGE_KEY = "askbible-reading-habit-stats-v1";
+const READING_HABIT_STATS_STORAGE_KEY_LEGACY = "selah-reading-habit-stats-v1";
 
 export type ReadingHabitStatsRecord = {
   version: 1;
   completedDates: string[];
 };
-
-export const READING_HABIT_MIN_FRACTION = 0.2;
 
 const listeners = new Set<() => void>();
 

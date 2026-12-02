@@ -14,13 +14,13 @@ export type InfoEditionV1PublishedChapter = {
 
 export type InfoEditionV1ChapterCacheStatus = "ready" | "pending" | "failed" | "missing";
 
-export type InfoEditionV1PendingChapter = {
+type InfoEditionV1PendingChapter = {
   bookId: string;
   chapter: number;
   startedAt: string;
 };
 
-export type InfoEditionV1FailedChapter = {
+type InfoEditionV1FailedChapter = {
   bookId: string;
   chapter: number;
   error: string;

@@ -3,8 +3,8 @@ import path from "node:path";
 
 export const SPEECH_SPANS_SNAPSHOT_V1_REL_PATH = "data/bible/annotations/speech-spans-v1.json";
 export const SPEECH_SPANS_SNAPSHOT_V2_REL_PATH = "data/bible/annotations/speech-spans-v2.json";
-export type SpeechSpansSnapshotVersion = "v1" | "v2";
-export type SpeechSpansSnapshotPreference = "latest" | SpeechSpansSnapshotVersion;
+type SpeechSpansSnapshotVersion = "v1" | "v2";
+type SpeechSpansSnapshotPreference = "latest" | SpeechSpansSnapshotVersion;
 
 export type SpeechSpansSnapshot = {
   format: "askbible-speech-spans-v1" | "askbible-speech-spans-v2";

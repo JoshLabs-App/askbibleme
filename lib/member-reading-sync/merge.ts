@@ -10,7 +10,6 @@ import {
   isMemberReadingSyncBlobKey,
   type MemberReadingSyncBlob,
   type MemberReadingSyncBlobKey,
-  type MemberReadingSyncDocumentV1,
   type MemberReadingSyncPushV1,
   parseIsoMs,
 } from "./schema";
@@ -434,28 +433,4 @@ export function mergeMemberReadingSyncPush(
     blobs[rawKey] = mergeBlobPair(rawKey, blobs[rawKey], blob, nowMs);
   }
   return blobs;
-}
-
-export function mergeMemberReadingSyncDocuments(
-  userId: string,
-  base: MemberReadingSyncDocumentV1 | null,
-  incoming: MemberReadingSyncPushV1,
-  now = new Date(),
-): MemberReadingSyncDocumentV1 {
-  const nowMs = now.getTime();
-  const blobs: Partial<Record<MemberReadingSyncBlobKey, MemberReadingSyncBlob>> = {
-    ...(base?.blobs ?? {}),
-  };
-  for (const [rawKey, blob] of Object.entries(incoming.blobs ?? {})) {
-    if (!isMemberReadingSyncBlobKey(rawKey) || !blob || typeof blob !== "object") continue;
-    if (typeof blob.updatedAt !== "string" || !blob.updatedAt.trim()) continue;
-    blobs[rawKey] = mergeBlobPair(rawKey, blobs[rawKey], blob, nowMs);
-  }
-  return {
-    schemaVersion: 1,
-    userId,
-    revision: `${nowMs}-${Math.random().toString(36).slice(2, 10)}`,
-    updatedAt: now.toISOString(),
-    blobs,
-  };
 }

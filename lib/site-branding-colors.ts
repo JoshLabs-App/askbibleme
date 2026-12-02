@@ -5,8 +5,7 @@
  * 与 `apps/askbible-mobile/src/read/readParchmentTheme.ts`。
  * 预设色板来自产品「羊皮卷风格配色参考」；`canvas` 即图标 / manifest 底色。
  */
-export const READ_PARCHMENT_CANVAS_LIGHT = "#ECD9B9";
-export const READ_PARCHMENT_CANVAS_DARK = "#1A1512";
+const READ_PARCHMENT_CANVAS_LIGHT = "#ECD9B9";
 
 export type BrandColors = {
   canvas: string;
@@ -36,7 +35,7 @@ const ADMIN_WARM: Pick<
 };
 
 /** 设计稿 + 读经页默认真源（顺序即后台展示顺序） */
-export const BRAND_PRESET_CATALOG = [
+const BRAND_PRESET_CATALOG = [
   { id: "parchment", label: "读经羊皮（默认）", canvas: "#ECD9B9" },
   { id: "deep-brown", label: "羊皮深棕", canvas: "#5B4636" },
   { id: "scroll-brown", label: "古卷棕", canvas: "#7A5A3A" },
@@ -60,12 +59,6 @@ export const BRAND_PRESET_CATALOG = [
 export const BRAND_PRESET_ORDER = BRAND_PRESET_CATALOG.map((e) => e.id);
 
 export type BrandPresetId = (typeof BRAND_PRESET_ORDER)[number] | "custom";
-
-export const BRAND_PRESET_CANVAS: Record<Exclude<BrandPresetId, "custom">, string> =
-  Object.fromEntries(BRAND_PRESET_CATALOG.map((e) => [e.id, e.canvas])) as Record<
-    Exclude<BrandPresetId, "custom">,
-    string
-  >;
 
 /** 读经羊皮（默认）：与 `--read-parchment-bg-canvas` 白天一致 */
 export const DEFAULT_BRAND_COLORS: BrandColors = {
@@ -114,7 +107,7 @@ function mixHex(a: string, b: string, t: number): string {
 }
 
 /** 由画布色推导整套品牌语义色（自定义预设保存时亦可用） */
-export function deriveBrandColorsFromCanvas(canvas: string): BrandColors {
+function deriveBrandColorsFromCanvas(canvas: string): BrandColors {
   const c = canvas.trim().toUpperCase();
   const dark = brandCanvasColorScheme(c) === "dark";
   if (dark) {
@@ -154,13 +147,9 @@ function buildBrandPresets(): Record<Exclude<BrandPresetId, "custom">, BrandColo
 
 export const BRAND_PRESETS = buildBrandPresets();
 
-export const BRAND_PRESET_LABELS: Record<BrandPresetId, string> = {
-  ...Object.fromEntries(BRAND_PRESET_CATALOG.map((e) => [e.id, e.label])),
-  custom: "自定义",
-} as Record<BrandPresetId, string>;
 
 /** 旧后台预设 id → 新色板（迁移 branding.json / localStorage） */
-export const LEGACY_BRAND_PRESET_IDS: Record<string, Exclude<BrandPresetId, "custom">> = {
+const LEGACY_BRAND_PRESET_IDS: Record<string, Exclude<BrandPresetId, "custom">> = {
   mist: "paper-beige",
   dusk: "deep-brown",
   forest: "scroll-ochre",
@@ -173,11 +162,6 @@ export function coerceBrandPresetId(id: unknown): BrandPresetId {
   const legacy = LEGACY_BRAND_PRESET_IDS[id];
   if (legacy) return legacy;
   return "parchment";
-}
-
-export function brandPresetLabel(id: BrandPresetId | "site"): string {
-  if (id === "site") return "跟随站点";
-  return BRAND_PRESET_LABELS[id] ?? id;
 }
 
 export type SiteBrandingState = {
@@ -209,40 +193,13 @@ export function brandCanvasColorScheme(canvas: string): "light" | "dark" {
   return lum >= 140 ? "light" : "dark";
 }
 
-export const BRAND_COLOR_GROUPS: { label: string; keys: (keyof BrandColors)[] }[] = [
-  {
-    label: "前台主站",
-    keys: ["canvas", "surface", "border", "muted", "ink", "sand", "appLight", "appDark"],
-  },
-  {
-    label: "后台 Admin",
-    keys: ["adminBg", "adminPanel", "adminLine", "adminFg", "adminMuted"],
-  },
-];
-
-export const BRAND_COLOR_LABELS: Record<keyof BrandColors, string> = {
-  canvas: "画布 canvas",
-  surface: "表面 surface",
-  border: "细线 border",
-  muted: "次要字 muted",
-  ink: "正文 ink",
-  sand: "点缀 sand",
-  appLight: "浅色应用 appLight",
-  appDark: "深色应用 / 底栏 appDark",
-  adminBg: "后台底 adminBg",
-  adminPanel: "后台板 adminPanel",
-  adminLine: "后台线 adminLine",
-  adminFg: "后台字 adminFg",
-  adminMuted: "后台次要 adminMuted",
-};
-
 const HEX6 = /^#[0-9A-Fa-f]{6}$/;
 
 export function isValidHex6(s: string): boolean {
   return HEX6.test(s.trim());
 }
 
-export function hexToRgbTriplet(hex: string): string {
+function hexToRgbTriplet(hex: string): string {
   const rgb = parseHex6(hex);
   if (!rgb) return "236 217 185";
   return `${rgb.r} ${rgb.g} ${rgb.b}`;

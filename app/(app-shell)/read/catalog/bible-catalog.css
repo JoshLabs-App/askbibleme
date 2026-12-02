@@ -71,8 +71,7 @@
   margin-inline: auto;
 }
 
-.bible-catalog-on-parchment .bible-catalog-read-outline,
-.bible-catalog-on-parchment > .bible-catalog-read-end {
+.bible-catalog-on-parchment .bible-catalog-read-outline {
   width: 100%;
   margin-inline: auto;
 }
@@ -440,25 +439,6 @@
   line-height: 1.35;
   color: var(--bc-read-faint);
   opacity: 0.92;
-}
-
-.bible-catalog-read-end {
-  margin: 0.5rem 0 0;
-  padding: 0;
-  font-size: 0.62rem;
-}
-
-.bible-catalog-text-link {
-  font-weight: 450;
-  color: var(--bc-read-weak);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  text-decoration-color: color-mix(in srgb, var(--bc-read-weak) 30%, transparent);
-}
-
-.bible-catalog-text-link:hover {
-  color: var(--bc-read-book);
-  text-decoration-color: color-mix(in srgb, var(--bc-read-book) 35%, transparent);
 }
 
 /* 选章页（/bible-catalog/[bookId]） */

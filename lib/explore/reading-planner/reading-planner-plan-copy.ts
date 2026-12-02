@@ -3,12 +3,12 @@ import { toZhTwText } from "@/lib/i18n/zh-tw-text";
 import type { NtDeepRepeatPace } from "@/lib/bible/reading-plans/nt-deep-repeat-pace";
 import { DEEP_READING_EXPLORE_ARTICLE_SLUG } from "@/lib/explore/reading-planner-routes";
 
-export type ReadingPlannerPlanReference = {
+type ReadingPlannerPlanReference = {
   slug: string;
   label: string;
 };
 
-export type ReadingPlannerPlanCardCopy = {
+type ReadingPlannerPlanCardCopy = {
   title: string;
   body: string;
   reference?: ReadingPlannerPlanReference;

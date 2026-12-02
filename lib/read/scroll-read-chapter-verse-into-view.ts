@@ -1,11 +1,10 @@
 import {
   READ_VERSE_SCROLL_AUDIO_DOCK_INSET_RATIO,
   READ_VERSE_SCROLL_BOTTOM_INSET_RATIO,
-  READ_VERSE_SCROLL_TOP_INSET_RATIO,
   readVerseScrollFocusRatio,
 } from "@/lib/read/read-chapter-verse-scroll-focus";
 
-export type ScrollReadChapterVerseOpts = {
+type ScrollReadChapterVerseOpts = {
   topInsetPx?: number;
   bottomInsetPx?: number;
   audioDockVisible?: boolean;
@@ -30,7 +29,7 @@ function defaultBottomInsetPx(audioDockVisible: boolean): number {
   return Math.round(vh * ratio);
 }
 
-export function findReadChapterScrollContainer(from: HTMLElement): HTMLElement | null {
+function findReadChapterScrollContainer(from: HTMLElement): HTMLElement | null {
   let el: HTMLElement | null = from;
   while (el) {
     if (el.classList.contains("read-bible-parchment-scroll")) return el;

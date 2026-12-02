@@ -62,7 +62,7 @@ export function GoldenVersesTopActions({
   refreshPageBackgrounds,
 }: Props) {
   const { t } = useLocale();
-  const { chromeless, manualChromeless, landscapeNarrow, setManualChromeless } = useGoldenVersesChromeless();
+  const { manualChromeless, landscapeNarrow, setManualChromeless } = useGoldenVersesChromeless();
   const { immersive, setImmersive } = useAppImmersive();
 
   const floating = layout === "floating";

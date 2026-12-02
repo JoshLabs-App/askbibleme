@@ -11,7 +11,7 @@ export type AskbibleWebUser = {
   createdAt: string | null;
 };
 
-export type AskbibleWebSession = {
+type AskbibleWebSession = {
   sessionToken: string;
   expiresAt: string;
   user: AskbibleWebUser;
@@ -304,38 +304,6 @@ export async function pollAskbibleWebEmailLink(input: {
     return "ok";
   } catch {
     return "network_error";
-  }
-}
-
-export async function updateAskbibleWebProfile(input: {
-  name?: string;
-  locale?: string;
-}): Promise<{ ok: true; user: AskbibleWebUser } | { ok: false; error: string }> {
-  const stored = readStoredAskbibleWebSession();
-  if (!stored) return { ok: false, error: "unauthorized" };
-  try {
-    const res = await fetch(`${syncApiBase()}/v1/auth/profile`, {
-      method: "PATCH",
-      headers: {
-        Authorization: `Bearer ${stored.sessionToken}`,
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify(input),
-    });
-    const data = (await res.json().catch(() => ({}))) as {
-      ok?: boolean;
-      user?: AskbibleWebUser;
-      error?: string;
-    };
-    if (!res.ok || !data.ok || !data.user) {
-      return { ok: false, error: data.error || "update_failed" };
-    }
-    const next: AskbibleWebSession = { ...stored, user: data.user };
-    writeStoredAskbibleWebSession(next, false);
-    return { ok: true, user: data.user };
-  } catch {
-    return { ok: false, error: "network_error" };
   }
 }
 

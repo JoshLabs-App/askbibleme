@@ -11,7 +11,7 @@ import {
 } from "@/lib/bible/info-edition-v1-published-store";
 import type { InfoEditionV1PublishedChapter } from "@/lib/bible/info-edition-v1-published-types";
 
-export type PublishV3RevisionOpts = {
+type PublishV3RevisionOpts = {
   variant: InfoEditionReaderVariant;
   markdown: string;
   profileId: string;

@@ -53,33 +53,3 @@ export function SitePhoneSlides({
     </a>
   );
 }
-
-/** 小小圣经是 YouTube 频道，没有手机画面可截：放第 1 集的封面，下面是频道头像、名字和那句话 */
-export function SitePhoneLittleBible({
-  href,
-  alt,
-  name,
-  slogan,
-}: {
-  href: string;
-  alt: string;
-  name: string;
-  slogan: string;
-}) {
-  return (
-    <a
-      className="site-home__phone-screen site-home__phone-screen--lb"
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={alt}
-    >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="site-home__lb-cover" src="/site/littlebible-cover.webp" alt="" width={800} height={450} decoding="async" />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="site-home__lb-avatar" src="/site/sibling-littlebible.jpg" alt="" width={56} height={56} decoding="async" />
-      <span className="site-home__lb-name font-serif">{name}</span>
-      <span className="site-home__lb-slogan">{slogan}</span>
-    </a>
-  );
-}

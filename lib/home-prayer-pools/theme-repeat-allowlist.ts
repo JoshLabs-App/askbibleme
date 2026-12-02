@@ -8,7 +8,7 @@ export type ThemeRepeatAllowlistRow = {
   text: string;
 };
 
-export function themeRepeatAllowlistPath(cwd: string, scopeId: string): string {
+function themeRepeatAllowlistPath(cwd: string, scopeId: string): string {
   return path.join(cwd, "data", "scripture", `${scopeId}-allowlist.tsv`);
 }
 
@@ -28,28 +28,6 @@ export function readThemeRepeatAllowlistVerseKeys(
     out.add(verseKey);
   }
   return out;
-}
-
-export function readThemeRepeatAllowlistRows(
-  cwd: string,
-  scopeId: string,
-): ThemeRepeatAllowlistRow[] | null {
-  const filePath = themeRepeatAllowlistPath(cwd, scopeId);
-  if (!existsSync(filePath)) return null;
-  const raw = readFileSync(filePath, "utf8");
-  const rows: ThemeRepeatAllowlistRow[] = [];
-  for (const line of raw.split(/\r?\n/)) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith("#")) continue;
-    const [verseKeyRaw, repeatCountRaw, referenceRaw, ...textParts] = line.split("\t");
-    const verseKey = String(verseKeyRaw ?? "").trim().toUpperCase();
-    if (!verseKey) continue;
-    const repeatCount = Math.max(1, Number.parseInt(String(repeatCountRaw ?? "1"), 10) || 1);
-    const reference = String(referenceRaw ?? "").trim();
-    const text = textParts.join("\t").trim();
-    rows.push({ verseKey, repeatCount, reference, text });
-  }
-  return rows;
 }
 
 function cleanCell(input: string): string {

@@ -28,9 +28,9 @@ import type { ResolvedAISettings } from "@/lib/ai/types";
 import { infoEditionReaderMaxTokens } from "@/lib/bible/info-edition-reader-max-tokens";
 import { scriptureBooks } from "@/lib/bible/scripture-books";
 
-export const READER_DESCRIPTION_RULES_MAX_CHARS = 2_800;
+const READER_DESCRIPTION_RULES_MAX_CHARS = 2_800;
 
-export type InfoEditionReaderGeneratePlan = {
+type InfoEditionReaderGeneratePlan = {
   target: ResolvedInfoEditionReaderTarget;
   variant: InfoEditionReaderVariant;
   role: GenerationRole;
@@ -45,11 +45,11 @@ export type InfoEditionReaderGeneratePlan = {
   outputLanguage: "zh-CN" | "en";
 };
 
-export type PlanReaderGenerationResult =
+type PlanReaderGenerationResult =
   | { ok: true; plan: InfoEditionReaderGeneratePlan }
   | { ok: false; error: string };
 
-export type ExecuteReaderGenerationResult =
+type ExecuteReaderGenerationResult =
   | {
       ok: true;
       plan: InfoEditionReaderGeneratePlan;
@@ -69,7 +69,7 @@ export function readerDescriptionRulesFromWorkspace(cwd: string): string {
   return clipDescriptionRules(ws.current.descriptionRules ?? "");
 }
 
-export function resolveReaderDescriptionRules(
+function resolveReaderDescriptionRules(
   cwd: string,
   variant: InfoEditionReaderVariant,
   override?: string | null,
@@ -186,36 +186,6 @@ export async function planInfoEditionReaderGeneration(
       timeoutMs: 240_000,
       outputLanguage,
     },
-  };
-}
-
-export function planToPublicPayload(plan: InfoEditionReaderGeneratePlan) {
-  return {
-    variant: plan.variant,
-    variantLabel: plan.role.label,
-    editionKind: plan.variant === "guide" ? "发现版" : "讲解版",
-    roleId: plan.role.id,
-    roleLabel: plan.role.label,
-    roleHint: plan.role.hint,
-    bookId: plan.loaded.bookId,
-    bookName: plan.loaded.bookName,
-    chapter: plan.loaded.chapter,
-    translation:
-      plan.outputLanguage === "en"
-        ? plan.loaded.labelEn || plan.loaded.translationId
-        : plan.loaded.labelZh || plan.loaded.translationId,
-    descriptionRulesUsed: plan.descriptionRulesUsed,
-    descriptionRulesCharCount: plan.descriptionRulesUsed.length,
-    profileId: plan.profileId,
-    profileName: plan.profileName,
-    outputLanguage: plan.outputLanguage,
-    model: plan.settings.model,
-    baseUrl: plan.settings.baseUrl,
-    maxTokens: plan.maxTokens,
-    timeoutMs: plan.timeoutMs,
-    messages: plan.messages,
-    systemCharCount: plan.messages.find((m) => m.role === "system")?.content.length ?? 0,
-    userCharCount: plan.messages.find((m) => m.role === "user")?.content.length ?? 0,
   };
 }
 

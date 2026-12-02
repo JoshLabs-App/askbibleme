@@ -157,7 +157,6 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
     setPlaybackSrc,
     effectiveSrc,
     musicStore,
-    deviceLibraryPlayback,
     clearDeviceLibraryPlayback,
     playing,
     canPlay,

@@ -9,11 +9,3 @@ export function isDisplayStandalone(): boolean {
       (navigator as Navigator & { standalone?: boolean }).standalone === true)
   );
 }
-
-/** iPhone / iPad（含 iPadOS 桌面 UA） */
-export function isIosDevice(): boolean {
-  if (typeof navigator === "undefined") return false;
-  const ua = navigator.userAgent;
-  if (/iPhone|iPad|iPod/i.test(ua)) return true;
-  return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-}

@@ -18,9 +18,6 @@ export const SIBLING_CHADAO_IOS_URL = "https://apps.apple.com/app/id6815240486" 
 /** 查到：官网 + 安卓下载页（01查经；2026-10-01 起用新域，旧地址 chadao-media.joshlabs.app/download.html 照常可用） */
 export const SIBLING_CHADAO_URL = "https://cd.askbible.me/" as const;
 
-/** 小小圣经：YouTube 频道。2026-10-21 官网不再展示（D-42 换成诗歌），地址留着 */
-export const SIBLING_LITTLE_BIBLE_URL = "https://www.youtube.com/@LittleBibleEN" as const;
-
 /** 诗歌（TovCore，01TovCore）：网页版；iOS 过审后在这里加 App Store 并补进 SiteHome 的入口 */
 export const SIBLING_TOVCORE_URL = "https://tovcore.com/" as const;
 

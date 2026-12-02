@@ -1,7 +1,5 @@
 import {
   infoEditionReaderChapterKey,
-  INFO_EDITION_V1_PUBLISH_PROFILE_ID,
-  INFO_EDITION_V1_PUBLISH_ROLE_ID,
 } from "@/lib/bible/info-edition-v1-publish";
 import {
   loadPublishedInfoEditionChapter,
@@ -21,7 +19,7 @@ export type InfoEditionV1ReaderCacheResponse = {
   error?: string;
 };
 
-export type InfoEditionReaderCacheOpts = {
+type InfoEditionReaderCacheOpts = {
   roleId: string;
 };
 
@@ -117,25 +115,4 @@ export function setInfoEditionReaderFailed(
   const pending = { ...(file.pending ?? {}) };
   delete pending[key];
   writeInfoEditionV1PublishedSync(cwd, { ...file, pending, failed });
-}
-
-export function clearInfoEditionReaderFailed(
-  cwd: string,
-  bookId: string,
-  chapter: number,
-  opts: InfoEditionReaderCacheOpts,
-): void {
-  const key = infoEditionReaderChapterKey(bookId, chapter, opts.roleId);
-  const file = readInfoEditionV1PublishedSync(cwd);
-  if (!file.failed?.[key]) return;
-  const failed = { ...file.failed };
-  delete failed[key];
-  writeInfoEditionV1PublishedSync(cwd, { ...file, failed });
-}
-
-export function readerCacheMeta() {
-  return {
-    roleId: INFO_EDITION_V1_PUBLISH_ROLE_ID,
-    profileId: INFO_EDITION_V1_PUBLISH_PROFILE_ID,
-  };
 }

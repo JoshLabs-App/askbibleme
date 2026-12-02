@@ -53,7 +53,7 @@ const YOUVERSION_PAGE_LOCALES: Record<string, string> = {
 const BROWSER_UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
-export function decodeYouVersionHtmlEntities(raw: string): string {
+function decodeYouVersionHtmlEntities(raw: string): string {
   return String(raw || "")
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
@@ -71,7 +71,7 @@ export function decodeYouVersionHtmlEntities(raw: string): string {
     });
 }
 
-export function stripYouVersionHtml(raw: string): string {
+function stripYouVersionHtml(raw: string): string {
   return String(raw || "")
     .replace(/<\s*br\s*\/?\s*>/gi, "\n")
     .replace(/<\/(p|div|section|article|header|footer|h[1-6]|li|tr|table)>/gi, "\n")
@@ -206,7 +206,7 @@ export function parseYouVersionChapterContent(html: string): RemoteChapterVerseR
   return [];
 }
 
-export function buildYouVersionChapterPageUrls(args: {
+function buildYouVersionChapterPageUrls(args: {
   translationId: string;
   bookId: string;
   chapter: number;
@@ -279,7 +279,7 @@ async function fetchYouVersionChapterPageHtmlOnce(
   }
 }
 
-export async function fetchYouVersionChapterPageHtml(url: string): Promise<string | null> {
+async function fetchYouVersionChapterPageHtml(url: string): Promise<string | null> {
   // RN/OkHttp 常禁止改 User-Agent；先不带 UA，失败再带浏览器 UA（Node/服务端）。
   const baseHeaders = {
     Accept: "text/html,application/xhtml+xml,*/*;q=0.8",
@@ -397,22 +397,6 @@ export function parseYouVersionChapterPageHtml(html: string): RemoteChapterVerse
   } catch {
     return [];
   }
-}
-
-export function canLoadYouVersionChapterFromPage(meta: {
-  id?: string | null;
-  provider?: string | null;
-  remoteId?: string | null;
-  delivery?: string | null;
-}): boolean {
-  const id = String(meta.id || "")
-    .trim()
-    .toLowerCase();
-  if (meta.provider === "youversion") return true;
-  if (meta.delivery === "chapter-api" && (meta.remoteId || YOUVERSION_TEXT_PAGE_VERSION_INFO[id])) {
-    return true;
-  }
-  return Boolean(YOUVERSION_TEXT_PAGE_VERSION_INFO[id] || String(meta.remoteId || "").trim());
 }
 
 export async function loadYouVersionChapterRowsFromPage(args: {

@@ -45,7 +45,7 @@ export function ShellUserAvatarButton({ className }: { className?: string }) {
   );
 }
 
-export function ShellUserAvatarGlyph() {
+function ShellUserAvatarGlyph() {
   const { user } = useAskbibleUser();
   const initial = user ? (user.name || user.email || "").trim().charAt(0).toUpperCase() : "";
   if (initial) return <span className="shell-user-avatar-initial">{initial}</span>;

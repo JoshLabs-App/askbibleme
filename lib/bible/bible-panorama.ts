@@ -6,7 +6,7 @@ export type PanoramaSpan = {
   last: number;
 };
 
-export type PanoramaSection = {
+type PanoramaSection = {
   id: string;
   zh: string;
   en: string;
@@ -15,7 +15,7 @@ export type PanoramaSection = {
   spans: PanoramaSpan[];
 };
 
-export type PanoramaAct = {
+type PanoramaAct = {
   zh: string;
   en: string;
   subtitleZh: string;
@@ -23,7 +23,7 @@ export type PanoramaAct = {
   sections: PanoramaSection[];
 };
 
-export type PanoramaReadingLink = {
+type PanoramaReadingLink = {
   bookId: string;
   chapter: number;
   verses: string;
@@ -33,7 +33,7 @@ export type PanoramaReadingLink = {
   reasonEn: string;
 };
 
-export type PanoramaReadingNote = {
+type PanoramaReadingNote = {
   zh: string;
   en: string;
   links: PanoramaReadingLink[];

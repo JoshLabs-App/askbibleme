@@ -9,7 +9,6 @@ import {
   type TripleLoopTrack,
 } from "@/lib/bible/reading-plans/triple-loop-reading";
 import { getReadingPlanDaySinceEpoch } from "@/lib/read/reading-plan-epoch";
-import type { ReadingPlanPrefs } from "@/lib/read/reading-plan-ahead";
 
 function trackOrder(track: TripleLoopTrack): string[] {
   if (track === "ot") return TRIPLE_LOOP_OT_BOOK_IDS;
@@ -41,7 +40,7 @@ function inferTrackPlanDay(
 }
 
 /** Coordinated plan day when tracks advance together (read-next-day); limited by slowest track. */
-export function inferTripleLoopPlanDay(
+function inferTripleLoopPlanDay(
   raw: Partial<TripleLoopReadingState> | null | undefined,
   now = new Date(),
 ): number {
@@ -61,13 +60,4 @@ export function inferTripleLoopAheadDays(
 ): number {
   const calendarDay = getReadingPlanDaySinceEpoch(now);
   return Math.max(0, inferTripleLoopPlanDay(raw, now) - calendarDay);
-}
-
-export function reconcileTripleLoopAheadDays(
-  prefs: ReadingPlanPrefs,
-  _progress?: Partial<TripleLoopReadingState> | null,
-  _now = new Date(),
-): ReadingPlanPrefs {
-  // Prefs win. Raising aheadDays from farther progress undoes「设为今日」after sync.
-  return prefs;
 }

@@ -3,7 +3,6 @@ import path from "node:path";
 import staticGoldenVersesSettings from "@/data/golden-verses-settings.json";
 import generatedGoldenVerseBgUploads from "@/lib/generated/golden-verse-bg-uploads.json";
 import {
-  deleteGoldenVerseBackgroundFile,
   goldenVerseBackgroundIdFromFilename,
   goldenVerseBackgroundUrlFromFilename,
   goldenVerseBgUploadsDir,
@@ -13,17 +12,10 @@ import {
 
 const REL = path.join("data", "golden-verses-settings.json");
 
-export type GoldenVersesSettingsV1 = {
-  v: 1;
-  backgroundImageUrl: string | null;
-};
-
-export type GoldenVersesSettingsV2 = {
+type GoldenVersesSettingsV2 = {
   v: 2;
   backgrounds: GoldenVerseBackgroundItem[];
 };
-
-export type GoldenVersesSettings = GoldenVersesSettingsV2;
 
 const DEFAULT: GoldenVersesSettingsV2 = { v: 2, backgrounds: [] };
 
@@ -56,7 +48,7 @@ function dedupeBackgrounds(items: GoldenVerseBackgroundItem[]): GoldenVerseBackg
   return out;
 }
 
-export function parseGoldenVersesSettings(raw: unknown): GoldenVersesSettingsV2 {
+function parseGoldenVersesSettings(raw: unknown): GoldenVersesSettingsV2 {
   if (!raw || typeof raw !== "object") return { ...DEFAULT };
   const o = raw as Record<string, unknown>;
   if (o.v === 2) {
@@ -91,7 +83,7 @@ export function parseGoldenVersesSettings(raw: unknown): GoldenVersesSettingsV2 
 }
 
 /** 扫描上传目录，把磁盘上存在但配置里缺失的文件补进目录（不删配置里已有项） */
-export async function syncGoldenVerseBackgroundsFromDisk(
+async function syncGoldenVerseBackgroundsFromDisk(
   cwd: string,
   settings: GoldenVersesSettingsV2,
 ): Promise<GoldenVersesSettingsV2> {
@@ -156,7 +148,7 @@ export async function readGoldenVersesSettings(
   return synced;
 }
 
-export async function writeGoldenVersesSettings(cwd: string, next: GoldenVersesSettingsV2): Promise<void> {
+async function writeGoldenVersesSettings(cwd: string, next: GoldenVersesSettingsV2): Promise<void> {
   const p = path.resolve(cwd, REL);
   const dir = path.dirname(p);
   await fs.mkdir(dir, { recursive: true });
@@ -181,23 +173,5 @@ export async function addGoldenVerseBackground(
     backgrounds: [...current.backgrounds, item],
   };
   await writeGoldenVersesSettings(cwd, next);
-  return next;
-}
-
-export async function removeGoldenVerseBackgrounds(
-  cwd: string,
-  ids: string[],
-): Promise<GoldenVersesSettingsV2> {
-  const idSet = new Set(ids.filter(Boolean));
-  const current = await readGoldenVersesSettings(cwd);
-  const removed = current.backgrounds.filter((b) => idSet.has(b.id));
-  const next: GoldenVersesSettingsV2 = {
-    v: 2,
-    backgrounds: current.backgrounds.filter((b) => !idSet.has(b.id)),
-  };
-  await writeGoldenVersesSettings(cwd, next);
-  for (const item of removed) {
-    await deleteGoldenVerseBackgroundFile(cwd, item.filename);
-  }
   return next;
 }

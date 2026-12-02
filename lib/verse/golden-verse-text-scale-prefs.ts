@@ -16,14 +16,14 @@ function buildGoldenVerseTextScaleSteps(): readonly number[] {
 
 export const GOLDEN_VERSE_TEXT_SCALE_STEPS = buildGoldenVerseTextScaleSteps();
 
-export type GoldenVerseTextScaleStep = (typeof GOLDEN_VERSE_TEXT_SCALE_STEPS)[number];
+type GoldenVerseTextScaleStep = (typeof GOLDEN_VERSE_TEXT_SCALE_STEPS)[number];
 
-export const GOLDEN_VERSE_TEXT_SCALE_DEFAULT_STEP_INDEX = Math.max(
+const GOLDEN_VERSE_TEXT_SCALE_DEFAULT_STEP_INDEX = Math.max(
   0,
   GOLDEN_VERSE_TEXT_SCALE_STEPS.findIndex((s) => s === 1),
 );
 
-export const GOLDEN_VERSE_TEXT_SCALE_UPDATED_EVENT = "selah:golden-verse-text-scale-updated";
+const GOLDEN_VERSE_TEXT_SCALE_UPDATED_EVENT = "selah:golden-verse-text-scale-updated";
 
 function clampStepIndex(n: number): number {
   if (!Number.isFinite(n)) return GOLDEN_VERSE_TEXT_SCALE_DEFAULT_STEP_INDEX;

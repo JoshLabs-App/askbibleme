@@ -3,7 +3,7 @@ import path from "node:path";
 import type { InvalidPublishedChapterTask } from "@/lib/bible/info-edition-scan-invalid-published";
 import type { InfoEditionReaderVariant } from "@/lib/bible/info-edition-v1-publish";
 
-export type InvalidPublishedScanSummary = {
+type InvalidPublishedScanSummary = {
   at: string;
   count: number;
   sample: {
@@ -15,13 +15,12 @@ export type InvalidPublishedScanSummary = {
   }[];
 };
 
-const CACHE_TTL_MS = 5 * 60 * 1000;
 
-export function infoEditionInvalidScanCachePath(cwd: string): string {
+function infoEditionInvalidScanCachePath(cwd: string): string {
   return path.join(cwd, "data", "bible", "info-edition-v1-batch-invalid-scan.json");
 }
 
-export function invalidTasksToSummary(
+function invalidTasksToSummary(
   tasks: InvalidPublishedChapterTask[],
 ): InvalidPublishedScanSummary {
   return {
@@ -47,28 +46,3 @@ export function writeInvalidPublishedScanCache(
   fs.writeFileSync(p, `${JSON.stringify(invalidTasksToSummary(tasks), null, 2)}\n`, "utf8");
 }
 
-export function readInvalidPublishedScanCache(
-  cwd: string,
-): InvalidPublishedScanSummary | null {
-  const p = infoEditionInvalidScanCachePath(cwd);
-  if (!fs.existsSync(p)) return null;
-  try {
-    const raw = JSON.parse(fs.readFileSync(p, "utf8")) as InvalidPublishedScanSummary;
-    if (typeof raw.count !== "number" || !Array.isArray(raw.sample)) return null;
-    return raw;
-  } catch {
-    return null;
-  }
-}
-
-/** GET 状态用：读缓存，过期则返回 null（避免每次全量扫描 published） */
-export function readInvalidPublishedScanCacheFresh(
-  cwd: string,
-  maxAgeMs = CACHE_TTL_MS,
-): InvalidPublishedScanSummary | null {
-  const cached = readInvalidPublishedScanCache(cwd);
-  if (!cached?.at) return null;
-  const age = Date.now() - new Date(cached.at).getTime();
-  if (!Number.isFinite(age) || age > maxAgeMs) return null;
-  return cached;
-}

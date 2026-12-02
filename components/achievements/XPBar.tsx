@@ -4,7 +4,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { MedalIcon } from "@/components/achievements/MedalIcon";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useReadingHabitStats } from "@/hooks/useReadingHabitStats";
-import { MedalLevels, sealKeyForBookNumber } from "@/lib/achievements/medal-catalog";
+import { sealKeyForBookNumber } from "@/lib/achievements/medal-catalog";
 import {
   getAchievementSnapshot,
   refreshAchievements,
@@ -38,12 +38,6 @@ export function useAchievementSnapshot(): AchievementSnapshot {
     refreshAchievements();
   }, []);
   return snap;
-}
-
-export function levelTitleText(level: number, locale: string): string {
-  const t = MedalLevels.title(level);
-  if (locale === "en") return t.en;
-  return locale === "zh-TW" ? toZhTwText(t.zh) : t.zh;
 }
 
 function pickCopy(zh: string, en: string, locale: string): string {

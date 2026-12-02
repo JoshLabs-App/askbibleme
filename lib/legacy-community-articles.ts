@@ -1,6 +1,6 @@
 import staticCommunityArticles from "@/data/legacy-community-articles.json";
 
-export type LegacyCommunityArticle = {
+type LegacyCommunityArticle = {
   id: string;
   slug: string;
   columnId: string;

@@ -1,5 +1,5 @@
 /** Samsung Galaxy / Samsung Internet（含 S23 Ultra `SM-S918` 等） */
-export function isSamsungGalaxyUserAgent(ua: string): boolean {
+function isSamsungGalaxyUserAgent(ua: string): boolean {
   return (
     /SamsungBrowser/i.test(ua) ||
     /Samsung/i.test(ua) ||

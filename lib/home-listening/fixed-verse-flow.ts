@@ -1,6 +1,6 @@
 /** 每 7 节共用的固定听读模板；每节出现 4 次，彼此之间穿插其它经文。 */
-export const HOME_LISTENING_GROUP_SIZE = 7;
-export const HOME_LISTENING_GROUP_FLOW = [
+const HOME_LISTENING_GROUP_SIZE = 7;
+const HOME_LISTENING_GROUP_FLOW = [
   0, 1, 0, 2, 1, 3, 0,
   4, 2, 1, 5, 3, 6, 4,
   5, 2, 6, 3, 4, 1, 5,
@@ -8,7 +8,7 @@ export const HOME_LISTENING_GROUP_FLOW = [
 ] as const;
 
 export const HOME_LISTENING_GROUP_FLOW_LENGTH = HOME_LISTENING_GROUP_FLOW.length;
-export const HOME_LISTENING_GROUPS_PER_STAGE = 7;
+const HOME_LISTENING_GROUPS_PER_STAGE = 7;
 
 function positiveModulo(value: number, modulo: number): number {
   if (modulo <= 0) return 0;

@@ -19,7 +19,7 @@ function absPath(cwd: string): string {
   return path.join(cwd, REL);
 }
 
-export function defaultInfoEditionV1Draft(): InfoEditionV1Draft {
+function defaultInfoEditionV1Draft(): InfoEditionV1Draft {
   return {
     bookId: "GEN",
     chapter: 1,
@@ -148,20 +148,3 @@ export function readInfoEditionV1WorkspaceSync(cwd: string): InfoEditionV1Worksp
     return defaultWorkspace();
   }
 }
-
-export function writeInfoEditionV1WorkspaceSync(cwd: string, workspace: InfoEditionV1Workspace): void {
-  const file = absPath(cwd);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const next: InfoEditionV1Workspace = {
-    version: INFO_EDITION_V1_STORE_VERSION,
-    current: normalizeDraft(workspace.current),
-    history: workspace.history.slice(0, INFO_EDITION_V1_HISTORY_MAX),
-  };
-  fs.writeFileSync(file, `${JSON.stringify(next, null, 2)}\n`, "utf8");
-}
-
-export function newHistoryEntryId(): string {
-  return `h_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-}
-
-export const INFO_EDITION_V1_WORKSPACE_REL = REL;

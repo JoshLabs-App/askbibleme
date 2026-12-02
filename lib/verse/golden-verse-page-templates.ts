@@ -2,42 +2,42 @@ import { READ_PARCHMENT_BACKGROUND_PATHS } from "@/lib/read/read-parchment-backg
 import type { GoldenVerseBackgroundItem } from "@/lib/golden-verses/background-uploads";
 
 /** 内置金句页底图（不含后台上传） */
-export const GOLDEN_VERSE_PAGE_BUILTIN_TEMPLATE_IDS = [
+const GOLDEN_VERSE_PAGE_BUILTIN_TEMPLATE_IDS = [
   "wide",
   "scroll",
   "scroll2",
   "scroll3",
 ] as const;
 
-export type GoldenVersePageBuiltinTemplateId = (typeof GOLDEN_VERSE_PAGE_BUILTIN_TEMPLATE_IDS)[number];
+type GoldenVersePageBuiltinTemplateId = (typeof GOLDEN_VERSE_PAGE_BUILTIN_TEMPLATE_IDS)[number];
 
-export type GoldenVersePageUploadTemplateId = `upload:${string}`;
+type GoldenVersePageUploadTemplateId = `upload:${string}`;
 
 export type GoldenVersePageTemplateId =
   | GoldenVersePageBuiltinTemplateId
   | GoldenVersePageUploadTemplateId;
 
-export type GoldenVersePageTemplateDef = {
+type GoldenVersePageTemplateDef = {
   id: GoldenVersePageTemplateId;
   imagePath: string | null;
   /** 后台上传项的展示名 */
   label?: string;
 };
 
-export const GOLDEN_VERSE_PAGE_BUILTIN_TEMPLATES: readonly GoldenVersePageTemplateDef[] = [
+const GOLDEN_VERSE_PAGE_BUILTIN_TEMPLATES: readonly GoldenVersePageTemplateDef[] = [
   { id: "wide", imagePath: "/verse/golden-verse-scroll-wide.jpg" },
   { id: "scroll", imagePath: READ_PARCHMENT_BACKGROUND_PATHS[1] },
   { id: "scroll2", imagePath: READ_PARCHMENT_BACKGROUND_PATHS[2] },
   { id: "scroll3", imagePath: READ_PARCHMENT_BACKGROUND_PATHS[3] },
 ] as const;
 
-export function isGoldenVersePageUploadTemplateId(
+function isGoldenVersePageUploadTemplateId(
   raw: string,
 ): raw is GoldenVersePageUploadTemplateId {
   return raw.startsWith("upload:");
 }
 
-export function isGoldenVersePageBuiltinTemplateId(
+function isGoldenVersePageBuiltinTemplateId(
   raw: unknown,
 ): raw is GoldenVersePageBuiltinTemplateId {
   return (
@@ -46,11 +46,11 @@ export function isGoldenVersePageBuiltinTemplateId(
   );
 }
 
-export function goldenVersePageUploadTemplateId(backgroundId: string): GoldenVersePageUploadTemplateId {
+function goldenVersePageUploadTemplateId(backgroundId: string): GoldenVersePageUploadTemplateId {
   return `upload:${backgroundId}`;
 }
 
-export function parseGoldenVersePageUploadTemplateId(
+function parseGoldenVersePageUploadTemplateId(
   templateId: GoldenVersePageTemplateId,
 ): string | null {
   if (!isGoldenVersePageUploadTemplateId(templateId)) return null;

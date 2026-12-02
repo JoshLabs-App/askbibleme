@@ -66,7 +66,7 @@ export function isInfoEditionWritableDiskAvailable(cwd: string): boolean {
 }
 
 /** Render Persistent Disk 运维提示（附在写入错误后） */
-export function renderPersistentDiskOpsHint(): string {
+function renderPersistentDiskOpsHint(): string {
   if (!isRenderDeployment()) return "";
   return (
     "Render 提示：Disks 的 Mount Path 须与 DATA_ROOT 完全一致；服务实例数须为 1（多实例无法共用磁盘）；修改后 Manual Deploy。"

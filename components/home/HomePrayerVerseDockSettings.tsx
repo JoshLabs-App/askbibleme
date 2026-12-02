@@ -25,7 +25,7 @@ type Catalog = { version: 1; translations: { id: string; labelZh: string; labelE
 type HomeVerseSettingsSection = "translation" | "goldenFont" | "versePoolScope";
 
 /** 自然首页：本页经文 `zoom` 档位（与 `nature-home-text-scale-prefs` 同源） */
-export type NatureVerseTextScaleDockProps = {
+type NatureVerseTextScaleDockProps = {
   atMin: boolean;
   atMax: boolean;
   /** 已为默认档位时可禁用「恢复默认」 */

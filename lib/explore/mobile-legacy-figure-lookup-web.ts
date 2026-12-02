@@ -14,10 +14,3 @@ export function getMobileLegacyFigureBySlugFromBundle(
     ?? null
   );
 }
-
-export function getMobileLegacyFigureProfileByIdFromBundle(
-  bundle: MobileLegacyFiguresBundle,
-  id: string,
-): MobileLegacyFigureProfile | null {
-  return bundle.profiles.find((profile) => profile.id === id) ?? null;
-}

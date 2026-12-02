@@ -15,18 +15,18 @@ import {
 import { isNarrowParchmentPath } from "@/lib/shell/narrow-parchment-shell";
 
 /** 与 `read-parchment-shell-chrome.css` 宽屏规则一致：宽 ≥ 高且足够宽 */
-export const READ_PARCHMENT_WIDE_MIN_WIDTH_PX = 480;
+const READ_PARCHMENT_WIDE_MIN_WIDTH_PX = 480;
 
 /** 与 `useReadChapterSpreadLayout` / 章页双栏一致 */
-export const READ_CHAPTER_SPREAD_MIN_WIDTH_PX = 1024;
+const READ_CHAPTER_SPREAD_MIN_WIDTH_PX = 1024;
 
-export const READ_PARCHMENT_WIDE_MEDIA = SCRIPTURE_PARCHMENT_WIDE_MEDIA;
+const READ_PARCHMENT_WIDE_MEDIA = SCRIPTURE_PARCHMENT_WIDE_MEDIA;
 
 export function isReadChapterPath(pathname: string): boolean {
   return /^\/read\/[^/]+\/\d+\/?$/.test(pathname);
 }
 
-export function isReadParchmentWideViewport(
+function isReadParchmentWideViewport(
   width = typeof window !== "undefined" ? getEffectiveShellViewportSize().width : 0,
   height = typeof window !== "undefined" ? getEffectiveShellViewportSize().height : 0,
 ): boolean {
@@ -34,7 +34,7 @@ export function isReadParchmentWideViewport(
 }
 
 /** 读经章双栏（≥1024px）用横卷底图，避免竖图被拉满宽屏；1:1 手机模型强制竖卷 */
-export function shouldUseReadParchmentWideBackground(
+function shouldUseReadParchmentWideBackground(
   width = typeof window !== "undefined" ? getEffectiveShellViewportSize().width : 0,
   height = typeof window !== "undefined" ? getEffectiveShellViewportSize().height : 0,
   pathname = typeof window !== "undefined" ? window.location.pathname : "",

@@ -1,6 +1,6 @@
 import type { MemberReadingSyncBlob, MemberReadingSyncBlobKey } from "@/lib/member-reading-sync/schema";
 
-export type MemberReadingSyncPath =
+type MemberReadingSyncPath =
   | "replace"
   | "pull-only-reinstall"
   | "pull-only-empty"

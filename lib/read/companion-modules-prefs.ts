@@ -1,13 +1,13 @@
 import { useSyncExternalStore } from "react";
 import { shellPlaybackUrlsEqual } from "@/lib/music-companion/shell-playback-storage";
 
-export type CompanionModulesPrefs = {
+type CompanionModulesPrefs = {
   chadao: boolean;
   tingdao: boolean;
   discoverHintDismissed: boolean;
 };
 
-export type CompanionChadaoChapter = {
+type CompanionChadaoChapter = {
   t: string;
   qs: string[];
 };
@@ -21,7 +21,7 @@ export type CompanionTingdaoLesson = {
   b?: string;
 };
 
-export type CompanionTingdaoChapter = {
+type CompanionTingdaoChapter = {
   bk: string;
   total: number;
   ls: CompanionTingdaoLesson[];
@@ -44,7 +44,7 @@ const DEFAULT_PREFS: CompanionModulesPrefs = {
 let cachedRaw: string | null | undefined;
 let cachedSnapshot: CompanionModulesPrefs = DEFAULT_PREFS;
 
-export function getCompanionModulesPrefsSnapshot(): CompanionModulesPrefs {
+function getCompanionModulesPrefsSnapshot(): CompanionModulesPrefs {
   if (typeof window === "undefined") return DEFAULT_PREFS;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -66,7 +66,7 @@ export function getCompanionModulesPrefsSnapshot(): CompanionModulesPrefs {
   }
 }
 
-export function getCompanionModulesPrefsServerSnapshot(): CompanionModulesPrefs {
+function getCompanionModulesPrefsServerSnapshot(): CompanionModulesPrefs {
   return DEFAULT_PREFS;
 }
 
@@ -89,7 +89,7 @@ export function writeCompanionModulesPrefs(patch: Partial<CompanionModulesPrefs>
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
-export function subscribeCompanionModulesPrefs(onStoreChange: () => void): () => void {
+function subscribeCompanionModulesPrefs(onStoreChange: () => void): () => void {
   if (typeof window === "undefined") return () => {};
   const handler = () => onStoreChange();
   window.addEventListener(CHANGE_EVENT, handler);
@@ -127,7 +127,7 @@ export async function loadBookCompanionChapter(
   return bookMap?.[String(chapter)] ?? null;
 }
 
-export type CompanionSermonMeta = {
+type CompanionSermonMeta = {
   title: string;
   speaker: string;
   bookId: string;

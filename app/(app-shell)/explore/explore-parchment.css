@@ -77,26 +77,6 @@
   color: color-mix(in srgb, currentColor 52%, transparent);
 }
 
-.prayer-on-parchment .explore-recent-list-head {
-  display: flex;
-  align-items: center;
-  margin-bottom: 4px;
-}
-
-.prayer-on-parchment .explore-recent-list-head .explore-recent-list-heading {
-  flex: 1;
-  margin: 0;
-  text-align: start;
-}
-
-.prayer-on-parchment .explore-recent-list-more {
-  padding: 4px;
-  font-size: calc(14px * var(--app-text-scale, 1));
-  line-height: 19px;
-  text-decoration: none;
-  color: color-mix(in srgb, currentColor 66%, transparent);
-}
-
 .prayer-on-parchment .explore-recent-list-row {
   display: flex;
   align-items: center;
@@ -111,11 +91,6 @@
   opacity: 0.72;
 }
 
-.prayer-on-parchment .explore-recent-list-row-body {
-  flex: 1;
-  min-width: 0;
-}
-
 .prayer-on-parchment .explore-recent-list-row-text {
   display: block;
   flex: 1;
@@ -126,27 +101,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.prayer-on-parchment .explore-recent-list--favorites .explore-recent-list-row {
-  align-items: flex-start;
-  padding-block: 8px;
-}
-
-.prayer-on-parchment .explore-recent-list--favorites .explore-recent-list-row-text {
-  font-size: calc(15px * var(--app-text-scale, 1));
-  font-weight: 600;
-}
-
-.prayer-on-parchment .explore-recent-list-verse-preview {
-  display: block;
-  font-size: calc(14px * var(--app-text-scale, 1));
-  line-height: 19px;
-  font-weight: 400;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: color-mix(in srgb, currentColor 66%, transparent);
 }
 
 .prayer-on-parchment .explore-recent-list-chevron {
@@ -237,95 +191,6 @@
 .prayer-on-parchment .explore-page-section {
   margin-top: 36px;
   padding-top: 8px;
-}
-
-.prayer-on-parchment .explore-app-install-card {
-  margin-top: 52px;
-  padding: 0 4px;
-  border-radius: 0;
-  border: none;
-  background: transparent;
-  text-align: center;
-}
-
-.dark .prayer-on-parchment .explore-app-install-card {
-  border: none;
-  background: transparent;
-}
-
-.prayer-on-parchment .explore-app-install-title {
-  margin: 0;
-  font-size: calc(13px * var(--app-text-scale, 1));
-  font-weight: 500;
-  line-height: 20px;
-  letter-spacing: 0.02em;
-  color: color-mix(in srgb, currentColor 48%, transparent);
-}
-
-.prayer-on-parchment .explore-app-install-body {
-  margin: 6px 0 0;
-  font-size: calc(12px * var(--app-text-scale, 1));
-  font-weight: 400;
-  line-height: 19px;
-  color: color-mix(in srgb, currentColor 42%, transparent);
-}
-
-.prayer-on-parchment .explore-app-install-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 6px 10px;
-  margin-top: 12px;
-}
-
-.prayer-on-parchment .explore-app-install-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 32px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  border: 1px solid rgb(var(--ab-c-amber-800-rgb) / 0.16);
-  background: transparent;
-  font-size: calc(12px * var(--app-text-scale, 1));
-  font-weight: 500;
-  line-height: 17px;
-  text-decoration: none;
-  color: color-mix(in srgb, currentColor 58%, transparent);
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    opacity 0.15s ease;
-}
-
-.dark .prayer-on-parchment .explore-app-install-btn {
-  border-color: color-mix(in srgb, var(--ab-c-cream-100) 14%, transparent);
-  background: transparent;
-}
-
-.prayer-on-parchment .explore-app-install-btn:hover {
-  background: rgb(var(--ab-c-paper-50-rgb) / 0.35);
-  border-color: rgb(var(--ab-c-amber-800-rgb) / 0.24);
-  color: color-mix(in srgb, currentColor 72%, transparent);
-}
-
-.dark .prayer-on-parchment .explore-app-install-btn:hover {
-  background: color-mix(in srgb, var(--ab-c-ink-900) 28%, transparent);
-}
-
-.prayer-on-parchment .explore-app-install-guide {
-  padding: 5px 8px;
-  font-size: calc(12px * var(--app-text-scale, 1));
-  font-weight: 400;
-  line-height: 17px;
-  text-decoration: none;
-  color: color-mix(in srgb, currentColor 38%, transparent);
-  transition: color 0.15s ease;
-}
-
-.prayer-on-parchment .explore-app-install-guide:hover {
-  color: color-mix(in srgb, currentColor 58%, transparent);
 }
 
 .prayer-on-parchment .explore-page-section {

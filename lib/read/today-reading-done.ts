@@ -12,13 +12,12 @@ import {
   resolveEffectiveReadingPlanDayIndex,
 } from "@/lib/read/reading-plan-ahead";
 import {
-  getReadingPlanDaySinceEpoch,
   readEffectiveReadingPlanPrefs,
 } from "@/lib/read/reading-plan-prefs";
 import { markTripleLoopChapterRead } from "@/lib/read/triple-loop-progress";
 
-export const TODAY_READING_DONE_STORAGE_KEY = "askbible-today-reading-done-v1";
-export const TODAY_READING_DONE_STORAGE_KEY_LEGACY = "selah-today-reading-done-v1";
+const TODAY_READING_DONE_STORAGE_KEY = "askbible-today-reading-done-v1";
+const TODAY_READING_DONE_STORAGE_KEY_LEGACY = "selah-today-reading-done-v1";
 
 export type TodayReadingDoneRecord = {
   version: 1;

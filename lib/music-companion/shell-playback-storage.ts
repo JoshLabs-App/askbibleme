@@ -1,10 +1,10 @@
 import { areMediaAudioUrlsEquivalent } from "@/lib/media/web-audio-fast-start";
 import type { MusicCompanionStore } from "./types";
 
-export const SHELL_PLAYBACK_STORAGE_KEY = "selah-shell-playback-v1";
-export const SCRIPTURE_AUDIO_REPEAT_MODE_STORAGE_KEY = "selah-scripture-audio-repeat-mode-v1";
+const SHELL_PLAYBACK_STORAGE_KEY = "selah-shell-playback-v1";
+const SCRIPTURE_AUDIO_REPEAT_MODE_STORAGE_KEY = "selah-scripture-audio-repeat-mode-v1";
 
-export type ShellPlaybackPersistedV1 = {
+type ShellPlaybackPersistedV1 = {
   v: 1;
   src: string;
   timeSec: number;
@@ -17,7 +17,7 @@ function urlsEqual(a: string, b: string): boolean {
   return areMediaAudioUrlsEquivalent(a, b);
 }
 
-export function isTrackSrcInStore(store: MusicCompanionStore, src: string): boolean {
+function isTrackSrcInStore(store: MusicCompanionStore, src: string): boolean {
   const s = src.trim();
   if (!s) return false;
   return store.audioTracks.some((t) => {

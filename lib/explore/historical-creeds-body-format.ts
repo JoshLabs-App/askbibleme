@@ -13,7 +13,7 @@ export type CreedBodyLevel =
   | "lords-day"
   | "paragraph";
 
-export type ParsedCreedBodyBlock = {
+type ParsedCreedBodyBlock = {
   title: string;
   body: string;
   level: CreedBodyLevel;
@@ -63,7 +63,7 @@ function isDoctrineSectionLine(line: string): boolean {
 }
 
 /** Belgian / 39 Articles style: `第 1 条：论……` → label + topic. */
-export function splitNumberedArticleTitle(
+function splitNumberedArticleTitle(
   title: string,
 ): { label: string; topic: string } | null {
   const zh = title.match(/^(第\s*[\d一二三四五六七八九十百千]+\s*条)\s*[：:]\s*(.+)$/);
@@ -126,7 +126,7 @@ function parseAffirmDenyChunk(chunk: string): CreedBodySegment | null {
 }
 
 /** Split Chicago / Lausanne style 我们确认…我们否认… stanzas for paired contrast layout. */
-export function splitAffirmDenyStanzas(body: string): CreedBodySegment[] | null {
+function splitAffirmDenyStanzas(body: string): CreedBodySegment[] | null {
   const trimmed = body.trim();
   if (!trimmed || !AFFIRM_DENY_SPLIT.test(trimmed)) return null;
 
@@ -157,7 +157,7 @@ const EN_QUESTION_ANSWER_INLINE =
   /^Q\.?\s*(\d+)\.\s*(.+?)\s+A\.\s+([\s\S]+)$/i;
 
 /** Split catechism 问/答 or Q/A into labeled rows. */
-export function splitQuestionAnswerStanzas(body: string): CreedBodySegment[] | null {
+function splitQuestionAnswerStanzas(body: string): CreedBodySegment[] | null {
   const trimmed = body.trim();
   if (!trimmed) return null;
 
@@ -209,7 +209,7 @@ export function catechismAnswerOnlyParagraph(paragraph: string): string {
   return `${label}${suffix}${answer.body}`;
 }
 
-export function isChicagoStyleArticleLabel(title: string): boolean {
+function isChicagoStyleArticleLabel(title: string): boolean {
   const t = title.trim();
   return (
     /^第\s*[\d一二三四五六七八九十百千]+\s*条$/i.test(t) ||
@@ -218,7 +218,7 @@ export function isChicagoStyleArticleLabel(title: string): boolean {
   );
 }
 
-export function isChicagoAffirmDenyArticleBlock(segments: CreedBodySegment[]): boolean {
+function isChicagoAffirmDenyArticleBlock(segments: CreedBodySegment[]): boolean {
   const head = segments[0];
   return (
     head?.level === "article" &&
@@ -302,7 +302,7 @@ function classifyStandaloneLine(line: string): CreedBodyLevel {
 }
 
 /** Split Dort-style rejection tail (一、二、三…) out of a long article body. */
-export function splitRejectionTail(body: string): {
+function splitRejectionTail(body: string): {
   main: string;
   intro: string;
   items: Array<{ label: string; text: string }>;
@@ -327,7 +327,7 @@ export function splitRejectionTail(body: string): {
 }
 
 /** Split a creed body paragraph into title / body with a visual hierarchy level. */
-export function parseCreedBodyBlock(text: string): ParsedCreedBodyBlock {
+function parseCreedBodyBlock(text: string): ParsedCreedBodyBlock {
   const trimmed = text.trim();
   if (!trimmed) return { title: "", body: "", level: "paragraph" };
 

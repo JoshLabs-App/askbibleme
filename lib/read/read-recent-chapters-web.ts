@@ -3,7 +3,7 @@ import type { ReadLastPosition } from "@/lib/read/read-last-position";
 const KEY = "askbible-read-recent-chapters-v1";
 const MAX_RECENT = 3;
 
-export type ReadRecentChapter = ReadLastPosition & {
+type ReadRecentChapter = ReadLastPosition & {
   at: number;
 };
 

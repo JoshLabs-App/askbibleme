@@ -20,7 +20,7 @@ function translationIdForLocale(locale: AppLocale): string {
   return DEFAULT_SCRIPTURE_TRANSLATION_ID;
 }
 
-export async function loadYearDayCountScriptureText(
+async function loadYearDayCountScriptureText(
   ref: YearDayCountScriptureRef,
   locale: AppLocale,
 ): Promise<string | null> {

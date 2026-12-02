@@ -17,7 +17,7 @@ export type SiteHomeVersionCopy = {
 };
 
 /** 首屏切到别的软件时换上的那一套（D-22）。`entries` 的顺序和 `SiteHome` 里各软件的入口一一对应 */
-export type SiteHomeAppHeroCopy = {
+type SiteHomeAppHeroCopy = {
   /** 切换条上的名字 */
   tab: string;
   title: string;
@@ -27,7 +27,7 @@ export type SiteHomeAppHeroCopy = {
   entries: { name: string; sub: string }[];
 };
 
-export type SiteHomeCopy = {
+type SiteHomeCopy = {
   /** 首屏软件切换条（读屏用的名字） */
   appsLabel: string;
   appTabAskbible: string;

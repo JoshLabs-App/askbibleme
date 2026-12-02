@@ -8,7 +8,7 @@ import {
 
 const REL_BUNDLE = path.join("data", "explore-featured-articles", "bundle.json");
 
-export function exploreFeaturedArticlesBundlePath(cwd: string): string {
+function exploreFeaturedArticlesBundlePath(cwd: string): string {
   return path.join(cwd, REL_BUNDLE);
 }
 

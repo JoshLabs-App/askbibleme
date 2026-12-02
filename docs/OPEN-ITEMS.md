@@ -12,7 +12,7 @@
 - **D-287 追加**：iOS `Read/PlaybackDock.swift` + `AskBibleApp.swift`、安卓 `ui/PlaybackDock.kt` + `MainActivity.kt` 章页与计划播放页播放栏左键改「上一章」，已编译通过，同批发。
 - **D-289 追加**：全端锁浅色——iOS `ParchmentTheme.swift` / `NavDrawer.swift` / `DailyVerseWidget.swift` / `Info.plist`、安卓 `AppAppearance.kt` / `NavDrawer.kt` 已改已编译，同批发；发版前旧 App 在系统深色下仍会给网页壳加暗色（与原生暗色一致，不会错乱）。
 - **已定（JOSHUA 2026-12-02「跟下一版一起发」）**：不单独发版，随下一版安卓（`python3 ~/bin/deploy_android.py`）与下一版 iOS（与 O-39 同批提审）一起发；发版时把本条移到「已关闭」。
-- **安卓部分已发 2026-12-02**：JOSHUA「先上线，并更新安卓下载包，我先体验」，安卓 1.0.73 (271) 官网 APK 已上传（D-283、D-287 安卓端随包生效；未上 Play）。iOS 部分（D-284、D-287）仍随下一版 iOS 提审。
+- **安卓部分已发 2026-12-02**：JOSHUA「先上线，并更新安卓下载包，我先体验」，安卓 1.0.73 (271) 官网 APK 已上传（D-283、D-287 安卓端随包生效；未上 Play）。**Play 等 JOSHUA 体验后再上**（JOSHUA 2026-12-02「体验后再上」），他说可以就跑 Play 上传。iOS 部分（D-284、D-287）仍随下一版 iOS 提审。
 
 ### O-46 全景页橙底白字编号 3.9–4.1:1（2026-12-02）
 - **现状**：全景页幕次展开后的编号（壹贰叁…）和选章格子是橙底（`--ab-c-ember` #C1660B）白字，对比度 3.94–4.06，明暗模式一样；粗体 13px 左右，能看清但没到 4.5 标准。

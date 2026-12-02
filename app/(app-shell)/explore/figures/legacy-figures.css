@@ -66,7 +66,7 @@
   text-align: right;
   font-size: calc(12px * var(--app-text-scale, 1));
   font-weight: 600;
-  color: #6e5240;
+  color: var(--ab-c-umber-600);
 }
 
 .dark .prayer-on-parchment .figure-library-page .explore-prose-blockquote.explore-prose-scripture-block {
@@ -91,11 +91,11 @@
   font-family: inherit;
   font-size: var(--figure-library-text);
   line-height: var(--figure-library-line);
-  color: #1c1410;
+  color: var(--ab-c-ink-900);
 }
 
 .dark .prayer-on-parchment .figure-library-timeline {
-  color: #f4ebe1;
+  color: var(--ab-c-cream-100);
 }
 
 .prayer-on-parchment .figure-library-timeline-row {
@@ -179,7 +179,7 @@
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #6e5240;
+  color: var(--ab-c-umber-600);
 }
 
 .dark .prayer-on-parchment .figure-library-testament-label {
@@ -207,7 +207,7 @@
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.01em;
-  color: color-mix(in srgb, #1c1410 88%, #5c4030);
+  color: color-mix(in srgb, var(--ab-c-ink-900) 88%, var(--ab-c-umber-700));
 }
 
 .dark .prayer-on-parchment .figure-library-book-order {
@@ -220,11 +220,11 @@
   font-size: var(--figure-library-book-title);
   line-height: 1.25;
   letter-spacing: -0.01em;
-  color: #1c1410;
+  color: var(--ab-c-ink-900);
 }
 
 .dark .prayer-on-parchment .figure-library-book-name {
-  color: #f4ebe1;
+  color: var(--ab-c-cream-100);
 }
 
 .prayer-on-parchment .figure-library-book-era {
@@ -233,7 +233,7 @@
   font-size: var(--figure-library-book-meta);
   line-height: 1.4;
   font-weight: 500;
-  color: color-mix(in srgb, #5c4030 62%, transparent);
+  color: color-mix(in srgb, var(--ab-c-umber-700) 62%, transparent);
 }
 
 .dark .prayer-on-parchment .figure-library-book-era {
@@ -269,7 +269,7 @@
 
 .prayer-on-parchment .figure-library-figure-link--primary {
   font-weight: 600;
-  color: color-mix(in srgb, #1c1410 88%, #5c4030);
+  color: color-mix(in srgb, var(--ab-c-ink-900) 88%, var(--ab-c-umber-700));
 }
 
 .prayer-on-parchment .figure-library-figure-link--primary:hover {
@@ -277,7 +277,7 @@
 }
 
 .dark .prayer-on-parchment .figure-library-figure-link--primary {
-  color: #f4ebe1;
+  color: var(--ab-c-cream-100);
 }
 
 .dark .prayer-on-parchment .figure-library-figure-link--primary:hover {
@@ -287,11 +287,11 @@
 .prayer-on-parchment .figure-library-figure-link--secondary {
   font-weight: 500;
   font-size: var(--figure-library-text);
-  color: color-mix(in srgb, #5c4030 52%, transparent);
+  color: color-mix(in srgb, var(--ab-c-umber-700) 52%, transparent);
 }
 
 .prayer-on-parchment .figure-library-figure-link--secondary:hover {
-  color: color-mix(in srgb, #5c4030 82%, transparent);
+  color: color-mix(in srgb, var(--ab-c-umber-700) 82%, transparent);
 }
 
 .dark .prayer-on-parchment .figure-library-figure-link--secondary {
@@ -308,7 +308,7 @@
 }
 
 .prayer-on-parchment .figure-library-empty-cell {
-  color: color-mix(in srgb, #5c4030 42%, transparent);
+  color: color-mix(in srgb, var(--ab-c-umber-700) 42%, transparent);
 }
 
 .dark .prayer-on-parchment .figure-library-empty-cell {
@@ -332,7 +332,7 @@
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
   border: 1px solid rgba(120, 53, 15, 0.2);
-  color: #6e5240;
+  color: var(--ab-c-umber-600);
 }
 
 .dark .prayer-on-parchment .figure-library-meta-chip {

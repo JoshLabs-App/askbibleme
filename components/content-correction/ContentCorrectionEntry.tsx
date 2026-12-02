@@ -117,7 +117,7 @@ export function ContentCorrectionEntry({ context, tone = "explore" }: Props) {
           >
             <h2
               id="content-correction-title"
-              className="text-center font-serif text-[17px] font-medium text-[#2b1d15] dark:text-[#f4ebe1]"
+              className="text-center font-serif text-[17px] font-medium text-[var(--ab-c-ink-800)] dark:text-[var(--ab-c-cream-100)]"
             >
               {t("contentCorrection.sheetTitle")}
             </h2>

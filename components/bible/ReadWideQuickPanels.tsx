@@ -40,12 +40,12 @@ function PanelCard({
   return (
     <section className="parchment-control-sheet relative w-[min(56rem,calc(100vw-1rem))] max-w-[56rem] overflow-hidden rounded-[1.35rem]">
       <header className="flex items-center justify-between gap-3 border-b border-[rgba(82,61,40,0.14)] px-5 py-4 dark:border-[rgba(244,235,225,0.1)]">
-        <h2 id={titleId} className="text-[1rem] font-semibold tracking-[0.02em] text-[#1c1410] dark:text-stone-50">
+        <h2 id={titleId} className="text-[1rem] font-semibold tracking-[0.02em] text-[var(--ab-c-ink-900)] dark:text-stone-50">
           {title}
         </h2>
         <button
           type="button"
-          className="rounded-full px-2.5 py-1 text-sm font-medium text-[#5c4030] transition hover:bg-black/5 dark:text-stone-300 dark:hover:bg-white/5"
+          className="rounded-full px-2.5 py-1 text-sm font-medium text-[var(--ab-c-umber-700)] transition hover:bg-black/5 dark:text-stone-300 dark:hover:bg-white/5"
           onClick={onClose}
         >
           关闭

@@ -30,7 +30,7 @@ html[data-app-shell-safe-fill="parchment"] {
   font-weight: 600;
   letter-spacing: 0.02em;
   text-align: center;
-  color: #5c4030;
+  color: var(--ab-c-umber-700);
 }
 
 .dark .parchment-control-label {
@@ -45,7 +45,7 @@ html[data-app-shell-safe-fill="parchment"] {
   padding: 0.65rem 0.875rem;
   font-size: calc(15px * var(--app-text-scale, 1));
   line-height: 1.4;
-  color: #1c1410;
+  color: var(--ab-c-ink-900);
   outline: none;
   transition: border-color 160ms ease;
 }
@@ -59,7 +59,7 @@ html[data-app-shell-safe-fill="parchment"] {
 }
 
 .dark .parchment-control-field {
-  color: #f4ebe1;
+  color: var(--ab-c-cream-100);
 }
 
 .parchment-control-sheet {
@@ -119,7 +119,7 @@ html[data-app-shell-safe-fill="parchment"] {
 }
 
 .parchment-control-overlay .parchment-control-btn--primary {
-  background: #1c1410;
+  background: var(--ab-c-ink-900);
 }
 
 .parchment-control-modal-dim {
@@ -229,14 +229,14 @@ html[data-app-shell-safe-fill="parchment"] {
   font-size: calc(18px * var(--app-text-scale, 1));
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: #6e5240;
+  color: var(--ab-c-umber-600);
   cursor: pointer;
 }
 
 .parchment-control-picker__row--selected {
   font-size: calc(20px * var(--app-text-scale, 1));
   font-weight: 700;
-  color: #1c1410;
+  color: var(--ab-c-ink-900);
 }
 
 .dark .parchment-control-picker__row {
@@ -244,7 +244,7 @@ html[data-app-shell-safe-fill="parchment"] {
 }
 
 .dark .parchment-control-picker__row--selected {
-  color: #f4ebe1;
+  color: var(--ab-c-cream-100);
 }
 
 .parchment-control-btn {
@@ -255,7 +255,7 @@ html[data-app-shell-safe-fill="parchment"] {
   padding: 0.65rem 1.125rem;
   font-size: calc(14px * var(--app-text-scale, 1));
   font-weight: 600;
-  color: #5c4030;
+  color: var(--ab-c-umber-700);
   transition: opacity 160ms ease;
 }
 
@@ -264,8 +264,8 @@ html[data-app-shell-safe-fill="parchment"] {
 }
 
 .parchment-control-btn--primary {
-  border-color: #1c1410;
-  background: #1c1410;
+  border-color: var(--ab-c-ink-900);
+  background: var(--ab-c-ink-900);
   color: #fffaf2;
 }
 

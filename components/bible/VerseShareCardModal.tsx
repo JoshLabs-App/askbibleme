@@ -149,7 +149,7 @@ export function VerseShareCardModal({
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-[390px] rounded-[24px] border border-[#D8C6AA] bg-[#FAF5EC] p-5 shadow-2xl dark:border-[#3E3328] dark:bg-[#241E18]"
+        className="w-full max-w-[390px] rounded-[24px] border border-[var(--ab-c-parch-400)] bg-[var(--ab-c-paper-50)] p-5 shadow-2xl dark:border-[var(--ab-c-bark-700)] dark:bg-[#241E18]"
         onClick={(e) => e.stopPropagation()}
       >
         <div
@@ -160,13 +160,13 @@ export function VerseShareCardModal({
             color: darkCard ? "#EDE2CF" : "#231A12",
           }}
         >
-          <div className="mx-auto mb-5 h-[2.5px] w-9 rounded-full bg-[#D97707]" />
+          <div className="mx-auto mb-5 h-[2.5px] w-9 rounded-full bg-[var(--ab-c-amber-600)]" />
           <p className="m-0 text-[17.5px] font-semibold leading-[1.68]">{payload.text}</p>
           <div className="mt-6 flex items-center justify-between gap-2 text-[12px] font-semibold">
             <span style={{ color: darkCard ? "#A99A84" : "#7B6751" }}>
               {payload.reference} · {payload.translationName}
             </span>
-            <span className="font-bold text-[#D97707]">AskBible.me</span>
+            <span className="font-bold text-[var(--ab-c-amber-600)]">AskBible.me</span>
           </div>
         </div>
 
@@ -184,8 +184,8 @@ export function VerseShareCardModal({
                 className={[
                   "rounded-full border-0 px-4 py-1.5 text-[12.5px] font-semibold transition",
                   active
-                    ? "bg-white text-[#231A12] shadow-sm dark:bg-[#352C23] dark:text-[#EDE2CF]"
-                    : "bg-transparent text-[#75614B] dark:text-[#A99A84]",
+                    ? "bg-white text-[var(--ab-c-ink-850)] shadow-sm dark:bg-[#352C23] dark:text-[var(--ab-c-cream-200)]"
+                    : "bg-transparent text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]",
                 ].join(" ")}
               >
                 {opt.label}
@@ -197,7 +197,7 @@ export function VerseShareCardModal({
         <button
           type="button"
           onClick={() => void shareImage()}
-          className="mt-4 flex h-12 w-full items-center justify-center rounded-xl border-0 bg-[#C1660B] text-[15px] font-bold text-[#FFFBF4] transition hover:opacity-95"
+          className="mt-4 flex h-12 w-full items-center justify-center rounded-xl border-0 bg-[var(--ab-c-ember)] text-[15px] font-bold text-[var(--ab-c-paper-25)] transition hover:opacity-95"
         >
           {pickCopy("发送金句书签图", "Share Verse Card", locale)}
         </button>
@@ -210,7 +210,7 @@ export function VerseShareCardModal({
               .then(() => onCopied?.());
             onClose();
           }}
-          className="mt-2.5 block w-full border-0 bg-transparent py-1.5 text-center text-[13px] font-medium text-[#75614B] dark:text-[#A99A84]"
+          className="mt-2.5 block w-full border-0 bg-transparent py-1.5 text-center text-[13px] font-medium text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]"
         >
           {pickCopy("仅复制文字", "Copy Text Only", locale)}
         </button>
@@ -261,11 +261,11 @@ export function InstantVerseHighlightPopover({
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-[360px] rounded-[22px] border border-[#D8C6AA] bg-[#FAF5EC] px-4 py-3.5 shadow-xl dark:border-[#3E3328] dark:bg-[#262019]"
+        className="w-full max-w-[360px] rounded-[22px] border border-[var(--ab-c-parch-400)] bg-[var(--ab-c-paper-50)] px-4 py-3.5 shadow-xl dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[12px] font-semibold text-[#75614B] dark:text-[#A99A84]">
+          <span className="text-[12px] font-semibold text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
             {pickCopy(`第 ${verseNumber} 节`, `v.${verseNumber}`, locale)}
           </span>
           <div className="flex items-center gap-3">
@@ -290,7 +290,7 @@ export function InstantVerseHighlightPopover({
                 type="button"
                 onClick={() => onPickColor(null)}
                 aria-label={pickCopy("清除高亮", "Clear highlight", locale)}
-                className="flex h-6 w-6 items-center justify-center rounded-full border-0 bg-black/10 text-xs text-[#75614B] dark:bg-white/10 dark:text-[#EDE2CF]"
+                className="flex h-6 w-6 items-center justify-center rounded-full border-0 bg-black/10 text-xs text-[var(--ab-c-umber-500)] dark:bg-white/10 dark:text-[var(--ab-c-cream-200)]"
               >
                 ×
               </button>
@@ -299,15 +299,15 @@ export function InstantVerseHighlightPopover({
           <button
             type="button"
             onClick={onOpenFineBrush}
-            className="border-0 bg-transparent text-[11.5px] font-medium text-[#C1660B]"
+            className="border-0 bg-transparent text-[11.5px] font-medium text-[var(--ab-c-ember)]"
           >
             {pickCopy("细涂", "Brush", locale)}
           </button>
         </div>
 
-        <div className="my-2.5 h-[0.5px] w-full bg-[#DFD0B8] dark:bg-[#3E3328]" />
+        <div className="my-2.5 h-[0.5px] w-full bg-[var(--ab-c-parch-300)] dark:bg-[var(--ab-c-bark-700)]" />
 
-        <div className="flex items-center justify-around text-[13px] font-semibold text-[#231A12] dark:text-[#EDE2CF]">
+        <div className="flex items-center justify-around text-[13px] font-semibold text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-cream-200)]">
           <button type="button" onClick={onCopy} className="border-0 bg-transparent px-2 py-1 text-inherit">
             {pickCopy("复制", "Copy", locale)}
           </button>

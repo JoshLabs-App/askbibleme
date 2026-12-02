@@ -37,7 +37,7 @@ export function AchievementsView() {
   const sealCount = Object.keys(snap.seals).length;
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 pb-28 pt-5 text-[#231A12] dark:text-[#EDE2CF]">
+    <div className="mx-auto w-full max-w-2xl px-4 pb-28 pt-5 text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-cream-200)]">
       <div className="flex flex-col gap-6">
         <div className="flex items-center gap-3">
           <h1 className="ab-page-title">
@@ -45,7 +45,7 @@ export function AchievementsView() {
           </h1>
         </div>
 
-        <section className="rounded-[var(--ab-radius-card)] border border-[#D8C6AA] bg-[#FAF5EC]/92 p-4 dark:border-[#3E3328] dark:bg-[#262019]/92">
+        <section className="rounded-[var(--ab-radius-card)] border border-[var(--ab-c-parch-400)] bg-[#FAF5EC]/92 p-4 dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019]/92">
           <XPBar compact />
         </section>
 
@@ -116,7 +116,7 @@ function SectionTitle({ title, sub }: { title: string; sub: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
       <h2 className="m-0 text-[17px] font-bold">{title}</h2>
-      <span className="text-[12px] tabular-nums text-[#75614B] dark:text-[#A99A84]">{sub}</span>
+      <span className="text-[12px] tabular-nums text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">{sub}</span>
     </div>
   );
 }
@@ -151,7 +151,7 @@ function MedalCell({
       >
         {medalText(def.name, locale)}
       </span>
-      <span className="block w-full truncate text-center text-[10.5px] tabular-nums text-[#75614B] dark:text-[#A99A84]">
+      <span className="block w-full truncate text-center text-[10.5px] tabular-nums text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
         {next != null ? `${current} / ${next}` : medalCondition(def.condition, target, locale)}
       </span>
     </div>
@@ -163,10 +163,10 @@ function SoundToggle({ locale }: { locale: AppLocale }) {
   useEffect(() => setOn(achievementSoundEnabled()), []);
 
   return (
-    <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-[#DFD0B8] bg-[#FAF5EC]/90 px-4 py-3 dark:border-[#3E3328] dark:bg-[#262019]/90">
+    <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-[var(--ab-c-parch-300)] bg-[#FAF5EC]/90 px-4 py-3 dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019]/90">
       <span className="flex flex-1 flex-col gap-0.5">
         <span className="text-[15px] font-semibold">{achCopy("native.achievementSound", locale)}</span>
-        <span className="text-[12px] text-[#75614B] dark:text-[#A99A84]">
+        <span className="text-[12px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
           {achCopy("native.achievementSoundHint", locale)}
         </span>
       </span>

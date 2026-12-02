@@ -15,7 +15,7 @@
 }
 
 .nature-home-settings-select-option--selected {
-  color: #1c1410;
+  color: var(--ab-c-ink-900);
   background-color: rgba(217, 119, 7, 0.14);
 }
 

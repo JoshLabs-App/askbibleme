@@ -111,7 +111,7 @@ export function ReadPlanDevotional({
   return (
     <section
       aria-label={tw ? "每日靈修" : "每日灵修"}
-      className="mt-3 rounded-2xl border border-[#DFD0B8] bg-[#FAF5EC]/95 px-3.5 py-2.5 text-[#231A12] shadow-sm dark:border-[#3A3026] dark:bg-[#221C16]/95 dark:text-[#EDE2CF]"
+      className="mt-3 rounded-2xl border border-[var(--ab-c-parch-300)] bg-[#FAF5EC]/95 px-3.5 py-2.5 text-[var(--ab-c-ink-850)] shadow-sm dark:border-[#3A3026] dark:bg-[#221C16]/95 dark:text-[var(--ab-c-cream-200)]"
     >
       <button
         type="button"
@@ -119,14 +119,14 @@ export function ReadPlanDevotional({
         className="block w-full cursor-pointer border-0 bg-transparent p-0 text-left"
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="min-w-0 truncate text-[12.5px] font-semibold text-[#C1660B] dark:text-[#E2A84B]">
+          <span className="min-w-0 truncate text-[12.5px] font-semibold text-[var(--ab-c-ember)] dark:text-[var(--ab-c-amber-300)]">
             {tw ? "每日靈修" : "每日灵修"}
-            <span className="font-medium text-[#75614B] dark:text-[#A99A84]">
+            <span className="font-medium text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
               {tw ? " · 約翰·派博" : " · 约翰·派博"}
               {day ? ` · ${devotionalDateLabel(day.md)}` : ""}
             </span>
           </span>
-          <span className="inline-flex shrink-0 items-center gap-0.5 text-[12px] font-semibold text-[#C1660B] dark:text-[#E2A84B]">
+          <span className="inline-flex shrink-0 items-center gap-0.5 text-[12px] font-semibold text-[var(--ab-c-ember)] dark:text-[var(--ab-c-amber-300)]">
             <span>{tw ? "目錄" : "目录"}</span>
             <span aria-hidden>›</span>
           </span>
@@ -135,11 +135,11 @@ export function ReadPlanDevotional({
         {day ? (
           <div className="mt-1.5">
             <div className="flex items-baseline justify-between gap-2">
-              <h2 className="min-w-0 truncate font-serif text-[16.5px] font-bold leading-snug text-[#231A12] dark:text-[#EDE2CF]">
+              <h2 className="min-w-0 truncate font-serif text-[16.5px] font-bold leading-snug text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-cream-200)]">
                 {day.title}
               </h2>
               {day.ref ? (
-                <span className="shrink-0 text-[11.5px] font-medium text-[#8B7358] dark:text-[#9E8E78]">
+                <span className="shrink-0 text-[11.5px] font-medium text-[var(--ab-c-umber-400)] dark:text-[var(--ab-c-sand-500)]">
                   {day.ref}
                 </span>
               ) : null}
@@ -151,18 +151,18 @@ export function ReadPlanDevotional({
             ) : null}
           </div>
         ) : failed ? (
-          <p className="mt-1.5 text-[13px] text-[#8B7358] dark:text-[#9E8E78]">
+          <p className="mt-1.5 text-[13px] text-[var(--ab-c-umber-400)] dark:text-[var(--ab-c-sand-500)]">
             {tw ? "靈修沒有載入，點這裡重試" : "灵修没有载入，点这里重试"}
           </p>
         ) : (
-          <p className="mt-1.5 text-[13px] text-[#8B7358] dark:text-[#9E8E78]">
+          <p className="mt-1.5 text-[13px] text-[var(--ab-c-umber-400)] dark:text-[var(--ab-c-sand-500)]">
             {tw ? "正在準備每日靈修…" : "正在准备每日靈修…".replace("靈", "灵")}
           </p>
         )}
       </button>
 
       <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#E6D9C3]/80 pt-2 dark:border-[#362C22]">
-        <label className="inline-flex min-h-7 cursor-pointer items-center gap-1.5 text-[12.5px] font-medium text-[#6E5A44] dark:text-[#A99A84]">
+        <label className="inline-flex min-h-7 cursor-pointer items-center gap-1.5 text-[12.5px] font-medium text-[#6E5A44] dark:text-[var(--ab-c-sand-400)]">
           <input
             type="checkbox"
             role="switch"
@@ -176,7 +176,7 @@ export function ReadPlanDevotional({
           />
           <span
             aria-hidden="true"
-            className="relative h-4 w-7 shrink-0 rounded-full bg-stone-300 after:absolute after:left-0.5 after:top-0.5 after:h-3 after:w-3 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-[#C1660B] peer-checked:after:translate-x-3 dark:bg-stone-700 dark:peer-checked:bg-[#D97707]"
+            className="relative h-4 w-7 shrink-0 rounded-full bg-stone-300 after:absolute after:left-0.5 after:top-0.5 after:h-3 after:w-3 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-[var(--ab-c-ember)] peer-checked:after:translate-x-3 dark:bg-stone-700 dark:peer-checked:bg-[var(--ab-c-amber-600)]"
           />
           <span>{tw ? "讀經後接著聽" : "读经后接着听"}</span>
         </label>
@@ -197,8 +197,8 @@ export function ReadPlanDevotional({
             className={[
               "inline-flex min-h-7 shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[12px] font-semibold transition active:scale-[0.98]",
               isPlaying
-                ? "border-transparent bg-[#C1660B] text-[#FFFBF4] dark:bg-[#D97707]"
-                : "border-[#C1660B]/35 bg-[#C1660B]/15 text-[#C1660B] hover:bg-[#C1660B]/20 dark:border-[#E2A84B]/35 dark:bg-[#E2A84B]/15 dark:text-[#E2A84B]",
+                ? "border-transparent bg-[var(--ab-c-ember)] text-[var(--ab-c-paper-25)] dark:bg-[var(--ab-c-amber-600)]"
+                : "border-[#C1660B]/35 bg-[#C1660B]/15 text-[var(--ab-c-ember)] hover:bg-[#C1660B]/20 dark:border-[#E2A84B]/35 dark:bg-[#E2A84B]/15 dark:text-[var(--ab-c-amber-300)]",
             ].join(" ")}
           >
             {isPlaying ? (
@@ -344,15 +344,15 @@ export function ReadPlanDevotionalCatalog({
               type="button"
               onClick={onBack}
               aria-label={tw ? "返回今日同行" : "返回今日同行"}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-0 bg-transparent text-[22px] font-semibold text-[#231A12] hover:bg-[#231A12]/5 dark:text-[#EDE2CF] dark:hover:bg-white/5"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-0 bg-transparent text-[22px] font-semibold text-[var(--ab-c-ink-850)] hover:bg-[#231A12]/5 dark:text-[var(--ab-c-cream-200)] dark:hover:bg-white/5"
             >
               ‹
             </button>
             <div className="min-w-0">
-              <h1 className="font-serif text-[21px] font-bold leading-tight text-[#231A12] dark:text-[#EDE2CF]">
+              <h1 className="font-serif text-[21px] font-bold leading-tight text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-cream-200)]">
                 {tw ? "每日靈修" : "每日灵修"}
               </h1>
-              <p className="truncate text-[12px] text-[#75614B] dark:text-[#A99A84]">
+              <p className="truncate text-[12px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
                 {tw ? `${SOLID_JOYS_TITLE_TW} · 全年 365 篇` : `${SOLID_JOYS_TITLE_ZH} · 全年 365 篇`}
               </p>
             </div>
@@ -366,7 +366,7 @@ export function ReadPlanDevotionalCatalog({
                 setSelectedMonth(devotionalMonth(todayMd));
                 scrollToTopCard();
               }}
-              className="shrink-0 rounded-full bg-[#C1660B]/15 px-3 py-1.5 text-[12.5px] font-semibold text-[#C1660B] dark:bg-[#E2A84B]/15 dark:text-[#E2A84B]"
+              className="shrink-0 rounded-full bg-[#C1660B]/15 px-3 py-1.5 text-[12.5px] font-semibold text-[var(--ab-c-ember)] dark:bg-[#E2A84B]/15 dark:text-[var(--ab-c-amber-300)]"
             >
               {tw ? "回到今日" : "回到今日"}
             </button>
@@ -377,19 +377,19 @@ export function ReadPlanDevotionalCatalog({
           <div className="py-16 text-center">
             {failed ? (
               <div className="space-y-3">
-                <p className="text-sm text-[#75614B] dark:text-[#A99A84]">
+                <p className="text-sm text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
                   {tw ? "靈修內容未能載入，請檢查網路後重試" : "灵修内容未能载入，请检查网络后重试"}
                 </p>
                 <button
                   type="button"
                   onClick={() => setRetry((n) => n + 1)}
-                  className="rounded-full bg-[#C1660B] px-5 py-2 text-sm font-semibold text-[#FFFBF4] dark:bg-[#D97707]"
+                  className="rounded-full bg-[var(--ab-c-ember)] px-5 py-2 text-sm font-semibold text-[var(--ab-c-paper-25)] dark:bg-[var(--ab-c-amber-600)]"
                 >
                   {tw ? "點這裡重試" : "点这里重试"}
                 </button>
               </div>
             ) : (
-              <p className="text-sm text-[#75614B] dark:text-[#A99A84]">
+              <p className="text-sm text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
                 {tw ? "正在準備全年靈修目錄…" : "正在准备全年灵修目录…"}
               </p>
             )}
@@ -398,25 +398,25 @@ export function ReadPlanDevotionalCatalog({
           <>
             {/* 置顶当前选定篇卡片 */}
             {selectedDay ? (
-              <section className="rounded-2xl border border-[#C1660B]/45 bg-[#FAF5EC] p-4 shadow-sm dark:border-[#E2A84B]/40 dark:bg-[#241E18]">
+              <section className="rounded-2xl border border-[#C1660B]/45 bg-[var(--ab-c-paper-50)] p-4 shadow-sm dark:border-[#E2A84B]/40 dark:bg-[#241E18]">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       aria-label={tw ? "前一天" : "前一天"}
                       onClick={() => setSelectedMd((prev) => shiftMdByDays(prev, -1))}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border-0 bg-[#231A12]/5 text-[16px] font-bold text-[#75614B] dark:bg-white/10 dark:text-[#A99A84]"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border-0 bg-[#231A12]/5 text-[16px] font-bold text-[var(--ab-c-umber-500)] dark:bg-white/10 dark:text-[var(--ab-c-sand-400)]"
                     >
                       ‹
                     </button>
-                    <span className="text-[14px] font-bold text-[#C1660B] dark:text-[#E2A84B]">
+                    <span className="text-[14px] font-bold text-[var(--ab-c-ember)] dark:text-[var(--ab-c-amber-300)]">
                       {devotionalDateLabel(selectedDay.md)}
                     </span>
                     <button
                       type="button"
                       aria-label={tw ? "後一天" : "后一天"}
                       onClick={() => setSelectedMd((prev) => shiftMdByDays(prev, 1))}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border-0 bg-[#231A12]/5 text-[16px] font-bold text-[#75614B] dark:bg-white/10 dark:text-[#A99A84]"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border-0 bg-[#231A12]/5 text-[16px] font-bold text-[var(--ab-c-umber-500)] dark:bg-white/10 dark:text-[var(--ab-c-sand-400)]"
                     >
                       ›
                     </button>
@@ -426,25 +426,25 @@ export function ReadPlanDevotionalCatalog({
                     selectedDay.refBook && selectedDay.refChapter ? (
                       <Link
                         href={`/read/${encodeURIComponent(selectedDay.refBook)}/${selectedDay.refChapter}`}
-                        className="truncate text-[13px] font-semibold text-[#C1660B] no-underline hover:underline dark:text-[#E2A84B]"
+                        className="truncate text-[13px] font-semibold text-[var(--ab-c-ember)] no-underline hover:underline dark:text-[var(--ab-c-amber-300)]"
                       >
                         （{selectedDay.ref}）
                       </Link>
                     ) : (
-                      <span className="truncate text-[13px] font-medium text-[#75614B] dark:text-[#A99A84]">
+                      <span className="truncate text-[13px] font-medium text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
                         （{selectedDay.ref}）
                       </span>
                     )
                   ) : null}
                 </div>
 
-                <h2 className="mt-2.5 font-serif text-[21px] font-bold leading-snug text-[#231A12] dark:text-[#EDE2CF]">
+                <h2 className="mt-2.5 font-serif text-[21px] font-bold leading-snug text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-cream-200)]">
                   {selectedDay.title}
                 </h2>
 
                 {/* 朗读控制条 */}
                 {selectedSrc ? (
-                  <div className="mt-3 flex items-center gap-3 rounded-xl border border-[#DFD0B8] bg-[#F4EBDC]/85 px-3 py-2.5 dark:border-[#3A3026] dark:bg-[#1C1712]/85">
+                  <div className="mt-3 flex items-center gap-3 rounded-xl border border-[var(--ab-c-parch-300)] bg-[#F4EBDC]/85 px-3 py-2.5 dark:border-[#3A3026] dark:bg-[#1C1712]/85">
                     <button
                       type="button"
                       aria-label={selectedPlaying ? (tw ? "暫停朗讀" : "暂停朗读") : (tw ? "播放朗讀" : "播放朗读")}
@@ -460,10 +460,10 @@ export function ReadPlanDevotionalCatalog({
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between text-[12.5px]">
-                        <span className="font-semibold text-[#231A12] dark:text-[#EDE2CF]">
+                        <span className="font-semibold text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-cream-200)]">
                           {tw ? "靈修朗讀" : "灵修朗读"}
                         </span>
-                        <span className="tabular-nums text-[#75614B] dark:text-[#A99A84]">
+                        <span className="tabular-nums text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
                           {formatClock(selectedPosSec)} /{" "}
                           {selectedTotalSec > 0 ? formatClock(selectedTotalSec) : "--:--"}
                         </span>
@@ -479,7 +479,7 @@ export function ReadPlanDevotionalCatalog({
                           onChange={(e) =>
                             shell.seekRatio(Number(e.target.value) / shell.durationSec)
                           }
-                          className="mt-1.5 h-1.5 w-full cursor-pointer accent-[#C1660B] dark:accent-[#E2A84B]"
+                          className="mt-1.5 h-1.5 w-full cursor-pointer accent-[var(--ab-c-ember)] dark:accent-[var(--ab-c-amber-300)]"
                         />
                       ) : (
                         <div className="mt-2 h-1.5 w-full rounded-full bg-[#231A12]/10 dark:bg-white/15" />
@@ -491,10 +491,10 @@ export function ReadPlanDevotionalCatalog({
                 {articleExpanded ? (
                   <div className="mt-4 space-y-3.5 text-[16px] leading-[1.78] text-[#2F241A] dark:text-[#DDD0BC]">
                     {selectedDay.verse ? (
-                      <blockquote className="border-l-[3px] border-[#C1660B]/55 pl-3.5 text-[15.5px] leading-relaxed text-[#231A12] dark:border-[#E2A84B]/55 dark:text-[#EDE2CF]">
+                      <blockquote className="border-l-[3px] border-[#C1660B]/55 pl-3.5 text-[15.5px] leading-relaxed text-[var(--ab-c-ink-850)] dark:border-[#E2A84B]/55 dark:text-[var(--ab-c-cream-200)]">
                         <p>{selectedDay.verse}</p>
                         {selectedDay.ref ? (
-                          <p className="mt-1.5 text-[13px] font-semibold text-[#C1660B] dark:text-[#E2A84B]">
+                          <p className="mt-1.5 text-[13px] font-semibold text-[var(--ab-c-ember)] dark:text-[var(--ab-c-amber-300)]">
                             — {selectedDay.ref}
                           </p>
                         ) : null}
@@ -513,7 +513,7 @@ export function ReadPlanDevotionalCatalog({
                 <button
                   type="button"
                   onClick={() => setArticleExpanded((prev) => !prev)}
-                  className="mt-2.5 flex w-full items-center justify-center gap-1 border-0 bg-transparent py-1.5 text-[13.5px] font-semibold text-[#C1660B] dark:text-[#E2A84B]"
+                  className="mt-2.5 flex w-full items-center justify-center gap-1 border-0 bg-transparent py-1.5 text-[13.5px] font-semibold text-[var(--ab-c-ember)] dark:text-[var(--ab-c-amber-300)]"
                 >
                   <span>
                     {articleExpanded
@@ -530,7 +530,7 @@ export function ReadPlanDevotionalCatalog({
             ) : null}
 
             {/* 搜索栏 */}
-            <div className="mt-4 flex min-h-[48px] shrink-0 items-center gap-2.5 rounded-xl border border-[#D8C6AA] bg-[#FAF5EC] px-3.5 py-2 dark:border-[#3E3328] dark:bg-[#221C16]">
+            <div className="mt-4 flex min-h-[48px] shrink-0 items-center gap-2.5 rounded-xl border border-[var(--ab-c-parch-400)] bg-[var(--ab-c-paper-50)] px-3.5 py-2 dark:border-[var(--ab-c-bark-700)] dark:bg-[#221C16]">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -539,7 +539,7 @@ export function ReadPlanDevotionalCatalog({
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden="true"
-                className="h-4 w-4 shrink-0 text-[#8B7358] dark:text-[#9E8E78]"
+                className="h-4 w-4 shrink-0 text-[var(--ab-c-umber-400)] dark:text-[var(--ab-c-sand-500)]"
               >
                 <circle cx="11" cy="11" r="7" />
                 <line x1="20" y1="20" x2="16.2" y2="16.2" />
@@ -561,7 +561,7 @@ export function ReadPlanDevotionalCatalog({
                     ? "搜尋標題、內容簡要或經文（如：恩典、詩篇）…"
                     : "搜索标题、内容简要或经文（如：恩典、诗篇）…"
                 }
-                className="min-w-0 flex-1 border-0 bg-transparent text-[16px] leading-[1.45] text-[#231A12] outline-none placeholder:text-[#9B856B] dark:text-[#EDE2CF] dark:placeholder:text-[#867764]"
+                className="min-w-0 flex-1 border-0 bg-transparent text-[16px] leading-[1.45] text-[var(--ab-c-ink-850)] outline-none placeholder:text-[#9B856B] dark:text-[var(--ab-c-cream-200)] dark:placeholder:text-[#867764]"
               />
               {query ? (
                 <button
@@ -571,7 +571,7 @@ export function ReadPlanDevotionalCatalog({
                     setQuery("");
                     setSelectedMonth(devotionalMonth(selectedMd));
                   }}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full border-0 bg-transparent text-[17px] text-[#8B7358] dark:text-[#9E8E78]"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full border-0 bg-transparent text-[17px] text-[var(--ab-c-umber-400)] dark:text-[var(--ab-c-sand-500)]"
                 >
                   ×
                 </button>
@@ -598,8 +598,8 @@ export function ReadPlanDevotionalCatalog({
                     className={[
                       "shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] transition",
                       active
-                        ? "border-transparent bg-[#C1660B] font-bold text-[#FFFBF4] dark:bg-[#D97707]"
-                        : "border-[#DFD0B8] bg-[#FAF5EC]/90 font-medium text-[#3C2E20] hover:bg-[#F3E9D8] dark:border-[#3A3026] dark:bg-[#221C16] dark:text-[#D5C3A8]",
+                        ? "border-transparent bg-[var(--ab-c-ember)] font-bold text-[var(--ab-c-paper-25)] dark:bg-[var(--ab-c-amber-600)]"
+                        : "border-[var(--ab-c-parch-300)] bg-[#FAF5EC]/90 font-medium text-[#3C2E20] hover:bg-[var(--ab-c-paper-100)] dark:border-[#3A3026] dark:bg-[#221C16] dark:text-[#D5C3A8]",
                     ].join(" ")}
                   >
                     {label}
@@ -609,7 +609,7 @@ export function ReadPlanDevotionalCatalog({
             </div>
 
             {trimmedQuery ? (
-              <p className="mt-2.5 text-[12.5px] font-medium text-[#8B7358] dark:text-[#9E8E78]">
+              <p className="mt-2.5 text-[12.5px] font-medium text-[var(--ab-c-umber-400)] dark:text-[var(--ab-c-sand-500)]">
                 {tw ? `共找到 ${totalHitCount} 篇靈修` : `共找到 ${totalHitCount} 篇灵修`}
               </p>
             ) : null}
@@ -617,10 +617,10 @@ export function ReadPlanDevotionalCatalog({
             {/* 按月分类列表 */}
             {filteredGroups.length === 0 ? (
               <div className="py-10 text-center">
-                <p className="text-[15px] font-semibold text-[#231A12] dark:text-[#EDE2CF]">
+                <p className="text-[15px] font-semibold text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-cream-200)]">
                   {tw ? "沒有找到匹配的靈修篇目" : "没有找到匹配的灵修篇目"}
                 </p>
-                <p className="mt-1 text-[13px] text-[#8B7358] dark:text-[#9E8E78]">
+                <p className="mt-1 text-[13px] text-[var(--ab-c-umber-400)] dark:text-[var(--ab-c-sand-500)]">
                   {tw
                     ? "試試搜尋「恩典」「平安」「信心」或切換上方月份"
                     : "试试搜索「恩典」「平安」「信心」或切换上方月份"}
@@ -631,10 +631,10 @@ export function ReadPlanDevotionalCatalog({
                 {filteredGroups.map((group) => (
                   <section key={group.month}>
                     <div className="mb-2 flex items-baseline gap-1.5">
-                      <h3 className="font-serif text-[16.5px] font-bold text-[#231A12] dark:text-[#EDE2CF]">
+                      <h3 className="font-serif text-[16.5px] font-bold text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-cream-200)]">
                         {group.month}月
                       </h3>
-                      <span className="text-[12.5px] font-medium text-[#8B7358] dark:text-[#9E8E78]">
+                      <span className="text-[12.5px] font-medium text-[var(--ab-c-umber-400)] dark:text-[var(--ab-c-sand-500)]">
                         · {group.items.length} 篇
                       </span>
                     </div>
@@ -655,7 +655,7 @@ export function ReadPlanDevotionalCatalog({
                                 "flex items-center gap-3 rounded-2xl border px-3.5 py-3 transition",
                                 isSelected
                                   ? "border-[#C1660B]/50 bg-[#FBF6EC] shadow-sm dark:border-[#E2A84B]/45 dark:bg-[#282119]"
-                                  : "border-[#E3D5BE] bg-[#FAF5EC]/80 hover:bg-[#FAF5EC] dark:border-[#362C22] dark:bg-[#211B15]/85",
+                                  : "border-[#E3D5BE] bg-[#FAF5EC]/80 hover:bg-[var(--ab-c-paper-50)] dark:border-[#362C22] dark:bg-[#211B15]/85",
                               ].join(" ")}
                             >
                               <button
@@ -671,14 +671,14 @@ export function ReadPlanDevotionalCatalog({
                                   <span
                                     className={
                                       isSelected
-                                        ? "font-bold text-[#C1660B] dark:text-[#E2A84B]"
-                                        : "font-bold text-[#75614B] dark:text-[#A99A84]"
+                                        ? "font-bold text-[var(--ab-c-ember)] dark:text-[var(--ab-c-amber-300)]"
+                                        : "font-bold text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]"
                                     }
                                   >
                                     {devotionalDateLabel(item.md)}
                                   </span>
                                   {item.ref ? (
-                                    <span className="font-medium text-[#75614B] dark:text-[#A99A84]">
+                                    <span className="font-medium text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
                                       · {item.ref}
                                     </span>
                                   ) : null}
@@ -689,7 +689,7 @@ export function ReadPlanDevotionalCatalog({
                                   ) : null}
                                 </div>
 
-                                <div className="mt-1 truncate font-serif text-[16.5px] font-bold text-[#231A12] dark:text-[#EDE2CF]">
+                                <div className="mt-1 truncate font-serif text-[16.5px] font-bold text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-cream-200)]">
                                   {item.title}
                                 </div>
 
@@ -716,8 +716,8 @@ export function ReadPlanDevotionalCatalog({
                                   className={[
                                     "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition active:scale-95",
                                     isPlayingThis
-                                      ? "border-transparent bg-[#C1660B] text-[#FFFBF4] dark:bg-[#E2A84B] dark:text-[#1A1511]"
-                                      : "border-[#C1660B]/25 bg-[#C1660B]/15 text-[#C1660B] hover:bg-[#C1660B]/20 dark:border-[#E2A84B]/25 dark:bg-[#E2A84B]/15 dark:text-[#E2A84B]",
+                                      ? "border-transparent bg-[var(--ab-c-ember)] text-[var(--ab-c-paper-25)] dark:bg-[var(--ab-c-amber-300)] dark:text-[#1A1511]"
+                                      : "border-[#C1660B]/25 bg-[#C1660B]/15 text-[var(--ab-c-ember)] hover:bg-[#C1660B]/20 dark:border-[#E2A84B]/25 dark:bg-[#E2A84B]/15 dark:text-[var(--ab-c-amber-300)]",
                                   ].join(" ")}
                                 >
                                   {isPlayingThis ? (
@@ -738,7 +738,7 @@ export function ReadPlanDevotionalCatalog({
             )}
 
             {/* 版权署名块（授权必留，14px 清楚可读） */}
-            <footer className="mt-7 border-t border-[#DFD0B8] pt-4 text-[14px] leading-relaxed text-[#75614B] dark:border-[#3A3026] dark:text-[#A99A84]">
+            <footer className="mt-7 border-t border-[var(--ab-c-parch-300)] pt-4 text-[14px] leading-relaxed text-[var(--ab-c-umber-500)] dark:border-[#3A3026] dark:text-[var(--ab-c-sand-400)]">
               <p>
                 {tw ? "原作：" : "原作："}
                 {SOLID_JOYS_CREDIT_AUTHOR}
@@ -752,7 +752,7 @@ export function ReadPlanDevotionalCatalog({
                 href={SOLID_JOYS_CREDIT_LINK}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-[#C1660B] underline dark:text-[#E2A84B]"
+                className="font-medium text-[var(--ab-c-ember)] underline dark:text-[var(--ab-c-amber-300)]"
               >
                 befaithful.net
               </a>
@@ -801,10 +801,10 @@ export function ReadDevotionalPlaybackDock({
           onClick={() => onOpen(md)}
           className="min-w-0 flex-1 border-0 bg-transparent p-0 text-left"
         >
-          <div className="text-[12px] text-[#75614B] dark:text-[#A99A84]">
+          <div className="text-[12px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
             {tw ? SOLID_JOYS_TITLE_TW : SOLID_JOYS_TITLE_ZH}
           </div>
-          <div className="truncate text-[15px] font-semibold text-[#231A12] dark:text-[#EDE2CF]">
+          <div className="truncate text-[15px] font-semibold text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-cream-200)]">
             {day ? `${devotionalDateLabel(day.md)} · ${day.title}` : devotionalDateLabel(md)}
           </div>
         </button>
@@ -816,7 +816,7 @@ export function ReadDevotionalPlaybackDock({
             shell.pausePlayback();
             shell.setPlaybackSrc(null);
           }}
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-0 bg-transparent text-[18px] text-[#75614B] hover:bg-[#231A12]/5 dark:text-[#A99A84]"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-0 bg-transparent text-[18px] text-[var(--ab-c-umber-500)] hover:bg-[#231A12]/5 dark:text-[var(--ab-c-sand-400)]"
         >
           ×
         </button>
@@ -833,12 +833,12 @@ export function ReadDevotionalPlaybackDock({
               step={1}
               value={Math.min(shell.currentSec, shell.durationSec)}
               onChange={(e) => shell.seekRatio(Number(e.target.value) / shell.durationSec)}
-              className="h-1.5 w-full cursor-pointer accent-[#C1660B] dark:accent-[#E2A84B]"
+              className="h-1.5 w-full cursor-pointer accent-[var(--ab-c-ember)] dark:accent-[var(--ab-c-amber-300)]"
             />
           ) : (
             <div className="h-1.5 w-full rounded-full bg-[#231A12]/10 dark:bg-white/15" />
           )}
-          <div className="mt-0.5 flex justify-between text-[11.5px] tabular-nums text-[#8B7358] dark:text-[#9E8E78]">
+          <div className="mt-0.5 flex justify-between text-[11.5px] tabular-nums text-[var(--ab-c-umber-400)] dark:text-[var(--ab-c-sand-500)]">
             <span>{formatClock(shell.currentSec)}</span>
             <span>{shell.durationSec > 0 ? formatClock(shell.durationSec) : "--:--"}</span>
           </div>

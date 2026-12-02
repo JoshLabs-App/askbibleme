@@ -7,7 +7,7 @@
 /* 首页设置面板：与 iOS 的羊皮纸 ParchmentModalCard 同色同层级。 */
 .nature-home-settings-sheet {
   gap: 9px;
-  color: #1c1410;
+  color: var(--ab-c-ink-900);
   border-color: rgba(120, 53, 15, 0.42);
 }
 
@@ -18,26 +18,26 @@
 }
 
 .nature-home-settings-choice--active {
-  border-color: #d97707 !important;
+  border-color: var(--ab-c-amber-600) !important;
   background: #fff8ed !important;
-  color: #d97707 !important;
+  color: var(--ab-c-amber-600) !important;
 }
 
 .nature-home-verse-effect-choice--active {
-  border-color: #d97707 !important;
+  border-color: var(--ab-c-amber-600) !important;
   background: #fff8ed !important;
 }
 
 .nature-home-rotation-choice--active {
-  border-color: #d97707 !important;
+  border-color: var(--ab-c-amber-600) !important;
   background: #fff8ed !important;
-  color: #1c1410 !important;
+  color: var(--ab-c-ink-900) !important;
 }
 
 .nature-home-text-scale-choice--active {
-  border-color: #d97707 !important;
+  border-color: var(--ab-c-amber-600) !important;
   background: #fff8ed !important;
-  color: #d97707 !important;
+  color: var(--ab-c-amber-600) !important;
 }
 
 /* 默认品牌变量（无 data/branding.json 或未写入 inline 时生效；与读经羊皮 `--read-parchment-bg-canvas` 对齐） */
@@ -574,7 +574,7 @@ html[data-app-immersive] .app-pwa-install-prompt {
 
 .dark .home-bottom-nav__tab--active {
   background: rgba(255, 177, 1, 0.16);
-  color: #ffb101;
+  color: var(--ab-c-gold);
 }
 
 .home-bottom-nav__tab-icon {

@@ -373,7 +373,7 @@
   font-weight: 500;
   line-height: 24px;
   text-align: center;
-  color: #5c4030;
+  color: var(--ab-c-umber-700);
 }
 
 .dark .prayer-on-parchment .explore-home-lead {
@@ -480,7 +480,7 @@
   font-size: calc(12px * var(--app-text-scale, 1));
   font-weight: 600;
   letter-spacing: 0.3px;
-  color: #6e5240;
+  color: var(--ab-c-umber-600);
 }
 
 .dark .prayer-on-parchment .explore-section-label {
@@ -534,7 +534,7 @@
   border-radius: var(--ab-radius-card);
   border: 1px solid rgba(120, 53, 15, 0.28);
   background: rgba(255, 252, 245, 0.55);
-  color: #1c1410;
+  color: var(--ab-c-ink-900);
 }
 
 .dark .prayer-on-parchment .explore-icon-circle {
@@ -606,7 +606,7 @@
   font-size: calc(12px * var(--app-text-scale, 1));
   line-height: 16px;
   font-weight: 500;
-  color: #6e5240;
+  color: var(--ab-c-umber-600);
 }
 
 .dark .prayer-on-parchment .explore-articles-meta {
@@ -615,17 +615,17 @@
 
 /* ── 探索长文页（文章 / 专题）：实色墨色、清晰层次，避免与羊皮底色糊在一起 ── */
 .prayer-on-parchment .explore-prose-page {
-  color: #1c1410;
+  color: var(--ab-c-ink-900);
 }
 
 .dark .prayer-on-parchment .explore-prose-page {
-  color: #f4ebe1;
+  color: var(--ab-c-cream-100);
 }
 
 .prayer-on-parchment .explore-prose-page .explore-prose-back {
   font-size: calc(13px * var(--app-text-scale, 1));
   font-weight: 600;
-  color: #5c4030;
+  color: var(--ab-c-umber-700);
   text-decoration-color: rgba(120, 53, 15, 0.38);
   text-underline-offset: 0.2em;
 }
@@ -651,11 +651,11 @@
   font-weight: 600;
   line-height: 1.32;
   letter-spacing: 0.01em;
-  color: #1c1410;
+  color: var(--ab-c-ink-900);
 }
 
 .dark .prayer-on-parchment .explore-prose-page .explore-prose-title {
-  color: #f4ebe1;
+  color: var(--ab-c-cream-100);
 }
 
 .prayer-on-parchment .explore-prose-page .explore-prose-subtitle {
@@ -663,7 +663,7 @@
   font-size: calc(15px * var(--app-text-scale, 1));
   line-height: 1.65;
   font-weight: 500;
-  color: #5c4030;
+  color: var(--ab-c-umber-700);
 }
 
 .dark .prayer-on-parchment .explore-prose-page .explore-prose-subtitle {
@@ -686,7 +686,7 @@
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: 0.01em;
-  color: #1c1410;
+  color: var(--ab-c-ink-900);
 }
 
 .prayer-on-parchment .explore-prose-page .explore-prose-h2 {
@@ -697,7 +697,7 @@
   font-size: 1.15rem;
   font-weight: 600;
   line-height: 1.4;
-  color: #1c1410;
+  color: var(--ab-c-ink-900);
 }
 
 .prayer-on-parchment .explore-prose-page .explore-prose-h3 {
@@ -776,7 +776,7 @@
 
 .prayer-on-parchment .explore-prose-page .explore-prose-strong {
   font-weight: 600;
-  color: #1c1410;
+  color: var(--ab-c-ink-900);
 }
 
 .prayer-on-parchment .explore-prose-page .explore-prose-em {
@@ -808,7 +808,7 @@
   text-align: right;
   font-size: calc(12px * var(--app-text-scale, 1));
   font-weight: 600;
-  color: #6e5240;
+  color: var(--ab-c-umber-600);
 }
 
 .prayer-on-parchment .explore-prose-page .explore-prose-link {
@@ -850,14 +850,14 @@
   text-align: right;
   font-size: calc(12px * var(--app-text-scale, 1));
   font-weight: 600;
-  color: #6e5240;
+  color: var(--ab-c-umber-600);
 }
 
 .dark .prayer-on-parchment .explore-prose-page .explore-prose-h1,
 .dark .prayer-on-parchment .explore-prose-page .explore-prose-h2,
 .dark .prayer-on-parchment .explore-prose-page .explore-prose-title,
 .dark .prayer-on-parchment .explore-prose-page .explore-prose-strong {
-  color: #f4ebe1;
+  color: var(--ab-c-cream-100);
 }
 
 .dark .prayer-on-parchment .explore-prose-page .explore-prose-h3,
@@ -906,7 +906,7 @@
   line-height: 2.375rem;
   font-weight: 600;
   letter-spacing: -0.02em;
-  color: #2b1d15;
+  color: var(--ab-c-ink-800);
 }
 
 .explore-staged-placeholder__lead {

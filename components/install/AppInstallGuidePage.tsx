@@ -49,7 +49,7 @@ function PlatformCard({ guide }: { guide: PlatformGuide }) {
       <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[rgba(77,53,34,0.55)]">
         {guide.eyebrow}
       </p>
-      <h2 className="mt-2 font-serif text-[1.15rem] font-medium tracking-[0.02em] text-[#2b1d15]">
+      <h2 className="mt-2 font-serif text-[1.15rem] font-medium tracking-[0.02em] text-[var(--ab-c-ink-800)]">
         {guide.title}
       </h2>
       <p className="mt-3 text-[15px] leading-[1.75] text-[rgba(43,29,21,0.76)]">{guide.intro}</p>
@@ -63,7 +63,7 @@ function PlatformCard({ guide }: { guide: PlatformGuide }) {
         {...(guide.external
           ? { target: "_blank", rel: "noopener noreferrer" }
           : {})}
-        className="mt-6 inline-flex w-full items-center justify-center rounded-full border border-[rgba(120,53,15,0.22)] bg-[rgba(255,252,245,0.88)] px-4 py-3 text-[15px] font-semibold text-[#2b1d15] transition hover:border-[rgba(120,53,15,0.32)] active:scale-[0.99]"
+        className="mt-6 inline-flex w-full items-center justify-center rounded-full border border-[rgba(120,53,15,0.22)] bg-[rgba(255,252,245,0.88)] px-4 py-3 text-[15px] font-semibold text-[var(--ab-c-ink-800)] transition hover:border-[rgba(120,53,15,0.32)] active:scale-[0.99]"
       >
         <ShellMaterialCommunityIcon name={guide.actionIcon} size={20} className="mr-2" />
         {guide.actionLabel}
@@ -73,7 +73,7 @@ function PlatformCard({ guide }: { guide: PlatformGuide }) {
           href={guide.secondaryHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2.5 inline-flex w-full items-center justify-center rounded-full border border-[rgba(120,53,15,0.14)] bg-transparent px-4 py-3 text-[14px] font-medium text-[rgba(43,29,21,0.72)] transition hover:border-[rgba(120,53,15,0.28)] hover:text-[#2b1d15] active:scale-[0.99]"
+          className="mt-2.5 inline-flex w-full items-center justify-center rounded-full border border-[rgba(120,53,15,0.14)] bg-transparent px-4 py-3 text-[14px] font-medium text-[rgba(43,29,21,0.72)] transition hover:border-[rgba(120,53,15,0.28)] hover:text-[var(--ab-c-ink-800)] active:scale-[0.99]"
         >
           {guide.secondaryIcon ? (
             <ShellMaterialCommunityIcon name={guide.secondaryIcon} size={18} className="mr-2" />

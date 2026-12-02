@@ -62,7 +62,7 @@ function OnboardingNeedStep({
           </button>
         ))}
       </div>
-      <h2 className="text-center text-[clamp(1.35rem,4vw,1.75rem)] font-bold leading-snug tracking-[0.01em] text-[#2b1d15]">
+      <h2 className="text-center text-[clamp(1.35rem,4vw,1.75rem)] font-bold leading-snug tracking-[0.01em] text-[var(--ab-c-ink-800)]">
         {locale === "en" ? "What kind of support do you need most?" : zhText("你最需要哪一种陪伴？")}
       </h2>
       <div className="mt-3.5 space-y-2.5">
@@ -97,7 +97,7 @@ function OnboardingNeedStep({
               <span
                 className={[
                   "inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full text-[14px] font-bold",
-                  selected ? "text-[#ffb101]" : "text-[rgba(138,90,11,0.45)]",
+                  selected ? "text-[var(--ab-c-gold)]" : "text-[rgba(138,90,11,0.45)]",
                 ].join(" ")}
                 aria-hidden
               >
@@ -120,7 +120,7 @@ function OnboardingSolutionStep({ locale, cards }: { locale: AppLocale; cards: S
 
   return (
     <div>
-      <h2 className="text-center text-[clamp(1.35rem,4vw,1.75rem)] font-bold leading-snug tracking-[0.01em] text-[#2b1d15]">
+      <h2 className="text-center text-[clamp(1.35rem,4vw,1.75rem)] font-bold leading-snug tracking-[0.01em] text-[var(--ab-c-ink-800)]">
         {locale === "en" ? "What Makes This Different" : zhText("这里与众不同")}
       </h2>
       <p className="mt-1.5 px-2 text-center text-[14px] leading-relaxed text-[rgba(43,29,21,0.74)]">
@@ -212,11 +212,11 @@ export function OnboardingDevotionIntro({ onComplete }: OnboardingDevotionIntroP
           <div className="mx-auto mt-2 h-px w-[86px] bg-[rgba(255,177,1,0.62)]" />
           <p className="mt-3 text-center text-[13px] text-[rgba(77,53,34,0.76)]">{progressText}</p>
           <div className="mt-2 flex justify-center gap-2">
-            <span className="h-[5px] w-6 rounded-full bg-[#ffb101]" />
+            <span className="h-[5px] w-6 rounded-full bg-[var(--ab-c-gold)]" />
             <span
               className={[
                 "h-[5px] w-6 rounded-full",
-                step === 2 ? "bg-[#ffb101]" : "bg-[rgba(255,177,1,0.28)]",
+                step === 2 ? "bg-[var(--ab-c-gold)]" : "bg-[rgba(255,177,1,0.28)]",
               ].join(" ")}
             />
           </div>

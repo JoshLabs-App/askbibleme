@@ -203,7 +203,7 @@ export function ReadScriptureSearchClient({ routeChapterRef: routeChapterRefProp
             type="button"
             aria-label={locale === "en" ? "Clear search" : "清除输入"}
             onClick={() => setQuery("")}
-            className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border-0 bg-black/10 text-xs text-[#6E563A] dark:bg-white/10 dark:text-[#EDE2CF]"
+            className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border-0 bg-black/10 text-xs text-[#6E563A] dark:bg-white/10 dark:text-[var(--ab-c-cream-200)]"
           >
             ×
           </button>
@@ -219,19 +219,19 @@ export function ReadScriptureSearchClient({ routeChapterRef: routeChapterRefProp
           className="mb-3 mt-2 flex items-center justify-between gap-3 rounded-2xl border border-[#C1660B]/40 bg-[#FBF4E4] px-4 py-3 no-underline shadow-sm transition hover:border-[#C1660B]/70 dark:border-[#E2A84B]/40 dark:bg-[#2A2218]"
         >
           <div className="min-w-0">
-            <div className="text-[11px] font-bold tracking-wider text-[#C1660B] dark:text-[#E2A84B]">
+            <div className="text-[11px] font-bold tracking-wider text-[var(--ab-c-ember)] dark:text-[var(--ab-c-amber-300)]">
               {locale === "en"
                 ? "DIRECT SCRIPTURE JUMP"
                 : locale === "zh-TW"
                   ? toZhTwText("书卷章节直达")
                   : "书卷章节直达"}
             </div>
-            <div className="mt-0.5 font-serif text-[16px] font-bold text-[#231A12] dark:text-[#EDE2CF]">
+            <div className="mt-0.5 font-serif text-[16px] font-bold text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-cream-200)]">
               {getScriptureBookDisplayName(parsedRef.book.bookId, locale)} {parsedRef.chapter}
               {parsedRef.verse != null ? `:${parsedRef.verse}` : ""}
             </div>
           </div>
-          <span className="inline-flex shrink-0 items-center rounded-full bg-[#C1660B] px-3 py-1 text-[12px] font-semibold text-[#FFFDF9] dark:bg-[#E2A84B] dark:text-[#1A1511]">
+          <span className="inline-flex shrink-0 items-center rounded-full bg-[var(--ab-c-ember)] px-3 py-1 text-[12px] font-semibold text-[#FFFDF9] dark:bg-[var(--ab-c-amber-300)] dark:text-[#1A1511]">
             {locale === "en" ? "Open ›" : "直达 ›"}
           </span>
         </Link>

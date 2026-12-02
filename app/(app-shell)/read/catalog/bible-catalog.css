@@ -42,25 +42,25 @@
 }
 
 .dark .read-bible-parchment-shell .bible-catalog-read-testament--old .bible-catalog-read-testament-label-text {
-  color: color-mix(in srgb, #fbbf24 58%, #f4ebe1 42%);
+  color: color-mix(in srgb, #fbbf24 58%, var(--ab-c-cream-100) 42%);
 }
 
 .dark .read-bible-parchment-shell .bible-catalog-read-testament--old .bible-catalog-read-testament-body::before {
-  background: color-mix(in srgb, #d97707 62%, #f4ebe1 12%);
+  background: color-mix(in srgb, var(--ab-c-amber-600) 62%, var(--ab-c-cream-100) 12%);
 }
 
 .dark .read-bible-parchment-shell .bible-catalog-read-testament--new .bible-catalog-read-testament-body::before {
-  background: color-mix(in srgb, #7a3340 58%, #f4ebe1 14%);
+  background: color-mix(in srgb, #7a3340 58%, var(--ab-c-cream-100) 14%);
 }
 
 .dark .read-bible-parchment-shell .bible-catalog-on-parchment .bible-catalog-chapter-cell {
   background: color-mix(in srgb, #292524 58%, #44403c 42%);
-  border-color: color-mix(in srgb, #f4ebe1 16%, transparent);
+  border-color: color-mix(in srgb, var(--ab-c-cream-100) 16%, transparent);
 }
 
 .dark .read-bible-parchment-shell .bible-catalog-on-parchment .bible-catalog-chapter-cell:hover {
   background: color-mix(in srgb, #3f3a36 62%, #57534e 38%);
-  border-color: color-mix(in srgb, #f4ebe1 24%, transparent);
+  border-color: color-mix(in srgb, var(--ab-c-cream-100) 24%, transparent);
 }
 
 /* 目录版心：左右留白略增，宽屏略放宽，历史时期列更宽 */
@@ -101,11 +101,11 @@
 }
 
 .read-bible-parchment-shell .bible-catalog-read-testament--new .bible-catalog-read-testament-label-text {
-  color: color-mix(in srgb, #6b2d38 62%, #1c1410 38%);
+  color: color-mix(in srgb, #6b2d38 62%, var(--ab-c-ink-900) 38%);
 }
 
 .dark .read-bible-parchment-shell .bible-catalog-read-testament--new .bible-catalog-read-testament-label-text {
-  color: color-mix(in srgb, #e8b4bc 55%, #f4ebe1 45%);
+  color: color-mix(in srgb, #e8b4bc 55%, var(--ab-c-cream-100) 45%);
 }
 
 .read-bible-parchment-shell .bible-catalog-read-testament--new .bible-catalog-read-testament-body::before {
@@ -194,7 +194,7 @@
 }
 
 .bible-catalog-read-testament--old .bible-catalog-read-testament-label-text {
-  color: color-mix(in srgb, #d97707 58%, rgb(var(--brand-ink-rgb)) 42%);
+  color: color-mix(in srgb, var(--ab-c-amber-600) 58%, rgb(var(--brand-ink-rgb)) 42%);
 }
 
 .bible-catalog-read-testament--new .bible-catalog-read-testament-label-text {
@@ -350,7 +350,7 @@
   top: 0;
   bottom: 0;
   width: var(--bc-read-stripe-w);
-  background: color-mix(in srgb, #d97707 72%, var(--bc-border) 28%);
+  background: color-mix(in srgb, var(--ab-c-amber-600) 72%, var(--bc-border) 28%);
   border-radius: 1px;
   pointer-events: none;
   z-index: 2;
@@ -632,7 +632,7 @@ button.bible-catalog-chapter-cell {
 }
 
 .dark .bc-sheet-root.bible-catalog-page--read .bc-sheet-panel {
-  border: 1px solid var(--parchment-control-border, color-mix(in srgb, #f4ebe1 14%, transparent));
+  border: 1px solid var(--parchment-control-border, color-mix(in srgb, var(--ab-c-cream-100) 14%, transparent));
   box-shadow:
     0 16px 48px rgba(0, 0, 0, 0.52),
     0 0 0 1px color-mix(in srgb, #f4ebe1 11%, transparent);
@@ -663,12 +663,12 @@ button.bible-catalog-chapter-cell {
 
 .dark .bc-sheet-root.bible-catalog-page--read .bible-catalog-chapter-cell {
   background: var(--parchment-control-fill, color-mix(in srgb, rgb(41 37 36) 72%, transparent));
-  border-color: var(--parchment-control-border, color-mix(in srgb, #f4ebe1 16%, transparent));
+  border-color: var(--parchment-control-border, color-mix(in srgb, var(--ab-c-cream-100) 16%, transparent));
 }
 
 .dark .bc-sheet-root.bible-catalog-page--read .bible-catalog-chapter-cell:hover {
   background: var(--parchment-control-fill-strong, color-mix(in srgb, rgb(41 37 36) 88%, transparent));
-  border-color: var(--parchment-control-border-focus, color-mix(in srgb, #f4ebe1 24%, transparent));
+  border-color: var(--parchment-control-border-focus, color-mix(in srgb, var(--ab-c-cream-100) 24%, transparent));
 }
 
 .bc-sheet-root--open .bc-sheet-panel {
@@ -851,7 +851,7 @@ button.bible-catalog-read-book--tap {
 }
 
 .bc-home-testament-tab--new {
-  color: #d97707;
+  color: var(--ab-c-amber-600);
 }
 
 .bc-home-testament-tab--active {
@@ -863,7 +863,7 @@ button.bible-catalog-read-book--tap {
 }
 
 .bc-home-testament-tab--new.bc-home-testament-tab--active {
-  border-bottom-color: #d97707;
+  border-bottom-color: var(--ab-c-amber-600);
 }
 
 .bc-home-testament-intro {
@@ -904,7 +904,7 @@ button.bible-catalog-read-book--tap {
 }
 
 .bible-catalog-read-outline--home .bible-catalog-read-testament--new .bible-catalog-read-testament-label-text {
-  color: #d97707;
+  color: var(--ab-c-amber-600);
 }
 
 .bc-home-section-block {

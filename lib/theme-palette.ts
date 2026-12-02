@@ -172,6 +172,36 @@ export const DARK_THEME_TOKENS: Record<string, string> = {
   "--ab-read-control-border": "rgba(244, 235, 225, 0.16)",
 };
 
+/**
+ * 固定色板（D-272）：明暗两套主题下值都不变，用来收编各页手抄的同一批色值。
+ * 页面里不再写 #C1660B 这类色值，统一写 var(--ab-c-ember)；要随主题变的颜色仍用上面的语义令牌。
+ */
+export const STATIC_PALETTE_TOKENS: Record<string, string> = {
+  "--ab-c-ember": "#C1660B",
+  "--ab-c-ink-900": "#1C1410",
+  "--ab-c-ink-850": "#231A12",
+  "--ab-c-ink-800": "#2B1D15",
+  "--ab-c-cream-200": "#EDE2CF",
+  "--ab-c-cream-100": "#F4EBE1",
+  "--ab-c-umber-500": "#75614B",
+  "--ab-c-umber-700": "#5C4030",
+  "--ab-c-umber-600": "#6E5240",
+  "--ab-c-umber-400": "#8B7358",
+  "--ab-c-sand-400": "#A99A84",
+  "--ab-c-sand-500": "#9E8E78",
+  "--ab-c-amber-600": "#D97707",
+  "--ab-c-amber-300": "#E2A84B",
+  "--ab-c-bark-700": "#3E3328",
+  "--ab-c-bark-850": "#2A241C",
+  "--ab-c-parch-300": "#DFD0B8",
+  "--ab-c-parch-400": "#D8C6AA",
+  "--ab-c-gold": "#FFB101",
+  "--ab-c-gold-300": "#FFC845",
+  "--ab-c-paper-50": "#FAF5EC",
+  "--ab-c-paper-25": "#FFFBF4",
+  "--ab-c-paper-100": "#F3E9D8",
+};
+
 export function renderTokensCss(): string {
   const formatBlock = (selector: string, map: Record<string, string>) => {
     const lines = Object.entries(map).map(([k, v]) => `  ${k}: ${v};`);
@@ -181,7 +211,7 @@ export function renderTokensCss(): string {
     "/* AUTO-GENERATED FROM lib/theme-palette.ts — DO NOT HAND-EDIT WILD COLORS IN COMPONENTS */",
     "/* Run `node scripts/sync-theme-tokens.mjs` after updating lib/theme-palette.ts */",
     "",
-    formatBlock(":root", LIGHT_THEME_TOKENS),
+    formatBlock(":root", { ...LIGHT_THEME_TOKENS, ...STATIC_PALETTE_TOKENS }),
     "",
     formatBlock("html.dark", DARK_THEME_TOKENS),
     "",

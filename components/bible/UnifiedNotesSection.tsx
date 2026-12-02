@@ -169,7 +169,7 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
   ];
 
   return (
-    <section className="space-y-3 text-[#231A12] dark:text-[#EDE2CF]">
+    <section className="space-y-3 text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-cream-200)]">
       <div className="flex items-center justify-between gap-2">
         <h2 className="m-0 text-[18px] font-bold">
           {pickCopy("摘录与印记", "Notes & Highlights", locale)}
@@ -177,7 +177,7 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
         {limit != null && entries.length > limit ? (
           <Link
             href="/read/favorites"
-            className="text-[13px] font-semibold text-[#C1660B] no-underline"
+            className="text-[13px] font-semibold text-[var(--ab-c-ember)] no-underline"
           >
             {pickCopy(`全部 (${entries.length}) ›`, `All (${entries.length}) ›`, locale)}
           </Link>
@@ -196,8 +196,8 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
               className={[
                 "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12.5px] font-semibold transition",
                 active
-                  ? "border-[#231A12] bg-[#231A12] text-[#FAF5EC] dark:border-[#EDE2CF] dark:bg-[#EDE2CF] dark:text-[#1C1712]"
-                  : "border-[#DFD0B8] bg-[#FAF5EC]/85 text-[#231A12] dark:border-[#3E3328] dark:bg-[#262019] dark:text-[#EDE2CF]",
+                  ? "border-[var(--ab-c-ink-850)] bg-[var(--ab-c-ink-850)] text-[var(--ab-c-paper-50)] dark:border-[var(--ab-c-cream-200)] dark:bg-[var(--ab-c-cream-200)] dark:text-[#1C1712]"
+                  : "border-[var(--ab-c-parch-300)] bg-[#FAF5EC]/85 text-[var(--ab-c-ink-850)] dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019] dark:text-[var(--ab-c-cream-200)]",
               ].join(" ")}
             >
               {f.hex ? (
@@ -210,7 +210,7 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
       </div>
 
       {displayed.length === 0 ? (
-        <p className="m-0 py-1.5 text-[13.5px] leading-relaxed text-[#75614B] dark:text-[#A99A84]">
+        <p className="m-0 py-1.5 text-[13.5px] leading-relaxed text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
           {pickCopy(
             "阅读时双击经文收藏，或长按经文点选四色颜料，都会安静收在这里。",
             "Double-tap a verse to save, or long-press to highlight in four antique pigments.",
@@ -225,7 +225,7 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
             return (
               <li
                 key={entry.id}
-                className="flex items-start gap-3 rounded-2xl border border-[#DFD0B8] bg-[#FAF5EC]/92 p-3.5 dark:border-[#3E3328] dark:bg-[#262019]/92"
+                className="flex items-start gap-3 rounded-2xl border border-[var(--ab-c-parch-300)] bg-[#FAF5EC]/92 p-3.5 dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019]/92"
               >
                 <span
                   className="mt-1 h-10 w-[3px] shrink-0 rounded-full"
@@ -236,7 +236,7 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
                   href={`/read/${encodeURIComponent(entry.bookId)}/${entry.chapter}?verse=${entry.verse}`}
                   className="min-w-0 flex-1 text-inherit no-underline"
                 >
-                  <span className="block text-[12.5px] font-semibold text-[#75614B] dark:text-[#A99A84]">
+                  <span className="block text-[12.5px] font-semibold text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
                     {bookDisplay} {entry.chapter}:{entry.verse} · {trLabel}
                   </span>
                   {entry.text ? (
@@ -257,7 +257,7 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
                           text: entry.text,
                         })
                       }
-                      className="border-0 bg-transparent px-1.5 py-1 text-[12px] text-[#75614B] hover:text-[#231A12] dark:text-[#A99A84]"
+                      className="border-0 bg-transparent px-1.5 py-1 text-[12px] text-[var(--ab-c-umber-500)] hover:text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-sand-400)]"
                     >
                       {pickCopy("书签图", "Card", locale)}
                     </button>

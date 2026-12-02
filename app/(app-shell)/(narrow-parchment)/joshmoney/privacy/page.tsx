@@ -164,7 +164,7 @@ function PolicySections({ sections, idPrefix }: { sections: Section[]; idPrefix:
     <div className="space-y-10">
       {sections.map((section) => (
         <section key={`${idPrefix}-${section.title}`}>
-          <h2 className="font-serif text-[1.15rem] font-medium tracking-[0.02em] text-[#2b1d15]">
+          <h2 className="font-serif text-[1.15rem] font-medium tracking-[0.02em] text-[var(--ab-c-ink-800)]">
             {section.title}
           </h2>
           <div className="mt-3 space-y-3 text-[15px] leading-[1.75] text-[rgba(43,29,21,0.78)]">
@@ -193,7 +193,7 @@ export default function JoshMoneyPrivacyPage() {
           <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[rgba(77,53,34,0.55)]">
             Privacy Policy · 隐私政策
           </p>
-          <h1 className="mt-3 font-serif text-[clamp(1.35rem,4.5vw,1.75rem)] font-medium tracking-[0.02em] text-[#2b1d15]">
+          <h1 className="mt-3 font-serif text-[clamp(1.35rem,4.5vw,1.75rem)] font-medium tracking-[0.02em] text-[var(--ab-c-ink-800)]">
             {PRODUCT_NAME}
           </h1>
           <p className="mt-4 text-[14px] leading-relaxed text-[rgba(43,29,21,0.68)]">
@@ -208,13 +208,13 @@ export default function JoshMoneyPrivacyPage() {
           >
             <a
               href="#zh"
-              className="underline decoration-[rgba(77,53,34,0.25)] underline-offset-4 transition hover:text-[#2b1d15]"
+              className="underline decoration-[rgba(77,53,34,0.25)] underline-offset-4 transition hover:text-[var(--ab-c-ink-800)]"
             >
               中文
             </a>
             <a
               href="#en"
-              className="underline decoration-[rgba(77,53,34,0.25)] underline-offset-4 transition hover:text-[#2b1d15]"
+              className="underline decoration-[rgba(77,53,34,0.25)] underline-offset-4 transition hover:text-[var(--ab-c-ink-800)]"
             >
               English
             </a>
@@ -223,7 +223,7 @@ export default function JoshMoneyPrivacyPage() {
 
         <article className="mt-10 space-y-14">
           <div id="zh" className="scroll-mt-8">
-            <h2 className="font-serif text-[1.35rem] font-medium tracking-[0.02em] text-[#2b1d15]">
+            <h2 className="font-serif text-[1.35rem] font-medium tracking-[0.02em] text-[var(--ab-c-ink-800)]">
               隐私政策
             </h2>
             <div className="mt-8">
@@ -234,7 +234,7 @@ export default function JoshMoneyPrivacyPage() {
           <hr className="border-[rgba(120,53,15,0.12)]" />
 
           <div id="en" className="scroll-mt-8">
-            <h2 className="font-serif text-[1.35rem] font-medium tracking-[0.02em] text-[#2b1d15]">
+            <h2 className="font-serif text-[1.35rem] font-medium tracking-[0.02em] text-[var(--ab-c-ink-800)]">
               Privacy Policy
             </h2>
             <div className="mt-8">
@@ -246,7 +246,7 @@ export default function JoshMoneyPrivacyPage() {
         <p className="mt-10 text-center text-[14px] leading-relaxed text-[rgba(43,29,21,0.68)]">
           Contact · 联系：{" "}
           <a
-            className="underline decoration-[rgba(77,53,34,0.25)] underline-offset-4 transition hover:text-[#2b1d15]"
+            className="underline decoration-[rgba(77,53,34,0.25)] underline-offset-4 transition hover:text-[var(--ab-c-ink-800)]"
             href={`mailto:${CONTACT_EMAIL}`}
           >
             {CONTACT_EMAIL}

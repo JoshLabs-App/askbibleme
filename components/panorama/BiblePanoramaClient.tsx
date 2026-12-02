@@ -126,13 +126,13 @@ export function BiblePanoramaClient() {
   }, [finderQuery, locale]);
 
   return (
-    <div className="mx-auto w-full max-w-[480px] px-5 pb-28 pt-5 text-[#231A12] dark:text-[#EDE2CF]">
+    <div className="mx-auto w-full max-w-[480px] px-5 pb-28 pt-5 text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-cream-200)]">
       <header className="mb-5 flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <h1 className="ab-page-title">
             {pickCopy("救赎全景", "Redemption Story", locale)}
           </h1>
-          <p className="mt-1 text-[13.5px] leading-relaxed text-[#75614B] dark:text-[#A99A84]">
+          <p className="mt-1 text-[13.5px] leading-relaxed text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
             {pickCopy(
               "在完整的救赎故事中，读懂每一卷书在写什么",
               "Understand what every book of Scripture is about within one redemptive story",
@@ -146,23 +146,23 @@ export function BiblePanoramaClient() {
             setFinderQuery("");
             setFinderOpen(true);
           }}
-          className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#D8C6AA] bg-[#FAF5EC]/90 px-3 py-1.5 text-[12.5px] font-semibold text-[#C1660B] shadow-sm transition hover:bg-[#F3E9D8] dark:border-[#3E3328] dark:bg-[#262019]/90 dark:text-[#FFC845]"
+          className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--ab-c-parch-400)] bg-[#FAF5EC]/90 px-3 py-1.5 text-[12.5px] font-semibold text-[var(--ab-c-ember)] shadow-sm transition hover:bg-[var(--ab-c-paper-100)] dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019]/90 dark:text-[var(--ab-c-gold-300)]"
         >
           <span>{pickCopy("书卷速查", "66 Books", locale)}</span>
         </button>
       </header>
 
       {/* 置顶：你正在这一幕 */}
-      <section className="mb-6 rounded-[var(--ab-radius-card)] border border-[#D8C6AA] bg-[#FAF5EC]/90 p-4 shadow-sm dark:border-[#3E3328] dark:bg-[#262019]/90">
+      <section className="mb-6 rounded-[var(--ab-radius-card)] border border-[var(--ab-c-parch-400)] bg-[#FAF5EC]/90 p-4 shadow-sm dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019]/90">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <span className="inline-block rounded-full bg-[#C1660B] px-2.5 py-1 text-[11.5px] font-semibold text-[#FFFBF4]">
+            <span className="inline-block rounded-full bg-[var(--ab-c-ember)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--ab-c-paper-25)]">
               {pickCopy(`你正在这一幕 · 第 ${heroActIdx + 1} 幕`, `You are here · Act ${heroActIdx + 1}`, locale)}
             </span>
             <h2 className="mt-2.5 text-[20px] font-bold leading-snug">
               {pickCopy(heroAct.zh, heroAct.en, locale)} · {pickCopy(heroSection.zh, heroSection.en, locale)}
             </h2>
-            <p className="mt-1 line-clamp-2 text-[13.5px] leading-relaxed text-[#75614B] dark:text-[#A99A84]">
+            <p className="mt-1 line-clamp-2 text-[13.5px] leading-relaxed text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
               {pickCopy(heroSection.summaryZh, heroSection.summaryEn, locale)}
             </p>
           </div>
@@ -171,7 +171,7 @@ export function BiblePanoramaClient() {
 
         <Link
           href={`/read/${encodeURIComponent(currentBookId)}/${currentChapter}`}
-          className="mt-3.5 flex h-11 w-full items-center justify-between rounded-xl bg-[#C1660B] px-4 text-[14.5px] font-semibold text-[#FFFBF4] no-underline transition hover:opacity-95"
+          className="mt-3.5 flex h-11 w-full items-center justify-between rounded-xl bg-[var(--ab-c-ember)] px-4 text-[14.5px] font-semibold text-[var(--ab-c-paper-25)] no-underline transition hover:opacity-95"
         >
           <span className="truncate">
             {lastPos
@@ -204,8 +204,8 @@ export function BiblePanoramaClient() {
                 className={[
                   "mt-4 h-[11px] w-[11px] shrink-0 rounded-full",
                   expanded
-                    ? "bg-[#C1660B]"
-                    : "border-[1.6px] border-[#C1660B] bg-[#EFE4D1] dark:bg-[#1C1712]",
+                    ? "bg-[var(--ab-c-ember)]"
+                    : "border-[1.6px] border-[var(--ab-c-ember)] bg-[#EFE4D1] dark:bg-[#1C1712]",
                 ].join(" ")}
               />
 
@@ -214,7 +214,7 @@ export function BiblePanoramaClient() {
                   "min-w-0 flex-1 rounded-2xl border transition",
                   expanded
                     ? "border-[#C1660B]/45 bg-[#FAF5EC]/95 dark:bg-[#262019]"
-                    : "border-[#DFD0B8] bg-[#FAF5EC]/65 dark:border-[#3A3025] dark:bg-[#262019]/65",
+                    : "border-[var(--ab-c-parch-300)] bg-[#FAF5EC]/65 dark:border-[#3A3025] dark:bg-[#262019]/65",
                 ].join(" ")}
               >
                 <button
@@ -225,19 +225,19 @@ export function BiblePanoramaClient() {
                   <span
                     className={[
                       "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[13px] font-bold",
-                      expanded ? "bg-[#C1660B] text-[#FFFBF4]" : "bg-[#C1660B]/15 text-[#C1660B]",
+                      expanded ? "bg-[var(--ab-c-ember)] text-[var(--ab-c-paper-25)]" : "bg-[#C1660B]/15 text-[var(--ab-c-ember)]",
                     ].join(" ")}
                   >
                     {badge}
                   </span>
                   <span className="min-w-0 flex-1 truncate">
                     <strong className="text-[17px] font-bold">{pickCopy(act.zh, act.en, locale)}</strong>
-                    <span className="text-[13.5px] text-[#75614B] dark:text-[#A99A84]">
+                    <span className="text-[13.5px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
                       {" "}
                       · {pickCopy(act.subtitleZh, act.subtitleEn, locale)}
                     </span>
                   </span>
-                  <span className="text-sm text-[#75614B] dark:text-[#A99A84]" aria-hidden>
+                  <span className="text-sm text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]" aria-hidden>
                     {expanded ? "▴" : "▾"}
                   </span>
                 </button>
@@ -248,10 +248,10 @@ export function BiblePanoramaClient() {
                       const note = PANORAMA_READING_GUIDE[sec.id];
                       return (
                         <div key={sec.id} className="space-y-2.5 border-t border-[#DFD0B8]/70 pt-3.5 dark:border-[#3A3025]">
-                          <h3 className="m-0 text-[15.5px] font-bold text-[#C1660B] dark:text-[#FFC845]">
+                          <h3 className="m-0 text-[15.5px] font-bold text-[var(--ab-c-ember)] dark:text-[var(--ab-c-gold-300)]">
                             {pickCopy(sec.zh, sec.en, locale)}
                           </h3>
-                          <p className="m-0 text-[13.5px] leading-relaxed text-[#75614B] dark:text-[#A99A84]">
+                          <p className="m-0 text-[13.5px] leading-relaxed text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
                             {pickCopy(sec.summaryZh, sec.summaryEn, locale)}
                           </p>
                           {note ? (
@@ -264,17 +264,17 @@ export function BiblePanoramaClient() {
                                     href={`/read/${encodeURIComponent(lk.bookId)}/${lk.chapter}`}
                                     className="flex items-center gap-2.5 rounded-xl border border-[#C1660B]/25 bg-[#C1660B]/[0.08] px-3 py-2 text-inherit no-underline"
                                   >
-                                    <span className="h-7 w-[2.5px] shrink-0 rounded-full bg-[#C1660B]" aria-hidden />
+                                    <span className="h-7 w-[2.5px] shrink-0 rounded-full bg-[var(--ab-c-ember)]" aria-hidden />
                                     <span className="min-w-0 flex-1">
                                       <span className="block text-[13.5px] font-semibold">
                                         {pickCopy(lk.kindZh, lk.kindEn, locale)} · {bName} {lk.chapter}
                                         {lk.verses ? `:${lk.verses}` : ""}
                                       </span>
-                                      <span className="mt-0.5 block text-[12px] text-[#75614B] dark:text-[#A99A84]">
+                                      <span className="mt-0.5 block text-[12px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
                                         {pickCopy(lk.reasonZh, lk.reasonEn, locale)}
                                       </span>
                                     </span>
-                                    <span className="text-[#C1660B]" aria-hidden>
+                                    <span className="text-[var(--ab-c-ember)]" aria-hidden>
                                       ›
                                     </span>
                                   </Link>
@@ -306,8 +306,8 @@ export function BiblePanoramaClient() {
                                   className={[
                                     "rounded-xl border p-3 transition",
                                     isCurrent
-                                      ? "border-[#C1660B] bg-[#C1660B]/10 dark:border-[#FFB101]/70 dark:bg-[#FFB101]/10"
-                                      : "border-[#DFD0B8] bg-white/55 dark:border-[#3A3025] dark:bg-[#1E1813]/85",
+                                      ? "border-[var(--ab-c-ember)] bg-[#C1660B]/10 dark:border-[#FFB101]/70 dark:bg-[#FFB101]/10"
+                                      : "border-[var(--ab-c-parch-300)] bg-white/55 dark:border-[#3A3025] dark:bg-[#1E1813]/85",
                                   ].join(" ")}
                                 >
                                   <button
@@ -317,14 +317,14 @@ export function BiblePanoramaClient() {
                                   >
                                     <div className="flex items-center justify-between gap-2">
                                       <div className="flex min-w-0 items-center gap-2">
-                                        <span className="truncate text-[15px] font-bold text-[#231A12] dark:text-[#F4EBE1]">
+                                        <span className="truncate text-[15px] font-bold text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-cream-100)]">
                                           {bName}
                                         </span>
-                                        <span className="shrink-0 rounded-full bg-[#C1660B]/14 px-2 py-0.5 text-[11px] font-semibold text-[#C1660B] dark:bg-[#FFB101]/16 dark:text-[#FFC845]">
+                                        <span className="shrink-0 rounded-full bg-[#C1660B]/14 px-2 py-0.5 text-[11px] font-semibold text-[var(--ab-c-ember)] dark:bg-[#FFB101]/16 dark:text-[var(--ab-c-gold-300)]">
                                           {rangeLabel}
                                         </span>
                                       </div>
-                                      <span className="shrink-0 text-[12px] font-semibold text-[#C1660B] dark:text-[#FFC845]">
+                                      <span className="shrink-0 text-[12px] font-semibold text-[var(--ab-c-ember)] dark:text-[var(--ab-c-gold-300)]">
                                         {cardOpen ? pickCopy("收起", "Hide", locale) : pickCopy("选章 ›", "Chapters ›", locale)}
                                       </span>
                                     </div>
@@ -338,7 +338,7 @@ export function BiblePanoramaClient() {
                                   {cardOpen ? (
                                     <div className="mt-3 border-t border-[#DFD0B8]/80 pt-2.5 dark:border-[#3A3025]">
                                       {intro?.references ? (
-                                        <p className="mt-0 mb-2 text-[12px] text-[#75614B] dark:text-[#A99A84]">
+                                        <p className="mt-0 mb-2 text-[12px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
                                           {pickCopy("核心经文线索：", "Key passages: ", locale)}
                                           {intro.references}
                                         </p>
@@ -356,8 +356,8 @@ export function BiblePanoramaClient() {
                                               className={[
                                                 "flex h-9 items-center justify-center rounded-lg border text-[13.5px] font-semibold no-underline transition",
                                                 isCurCh
-                                                  ? "border-[#C1660B] bg-[#C1660B] text-white"
-                                                  : "border-[#DFD0B8] bg-[#FAF5EC] text-[#231A12] hover:border-[#C1660B] dark:border-[#463A2E] dark:bg-[#2A221B] dark:text-[#F4EBE1]",
+                                                  ? "border-[var(--ab-c-ember)] bg-[var(--ab-c-ember)] text-white"
+                                                  : "border-[var(--ab-c-parch-300)] bg-[var(--ab-c-paper-50)] text-[var(--ab-c-ink-850)] hover:border-[var(--ab-c-ember)] dark:border-[#463A2E] dark:bg-[#2A221B] dark:text-[var(--ab-c-cream-100)]",
                                               ].join(" ")}
                                             >
                                               {ch}
@@ -370,7 +370,7 @@ export function BiblePanoramaClient() {
                                     <div className="mt-2">
                                       <Link
                                         href={`/read/${encodeURIComponent(sp.bookId)}/${sp.first}`}
-                                        className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#C1660B] no-underline hover:underline dark:text-[#FFC845]"
+                                        className="inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--ab-c-ember)] no-underline hover:underline dark:text-[var(--ab-c-gold-300)]"
                                       >
                                         <span>
                                           {sp.first === 1
@@ -410,7 +410,7 @@ export function BiblePanoramaClient() {
           onClick={() => setFinderOpen(false)}
         >
           <div
-            className="flex max-h-[82dvh] w-full max-w-[420px] flex-col rounded-2xl border border-[#D8C6AA] bg-[#FAF5EC] p-4 text-[#231A12] shadow-xl dark:border-[#3E3328] dark:bg-[#221C16] dark:text-[#F4EBE1]"
+            className="flex max-h-[82dvh] w-full max-w-[420px] flex-col rounded-2xl border border-[var(--ab-c-parch-400)] bg-[var(--ab-c-paper-50)] p-4 text-[var(--ab-c-ink-850)] shadow-xl dark:border-[var(--ab-c-bark-700)] dark:bg-[#221C16] dark:text-[var(--ab-c-cream-100)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3 flex shrink-0 items-center justify-between">
@@ -420,7 +420,7 @@ export function BiblePanoramaClient() {
               <button
                 type="button"
                 onClick={() => setFinderOpen(false)}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-0 bg-transparent text-[#75614B] dark:text-[#B9A896]"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-0 bg-transparent text-[var(--ab-c-umber-500)] dark:text-[#B9A896]"
                 aria-label="关闭"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
@@ -437,7 +437,7 @@ export function BiblePanoramaClient() {
               value={finderQuery}
               onChange={(e) => setFinderQuery(e.target.value)}
               placeholder={pickCopy("搜书名或主题关键词…", "Search book or theme…", locale)}
-              className="mb-3 block h-[46px] min-h-[46px] w-full shrink-0 appearance-none rounded-xl border border-[#D8C6AA] bg-white/80 px-3.5 py-2.5 text-[16px] leading-[1.45] text-[#231A12] outline-none placeholder:text-[#8B7760] dark:border-[#463A2E] dark:bg-[#2C241D] dark:text-[#F4EBE1] dark:placeholder:text-[#9C8B78]"
+              className="mb-3 block h-[46px] min-h-[46px] w-full shrink-0 appearance-none rounded-xl border border-[var(--ab-c-parch-400)] bg-white/80 px-3.5 py-2.5 text-[16px] leading-[1.45] text-[var(--ab-c-ink-850)] outline-none placeholder:text-[#8B7760] dark:border-[#463A2E] dark:bg-[#2C241D] dark:text-[var(--ab-c-cream-100)] dark:placeholder:text-[#9C8B78]"
             />
             <div className="min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
               {filteredBooks.map((b) => {
@@ -448,13 +448,13 @@ export function BiblePanoramaClient() {
                     key={b.bookId}
                     href={`/read/${encodeURIComponent(b.bookId)}/1`}
                     onClick={() => setFinderOpen(false)}
-                    className="block rounded-xl border border-[#DFD0B8] bg-white/65 p-3 text-inherit no-underline transition hover:border-[#C1660B] dark:border-[#3A3025] dark:bg-[#2A221B]"
+                    className="block rounded-xl border border-[var(--ab-c-parch-300)] bg-white/65 p-3 text-inherit no-underline transition hover:border-[var(--ab-c-ember)] dark:border-[#3A3025] dark:bg-[#2A221B]"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[14.5px] font-bold">
                         {String(b.bookNumber).padStart(2, "0")} · {bName}
                       </span>
-                      <span className="text-[12px] font-semibold text-[#C1660B] dark:text-[#FFC845]">
+                      <span className="text-[12px] font-semibold text-[var(--ab-c-ember)] dark:text-[var(--ab-c-gold-300)]">
                         {pickCopy("进入阅读 ›", "Read ›", locale)}
                       </span>
                     </div>

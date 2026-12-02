@@ -78,7 +78,7 @@
 }
 
 .reading-planner-flow__dot--active {
-  background: #ffb101;
+  background: var(--ab-c-gold);
 }
 
 .reading-planner-flow__content {
@@ -134,7 +134,7 @@
   line-height: 2.25rem;
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: #2b1d15;
+  color: var(--ab-c-ink-800);
 }
 
 .reading-planner-title--step2 {
@@ -185,7 +185,7 @@
   font-size: 1rem;
   line-height: 1.375rem;
   font-weight: 600;
-  color: #2b1d15;
+  color: var(--ab-c-ink-800);
 }
 
 .reading-planner-card__desc {
@@ -218,7 +218,7 @@
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.11em;
-  color: #ffb101;
+  color: var(--ab-c-gold);
 }
 
 .reading-planner-section-label--muted {
@@ -261,7 +261,7 @@
   font-size: 1.125rem;
   line-height: 1.5rem;
   font-weight: 700;
-  color: #2b1d15;
+  color: var(--ab-c-ink-800);
 }
 
 .reading-planner-pace-card__badge {
@@ -382,7 +382,7 @@
 .reading-planner-start-day__title {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: #2b1d15;
+  color: var(--ab-c-ink-800);
 }
 
 .reading-planner-start-day__hint {
@@ -438,5 +438,5 @@
   text-align: center;
   font-size: 1.5rem;
   font-weight: 700;
-  color: #2b1d15;
+  color: var(--ab-c-ink-800);
 }

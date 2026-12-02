@@ -496,7 +496,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
             <h1 className="ab-page-title">
               {pickPlanCopy("今日同行", "Today's Walk", locale)}
             </h1>
-            <p className="mt-0.5 truncate text-[12.5px] text-[#75614B] dark:text-[#A99A84]">
+            <p className="mt-0.5 truncate text-[12.5px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-400)]">
               {plan.hydrated ? (
                 <>
                   {planName}
@@ -509,7 +509,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
           </div>
           <Link
             href="/read/plans"
-            className="mt-0.5 inline-flex shrink-0 items-center rounded-full border border-[#D8C6AA] bg-[#FAF5EC]/90 px-3 py-1 text-[12px] font-semibold text-[#6E563A] no-underline transition hover:bg-[#F3E9D8] dark:border-[#3E3328] dark:bg-[#262019] dark:text-[#D5C3A8]"
+            className="mt-0.5 inline-flex shrink-0 items-center rounded-full border border-[var(--ab-c-parch-400)] bg-[#FAF5EC]/90 px-3 py-1 text-[12px] font-semibold text-[#6E563A] no-underline transition hover:bg-[var(--ab-c-paper-100)] dark:border-[var(--ab-c-bark-700)] dark:bg-[#262019] dark:text-[#D5C3A8]"
           >
             {pickPlanCopy("换计划", "Plans", locale)}
           </Link>
@@ -522,7 +522,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
         ) : (
           <div className="read-plan-play-screen__queue space-y-2.5">
             {/* 7 日温和周条（点击月份展开完整月历） */}
-            <section className="rounded-2xl border border-[#DFD0B8] bg-[#FAF5EC]/90 px-3.5 py-2.5 shadow-sm dark:border-[#3A3026] dark:bg-[#221C16]/90">
+            <section className="rounded-2xl border border-[var(--ab-c-parch-300)] bg-[#FAF5EC]/90 px-3.5 py-2.5 shadow-sm dark:border-[#3A3026] dark:bg-[#221C16]/90">
               <div className="mb-1.5 flex items-center justify-between">
                 <button
                   type="button"
@@ -532,7 +532,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
                   <span>{weekStrip.monthTitle}</span>
                   <span className="text-[11px] opacity-70">{monthExpanded ? "▴" : "▾"}</span>
                 </button>
-                <span className="text-[11.5px] text-[#8B7358] dark:text-[#9E8E78]">
+                <span className="text-[11.5px] text-[var(--ab-c-umber-400)] dark:text-[var(--ab-c-sand-500)]">
                   {locale === "en"
                     ? `${weekStrip.weekDoneCount} quiet days this week`
                     : pickPlanCopy(`本周相伴 ${weekStrip.weekDoneCount} 天`, "", locale)}
@@ -551,8 +551,8 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
                       className={[
                         "text-[11px]",
                         d.isSelected
-                          ? "font-semibold text-[#C1660B] dark:text-[#E2A84B]"
-                          : "font-medium text-[#8B7358] dark:text-[#9E8E78]",
+                          ? "font-semibold text-[var(--ab-c-ember)] dark:text-[var(--ab-c-amber-300)]"
+                          : "font-medium text-[var(--ab-c-umber-400)] dark:text-[var(--ab-c-sand-500)]",
                       ].join(" ")}
                     >
                       {d.weekdayLabel}
@@ -561,9 +561,9 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
                       className={[
                         "flex h-[28px] w-[34px] items-center justify-center rounded-full text-[13.5px] tabular-nums transition",
                         d.isSelected
-                          ? "bg-[#C1660B] font-bold text-[#FFFBF4] shadow-sm dark:bg-[#D97707] dark:text-[#FFFBF4]"
+                          ? "bg-[var(--ab-c-ember)] font-bold text-[var(--ab-c-paper-25)] shadow-sm dark:bg-[var(--ab-c-amber-600)] dark:text-[var(--ab-c-paper-25)]"
                           : d.isToday
-                            ? "border border-[#C1660B]/50 bg-[#C1660B]/15 font-bold text-[#231A12] dark:border-[#E2A84B]/50 dark:bg-[#E2A84B]/15 dark:text-[#EDE2CF]"
+                            ? "border border-[#C1660B]/50 bg-[#C1660B]/15 font-bold text-[var(--ab-c-ink-850)] dark:border-[#E2A84B]/50 dark:bg-[#E2A84B]/15 dark:text-[var(--ab-c-cream-200)]"
                             : "font-bold text-[#3C2E20] dark:text-[#D5C3A8]",
                       ].join(" ")}
                     >
@@ -573,7 +573,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
                       className={[
                         "h-1.5 w-1.5 rounded-full",
                         d.listened
-                          ? "bg-[#C1660B] dark:bg-[#E2A84B]"
+                          ? "bg-[var(--ab-c-ember)] dark:bg-[var(--ab-c-amber-300)]"
                           : "bg-transparent",
                       ].join(" ")}
                       aria-hidden
@@ -598,7 +598,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
             {needsConfirm ? (
               <button
                 type="button"
-                className="read-plan-play-screen__confirm w-full rounded-xl bg-[#231A12] px-4 py-2.5 text-sm font-semibold text-[#FAF5EC] disabled:opacity-50 dark:bg-[#E2A84B] dark:text-[#1A1511]"
+                className="read-plan-play-screen__confirm w-full rounded-xl bg-[var(--ab-c-ink-850)] px-4 py-2.5 text-sm font-semibold text-[var(--ab-c-paper-50)] disabled:opacity-50 dark:bg-[var(--ab-c-amber-300)] dark:text-[#1A1511]"
                 disabled={confirmBusy}
                 onClick={() => void onConfirmDay()}
               >
@@ -608,11 +608,11 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
 
             <div className="flex items-center justify-between gap-2 pt-0.5">
               <div className="flex items-baseline gap-2">
-                <h2 className="font-serif text-[16.5px] font-semibold text-[#231A12] dark:text-[#EDE2CF]">
+                <h2 className="font-serif text-[16.5px] font-semibold text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-cream-200)]">
                   {t("pages.read.todayPlanTitle")}
                 </h2>
                 {trackMeta ? (
-                  <span className="text-[12px] tabular-nums text-[#8B7358] dark:text-[#9E8E78]">
+                  <span className="text-[12px] tabular-nums text-[var(--ab-c-umber-400)] dark:text-[var(--ab-c-sand-500)]">
                     {trackMeta}
                   </span>
                 ) : null}
@@ -621,7 +621,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
                 type="button"
                 disabled={busy}
                 onClick={() => void onTogglePlay()}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#C1660B] px-3 py-1 text-[12px] font-semibold text-[#FFFDF9] shadow-sm transition hover:bg-[#A85607] active:scale-[0.98] disabled:opacity-50 dark:bg-[#D9822B] dark:text-[#1A1511]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ab-c-ember)] px-3 py-1 text-[12px] font-semibold text-[#FFFDF9] shadow-sm transition hover:bg-[#A85607] active:scale-[0.98] disabled:opacity-50 dark:bg-[#D9822B] dark:text-[#1A1511]"
               >
                 {isScripturePlaying ? (
                   <>
@@ -652,7 +652,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
                         "flex items-center gap-2 rounded-2xl border px-3.5 py-2 transition",
                         active
                           ? "border-[#C1660B]/45 bg-[#FBF6EC] shadow-sm dark:border-[#E2A84B]/40 dark:bg-[#282119]"
-                          : "border-[#E3D5BE] bg-[#FAF5EC]/80 hover:bg-[#FAF5EC] dark:border-[#362C22] dark:bg-[#211B15]/80",
+                          : "border-[#E3D5BE] bg-[#FAF5EC]/80 hover:bg-[var(--ab-c-paper-50)] dark:border-[#362C22] dark:bg-[#211B15]/80",
                       ].join(" ")}
                     >
                       <button
@@ -664,17 +664,17 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
                           className={[
                             "w-6 shrink-0 text-[12px] tabular-nums",
                             active
-                              ? "font-bold text-[#C1660B] dark:text-[#E2A84B]"
-                              : "text-[#8B7358] dark:text-[#9E8E78]",
+                              ? "font-bold text-[var(--ab-c-ember)] dark:text-[var(--ab-c-amber-300)]"
+                              : "text-[var(--ab-c-umber-400)] dark:text-[var(--ab-c-sand-500)]",
                           ].join(" ")}
                         >
                           {String(index + 1).padStart(2, "0")}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <div className="truncate font-serif text-[15.5px] font-semibold text-[#231A12] dark:text-[#EDE2CF]">
+                          <div className="truncate font-serif text-[15.5px] font-semibold text-[var(--ab-c-ink-850)] dark:text-[var(--ab-c-cream-200)]">
                             {item.title}
                           </div>
-                          <div className="text-[11px] text-[#8B7358] dark:text-[#9E8E78]">
+                          <div className="text-[11px] text-[var(--ab-c-umber-400)] dark:text-[var(--ab-c-sand-500)]">
                             {pickPlanCopy("点按进入经文阅读", "Tap to read chapter", locale)}
                           </div>
                         </div>
@@ -695,8 +695,8 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
                         className={[
                           "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition active:scale-95 disabled:opacity-45",
                           rowPlaying
-                            ? "border-[#C1660B] bg-[#C1660B] text-[#FFFDF9] dark:border-[#E2A84B] dark:bg-[#E2A84B] dark:text-[#1A1511]"
-                            : "border-[#D8C6AA] bg-[#F3E9D8] text-[#4E3B28] hover:bg-[#EADBC3] dark:border-[#3E3328] dark:bg-[#2C241C] dark:text-[#EDE2CF]",
+                            ? "border-[var(--ab-c-ember)] bg-[var(--ab-c-ember)] text-[#FFFDF9] dark:border-[var(--ab-c-amber-300)] dark:bg-[var(--ab-c-amber-300)] dark:text-[#1A1511]"
+                            : "border-[var(--ab-c-parch-400)] bg-[var(--ab-c-paper-100)] text-[#4E3B28] hover:bg-[#EADBC3] dark:border-[var(--ab-c-bark-700)] dark:bg-[#2C241C] dark:text-[var(--ab-c-cream-200)]",
                         ].join(" ")}
                       >
                         {rowPlaying ? (

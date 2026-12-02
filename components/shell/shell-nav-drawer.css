@@ -355,7 +355,7 @@
   margin: 0;
   font-size: calc(16px * var(--app-text-scale, 1));
   font-weight: 600;
-  color: #1c1410;
+  color: var(--ab-c-ink-900);
 }
 
 .member-reading-sync-sheet-close {

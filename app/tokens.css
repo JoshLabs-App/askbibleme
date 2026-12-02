@@ -106,6 +106,29 @@
   --ab-read-stone-dark: #292524;
   --ab-read-stone-mid: #44403C;
   --ab-read-stone-soft: #57534E;
+  --ab-c-ember: #C1660B;
+  --ab-c-ink-900: #1C1410;
+  --ab-c-ink-850: #231A12;
+  --ab-c-ink-800: #2B1D15;
+  --ab-c-cream-200: #EDE2CF;
+  --ab-c-cream-100: #F4EBE1;
+  --ab-c-umber-500: #75614B;
+  --ab-c-umber-700: #5C4030;
+  --ab-c-umber-600: #6E5240;
+  --ab-c-umber-400: #8B7358;
+  --ab-c-sand-400: #A99A84;
+  --ab-c-sand-500: #9E8E78;
+  --ab-c-amber-600: #D97707;
+  --ab-c-amber-300: #E2A84B;
+  --ab-c-bark-700: #3E3328;
+  --ab-c-bark-850: #2A241C;
+  --ab-c-parch-300: #DFD0B8;
+  --ab-c-parch-400: #D8C6AA;
+  --ab-c-gold: #FFB101;
+  --ab-c-gold-300: #FFC845;
+  --ab-c-paper-50: #FAF5EC;
+  --ab-c-paper-25: #FFFBF4;
+  --ab-c-paper-100: #F3E9D8;
 }
 
 html.dark {

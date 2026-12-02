@@ -94,7 +94,7 @@ html[data-read-parchment-bg="3"] {
   font-size: calc(17px * var(--app-text-scale, 1));
   font-weight: 600;
   line-height: 1;
-  color: #1c1410;
+  color: var(--ab-c-ink-900);
   transition: opacity 160ms ease, transform 120ms ease;
 }
 
@@ -117,5 +117,5 @@ html[data-read-parchment-bg="3"] {
 }
 
 .dark .read-parchment-chip-btn {
-  color: #f4ebe1;
+  color: var(--ab-c-cream-100);
 }

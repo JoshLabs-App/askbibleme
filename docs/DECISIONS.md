@@ -8,6 +8,7 @@
 ### D-51 邮箱登录改成 JoshLabs 标准：邮件「确认登录」+ 确认页三选一配对数字，6 位码兜底（2026-12-01）
 
 - **决定了什么**（JOSHUA 2026-12-01 全系统一，样板 Cabinet-X D-266，标准 `~/Desktop/APP/skills/joshlabs-dev/references/email-link-login.md`）：`/v1/auth/otp/send` 照旧发 6 位码，同时回 `pendingId + pick`；邮件加「确认登录」按钮 → `sync.askbible.me/v1/auth/confirm#t=<码>`（也挂 `/api/sync/v1/auth/confirm`）；确认页三选一点对 → 原窗口（网页 / iOS / 安卓）每 2 秒用 `pendingId` 轮询 `otp/verify` 自动登进（409 `link_pending`，401 `link_login_expired`）。点错整条作废；重发旧链接作废；只存 SHA-256，10 分钟有效。实现：`workers/askbible-sync/src/email-link-login.js`、`email-link-confirm-page.js`，测试 `lib/member-reading-sync/email-link-login.test.ts`。
+- **兄弟 App 共用（2026-12-01 补）**：`otp/send` 可带 `app=chadao|selah`，只换邮件标题 / 发件名 / 确认页名字（确认页从 `#…&app=` 读），会话仍是 askbible-sync 自家会话；查到按 JOSHUA 方案 A 复用。Selah 要的「返回 Supabase 会话」未做，见 O-37。
 - **为什么**：邮件常在手机看、登录在电脑；点按钮比抄 6 位码省事。数字只在确认页（防邮件扫描预开链接），三选一防钓鱼。新字段全可选，旧 App 照旧用验证码。
 - **日期**：2026-12-01
 

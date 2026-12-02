@@ -68,7 +68,9 @@ describe("email link login", () => {
     const page = await worker.fetch(new Request(`${BASE}/v1/auth/confirm`), env as never);
     expect(page.status).toBe(200);
     expect(page.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
-    expect(await page.text()).toContain("/link-confirm");
+    const html = await page.text();
+    expect(html).toContain("/link-confirm");
+    expect(html).toContain("chadao:'查到'");
     const prefixed = await worker.fetch(new Request(`${BASE}/api/sync/v1/auth/confirm`), env as never);
     expect(prefixed.status).toBe(200);
 
@@ -116,6 +118,14 @@ describe("email link login", () => {
     expect(second.pendingId).not.toBe(first.pendingId);
     const byCode = await post(env, "/v1/auth/otp/verify", { email: "reader@example.com", code: second.devCode });
     expect(byCode.status).toBe(200);
+  });
+
+  it("兄弟 App（app=chadao）共用同一套确认流程", async () => {
+    const env = newEnv();
+    const r = await post(env, "/v1/auth/otp/send", { email: "c@example.com", app: "chadao" });
+    const s = (await r.json()) as { pendingId: string; pick: number; devLinkToken: string };
+    expect(((await (await post(env, "/v1/auth/link-confirm", { token: s.devLinkToken, pick: s.pick })).json()) as { result: string }).result).toBe("ok");
+    expect((await post(env, "/v1/auth/otp/verify", { pendingId: s.pendingId })).status).toBe(200);
   });
 
   it("乱码 / 空码不报错", async () => {

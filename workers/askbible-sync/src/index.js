@@ -176,18 +176,26 @@ async function ensureUserAndCreateSession(env, { email, preferredName, locale, d
   };
 }
 
-async function sendOtpEmail(env, email, code, locale, confirmUrl) {
+// 同一后台服务的兄弟 App（JOSHUA 2026-12-01：查到复用 askbible-sync）：只换邮件与确认页上的名字
+const APP_BRANDS = { askbible: "AskBible.me", chadao: "查到", selah: "Selah" };
+function appBrand(raw) {
+  const key = String(raw || "").toLowerCase();
+  return Object.hasOwn(APP_BRANDS, key) ? key : "askbible";
+}
+
+async function sendOtpEmail(env, email, code, locale, confirmUrl, app = "askbible") {
+  const brand = APP_BRANDS[app];
   if (!env.RESEND_API_KEY) {
     if (env.DEV_MODE === "1") return { sent: true, devCode: code };
     throw new Error("邮件服务尚未配置 RESEND_API_KEY");
   }
   const isEn = typeof locale === "string" && locale.toLowerCase().startsWith("en");
   const subject = isEn
-    ? `Sign in to AskBible.me · code ${code}`
-    : `登录 AskBible.me · 验证码 ${code}`;
+    ? `Sign in to ${brand} · code ${code}`
+    : `登录 ${brand} · 验证码 ${code}`;
   const html = isEn
     ? `<div style="font-family:Georgia,-apple-system,sans-serif;max-width:440px;margin:0 auto;padding:28px;background:#faf6ee;color:#2c241b;border-radius:12px;">
-         <h2 style="margin:0 0 12px;font-weight:600;">AskBible.me</h2>
+         <h2 style="margin:0 0 12px;font-weight:600;">${brand}</h2>
          <p style="color:#5c5042;font-size:14px;line-height:1.6;">No password needed. Valid for 10 minutes.</p>
          ${confirmUrl ? `<a href="${confirmUrl}" style="display:block;text-align:center;background:#8a5a2b;color:#fff;text-decoration:none;font-size:17px;font-weight:600;padding:14px;border-radius:10px;margin:18px 0 6px;">Confirm sign-in</a>
          <p style="color:#5c5042;font-size:13px;text-align:center;">Then tap the number shown on your sign-in screen. Or enter this code:</p>` : ""}
@@ -195,7 +203,7 @@ async function sendOtpEmail(env, email, code, locale, confirmUrl) {
          <p style="color:#888;font-size:12px;">If you did not request this code, you may ignore this email.</p>
        </div>`
     : `<div style="font-family:-apple-system,BlinkMacSystemFont,serif;max-width:440px;margin:0 auto;padding:28px;background:#faf6ee;color:#2c241b;border-radius:12px;">
-         <h2 style="margin:0 0 12px;font-weight:600;">登录 AskBible.me</h2>
+         <h2 style="margin:0 0 12px;font-weight:600;">登录 ${brand}</h2>
          <p style="color:#5c5042;font-size:14px;line-height:1.6;">不用设密码，在邮件里点确认就能登录（10 分钟内有效）。</p>
          ${confirmUrl ? `<a href="${confirmUrl}" style="display:block;text-align:center;background:#8a5a2b;color:#fff;text-decoration:none;font-size:17px;font-weight:600;padding:14px;border-radius:10px;margin:18px 0 6px;">确认登录</a>
          <p style="color:#5c5042;font-size:13px;text-align:center;">点开后选和登录屏幕上一样的数字。或者输入验证码：</p>` : ""}
@@ -210,7 +218,7 @@ async function sendOtpEmail(env, email, code, locale, confirmUrl) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: env.FROM_EMAIL || "AskBible.me <hello@cabinetx.app>",
+      from: app === "askbible" ? env.FROM_EMAIL || "AskBible.me <hello@cabinetx.app>" : `${brand} <hello@cabinetx.app>`,
       to: [email],
       subject,
       html,
@@ -318,8 +326,9 @@ export default {
 
         const link = await createEmailLink(env.DB, email, describeDevice(request));
         const confirmBase = `${url.origin}${url.pathname.startsWith("/api/sync/") ? "/api/sync" : ""}`;
-        const confirmUrl = `${confirmBase}/v1/auth/confirm#t=${link.linkToken}`;
-        const delivery = await sendOtpEmail(env, email, code, body.locale, confirmUrl);
+        const app = appBrand(body.app);
+        const confirmUrl = `${confirmBase}/v1/auth/confirm#t=${link.linkToken}${app === "askbible" ? "" : `&app=${app}`}`;
+        const delivery = await sendOtpEmail(env, email, code, body.locale, confirmUrl, app);
         return json({
           ok: true,
           email,

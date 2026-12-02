@@ -16,7 +16,8 @@ export function isShellPrimaryAppRoute(pathname: string): boolean {
   if (p === "/read") return true;
   // 底栏「全景」「今日」也是一级页（D-270）
   if (p === "/panorama") return true;
-  if (p === "/read/plan-play") return true;
+  // App 底栏「今日」打开的是 `/plan`（iOS / 安卓壳），与 `/read/plan-play` 同一页（D-290）
+  if (p === "/read/plan-play" || p === "/plan") return true;
   if (p === "/about") return true;
   if (p === "/feedback") return true;
   if (p === "/install") return true;

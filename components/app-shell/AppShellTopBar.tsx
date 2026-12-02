@@ -181,6 +181,8 @@ export function AppShellTopBar({
 }: Props) {
   const pathname = usePathname() ?? "";
   const natureHomeShell = isNatureHomeShellPath(pathname);
+  // 左上用户菜单只放在「探索」一级页，其他页不显示、也不能左边缘划出（D-290，JOSHUA「用户左菜单放探索里就好，其它地方不要」）
+  const userMenuAllowed = (pathname.replace(/\/$/, "") || "/") === "/explore";
   const readHomeShell = isReadBibleHomePath(pathname);
   const goldenVerseShell = pathname === "/verse" || pathname.startsWith("/verse/");
   const insetClockEnv = useShellInsetClockEnvironment();
@@ -262,6 +264,7 @@ export function AppShellTopBar({
   }, [drawerVisible, closeNavMenu]);
 
   useEffect(() => {
+    if (!userMenuAllowed) return;
     const onTouchStart = (e: TouchEvent) => {
       if (navOpen) {
         edgeSwipeStartRef.current = null;
@@ -300,7 +303,7 @@ export function AppShellTopBar({
       document.removeEventListener("touchstart", onTouchStart);
       document.removeEventListener("touchend", onTouchEnd);
     };
-  }, [navOpen, openNavMenu]);
+  }, [navOpen, openNavMenu, userMenuAllowed]);
 
   const openNav = () => {
     toggleNavMenu();
@@ -316,7 +319,7 @@ export function AppShellTopBar({
     : iconBtn;
 
   const drawerMotion = "transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)] motion-reduce:transition-none motion-reduce:duration-0";
-  const hideMenuButtonResolved = hideMenuButton;
+  const hideMenuButtonResolved = hideMenuButton || !userMenuAllowed;
 
   const toggleImmersiveMode = useCallback(() => {
     const next = !immersive;
@@ -338,7 +341,7 @@ export function AppShellTopBar({
         ref={navEdgeStripRef}
         tabIndex={-1}
         aria-hidden
-        className={`fixed bottom-[max(5.25rem,calc(env(safe-area-inset-bottom,0px)+4.5rem))] left-0 z-[48] w-6 min-w-[1.25rem] cursor-pointer border-0 bg-transparent py-0 pl-[env(safe-area-inset-left)] pr-0 outline-none ${edgeStripTopClass} ${immersive ? "pointer-events-none opacity-0" : ""}`}
+        className={`fixed bottom-[max(5.25rem,calc(env(safe-area-inset-bottom,0px)+4.5rem))] left-0 z-[48] w-6 min-w-[1.25rem] cursor-pointer border-0 bg-transparent py-0 pl-[env(safe-area-inset-left)] pr-0 outline-none ${edgeStripTopClass} ${immersive || !userMenuAllowed ? "pointer-events-none opacity-0" : ""}`}
         onClick={() => {
           if (suppressNavEdgeClickRef.current) {
             suppressNavEdgeClickRef.current = false;

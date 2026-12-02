@@ -80,14 +80,6 @@
   background: color-mix(in srgb, var(--ab-c-cream-200) 22%, transparent);
 }
 
-.read-chapter-post-reading-editions-board {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: stretch;
-  column-gap: 0;
-  width: 100%;
-}
-
 .read-chapter-post-reading-editions-panel {
   display: flex;
   flex-direction: column;
@@ -170,27 +162,6 @@
   padding: 0.4rem 0.75rem 0.85rem;
 }
 
-.read-chapter-post-reading-editions-panel-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.28rem;
-  border-radius: 999px;
-  padding: 0.22rem 0.6rem;
-  font-family: ui-sans-serif, system-ui, -apple-system, "PingFang SC", sans-serif;
-  font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--ab-c-paper-50);
-}
-
-.read-chapter-post-reading-editions-panel--discover .read-chapter-post-reading-editions-panel-badge {
-  background: var(--post-reading-discover);
-}
-
-.read-chapter-post-reading-editions-panel--consult .read-chapter-post-reading-editions-panel-badge {
-  background: var(--post-reading-consult);
-}
-
 .read-chapter-post-reading-editions-panel-title {
   font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", ui-serif, Georgia, serif;
   font-size: clamp(1.15rem, 4.2vw, 1.35rem);
@@ -205,22 +176,6 @@
 
 .read-chapter-post-reading-editions-panel--consult .read-chapter-post-reading-editions-panel-title {
   color: var(--post-reading-consult);
-}
-
-.read-chapter-post-reading-editions-panel-title-rule {
-  display: block;
-  width: 2.75rem;
-  height: 1px;
-  margin: 0.1rem 0 0.15rem;
-  background: color-mix(in srgb, var(--ab-c-bark-700) 22%, transparent);
-}
-
-.read-chapter-post-reading-editions-panel--discover .read-chapter-post-reading-editions-panel-title-rule {
-  background: color-mix(in srgb, var(--post-reading-discover) 35%, transparent);
-}
-
-.read-chapter-post-reading-editions-panel--consult .read-chapter-post-reading-editions-panel-title-rule {
-  background: color-mix(in srgb, var(--post-reading-consult) 35%, transparent);
 }
 
 .read-chapter-post-reading-editions-panel-blurb {

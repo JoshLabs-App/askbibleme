@@ -37,28 +37,6 @@
 }
 
 /* 金句：字下色带（按行断开），非整节块底 */
-.read-chapter-golden-marker {
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-  padding: 0 0.05em;
-  background-image: linear-gradient(
-    180deg,
-    transparent 0.4em,
-    color-mix(in srgb, var(--ab-c-amber-300) 16%, transparent) 0.4em,
-    color-mix(in srgb, var(--ab-c-amber-300) 16%, transparent) calc(100% - 0.1em),
-    transparent calc(100% - 0.1em)
-  );
-}
-
-.dark .read-chapter-golden-marker {
-  background-image: linear-gradient(
-    180deg,
-    transparent 0.4em,
-    color-mix(in srgb, var(--ab-c-amber-300) 12%, transparent) 0.4em,
-    color-mix(in srgb, var(--ab-c-amber-300) 12%, transparent) calc(100% - 0.1em),
-    transparent calc(100% - 0.1em)
-  );
-}
 
 /* 双击收藏：#FFAF00 字下高亮（半透明色带） */
 .read-chapter-bookmark-marker {

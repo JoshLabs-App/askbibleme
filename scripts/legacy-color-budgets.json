@@ -1,7 +1,7 @@
 {
   "app/(app-shell)/explore/explore-parchment.css": 1,
   "app/(app-shell)/explore/figures/legacy-figures.css": 1,
-  "app/(app-shell)/music/music-home.css": 43,
+  "app/(app-shell)/music/music-home.css": 33,
   "app/(app-shell)/music/page.tsx": 1,
   "app/(app-shell)/read/catalog/bible-catalog.css": 1,
   "app/app/page.tsx": 1,

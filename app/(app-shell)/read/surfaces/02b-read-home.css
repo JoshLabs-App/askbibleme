@@ -8,22 +8,6 @@
   filter: drop-shadow(0 1px 6px color-mix(in srgb, var(--ab-c-black) 55%, transparent)) drop-shadow(0 0 1px color-mix(in srgb, var(--ab-c-black) 80%, transparent));
 }
 
-.read-bible-home-hero {
-  padding-top: 0.125rem;
-  padding-bottom: 0;
-}
-
-.read-bible-home-title-zh {
-  font-size: clamp(1.875rem, 6.2vw, 2.4375rem);
-  line-height: 1.1;
-  font-weight: 600;
-  color: var(--ab-c-ink-900);
-}
-
-.read-bible-home-top-stack {
-  width: 100%;
-}
-
 .read-bible-today-readings {
   margin-top: 0.375rem;
   padding-top: 0.125rem;
@@ -85,7 +69,6 @@
   position: relative;
 }
 
-.dark .read-bible-home-title-zh,
 .dark .read-bible-home-root {
   color: var(--ab-c-cream-100);
 }

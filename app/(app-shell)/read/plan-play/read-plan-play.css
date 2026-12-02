@@ -10,18 +10,6 @@
   margin: 0;
 }
 
-.read-plan-play-screen__row--active {
-  background: rgb(var(--ab-c-umber-700-rgb) / 0.08);
-}
-
-.read-plan-play-screen__row-action {
-  transition: opacity 0.15s ease;
-}
-
-.read-plan-play-screen__row-action:active {
-  opacity: 0.7;
-}
-
 .read-plan-play-calendar {
   margin-bottom: 0.5rem;
 }

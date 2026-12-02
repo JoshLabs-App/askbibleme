@@ -85,8 +85,6 @@
     transform: translate(-50%, 0);
   }
 
-  .read-chapter-info-edition-trigger--generating,
-  .read-chapter-info-edition-invite-hint,
   .read-chapter-info-edition-loading-text {
     max-width: min(24rem, 100%);
   }

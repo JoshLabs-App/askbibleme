@@ -61,110 +61,6 @@
  * 探索首页的尺寸一律照安卓 `ExploreScreen.kt`（DECISIONS D-12）。
  * 安卓各块的左右留白是相对屏幕边的（52 / 24 / 26），这里 `.explore-home` 已有 22，所以写的是差值（30 / 2 / 4）。
  */
-.prayer-on-parchment .explore-home-title {
-  margin: 0;
-  font-size: calc(25px * var(--app-text-scale, 1));
-  font-weight: 700;
-  line-height: 33px;
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: inherit;
-}
-
-.prayer-on-parchment .explore-home-greeting {
-  display: block;
-  width: 100%;
-  margin-inline: auto;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  text-align: center;
-  color: inherit;
-}
-
-.prayer-on-parchment .explore-home-greeting:active {
-  opacity: 0.72;
-}
-
-.prayer-on-parchment .explore-habit-stats {
-  width: 100%;
-  margin-top: 26px;
-}
-
-.prayer-on-parchment .explore-habit-stats-inner {
-  width: 100%;
-}
-
-.prayer-on-parchment .explore-habit-timeline {
-  padding-inline: 30px;
-}
-
-.prayer-on-parchment .explore-habit-timeline .read-bible-year-timeline {
-  margin: 0;
-}
-
-.prayer-on-parchment .explore-habit-timeline .read-bible-year-timeline-track {
-  height: 3px;
-}
-
-.prayer-on-parchment .explore-habit-timeline .read-bible-year-timeline-dot {
-  width: 11px;
-  height: 11px;
-}
-
-.prayer-on-parchment .explore-habit-stat-row {
-  margin-top: 22px;
-  padding-inline: 2px;
-}
-
-.prayer-on-parchment .explore-habit-stat-row .read-bible-today-stats {
-  margin: 0;
-  padding: 0;
-  align-items: center;
-}
-
-.prayer-on-parchment .explore-habit-stat-row .read-bible-today-stat-value {
-  font-size: calc(34px * var(--app-text-scale, 1));
-  line-height: 40px;
-}
-
-.prayer-on-parchment .explore-habit-stat-row .read-bible-today-stat-label {
-  margin-top: 6px;
-  font-size: calc(15px * var(--app-text-scale, 1));
-  line-height: 20px;
-  font-weight: 400;
-  letter-spacing: 0;
-}
-
-.prayer-on-parchment .explore-habit-stat-row .read-bible-today-stats-divider {
-  align-self: center;
-  height: 56px;
-  margin-inline: 0;
-  opacity: 0.8;
-}
-
-.prayer-on-parchment .explore-habit-level-card {
-  margin-top: 20px;
-  margin-bottom: 18px;
-  padding-inline: 2px;
-}
-
-.prayer-on-parchment .explore-habit-meta-line {
-  margin: 0;
-  font-size: calc(17px * var(--app-text-scale, 1));
-  line-height: 23px;
-  font-weight: 400;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, currentColor 66%, transparent);
-}
-
-.prayer-on-parchment .explore-habit-meta-line + .explore-habit-meta-line {
-  margin-top: 6px;
-}
 
 .prayer-on-parchment .explore-recent-list {
   margin-top: 20px;
@@ -343,48 +239,6 @@
   padding-top: 8px;
 }
 
-.prayer-on-parchment .explore-subpage-back {
-  position: absolute;
-  left: 0;
-  top: 2px;
-  display: inline-flex;
-  width: 36px;
-  height: 36px;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  font-size: calc(22px * var(--app-text-scale, 1));
-  color: inherit;
-}
-
-.prayer-on-parchment .explore-home-header {
-  position: relative;
-}
-
-.prayer-on-parchment .explore-home-rule {
-  margin: 18px auto 0;
-  height: 1px;
-  width: 48px;
-  background: rgb(var(--ab-c-amber-800-rgb) / 0.28);
-}
-
-.dark .prayer-on-parchment .explore-home-rule {
-  background: color-mix(in srgb, var(--ab-c-cream-100) 22%, transparent);
-}
-
-.prayer-on-parchment .explore-home-lead {
-  margin: 18px 0 0;
-  font-size: calc(15px * var(--app-text-scale, 1));
-  font-weight: 500;
-  line-height: 24px;
-  text-align: center;
-  color: var(--ab-c-umber-700);
-}
-
-.dark .prayer-on-parchment .explore-home-lead {
-  color: color-mix(in srgb, var(--ab-c-cream-100) 66%, transparent);
-}
-
 .prayer-on-parchment .explore-app-install-card {
   margin-top: 52px;
   padding: 0 4px;
@@ -479,23 +333,6 @@
   padding-top: 8px;
 }
 
-.prayer-on-parchment .explore-section-label {
-  margin: 0;
-  text-align: center;
-  font-size: calc(12px * var(--app-text-scale, 1));
-  font-weight: 600;
-  letter-spacing: 0.3px;
-  color: var(--ab-c-umber-500);
-}
-
-.dark .prayer-on-parchment .explore-section-label {
-  color: color-mix(in srgb, var(--ab-c-cream-100) 52%, transparent);
-}
-
-.prayer-on-parchment .explore-articles-heading {
-  margin-top: 28px;
-}
-
 .prayer-on-parchment .explore-section-divider {
   margin: 18px 0 10px;
   height: 1px;
@@ -559,63 +396,6 @@
   line-height: 15px;
   text-align: center;
   color: inherit;
-}
-
-.prayer-on-parchment .explore-articles-card {
-  margin-top: 16px;
-  overflow: hidden;
-  border-radius: var(--ab-radius-card);
-  border: 1px solid rgb(var(--ab-c-amber-800-rgb) / 0.28);
-  background: rgb(var(--ab-c-paper-50-rgb) / 0.55);
-}
-
-.dark .prayer-on-parchment .explore-articles-card {
-  border-color: color-mix(in srgb, var(--ab-c-cream-100) 22%, transparent);
-  background: color-mix(in srgb, var(--ab-c-ink-900) 48%, transparent);
-}
-
-.prayer-on-parchment .explore-articles-row {
-  display: block;
-  padding: 14px 16px;
-  text-decoration: none;
-  color: inherit;
-  transition:
-    opacity 160ms ease,
-    background 160ms ease;
-}
-
-.prayer-on-parchment .explore-articles-row--bordered {
-  border-top: 1px solid rgb(var(--ab-c-amber-800-rgb) / 0.28);
-}
-
-.dark .prayer-on-parchment .explore-articles-row--bordered {
-  border-top-color: color-mix(in srgb, var(--ab-c-cream-100) 22%, transparent);
-}
-
-.prayer-on-parchment .explore-articles-row:hover {
-  opacity: 0.88;
-  background: rgb(var(--ab-c-paper-50-rgb) / 0.82);
-}
-
-.prayer-on-parchment .explore-articles-title {
-  display: block;
-  font-size: calc(15px * var(--app-text-scale, 1));
-  font-weight: 600;
-  line-height: 22px;
-  color: inherit;
-}
-
-.prayer-on-parchment .explore-articles-meta {
-  display: block;
-  margin-top: 4px;
-  font-size: calc(12px * var(--app-text-scale, 1));
-  line-height: 16px;
-  font-weight: 500;
-  color: var(--ab-c-umber-500);
-}
-
-.dark .prayer-on-parchment .explore-articles-meta {
-  color: color-mix(in srgb, var(--ab-c-cream-100) 52%, transparent);
 }
 
 /* ── 探索长文页（文章 / 专题）：实色墨色、清晰层次，避免与羊皮底色糊在一起 ── */

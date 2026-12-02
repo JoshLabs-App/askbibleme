@@ -138,7 +138,6 @@
 }
 
 /* 读经弹出层：共用羊皮卷底图（对齐 App ReadParchmentBackgroundImage） */
-.read-chapter-catalog-popover,
 .read-chapter-jump-panel,
 .read-chapter-verse-action-sheet,
 .read-chapter-xref-sheet,
@@ -150,7 +149,6 @@
   background-repeat: no-repeat;
 }
 
-.dark .read-chapter-catalog-popover,
 .dark .read-chapter-jump-panel,
 .dark .read-chapter-verse-action-sheet,
 .dark .read-chapter-xref-sheet,

@@ -70,15 +70,6 @@ html[data-read-parchment-bg="3"] {
 }
 
 /** 弹出层内按钮 / 格子（半透羊皮控件，fallback 供非 shell 上下文） */
-.read-parchment-modal-control {
-  border: 1px solid var(--parchment-control-border, rgb(var(--ab-c-amber-800-rgb) / 0.28));
-  background: var(--parchment-control-fill, rgb(var(--ab-c-paper-50-rgb) / 0.52));
-}
-
-.dark .read-parchment-modal-control {
-  border-color: var(--parchment-control-border, color-mix(in srgb, var(--ab-c-cream-100) 16%, transparent));
-  background: var(--parchment-control-fill, color-mix(in srgb, var(--ab-c-bark-850) 72%, transparent));
-}
 
 .read-parchment-chip-btn {
   display: inline-flex;

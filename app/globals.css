@@ -143,13 +143,7 @@ select,
 [contenteditable="true"],
 [contenteditable="plaintext-only"],
 .select-text,
-.allow-select,
-/* 后台内嵌代码块、配置片段 */
 [data-admin-shell] pre,
-/* Studio：文档预览、讨论区与助理气泡 Markdown */
-.studio-doc-readable,
-.discussion-markdown,
-.studio-chat-markdown,
 .info-edition-compare-md,
 .info-edition-compare-copy,
 .read-chapter-info-edition,
@@ -272,28 +266,6 @@ select,
   }
 }
 
-.animate-relax-ripple-ring {
-  animation: relax-ripple-ring 12s linear infinite;
-}
-
-.animate-relax-ripple-ring-delay-a {
-  animation-delay: -4s;
-}
-
-.animate-relax-ripple-ring-delay-b {
-  animation-delay: -8s;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-relax-ripple-ring,
-  .animate-relax-ripple-ring-delay-a,
-  .animate-relax-ripple-ring-delay-b {
-    animation: none;
-    opacity: 0.2;
-    transform: scale(1);
-  }
-}
-
 /* 放松页 · 余晖线（横向光带缓慢伸缩） */
 @keyframes relax-afterglow {
   0%,
@@ -303,19 +275,6 @@ select,
   }
   50% {
     opacity: 0.94;
-    transform: scaleX(1);
-  }
-}
-
-.animate-relax-afterglow {
-  transform-origin: center center;
-  animation: relax-afterglow 11s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-relax-afterglow {
-    animation: none;
-    opacity: 0.72;
     transform: scaleX(1);
   }
 }
@@ -338,38 +297,6 @@ select,
   }
 }
 
-.animate-relax-float-mote {
-  animation: relax-float-mote 16s ease-in-out infinite;
-}
-
-.animate-relax-float-mote-delay-a {
-  animation-delay: -3.2s;
-}
-
-.animate-relax-float-mote-delay-b {
-  animation-delay: -6.4s;
-}
-
-.animate-relax-float-mote-delay-c {
-  animation-delay: -9.6s;
-}
-
-.animate-relax-float-mote-delay-d {
-  animation-delay: -12.8s;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-relax-float-mote,
-  .animate-relax-float-mote-delay-a,
-  .animate-relax-float-mote-delay-b,
-  .animate-relax-float-mote-delay-c,
-  .animate-relax-float-mote-delay-d {
-    animation: none;
-    opacity: 0.34;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
 /* 放松页 · 静轴（纵向光柱缓慢伸缩） */
 @keyframes relax-pillar {
   0%,
@@ -383,19 +310,6 @@ select,
   }
 }
 
-.animate-relax-pillar {
-  transform-origin: center center;
-  animation: relax-pillar 11s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-relax-pillar {
-    animation: none;
-    opacity: 0.72;
-    transform: scaleY(1);
-  }
-}
-
 /* 自然首页闲置收起（D-28，照 iOS）：常用键和齿轮压淡到 0.55、位置不动、仍可点；底栏淡出且不接点击（点那一带落到主画面，等于点空白处叫回界面） */
 .nature-home-bottom-band,
 .nature-home-tools-toggle,
@@ -404,8 +318,7 @@ select,
 }
 
 /* 读经播放坞显示时：对齐 iOS AskTabShell + ParchmentPinnedBottom，整宽贴底铺同一张羊皮底纹 + 顶部细分割线，不用悬浮卡片框 */
-.home-bottom-nav--docked,
-.read-parchment-pinned-bottom {
+.home-bottom-nav--docked {
   background-color: var(--read-parchment-bg-canvas, var(--ab-bg));
   background-image: var(--read-parchment-bg-image);
   background-repeat: no-repeat;
@@ -414,8 +327,7 @@ select,
   border-top: 1px solid var(--ab-read-control-border);
 }
 
-html.dark .home-bottom-nav--docked,
-html.dark .read-parchment-pinned-bottom {
+html.dark .home-bottom-nav--docked {
   background-color: var(--ab-c-ink-900);
   background-image: linear-gradient(
       180deg,
@@ -510,7 +422,6 @@ html[data-app-immersive] {
 }
 
 html[data-app-immersive] .home-bottom-nav,
-html[data-app-immersive] .app-update-notifier,
 html[data-app-immersive] .app-pwa-install-prompt {
   display: none;
 }
@@ -528,13 +439,11 @@ html[data-app-immersive] .app-pwa-install-prompt {
   box-shadow: 0 8px 26px rgb(var(--ab-c-ink-900-rgb) / 0.16);
 }
 
-.home-bottom-nav__bar--scenery,
 .home-bottom-nav__bar--parchment {
   background: var(--ab-c-cream-200);
   border: 1px solid rgb(var(--ab-c-umber-500-rgb) / 0.24);
 }
 
-.dark .home-bottom-nav__bar--scenery,
 .dark .home-bottom-nav__bar--parchment {
   background: var(--ab-c-bark-800);
   border: 1px solid rgb(var(--ab-c-tan-150-rgb) / 0.18);
@@ -585,45 +494,6 @@ html[data-app-immersive] .app-pwa-install-prompt {
   text-shadow: none;
 }
 
-.home-bottom-nav__play-icon {
-  display: block;
-  text-shadow: 0 1px 6px rgb(var(--ab-c-black-rgb) / 0.55), 0 0 1px rgb(var(--ab-c-black-rgb) / 0.8);
-}
-
-.home-bottom-nav__play {
-  display: inline-flex;
-  width: 4rem;
-  height: 4rem;
-  margin-inline: 0.5rem;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  border: 0;
-  /* 中间键不带圆底，和安卓 `ShellTabBar` 一致（Josh 2026-10-01「去」，DECISIONS D-18）；选中只靠图标变黄 */
-  background: transparent;
-  color: var(--ab-c-white);
-  transition: opacity 0.15s ease, transform 0.15s ease;
-}
-
-.home-bottom-nav__play:hover:not(:disabled) {
-  opacity: 0.92;
-}
-
-.home-bottom-nav__play:active:not(:disabled) {
-  transform: scale(0.97);
-  opacity: 0.8;
-}
-
-.home-bottom-nav__play:disabled {
-  opacity: 0.35;
-  pointer-events: none;
-}
-
-.home-bottom-nav__play--active {
-  border-color: transparent;
-}
-
 /** 宽视口兜底：横屏沉浸标记误触时仍保留主导航（与 `useLandscapeNarrow` 上沿一致） */
 @media (min-width: 957px) {
   html[data-nature-landscape-immersive] .home-bottom-nav,
@@ -671,12 +541,7 @@ html[data-app-immersive] .app-pwa-install-prompt {
 
 /* Text-size preferences must not enlarge the fixed navigation geometry (对齐安卓 ShellTabBar.kt: maxWidth 400 / paddingH 12 / tabH 52 / fab 60). */
 .home-bottom-nav__bar { width: min(100%, 400px); height: 60px; gap: 0; padding-inline: 12px; }
-.home-bottom-nav__side { gap: 0; justify-content: space-between; }
-.home-bottom-nav__side--left { padding-right: 0; }
-.home-bottom-nav__side--right { padding-left: 0; }
 .home-bottom-nav__tab { flex: 1 1 0; width: auto; height: 52px; }
-.home-bottom-nav__play { width: 60px; height: 60px; margin-inline: 8px; }
-.read-scripture-dock--surface { background: transparent; border-top: 0; }
 
 /*
  * 暗色兜底（2026-12-02）：组件里手写的深琥珀强调字（text-amber-700 / 800）没配 dark: 变体时，

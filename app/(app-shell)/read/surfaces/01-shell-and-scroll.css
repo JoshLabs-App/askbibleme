@@ -1,6 +1,5 @@
 /* 圣经 /read 与祷告 /prayer 共用：羊皮卷全幅底 + 内层滚动（顶/底缘 mask 渐隐；底缘渐隐区在底栏上方） */
-.read-bible-parchment-shell,
-.read-chapter-shell {
+.read-bible-parchment-shell {
   box-sizing: border-box;
   position: relative;
   isolation: isolate;
@@ -15,8 +14,7 @@
 }
 
 /* 实际滚动区：底缘 mask 渐隐；顶缘在普通 Tab 页保持 0px 锐利标题，仅章页浮动顶栏下渐隐 56px（对齐 iOS/Android ParchmentFadePreset） */
-.read-bible-parchment-scroll,
-.read-chapter-scroll {
+.read-bible-parchment-scroll {
   --read-parchment-edge-fade-top: 0px;
   /* 主 Tab 页：渐隐区整体抬到底栏上方，底栏上沿处正好淡到 0（原先从屏幕最底起算，大半截被实底底栏盖住，底栏上沿仍 57% 不透明＝硬切） */
   --read-parchment-edge-fade-bottom: 72px;
@@ -62,10 +60,6 @@
 }
 
 /* @deprecated 探索/长文已与 shell tab scroll mask 对齐；保留类名避免旧链接失效 */
-.read-bible-parchment-scroll.read-bible-parchment-scroll--explore-prose {
-  --read-parchment-edge-fade-top: 0px;
-  --read-parchment-edge-fade-bottom: 72px;
-}
 
 .read-bible-parchment-scroll--read-home > .read-bible-parchment-column {
   flex: 0 0 auto;
@@ -83,8 +77,7 @@
 }
 
 /* 版心列：字族见 `.read-bible-typography`（与本列同元素叠加） */
-.read-bible-parchment-column,
-.read-chapter-parchment {
+.read-bible-parchment-column {
   --read-parchment-pad-x: max(1.4rem, calc(env(safe-area-inset-left, 0px) + 0.35rem));
   --read-parchment-pad-x-end: max(1.4rem, calc(env(safe-area-inset-right, 0px) + 0.35rem));
   --read-parchment-pad-top: calc(
@@ -97,17 +90,13 @@
 }
 
 @media (min-width: 768px) {
-  .read-bible-parchment-column,
-  .read-chapter-parchment {
+  .read-bible-parchment-column {
     --read-parchment-pad-x: max(1.75rem, calc(env(safe-area-inset-left, 0px) + 0.5rem));
     --read-parchment-pad-x-end: max(1.75rem, calc(env(safe-area-inset-right, 0px) + 0.5rem));
   }
 }
 
 /* 读经章：底栏主导航（iOS 已移除底栏上方快捷操作行） */
-.read-chapter-action-chrome {
-  display: none;
-}
 
 .read-bible-parchment-scroll:has(.read-chapter-header) {
   --read-parchment-edge-fade-top: 56px;
@@ -140,10 +129,6 @@ html[data-plan-play-dock="1"] .read-bible-parchment-scroll {
   --read-parchment-pad-top: calc(
     4.5rem + var(--askbible-safe-top, env(safe-area-inset-top, 0px))
   );
-}
-
-.read-chapter-top-action {
-  filter: drop-shadow(0 1px 6px color-mix(in srgb, var(--ab-c-black) 55%, transparent)) drop-shadow(0 0 1px color-mix(in srgb, var(--ab-c-black) 80%, transparent));
 }
 
 .read-chapter-header {
@@ -227,20 +212,6 @@ html[data-plan-play-dock="1"] .read-bible-parchment-scroll {
   text-align: center;
   color: var(--ab-c-ink-900);
   cursor: pointer;
-}
-
-.read-chapter-ending-divider {
-  width: 100%;
-  height: 1.75rem;
-  margin-bottom: 0.875rem;
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--ab-c-bark-700) 22%, transparent) 0%,
-    color-mix(in srgb, var(--ab-c-bark-700) 14%, transparent) 28%,
-    color-mix(in srgb, var(--ab-c-bark-700) 7%, transparent) 58%,
-    color-mix(in srgb, var(--ab-c-bark-700) 3%, transparent) 82%,
-    transparent 100%
-  );
 }
 
 .read-chapter-spread-after--web-extras {

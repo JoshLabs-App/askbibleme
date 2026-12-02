@@ -71,7 +71,6 @@
   margin-inline: auto;
 }
 
-.bible-catalog-on-parchment .bible-catalog-read-header,
 .bible-catalog-on-parchment .bible-catalog-read-outline,
 .bible-catalog-on-parchment > .bible-catalog-read-end {
   width: 100%;
@@ -110,24 +109,6 @@
 
 .read-bible-parchment-shell .bible-catalog-read-testament--new .bible-catalog-read-testament-body::before {
   background: color-mix(in srgb, var(--ab-c-umber-700) 70%, var(--bc-border) 30%);
-}
-
-.bible-catalog-read-header {
-  text-align: center;
-}
-
-.bible-catalog-read-header .bible-catalog-read-end {
-  margin-top: 0;
-}
-
-.bible-catalog-read-header .bible-catalog-read-h1 {
-  margin: 0.2rem 0 0.75rem;
-  font-size: clamp(1.35rem, 4vw, 1.65rem);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1.28;
-  color: var(--bc-read-book);
-  text-wrap: balance;
 }
 
 .bible-catalog-on-parchment .bible-catalog-read-testament-label-text {
@@ -481,35 +462,6 @@
 }
 
 /* 选章页（/bible-catalog/[bookId]） */
-.bible-catalog-chapters-back {
-  margin: 0 0 0.1rem;
-  padding: 0;
-  font-size: 0.62rem;
-  font-weight: 450;
-  letter-spacing: 0.04em;
-  line-height: 1.25;
-  color: var(--bc-read-faint);
-}
-
-.bible-catalog-chapters-book {
-  margin: 0.15rem 0 0.06rem;
-  padding: 0;
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.22;
-  color: var(--bc-read-book);
-}
-
-.bible-catalog-chapters-range {
-  margin: 0 0 0.42rem;
-  padding: 0;
-  font-size: 0.58rem;
-  font-weight: 400;
-  letter-spacing: 0.06em;
-  line-height: 1.2;
-  color: var(--bc-read-faint);
-}
 
 .bible-catalog-chapters-grid {
   display: grid;

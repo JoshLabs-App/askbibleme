@@ -43,15 +43,6 @@
     display: none;
   }
 
-  .read-chapter-edition-switcher {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 0.5rem;
-    margin: 0 0 0.85rem;
-    flex-wrap: wrap;
-  }
-
   .read-chapter-edition-pill {
     display: inline-flex;
     align-items: center;
@@ -173,7 +164,6 @@
   }
 
   .read-chapter-post-reading-editions--spread .read-chapter-info-edition-disclaimer,
-  .read-chapter-post-reading-editions--spread .read-chapter-info-edition-hero-title,
   .read-chapter-post-reading-editions--spread .read-chapter-info-edition-loading-text {
     max-width: 100%;
   }
@@ -226,11 +216,6 @@
   flex: 1;
   height: 1px;
   background: color-mix(in srgb, var(--ab-c-bark-700) 28%, transparent);
-}
-
-.read-chapter-post-reading-editions-heading-leaf {
-  flex-shrink: 0;
-  color: var(--post-reading-discover);
 }
 
 .dark .read-chapter-post-reading-editions-heading-text {

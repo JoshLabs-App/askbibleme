@@ -64,7 +64,7 @@ function ReadPlansFeaturedPlanCard({ plan, t, locale }: FeaturedCardProps) {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1 text-left">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-semibold tracking-[0.12em] text-amber-800/55 dark:text-stone-500">
+              <span className="text-[10px] font-semibold tracking-[0.12em] text-amber-800/55 dark:text-stone-400">
                 {methodBadge}
               </span>
               {isNtDeep ? (
@@ -85,7 +85,7 @@ function ReadPlansFeaturedPlanCard({ plan, t, locale }: FeaturedCardProps) {
             {blurb ? (
               <p className="mt-2 text-[12px] leading-snug text-amber-900/72 dark:text-stone-400">{blurb}</p>
             ) : null}
-            <p className="mt-2.5 text-[11px] tabular-nums tracking-wide text-amber-800/55 dark:text-stone-500">
+            <p className="mt-2.5 text-[11px] tabular-nums tracking-wide text-amber-800/55 dark:text-stone-400">
               {isTripleLoop
                 ? t("pages.read.tripleLoopPlansMeta")
                 : t("pages.read.ntDeepRepeatPlansMeta")}
@@ -99,7 +99,7 @@ function ReadPlansFeaturedPlanCard({ plan, t, locale }: FeaturedCardProps) {
       {isNtDeep ? (
         // Kept as a sibling of the card `<Link>` (not nested inside it): an `<a>` cannot
         // contain another `<a>` — nesting them here caused a hydration mismatch.
-        <p className="mt-2.5 px-4 text-[11px] leading-relaxed text-amber-800/58 dark:text-stone-500">
+        <p className="mt-2.5 px-4 text-[11px] leading-relaxed text-amber-800/58 dark:text-stone-400">
           {t("pages.read.plansMethodPath2Reference")}{" "}
           <Link href={exploreArticleHref(NT_DEEP_REPEAT_EXPLORE_ARTICLE_SLUG)} className={planLinkClass}>
             {t("pages.read.plansMethodPath2ArticleLink")} →
@@ -120,7 +120,7 @@ export function ReadPlansPageClient({ plans }: ListProps) {
 
   return (
     <div className="read-plans-root mx-auto w-full max-w-lg px-3 pb-10 pt-6 sm:px-4 sm:pt-8">
-      <p className="mb-4 text-[11px] font-medium tracking-[0.12em] text-amber-900/55 dark:text-stone-500">
+      <p className="mb-4 text-[11px] font-medium tracking-[0.12em] text-amber-900/55 dark:text-stone-400">
         <Link
           href="/read"
           className="text-amber-900/72 underline decoration-amber-800/25 underline-offset-[0.2em] hover:text-amber-950 dark:text-stone-400 dark:hover:text-stone-200"
@@ -149,7 +149,7 @@ export function ReadPlansPageClient({ plans }: ListProps) {
 
           {other.length ? (
             <>
-              <p className="mt-6 text-pretty text-[0.85rem] leading-relaxed text-amber-800/60 dark:text-stone-500">
+              <p className="mt-6 text-pretty text-[0.85rem] leading-relaxed text-amber-800/60 dark:text-stone-400">
                 {t("pages.read.plansLeadOther")}
               </p>
               <ul className="mt-3 flex flex-col gap-3 sm:gap-3.5">
@@ -182,7 +182,7 @@ export function ReadPlansPageClient({ plans }: ListProps) {
                                 {stripReadingPlanHtml(p.description)}
                               </p>
                             ) : null}
-                            <p className="mt-2 text-[11px] tabular-nums tracking-wide text-amber-800/55 dark:text-stone-500">
+                            <p className="mt-2 text-[11px] tabular-nums tracking-wide text-amber-800/55 dark:text-stone-400">
                               {t("pages.read.plansMeta", { days: String(p.dayCount), max: String(p.maxReadingsPerDay) })}
                             </p>
                           </div>
@@ -224,7 +224,7 @@ export function ReadPlanDetailClient({ bundle }: DetailProps) {
 
   return (
     <div className="read-plans-root mx-auto w-full max-w-lg px-3 pb-12 pt-6 sm:px-4 sm:pt-8">
-      <p className="mb-4 text-[11px] font-medium tracking-[0.12em] text-amber-900/55 dark:text-stone-500">
+      <p className="mb-4 text-[11px] font-medium tracking-[0.12em] text-amber-900/55 dark:text-stone-400">
         <Link
           href="/read/plans"
           className="text-amber-900/72 underline decoration-amber-800/25 underline-offset-[0.2em] hover:text-amber-950 dark:text-stone-400 dark:hover:text-stone-200"
@@ -253,11 +253,11 @@ export function ReadPlanDetailClient({ bundle }: DetailProps) {
           <p className="mt-4 text-pretty text-[0.875rem] leading-relaxed text-amber-900/80 dark:text-stone-300">{blurb}</p>
         ) : null}
         {strippedDesc ? (
-          <p className="mt-3 text-pretty text-[11px] leading-relaxed text-amber-800/55 dark:text-stone-500" lang="en">
+          <p className="mt-3 text-pretty text-[11px] leading-relaxed text-amber-800/55 dark:text-stone-400" lang="en">
             {strippedDesc}
           </p>
         ) : null}
-        <p className="mt-3 text-[11px] leading-relaxed text-amber-800/55 dark:text-stone-500">{t("pages.read.planDetailHint")}</p>
+        <p className="mt-3 text-[11px] leading-relaxed text-amber-800/55 dark:text-stone-400">{t("pages.read.planDetailHint")}</p>
         <ReadPlanActivateControl planId={bundle.planId} dayCount={bundle.days.length} />
       </header>
 
@@ -291,7 +291,7 @@ export function ReadPlanDetailClient({ bundle }: DetailProps) {
                   >
                     {formatReadingPlanRange(r)}
                   </Link>
-                  <span className="mt-0.5 block text-[11px] text-amber-800/48 dark:text-stone-500" lang="en">
+                  <span className="mt-0.5 block text-[11px] text-amber-800/48 dark:text-stone-400" lang="en">
                     {r.label}
                   </span>
                 </li>

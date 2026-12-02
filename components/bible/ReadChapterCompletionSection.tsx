@@ -267,7 +267,7 @@ function ReadChapterCompletionPlanPanel({
                   type="button"
                   aria-checked={done}
                   role="checkbox"
-                  className="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-md text-[16px] text-amber-950/80"
+                  className="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-md text-[16px] text-amber-950/80 dark:text-amber-200/85"
                   onClick={() => toggleDone(r)}
                 >
                   {done ? (
@@ -281,7 +281,7 @@ function ReadChapterCompletionPlanPanel({
                   className={[
                     "flex min-h-[38px] flex-1 items-center justify-between gap-2 py-1 text-[18px] font-medium leading-snug",
                     done
-                      ? "text-[#6A5B49] line-through dark:text-stone-500"
+                      ? "text-[#6A5B49] line-through dark:text-stone-400"
                       : "text-[#2F2014] dark:text-stone-100",
                   ].join(" ")}
                 >

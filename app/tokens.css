@@ -129,6 +129,15 @@
   --ab-c-paper-50: #FAF5EC;
   --ab-c-paper-25: #FFFBF4;
   --ab-c-paper-100: #F3E9D8;
+  --ab-c-canon-history-dk: #F0A35E;
+  --ab-c-canon-wisdom-dk: #B5C77A;
+  --ab-c-canon-major-dk: #F2899E;
+  --ab-c-canon-minor-dk: #9BB8D6;
+  --ab-c-canon-gospels-dk: #8FB0F5;
+  --ab-c-canon-church-dk: #5FCFC0;
+  --ab-c-canon-pauline-dk: #B99BF5;
+  --ab-c-canon-epistles-dk: #5FD1A6;
+  --ab-c-canon-apoc-dk: #F08A8A;
   --ab-c-ember-rgb: 193 102 11;
   --ab-c-ink-900-rgb: 28 20 16;
   --ab-c-ink-850-rgb: 35 26 18;
@@ -152,6 +161,15 @@
   --ab-c-paper-50-rgb: 250 245 236;
   --ab-c-paper-25-rgb: 255 251 244;
   --ab-c-paper-100-rgb: 243 233 216;
+  --ab-c-canon-history-dk-rgb: 240 163 94;
+  --ab-c-canon-wisdom-dk-rgb: 181 199 122;
+  --ab-c-canon-major-dk-rgb: 242 137 158;
+  --ab-c-canon-minor-dk-rgb: 155 184 214;
+  --ab-c-canon-gospels-dk-rgb: 143 176 245;
+  --ab-c-canon-church-dk-rgb: 95 207 192;
+  --ab-c-canon-pauline-dk-rgb: 185 155 245;
+  --ab-c-canon-epistles-dk-rgb: 95 209 166;
+  --ab-c-canon-apoc-dk-rgb: 240 138 138;
 }
 
 html.dark {

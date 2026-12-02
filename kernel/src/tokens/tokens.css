@@ -13,6 +13,7 @@
   --ab-surface-scrim: rgba(28, 20, 16, 0.46);
   --ab-ink: #1C1410;
   --ab-ink-secondary: #5C4030;
+  --ab-ink-tertiary: #6E5240;
   --ab-ink-muted: rgba(92, 64, 48, 0.72);
   --ab-ink-faint: rgba(92, 64, 48, 0.46);
   --ab-border: rgba(120, 90, 52, 0.24);
@@ -120,6 +121,7 @@ html.dark {
   --ab-surface-scrim: rgba(0, 0, 0, 0.66);
   --ab-ink: #F4EBE1;
   --ab-ink-secondary: #D8C8B4;
+  --ab-ink-tertiary: #B9A896;
   --ab-ink-muted: rgba(216, 200, 180, 0.72);
   --ab-ink-faint: rgba(216, 200, 180, 0.44);
   --ab-border: rgba(220, 198, 166, 0.18);

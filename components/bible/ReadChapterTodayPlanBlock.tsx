@@ -99,17 +99,17 @@ export function ReadChapterTodayPlanBlock({ bookId, chapter }: Props) {
         </p>
       ) : null}
       {isTripleLoop ? (
-        <p className="mt-1 text-[11px] tabular-nums text-amber-800/58 dark:text-stone-500">
+        <p className="mt-1 text-[11px] tabular-nums text-amber-800/58 dark:text-stone-400">
           {t("pages.read.todayPlanDayMeta", { n: String(getReadingPlanDaySinceEpoch()) })}
           <span className="mx-1.5 text-amber-800/35 dark:text-stone-600">·</span>
           {t("pages.read.todayPlanAnchorEaster")}
         </p>
       ) : dayIndex != null ? (
-        <p className="mt-1 text-[11px] tabular-nums text-amber-800/58 dark:text-stone-500">
+        <p className="mt-1 text-[11px] tabular-nums text-amber-800/58 dark:text-stone-400">
           {t("pages.read.todayPlanDayMeta", { n: String(dayIndex + 1) })}
         </p>
       ) : null}
-      <p className="mx-auto mt-2 max-w-[22rem] text-pretty text-[11px] leading-relaxed text-amber-800/62 dark:text-stone-500">
+      <p className="mx-auto mt-2 max-w-[22rem] text-pretty text-[11px] leading-relaxed text-amber-800/62 dark:text-stone-400">
         {t("pages.read.chapterTodayPlanAudioHint")}
       </p>
 

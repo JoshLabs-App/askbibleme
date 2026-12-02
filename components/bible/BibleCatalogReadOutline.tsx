@@ -700,7 +700,7 @@ export function BibleCatalogReadOutline({
                           </span>
                           {totalChapters > 0 ? (
                             <span
-                              className="shrink-0 self-center pl-2 text-[11px] tabular-nums text-amber-800/55 dark:text-stone-500"
+                              className="shrink-0 self-center pl-2 text-[11px] tabular-nums text-amber-800/55 dark:text-stone-400"
                               aria-hidden
                             >
                               {completedChapters}/{totalChapters}

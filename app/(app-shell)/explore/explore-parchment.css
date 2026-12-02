@@ -37,6 +37,11 @@
   color: color-mix(in srgb, currentColor 52%, transparent);
 }
 
+/* 暗底上 52% 只有 3:1 左右，提到 68%（2026-12-02） */
+.dark .prayer-on-parchment .explore-parchment-root .text-muted {
+  color: color-mix(in srgb, currentColor 68%, transparent);
+}
+
 .prayer-on-parchment .explore-parchment-root [class*="decoration-ink"] {
   text-decoration-color: var(--prayer-line-emphasis) !important;
 }

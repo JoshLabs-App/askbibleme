@@ -54,7 +54,7 @@ export function ReadTripleLoopPlanDetailClient() {
 
   return (
     <div className="read-plans-root mx-auto w-full max-w-lg px-3 pb-12 pt-6 sm:px-4 sm:pt-8">
-      <p className="mb-4 text-[11px] font-medium tracking-[0.12em] text-amber-900/55 dark:text-stone-500">
+      <p className="mb-4 text-[11px] font-medium tracking-[0.12em] text-amber-900/55 dark:text-stone-400">
         <Link
           href="/read/plans"
           className="text-amber-900/72 underline decoration-amber-800/25 underline-offset-[0.2em] hover:text-amber-950 dark:text-stone-400 dark:hover:text-stone-200"
@@ -83,7 +83,7 @@ export function ReadTripleLoopPlanDetailClient() {
           <p className="mt-4 text-pretty text-[0.875rem] leading-relaxed text-amber-900/80 dark:text-stone-300">{blurb}</p>
         ) : null}
         <ReadPlanActivateControl planId={TRIPLE_LOOP_PLAN_ID} dayCount={TRIPLE_LOOP_PLAN_DAY_COUNT} />
-        <p className="mt-3 text-pretty text-[11px] leading-relaxed text-amber-800/55 dark:text-stone-500">
+        <p className="mt-3 text-pretty text-[11px] leading-relaxed text-amber-800/55 dark:text-stone-400">
           {t("pages.read.tripleLoopEpochNote")} {t("pages.read.todayPlanDayMeta", { n: String(getReadingPlanDaySinceEpoch()) })}
         </p>
         <p className="mt-2 text-center">
@@ -118,7 +118,7 @@ export function ReadTripleLoopPlanDetailClient() {
             };
             return (
               <li key={track} className="text-[13px] leading-snug">
-                <span className="block text-[11px] font-medium text-amber-800/65 dark:text-stone-500">
+                <span className="block text-[11px] font-medium text-amber-800/65 dark:text-stone-400">
                   {t(TRACK_TITLE_KEY[track])}
                 </span>
                 <Link
@@ -127,7 +127,7 @@ export function ReadTripleLoopPlanDetailClient() {
                 >
                   {formatReadingPlanRange(range, locale)}
                 </Link>
-                <span className="mt-0.5 block text-[11px] text-amber-800/48 dark:text-stone-500">
+                <span className="mt-0.5 block text-[11px] text-amber-800/48 dark:text-stone-400">
                   {t("pages.read.tripleLoopReadingLine", {
                     name: getScriptureBookDisplayName(ptr.bookId, locale),
                     chapter: String(ptr.chapter),

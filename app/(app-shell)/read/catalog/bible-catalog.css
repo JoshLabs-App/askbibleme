@@ -847,7 +847,7 @@ button.bible-catalog-read-book--tap {
 }
 
 .bc-home-testament-tab--old {
-  color: #38486c;
+  color: var(--ab-read-ot-speech);
 }
 
 .bc-home-testament-tab--new {
@@ -859,7 +859,7 @@ button.bible-catalog-read-book--tap {
 }
 
 .bc-home-testament-tab--old.bc-home-testament-tab--active {
-  border-bottom-color: #38486c;
+  border-bottom-color: var(--ab-read-ot-speech);
 }
 
 .bc-home-testament-tab--new.bc-home-testament-tab--active {
@@ -900,7 +900,7 @@ button.bible-catalog-read-book--tap {
 }
 
 .bible-catalog-read-outline--home .bible-catalog-read-testament--old .bible-catalog-read-testament-label-text {
-  color: #38486c;
+  color: var(--ab-read-ot-speech);
 }
 
 .bible-catalog-read-outline--home .bible-catalog-read-testament--new .bible-catalog-read-testament-label-text {
@@ -926,7 +926,7 @@ button.bible-catalog-read-book--tap {
 }
 
 .bible-catalog-read-outline--home .bible-catalog-read-block[data-section-id="canon-torah"] {
-  --bc-section-accent: #38486c;
+  --bc-section-accent: var(--ab-read-ot-speech);
   background: transparent;
 }
 
@@ -1224,3 +1224,20 @@ button.bible-catalog-read-book--tap {
 .bc-home-book-row--compact .bc-home-book-chevron {
   display: none;
 }
+
+/*
+ * 暗色：各分区强调色在暗底上提亮（原色只有 2:1 左右对比度，2026-12-02）。
+ * 读经首页的分区块由 BibleCatalogReadOutline 以 inline style 写入 --bc-section-accent，故用 !important 才能盖住。
+ */
+html.dark .bible-catalog-read-block[data-section-id="canon-torah"][style*="--bc-section-accent"] { --bc-section-accent: var(--ab-read-ot-speech) !important; }
+html.dark .bible-catalog-read-block[data-section-id="canon-history"] { --bc-section-accent: var(--ab-c-canon-history-dk) !important; }
+html.dark .bible-catalog-read-block[data-section-id="canon-wisdom"] { --bc-section-accent: var(--ab-c-canon-wisdom-dk) !important; }
+html.dark .bible-catalog-read-block[data-section-id="canon-major-prophets"] { --bc-section-accent: var(--ab-c-canon-major-dk) !important; }
+html.dark .bible-catalog-read-block[data-section-id="canon-minor-prophets"] { --bc-section-accent: var(--ab-c-canon-minor-dk) !important; }
+html.dark .bible-catalog-read-block[data-section-id="canon-gospels"] { --bc-section-accent: var(--ab-c-canon-gospels-dk); }
+html.dark .bible-catalog-read-outline--home .bible-catalog-read-block[data-section-id="canon-gospels"],
+html.dark .bible-catalog-read-block[data-section-id="canon-gospels"][style*="--bc-section-accent"] { --bc-section-accent: var(--ab-accent) !important; }
+html.dark .bible-catalog-read-block[data-section-id="canon-church-history"] { --bc-section-accent: var(--ab-c-canon-church-dk) !important; }
+html.dark .bible-catalog-read-block[data-section-id="canon-pauline"] { --bc-section-accent: var(--ab-c-canon-pauline-dk) !important; }
+html.dark .bible-catalog-read-block[data-section-id="canon-general-epistles"] { --bc-section-accent: var(--ab-c-canon-epistles-dk) !important; }
+html.dark .bible-catalog-read-block[data-section-id="canon-apocalyptic"] { --bc-section-accent: var(--ab-c-canon-apoc-dk) !important; }

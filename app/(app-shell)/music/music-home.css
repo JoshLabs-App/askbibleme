@@ -485,7 +485,7 @@ html[data-music-home-shell="1"][data-music-bottom-nav-hidden="1"] .music-home-fo
   background: transparent;
   width: 100%;
   cursor: pointer;
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(255, 255, 255, 0.76);
   font-size: 0.875rem;
   font-weight: 400;
   line-height: 1.25;
@@ -515,7 +515,7 @@ html[data-music-home-shell="1"][data-music-bottom-nav-hidden="1"] .music-home-fo
   font-size: 0.75rem;
   line-height: 1.4;
   text-align: center;
-  color: rgba(255, 255, 255, 0.44);
+  color: rgba(255, 255, 255, 0.62);
 }
 
 .music-home-selected-track span {
@@ -561,11 +561,11 @@ html[data-music-home-shell="1"][data-music-bottom-nav-hidden="1"] .music-home-fo
   font-size: 0.6875rem;
   font-variant-numeric: tabular-nums;
   text-align: center;
-  color: rgba(255, 255, 255, 0.38);
+  color: rgba(255, 255, 255, 0.62);
 }
 
 .music-home-time-sep {
-  color: rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.42);
 }
 
 .music-home-progress {

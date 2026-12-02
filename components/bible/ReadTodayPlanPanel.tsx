@@ -123,7 +123,7 @@ export function ReadTodayPlanPlayContent({ plan }: ReadingsProps) {
       <ReadTodayReadingStats yearDay={yearDay} snapshot={snapshot} />
 
       {loading ? (
-        <p className="mt-2 text-[12px] text-amber-900/60 dark:text-stone-500">{t("pages.read.todayPlanLoading")}</p>
+        <p className="mt-2 text-[12px] text-amber-900/60 dark:text-stone-400">{t("pages.read.todayPlanLoading")}</p>
       ) : readings.length ? (
         <>
           <h2 className="read-bible-today-readings-heading">{t("pages.read.todayPlanTitle")}</h2>
@@ -147,7 +147,7 @@ export function ReadTodayPlanPlayContent({ plan }: ReadingsProps) {
           <ReadTodayPlanAheadControls plan={plan} />
         </>
       ) : (
-        <p className="mt-2 text-[13px] text-amber-900/60 dark:text-stone-500">{t("pages.read.todayPlanEmpty")}</p>
+        <p className="mt-2 text-[13px] text-amber-900/60 dark:text-stone-400">{t("pages.read.todayPlanEmpty")}</p>
       )}
     </div>
   );
@@ -193,7 +193,7 @@ export function ReadTodayPlanFooter({ plan, variant = "panel" }: FooterProps) {
         <p
           className={[
             "mt-1.5 text-[12px] tabular-nums tracking-[0.04em]",
-            home ? "" : "text-amber-800/58 dark:text-stone-500",
+            home ? "" : "text-amber-800/58 dark:text-stone-400",
           ].join(" ")}
           style={home ? { color: READ_PARCHMENT_FAINT } : undefined}
         >
@@ -214,7 +214,7 @@ export function ReadTodayPlanFooter({ plan, variant = "panel" }: FooterProps) {
         <p
           className={[
             "mt-1.5 text-[12px] tabular-nums tracking-[0.04em]",
-            home ? "" : "text-amber-800/58 dark:text-stone-500",
+            home ? "" : "text-amber-800/58 dark:text-stone-400",
           ].join(" ")}
           style={home ? { color: READ_PARCHMENT_FAINT } : undefined}
         >

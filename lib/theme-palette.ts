@@ -200,6 +200,16 @@ export const STATIC_PALETTE_TOKENS: Record<string, string> = {
   "--ab-c-paper-50": "#FAF5EC",
   "--ab-c-paper-25": "#FFFBF4",
   "--ab-c-paper-100": "#F3E9D8",
+  /** 书卷目录分区强调色的暗色版（只在 html.dark 下用，2026-12-02） */
+  "--ab-c-canon-history-dk": "#F0A35E",
+  "--ab-c-canon-wisdom-dk": "#B5C77A",
+  "--ab-c-canon-major-dk": "#F2899E",
+  "--ab-c-canon-minor-dk": "#9BB8D6",
+  "--ab-c-canon-gospels-dk": "#8FB0F5",
+  "--ab-c-canon-church-dk": "#5FCFC0",
+  "--ab-c-canon-pauline-dk": "#B99BF5",
+  "--ab-c-canon-epistles-dk": "#5FD1A6",
+  "--ab-c-canon-apoc-dk": "#F08A8A",
 };
 
 /** `--ab-c-ember-rgb: 193 102 11`，供 `rgb(var(--ab-c-ember-rgb) / 0.14)` 与 Tailwind `bg-ab-ember/15` 带透明度使用。 */

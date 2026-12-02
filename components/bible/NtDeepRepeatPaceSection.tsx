@@ -68,7 +68,7 @@ export function NtDeepRepeatPaceSection({ value, onChange, previewStart }: Props
         <p className="mt-2 text-pretty text-[12px] leading-relaxed text-amber-900/78 dark:text-stone-400">
           {t("pages.read.ntDeepRepeatPaceIntro")}
         </p>
-        <p className="mt-2 text-pretty text-[11px] leading-relaxed text-amber-800/58 dark:text-stone-500">
+        <p className="mt-2 text-pretty text-[11px] leading-relaxed text-amber-800/58 dark:text-stone-400">
           {t("pages.read.ntDeepRepeatPaceContinuousNote", {
             days: String(pace),
             nextDay: String(pace + 1),
@@ -92,7 +92,7 @@ export function NtDeepRepeatPaceSection({ value, onChange, previewStart }: Props
             />
             <span className="min-w-0 flex-1 text-[13px] text-amber-950 dark:text-stone-200">
               <span className="font-medium">{t(paceTitleKey(option))}</span>
-              <span className="mt-0.5 block text-[11px] text-amber-800/62 dark:text-stone-500">
+              <span className="mt-0.5 block text-[11px] text-amber-800/62 dark:text-stone-400">
                 {t(paceSummaryKey(option))}
               </span>
             </span>
@@ -100,7 +100,7 @@ export function NtDeepRepeatPaceSection({ value, onChange, previewStart }: Props
         ))}
       </fieldset>
 
-      <p className="text-pretty text-[11px] leading-relaxed text-amber-800/58 dark:text-stone-500">
+      <p className="text-pretty text-[11px] leading-relaxed text-amber-800/58 dark:text-stone-400">
         {t("pages.read.ntDeepRepeatPaceFirstSegmentNote", {
           days: String(firstDays),
           nextDay: String(firstDays + 1),
@@ -114,7 +114,7 @@ export function NtDeepRepeatPaceSection({ value, onChange, previewStart }: Props
         </p>
         <table className="w-full text-left text-[12px]">
           <thead>
-            <tr className="border-b border-amber-900/8 text-[11px] text-amber-800/55 dark:border-stone-600/20 dark:text-stone-500">
+            <tr className="border-b border-amber-900/8 text-[11px] text-amber-800/55 dark:border-stone-600/20 dark:text-stone-400">
               <th className="px-3 py-2 font-medium">{t("pages.read.ntDeepRepeatPaceTimelinePass")}</th>
               <th className="px-3 py-2 font-medium">{t("pages.read.ntDeepRepeatPaceTimelineDuration")}</th>
             </tr>
@@ -135,7 +135,7 @@ export function NtDeepRepeatPaceSection({ value, onChange, previewStart }: Props
             ))}
           </tbody>
         </table>
-        <p className="border-t border-amber-900/8 px-3 py-2 text-[11px] text-amber-800/55 dark:border-stone-600/20 dark:text-stone-500">
+        <p className="border-t border-amber-900/8 px-3 py-2 text-[11px] text-amber-800/55 dark:border-stone-600/20 dark:text-stone-400">
           {t("pages.read.ntDeepRepeatPaceOtNote", {
             years: timeline.otPassApproxYears.toFixed(1),
           })}

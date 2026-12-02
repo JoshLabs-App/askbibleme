@@ -1,3 +1,18 @@
+/* 读经规划页局部配色：明暗两套（暗色下深棕字压深底看不清，2026-12-02） */
+:root {
+  --rp-ink-rgb: var(--ab-c-ink-800-rgb);
+  --rp-brown-rgb: 77 53 34;
+  --rp-card-rgb: var(--ab-c-paper-25-rgb);
+  --rp-selected-rgb: 255 236 191;
+}
+
+html.dark {
+  --rp-ink-rgb: 244 235 225;
+  --rp-brown-rgb: 216 200 180;
+  --rp-card-rgb: 44 36 29;
+  --rp-selected-rgb: 82 60 26;
+}
+
 .reading-planner-flow {
   min-height: 100%;
   background: transparent;
@@ -33,7 +48,7 @@
   background: transparent;
   padding: 0.25rem;
   font-size: 1.0625rem;
-  color: rgba(77, 53, 34, 0.88);
+  color: rgb(var(--rp-brown-rgb) / 0.88);
 }
 
 .reading-planner-flow__back {
@@ -46,7 +61,7 @@
   font-size: 1.125rem;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: #4d3522;
+  color: rgb(var(--rp-brown-rgb));
 }
 
 .reading-planner-flow__brand-line {
@@ -60,7 +75,7 @@
   margin-top: 0.75rem;
   text-align: center;
   font-size: 0.8125rem;
-  color: rgba(77, 53, 34, 0.76);
+  color: rgb(var(--rp-brown-rgb) / 0.76);
 }
 
 .reading-planner-flow__dots {
@@ -124,7 +139,7 @@
   background: transparent;
   font-size: 0.875rem;
   font-weight: 600;
-  color: rgba(77, 53, 34, 0.72);
+  color: rgb(var(--rp-brown-rgb) / 0.72);
   text-decoration: underline;
 }
 
@@ -134,7 +149,7 @@
   line-height: 2.25rem;
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: var(--ab-c-ink-800);
+  color: rgb(var(--rp-ink-rgb));
 }
 
 .reading-planner-title--step2 {
@@ -148,7 +163,7 @@
   text-align: center;
   font-size: 0.875rem;
   line-height: 1.375rem;
-  color: rgb(var(--ab-c-ink-800-rgb) / 0.74);
+  color: rgb(var(--rp-ink-rgb) / 0.74);
 }
 
 .reading-planner-card-list {
@@ -166,7 +181,7 @@
   gap: 0.625rem;
   border-radius: 1.125rem;
   border: 1px solid rgba(120, 53, 15, 0.2);
-  background: rgb(var(--ab-c-paper-25-rgb) / 0.88);
+  background: rgb(var(--rp-card-rgb) / 0.88);
   padding: 0.75rem;
 }
 
@@ -185,7 +200,7 @@
   font-size: 1rem;
   line-height: 1.375rem;
   font-weight: 600;
-  color: var(--ab-c-ink-800);
+  color: rgb(var(--rp-ink-rgb));
 }
 
 .reading-planner-card__desc {
@@ -193,7 +208,7 @@
   white-space: pre-line;
   font-size: 0.875rem;
   line-height: 1.3125rem;
-  color: rgb(var(--ab-c-ink-800-rgb) / 0.76);
+  color: rgb(var(--rp-ink-rgb) / 0.76);
 }
 
 .reading-planner-learn-more {
@@ -202,7 +217,7 @@
   text-align: center;
   font-size: 0.8125rem;
   line-height: 1.25rem;
-  color: rgba(77, 53, 34, 0.82);
+  color: rgb(var(--rp-brown-rgb) / 0.82);
   text-decoration: underline;
 }
 
@@ -224,7 +239,7 @@
 .reading-planner-section-label--muted {
   font-weight: 600;
   letter-spacing: 0.1em;
-  color: rgba(77, 53, 34, 0.55);
+  color: rgb(var(--rp-brown-rgb) / 0.55);
 }
 
 .reading-planner-pace-list {
@@ -239,7 +254,7 @@
   width: 100%;
   border-radius: 1.125rem;
   border: 1px solid rgba(120, 53, 15, 0.2);
-  background: rgb(var(--ab-c-paper-25-rgb) / 0.92);
+  background: rgb(var(--rp-card-rgb) / 0.92);
   padding: 0.875rem 2.75rem 0.875rem 0.875rem;
   text-align: left;
 }
@@ -247,7 +262,7 @@
 .reading-planner-pace-card--selected {
   border-width: 2px;
   border-color: rgb(var(--ab-c-gold-rgb) / 0.92);
-  background: rgba(255, 236, 191, 0.94);
+  background: rgb(var(--rp-selected-rgb) / 0.94);
 }
 
 .reading-planner-pace-card__header {
@@ -261,7 +276,7 @@
   font-size: 1.125rem;
   line-height: 1.5rem;
   font-weight: 700;
-  color: var(--ab-c-ink-800);
+  color: rgb(var(--rp-ink-rgb));
 }
 
 .reading-planner-pace-card__badge {
@@ -270,14 +285,14 @@
   padding: 0.1875rem 0.5rem;
   font-size: 0.6875rem;
   font-weight: 600;
-  color: rgba(77, 53, 34, 0.88);
+  color: rgb(var(--rp-brown-rgb) / 0.88);
 }
 
 .reading-planner-pace-card__body {
   margin-top: 0.5rem;
   font-size: 0.8125rem;
   line-height: 1.25rem;
-  color: rgb(var(--ab-c-ink-800-rgb) / 0.8);
+  color: rgb(var(--rp-ink-rgb) / 0.8);
 }
 
 .reading-planner-pace-card__reference {
@@ -285,7 +300,7 @@
   margin-top: 0.5rem;
   font-size: 0.75rem;
   line-height: 1.125rem;
-  color: rgba(77, 53, 34, 0.72);
+  color: rgb(var(--rp-brown-rgb) / 0.72);
   text-decoration: underline;
 }
 
@@ -313,7 +328,7 @@
   padding: 0;
   font-size: 0.875rem;
   font-weight: 600;
-  color: rgba(77, 53, 34, 0.78);
+  color: rgb(var(--rp-brown-rgb) / 0.78);
   text-align: left;
 }
 
@@ -321,7 +336,7 @@
   margin-top: 0.375rem;
   font-size: 0.75rem;
   line-height: 1.125rem;
-  color: rgba(77, 53, 34, 0.58);
+  color: rgb(var(--rp-brown-rgb) / 0.58);
 }
 
 .reading-planner-other__list {
@@ -340,14 +355,14 @@
   gap: 0.5rem;
   border-radius: 0.75rem;
   border: 1px solid rgba(120, 53, 15, 0.14);
-  background: rgb(var(--ab-c-paper-25-rgb) / 0.55);
+  background: rgb(var(--rp-card-rgb) / 0.55);
   padding: 0.625rem;
   text-align: left;
 }
 
 .reading-planner-other__row--selected {
   border-color: rgb(var(--ab-c-gold-rgb) / 0.65);
-  background: rgba(255, 236, 191, 0.4);
+  background: rgb(var(--rp-selected-rgb) / 0.4);
 }
 
 .reading-planner-other__row-text {
@@ -357,20 +372,20 @@
 .reading-planner-other__row-title {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: rgb(var(--ab-c-ink-800-rgb) / 0.88);
+  color: rgb(var(--rp-ink-rgb) / 0.88);
 }
 
 .reading-planner-other__row-meta {
   margin-top: 0.125rem;
   font-size: 0.6875rem;
-  color: rgba(77, 53, 34, 0.55);
+  color: rgb(var(--rp-brown-rgb) / 0.55);
 }
 
 .reading-planner-other__row-blurb {
   margin-top: 0.25rem;
   font-size: 0.6875rem;
   line-height: 1rem;
-  color: rgba(77, 53, 34, 0.58);
+  color: rgb(var(--rp-brown-rgb) / 0.58);
 }
 
 .reading-planner-start-day {
@@ -382,14 +397,14 @@
 .reading-planner-start-day__title {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--ab-c-ink-800);
+  color: rgb(var(--rp-ink-rgb));
 }
 
 .reading-planner-start-day__hint {
   margin-top: 0.375rem;
   font-size: 0.6875rem;
   line-height: 1rem;
-  color: rgba(77, 53, 34, 0.58);
+  color: rgb(var(--rp-brown-rgb) / 0.58);
 }
 
 .reading-planner-start-day__row {
@@ -408,7 +423,7 @@
   justify-content: center;
   border-radius: 9999px;
   border: 1px solid rgba(120, 53, 15, 0.2);
-  background: rgb(var(--ab-c-paper-25-rgb) / 0.92);
+  background: rgb(var(--rp-card-rgb) / 0.92);
 }
 
 .reading-planner-start-day__step:disabled {
@@ -426,7 +441,7 @@
 .reading-planner-start-day__prefix {
   font-size: 0.875rem;
   font-weight: 600;
-  color: rgba(77, 53, 34, 0.58);
+  color: rgb(var(--rp-brown-rgb) / 0.58);
 }
 
 .reading-planner-start-day__input {
@@ -438,5 +453,5 @@
   text-align: center;
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--ab-c-ink-800);
+  color: rgb(var(--rp-ink-rgb));
 }

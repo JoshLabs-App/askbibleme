@@ -34,7 +34,7 @@ export function ReadCatalogStandaloneClient() {
               />
             </div>
           ) : (
-            <p className="mt-3 text-center text-[14px] leading-relaxed text-amber-900/62 dark:text-stone-500">
+            <p className="mt-3 text-center text-[14px] leading-relaxed text-amber-900/62 dark:text-stone-400">
               {t("pages.read.catalogOutlineCta")}
             </p>
           )}

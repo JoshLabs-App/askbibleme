@@ -677,3 +677,12 @@ html[data-app-immersive] .app-pwa-install-prompt {
 .home-bottom-nav__tab { flex: 1 1 0; width: auto; height: 52px; }
 .home-bottom-nav__play { width: 60px; height: 60px; margin-inline: 8px; }
 .read-scripture-dock--surface { background: transparent; border-top: 0; }
+
+/*
+ * 暗色兜底（2026-12-02）：组件里手写的深琥珀强调字（text-amber-700 / 800）没配 dark: 变体时，
+ * 压在暗底上只有 2:1 左右对比度看不清。这里统一提亮到暗色强调墨；已写 dark:text-* 的元素不受影响。
+ */
+html.dark [class*="text-amber-700"]:not([class*="dark:text-"]),
+html.dark [class*="text-amber-800"]:not([class*="dark:text-"]) {
+  color: var(--ab-accent-ink);
+}

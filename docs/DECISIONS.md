@@ -1719,3 +1719,14 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
 - **决定了什么**：`workers/askbible-edge/src/index.js` 新增 `CORS_PUBLIC_READ_PREFIXES`（`/scripture/ /xrefs/ /data/ /read/companion/ /read/info-edition/ /verse-timings/`），这些静态 JSON 一律带 `Access-Control-Allow-Origin: *`；`workers/askbible-edge/test/edge.test.mjs` 读 `kernel/src/shims/native-api-shim.ts` 的原生转发清单逐条对拍，漏一条测试就红。
 - **为什么**：JOSHUA「圣经页，陪你探索 听到 查到 手机这些还是打不开」。实测网页版三块都正常；App 壳里垫片把这些请求转到 askbible.me，但 Worker 只给 `/scripture/ /xrefs/ /data/` 发了 CORS 头，查到 / 听到卡（`/read/companion/`）和本地库未下载时的陪你探索（`/read/info-edition/`）被 WebView 拦下，内容空白。服务端修复，不用发新版 App。外链跳转（点「去查到看完整讲义」等）仍按 O-39：安卓 1.0.72 已修，iOS 等下一版。
 - **日期**：2026-12-02
+
+## D-275 暗色模式看不清：按扫描结果逐处补暗色（2026-12-02）
+- **决定了什么**（JOSHUA「暗黑模式下，很多看不清楚」）：用脚本在暗色下逐页扫 25 个路由（390 / 1280 宽），算每段文字与实际底色的对比度，低于 4.5（大字 3）的按来源修：
+  - `app/globals.css`：`html.dark` 下没配 `dark:text-*` 的 `text-amber-700/800` 统一改用 `--ab-accent-ink`（信经、窄门、年日、祷告等探索长文的编号 / 小标题 / 链接，原来 2:1）。
+  - 书卷目录分区色（律法书、大先知书、保罗书信、启示录等标题与书号徽章）：暗色提亮版收进色板 `--ab-c-canon-*-dk`；读经首页这些色由 `BibleCatalogReadOutline` 写在 inline style，所以暗色规则带 `!important`、只针对带 inline 色的块。旧约蓝统一走已有令牌 `--ab-read-ot-speech`。
+  - `lib/read/read-parchment-accents.ts`：读经首页经文轮播、今日计划的 inline 文字色改成令牌变量（新增 `--ab-ink-tertiary`），浅色值不变。
+  - 读经规划页 `reading-planner.css` 换成局部变量 `--rp-*`，`html.dark` 下切暗色；引导页 `OnboardingDevotionIntro` 补 `dark:` 底色 / 文字（原来暗色下浅字压浅卡片）。
+  - 读经计划页 `dark:text-stone-500` → `stone-400`（12 个文件）；音乐页队列 / 时间字提亮；探索长文 `.text-muted` 暗色 52% → 68%；章末打卡勾 `dark:text-amber-200/85`。
+- **为什么**：主令牌（`--ab-*`）本身明暗都齐，问题出在组件里手写的深色字 / 浅色底没配暗色版。修前首屏扫出三百多处低对比（含背景图 / 视频上的误报），修后只剩 O-45 列的几处。浅色模式所有值不变。
+- **以后**：新写组件用 `text-amber-7xx/8xx` 时自己配 `dark:text-*`；inline style 的颜色用 `var(--ab-*)`，别写死 hex。
+- **日期**：2026-12-02

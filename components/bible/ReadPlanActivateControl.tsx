@@ -161,7 +161,7 @@ export function ReadPlanActivateControl({ planId, dayCount }: Props) {
             />
             <span>
               <span className="font-medium">{t("pages.read.planAnchorFromToday")}</span>
-              <span className="mt-0.5 block text-[11px] text-amber-800/62 dark:text-stone-500">
+              <span className="mt-0.5 block text-[11px] text-amber-800/62 dark:text-stone-400">
                 {t("pages.read.planAnchorFromTodayHint")}
               </span>
             </span>
@@ -176,7 +176,7 @@ export function ReadPlanActivateControl({ planId, dayCount }: Props) {
             />
             <span>
               <span className="font-medium">{t("pages.read.planAnchorJan1")}</span>
-              <span className="mt-0.5 block text-[11px] text-amber-800/62 dark:text-stone-500">
+              <span className="mt-0.5 block text-[11px] text-amber-800/62 dark:text-stone-400">
                 {t("pages.read.planAnchorJan1Hint")}
               </span>
             </span>
@@ -206,14 +206,14 @@ export function ReadPlanActivateControl({ planId, dayCount }: Props) {
           </button>
         ) : null}
         {isActive && todayDayIndex != null ? (
-          <span className="text-[11px] text-amber-800/55 dark:text-stone-500">
+          <span className="text-[11px] text-amber-800/55 dark:text-stone-400">
             {t("pages.read.planActivateCurrentDay", { n: String(todayDayIndex) })}
           </span>
         ) : null}
       </div>
 
       {isActive ? (
-        <p className="mt-3 text-[11px] text-amber-800/55 dark:text-stone-500">
+        <p className="mt-3 text-[11px] text-amber-800/55 dark:text-stone-400">
           <Link href={readPlanPlayHref()} className="underline decoration-amber-800/25 underline-offset-[0.15em]">
             {t("pages.read.todayPlanSeeHome")}
           </Link>

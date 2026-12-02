@@ -72,7 +72,7 @@ export function ReadNtDeepRepeatPlanDetailClient() {
 
   return (
     <div className="read-plans-root mx-auto w-full max-w-lg px-3 pb-12 pt-6 sm:px-4 sm:pt-8">
-      <p className="mb-4 text-[11px] font-medium tracking-[0.12em] text-amber-900/55 dark:text-stone-500">
+      <p className="mb-4 text-[11px] font-medium tracking-[0.12em] text-amber-900/55 dark:text-stone-400">
         <Link
           href="/read/plans"
           className="text-amber-900/72 underline decoration-amber-800/25 underline-offset-[0.2em] hover:text-amber-950 dark:text-stone-400 dark:hover:text-stone-200"
@@ -101,7 +101,7 @@ export function ReadNtDeepRepeatPlanDetailClient() {
           <p className="mt-4 text-pretty text-[0.875rem] leading-relaxed text-amber-900/80 dark:text-stone-300">{blurb}</p>
         ) : null}
         <ReadPlanActivateControl planId={NT_DEEP_REPEAT_PLAN_ID} dayCount={NT_DEEP_REPEAT_PLAN_DAY_COUNT} />
-        <p className="mt-3 text-pretty text-[11px] leading-relaxed text-amber-800/55 dark:text-stone-500">
+        <p className="mt-3 text-pretty text-[11px] leading-relaxed text-amber-800/55 dark:text-stone-400">
           {t("pages.read.ntDeepRepeatStartNote")}{" "}
           {t("pages.read.todayPlanDayMeta", { n: String(planDay) })}
         </p>
@@ -151,7 +151,7 @@ export function ReadNtDeepRepeatPlanDetailClient() {
         <ul className="mt-4 flex flex-col gap-3 border-l border-amber-900/12 pl-3 dark:border-stone-600/30">
           {ntSegment ? (
             <li className="text-[13px] leading-snug">
-              <span className="block text-[11px] font-medium text-amber-800/65 dark:text-stone-500">
+              <span className="block text-[11px] font-medium text-amber-800/65 dark:text-stone-400">
                 {t("pages.read.ntDeepRepeatTrackNt")}
               </span>
               {ntSegment.ranges.map((range) => (
@@ -169,7 +169,7 @@ export function ReadNtDeepRepeatPlanDetailClient() {
                   })}
                 </Link>
               ))}
-              <span className="mt-0.5 block text-[11px] text-amber-800/48 dark:text-stone-500">
+              <span className="mt-0.5 block text-[11px] text-amber-800/48 dark:text-stone-400">
                 {t("pages.read.ntDeepRepeatStageCurrent", {
                   day: String(progress.dayInSegment),
                   total: String(segmentTotal),
@@ -178,7 +178,7 @@ export function ReadNtDeepRepeatPlanDetailClient() {
             </li>
           ) : null}
           <li className="text-[13px] leading-snug">
-            <span className="block text-[11px] font-medium text-amber-800/65 dark:text-stone-500">
+            <span className="block text-[11px] font-medium text-amber-800/65 dark:text-stone-400">
               {t("pages.read.ntDeepRepeatTrackOt")}
             </span>
             <Link
@@ -225,7 +225,7 @@ export function ReadNtDeepRepeatPlanDetailClient() {
               >
                 <span
                   className={`w-14 shrink-0 pt-0.5 text-[11px] font-semibold tabular-nums ${
-                    isCurrent ? "text-amber-950 dark:text-stone-100" : "text-amber-800/55 dark:text-stone-500"
+                    isCurrent ? "text-amber-950 dark:text-stone-100" : "text-amber-800/55 dark:text-stone-400"
                   }`}
                 >
                   {t("pages.read.ntDeepRepeatStageLabel", { n: String(index + 1) })}
@@ -244,7 +244,7 @@ export function ReadNtDeepRepeatPlanDetailClient() {
                     </span>
                   )}
                   {isCurrent ? (
-                    <p className="mt-0.5 text-[11px] text-amber-800/55 dark:text-stone-500">
+                    <p className="mt-0.5 text-[11px] text-amber-800/55 dark:text-stone-400">
                       {t("pages.read.ntDeepRepeatStageCurrent", {
                         day: String(progress.dayInSegment),
                         total: String(segmentTotal),

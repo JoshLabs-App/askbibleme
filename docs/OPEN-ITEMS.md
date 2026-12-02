@@ -8,7 +8,8 @@
 ### O-39 原生壳外链修复要等下一版 iOS / 安卓才到用户手里（2026-12-01）
 - **现状**：D-270 ③ 已改 iOS `AppPackWebView.swift`、Android `NativeMediaBridge.kt`，两端编译通过，**未装机实测、未发版**。网页端与热更部分（标题、设置入口、`b/c` 参数）已随 `npm run ship` 上线。
 - **影响**：在这之前，原生 App 里「更多 App」「章末 听到 / 查到」等外链：iOS 点了无反应，安卓会在 App 内整页跳走（按返回键可回）。iOS 1.1.13 正在审核中。
-- **需要 JOSHUA 决定**：何时发原生版。推荐：iOS 等 1.1.13 过审后随下一版一起提审；安卓可以现在单独发 1.0.72（跑 `python3 ~/bin/deploy_android.py`）。
+- **安卓已发 2026-12-01**（JOSHUA「发安卓 1.0.72」）：1.0.72 (270) 已传 Play production（`fastlane supply`，中英更新说明 `store/android-play-metadata/*/changelogs/270.txt`），官网 APK 14.3 MB 与 `version.json` 已更新。
+- **剩 iOS**：等 1.1.13 过审后随下一版一起提审（代理按此执行，不需再决定）。
 
 ### O-40 二级页没有统一的「返回 + 标题」顶栏（2026-12-01）
 - **现状**：`lib/shell/shell-primary-route.ts` 白名单之外的页面（/read/plan-play、/explore/figures、/explore/achievements、文章页）没有顶栏菜单也没有返回键，只能靠底栏。顶栏显示规则散在 `ShellTemplateChromeLayout.tsx` 三处路径判断里。

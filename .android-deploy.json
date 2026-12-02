@@ -1,7 +1,7 @@
 {
   "_note": "android_dir 相对于此文件所在目录（01AskBible/）",
   "app_name": "AskBible.me",
-  "version": "1.0.71",
+  "version": "1.0.72",
   "max_apk_mb": 18,
   "apk_prefix": "AskBible",
   "bucket": "askbible-media",
@@ -15,10 +15,11 @@
   "min_android": "Android 8.0+",
   "gradle_task": "assembleWeb",
   "apk_rel_path": "app/build/outputs/apk/web/app-web.apk",
-  "notes": "登录更省事：在邮件里点「确认登录」，再点和屏幕上一样的数字即可自动登进；登录统一只用邮箱。",
+  "notes": "App 里的外部链接（听到、查到、更多 App）改为直接用手机浏览器或对应 App 打开；章末「陪你探索」与交叉引用离线也能显示。",
   "changelog": [
-    "邮件里点「确认登录」+ 选对屏幕上的数字，自动登进；6 位验证码照旧可用",
-    "登录统一只用邮箱，原账号用同一邮箱登录即可"
+    "点「听到 / 查到 / 更多 App」等外部链接，直接交给手机浏览器或对应 App 打开，不再把 App 页面换掉",
+    "章末「陪你探索」「查找资料」与交叉引用改从手机本地读取，离线也能显示",
+    "页面标题统一，设置只留左上角菜单一处"
   ],
   "intro": "安静地读经、听读，在圣经全景中认识书卷与经文脉络。",
   "icon_image": "apps/askbible-ios/AskBible/Assets.xcassets/AppIcon.appiconset/App-Icon-1024x1024@1x.png"

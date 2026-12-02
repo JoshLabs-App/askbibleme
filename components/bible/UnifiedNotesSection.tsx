@@ -185,7 +185,7 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
       </div>
 
       {/* 四色古籍颜料筛选：只放色点，名字放读屏标签，一行放下（JOSHUA「这里一行就好，不需要写色彩名」） */}
-      <div className="flex items-center gap-2 pb-1">
+      <div className="grid grid-cols-5 gap-2 pb-1">
         {filters.map((f) => {
           const active = selectedHex === f.hex;
           return (
@@ -199,15 +199,15 @@ export function UnifiedNotesSection({ limit }: { limit?: number }) {
               style={f.hex ? { backgroundColor: f.hex } : undefined}
               className={
                 f.hex
-                  ? // 色块整块填色、平分剩余宽度；选中加一圈墨色描边（JOSHUA「4 个色直接填满就好」）
+                  ? // 「全部」与四个色块五等分一行、同样大小；色块整块填色；选中加一圈墨色描边（JOSHUA「4 个色直接填满就好」）
                     [
-                      "h-9 min-w-0 flex-1 rounded-full border-0 transition",
+                      "h-9 min-w-0 rounded-full border-0 transition",
                       active
                         ? "ring-2 ring-[var(--ab-ink)] ring-offset-2 ring-offset-[var(--ab-surface)]"
                         : "",
                     ].join(" ")
                   : [
-                      "inline-flex h-9 shrink-0 items-center justify-center rounded-full border px-3.5 text-[12.5px] font-semibold transition",
+                      "inline-flex h-9 min-w-0 items-center justify-center rounded-full border text-[12.5px] font-semibold transition",
                       active
                         ? "border-[var(--ab-c-bark-800)] bg-[var(--ab-c-bark-800)] text-[var(--ab-c-paper-50)] dark:border-[var(--ab-c-cream-200)] dark:bg-[var(--ab-c-cream-200)] dark:text-ab-ink-900"
                         : "border-[var(--ab-c-tan-200)] bg-ab-paper-50/85 text-[var(--ab-c-bark-800)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800 dark:text-[var(--ab-c-cream-200)]",

@@ -231,8 +231,16 @@ struct RootView: View {
         }
     }
 
-    /// 上一章：本卷第 1 章时跨到上一卷末章；创世记 1 章不动
+    /// 上一章：计划流里退回队列上一章（不改已读）；否则本卷第 1 章时跨到上一卷末章，创世记 1 章不动
     private func skipToPrevChapter() {
+        if planFlowActive {
+            let prev = planQueueIndex - 1
+            guard prev >= 0, prev < planQueue.count else { return }
+            planQueueIndex = prev
+            if planFlowHost == .listen, openedChapter == nil { listenPlanChapter(planQueue[prev], autoPlay: true) }
+            else { openPlanChapter(planQueue[prev], autoPlay: true) }
+            return
+        }
         guard let cur = audioTarget else { return }
         var book = cur.book
         var chapter = cur.chapter - 1
@@ -462,6 +470,11 @@ struct RootView: View {
         planPlay(at: planActiveIndex)
     }
 
+    private func planPrev() {
+        if planFlowActive { skipToPrevChapter(); return }
+        planCursor = min(max(0, planPageQueue.count - 1), max(0, planCursor - 1))
+    }
+
     private func planNext() {
         if planFlowActive { skipToNextChapter(); return }
         planCursor = min(max(0, planPageQueue.count - 1), planCursor + 1)
@@ -686,12 +699,8 @@ struct RootView: View {
                     PlaybackDock(
                         audio: audio,
                         available: planActiveAudioAvailable,
-                        onSearch: {
-                            let q = planPageQueue
-                            searchRef = q.indices.contains(planActiveIndex) ? SearchChapterRef(bookId: q[planActiveIndex].bookId, chapter: q[planActiveIndex].chapter) : nil
-                            showSearch = true
-                        },
                         onSkipNext: planNext,
+                        onSkipPrev: planPrev,
                         onToggle: planTogglePlay
                     )
                 }

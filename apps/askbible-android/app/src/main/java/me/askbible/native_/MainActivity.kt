@@ -538,9 +538,17 @@ private fun RootScreen() {
         }
     }
     val currentSkipNext = androidx.compose.runtime.rememberUpdatedState(skipNext)
-    // 上一章：本卷第 1 章时跨到上一卷末章；创世记 1 章不动
-    val skipPrev: () -> Unit = {
+    // 上一章：计划流里退回队列上一章（不改已读）；否则本卷第 1 章时跨到上一卷末章，创世记 1 章不动
+    val skipPrev: () -> Unit = skipPrev@{
         val b = openedBook
+        if (planFlowActive) {
+            val prev = planQueueIndex - 1
+            if (prev >= 0) {
+                planQueueIndex = prev
+                if (planFlowListen && b == null) listenPlanChapter(planQueue[prev], true) else openPlanChapter(planQueue[prev], true)
+            }
+            return@skipPrev
+        }
         val cur = b ?: listenBook
         val at = if (b != null) chapter else listenChapter
         if (cur != null) {
@@ -819,6 +827,9 @@ private fun RootScreen() {
     fun planNext() {
         if (planFlowActive) skipNext() else planCursor = (planCursor + 1).coerceIn(0, maxOf(0, planPageQueue.size - 1))
     }
+    fun planPrev() {
+        if (planFlowActive) skipPrev() else planCursor = (planCursor - 1).coerceIn(0, maxOf(0, planPageQueue.size - 1))
+    }
 
     Box(Modifier.fillMaxSize()) {
         val stateKey = if (tab == ShellTab.HOME || tab == ShellTab.MUSIC) tab.name else "KERNEL_HOST"
@@ -983,12 +994,12 @@ private fun RootScreen() {
                                onOpen = { devotional.currentKey?.let { md -> devotionalDate = me.askbible.native_.data.SolidJoys.dateForKey(md) }; planRoute = "devotional" })
                 Spacer(Modifier.height(ShellMetrics.tabBarDockGap.dp))
             } else if (showPlanDock) {
-                // 播放页的坞：左键是经文搜索（带当前章上下文）；播放键没建池时从选中章起播
+                // 播放页的坞：左键是上一章（D-287）；播放键没建池时从选中章起播
                 PlaybackDock(
                     audio = audio,
                     available = planActiveAudioAvailable,
-                    onSearch = { searchRef = planPageQueue.getOrNull(planActiveIndex)?.let { SearchChapterRef(it.bookId, it.chapter) }; showSearch = true },
                     onSkipNext = { planNext() },
+                    onSkipPrev = { planPrev() },
                     onToggle = { planTogglePlay() },
                 )
                 Spacer(Modifier.height(ShellMetrics.tabBarDockGap.dp))

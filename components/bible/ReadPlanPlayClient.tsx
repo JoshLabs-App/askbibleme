@@ -367,6 +367,15 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
     }
   }, [activeIndex, isPreparing, isScripturePlaying, playAtIndex, queue.length]);
 
+  const onPrev = useCallback(async () => {
+    if (queue.length === 0) return;
+    const prevIndex = Math.max(0, activeIndex - 1);
+    setCursor(prevIndex);
+    if (isScripturePlaying || isPreparing) {
+      await playAtIndex(prevIndex);
+    }
+  }, [activeIndex, isPreparing, isScripturePlaying, playAtIndex, queue.length]);
+
   const onSelectCalendarAhead = useCallback((ahead: number) => {
     setViewAhead(ahead);
     setCursor(0);
@@ -748,9 +757,9 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
             loopMode={loopMode}
             onTogglePlay={() => void onTogglePlay()}
             onNext={() => void onNext()}
-            onRead={() => router.push("/read/search")}
-            readIconName="search"
-            readAccessibilityLabel={t("pages.read.chapterChromeSearch")}
+            onRead={() => void onPrev()}
+            readIconName="skip-previous"
+            readAccessibilityLabel={t("pages.read.planPlayPrevChapter")}
             onCycleRate={() => setScripturePlaybackRate(nextScripturePlaybackRate(scripturePlaybackRate))}
             onCycleLoop={() => {
               const next =

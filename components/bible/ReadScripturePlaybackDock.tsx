@@ -126,7 +126,7 @@ export function ReadScripturePlaybackDock({
     <div
       data-shell-swipe-nav-exclude
       className={[
-        "read-scripture-dock pointer-events-auto w-full min-w-0 max-w-[min(100%,var(--read-parchment-column-max,28rem))] px-5 pt-1 pb-0.5 text-[var(--ab-ink)]",
+        "read-scripture-dock pointer-events-auto w-full min-w-0 max-w-[min(100%,var(--read-parchment-column-max,28rem))] border-t-[0.5px] border-[var(--ab-border)] px-1 pt-1 pb-0.5 text-[var(--ab-ink)]",
         className,
       ]
         .filter(Boolean)
@@ -138,7 +138,8 @@ export function ReadScripturePlaybackDock({
           {firstTimeLabel}
         </p>
       ) : null}
-      {/* 进度行：对齐 iOS PlaybackDock.swift（左时间 · 3px 细进度轨 44px 触控高 · 右总时长） */}
+      {/* 进度行：对齐 iOS PlaybackDock.swift（左时间 · 3px 细进度轨 44px 触控高 · 右总时长）。
+          外层 .home-bottom-nav 已有 px-4，这里 px-1 + 行内 px-1 = 离屏边 24，与 iOS dockPaddingH 20 + 4 一致（D-283） */}
       <div className="flex min-h-[23px] items-center gap-2 px-1 pb-0.5 text-[12px] font-medium tabular-nums text-[var(--ab-ink-secondary)]">
         <span className="min-w-[36px] shrink-0">{formatClock(currentSec)}</span>
 
@@ -184,7 +185,7 @@ export function ReadScripturePlaybackDock({
             }
           }}
           className={[
-            "flex h-9 flex-1 items-center",
+            "flex h-11 flex-1 items-center",
             durOk ? "cursor-pointer touch-none" : "cursor-default",
           ].join(" ")}
         >
@@ -217,7 +218,7 @@ export function ReadScripturePlaybackDock({
           <div className="h-12 w-12 shrink-0" aria-hidden />
         )}
 
-        <div className="flex items-center justify-center gap-6 sm:gap-7">
+        <div className="flex items-center justify-center gap-7">
           <button
             type="button"
             className="inline-flex min-h-[48px] min-w-[56px] shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--ab-ink)] outline-none transition active:scale-95 disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-amber-700/50"

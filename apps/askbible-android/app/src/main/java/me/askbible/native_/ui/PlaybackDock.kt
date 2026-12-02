@@ -112,7 +112,7 @@ fun PlaybackDock(
                 )
             }
 
-            // 进度行：紧凑 28dp 高度，消除上下空洞并保留舒适拖动热区（对齐 iOS PlaybackDock）
+            // 进度行：44dp 拖动热区，与 iOS PlaybackDock 一致（D-283，原 28dp 已改）
             Row(
                 Modifier.fillMaxWidth()
                     .defaultMinSize(minHeight = ShellMetrics.scrubberRowHeight.dp)
@@ -132,7 +132,7 @@ fun PlaybackDock(
                     }
                 }
                 Box(
-                    Modifier.weight(1f).height(28.dp)
+                    Modifier.weight(1f).height(44.dp)
                         .onSizeChanged { trackWidthPx = it.width.toFloat() }
                         .pointerInput(Unit) {
                             detectHorizontalDragGestures(
@@ -169,7 +169,7 @@ fun PlaybackDock(
                 Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = ShellMetrics.dockMarginBottom.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                GlyphBox(ShellMetrics.loopButtonSize, ShellMetrics.loopIconSize, MI.SEARCH, ink, onSearch)
+                GlyphBox(ShellMetrics.transportButtonSize, ShellMetrics.loopIconSize, MI.SEARCH, ink, onSearch)
 
                 Spacer(Modifier.weight(1f))
 

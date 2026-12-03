@@ -216,6 +216,31 @@
 - `L308` — `playDay` (callback/handler)
 - `L768` — `export function ReadDevotionalPlaybackDock`
 
+### `components/bible/ReadChapterCompanionModules.tsx`（共 865 行）
+- `L24` — `function SfPlusIcon`
+- `L32` — `function SfCheckIcon`
+- `L40` — `function SfPlayIcon`
+- `L48` — `function SfPauseIcon`
+- `L57` — `function SfDocIcon`
+- `L66` — `function SfSkipIcon`
+- `L87` — `const SERMON_RATES`
+- `L89` — `const CHADAO_PREVIEW`
+- `L90` — `const SERMON_PREVIEW`
+- `L108` — `const KANDAO_INDEX`
+- `L115` — `function SermonPlaybackBar`
+- `L215` — `function SfArrowUpRightIcon`
+- `L223` — `function SfExpandIcon`
+- `L231` — `function SfChevronLeftIcon`
+- `L239` — `function SfChevronVerticalIcon`
+- `L247` — `const TINGDAO_ANDROID_INSTALL_URL`
+- `L249` — `function buildTingdaoWebOrIntentHref`
+- `L257` — `function AppIdentityHead`
+- `L273` — `function formatClock`
+- `L281` — `export function ReadChapterCompanionModules`
+- `L300` — `skipSermon` (callback/handler)
+- `L308` — `cycleSermonRate` (callback/handler)
+- `L321` — `zhText` (callback/handler)
+
 ### `components/bible/ReadPlanPlayClient.tsx`（共 815 行）
 - `L68` — `function pickPlanCopy`
 - `L74` — `const WEEKDAY_LABELS_ZH`

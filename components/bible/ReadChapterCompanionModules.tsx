@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import kandaoIndexRaw from "@/data/kandao-chapter-index.json";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
@@ -220,6 +220,22 @@ function SfArrowUpRightIcon() {
   );
 }
 
+function SfExpandIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+    </svg>
+  );
+}
+
+function SfChevronLeftIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.95" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m15 18-6-6 6-6" />
+    </svg>
+  );
+}
+
 function SfChevronVerticalIcon({ up }: { up: boolean }) {
   return (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -296,6 +312,9 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
   const [entry, setEntry] = useState<CompanionChapterEntry | null>(null);
   const [sermonsExpanded, setSermonsExpanded] = useState(false);
   const [chadaoExpanded, setChadaoExpanded] = useState(false);
+  const [kandaoSheetOpen, setKandaoSheetOpen] = useState(false);
+  const [kandaoFrameState, setKandaoFrameState] = useState<"loading" | "ready" | "offline">("loading");
+  const [kandaoReloadKey, setKandaoReloadKey] = useState(0);
   const anyEnabled = prefs.chadao || prefs.tingdao || prefs.kandao;
   const needRemoteCompanion = prefs.chadao || prefs.tingdao;
 
@@ -306,7 +325,54 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
 
   useEffect(() => {
     setSermonsExpanded(false);
+    setKandaoSheetOpen(false);
   }, [bookId, chapter]);
+
+  useEffect(() => {
+    if (!prefs.kandao && kandaoSheetOpen) {
+      setKandaoSheetOpen(false);
+    }
+  }, [prefs.kandao, kandaoSheetOpen]);
+
+  useEffect(() => {
+    if (!kandaoSheetOpen || typeof window === "undefined") return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setKandaoFrameState("offline");
+    } else {
+      setKandaoFrameState("loading");
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      setKandaoFrameState((prev) => (prev === "loading" ? "offline" : prev));
+    }, 14000);
+
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === "Escape") {
+        setKandaoSheetOpen(false);
+      }
+    };
+    const onOnline = () => {
+      setKandaoFrameState((prev) => {
+        if (prev === "offline") {
+          setKandaoReloadKey((k) => k + 1);
+          return "loading";
+        }
+        return prev;
+      });
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("online", onOnline);
+    return () => {
+      window.clearTimeout(timeoutId);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("online", onOnline);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [kandaoSheetOpen, kandaoReloadKey]);
 
   useEffect(() => {
     if (!needRemoteCompanion) return;
@@ -350,7 +416,7 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
   const kandaoScene = kandaoSceneId ? KANDAO_INDEX.scenes[kandaoSceneId] ?? null : null;
   const kandaoTargetBook = kandaoBook?.kandaoId || normBookUpper;
   const kandaoSceneParam = kandaoScene ? `&scene=${encodeURIComponent(kandaoScene.sceneId)}` : "";
-  const kandaoDeepLink = `https://kd.askbible.me/?book=${encodeURIComponent(kandaoTargetBook)}&ch=${chapter}${kandaoSceneParam}&from=askbible&ref=${encodeURIComponent(refParam)}&lang=${encodeURIComponent(locale)}${playing ? "&audio=muted" : ""}`;
+  const kandaoEmbedUrl = `https://kd.askbible.me/?book=${encodeURIComponent(kandaoTargetBook)}&ch=${chapter}${kandaoSceneParam}&embed=1&audio=muted&ref=${encodeURIComponent(refParam)}&lang=${encodeURIComponent(locale)}`;
 
   if (!anyEnabled) {
     return (
@@ -470,26 +536,114 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
             </p>
           ) : null}
           <div className="read-companion-card-foot">
-            <a
-              href={kandaoDeepLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="read-companion-foot-link"
+            <button
+              type="button"
+              className="read-companion-foot-link read-companion-foot-btn"
+              onClick={() => setKandaoSheetOpen(true)}
             >
               <span>
                 {kandaoScene
                   ? locale === "en"
-                    ? "Step into 3D scene in SeeBible"
-                    : zhText("在看到进入本章 3D 历史实景")
+                    ? "Explore 3D scene here"
+                    : zhText("展开本章 3D 历史实景")
                   : locale === "en"
-                    ? "Explore 3D map & routes in SeeBible"
-                    : zhText("在看到查看本卷 3D 地形与路线")}
+                    ? "Explore 3D map & routes"
+                    : zhText("展开本卷 3D 地形与路线")}
               </span>
-              <SfArrowUpRightIcon />
-            </a>
+              <SfExpandIcon />
+            </button>
           </div>
         </div>
       ) : null}
+
+      {kandaoSheetOpen && kandaoBook && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              className="read-kandao-sheet-scrim"
+              role="presentation"
+              onClick={(ev) => {
+                if (ev.target === ev.currentTarget) setKandaoSheetOpen(false);
+              }}
+            >
+              <div
+                className="read-kandao-sheet"
+                role="dialog"
+                aria-modal="true"
+                aria-label={locale === "en" ? "SeeBible 3D Atlas" : zhText("看到 · 圣经世界 3D 地图")}
+                data-kandao-sheet="open"
+              >
+                <div className="read-kandao-sheet-head">
+                  <button
+                    type="button"
+                    className="read-kandao-sheet-back"
+                    onClick={() => setKandaoSheetOpen(false)}
+                  >
+                    <SfChevronLeftIcon />
+                    <span>{locale === "en" ? "Back to Scripture" : zhText("收起回到经文")}</span>
+                  </button>
+                  <div className="read-kandao-sheet-titles">
+                    <span className="read-kandao-sheet-brand">
+                      {locale === "en" ? "SeeBible · 3D Atlas" : zhText("看到 · 圣经世界")}
+                    </span>
+                    <span className="read-kandao-sheet-sub">
+                      {kandaoScene
+                        ? locale === "en"
+                          ? kandaoScene.titleEn
+                          : zhText(kandaoScene.title)
+                        : zhText(kandaoBook.place)}
+                    </span>
+                  </div>
+                </div>
+                <div className="read-kandao-sheet-stage">
+                  {kandaoFrameState !== "offline" ? (
+                    <iframe
+                      key={`${normBookUpper}-${chapter}-${kandaoReloadKey}`}
+                      src={kandaoEmbedUrl}
+                      title={locale === "en" ? "SeeBible 3D Bible Atlas" : zhText("看到 · 圣经世界")}
+                      className="read-kandao-sheet-iframe"
+                      allow="fullscreen"
+                      onLoad={() => setKandaoFrameState("ready")}
+                    />
+                  ) : null}
+                  {kandaoFrameState === "loading" ? (
+                    <div className="read-kandao-sheet-state" role="status">
+                      <p className="read-kandao-sheet-state-title">
+                        {locale === "en"
+                          ? "Loading 3D Holy Land terrain & routes…"
+                          : zhText("正在载入 3D 圣地高程与历史路线…")}
+                      </p>
+                    </div>
+                  ) : null}
+                  {kandaoFrameState === "offline" ? (
+                    <div className="read-kandao-sheet-state" role="status">
+                      <p className="read-kandao-sheet-state-title">
+                        {locale === "en"
+                          ? "3D Bible Atlas requires an internet connection"
+                          : zhText("3D 圣地地图需联网加载")}
+                      </p>
+                      <p className="read-kandao-sheet-state-desc">
+                        {locale === "en"
+                          ? "Scripture and the historical summary on the chapter page remain available offline."
+                          : zhText("经文与章末的历史地理摘要仍可离线安静阅读，联网后可随时重试。")}
+                      </p>
+                      <button
+                        type="button"
+                        className="read-companion-foot-link read-companion-foot-btn"
+                        onClick={() => {
+                          setKandaoFrameState("loading");
+                          setKandaoReloadKey((k) => k + 1);
+                        }}
+                      >
+                        <span>{locale === "en" ? "Retry" : zhText("重试加载")}</span>
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
 
       {prefs.chadao && cd && cd.qs.length > 0 ? (
         <div className="read-companion-card" data-companion-module="chadao">

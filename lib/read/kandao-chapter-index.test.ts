@@ -45,13 +45,17 @@ describe("kandao-chapter-index", () => {
     expect(KANDAO_INDEX.books.ACT.kandaoId).toBe("ACTS");
   });
 
-  it("maps all 7 3D historical scenes to valid scene metadata", () => {
+  it("maps all 10 3D historical scenes to valid scene metadata", () => {
     expect(KANDAO_INDEX.books.GEN.scenes?.["1"]).toBe("creation");
+    expect(KANDAO_INDEX.books.GEN.scenes?.["22"]).toBe("moriah");
     expect(KANDAO_INDEX.books.GEN.scenes?.["33"]).toBe("ch33");
     expect(KANDAO_INDEX.books.EXO.scenes?.["14"]).toBe("exodus");
     expect(KANDAO_INDEX.books["1KI"].scenes?.["6"]).toBe("kingdom");
+    expect(KANDAO_INDEX.books["1KI"].scenes?.["18"]).toBe("carmel");
     expect(KANDAO_INDEX.books.MAT.scenes?.["5"]).toBe("galilee");
     expect(KANDAO_INDEX.books.MRK.scenes?.["4"]).toBe("galilee");
+    expect(KANDAO_INDEX.books.LUK.scenes?.["24"]).toBe("calvary");
+    expect(KANDAO_INDEX.books.JHN.scenes?.["19"]).toBe("calvary");
     expect(KANDAO_INDEX.books.ACT.scenes?.["17"]).toBe("athens");
     expect(KANDAO_INDEX.books.REV.scenes?.["1"]).toBe("patmos");
 

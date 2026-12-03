@@ -36,6 +36,21 @@
       "sceneId": "patmos",
       "title": "拔摩海岛与七金灯台 · 3D 实景",
       "titleEn": "Island of Patmos · 3D Scene"
+    },
+    "moriah": {
+      "sceneId": "moriah",
+      "title": "摩利亚山献以撒 · 耶和华以勒 3D 实景",
+      "titleEn": "Mount Moriah · Jehovah-Jireh 3D Scene"
+    },
+    "carmel": {
+      "sceneId": "carmel",
+      "title": "迦密山十二石坛与求火祈雨 · 3D 实景",
+      "titleEn": "Mount Carmel Altar · 3D Scene"
+    },
+    "calvary": {
+      "sceneId": "calvary",
+      "title": "各各他与园中空坟墓清晨 · 3D 实景",
+      "titleEn": "Calvary & Empty Tomb · 3D Scene"
     }
   },
   "books": {
@@ -48,6 +63,7 @@
       "routes": 4,
       "scenes": {
         "1": "creation",
+        "22": "moriah",
         "32": "ch33",
         "33": "ch33"
       }
@@ -140,7 +156,8 @@
       "scenes": {
         "6": "kingdom",
         "7": "kingdom",
-        "8": "kingdom"
+        "8": "kingdom",
+        "18": "carmel"
       }
     },
     "2KI": {
@@ -397,7 +414,11 @@
       "place": "拿撒勒 · 伯利恒 · 拿因 · 撒玛利亚 · 耶利哥 · 以马忤斯",
       "year": "史载约前 4–公元 33",
       "world": "东汉光武帝时期 · 罗马叙利亚总督居里扭人口普查",
-      "routes": 3
+      "routes": 3,
+      "scenes": {
+        "23": "calvary",
+        "24": "calvary"
+      }
     },
     "JHN": {
       "kandaoId": "JOHN",
@@ -405,7 +426,11 @@
       "place": "约旦河伯大尼 · 迦拿 · 叙加雅各井 · 伯大尼 · 耶路撒冷",
       "year": "史载约公元 29–33（晚年成书）",
       "world": "东汉初至和帝 · 巴勒斯坦迦拿至耶路撒冷朝圣路",
-      "routes": 2
+      "routes": 2,
+      "scenes": {
+        "19": "calvary",
+        "20": "calvary"
+      }
     },
     "ACT": {
       "kandaoId": "ACTS",

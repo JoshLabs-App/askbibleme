@@ -245,13 +245,54 @@ function SfChevronVerticalIcon({ up }: { up: boolean }) {
 }
 
 const TINGDAO_ANDROID_INSTALL_URL = "https://td-media.askbible.me/download.html";
+const CHADAO_DOWNLOAD_URL = "https://cd.askbible.me/download";
 
-function buildTingdaoWebOrIntentHref(queryWithoutLeadingQuestionMark: string): string {
-  if (typeof navigator !== "undefined" && /\bAndroid\b/i.test(navigator.userAgent)) {
+function isAndroidUa(): boolean {
+  return typeof navigator !== "undefined" && /\bAndroid\b/i.test(navigator.userAgent);
+}
+
+function isIosUa(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
+function buildTingdaoAppOrDownloadHref(queryWithoutLeadingQuestionMark: string): string {
+  if (isAndroidUa()) {
     return `intent://open?${queryWithoutLeadingQuestionMark}#Intent;scheme=tingdao;package=app.joshlabs.tingdao;S.browser_fallback_url=${encodeURIComponent(TINGDAO_ANDROID_INSTALL_URL)};end`;
   }
-  return `https://td.askbible.me/?${queryWithoutLeadingQuestionMark}&install_if_missing=1`;
+  if (isIosUa()) {
+    return `https://td.askbible.me/?${queryWithoutLeadingQuestionMark}&install_if_missing=1`;
+  }
+  return TINGDAO_ANDROID_INSTALL_URL;
 }
+
+function buildChadaoAppOrDownloadHref(bookId: string, chapter: number, refParam: string): string {
+  if (isAndroidUa()) {
+    return `intent://auth?from=askbible&book=${encodeURIComponent(bookId)}&ch=${chapter}#Intent;scheme=chadao;package=app.joshlabs.chadao;S.browser_fallback_url=${encodeURIComponent(CHADAO_DOWNLOAD_URL)};end`;
+  }
+  return `${CHADAO_DOWNLOAD_URL}?from=askbible&ref=${encodeURIComponent(refParam)}`;
+}
+
+type CompanionSheetSpec = {
+  module: "kandao" | "chadao" | "tingdao";
+  key: string;
+  brand: string;
+  subtitle: string;
+  iframeUrl: string;
+  iframeTitle: string;
+  loadingText: string;
+  offlineTitle: string;
+  offlineDesc: string;
+  appBar?: {
+    icon: string;
+    title: string;
+    hint: string;
+    ctaLabel: string;
+    href: string;
+    resolveClickHref: () => string;
+    pauseAudioBeforeOpen?: boolean;
+  };
+};
 
 /** 伴读卡片头：兄弟 App 图标 + 名称 + 「App」标签，让人一眼认出这是另一个 App 的内容 */
 function AppIdentityHead({ icon, name, sub, appLabel }: { icon: string; name: string; sub: string; appLabel: string }) {
@@ -312,9 +353,9 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
   const [entry, setEntry] = useState<CompanionChapterEntry | null>(null);
   const [sermonsExpanded, setSermonsExpanded] = useState(false);
   const [chadaoExpanded, setChadaoExpanded] = useState(false);
-  const [kandaoSheetOpen, setKandaoSheetOpen] = useState(false);
-  const [kandaoFrameState, setKandaoFrameState] = useState<"loading" | "ready" | "offline">("loading");
-  const [kandaoReloadKey, setKandaoReloadKey] = useState(0);
+  const [activeSheet, setActiveSheet] = useState<CompanionSheetSpec | null>(null);
+  const [sheetFrameState, setSheetFrameState] = useState<"loading" | "ready" | "offline">("loading");
+  const [sheetReloadKey, setSheetReloadKey] = useState(0);
   const anyEnabled = prefs.chadao || prefs.tingdao || prefs.kandao;
   const needRemoteCompanion = prefs.chadao || prefs.tingdao;
 
@@ -325,39 +366,44 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
 
   useEffect(() => {
     setSermonsExpanded(false);
-    setKandaoSheetOpen(false);
+    setActiveSheet(null);
   }, [bookId, chapter]);
 
   useEffect(() => {
-    if (!prefs.kandao && kandaoSheetOpen) {
-      setKandaoSheetOpen(false);
+    if (!activeSheet) return;
+    if (
+      (activeSheet.module === "kandao" && !prefs.kandao) ||
+      (activeSheet.module === "chadao" && !prefs.chadao) ||
+      (activeSheet.module === "tingdao" && !prefs.tingdao)
+    ) {
+      setActiveSheet(null);
     }
-  }, [prefs.kandao, kandaoSheetOpen]);
+  }, [prefs.kandao, prefs.chadao, prefs.tingdao, activeSheet]);
 
   useEffect(() => {
-    if (!kandaoSheetOpen || typeof window === "undefined") return;
+    if (!activeSheet || typeof window === "undefined") return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
-      setKandaoFrameState("offline");
+      setSheetFrameState("offline");
     } else {
-      setKandaoFrameState("loading");
+      setSheetFrameState("loading");
     }
 
     const timeoutId = window.setTimeout(() => {
-      setKandaoFrameState((prev) => (prev === "loading" ? "offline" : prev));
+      setSheetFrameState((prev) => (prev === "loading" ? "offline" : prev));
     }, 14000);
 
     const onKeyDown = (ev: KeyboardEvent) => {
       if (ev.key === "Escape") {
-        setKandaoSheetOpen(false);
+        setActiveSheet(null);
       }
     };
     const onOnline = () => {
-      setKandaoFrameState((prev) => {
+      setSheetFrameState((prev) => {
         if (prev === "offline") {
-          setKandaoReloadKey((k) => k + 1);
+          setSheetReloadKey((k) => k + 1);
           return "loading";
         }
         return prev;
@@ -372,7 +418,7 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
       window.removeEventListener("online", onOnline);
       document.body.style.overflow = prevOverflow;
     };
-  }, [kandaoSheetOpen, kandaoReloadKey]);
+  }, [activeSheet, sheetReloadKey]);
 
   useEffect(() => {
     if (!needRemoteCompanion) return;
@@ -409,7 +455,8 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
   };
 
   const refParam = `${bookId}.${chapter}`;
-  const chadaoDeepLink = `https://cd.askbible.me/app/#/${encodeURIComponent(bookId)}/${chapter}?tab=study&from=askbible&ref=${encodeURIComponent(refParam)}`;
+  const chadaoEmbedUrl = `https://cd.askbible.me/app/#/${encodeURIComponent(bookId)}/${chapter}?tab=study&from=askbible&ref=${encodeURIComponent(refParam)}`;
+  const chadaoAppFallbackHref = `${CHADAO_DOWNLOAD_URL}?from=askbible&ref=${encodeURIComponent(refParam)}`;
   const normBookUpper = String(bookId || "").trim().toUpperCase();
   const kandaoBook = KANDAO_INDEX.books[normBookUpper] ?? null;
   const kandaoSceneId = kandaoBook?.scenes?.[String(chapter)] ?? null;
@@ -417,6 +464,103 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
   const kandaoTargetBook = kandaoBook?.kandaoId || normBookUpper;
   const kandaoSceneParam = kandaoScene ? `&scene=${encodeURIComponent(kandaoScene.sceneId)}` : "";
   const kandaoEmbedUrl = `https://kd.askbible.me/?book=${encodeURIComponent(kandaoTargetBook)}&ch=${chapter}${kandaoSceneParam}&embed=1&audio=muted&ref=${encodeURIComponent(refParam)}&lang=${encodeURIComponent(locale)}`;
+
+  const openKandaoSheet = () => {
+    if (!kandaoBook) return;
+    setActiveSheet({
+      module: "kandao",
+      key: `kandao-${normBookUpper}-${chapter}`,
+      brand: locale === "en" ? "SeeBible · 3D Atlas" : zhText("看到 · 圣经世界"),
+      subtitle: kandaoScene
+        ? locale === "en"
+          ? kandaoScene.titleEn
+          : zhText(kandaoScene.title)
+        : zhText(kandaoBook.place),
+      iframeUrl: kandaoEmbedUrl,
+      iframeTitle: locale === "en" ? "SeeBible 3D Bible Atlas" : zhText("看到 · 圣经世界"),
+      loadingText:
+        locale === "en"
+          ? "Loading 3D Holy Land terrain & routes…"
+          : zhText("正在载入 3D 圣地高程与历史路线…"),
+      offlineTitle:
+        locale === "en"
+          ? "3D Bible Atlas requires an internet connection"
+          : zhText("3D 圣地地图需联网加载"),
+      offlineDesc:
+        locale === "en"
+          ? "Scripture and the historical summary on the chapter page remain available offline."
+          : zhText("经文与章末的历史地理摘要仍可离线安静阅读，联网后可随时重试。"),
+    });
+  };
+
+  const openChadaoSheet = (themeTitle?: string) => {
+    setActiveSheet({
+      module: "chadao",
+      key: `chadao-${normBookUpper}-${chapter}`,
+      brand: locale === "en" ? "Chadao · Study Guide" : zhText("查到 · 完整讲义"),
+      subtitle: themeTitle
+        ? zhText(themeTitle)
+        : locale === "en"
+          ? `${normBookUpper} ${chapter}`
+          : zhText(`第 ${chapter} 章查经讲义`),
+      iframeUrl: chadaoEmbedUrl,
+      iframeTitle: locale === "en" ? "Chadao Bible Study" : zhText("查到 · 小组查经"),
+      loadingText:
+        locale === "en"
+          ? "Loading Chadao study guide…"
+          : zhText("正在载入查到完整讲义…"),
+      offlineTitle:
+        locale === "en"
+          ? "Full study guide requires an internet connection"
+          : zhText("完整查经讲义需联网加载"),
+      offlineDesc:
+        locale === "en"
+          ? "Scripture and chapter study questions remain available offline."
+          : zhText("经文与章末思考提问仍可离线阅读，联网后可随时重试。"),
+      appBar: {
+        icon: "/site/sibling-chadao.png",
+        title: locale === "en" ? "Full version in Chadao App" : zhText("完整版本，请下载「查到」App"),
+        hint: locale === "en" ? "Opens directly if installed" : zhText("已安装将直接打开 App"),
+        ctaLabel: locale === "en" ? "Open / Download" : zhText("打开 / 下载"),
+        href: chadaoAppFallbackHref,
+        resolveClickHref: () => buildChadaoAppOrDownloadHref(bookId, chapter, refParam),
+      },
+    });
+  };
+
+  const openTingdaoSheet = (opts: { key: string; subtitle: string; queryWithoutLeadingQuestionMark: string }) => {
+    const embedUrl = `https://td.askbible.me/?${opts.queryWithoutLeadingQuestionMark}`;
+    const fallbackHref = `https://td.askbible.me/?${opts.queryWithoutLeadingQuestionMark}&install_if_missing=1`;
+    setActiveSheet({
+      module: "tingdao",
+      key: `tingdao-${opts.key}`,
+      brand: locale === "en" ? "Tingdao · Sermons" : zhText("听到 · 讲道伴听"),
+      subtitle: opts.subtitle,
+      iframeUrl: embedUrl,
+      iframeTitle: locale === "en" ? "Tingdao Sermons" : zhText("听到 · 讲道伴听"),
+      loadingText:
+        locale === "en"
+          ? "Loading Tingdao sermon & transcript…"
+          : zhText("正在载入听到讲道与文稿…"),
+      offlineTitle:
+        locale === "en"
+          ? "Sermon notes require an internet connection"
+          : zhText("讲道文稿与列表需联网加载"),
+      offlineDesc:
+        locale === "en"
+          ? "Scripture remains available offline. Retry once connected."
+          : zhText("经文仍可离线安静阅读，联网后可随时重试。"),
+      appBar: {
+        icon: "/site/sibling-tingdao.png",
+        title: locale === "en" ? "Full version in Tingdao App" : zhText("完整版本，请下载「听到」App"),
+        hint: locale === "en" ? "Opens directly if installed" : zhText("已安装将直接打开 App"),
+        ctaLabel: locale === "en" ? "Open / Download" : zhText("打开 / 下载"),
+        href: fallbackHref,
+        resolveClickHref: () => buildTingdaoAppOrDownloadHref(opts.queryWithoutLeadingQuestionMark),
+        pauseAudioBeforeOpen: true,
+      },
+    });
+  };
 
   if (!anyEnabled) {
     return (
@@ -539,7 +683,7 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
             <button
               type="button"
               className="read-companion-foot-link read-companion-foot-btn"
-              onClick={() => setKandaoSheetOpen(true)}
+              onClick={openKandaoSheet}
             >
               <span>
                 {kandaoScene
@@ -556,82 +700,63 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
         </div>
       ) : null}
 
-      {kandaoSheetOpen && kandaoBook && typeof document !== "undefined"
+      {activeSheet && typeof document !== "undefined"
         ? createPortal(
             <div
               className="read-kandao-sheet-scrim"
               role="presentation"
               onClick={(ev) => {
-                if (ev.target === ev.currentTarget) setKandaoSheetOpen(false);
+                if (ev.target === ev.currentTarget) setActiveSheet(null);
               }}
             >
               <div
                 className="read-kandao-sheet"
                 role="dialog"
                 aria-modal="true"
-                aria-label={locale === "en" ? "SeeBible 3D Atlas" : zhText("看到 · 圣经世界 3D 地图")}
+                aria-label={activeSheet.iframeTitle}
                 data-kandao-sheet="open"
+                data-companion-sheet={activeSheet.module}
               >
                 <div className="read-kandao-sheet-head">
                   <button
                     type="button"
                     className="read-kandao-sheet-back"
-                    onClick={() => setKandaoSheetOpen(false)}
+                    onClick={() => setActiveSheet(null)}
                   >
                     <SfChevronLeftIcon />
                     <span>{locale === "en" ? "Back to Scripture" : zhText("收起回到经文")}</span>
                   </button>
                   <div className="read-kandao-sheet-titles">
-                    <span className="read-kandao-sheet-brand">
-                      {locale === "en" ? "SeeBible · 3D Atlas" : zhText("看到 · 圣经世界")}
-                    </span>
-                    <span className="read-kandao-sheet-sub">
-                      {kandaoScene
-                        ? locale === "en"
-                          ? kandaoScene.titleEn
-                          : zhText(kandaoScene.title)
-                        : zhText(kandaoBook.place)}
-                    </span>
+                    <span className="read-kandao-sheet-brand">{activeSheet.brand}</span>
+                    <span className="read-kandao-sheet-sub">{activeSheet.subtitle}</span>
                   </div>
                 </div>
                 <div className="read-kandao-sheet-stage">
-                  {kandaoFrameState !== "offline" ? (
+                  {sheetFrameState !== "offline" ? (
                     <iframe
-                      key={`${normBookUpper}-${chapter}-${kandaoReloadKey}`}
-                      src={kandaoEmbedUrl}
-                      title={locale === "en" ? "SeeBible 3D Bible Atlas" : zhText("看到 · 圣经世界")}
+                      key={`${activeSheet.key}-${sheetReloadKey}`}
+                      src={activeSheet.iframeUrl}
+                      title={activeSheet.iframeTitle}
                       className="read-kandao-sheet-iframe"
-                      allow="fullscreen"
-                      onLoad={() => setKandaoFrameState("ready")}
+                      allow="fullscreen; autoplay"
+                      onLoad={() => setSheetFrameState("ready")}
                     />
                   ) : null}
-                  {kandaoFrameState === "loading" ? (
+                  {sheetFrameState === "loading" ? (
                     <div className="read-kandao-sheet-state" role="status">
-                      <p className="read-kandao-sheet-state-title">
-                        {locale === "en"
-                          ? "Loading 3D Holy Land terrain & routes…"
-                          : zhText("正在载入 3D 圣地高程与历史路线…")}
-                      </p>
+                      <p className="read-kandao-sheet-state-title">{activeSheet.loadingText}</p>
                     </div>
                   ) : null}
-                  {kandaoFrameState === "offline" ? (
+                  {sheetFrameState === "offline" ? (
                     <div className="read-kandao-sheet-state" role="status">
-                      <p className="read-kandao-sheet-state-title">
-                        {locale === "en"
-                          ? "3D Bible Atlas requires an internet connection"
-                          : zhText("3D 圣地地图需联网加载")}
-                      </p>
-                      <p className="read-kandao-sheet-state-desc">
-                        {locale === "en"
-                          ? "Scripture and the historical summary on the chapter page remain available offline."
-                          : zhText("经文与章末的历史地理摘要仍可离线安静阅读，联网后可随时重试。")}
-                      </p>
+                      <p className="read-kandao-sheet-state-title">{activeSheet.offlineTitle}</p>
+                      <p className="read-kandao-sheet-state-desc">{activeSheet.offlineDesc}</p>
                       <button
                         type="button"
                         className="read-companion-foot-link read-companion-foot-btn"
                         onClick={() => {
-                          setKandaoFrameState("loading");
-                          setKandaoReloadKey((k) => k + 1);
+                          setSheetFrameState("loading");
+                          setSheetReloadKey((k) => k + 1);
                         }}
                       >
                         <span>{locale === "en" ? "Retry" : zhText("重试加载")}</span>
@@ -639,6 +764,51 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
                     </div>
                   ) : null}
                 </div>
+                {activeSheet.appBar ? (
+                  <div className="read-kandao-sheet-foot">
+                    <div className="read-kandao-sheet-foot-meta">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={activeSheet.appBar.icon}
+                        alt=""
+                        width={28}
+                        height={28}
+                        className="read-kandao-sheet-foot-icon"
+                      />
+                      <div className="read-kandao-sheet-foot-text">
+                        <span className="read-kandao-sheet-foot-title">{activeSheet.appBar.title}</span>
+                        <span className="read-kandao-sheet-foot-hint">{activeSheet.appBar.hint}</span>
+                      </div>
+                    </div>
+                    <a
+                      href={activeSheet.appBar.href}
+                      className="read-companion-foot-link read-kandao-sheet-foot-cta"
+                      onClick={(ev) => {
+                        const bar = activeSheet.appBar;
+                        if (!bar) return;
+                        if (bar.pauseAudioBeforeOpen && playing) {
+                          pausePlayback();
+                        }
+                        const targetHref = bar.resolveClickHref();
+                        const isNativeShell =
+                          typeof document !== "undefined" &&
+                          document.documentElement.dataset.nativeShell === "1";
+                        if (isNativeShell || targetHref.startsWith("intent://") || isIosUa()) {
+                          if (targetHref !== bar.href) {
+                            ev.preventDefault();
+                            window.location.href = targetHref;
+                          }
+                          return;
+                        }
+                        ev.preventDefault();
+                        window.open(targetHref, "_blank", "noopener,noreferrer");
+                      }}
+                    >
+                      <span>{activeSheet.appBar.ctaLabel}</span>
+                      <SfArrowUpRightIcon />
+                    </a>
+                  </div>
+                ) : null}
               </div>
             </div>,
             document.body,
@@ -681,17 +851,18 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
             </div>
           ) : null}
           <div className="read-companion-card-foot">
-            <a
-              href={chadaoDeepLink}
-              className="read-companion-foot-link"
+            <button
+              type="button"
+              className="read-companion-foot-link read-companion-foot-btn"
+              onClick={() => openChadaoSheet(cd.t)}
             >
               <span>
                 {locale === "en"
-                  ? "Open in Chadao App"
-                  : zhText("在查到 App 打开完整讲义")}
+                  ? "View full study guide here"
+                  : zhText("展开本章完整讲义")}
               </span>
-              <SfArrowUpRightIcon />
-            </a>
+              <SfExpandIcon />
+            </button>
           </div>
         </div>
       ) : null}
@@ -713,7 +884,6 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
                   const seekQuery = isCurrent && currentSec > 3 ? `&t=${Math.floor(currentSec)}` : "";
                   const enQuery = lesson.b === "英文原声" ? "&en=1" : "";
                   const transcriptQuery = `l=${encodeURIComponent(lesson.k)}&from=askbible&ref=${encodeURIComponent(refParam)}${seekQuery}${enQuery}&open=transcript`;
-                  const transcriptHref = `https://td.askbible.me/?${transcriptQuery}&install_if_missing=1`;
                   const metaParts = [
                     lesson.s ? zhText(lesson.s) : "",
                     lesson.b ? zhText(lesson.b) : "",
@@ -756,22 +926,21 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
                             <span className="read-companion-sermon-meta">{metaParts.join(" · ")}</span>
                           ) : null}
                         </button>
-                        <a
-                          href={transcriptHref}
+                        <button
+                          type="button"
                           className="read-companion-doc-btn"
                           aria-label={locale === "en" ? "Transcript & Notes" : zhText("文稿与笔记")}
                           title={locale === "en" ? "Transcript & Notes" : zhText("文稿与笔记")}
-                          onClick={(ev) => {
-                            if (playing) pausePlayback();
-                            const targetHref = buildTingdaoWebOrIntentHref(transcriptQuery);
-                            if (targetHref !== transcriptHref) {
-                              ev.preventDefault();
-                              window.location.href = targetHref;
-                            }
-                          }}
+                          onClick={() =>
+                            openTingdaoSheet({
+                              key: `lesson-${lesson.k}`,
+                              subtitle: zhText(lesson.t),
+                              queryWithoutLeadingQuestionMark: transcriptQuery,
+                            })
+                          }
                         >
                           <SfDocIcon />
-                        </a>
+                        </button>
                       </div>
                       {isCurrent ? (
                         <SermonPlaybackBar
@@ -810,52 +979,51 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
                     <SfChevronVerticalIcon up={sermonsExpanded} />
                   </button>
                   {sermonsExpanded && td.total > td.ls.length && td.bk ? (
-                    <a
-                      href={`https://td.askbible.me/?b=${encodeURIComponent(td.bk)}&ch=${chapter}&from=askbible&ref=${encodeURIComponent(refParam)}&install_if_missing=1`}
-                      className="read-companion-foot-link"
-                      onClick={(ev) => {
-                        if (playing) pausePlayback();
-                        const q = `b=${encodeURIComponent(td.bk)}&ch=${chapter}&from=askbible&ref=${encodeURIComponent(refParam)}`;
-                        const targetHref = buildTingdaoWebOrIntentHref(q);
-                        if (targetHref.startsWith("intent://")) {
-                          ev.preventDefault();
-                          window.location.href = targetHref;
-                        }
-                      }}
+                    <button
+                      type="button"
+                      className="read-companion-foot-link read-companion-foot-btn"
+                      onClick={() =>
+                        openTingdaoSheet({
+                          key: `chapter-${td.bk}-${chapter}`,
+                          subtitle:
+                            locale === "en"
+                              ? `All ${td.total} sermons`
+                              : zhText(`本章全部 ${td.total} 篇讲道`),
+                          queryWithoutLeadingQuestionMark: `b=${encodeURIComponent(td.bk)}&ch=${chapter}&from=askbible&ref=${encodeURIComponent(refParam)}`,
+                        })
+                      }
                     >
                       <span>
                         {locale === "en"
-                          ? `All ${td.total} sermons in Tingdao`
-                          : zhText(`在听到查看本章全部 ${td.total} 篇讲道`)}
+                          ? `View all ${td.total} sermons here`
+                          : zhText(`查看本章全部 ${td.total} 篇讲道`)}
                       </span>
-                      <SfArrowUpRightIcon />
-                    </a>
+                      <SfExpandIcon />
+                    </button>
                   ) : null}
                 </div>
               ) : null}
             </>
           ) : (
             <div className="read-companion-card-foot" style={{ marginTop: 0, paddingTop: 0, borderTop: 0 }}>
-              <a
-                href={`https://td.askbible.me/?from=askbible&ref=${encodeURIComponent(refParam)}&install_if_missing=1`}
-                className="read-companion-foot-link"
-                onClick={(ev) => {
-                  if (playing) pausePlayback();
-                  const q = `from=askbible&ref=${encodeURIComponent(refParam)}`;
-                  const targetHref = buildTingdaoWebOrIntentHref(q);
-                  if (targetHref.startsWith("intent://")) {
-                    ev.preventDefault();
-                    window.location.href = targetHref;
-                  }
-                }}
+              <button
+                type="button"
+                className="read-companion-foot-link read-companion-foot-btn"
+                onClick={() =>
+                  openTingdaoSheet({
+                    key: `browse-${normBookUpper}-${chapter}`,
+                    subtitle: locale === "en" ? "Browse by book & topic" : zhText("按书卷与专题收听"),
+                    queryWithoutLeadingQuestionMark: `from=askbible&ref=${encodeURIComponent(refParam)}`,
+                  })
+                }
               >
                 <span>
                   {locale === "en"
-                    ? "Browse sermons by book & topic in Tingdao"
-                    : zhText("去听到按书卷与专题收听讲道")}
+                    ? "Browse sermons by book & topic"
+                    : zhText("按书卷与专题查看讲道")}
                 </span>
-                <SfArrowUpRightIcon />
-              </a>
+                <SfExpandIcon />
+              </button>
             </div>
           )}
         </div>

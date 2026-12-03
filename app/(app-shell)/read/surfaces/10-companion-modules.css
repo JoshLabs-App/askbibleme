@@ -258,10 +258,13 @@
   justify-content: center;
   width: 2.25rem;
   height: 2.25rem;
+  padding: 0;
   border-radius: 999px;
   border: 1px solid var(--ab-border);
   background: var(--ab-surface-elevated);
   color: var(--ab-ink-secondary);
+  font-family: inherit;
+  cursor: pointer;
 }
 
 .read-companion-doc-btn:hover {
@@ -546,6 +549,61 @@
   font-size: 0.82rem;
   line-height: 1.55;
   color: var(--ab-ink-muted);
+}
+
+.read-kandao-sheet-foot {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--ab-surface);
+  border-top: 1px solid var(--ab-hairline);
+}
+
+.read-kandao-sheet-foot-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.read-kandao-sheet-foot-icon {
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.45rem;
+  object-fit: cover;
+  border: 1px solid var(--ab-border);
+}
+
+.read-kandao-sheet-foot-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.read-kandao-sheet-foot-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ab-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.read-kandao-sheet-foot-hint {
+  font-size: 0.72rem;
+  color: var(--ab-ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.read-kandao-sheet-foot-cta {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 @media (max-width: 640px) {

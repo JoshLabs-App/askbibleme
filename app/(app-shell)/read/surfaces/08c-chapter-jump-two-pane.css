@@ -162,7 +162,11 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
   padding-top: 0;
+  padding-bottom: 0;
   justify-content: stretch;
+  /* 覆盖 .bc-sheet-chapters 的 overflow-y:auto + overscroll-behavior:contain，避免 Chromium/Android WebView 截断向 .read-jump-two-pane__chapters 的滚动链 */
+  overflow: visible;
+  overscroll-behavior: auto;
 }
 
 .read-jump-two-pane__chapters .read-jump-chapter-picker-grid .bible-catalog-chapter-cell {

@@ -37,14 +37,6 @@ function SfCheckIcon() {
   );
 }
 
-function SfXmarkIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M18 6 6 18M6 6l12 12" />
-    </svg>
-  );
-}
-
 function SfPlayIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -358,7 +350,6 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
   const kandaoDeepLink = `https://kd.askbible.me/?book=${encodeURIComponent(normBookUpper)}&ch=${chapter}&from=askbible&ref=${encodeURIComponent(refParam)}&lang=${encodeURIComponent(locale)}${playing ? "&audio=muted" : ""}`;
 
   if (!anyEnabled) {
-    if (prefs.discoverHintDismissed) return null;
     return (
       <section
         className="read-companion-wrap"
@@ -395,15 +386,6 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
             >
               <SfPlusIcon />
               <span>{locale === "en" ? "SeeBible 3D Atlas" : zhText("看到 · 圣地地图")}</span>
-            </button>
-            <button
-              type="button"
-              className="read-companion-dismiss-btn"
-              aria-label={locale === "en" ? "Hide prompt" : zhText("收起提示")}
-              title={locale === "en" ? "Can be enabled anytime in Settings" : zhText("收起后仍可在左侧菜单随时开启")}
-              onClick={() => writeCompanionModulesPrefs({ discoverHintDismissed: true })}
-            >
-              <SfXmarkIcon />
             </button>
           </div>
         </div>

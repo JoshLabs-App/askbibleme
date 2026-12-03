@@ -448,6 +448,8 @@ const ZH_TW_CHAR_MAP: Record<string, string> = {
   丧: "喪",
   厌: "厭",
   荣: "榮",
+  鉴: "鑑",
+  墙: "牆",
   劝: "勸",
   凭: "憑",
   卧: "臥",

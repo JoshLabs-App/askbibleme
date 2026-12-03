@@ -107,11 +107,13 @@ export function installKernelRuntimePatches(): void {
       native &&
       (pathname.startsWith("/api/sync/") ||
         pathname.startsWith("/data/chapter-segments/") ||
+        pathname.startsWith("/data/home-prayer-pools/") ||
         pathname.startsWith("/data/bible-reading-plans/") ||
         pathname.startsWith("/data/static-bundles/") ||
         pathname.startsWith("/data/historical-creeds/") ||
         pathname.startsWith("/read/companion/") ||
         pathname.startsWith("/read/info-edition/") ||
+        pathname.startsWith("/read/open-usfm-chapter-segments.") ||
         pathname.startsWith("/scripture/") ||
         pathname.startsWith("/xrefs/") ||
         pathname.startsWith("/verse-timings/"))

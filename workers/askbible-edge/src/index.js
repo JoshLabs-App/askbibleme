@@ -37,6 +37,7 @@ const CORS_PUBLIC_READ_PREFIXES = [
   "/data/",
   "/read/companion/",
   "/read/info-edition/",
+  "/read/open-usfm-chapter-segments.",
   "/verse-timings/",
 ];
 

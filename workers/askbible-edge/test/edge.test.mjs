@@ -184,7 +184,7 @@ describe("askbible-edge worker", () => {
     const forwarded = [...shim.matchAll(/pathname\.startsWith\("([^"]+)"\)/g)].map((m) => m[1]).filter((p) => !p.startsWith("/api/"));
     assert.ok(forwarded.length >= 5);
     for (const prefix of forwarded) {
-      const covered = [...src.matchAll(/^\s+"(\/[^"]+\/)",$/gm)].some((m) => prefix.startsWith(m[1]));
+      const covered = [...src.matchAll(/^\s+"(\/[^"]+)",$/gm)].some((m) => prefix.startsWith(m[1]));
       assert.ok(covered, `CORS_PUBLIC_READ_PREFIXES 缺 ${prefix}`);
     }
   });

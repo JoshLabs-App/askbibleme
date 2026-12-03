@@ -327,7 +327,12 @@ export function ReadScriptureSearchClient({ routeChapterRef: routeChapterRefProp
         </Link>
       ) : null}
 
-      <div className="read-scripture-search-scope" role="tablist" aria-label={t("pages.read.scriptureSearchScopeAria")}>
+      <div
+        className="read-scripture-search-scope"
+        role="tablist"
+        aria-label={t("pages.read.scriptureSearchScopeAria")}
+        data-shell-swipe-nav-exclude
+      >
         {SCOPE_OPTIONS.map((opt) => {
           const active = scope === opt.key;
           return (
@@ -346,9 +351,13 @@ export function ReadScriptureSearchClient({ routeChapterRef: routeChapterRefProp
       </div>
 
       {recentSearches.length > 0 ? (
-        <section className="read-scripture-search-recent" aria-label={t("pages.read.scriptureSearchRecentAria")}>
+        <section
+          className="read-scripture-search-recent"
+          aria-label={t("pages.read.scriptureSearchRecentAria")}
+          data-shell-swipe-nav-exclude
+        >
           <p className="read-scripture-search-recent-title">{t("pages.read.scriptureSearchRecentTitle")}</p>
-          <div className="read-scripture-search-recent-list">
+          <div className="read-scripture-search-recent-list" data-shell-swipe-nav-exclude>
             {recentSearches.map((term) => (
               <button
                 key={term}

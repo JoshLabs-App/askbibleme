@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ScriptureSearchHighlightedText } from "@/components/bible/ScriptureSearchHighlightedText";
+import { renderSfVectorGlyph } from "@/components/shell/sf-vector-glyphs";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useReadBibleTranslationSettings } from "@/components/bible/ReadBibleTypographyProvider";
 import { getScriptureBookDisplayName } from "@/lib/bible/scripture-book-display-name";
 import { parseScriptureReference } from "@/lib/bible/scripture-reference-parser";
+import type { AppLocale } from "@/lib/i18n/config";
 import { toZhTwText } from "@/lib/i18n/zh-tw-text";
 import {
   SCRIPTURE_SEARCH_MIN_LEN,
@@ -25,7 +27,11 @@ import {
   readScriptureRecentSearches,
 } from "@/lib/read/scripture-recent-searches";
 import { resolveReadChapterPrimaryTranslationId } from "@/lib/read/read-bible-translation-prefs";
-import { searchScriptureVersesWeb } from "@/lib/read/search-scripture-verses-web";
+import {
+  isScriptureSearchIndexWarm,
+  preloadScriptureSearchWeb,
+  searchScriptureVersesWeb,
+} from "@/lib/read/search-scripture-verses-web";
 
 const SCOPE_OPTIONS: { key: ScriptureSearchScope; labelKey: string }[] = [
   { key: "all", labelKey: "pages.read.scriptureSearchScopeAll" },
@@ -43,6 +49,46 @@ function parseChapterRefFromParams(
   if (!bookId || !Number.isInteger(chapter) || chapter < 1) return null;
   return { bookId, chapter };
 }
+
+type ResultsListProps = {
+  results: ScriptureSearchHit[];
+  committedQuery: string;
+  locale: AppLocale;
+  onSelectHit: (term: string) => void;
+};
+
+/** 独立 memo 列表：打字时输入态 query 变化不会触发 500 条命中重排与重复正则切词。 */
+const ScriptureSearchResultsList = memo(function ScriptureSearchResultsList({
+  results,
+  committedQuery,
+  locale,
+  onSelectHit,
+}: ResultsListProps) {
+  const encodedQ = committedQuery ? `&q=${encodeURIComponent(committedQuery)}` : "";
+  return (
+    <ul className="read-scripture-search-results">
+      {results.map((hit) => {
+        const displayBook = getScriptureBookDisplayName(hit.bookId, locale) || hit.bookName;
+        return (
+          <li key={`${hit.bookId}:${hit.chapter}:${hit.verse}`}>
+            <Link
+              href={`/read/${encodeURIComponent(hit.bookId)}/${hit.chapter}?verse=${hit.verse}${encodedQ}`}
+              className="read-scripture-search-hit"
+              onClick={() => onSelectHit(committedQuery)}
+            >
+              <span className="read-scripture-search-hit-ref">
+                {displayBook} {hit.chapter}:{hit.verse}
+              </span>
+              <span className="read-scripture-search-hit-text">
+                <ScriptureSearchHighlightedText text={hit.text} query={committedQuery} />
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+});
 
 type Props = {
   /** 宽屏章页内嵌搜索：无 URL 查询时注入当前章。 */
@@ -74,12 +120,15 @@ export function ReadScriptureSearchClient({ routeChapterRef: routeChapterRefProp
   const [scope, setScopeState] = useState<ScriptureSearchScope>(() => getScriptureSearchScope());
   const [chapterRef, setChapterRef] = useState<ScriptureSearchChapterRef | null>(routeChapterRef);
   const [query, setQuery] = useState("");
+  const [committedQuery, setCommittedQuery] = useState("");
   const [results, setResults] = useState<ScriptureSearchHit[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const searchSeqRef = useRef(0);
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const setScope = useCallback((next: ScriptureSearchScope) => {
     setScopeState(next);
@@ -95,6 +144,9 @@ export function ReadScriptureSearchClient({ routeChapterRef: routeChapterRefProp
     setRecentSearches(readScriptureRecentSearches().terms);
   }, []);
 
+  useEffect(() => {
+    preloadScriptureSearchWeb(searchTranslationId);
+  }, [searchTranslationId]);
 
   useEffect(() => {
     if (routeChapterRef) {
@@ -110,61 +162,88 @@ export function ReadScriptureSearchClient({ routeChapterRef: routeChapterRefProp
   const runSearch = useCallback(
     async (raw: string) => {
       const q = raw.trim();
+      const seq = ++searchSeqRef.current;
       if (!q) {
         setResults([]);
+        setTotal(0);
+        setCommittedQuery("");
         setSearched(false);
+        setLoading(false);
         setError(null);
         return;
       }
-      if (q.length < SCRIPTURE_SEARCH_MIN_LEN) return;
+      if (q.length < SCRIPTURE_SEARCH_MIN_LEN) {
+        setLoading(false);
+        return;
+      }
       if (scope === "chapter" && !chapterRef) {
         setResults([]);
+        setTotal(0);
+        setCommittedQuery(q);
         setSearched(true);
+        setLoading(false);
         setError(null);
         return;
       }
       setLoading(true);
       setError(null);
       try {
-        /**
-         * 在浏览器里搜按卷静态文件，不再打 /api/read/scripture-search——那条路要服务端
-         * 把整个 5-6MB sqlite 读进内存做全表 LIKE，是网站运行时对 sqlite 的最后一处依赖。
-         * 卷文件有 CDN 缓存，首次之后纯内存匹配，通常比走服务端更快。
-         */
         const found = await searchScriptureVersesWeb(
           searchTranslationId,
           q,
           scope,
           scope === "chapter" ? chapterRef : null,
         );
+        if (seq !== searchSeqRef.current) return;
+        setCommittedQuery(q);
         setResults(found.hits);
         setTotal(found.total);
         setSearched(true);
         // 不在这里记最近搜索：边输边搜会把每个半截词都存下来（Josh 2026-09-26）。点进经文才记
       } catch (e) {
+        if (seq !== searchSeqRef.current) return;
+        setCommittedQuery(q);
         setResults([]);
+        setTotal(0);
         setSearched(true);
         setError(e instanceof Error ? e.message : String(e));
       } finally {
-        setLoading(false);
+        if (seq === searchSeqRef.current) {
+          setLoading(false);
+        }
       }
     },
-    [chapterRef, searchTranslationId, pushRecentSearch, scope, t],
+    [chapterRef, searchTranslationId, scope],
   );
 
   useEffect(() => {
     const q = query.trim();
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
     if (!q) {
+      searchSeqRef.current += 1;
       setResults([]);
+      setTotal(0);
+      setCommittedQuery("");
       setSearched(false);
+      setLoading(false);
       setError(null);
       return;
     }
-    const timer = setTimeout(() => {
+    const delayMs = isScriptureSearchIndexWarm(searchTranslationId) ? 90 : 180;
+    debounceTimerRef.current = setTimeout(() => {
+      debounceTimerRef.current = null;
       void runSearch(q);
-    }, 320);
-    return () => clearTimeout(timer);
-  }, [query, scope, chapterRef, runSearch]);
+    }, delayMs);
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+    };
+  }, [query, scope, chapterRef, searchTranslationId, runSearch]);
 
   const parsedRef = useMemo(() => parseScriptureReference(query), [query]);
 
@@ -193,6 +272,16 @@ export function ReadScriptureSearchClient({ routeChapterRef: routeChapterRefProp
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              if (debounceTimerRef.current) {
+                clearTimeout(debounceTimerRef.current);
+                debounceTimerRef.current = null;
+              }
+              void runSearch(query);
+            }
+          }}
           placeholder={placeholderText}
           className="read-scripture-search-input pr-9"
           autoComplete="off"
@@ -205,7 +294,7 @@ export function ReadScriptureSearchClient({ routeChapterRef: routeChapterRefProp
             onClick={() => setQuery("")}
             className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border-0 bg-black/10 text-xs text-ab-umber-500 dark:bg-white/10 dark:text-[var(--ab-c-cream-200)]"
           >
-            ×
+            {renderSfVectorGlyph("close", 13)}
           </button>
         ) : null}
       </label>
@@ -231,8 +320,9 @@ export function ReadScriptureSearchClient({ routeChapterRef: routeChapterRefProp
               {parsedRef.verse != null ? `:${parsedRef.verse}` : ""}
             </div>
           </div>
-          <span className="inline-flex shrink-0 items-center rounded-full bg-[var(--ab-c-amber-800)] px-3 py-1 text-[12px] font-semibold text-ab-paper-50 dark:bg-[var(--ab-c-amber-300)] dark:text-ab-ink-900">
-            {locale === "en" ? "Open ›" : "直达 ›"}
+          <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-[var(--ab-c-amber-800)] px-3 py-1 text-[12px] font-semibold text-ab-paper-50 dark:bg-[var(--ab-c-amber-300)] dark:text-ab-ink-900">
+            <span>{locale === "en" ? "Open" : "直达"}</span>
+            {renderSfVectorGlyph("chevron-right", 13)}
           </span>
         </Link>
       ) : null}
@@ -265,6 +355,10 @@ export function ReadScriptureSearchClient({ routeChapterRef: routeChapterRefProp
                 type="button"
                 className="read-scripture-search-recent-chip"
                 onClick={() => {
+                  if (debounceTimerRef.current) {
+                    clearTimeout(debounceTimerRef.current);
+                    debounceTimerRef.current = null;
+                  }
                   setQuery(term);
                   void runSearch(term);
                 }}
@@ -295,26 +389,12 @@ export function ReadScriptureSearchClient({ routeChapterRef: routeChapterRefProp
         </p>
       ) : null}
 
-      <ul className="read-scripture-search-results">
-        {results.map((hit) => (
-          <li key={`${hit.bookId}:${hit.chapter}:${hit.verse}`}>
-            <Link
-              href={`/read/${encodeURIComponent(hit.bookId)}/${hit.chapter}?verse=${hit.verse}${
-                query.trim() ? `&q=${encodeURIComponent(query.trim())}` : ""
-              }`}
-              className="read-scripture-search-hit"
-              onClick={() => pushRecentSearch(query)}
-            >
-              <span className="read-scripture-search-hit-ref">
-                {hit.bookName} {hit.chapter}:{hit.verse}
-              </span>
-              <span className="read-scripture-search-hit-text">
-                <ScriptureSearchHighlightedText text={hit.text} query={query} />
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <ScriptureSearchResultsList
+        results={results}
+        committedQuery={committedQuery}
+        locale={locale}
+        onSelectHit={pushRecentSearch}
+      />
     </div>
   );
 }

@@ -1882,3 +1882,12 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
 - **顺带对齐**：安卓点「圣经」Tab 原来没开过章时进 `/read` 目录，iOS 直接进上次那章；安卓 `MainActivity.kt` 改成与 iOS 一致（原生改动，随下一版 APK，记 O-50）。
 - **为什么**：JOSHUA「安卓打开经文没有看到下面的播放栏……查清楚是不是严格按多端同步，同一个内核，同一个排版」。经文正文、版式都是同一个内核；原生只负责底栏和播放坞，两者之间的状态必须由内核单向报给壳，不能靠各壳自己猜。**以后原生壳要依赖的内核状态（当前章、当前页），一律由内核主动报，不在壳里另算。**
 - **日期**：2026-12-02
+
+## D-298 经文搜索全端提速：原生直查 `/local-db/search` + Web 单文件紧凑索引预热（2026-12-02）
+
+- **决定了什么**：
+  1. **原生轻壳（iOS / 安卓）直查本地 C SQLite**：`lib/read/search-scripture-verses-web.ts` 在 `isNativePackRuntime()` 下直接请求 `/local-db/search?t={dataId}&q={q}&limit=500&scope={scope}`（支持 `b/c` 本章范围与 `LOCAL_SUBSTITUTE_TRANSLATION_IDS` 译本别名归一），走本机已内置的 SQLite 库离线响应（约 15–60ms、零网络），不再被垫片转发到 `askbible.me/scripture/*` 发 66 次跨站请求。
+  2. **Web 单文件紧凑搜索索引与进页预热**：`scripts/build-static-scripture.ts` 同步生成 `public/scripture/_search/{translationId}.json`（剥离朗读分色与金句标记的纯文本二维数组，Brotli ~800KB），把全本搜索的 11 轮 × 6 卷串行瀑布合并为 1 次静态 CDN 请求；进入 `<ReadScriptureSearchClient />` 即静默预热到内存，后续检索纯内存扫描约 2–3ms；未预热时搜「本章」只拉单卷 JSON（~50KB）。
+  3. **输入与大列表渲染零卡顿**：拆分输入态 `query` 与结果高亮态 `committedQuery`（`React.memo` 隔离 + `.read-scripture-search-results > li` 开启 `content-visibility: auto`），打字时不再每键同步重排 500 条命中；加 `searchSeqRef` 丢弃过期慢响应，预热后防抖缩至 `90ms`（回车立即触发）。
+- **为什么**：JOSHUA「现在的搜索，非常慢」。原实现在 App 内漏接 `/local-db/search` 误走 66 次公网请求，在网页端分 11 轮串行拉取 66 卷且每键重排 500 条 DOM。仅改内核与静态索引，走 `npm run ship` 热更四端同时生效，无需重出 APK/IPA。
+- **日期**：2026-12-02

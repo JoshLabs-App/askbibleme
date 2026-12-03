@@ -20,7 +20,11 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { StaticScriptureBookFile, StaticScriptureVerse } from "@/lib/bible/static-scripture-shape";
+import type {
+  StaticScriptureBookFile,
+  StaticScriptureSearchFile,
+  StaticScriptureVerse,
+} from "@/lib/bible/static-scripture-shape";
 
 const scriptPath = fileURLToPath(import.meta.url);
 const repoRoot = path.resolve(path.dirname(scriptPath), "..");
@@ -92,8 +96,8 @@ function computeCoreFingerprint(): string {
   return hash.digest("hex");
 }
 
-function outputDirIntact(dir: string, expectedFiles: string[]): boolean {
-  if (expectedFiles.length === 0 || !fs.existsSync(dir)) return false;
+function outputDirIntact(dir: string, searchAbs: string, expectedFiles: string[]): boolean {
+  if (expectedFiles.length === 0 || !fs.existsSync(dir) || !fs.existsSync(searchAbs)) return false;
   let actual: string[];
   try {
     actual = fs.readdirSync(dir).filter((n) => n.endsWith(".json"));
@@ -128,7 +132,8 @@ async function buildTranslation(
   tid: string,
   getScriptureDatabase: typeof import("@/lib/bible/scripture-sqlite-db").getScriptureDatabase,
   staticScriptureBookRelPath: typeof import("@/lib/bible/static-scripture-shape").staticScriptureBookRelPath,
-): Promise<{ books: number; bytes: number; bookFiles: string[] }> {
+  staticScriptureSearchRelPath: typeof import("@/lib/bible/static-scripture-shape").staticScriptureSearchRelPath,
+): Promise<{ books: number; bytes: number; searchBytes: number; bookFiles: string[] }> {
   const db = await getScriptureDatabase(repoRoot, tid);
   if (!db) throw new Error(`打不开译本数据库：${tid}`);
 
@@ -150,14 +155,40 @@ async function buildTranslation(
 
   let bytes = 0;
   const bookFiles: string[] = [];
+  const searchBooks: StaticScriptureSearchFile["b"] = {};
   for (const [bookId, rows] of byBook) {
-    const body = JSON.stringify(buildBookPayload(rows));
+    const payload = buildBookPayload(rows);
+    const body = JSON.stringify(payload);
     const rel = staticScriptureBookRelPath(tid, bookId);
     fs.writeFileSync(path.join(repoRoot, rel), body, "utf8");
     bookFiles.push(path.basename(rel));
     bytes += Buffer.byteLength(body);
+
+    const maxChapter = rows.reduce((m, r) => (r.chapter > m ? r.chapter : m), 0);
+    const chArr: string[][] = [];
+    for (let ch = 1; ch <= maxChapter; ch += 1) {
+      const entries = payload.c[String(ch)] ?? [];
+      chArr.push(
+        entries.map((entry) =>
+          entry == null ? "" : typeof entry === "string" ? entry : entry.t ?? "",
+        ),
+      );
+    }
+    searchBooks[bookId] = chArr;
   }
-  return { books: byBook.size, bytes, bookFiles };
+
+  const searchPayload: StaticScriptureSearchFile = { v: 1, b: searchBooks };
+  const searchBody = JSON.stringify(searchPayload);
+  const searchAbs = path.join(repoRoot, staticScriptureSearchRelPath(tid));
+  fs.mkdirSync(path.dirname(searchAbs), { recursive: true });
+  fs.writeFileSync(searchAbs, searchBody, "utf8");
+
+  return {
+    books: byBook.size,
+    bytes,
+    searchBytes: Buffer.byteLength(searchBody),
+    bookFiles,
+  };
 }
 
 async function main(): Promise<void> {
@@ -185,6 +216,7 @@ async function main(): Promise<void> {
     const st = fs.statSync(sqlitePath);
     const prev = cache.entries[t.id];
     const dir = path.join(outRoot, t.id);
+    const searchAbs = path.join(outRoot, "_search", `${t.id}.json`);
 
     const fastMatch =
       !force &&
@@ -192,7 +224,7 @@ async function main(): Promise<void> {
       prev.coreFingerprint === coreFingerprint &&
       prev.sqliteSize === st.size &&
       prev.sqliteMtimeMs === st.mtimeMs &&
-      outputDirIntact(dir, prev.bookFiles);
+      outputDirIntact(dir, searchAbs, prev.bookFiles);
 
     if (fastMatch) {
       skipped += 1;
@@ -209,7 +241,7 @@ async function main(): Promise<void> {
       prev &&
       prev.coreFingerprint === coreFingerprint &&
       prev.sqliteSha256 === sqliteSha256 &&
-      outputDirIntact(dir, prev.bookFiles)
+      outputDirIntact(dir, searchAbs, prev.bookFiles)
     ) {
       cache.entries[t.id] = { ...prev, sqliteMtimeMs: st.mtimeMs };
       cacheDirty = true;
@@ -229,19 +261,21 @@ async function main(): Promise<void> {
   let totalBytes = 0;
 
   if (toBuild.length > 0) {
-    const [{ getScriptureDatabase }, { staticScriptureBookRelPath }] = await Promise.all([
-      import("@/lib/bible/scripture-sqlite-db"),
-      import("@/lib/bible/static-scripture-shape"),
-    ]);
+    const [{ getScriptureDatabase }, { staticScriptureBookRelPath, staticScriptureSearchRelPath }] =
+      await Promise.all([
+        import("@/lib/bible/scripture-sqlite-db"),
+        import("@/lib/bible/static-scripture-shape"),
+      ]);
 
     for (const item of toBuild) {
-      const { books, bytes, bookFiles } = await buildTranslation(
+      const { books, bytes, searchBytes, bookFiles } = await buildTranslation(
         item.id,
         getScriptureDatabase,
         staticScriptureBookRelPath,
+        staticScriptureSearchRelPath,
       );
       totalBooks += books;
-      totalBytes += bytes;
+      totalBytes += bytes + searchBytes;
       cache.entries[item.id] = {
         coreFingerprint,
         sqliteSize: item.sqliteSize,
@@ -250,7 +284,9 @@ async function main(): Promise<void> {
         bookFiles,
       };
       cacheDirty = true;
-      console.log(`  ${(bytes / 1048576).toFixed(1).padStart(6)} MB  ${String(books).padStart(3)} 卷  ${item.id}`);
+      console.log(
+        `  ${(bytes / 1048576).toFixed(1).padStart(6)} MB + 索引 ${(searchBytes / 1048576).toFixed(1)} MB  ${String(books).padStart(3)} 卷  ${item.id}`,
+      );
     }
   }
 

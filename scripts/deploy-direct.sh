@@ -55,7 +55,7 @@ fi
 echo "1/4 本机构建静态数据与唯一静态内核 $REF @ $SHA …"
 STAMP="$(date -u +%Y%m%d)-${SHA:0:7}"
 # 若本地已生成过未变动的经文静态分片，APFS 0ms 瞬时克隆复用，免去每次重拆 69MB 经文与 22MB SQLite
-if [ -d "$ROOT/public/scripture" ] && [ -d "$ROOT/public/xrefs" ] && [ -d "$ROOT/public/read/info-edition" ] && [ "$(uname -s)" = Darwin ]; then
+if [ -d "$ROOT/public/scripture" ] && [ -d "$ROOT/public/scripture/_search" ] && [ -d "$ROOT/public/xrefs" ] && [ -d "$ROOT/public/read/info-edition" ] && [ "$(uname -s)" = Darwin ]; then
   mkdir -p public/read public/data
   cp -cR "$ROOT/public/scripture" public/scripture
   cp -cR "$ROOT/public/xrefs" public/xrefs

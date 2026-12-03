@@ -80,6 +80,11 @@
   list-style: none;
 }
 
+.read-scripture-search-results > li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 76px;
+}
+
 .read-scripture-search-hit {
   display: block;
   padding: 0.85rem 0;

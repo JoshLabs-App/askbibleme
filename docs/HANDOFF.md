@@ -33,6 +33,7 @@
 - 2026-12-02 安卓 1.0.76 (274) 官网 APK 已上线（14.3 MB，含 D-297 章页播放坞、D-295 邮箱登录、D-296 新版小提示 + 后台下载 + 立即更新）。**坑：别在手建 worktree 里出 APK**——`assets/nature/`（背景视频 + 海报约 1.7 MB）不进 git，worktree 里没有，1.0.75 (12.6 MB) 就因此缺了背景视频；主目录干净时直接在主目录跑 `deploy_android.py`，主目录有别人的脏文件时先把 `assets/nature/` 拷进 worktree。未上 Play（等 JOSHUA 三星体验）。
 - 2026-12-02 D-296：安卓官网版原生更新改「小提示 → 后台静默下载（核大小 / sha256，≤18 MB）→ 立即更新」（`update/AppUpdater.kt` + `UpdateGate.kt`），version.json 带 `apkSize` / `apkSha256`。O-57 申诉材料 `docs/play-protect-appeal.md` 等 JOSHUA 提交。
 - 2026-12-02 D-297：App 章页没有播放栏＝内核开章从不通知原生壳。内核路由层改为每到 `/read/<书>/<章>` 调 `reader.openChapter`（热更生效）；安卓圣经 Tab 路由对齐 iOS 随下一版 APK（O-50）。**原生壳依赖的内核状态一律由内核主动报。**
+- 2026-12-02 D-298：经文搜索提速——App 内直查本地 SQLite `/local-db/search`（离线 ~15–60ms，不再发 66 次公网请求）；网页端改为进搜索页预热单文件紧凑索引 `/scripture/_search/{tid}.json`（1 次请求替代 11 轮串行瀑布，内存扫描 ~2–3ms）+ 结果列表 `memo`/`content-visibility` 隔离，热更生效。
 - 下一步：等 iOS 审核；O-39 iOS 随下一版提审；改原生文案后跑 `npm run gen:site-copy`（O-37 已关，`npm run check` 含自检）。3 个 Apple 中转邮箱账号先不动（O-38）。
 
 ---

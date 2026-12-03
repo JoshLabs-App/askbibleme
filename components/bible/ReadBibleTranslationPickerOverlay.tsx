@@ -10,16 +10,18 @@ type Option = { id: string; label: string; language?: string };
 
 type Props = {
   open: boolean;
-  mode: "primary" | "contrast";
+  mode: "primary" | "contrast" | "multi";
   title: string;
   options: Option[];
   primaryValue: string;
   contrastValues: string[];
+  multiValues?: string[];
   noneLabel: string;
   confirmLabel: string;
   onClose: () => void;
   onSelectPrimary: (id: string) => void;
   onConfirmContrast: (ids: string[]) => void;
+  onConfirmMulti?: (ids: string[]) => void;
 };
 
 /** 对齐 App：译本不在设置卡片内展开，进入独立的窄栏羊皮选择页。 */
@@ -30,13 +32,15 @@ export function ReadBibleTranslationPickerOverlay({
   options,
   primaryValue,
   contrastValues,
+  multiValues,
   noneLabel,
   confirmLabel,
   onClose,
   onSelectPrimary,
   onConfirmContrast,
+  onConfirmMulti,
 }: Props) {
-  const [draft, setDraft] = useState<string[]>(contrastValues);
+  const [draft, setDraft] = useState<string[]>(mode === "multi" ? (multiValues ?? [primaryValue]) : contrastValues);
   const [searchText, setSearchText] = useState("");
   const [viewMode, setViewMode] = useState<"common" | "all">("common");
   const [activeLanguage, setActiveLanguage] = useState("");
@@ -102,13 +106,13 @@ export function ReadBibleTranslationPickerOverlay({
 
   useEffect(() => {
     if (open) {
-      setDraft(contrastValues);
+      setDraft(mode === "multi" ? (multiValues && multiValues.length > 0 ? multiValues : [primaryValue]) : contrastValues);
       setSearchText("");
       setViewMode("common");
       const selected = regularOptions.find((option) => option.id === primaryValue);
       setActiveLanguage(selected?.language?.trim() || languageGroups[0]?.language || "");
     }
-  }, [contrastValues, languageGroups, open, primaryValue, regularOptions]);
+  }, [contrastValues, languageGroups, mode, multiValues, open, primaryValue, regularOptions]);
 
   useEffect(() => {
     if (!open) return;
@@ -130,19 +134,23 @@ export function ReadBibleTranslationPickerOverlay({
   if (!open || !portalTarget) return null;
 
   const toggleContrast = (id: string) => {
-    setDraft((current) =>
-      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
-    );
+    setDraft((current) => {
+      if (current.includes(id)) {
+        if (mode === "multi" && current.length <= 1) return current;
+        return current.filter((item) => item !== id);
+      }
+      return [...current, id];
+    });
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-ab-ink-900/[0.45] p-3 dark:bg-black/65">
+    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-ab-ink-900/[0.45] px-3 pt-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+0.75rem)] pb-[calc(var(--askbible-bottom-inset,env(safe-area-inset-bottom,0px))+3rem)] dark:bg-black/65">
       <button type="button" className="absolute inset-0" aria-label="关闭译本选择" onClick={onClose} />
       <section
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="read-parchment-modal-surface relative z-10 flex h-[min(42rem,90%)] w-[min(22.5rem,calc(100%-1.5rem))] flex-col overflow-hidden rounded-xl border border-ab-amber-800/[0.42] bg-[var(--ab-c-paper-50)] text-[var(--ab-c-ink-900)] shadow-[0_8px_30px_rgb(var(--ab-c-ink-900-rgb)/0.2)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800 dark:text-[var(--ab-c-cream-100)] dark:shadow-[0_12px_36px_rgb(var(--ab-c-black-rgb)/0.55)]"
+        className="read-parchment-modal-surface relative z-10 flex h-full max-h-[42rem] w-[min(22.5rem,calc(100%-1.5rem))] flex-col overflow-hidden rounded-xl border border-ab-amber-800/[0.42] bg-[var(--ab-c-paper-50)] text-[var(--ab-c-ink-900)] shadow-[0_8px_30px_rgb(var(--ab-c-ink-900-rgb)/0.2)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800 dark:text-[var(--ab-c-cream-100)] dark:shadow-[0_12px_36px_rgb(var(--ab-c-black-rgb)/0.55)]"
       >
         <header className="flex min-h-[68px] items-start border-b border-ab-amber-800/[0.2] px-2 py-2 dark:border-ab-bark-700">
           <button
@@ -274,12 +282,16 @@ export function ReadBibleTranslationPickerOverlay({
           </div>
         </div>
 
-        {mode === "contrast" ? (
+        {mode === "contrast" || mode === "multi" ? (
           <footer className="border-t border-ab-amber-800/[0.2] p-3 dark:border-ab-bark-700">
             <button
               type="button"
               onClick={() => {
-                onConfirmContrast(draft);
+                if (mode === "multi") {
+                  onConfirmMulti?.(draft);
+                } else {
+                  onConfirmContrast(draft);
+                }
                 onClose();
               }}
               className="min-h-[46px] w-full rounded-lg border border-ab-amber-800/[0.36] bg-ab-amber-600/[0.16] text-[15px] font-semibold text-[var(--ab-c-ink-900)] dark:border-ab-gold/65 dark:bg-[var(--ab-c-gold)] dark:text-ab-ink-900"

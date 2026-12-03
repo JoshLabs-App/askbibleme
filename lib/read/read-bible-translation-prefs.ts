@@ -48,6 +48,8 @@ export type ReadBibleTranslationPrefsV1 = {
   contrastTranslationIds: string[];
   /** 兼容旧数据：单选时代字段 */
   contrastTranslationId?: string | null;
+  /** 暂时只看主版本（保留对照版本列表不清空） */
+  contrastPaused?: boolean;
   /** `null` = 朗读与屏幕主译本相同 */
   audioTranslationId: string | null;
 };
@@ -56,6 +58,7 @@ const DEFAULT_READ_BIBLE_TRANSLATION_PREFS: ReadBibleTranslationPrefsV1 = {
   version: 1,
   primaryTranslationId: "cuv-simp",
   contrastTranslationIds: [],
+  contrastPaused: false,
   audioTranslationId: null,
 };
 
@@ -162,7 +165,13 @@ function parseReadBibleTranslationPrefs(
       index,
       primaryTranslationId,
     );
-    return { version: 1, primaryTranslationId, contrastTranslationIds, audioTranslationId };
+    return {
+      version: 1,
+      primaryTranslationId,
+      contrastTranslationIds,
+      contrastPaused: Boolean(j.contrastPaused),
+      audioTranslationId,
+    };
   } catch {
     return fallback;
   }
@@ -219,6 +228,7 @@ export function writeReadBibleTranslationPrefsToStorage(
       index,
       primaryTranslationId,
     ),
+    contrastPaused: Boolean(prefs.contrastPaused),
     audioTranslationId: normalizeReadBibleAudioTranslationId(
       prefs.audioTranslationId,
       index,

@@ -53,11 +53,16 @@ type ReadBibleReadSettingsContextValue = {
   translation: ReadBibleTranslationPrefsV1;
   contrastTranslationIds: string[];
   contrastTranslationId: string | null;
+  selectedTranslationIds: string[];
+  contrastPaused: boolean;
   translationCatalog: CatalogResponse["translations"];
   translationCatalogReady: boolean;
   setPrimaryTranslationId: (id: string) => ReadBibleTranslationPrefsV1;
   setContrastTranslationIds: (ids: string[]) => ReadBibleTranslationPrefsV1;
   setContrastTranslationId: (id: string | null) => ReadBibleTranslationPrefsV1;
+  setSelectedTranslationIds: (ids: string[]) => ReadBibleTranslationPrefsV1;
+  setContrastPaused: (paused: boolean) => ReadBibleTranslationPrefsV1;
+  swapPrimaryAndContrastTranslations: () => ReadBibleTranslationPrefsV1;
   setAudioTranslationId: (id: string | null) => ReadBibleTranslationPrefsV1;
   chapterAudioTranslationId: string;
 };
@@ -226,6 +231,37 @@ export function ReadBibleTypographyProvider({ children }: { children: ReactNode 
     [translationCatalog, defaultTranslationId],
   );
 
+  const syncPrimaryTranslationSideEffects = useCallback(
+    (primaryId: string) => {
+      const selected = translationIndex.translations.find((t) => t.id === primaryId);
+      const selectedLocale = /^en\b/i.test(selected?.language ?? "")
+        ? "en"
+        : selected?.id === "cuv-trad" || /hant/i.test(selected?.language ?? "")
+          ? "zh-TW"
+          : "zh-CN";
+      const homePrefs = readHomePrayerVersePrefs();
+      if (selectedLocale === "en") {
+        if (homePrefs.verseTextEnTranslationId !== primaryId) {
+          writeHomePrayerVersePrefs({
+            ...homePrefs,
+            verseTextEnTranslationId: primaryId,
+          });
+          requestHomePrayerVerseFeedReload();
+        }
+      } else if (homePrefs.verseTextZhTranslationId !== primaryId) {
+        writeHomePrayerVersePrefs({
+          ...homePrefs,
+          verseTextZhTranslationId: primaryId,
+        });
+        requestHomePrayerVerseFeedReload();
+      }
+      if (locale !== selectedLocale) {
+        setLocale(selectedLocale);
+      }
+    },
+    [translationIndex, locale, setLocale],
+  );
+
   const setPrimaryTranslationId = useCallback(
     (id: string) => {
       const base = translation ?? readReadBibleTranslationPrefsFromStorage(translationIndex, locale);
@@ -238,34 +274,10 @@ export function ReadBibleTypographyProvider({ children }: { children: ReactNode 
         translationIndex,
       );
       setTranslation(next);
-      const selected = translationIndex.translations.find((t) => t.id === next.primaryTranslationId);
-      const selectedLocale = /^en\b/i.test(selected?.language ?? "")
-        ? "en"
-        : selected?.id === "cuv-trad" || /hant/i.test(selected?.language ?? "")
-          ? "zh-TW"
-          : "zh-CN";
-      const homePrefs = readHomePrayerVersePrefs();
-      if (selectedLocale === "en") {
-        if (homePrefs.verseTextEnTranslationId !== next.primaryTranslationId) {
-          writeHomePrayerVersePrefs({
-            ...homePrefs,
-            verseTextEnTranslationId: next.primaryTranslationId,
-          });
-          requestHomePrayerVerseFeedReload();
-        }
-      } else if (homePrefs.verseTextZhTranslationId !== next.primaryTranslationId) {
-        writeHomePrayerVersePrefs({
-          ...homePrefs,
-          verseTextZhTranslationId: next.primaryTranslationId,
-        });
-        requestHomePrayerVerseFeedReload();
-      }
-      if (locale !== selectedLocale) {
-        setLocale(selectedLocale);
-      }
+      syncPrimaryTranslationSideEffects(next.primaryTranslationId);
       return next;
     },
-    [translation, translationIndex, locale, setLocale],
+    [translation, translationIndex, locale, syncPrimaryTranslationSideEffects],
   );
 
   const setContrastTranslationIds = useCallback(
@@ -291,6 +303,65 @@ export function ReadBibleTypographyProvider({ children }: { children: ReactNode 
     },
     [setContrastTranslationIds],
   );
+
+  const setSelectedTranslationIds = useCallback(
+    (ids: string[]) => {
+      const base = translation ?? readReadBibleTranslationPrefsFromStorage(translationIndex, locale);
+      const cleaned = ids.map((item) => item.trim()).filter(Boolean);
+      const nextPrimary = cleaned[0] ?? base.primaryTranslationId;
+      const nextContrast = cleaned.slice(1).filter((item) => item !== nextPrimary);
+      const next = writeReadBibleTranslationPrefsToStorage(
+        {
+          ...base,
+          primaryTranslationId: nextPrimary,
+          contrastTranslationIds: nextContrast,
+          contrastPaused: nextContrast.length === 0 ? false : Boolean(base.contrastPaused),
+        },
+        translationIndex,
+      );
+      setTranslation(next);
+      syncPrimaryTranslationSideEffects(next.primaryTranslationId);
+      return next;
+    },
+    [translation, translationIndex, locale, syncPrimaryTranslationSideEffects],
+  );
+
+  const setContrastPaused = useCallback(
+    (paused: boolean) => {
+      const base = translation ?? readReadBibleTranslationPrefsFromStorage(translationIndex, locale);
+      const next = writeReadBibleTranslationPrefsToStorage(
+        {
+          ...base,
+          contrastPaused: paused,
+        },
+        translationIndex,
+      );
+      setTranslation(next);
+      return next;
+    },
+    [translation, translationIndex, locale],
+  );
+
+  const swapPrimaryAndContrastTranslations = useCallback(() => {
+    const base = translation ?? readReadBibleTranslationPrefsFromStorage(translationIndex, locale);
+    const nextPrimary = base.contrastTranslationIds[0];
+    if (!nextPrimary || nextPrimary === base.primaryTranslationId) return base;
+    const nextContrast = [
+      base.primaryTranslationId,
+      ...base.contrastTranslationIds.slice(1).filter((item) => item !== nextPrimary),
+    ];
+    const next = writeReadBibleTranslationPrefsToStorage(
+      {
+        ...base,
+        primaryTranslationId: nextPrimary,
+        contrastTranslationIds: nextContrast,
+      },
+      translationIndex,
+    );
+    setTranslation(next);
+    syncPrimaryTranslationSideEffects(next.primaryTranslationId);
+    return next;
+  }, [translation, translationIndex, locale, syncPrimaryTranslationSideEffects]);
 
   const setAudioTranslationId = useCallback(
     (id: string | null) => {
@@ -321,7 +392,12 @@ export function ReadBibleTypographyProvider({ children }: { children: ReactNode 
     [resolvedTranslation, translationIndex],
   );
 
-  const contrastTranslationIds = resolvedTranslation.contrastTranslationIds;
+  const selectedTranslationIds = useMemo(
+    () => [resolvedTranslation.primaryTranslationId, ...resolvedTranslation.contrastTranslationIds],
+    [resolvedTranslation.primaryTranslationId, resolvedTranslation.contrastTranslationIds],
+  );
+  const contrastPaused = Boolean(resolvedTranslation.contrastPaused) && resolvedTranslation.contrastTranslationIds.length > 0;
+  const contrastTranslationIds = contrastPaused ? [] : resolvedTranslation.contrastTranslationIds;
   const contrastTranslationId = contrastTranslationIds[0] ?? null;
 
   const value = useMemo(
@@ -340,11 +416,16 @@ export function ReadBibleTypographyProvider({ children }: { children: ReactNode 
       translation: resolvedTranslation,
       contrastTranslationIds,
       contrastTranslationId,
+      selectedTranslationIds,
+      contrastPaused,
       translationCatalog,
       translationCatalogReady,
       setPrimaryTranslationId,
       setContrastTranslationIds,
       setContrastTranslationId,
+      setSelectedTranslationIds,
+      setContrastPaused,
+      swapPrimaryAndContrastTranslations,
       setAudioTranslationId,
       chapterAudioTranslationId,
     }),
@@ -363,11 +444,16 @@ export function ReadBibleTypographyProvider({ children }: { children: ReactNode 
       resolvedTranslation,
       contrastTranslationIds,
       contrastTranslationId,
+      selectedTranslationIds,
+      contrastPaused,
       translationCatalog,
       translationCatalogReady,
       setPrimaryTranslationId,
       setContrastTranslationIds,
       setContrastTranslationId,
+      setSelectedTranslationIds,
+      setContrastPaused,
+      swapPrimaryAndContrastTranslations,
       setAudioTranslationId,
       chapterAudioTranslationId,
     ],
@@ -414,11 +500,16 @@ export function useReadBibleTranslationSettings(): Pick<
   | "translation"
   | "contrastTranslationIds"
   | "contrastTranslationId"
+  | "selectedTranslationIds"
+  | "contrastPaused"
   | "translationCatalog"
   | "translationCatalogReady"
   | "setPrimaryTranslationId"
   | "setContrastTranslationIds"
   | "setContrastTranslationId"
+  | "setSelectedTranslationIds"
+  | "setContrastPaused"
+  | "swapPrimaryAndContrastTranslations"
   | "setAudioTranslationId"
   | "chapterAudioTranslationId"
 > {
@@ -428,11 +519,16 @@ export function useReadBibleTranslationSettings(): Pick<
     translation: v.translation,
     contrastTranslationIds: v.contrastTranslationIds,
     contrastTranslationId: v.contrastTranslationId,
+    selectedTranslationIds: v.selectedTranslationIds,
+    contrastPaused: v.contrastPaused,
     translationCatalog: v.translationCatalog,
     translationCatalogReady: v.translationCatalogReady,
     setPrimaryTranslationId: v.setPrimaryTranslationId,
     setContrastTranslationIds: v.setContrastTranslationIds,
     setContrastTranslationId: v.setContrastTranslationId,
+    setSelectedTranslationIds: v.setSelectedTranslationIds,
+    setContrastPaused: v.setContrastPaused,
+    swapPrimaryAndContrastTranslations: v.swapPrimaryAndContrastTranslations,
     setAudioTranslationId: v.setAudioTranslationId,
     chapterAudioTranslationId: v.chapterAudioTranslationId,
   };

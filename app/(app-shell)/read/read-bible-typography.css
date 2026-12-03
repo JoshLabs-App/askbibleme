@@ -68,16 +68,16 @@
 }
 
 .read-bible-settings-sheet .read-bible-settings-field-label {
-  display: none;
+  display: block;
   margin: 0.5rem 0 0.25rem;
-  font-size: calc(10px * var(--app-text-scale, 1));
+  font-size: calc(11px * var(--app-text-scale, 1));
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   line-height: 1.3;
-  color: color-mix(in srgb, var(--ab-c-umber-700) 72%, transparent);
+  color: color-mix(in srgb, var(--ab-c-umber-700) 78%, transparent);
 }
 
-.read-bible-settings-audio-row p {
+.read-bible-settings-audio-row p:not(.read-bible-settings-field-label) {
   display: none;
 }
 

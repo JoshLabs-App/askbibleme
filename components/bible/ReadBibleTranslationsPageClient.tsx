@@ -51,7 +51,6 @@ export function ReadBibleTranslationsPageClient() {
       confirmLabel={locale === "en" ? "Confirm" : "确认"}
       onClose={onClose}
       onSelectPrimary={(id) => {
-        onClose();
         if (id !== translation.primaryTranslationId) void setPrimaryTranslationId(id);
       }}
       onConfirmContrast={() => onClose()}

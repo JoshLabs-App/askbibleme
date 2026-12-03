@@ -3,7 +3,6 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ReadChapterAudioVoiceSettingsFields } from "@/components/bible/ReadChapterAudioVoiceSettingsFields";
-import { ReadBibleSettingsSelect } from "@/components/bible/ReadBibleSettingsSelect";
 import {
   useReadBibleTranslationSettings,
   useReadBibleTypography,
@@ -13,7 +12,6 @@ import type { AppLocale } from "@/lib/i18n/config";
 import { toZhTwText } from "@/lib/i18n/zh-tw-text";
 import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
 import { ReadBibleTranslationPickerOverlay } from "@/components/bible/ReadBibleTranslationPickerOverlay";
-import { readTranslationsHref } from "@/lib/read/read-translations-route";
 
 function translationOptionLabel(
   tr: { labelZh: string; labelEn: string },
@@ -73,13 +71,23 @@ export function ReadBibleTypographySettingsControl({
     translation,
     translationCatalog,
     translationCatalogReady,
+    selectedTranslationIds,
+    contrastPaused,
     setPrimaryTranslationId,
     setContrastTranslationIds,
+    setSelectedTranslationIds,
+    setContrastPaused,
     contrastTranslationIds,
   } = useReadBibleTranslationSettings();
   const [open, setOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<SettingsMenu>(null);
-  const [translationPickerMode, setTranslationPickerMode] = useState<"primary" | "contrast" | null>(null);
+  const [translationPickerMode, setTranslationPickerMode] = useState<"multi" | null>(null);
+  const [dragState, setDragState] = useState<{
+    fromIndex: number;
+    overIndex: number;
+    offsetY: number;
+  } | null>(null);
+  const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
   const rootRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
@@ -124,25 +132,55 @@ export function ReadBibleTypographySettingsControl({
   const primaryDisplay =
     primaryOptions.find((o) => o.id === translation.primaryTranslationId)?.label ?? "";
 
-  const contrastOptions = useMemo(
-    () =>
-      translationCatalog
-        .filter((tr) => tr.id !== translation.primaryTranslationId)
-        .map((tr) => ({
-          id: tr.id,
-          label: translationOptionLabel(tr, locale),
-          language: tr.language,
-        })),
-    [translationCatalog, translation.primaryTranslationId, locale],
-  );
+  const startDragReorder = (fromIndex: number, e: React.PointerEvent<HTMLButtonElement>) => {
+    if (selectedTranslationIds.length < 2) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const startY = e.clientY;
+    const rects = selectedTranslationIds.map((_, idx) => {
+      const el = rowRefs.current[idx];
+      if (!el) return { midY: 0, height: 36 };
+      const r = el.getBoundingClientRect();
+      return { midY: r.top + r.height / 2, height: r.height };
+    });
+    let latestOver = fromIndex;
+    setDragState({ fromIndex, overIndex: fromIndex, offsetY: 0 });
 
-  const contrastDisplay =
-    contrastTranslationIds.length > 0
-      ? contrastTranslationIds
-          .map((id) => contrastOptions.find((o) => o.id === id)?.label ?? "")
-          .filter(Boolean)
-          .join(", ")
-      : t("pages.read.typography.contrastNone");
+    const onMove = (ev: PointerEvent) => {
+      const dy = ev.clientY - startY;
+      const draggedMid = rects[fromIndex].midY + dy;
+      let nextOver = fromIndex;
+      for (let i = 0; i < rects.length; i++) {
+        if (i < fromIndex && draggedMid < rects[i].midY + rects[i].height * 0.15) {
+          nextOver = i;
+          break;
+        }
+        if (i > fromIndex && draggedMid > rects[i].midY - rects[i].height * 0.15) {
+          nextOver = i;
+        }
+      }
+      latestOver = nextOver;
+      setDragState({ fromIndex, overIndex: nextOver, offsetY: dy });
+    };
+
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      setDragState(null);
+      if (latestOver !== fromIndex) {
+        const next = [...selectedTranslationIds];
+        const [moved] = next.splice(fromIndex, 1);
+        next.splice(latestOver, 0, moved);
+        setSelectedTranslationIds(next);
+        refreshChapterIfNeeded();
+      }
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  };
 
   const iconBtn = isExploreRoute
     ? `${HIT} text-ink/85 hover:bg-ink/[0.06]`
@@ -201,56 +239,149 @@ export function ReadBibleTypographySettingsControl({
         >
           {showTranslation ? (
             <div className="read-bible-settings-row">
-              <ShellMaterialIcon name="menu_book" size={18} color="var(--ab-c-umber-500)" />
-              <div className="min-w-0 flex-1 space-y-2">
-                <ReadBibleSettingsSelect
-                  value={translation.primaryTranslationId}
-                  options={primaryOptions}
-                  open={false}
-                  onOpenChange={(next) => {
-                    if (!next) return;
-                    setOpen(false);
-                    router.push(readTranslationsHref());
-                  }}
-                  disabled={!translationCatalogReady || primaryOptions.length === 0}
-                  ariaLabel={`${t("pages.read.typography.primaryTranslation")} ${primaryDisplay}`}
-                  onSelect={(id) => {
-                    if (id === translation.primaryTranslationId) return;
-                    setPrimaryTranslationId(id);
-                    refreshChapterIfNeeded();
-                  }}
-                />
-                <ReadBibleSettingsSelect
-                  values={contrastTranslationIds}
-                  options={contrastOptions}
-                  open={false}
-                  onOpenChange={(next) => {
-                    if (next) setTranslationPickerMode("contrast");
-                  }}
-                  emptyDisplay={t("pages.read.typography.contrastNone")}
-                  disabled={!translationCatalogReady || contrastOptions.length === 0}
-                  ariaLabel={`${t("pages.read.typography.contrastTranslation")} ${contrastDisplay}`}
-                  onToggleSelect={(id) => {
-                    const checked = contrastTranslationIds.includes(id);
-                    const next = checked
-                      ? contrastTranslationIds.filter((item) => item !== id)
-                      : [...contrastTranslationIds, id];
-                    setContrastTranslationIds(next);
-                    refreshChapterIfNeeded();
-                  }}
-                />
+              <ShellMaterialIcon name="menu_book" size={18} color="var(--ab-c-umber-500)" className="mt-[26px] shrink-0" />
+              <div className="min-w-0 flex-1">
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <p className="read-bible-settings-field-label !m-0 min-w-0">
+                    {t("pages.read.typography.primaryTranslation")}
+                  </p>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {selectedTranslationIds.length > 1 ? (
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={contrastPaused}
+                        onClick={() => {
+                          setContrastPaused(!contrastPaused);
+                          refreshChapterIfNeeded();
+                        }}
+                        className={[
+                          "inline-flex h-6 shrink-0 items-center rounded-full border px-2.5 text-[11px] font-medium transition",
+                          contrastPaused
+                            ? "border-[var(--ab-c-amber-600)] bg-ab-amber-600/[0.14] text-ab-amber-800"
+                            : "border-ab-amber-800/[0.22] bg-ab-paper-50/[0.7] text-[var(--ab-c-umber-700)] hover:bg-ab-amber-600/[0.08]",
+                        ].join(" ")}
+                      >
+                        {locale === "en"
+                          ? contrastPaused
+                            ? "Main only"
+                            : "Parallel"
+                          : locale === "zh-TW"
+                            ? contrastPaused
+                              ? "僅主版本"
+                              : "對照中"
+                            : contrastPaused
+                              ? "仅主版本"
+                              : "对照中"}
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      disabled={!translationCatalogReady || primaryOptions.length === 0}
+                      onClick={() => setTranslationPickerMode("multi")}
+                      className="inline-flex h-6 shrink-0 items-center rounded-full border border-ab-amber-800/[0.22] bg-ab-paper-50/[0.7] px-2.5 text-[11px] font-medium text-[var(--ab-c-umber-700)] transition hover:bg-ab-amber-600/[0.08] disabled:opacity-45"
+                    >
+                      {locale === "en" ? "+ Add" : "+ 添加"}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  {selectedTranslationIds.map((tid, idx) => {
+                    const label = primaryOptions.find((o) => o.id === tid)?.label ?? tid;
+                    const isPrimary = idx === 0;
+                    const isPausedSecondary = contrastPaused && idx > 0;
+                    const isDragging = dragState?.fromIndex === idx;
+                    let shiftY = 0;
+                    if (dragState && dragState.fromIndex !== idx) {
+                      if (dragState.fromIndex < dragState.overIndex && idx > dragState.fromIndex && idx <= dragState.overIndex) {
+                        shiftY = -40;
+                      } else if (dragState.fromIndex > dragState.overIndex && idx < dragState.fromIndex && idx >= dragState.overIndex) {
+                        shiftY = 40;
+                      }
+                    }
+                    return (
+                      <div
+                        key={tid}
+                        ref={(el) => {
+                          rowRefs.current[idx] = el;
+                        }}
+                        style={{
+                          transform: isDragging
+                            ? `translateY(${dragState.offsetY}px)`
+                            : shiftY
+                              ? `translateY(${shiftY}px)`
+                              : undefined,
+                          transition: isDragging ? "none" : "transform 160ms ease",
+                          zIndex: isDragging ? 10 : undefined,
+                        }}
+                        className={[
+                          "relative flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2 py-1 text-[13px]",
+                          "border-ab-amber-800/[0.22] bg-ab-paper-50/[0.72] text-[var(--ab-c-ink-900)]",
+                          isDragging ? "shadow-md" : "",
+                          isPausedSecondary ? "opacity-45" : "",
+                        ].join(" ")}
+                      >
+                        {selectedTranslationIds.length > 1 ? (
+                          <button
+                            type="button"
+                            onPointerDown={(e) => startDragReorder(idx, e)}
+                            aria-label={locale === "en" ? "Drag to reorder" : locale === "zh-TW" ? "按住拖動排序" : "按住拖动排序"}
+                            className="flex h-6 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded text-[var(--ab-c-umber-500)] active:cursor-grabbing"
+                          >
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden>
+                              <circle cx="9" cy="6" r="1.5" />
+                              <circle cx="15" cy="6" r="1.5" />
+                              <circle cx="9" cy="12" r="1.5" />
+                              <circle cx="15" cy="12" r="1.5" />
+                              <circle cx="9" cy="18" r="1.5" />
+                              <circle cx="15" cy="18" r="1.5" />
+                            </svg>
+                          </button>
+                        ) : null}
+                        <span className={["min-w-0 flex-1 truncate", isPrimary ? "font-semibold" : ""].join(" ")}>
+                          {label}
+                        </span>
+                        {isPrimary && selectedTranslationIds.length > 1 ? (
+                          <span className="shrink-0 rounded bg-ab-amber-600/[0.14] px-1.5 py-0.5 text-[10px] font-semibold text-ab-amber-800">
+                            {locale === "en" ? "Main" : "主"}
+                          </span>
+                        ) : null}
+                        {selectedTranslationIds.length > 1 ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = selectedTranslationIds.filter((id) => id !== tid);
+                              setSelectedTranslationIds(next);
+                              refreshChapterIfNeeded();
+                            }}
+                            aria-label={locale === "en" ? "Remove version" : "移除版本"}
+                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-[var(--ab-c-umber-500)] hover:text-[var(--ab-c-ink-900)]"
+                          >
+                            <ShellMaterialIcon name="close" size={14} color="currentColor" />
+                          </button>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {selectedTranslationIds.length > 1 ? (
+                  <p className="mt-1.5 text-[11px] leading-snug text-[var(--ab-c-umber-500)]">
+                    {locale === "en"
+                      ? "Drag handle to reorder · First is main"
+                      : locale === "zh-TW"
+                        ? "拖動左側把手調序 · 第 1 位為主版本"
+                        : "拖动左侧把手调序 · 第 1 位为主版本"}
+                  </p>
+                ) : null}
               </div>
-              {contrastTranslationIds.length > 0 ? (
-                <p className="mt-1.5 text-[11px] leading-snug text-amber-900/55 dark:text-stone-400">
-                  {t("pages.read.typography.contrastHint")}
-                </p>
-              ) : null}
             </div>
           ) : null}
 
           {showTranslation ? (
-            <div className="read-bible-settings-row read-bible-settings-audio-row">
-              <ShellMaterialIcon name="record_voice_over" size={18} color="var(--ab-c-umber-500)" />
+            <div className="read-bible-settings-row border-t border-ab-amber-800/[0.12] pt-2.5 read-bible-settings-audio-row">
+              <ShellMaterialIcon name="record_voice_over" size={18} color="var(--ab-c-umber-500)" className="mt-[24px] shrink-0" />
               <div className="min-w-0 flex-1">
                 <ReadChapterAudioVoiceSettingsFields
                   open={openMenu === "audioVoice"}
@@ -260,93 +391,125 @@ export function ReadBibleTypographySettingsControl({
             </div>
           ) : null}
 
-          <div className="read-bible-settings-row">
-            <ShellMaterialIcon name="format_size" size={18} color="var(--ab-c-umber-500)" />
-            <div className="flex min-w-0 flex-1 items-center justify-between gap-1.5">
-              <button
-                type="button"
-                role="switch"
-                aria-checked={typography.chapterSegmentMode === "t1"}
-                aria-label={t("pages.read.typography.chapterSegmentModeT1Aria")}
-                title={t("pages.read.typography.chapterSegmentModeT1Aria")}
-                className={[
-                  layoutBtnClass,
-                  typography.chapterSegmentMode === "t1" ? "read-parchment-chip-btn--active" : "",
-                ].join(" ")}
-                onClick={() =>
-                  setChapterSegmentMode(typography.chapterSegmentMode === "t1" ? "default" : "t1")
-                }
-              >
-                T1
-              </button>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={typography.verseParagraphFlow}
-                aria-label={t("pages.read.typography.verseParagraphFlowLabel")}
-                title={t("pages.read.typography.verseParagraphFlowLabel")}
-                className={[
-                  layoutBtnClass,
-                  typography.verseParagraphFlow ? "read-parchment-chip-btn--active" : "",
-                ].join(" ")}
-                onClick={() => setVerseParagraphFlow(!typography.verseParagraphFlow)}
-              >
-                <ShellMaterialIcon name="subject" size={17} color="currentColor" />
-              </button>
-              <button
-                type="button"
-                disabled={sizeAtDefault}
-                aria-label={t("pages.read.typography.sizeResetDefaultAria")}
-                className={`${sizeBtnClass} min-w-[3.25rem] px-2 text-[13px]`}
-                onClick={resetSizeToDefault}
-              >
-                <ShellMaterialIcon name="text_fields" size={17} color="currentColor" />
-              </button>
-              <button
-                type="button"
-                disabled={sizeAtLargePreset}
-                aria-label={t("pages.read.typography.sizeLargePresetAria")}
-                className={`${sizeBtnClass} min-w-[2.75rem] px-2 text-[15px] tracking-tight`}
-                onClick={setSizeToLargePreset}
-              >
-                TT
-              </button>
-              <button
-                type="button"
-                disabled={sizeAtMin}
-                aria-label={t("pages.read.typography.sizeSmallerAria")}
-                className={sizeBtnClass}
-                onClick={() => bumpSize(-1)}
-              >
-                −
-              </button>
-              <button
-                type="button"
-                disabled={sizeAtMax}
-                aria-label={t("pages.read.typography.sizeLargerAria")}
-                className={sizeBtnClass}
-                onClick={() => bumpSize(1)}
-              >
-                +
-              </button>
+          <div className="read-bible-settings-row border-t border-ab-amber-800/[0.12] pt-2.5">
+            <ShellMaterialIcon name="format_size" size={18} color="var(--ab-c-umber-500)" className="mt-[22px] shrink-0" />
+            <div className="min-w-0 flex-1 space-y-2.5">
+              <div>
+                <p className="read-bible-settings-field-label !mt-0">
+                  {locale === "en" ? "Layout" : "排版"}
+                  {contrastTranslationIds.length > 0 ? (
+                    <span className="ml-1.5 font-normal opacity-75">
+                      {locale === "en" ? "· Paragraph flow single-version only" : locale === "zh-TW" ? "· 段落連排僅單版可用" : "· 段落连排仅单版可用"}
+                    </span>
+                  ) : null}
+                </p>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={typography.chapterSegmentMode === "t1"}
+                    aria-label={t("pages.read.typography.chapterSegmentModeT1Aria")}
+                    className={[
+                      "flex h-8 items-center justify-center gap-1 rounded-lg border px-2 text-[12.5px] font-medium transition",
+                      typography.chapterSegmentMode === "t1"
+                        ? "border-[var(--ab-c-amber-600)] bg-ab-amber-600/[0.14] text-ab-amber-800"
+                        : "border-ab-amber-800/[0.22] bg-ab-paper-50/[0.72] text-[var(--ab-c-ink-900)] hover:bg-ab-amber-600/[0.06]",
+                    ].join(" ")}
+                    onClick={() =>
+                      setChapterSegmentMode(typography.chapterSegmentMode === "t1" ? "default" : "t1")
+                    }
+                  >
+                    <span>{locale === "en" ? "Section titles" : locale === "zh-TW" ? "分段標題" : "分段标题"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="switch"
+                    disabled={contrastTranslationIds.length > 0}
+                    aria-checked={typography.verseParagraphFlow && contrastTranslationIds.length === 0}
+                    aria-label={t("pages.read.typography.verseParagraphFlowLabel")}
+                    className={[
+                      "flex h-8 items-center justify-center gap-1 rounded-lg border px-2 text-[12.5px] font-medium transition disabled:opacity-45",
+                      typography.verseParagraphFlow && contrastTranslationIds.length === 0
+                        ? "border-[var(--ab-c-amber-600)] bg-ab-amber-600/[0.14] text-ab-amber-800"
+                        : "border-ab-amber-800/[0.22] bg-ab-paper-50/[0.72] text-[var(--ab-c-ink-900)] hover:bg-ab-amber-600/[0.06]",
+                    ].join(" ")}
+                    onClick={() => setVerseParagraphFlow(!typography.verseParagraphFlow)}
+                  >
+                    <ShellMaterialIcon name="subject" size={14} color="currentColor" />
+                    <span>{locale === "en" ? "Paragraphs" : locale === "zh-TW" ? "段落連排" : "段落连排"}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <p className="read-bible-settings-field-label !mt-0">{t("pages.read.typography.sizeLabel")}</p>
+                <div className="grid grid-cols-4 gap-1.5">
+                  <button
+                    type="button"
+                    disabled={sizeAtMin}
+                    aria-label={t("pages.read.typography.sizeSmallerAria")}
+                    className="flex h-8 items-center justify-center rounded-lg border border-ab-amber-800/[0.22] bg-ab-paper-50/[0.72] text-[13px] font-medium text-[var(--ab-c-ink-900)] transition hover:bg-ab-amber-600/[0.06] disabled:opacity-40"
+                    onClick={() => bumpSize(-1)}
+                  >
+                    A−
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t("pages.read.typography.sizeResetDefaultAria")}
+                    className={[
+                      "flex h-8 items-center justify-center rounded-lg border text-[12.5px] font-medium transition",
+                      sizeAtDefault
+                        ? "border-[var(--ab-c-amber-600)] bg-ab-amber-600/[0.14] text-ab-amber-800"
+                        : "border-ab-amber-800/[0.22] bg-ab-paper-50/[0.72] text-[var(--ab-c-ink-900)] hover:bg-ab-amber-600/[0.06]",
+                    ].join(" ")}
+                    onClick={resetSizeToDefault}
+                  >
+                    {t("pages.read.typography.sizeResetDefault")}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t("pages.read.typography.sizeLargePresetAria")}
+                    className={[
+                      "flex h-8 items-center justify-center rounded-lg border text-[12.5px] font-medium transition",
+                      sizeAtLargePreset
+                        ? "border-[var(--ab-c-amber-600)] bg-ab-amber-600/[0.14] text-ab-amber-800"
+                        : "border-ab-amber-800/[0.22] bg-ab-paper-50/[0.72] text-[var(--ab-c-ink-900)] hover:bg-ab-amber-600/[0.06]",
+                    ].join(" ")}
+                    onClick={setSizeToLargePreset}
+                  >
+                    {locale === "en" ? "Large" : "大字"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={sizeAtMax}
+                    aria-label={t("pages.read.typography.sizeLargerAria")}
+                    className="flex h-8 items-center justify-center rounded-lg border border-ab-amber-800/[0.22] bg-ab-paper-50/[0.72] text-[13px] font-medium text-[var(--ab-c-ink-900)] transition hover:bg-ab-amber-600/[0.06] disabled:opacity-40"
+                    onClick={() => bumpSize(1)}
+                  >
+                    A+
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       ) : null}
     </div>
     <ReadBibleTranslationPickerOverlay
-      open={translationPickerMode === "contrast"}
-      mode={translationPickerMode ?? "contrast"}
-      title={t("pages.read.typography.contrastTranslation")}
-      options={contrastOptions}
+      open={translationPickerMode === "multi"}
+      mode="multi"
+      title={t("pages.read.typography.primaryTranslation")}
+      options={primaryOptions}
       primaryValue={translation.primaryTranslationId}
       contrastValues={contrastTranslationIds}
+      multiValues={selectedTranslationIds}
       noneLabel={t("pages.read.typography.contrastNone")}
       confirmLabel={locale === "en" ? "Confirm" : locale === "zh-TW" ? toZhTwText("确认") : "确认"}
       onClose={() => setTranslationPickerMode(null)}
-      onSelectPrimary={() => setTranslationPickerMode(null)}
-      onConfirmContrast={(ids) => {
-        setContrastTranslationIds(ids);
+      onSelectPrimary={(id) => setPrimaryTranslationId(id)}
+      onConfirmContrast={(ids) => setContrastTranslationIds(ids)}
+      onConfirmMulti={(ids) => {
+        setSelectedTranslationIds(ids);
         refreshChapterIfNeeded();
       }}
     />

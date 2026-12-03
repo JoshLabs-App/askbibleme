@@ -1,4 +1,3 @@
-• Faster offline scripture search and fixed accidental page swiping when scrolling recent keywords
-• Improved chapter audio playback dock with previous/next chapter controls
-• Cleaner account & settings sheet accessible from the Explore header avatar
-• General typography, localization, and stability improvements
+• Upgraded chapter companion: browse 3D Bible Atlas, word study, and audio devotions directly in in-app sheets
+• Drag to reorder parallel translations, quick toggle for primary translation only, and cleaner Aa reading menu
+• Fixed chapter catalog scrolling and general typography & stability improvements

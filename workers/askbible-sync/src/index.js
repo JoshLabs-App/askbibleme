@@ -239,7 +239,8 @@ async function sendOtpEmail(env, email, code, locale, confirmUrl, app = "askbibl
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: app === "askbible" ? env.FROM_EMAIL || "AskBible.me <hello@cabinetx.app>" : `${brand} <hello@cabinetx.app>`,
+      // 发信统一走 joshlabs.app（Resend 共用 Key joshlabs-shared 只限该域）；显示名按 App 品牌，不再借用 Cabinet-X 的 cabinetx.app
+      from: app === "askbible" ? env.FROM_EMAIL || "AskBible.me <login@joshlabs.app>" : `${brand} <login@joshlabs.app>`,
       to: [email],
       subject,
       html,

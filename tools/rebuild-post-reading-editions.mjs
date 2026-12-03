@@ -143,8 +143,6 @@ function buildPersonalGuideMarkdown(primaryH1, lesson) {
     lines.push("## 回到经文，自己看见");
   }
   lines.push("");
-  lines.push("请先安静阅读本章经文。带着下面的问题回到字里行间，先自己察看与思想，再对照下方的经文线索。");
-  lines.push("");
 
   // 1. 本章脉络
   if (Array.isArray(lesson.structure) && lesson.structure.length > 0) {

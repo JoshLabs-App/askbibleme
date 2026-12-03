@@ -412,7 +412,7 @@
 | `tools/reading-plan-check.mjs` | 97 | 读经计划三方对拍（TS 共享库 ↔ Swift ↔ Kotlin）。 |
 | `tools/reading-plan-expect.mts` | 101 | TS 侧期望值：直接调共享库 lib/bible/reading-plans/* 与 lib/read/*（tsx + tsconfig pat |
 | `tools/reading-plan-usability-check.mjs` | 85 | 读经计划可用性：12 个计划的每一天、每一段，逐章对着四个内置译本库核对—— |
-| `tools/rebuild-post-reading-editions.mjs` | 306 | 重构 AskBible 读后两版（陪你探索 + 查找资料）全库 4,756 篇数据： |
+| `tools/rebuild-post-reading-editions.mjs` | 304 | 重构 AskBible 读后两版（陪你探索 + 查找资料）全库 4,756 篇数据： |
 | `tools/scripture-data-check.mjs` | 60 | 原生数据层自检：四个内置译本 + xref 库能否打开、内容是否确实不同、章数是否正确。 |
 | `tools/upload-app-pack-r2.mjs` | 116 | 将 kernel/dist-pack/ 极速增量原子上传至 Cloudflare R2 (askbible-media/v3/app-pack/ |
 | `tools/verse-timing-check.mjs` | 105 | 跟读时间轴自检：SQLite 查询 + 由播放位置定位当前节的算法。 |

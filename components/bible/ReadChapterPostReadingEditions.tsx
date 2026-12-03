@@ -27,15 +27,6 @@ type Props = {
   nextChapterHref?: string | null;
 };
 
-type PanelCopy = {
-  side: "guide" | "info";
-  icon: string;
-  tag: string;
-  title: string;
-  blurb: string;
-  tagIcon: ReactNode;
-};
-
 type SpreadEditionBlockProps = {
   label: string;
   variant: InfoEditionReaderVariant;
@@ -46,73 +37,70 @@ type SpreadEditionBlockProps = {
   onBack?: () => void;
 };
 
-function panelClass(active: boolean, side: "guide" | "info"): string {
-  const base = "read-chapter-post-reading-editions-panel";
-  const sideClass =
-    side === "guide"
-      ? "read-chapter-post-reading-editions-panel--discover"
-      : "read-chapter-post-reading-editions-panel--consult";
-  return active ? `${base} ${sideClass} read-chapter-post-reading-editions-panel--active` : `${base} ${sideClass}`;
-}
-
-function CompassIcon() {
-  return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.5" />
-      <path d="m12 8 2.5 6.5L12 14l-2.5.5L12 8Z" fill="currentColor" />
-    </svg>
-  );
-}
-
-function BookIcon() {
-  return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path
-        d="M6 4.5h9a2 2 0 0 1 2 2V19a2 2 0 0 0-2-2H6V4.5Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M6 4.5v14.5a2 2 0 0 1 2-2h9"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-
-function PostReadingPanel({
-  panel,
-  active,
-  onToggle,
+/** 与「查到 / 听到」同一版面：图标 + 名称 + 副标题的卡头，正文默认只露前面一部分，点「展开更多」看全文 */
+function EditionCard({
+  side,
+  icon,
+  tag,
+  title,
+  sub,
+  children,
 }: {
-  panel: PanelCopy;
-  active: boolean;
-  onToggle: () => void;
+  side: "guide" | "info";
+  icon: string;
+  tag: string;
+  title: string;
+  sub: string;
+  children: ReactNode;
 }) {
-  const ariaLabel = panel.title;
-
+  const { locale } = useLocale();
+  const [expanded, setExpanded] = useState(false);
+  const label =
+    locale === "en" ? (expanded ? "Show less" : "Show more") : expanded ? "收起" : "展开更多";
   return (
-    <button
-      type="button"
-      className={panelClass(active, panel.side)}
-      aria-pressed={active}
-      aria-label={ariaLabel}
-      onClick={onToggle}
-    >
-      <div className="read-chapter-post-reading-editions-panel-art" aria-hidden>
-        <ShellMaterialCommunityIcon name={panel.icon} size={30} />
-      </div>
-      <div className="read-chapter-post-reading-editions-panel-body">
-        <span className="read-chapter-post-reading-editions-panel-title read-chapter-post-reading-editions-panel-title--choice">
-          {panel.title}
+    <div className="read-companion-card read-chapter-edition-card" data-companion-module={side}>
+      <div className="read-companion-app-head">
+        <span className="read-chapter-edition-card-icon" aria-hidden>
+          <ShellMaterialCommunityIcon name={icon} size={24} />
         </span>
-        <p className="read-chapter-post-reading-editions-panel-blurb">{panel.blurb}</p>
+        <span className="read-companion-app-text">
+          <span className="read-companion-app-name">
+            {title}
+            <em>{tag}</em>
+          </span>
+          <span className="read-companion-app-sub">{sub}</span>
+        </span>
       </div>
-    </button>
+      <div
+        className={[
+          "read-chapter-post-reading-editions-collapsible",
+          expanded ? "" : "read-chapter-post-reading-editions-collapsible--clamped",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      >
+        {children}
+      </div>
+      <div className="read-companion-card-foot">
+        <button
+          type="button"
+          className="read-companion-expand-btn"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((prev) => !prev)}
+        >
+          <span>{label}</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path
+              d={expanded ? "m6 15 6-6 6 6" : "m6 9 6 6 6-6"}
+              stroke="currentColor"
+              strokeWidth="1.85"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -156,46 +144,17 @@ export function ReadChapterPostReadingEditions({
 }: Props) {
   const { t, locale } = useLocale();
   const isSpread = useReadChapterSpreadLayout();
-  const [active, setActive] = useState<InfoEditionReaderVariant | null>(null);
-
-  const selectVariant = (variant: InfoEditionReaderVariant) => {
-    setActive(variant);
-  };
-  const goBackToChoices = () => {
-    setActive(null);
-  };
   const backToTop = () => {
     if (typeof window === "undefined") return;
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const showGuide = active === "guide";
-  const showInfo = active === "info";
   const normalizedInfoRoleId = infoRoleId?.trim() || null;
   const normalizedGuideRoleId = guideRoleId?.trim() || null;
   const effectiveInfoRoleId =
     locale === "en" ? INFO_EDITION_V1_EN_ROLE_ID : normalizedInfoRoleId;
   const effectiveGuideRoleId =
     locale === "en" ? INFO_EDITION_GUIDE_V2_EN_ROLE_ID : normalizedGuideRoleId;
-
-  const panels: PanelCopy[] = [
-    {
-      side: "guide",
-      icon: DISCOVER_ICON,
-      tag: t("pages.read.postReadingEditionGuideTag"),
-      title: t("pages.read.postReadingEditionGuideTitle"),
-      blurb: t("pages.read.postReadingEditionGuideBlurb"),
-      tagIcon: <CompassIcon />,
-    },
-    {
-      side: "info",
-      icon: CONSULT_ICON,
-      tag: t("pages.read.postReadingEditionInfoTag"),
-      title: t("pages.read.postReadingEditionInfoTitle"),
-      blurb: t("pages.read.postReadingEditionInfoBlurb"),
-      tagIcon: <BookIcon />,
-    },
-  ];
 
   return (
     <section
@@ -223,25 +182,6 @@ export function ReadChapterPostReadingEditions({
         </div>
       </header>
 
-      {!isSpread ? (
-        <div
-          className="read-chapter-post-reading-editions-board-wrap read-chapter-post-reading-editions-book"
-          role="group"
-          aria-label={t("pages.read.postReadingEditionsChoicesAria")}
-        >
-          <PostReadingPanel
-            panel={panels[0]}
-            active={active === "guide"}
-            onToggle={() => selectVariant("guide")}
-          />
-          <PostReadingPanel
-            panel={panels[1]}
-            active={active === "info"}
-            onToggle={() => selectVariant("info")}
-          />
-        </div>
-      ) : null}
-
       <div className="read-chapter-post-reading-editions-panels">
         {isSpread ? (
           <div className="read-chapter-post-reading-editions-spread-parts">
@@ -264,38 +204,44 @@ export function ReadChapterPostReadingEditions({
           </div>
         ) : (
           <>
-            {showGuide ? (
-              <div id="read-edition-panel-guide" role="tabpanel" aria-labelledby="read-edition-tab-guide">
-                <ReadChapterInfoEditionBlock
-                  key={`guide-${bookId}-${chapter}-${effectiveGuideRoleId ?? "default"}`}
-                  variant="guide"
-                  bookId={bookId}
-                  chapter={chapter}
-                  roleId={effectiveGuideRoleId}
-                  isActive
-                  initialPublished={initialGuidePublished}
-                  onBack={goBackToChoices}
-                />
-              </div>
-            ) : null}
-            {showInfo ? (
-              <div id="read-edition-panel-info" role="tabpanel" aria-labelledby="read-edition-tab-info">
-                <ReadChapterInfoEditionBlock
-                  key={`info-${bookId}-${chapter}-${effectiveInfoRoleId ?? "default"}`}
-                  variant="info"
-                  bookId={bookId}
-                  chapter={chapter}
-                  roleId={effectiveInfoRoleId}
-                  isActive
-                  initialPublished={initialInfoPublished}
-                  onBack={goBackToChoices}
-                />
-              </div>
-            ) : null}
+            <EditionCard
+              side="guide"
+              icon={DISCOVER_ICON}
+              tag={t("pages.read.postReadingEditionGuideTag")}
+              title={t("pages.read.postReadingEditionGuideTitle")}
+              sub={t("pages.read.postReadingEditionGuideBlurb")}
+            >
+              <ReadChapterInfoEditionBlock
+                key={`guide-${bookId}-${chapter}-${effectiveGuideRoleId ?? "default"}`}
+                variant="guide"
+                bookId={bookId}
+                chapter={chapter}
+                roleId={effectiveGuideRoleId}
+                isActive
+                initialPublished={initialGuidePublished}
+              />
+            </EditionCard>
+            <EditionCard
+              side="info"
+              icon={CONSULT_ICON}
+              tag={t("pages.read.postReadingEditionInfoTag")}
+              title={t("pages.read.postReadingEditionInfoTitle")}
+              sub={t("pages.read.postReadingEditionInfoBlurb")}
+            >
+              <ReadChapterInfoEditionBlock
+                key={`info-${bookId}-${chapter}-${effectiveInfoRoleId ?? "default"}`}
+                variant="info"
+                bookId={bookId}
+                chapter={chapter}
+                roleId={effectiveInfoRoleId}
+                isActive
+                initialPublished={initialInfoPublished}
+              />
+            </EditionCard>
           </>
         )}
       </div>
-      {!isSpread && active ? (
+      {!isSpread ? (
         <div className="read-chapter-post-reading-bottom-actions" aria-label={t("pages.read.chapterEndNavAria")}>
           <div className="read-chapter-post-reading-bottom-actions-side">
             {prevChapterHref ? (

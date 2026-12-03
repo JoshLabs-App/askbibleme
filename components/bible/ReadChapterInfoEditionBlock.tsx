@@ -128,10 +128,12 @@ export function ReadChapterInfoEditionBlock({
 
   const displayMarkdown = useMemo(() => {
     if (!published?.markdown) return "";
+    // 发现版开头的固定引导语（「请先安静阅读本章经文…」）不再展示
+    const md = published.markdown.replace(/^[ \t]*(?:请先安静阅读本章经文|請先安靜閱讀本章經文)[^\n]*\n?/gm, "");
     if (locale === "zh-TW" && !published.roleId?.endsWith("_en")) {
-      return toZhTwText(published.markdown);
+      return toZhTwText(md);
     }
-    return published.markdown;
+    return md;
   }, [locale, published?.markdown, published?.roleId]);
 
   if (!isActive) return null;

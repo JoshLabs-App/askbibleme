@@ -66,8 +66,84 @@
   color: color-mix(in srgb, var(--ab-c-bark-850) 88%, transparent);
 }
 
+/* 合体标签条：非摊开布局下，两张大卡收成一行「图标 + 标题」标签，选中项下划线 */
+.read-chapter-post-reading-editions-board-wrap.read-chapter-post-reading-editions-book .read-chapter-post-reading-editions-panel {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.7rem 0.5rem 0.6rem;
+  border-bottom: 2px solid transparent;
+}
+
+.read-chapter-post-reading-editions-board-wrap.read-chapter-post-reading-editions-book .read-chapter-post-reading-editions-panel-art {
+  width: auto;
+  height: auto;
+  padding: 0;
+}
+
+.read-chapter-post-reading-editions-board-wrap.read-chapter-post-reading-editions-book .read-chapter-post-reading-editions-panel-body {
+  flex: 0 0 auto;
+  padding: 0;
+}
+
+.read-chapter-post-reading-editions-board-wrap.read-chapter-post-reading-editions-book .read-chapter-post-reading-editions-panel-blurb {
+  display: none;
+}
+
+.read-chapter-post-reading-editions-board-wrap.read-chapter-post-reading-editions-book .read-chapter-post-reading-editions-panel:not(.read-chapter-post-reading-editions-panel--active) {
+  opacity: 0.62;
+}
+
+.read-chapter-post-reading-editions-board-wrap.read-chapter-post-reading-editions-book .read-chapter-post-reading-editions-panel--active.read-chapter-post-reading-editions-panel--discover {
+  border-bottom-color: var(--post-reading-discover);
+}
+
+.read-chapter-post-reading-editions-board-wrap.read-chapter-post-reading-editions-book .read-chapter-post-reading-editions-panel--active.read-chapter-post-reading-editions-panel--consult {
+  border-bottom-color: var(--post-reading-consult);
+}
+
 .dark .read-chapter-post-reading-editions-panel-title--choice {
   color: color-mix(in srgb, var(--ab-c-cream-200) 88%, transparent);
+}
+
+/* 合体标签下方：免责声明与「发现有问题？」并成一行，收紧上下空隙 */
+.read-chapter-post-reading-editions-collapsible--clamped {
+  max-height: 30rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, black 82%, transparent);
+  mask-image: linear-gradient(to bottom, black 82%, transparent);
+}
+
+.read-chapter-post-reading-editions-collapsible-foot {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+.read-chapter-post-reading-editions:not(.read-chapter-post-reading-editions--spread) .read-chapter-info-edition {
+  margin-top: 0.5rem;
+}
+
+.read-chapter-post-reading-editions:not(.read-chapter-post-reading-editions--spread) .read-chapter-info-edition-header {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: 0.6rem;
+  row-gap: 0;
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.5rem;
+}
+
+.read-chapter-post-reading-editions:not(.read-chapter-post-reading-editions--spread) .read-chapter-info-edition-disclaimer {
+  margin: 0;
+  max-width: none;
+}
+
+.read-chapter-post-reading-editions:not(.read-chapter-post-reading-editions--spread) .read-chapter-content-correction-link {
+  width: auto;
+  margin-top: 0;
+  padding: 0.2rem 0;
 }
 
 .read-chapter-info-edition-disclaimer {
@@ -186,4 +262,35 @@
 
 .dark .read-chapter-info-edition-panel-skeleton {
   background: color-mix(in srgb, var(--ab-c-cream-200) 6%, transparent);
+}
+
+/* 章末「陪你探索 / 查找资料」：与伴读卡片（查到 / 听到）同款版面 */
+.read-chapter-edition-card {
+  margin-top: 0.75rem;
+}
+
+.read-chapter-edition-card-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 22%;
+  border: 1px solid var(--ab-border-strong);
+  background: var(--ab-accent-soft);
+  color: var(--ab-accent-ink);
+}
+
+/* 卡内正文不再套第二层卡片边框 */
+.read-chapter-edition-card .read-chapter-info-edition {
+  margin-top: 0;
+}
+
+.read-chapter-edition-card .read-chapter-info-edition-panel {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }

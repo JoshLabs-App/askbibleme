@@ -92,6 +92,9 @@ function SfSkipIcon({ forward, seconds }: { forward: boolean; seconds: number })
 }
 
 const SERMON_RATES = [1, 1.25, 1.5, 2, 0.75] as const;
+/** 默认各只展示前面一部分，其余点「展开更多」（查到「观察」环节每章通常 7–8 道，默认全展示；个别超长章才折叠） */
+const CHADAO_PREVIEW = 8;
+const SERMON_PREVIEW = 2;
 
 /** 正在播放（或暂停中）的那篇讲道下方展开的控制条（D-286，O-54 方案 A） */
 function SermonPlaybackBar({
@@ -277,6 +280,7 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
 
   const [entry, setEntry] = useState<CompanionChapterEntry | null>(null);
   const [sermonsExpanded, setSermonsExpanded] = useState(false);
+  const [chadaoExpanded, setChadaoExpanded] = useState(false);
   const anyEnabled = prefs.chadao || prefs.tingdao;
 
   const zhText = useCallback(
@@ -413,10 +417,31 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
           />
           {cd.t ? <p className="read-companion-card-theme">{zhText(cd.t)}</p> : null}
           <ol className="read-companion-questions">
-            {cd.qs.map((q, idx) => (
+            {(chadaoExpanded ? cd.qs : cd.qs.slice(0, CHADAO_PREVIEW)).map((q, idx) => (
               <li key={idx}>{zhText(q)}</li>
             ))}
           </ol>
+          {cd.qs.length > CHADAO_PREVIEW ? (
+            <div className="read-companion-card-foot">
+              <button
+                type="button"
+                className="read-companion-expand-btn"
+                aria-expanded={chadaoExpanded}
+                onClick={() => setChadaoExpanded((prev) => !prev)}
+              >
+                <span>
+                  {chadaoExpanded
+                    ? locale === "en"
+                      ? "Show fewer questions"
+                      : zhText("收起提问")
+                    : locale === "en"
+                      ? `Show ${cd.qs.length - CHADAO_PREVIEW} more questions`
+                      : zhText(`展开更多提问（还有 ${cd.qs.length - CHADAO_PREVIEW} 条）`)}
+                </span>
+                <SfChevronVerticalIcon up={chadaoExpanded} />
+              </button>
+            </div>
+          ) : null}
           <div className="read-companion-card-foot">
             <a
               href={chadaoDeepLink}
@@ -444,7 +469,7 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
           {td && td.ls.length > 0 ? (
             <>
               <div className="read-companion-sermon-list">
-                {(sermonsExpanded ? td.ls : td.ls.slice(0, 3)).map((lesson) => {
+                {(sermonsExpanded ? td.ls : td.ls.slice(0, SERMON_PREVIEW)).map((lesson) => {
                   const isCurrent = Boolean(effectiveSrc && shellPlaybackUrlsEqual(effectiveSrc, lesson.u));
                   const isPlayingNow = isCurrent && playing;
                   const seekQuery = isCurrent && currentSec > 3 ? `&t=${Math.floor(currentSec)}` : "";
@@ -527,7 +552,7 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
                   );
                 })}
               </div>
-              {td.ls.length > 3 ? (
+              {td.ls.length > SERMON_PREVIEW ? (
                 <div className="read-companion-card-foot">
                   <button
                     type="button"
@@ -541,8 +566,8 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
                           ? "Show fewer sermons"
                           : zhText("收起更多讲道")
                         : locale === "en"
-                          ? `Show ${td.ls.length - 3} more sermons`
-                          : zhText(`展开更多讲道（还有 ${td.ls.length - 3} 篇）`)}
+                          ? `Show ${td.ls.length - SERMON_PREVIEW} more sermons`
+                          : zhText(`展开更多讲道（还有 ${td.ls.length - SERMON_PREVIEW} 篇）`)}
                     </span>
                     <SfChevronVerticalIcon up={sermonsExpanded} />
                   </button>

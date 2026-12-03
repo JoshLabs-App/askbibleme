@@ -214,10 +214,36 @@ for (const book of tingdaoZh.books || []) {
   }
 }
 
+// 查到「观察」环节完整题目（lessons-index.json 只截取前 6 道且每道截断到 90 字；这里直接读课件原文）
+function loadChadaoObservationQs() {
+  const dir = path.resolve(path.dirname(CHADAO_INDEX), "..", "..", "..", "ios", "ChaDao", "Resources", "lessons");
+  const out = new Map();
+  if (!fs.existsSync(dir)) return out;
+  for (const f of fs.readdirSync(dir)) {
+    if (!f.endsWith(".json")) continue;
+    let L;
+    try {
+      L = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
+    } catch {
+      continue;
+    }
+    const osis = BOOK_NAME_TO_OSIS[L?.passage?.book || ""];
+    const ch = Number(L?.passage?.start?.chapter || 0);
+    if (!osis || ch < 1) continue;
+    const obs = (L.flow || []).find((st) => st.kind === "观察");
+    const qs = (obs?.questions || []).map((q) => String(q.text || "").trim()).filter(Boolean);
+    if (qs.length) out.set(`${osis}.${ch}`, qs);
+  }
+  return out;
+}
+const chadaoObservationQs = loadChadaoObservationQs();
+
 const chapters = {};
 for (const row of chadaoList) {
   const key = `${String(row.b).toUpperCase()}.${Number(row.c)}`;
-  const qs = Array.isArray(row.qs) ? row.qs.map((q) => String(q).trim()).filter(Boolean).slice(0, 3) : [];
+  const qs =
+    chadaoObservationQs.get(key) ||
+    (Array.isArray(row.qs) ? row.qs.map((q) => String(q).trim()).filter(Boolean) : []);
   chapters[key] = {
     cd: {
       t: String(row.t || "").trim(),

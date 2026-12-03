@@ -76,13 +76,45 @@ function repoPublicFallbackPlugin(): Plugin {
       server.middlewares.use((req, res, next) => {
         if (req.method !== "GET" && req.method !== "HEAD") return next();
         const urlPath = decodeURIComponent((req.url || "").split("?")[0]);
-        if (!/\.(json|txt|webp|png|jpg|m4a|mp3)$/.test(urlPath)) return next();
+        if (urlPath === "/sw.js") {
+          // 仅 dev：让浏览器里旧的 Service Worker 自毁并清缓存，避免把 SPA 的 index.html 当成 .mp4 缓存住
+          res.setHeader("Content-Type", "text/javascript; charset=utf-8");
+          res.setHeader("Cache-Control", "no-store");
+          res.end(
+            "self.addEventListener('install',()=>self.skipWaiting());" +
+              "self.addEventListener('activate',e=>e.waitUntil((async()=>{" +
+              "for(const k of await caches.keys())await caches.delete(k);" +
+              "await self.registration.unregister();})()));",
+          );
+          return;
+        }
+        if (!/\.(json|txt|webp|png|jpg|m4a|mp3|mp4|webm)$/.test(urlPath)) return next();
         const file = resolve(rootPublic, `.${urlPath}`);
         if (!file.startsWith(`${rootPublic}/`)) return next();
         if (existsSync(resolve(__dirname, "public", `.${urlPath}`))) return next();
         if (!existsSync(file) || !statSync(file).isFile()) return next();
         const type = urlPath.endsWith(".json") ? "application/json; charset=utf-8" : undefined;
         if (type) res.setHeader("Content-Type", type);
+        if (/\.(mp4|webm)$/.test(urlPath)) {
+          // 视频需要 Content-Type 与 Range（Safari / 拖动进度条）
+          const size = statSync(file).size;
+          const buf = readFileSync(file);
+          res.setHeader("Content-Type", urlPath.endsWith(".webm") ? "video/webm" : "video/mp4");
+          res.setHeader("Accept-Ranges", "bytes");
+          const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ""));
+          if (m) {
+            const start = m[1] ? Number(m[1]) : 0;
+            const end = m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+            res.statusCode = 206;
+            res.setHeader("Content-Range", `bytes ${start}-${end}/${size}`);
+            res.setHeader("Content-Length", end - start + 1);
+            res.end(req.method === "HEAD" ? undefined : buf.subarray(start, end + 1));
+            return;
+          }
+          res.setHeader("Content-Length", size);
+          res.end(req.method === "HEAD" ? undefined : buf);
+          return;
+        }
         res.end(req.method === "HEAD" ? undefined : readFileSync(file));
       });
     },

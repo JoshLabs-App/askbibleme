@@ -96,6 +96,7 @@ type KandaoSceneMeta = {
 };
 
 type KandaoBookEntry = {
+  kandaoId?: string;
   era: string;
   place: string;
   year: string;
@@ -347,7 +348,9 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
   const kandaoBook = KANDAO_INDEX.books[normBookUpper] ?? null;
   const kandaoSceneId = kandaoBook?.scenes?.[String(chapter)] ?? null;
   const kandaoScene = kandaoSceneId ? KANDAO_INDEX.scenes[kandaoSceneId] ?? null : null;
-  const kandaoDeepLink = `https://kd.askbible.me/?book=${encodeURIComponent(normBookUpper)}&ch=${chapter}&from=askbible&ref=${encodeURIComponent(refParam)}&lang=${encodeURIComponent(locale)}${playing ? "&audio=muted" : ""}`;
+  const kandaoTargetBook = kandaoBook?.kandaoId || normBookUpper;
+  const kandaoSceneParam = kandaoScene ? `&scene=${encodeURIComponent(kandaoScene.sceneId)}` : "";
+  const kandaoDeepLink = `https://kd.askbible.me/?book=${encodeURIComponent(kandaoTargetBook)}&ch=${chapter}${kandaoSceneParam}&from=askbible&ref=${encodeURIComponent(refParam)}&lang=${encodeURIComponent(locale)}${playing ? "&audio=muted" : ""}`;
 
   if (!anyEnabled) {
     return (

@@ -18,7 +18,7 @@
 新增中文译本、或经文里出现了字体里没有的字（会回落到系统宋体）时重跑。
 字体源在 01youtube/tools/fonts/NotoSerifSC-VF.ttf；public/scripture 不进仓库，要在有这份数据的目录里跑。
 用法（项目根目录，要 fontTools + brotli，01youtube 的 venv 里有）：
-  ~/Desktop/APP/01youtube/.venv/bin/python scripts/build-verse-font.py [scripture 目录]
+  ~/Desktop/APP/03听到-studio/01youtube/.venv/bin/python scripts/build-verse-font.py [scripture 目录]
 """
 
 import glob, re, shutil, sys
@@ -27,7 +27,7 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
-SRC = Path.home() / "Desktop/APP/01youtube/tools/fonts/NotoSerifSC-VF.ttf"
+SRC = Path.home() / "Desktop/APP/03听到-studio/01youtube/tools/fonts/NotoSerifSC-VF.ttf"
 SCRIPTURE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("public/scripture")
 OUT = Path("public/fonts")
 NATIVE_OUT = [

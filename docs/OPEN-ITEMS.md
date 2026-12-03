@@ -850,3 +850,6 @@ done
 - **2026-10-11 查**：`APP/00/恢复清单.md` 记着这把 key「不在任何备份里」（10-07 那份只含 `~/.config/android` 五把）；桶里还有 09-18、09-28 两份更早的，大概率也只含 `~/.config/android`，未解开核实（自动模式拦了读钥匙串口令）。
 - **要 JOSHUA 决定**：①在终端自己解开 09-18 / 09-28 两份看有没有 upload.keystore；②没有就 Play Console「设置 → 应用完整性 → 申请重置上传密钥」（推荐，最终大概率要走这条），新密钥放 `APP/00/projects/01AskBible/apps/askbible-mobile/android/` 并重做 R2 加密备份。
 - **已做（2026-10-11）**：备份桶里三份都没有它（10-07 那份只含 `~/.config/android`；09-18 / 09-28 的口令不在钥匙串）。原件在 **Expo EAS credentials** 上还有：`node scripts/fetch-android-upload-keystore-from-eas.mjs`（eas 已登录 joshuazeng）取回，落进 `APP/00/projects/01AskBible/apps/askbible-mobile/android/`（项目里原软链不变）。三星 `install -r` 覆盖成功 = 和原 key 同一把，网页下载版（web 变体，直接用 upload key 签）用户的更新不受影响。另加密传了一份到 R2 `joshlabs-keystore-backup/askbible-upload-keystore-20261011.tar.gz.enc`（口令同钥匙串「JoshLabs Android keystore 备份口令 20261007」）。
+
+### ~~O-59 脚本路径指向已删除的 01youtube 软链（2026-12-03 已关）~~
+- **解决**：已核实 `~/Desktop/APP/03听到-studio/01youtube` 下 `.venv` 与 `NotoSerifSC-VF.ttf` 均存在，并将 `scripts/build-verse-font.py` 路径更新单独提交入库。

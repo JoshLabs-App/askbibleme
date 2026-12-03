@@ -294,3 +294,20 @@
   background: transparent;
   box-shadow: none;
 }
+
+/* 非摊开布局（手机 / 中等宽度）：卡片与上方查到、听到同宽对齐，不再居中溢出成 44rem 板 */
+.read-chapter-post-reading-editions:not(.read-chapter-post-reading-editions--spread) {
+  --post-reading-board-width: 100%;
+  position: static;
+  left: auto;
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+  transform: none;
+  text-align: start;
+  box-sizing: border-box;
+}
+
+.read-chapter-post-reading-editions:not(.read-chapter-post-reading-editions--spread) .read-chapter-post-reading-editions-heading {
+  text-align: center;
+}

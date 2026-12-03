@@ -47,6 +47,7 @@ struct EmailOtpForm: View {
     @State private var ticks = 0
     @State private var polling = false
     @Environment(\.parchment) private var theme
+    @Environment(\.scenePhase) private var scenePhase
 
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -148,6 +149,11 @@ struct EmailOtpForm: View {
             if cooldown > 0 { cooldown -= 1 }
             ticks += 1
             if stepSent, ticks % 2 == 0, auth.emailLinkPick != nil, !polling, !pending { pollLink() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active, stepSent, auth.emailLinkPick != nil, !polling, !pending {
+                pollLink()
+            }
         }
     }
 

@@ -158,7 +158,8 @@ export function AppShellTopBar({
   const goldenVerseShell = pathname === "/verse" || pathname.startsWith("/verse/");
   const insetClockEnv = useShellInsetClockEnvironment();
   const { immersive, setImmersive } = useAppImmersive();
-  const showImmersiveToggle = (natureHomeShell && immersive) || readHomeShell || goldenVerseShell;
+  // 圣经首页不再常驻「进入沉浸」图标（JOSHUA：右上角全屏图标不应该有）；仅在已处于沉浸态时保留退出入口
+  const showImmersiveToggle = (natureHomeShell && immersive) || (readHomeShell && immersive) || goldenVerseShell;
   const showTopShellTime =
     !immersive && !hideTopShellInsetTime && (insetClockEnv || landscapeImmersive || showTopInsetTime);
   const { t } = useLocale();

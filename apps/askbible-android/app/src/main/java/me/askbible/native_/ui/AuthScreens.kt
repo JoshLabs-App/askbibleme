@@ -25,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -47,6 +48,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import me.askbible.native_.data.AppLocale
@@ -131,18 +135,39 @@ fun EmailOtpForm(
         }
     }
 
-    // 邮件「确认登录」后每 2 秒轮询，点对数字即自动登进
+    // 邮件「确认登录」后每 2 秒轮询，且从邮箱/浏览器切回 App（ON_RESUME）时 0ms 立即检查，点对数字即自动登进
     val linkPick = auth.emailLinkPick
+    var pollingLink by remember { mutableStateOf(false) }
+    suspend fun checkLinkOnce() {
+        if (pending || pollingLink) return
+        pollingLink = true
+        val outcome = try {
+            auth.pollEmailLink(locale.tag)
+        } finally {
+            pollingLink = false
+        }
+        when (outcome) {
+            MemberAuthStore.EmailLinkOutcome.DONE -> onDone()
+            MemberAuthStore.EmailLinkOutcome.EXPIRED -> error = SiteCopy.t("native.linkExpired", locale)
+            MemberAuthStore.EmailLinkOutcome.WAITING -> Unit
+        }
+    }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, stepSent, linkPick) {
+        if (!stepSent || linkPick == null) return@DisposableEffect onDispose {}
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                scope.launch { checkLinkOnce() }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     LaunchedEffect(stepSent, linkPick) {
         if (!stepSent || linkPick == null) return@LaunchedEffect
-        while (true) {
+        while (auth.emailLinkPick != null) {
             delay(2000L)
-            if (pending) continue
-            when (auth.pollEmailLink(locale.tag)) {
-                MemberAuthStore.EmailLinkOutcome.DONE -> { onDone(); return@LaunchedEffect }
-                MemberAuthStore.EmailLinkOutcome.EXPIRED -> { error = SiteCopy.t("native.linkExpired", locale); return@LaunchedEffect }
-                MemberAuthStore.EmailLinkOutcome.WAITING -> Unit
-            }
+            checkLinkOnce()
         }
     }
 

@@ -10,6 +10,9 @@ type NativeBridgeWindow = Window & {
   AskBibleNative?: {
     call: (method: string, paramsJson?: string) => Promise<string | unknown> | string | unknown;
   };
+  askbibleNativeBridge?: {
+    callBridge?: (id: string, method: string, paramsJson: string) => void;
+  };
   webkit?: {
     messageHandlers?: {
       askbibleBridge?: unknown;
@@ -27,7 +30,18 @@ export function isNativeAppShellRuntime(): boolean {
   if (w.AskBibleBridge?.platform === "ios" || w.AskBibleBridge?.platform === "android") {
     return true;
   }
-  if (w.AskBibleNative || w.webkit?.messageHandlers?.askbibleBridge || w.webkit?.messageHandlers?.askbible) {
+  if (
+    w.AskBibleNative ||
+    w.askbibleNativeBridge ||
+    w.webkit?.messageHandlers?.askbibleBridge ||
+    w.webkit?.messageHandlers?.askbible
+  ) {
+    return true;
+  }
+  if (
+    window.location?.protocol === "askbible-pack:" ||
+    window.location?.hostname === "pack.askbible.local"
+  ) {
     return true;
   }
   return false;

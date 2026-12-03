@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { BibleCatalogReadOutline } from "@/components/bible/BibleCatalogReadOutline";
 import { ReadBibleHomeVerseRotator } from "@/components/bible/ReadBibleHomeVerseRotator";
 import { ReadBibleTypographySettingsControl } from "@/components/bible/ReadBibleTypographySettingsControl";
@@ -44,6 +45,8 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
     defaultTranslationId: translation.primaryTranslationId,
   });
   const [lastRead, setLastRead] = useState<ReadLastPosition | null>(null);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     setLastRead(readLastReadPosition());
@@ -81,47 +84,56 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
         </div>
       </header>
 
-      {/* 搜索框（支持经文引用直达，如 约 3:16） */}
+      {/* 搜索框（支持经文引用直达，如 约 3:16）：下方居中浮动，停在底部导航上方 */}
+      {mounted
+        ? createPortal(
+            <div className="read-home-search-float">
+        <div className="read-home-search-half">
       {isWideScreen ? (
         <button
           type="button"
           onClick={() => openPanel("search")}
-          className="mb-3 flex w-full items-center gap-2.5 rounded-2xl border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.88] px-3.5 py-2.5 text-left text-[13.5px] text-[var(--ab-c-umber-500)] shadow-sm transition hover:bg-[var(--ab-c-paper-50)] dark:border-ab-bark-700 dark:bg-ab-bark-800/90 dark:text-[var(--ab-c-sand-500)]"
+          aria-label={pickCopy("搜索经文，或输入如 约 3:16 直达", "Search verses or jump e.g. John 3:16", locale)}
+          className="flex w-full items-center gap-2.5 rounded-2xl border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.96] px-3.5 py-2.5 text-left text-[13.5px] text-[var(--ab-c-umber-500)] shadow-md transition hover:bg-[var(--ab-c-paper-50)] dark:border-ab-bark-700 dark:bg-ab-bark-800/90 dark:text-[var(--ab-c-sand-500)]"
         >
           <ShellMaterialIcon name="search" size={18} color="currentColor" />
           <span className="truncate">
-            {pickCopy("搜索经文，或输入如 约 3:16 直达…", "Search verses or jump e.g. John 3:16…", locale)}
+            {pickCopy("搜索经文", "Search", locale)}
           </span>
         </button>
       ) : (
         <Link
           href="/read/search"
-          className="mb-3 flex w-full items-center gap-2.5 rounded-2xl border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.88] px-3.5 py-2.5 text-[13.5px] text-[var(--ab-c-umber-500)] no-underline shadow-sm transition hover:bg-[var(--ab-c-paper-50)] dark:border-ab-bark-700 dark:bg-ab-bark-800/90 dark:text-[var(--ab-c-sand-500)]"
+          aria-label={pickCopy("搜索经文，或输入如 约 3:16 直达", "Search verses or jump e.g. John 3:16", locale)}
+          className="flex w-full items-center gap-2.5 rounded-2xl border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.96] px-3.5 py-2.5 text-[13.5px] text-[var(--ab-c-umber-500)] no-underline shadow-md transition hover:bg-[var(--ab-c-paper-50)] dark:border-ab-bark-700 dark:bg-ab-bark-800/90 dark:text-[var(--ab-c-sand-500)]"
         >
           <ShellMaterialIcon name="search" size={18} color="currentColor" />
           <span className="truncate">
-            {pickCopy("搜索经文，或输入如 约 3:16 直达…", "Search verses or jump e.g. John 3:16…", locale)}
+            {pickCopy("搜索经文", "Search", locale)}
           </span>
         </Link>
       )}
-
-      {/* 继续上次阅读书签条 */}
-      {lastRead ? (
-        <Link
-          href={`/read/${encodeURIComponent(lastRead.bookId)}/${lastRead.chapter}`}
-          className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-ab-amber-600/30 bg-ab-paper-50/95 px-3.5 py-2.5 no-underline shadow-sm transition hover:border-ab-amber-600/55 dark:border-ab-amber-300/30 dark:bg-ab-bark-850"
-        >
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ab-accent)]" aria-hidden />
-            <span className="truncate text-[13px] font-semibold text-ab-bark-700 dark:text-[var(--ab-c-cream-200)]">
-              {locale === "en"
-                ? `Continue: ${lastRead.bookName} ${lastRead.chapter}`
-                : pickCopy(`继续上次阅读：${lastRead.bookName} 第 ${lastRead.chapter} 章`, "", locale)}
-            </span>
-          </div>
-          <span className="shrink-0 text-[13px] font-semibold text-[var(--ab-c-amber-800)] dark:text-[var(--ab-c-amber-300)]">›</span>
-        </Link>
-      ) : null}
+        </div>
+        {lastRead ? (
+          <Link
+            href={`/read/${encodeURIComponent(lastRead.bookId)}/${lastRead.chapter}`}
+            className="read-home-continue-half flex min-w-0 flex-1 items-center justify-between gap-2 rounded-2xl border border-ab-amber-600/30 bg-ab-paper-50/[0.96] px-3.5 py-2.5 no-underline shadow-md transition hover:border-ab-amber-600/55 dark:border-ab-amber-300/30 dark:bg-ab-bark-850"
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ab-accent)]" aria-hidden />
+              <span className="truncate text-[13px] font-semibold text-ab-bark-700 dark:text-[var(--ab-c-cream-200)]">
+                {locale === "en"
+                  ? `Continue: ${lastRead.bookName} ${lastRead.chapter}`
+                  : pickCopy(`继续：${lastRead.bookName} ${lastRead.chapter}`, "", locale)}
+              </span>
+            </div>
+            <span className="shrink-0 text-[13px] font-semibold text-[var(--ab-c-amber-800)] dark:text-[var(--ab-c-amber-300)]">›</span>
+          </Link>
+        ) : null}
+      </div>,
+            document.body,
+          )
+        : null}
 
       <section className="read-bible-read-home-catalog mt-1 w-full min-w-0 shrink-0">
         <div className="read-bible-read-home-catalog-scroll w-full">

@@ -178,9 +178,6 @@ export function AskbibleUserProvider({ children }: { children: ReactNode }) {
     const generation = authGeneration.current;
     const targetUserId = user?.id;
     try {
-      if (isNativeAppShellRuntime()) {
-        await callNativeBridgeMethod("auth.signOut");
-      }
       const { flushMemberReadingSyncWebNow } = await import(
         "@/lib/member-reading-sync/client/run-member-reading-sync-web"
       );
@@ -195,6 +192,9 @@ export function AskbibleUserProvider({ children }: { children: ReactNode }) {
       } finally {
         clearTimeout(timeout);
       }
+      if (isNativeAppShellRuntime()) {
+        await callNativeBridgeMethod("auth.signOut");
+      }
       const current = readStoredAskbibleWebSession();
       if (generation !== authGeneration.current || current?.user.id !== targetUserId) return;
       await signOutAskbibleWeb(targetUserId);
@@ -208,6 +208,9 @@ export function AskbibleUserProvider({ children }: { children: ReactNode }) {
     const result = await deleteAskbibleWebAccount();
     if (result.ok) {
       if (targetUserId) discardMemberReadingOwnerArchiveWeb(targetUserId);
+      if (isNativeAppShellRuntime()) {
+        await callNativeBridgeMethod("auth.signOut");
+      }
       await refresh();
     }
     return result;

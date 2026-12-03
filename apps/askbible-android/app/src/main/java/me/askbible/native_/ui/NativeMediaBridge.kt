@@ -1210,13 +1210,18 @@ class NativeMediaBridge(
 
         // 1. 优先读 D-47 `AppPackStore`（热更沙盒包 -> 内置 `assets/app-pack/`）
         AppPackStore.openFile(appContext, cleanPath)?.let { opened ->
+            val stream = if (ext.equals("html", ignoreCase = true)) {
+                injectBootstrapIntoHtml(opened.stream)
+            } else {
+                opened.stream
+            }
             return WebResourceResponse(
                 mimeType(ext),
                 "utf-8",
                 200,
                 "OK",
                 responseHeaders(),
-                opened.stream,
+                stream,
             )
         }
 
@@ -1258,11 +1263,30 @@ class NativeMediaBridge(
         if (ext.isEmpty()) {
             val entry = AppPackStore.activeSnapshot(appContext)?.manifest?.entry ?: "index.html"
             AppPackStore.openFile(appContext, entry)?.let { opened ->
-                return WebResourceResponse("text/html", "utf-8", 200, "OK", responseHeaders(), opened.stream)
+                return WebResourceResponse(
+                    "text/html",
+                    "utf-8",
+                    200,
+                    "OK",
+                    responseHeaders(),
+                    injectBootstrapIntoHtml(opened.stream),
+                )
             }
         }
 
         return notFound()
+    }
+
+    /** 将 `bootstrapJS` 内联进 `<head>` 顶部，确保 `window.AskBibleBridge` 早于任何 ES Module 执行（对齐 iOS `.atDocumentStart`） */
+    private fun injectBootstrapIntoHtml(rawStream: java.io.InputStream): java.io.InputStream {
+        val html = rawStream.use { it.readBytes().toString(Charsets.UTF_8) }
+        val tag = "<script>$bootstrapJS</script>"
+        val patched = when {
+            html.contains("<head>") -> html.replaceFirst("<head>", "<head>$tag")
+            html.contains("</head>") -> html.replaceFirst("</head>", "$tag</head>")
+            else -> "$tag$html"
+        }
+        return ByteArrayInputStream(patched.toByteArray(Charsets.UTF_8))
     }
 
     private fun jsonResponse(statusCode: Int, reason: String, body: JSONObject): WebResourceResponse =

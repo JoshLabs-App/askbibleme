@@ -32,27 +32,51 @@ function emitBridgeEvent<E extends BridgeEventName>(
   payload: AskBibleBridgeEventMap[E],
 ): void {
   const set = eventListeners.get(event);
-  if (!set) return;
-  for (const fn of set) {
-    try {
-      (fn as Listener<E>)(payload);
-    } catch {
-      // Never break bridge event loop
+  if (set) {
+    for (const fn of set) {
+      try {
+        (fn as Listener<E>)(payload);
+      } catch {
+        // Never break bridge event loop
+      }
     }
   }
 }
 
 if (typeof window !== "undefined") {
-  window.__askbibleEmit = emitBridgeEvent;
+  const prevEmit = window.__askbibleEmit;
+  const wrappedEmit = <E extends BridgeEventName>(
+    event: E,
+    payload: AskBibleBridgeEventMap[E],
+  ): void => {
+    emitBridgeEvent(event, payload);
+    if (prevEmit && prevEmit !== wrappedEmit) {
+      try {
+        prevEmit(event, payload);
+      } catch {
+        // Ignore host bridge listener error
+      }
+    } else if (typeof CustomEvent !== "undefined") {
+      window.dispatchEvent(new CustomEvent(`askbible:${event}`, { detail: payload }));
+    }
+  };
+  window.__askbibleEmit = wrappedEmit;
+
+  const prevResolve = window.__askbibleResolve;
   window.__askbibleResolve = (id: string, ok: boolean, dataOrError: unknown) => {
     const pending = pendingCalls.get(id);
-    if (!pending) return;
-    pendingCalls.delete(id);
-    if (ok) {
-      pending.resolve(dataOrError);
-    } else {
-      pending.reject(new Error(typeof dataOrError === "string" ? dataOrError : "Native bridge error"));
+    if (pending) {
+      pendingCalls.delete(id);
+      if (ok) {
+        pending.resolve(dataOrError);
+      } else {
+        pending.reject(
+          new Error(typeof dataOrError === "string" ? dataOrError : "Native bridge error"),
+        );
+      }
+      return;
     }
+    prevResolve?.(id, ok, dataOrError);
   };
 }
 
@@ -61,8 +85,16 @@ export function detectPlatform(): PlatformKind {
   if (window.AskBibleBridge?.platform === "ios" || window.AskBibleBridge?.platform === "android") {
     return window.AskBibleBridge.platform;
   }
-  if (window.webkit?.messageHandlers?.askbible) return "ios";
-  if (window.AskBibleNative) return "android";
+  const win = window as Window & {
+    askbibleNativeBridge?: unknown;
+    webkit?: { messageHandlers?: { askbibleBridge?: unknown; askbible?: unknown } };
+  };
+  if (win.webkit?.messageHandlers?.askbibleBridge || win.webkit?.messageHandlers?.askbible) {
+    return "ios";
+  }
+  if (window.AskBibleNative || win.askbibleNativeBridge) return "android";
+  if (window.location?.protocol === "askbible-pack:") return "ios";
+  if (window.location?.hostname === "pack.askbible.local") return "android";
   if (window.AskBibleBridge) {
     const ua = navigator.userAgent.toLowerCase();
     return ua.includes("iphone") || ua.includes("ipad") ? "ios" : "android";

@@ -202,7 +202,7 @@ function appBrand(raw) {
 
 async function sendOtpEmail(env, email, code, locale, confirmUrl, app = "askbible") {
   const brand = APP_BRANDS[app];
-  if (!env.RESEND_API_KEY) {
+  if (!env.EMAIL && !env.RESEND_API_KEY) {
     if (env.DEV_MODE === "1") return { sent: true, dev: true, devCode: code };
     throw new Error("邮件服务尚未配置 RESEND_API_KEY");
   }
@@ -232,6 +232,22 @@ async function sendOtpEmail(env, email, code, locale, confirmUrl, app = "askbibl
          <p style="color:#888;font-size:12px;">如果不是您本人操作，请忽略此邮件。</p>
        </div>`;
 
+  // 信仰类 App（AskBible / 查到 / Selah）一律用 askbible.me 发信：走 Cloudflare Email Sending 绑定（不需要 API Key）。
+  // 其它工具才用 joshlabs.app（Resend 共用 Key，见 infrastructure-email.md）。
+  if (env.EMAIL) {
+    try {
+      await env.EMAIL.send({
+        to: email,
+        from: { email: env.FROM_ADDRESS || "login@askbible.me", name: brand },
+        subject,
+        html,
+        text: html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(),
+      });
+    } catch (e) {
+      throw new Error(`发送验证码失败 (Email Sending): ${e?.message || e}`);
+    }
+    return { sent: true };
+  }
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -239,8 +255,7 @@ async function sendOtpEmail(env, email, code, locale, confirmUrl, app = "askbibl
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      // 发信统一走 joshlabs.app（Resend 共用 Key joshlabs-shared 只限该域）；显示名按 App 品牌，不再借用 Cabinet-X 的 cabinetx.app
-      from: app === "askbible" ? env.FROM_EMAIL || "AskBible.me <login@joshlabs.app>" : `${brand} <login@joshlabs.app>`,
+      from: `${brand} <login@joshlabs.app>`,
       to: [email],
       subject,
       html,

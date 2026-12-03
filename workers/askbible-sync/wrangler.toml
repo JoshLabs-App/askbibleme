@@ -11,10 +11,14 @@ routes = [
 ]
 
 [vars]
-FROM_EMAIL = "AskBible.me <login@joshlabs.app>"
+FROM_ADDRESS = "login@askbible.me"
 DEV_MODE = "0"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "askbible-sync"
 database_id = "c2c72372-a3da-44ad-978d-02cb186a1c5a"
+
+# 信仰类 App 登录邮件：Cloudflare Email Sending（askbible.me 已开通）
+[[send_email]]
+name = "EMAIL"

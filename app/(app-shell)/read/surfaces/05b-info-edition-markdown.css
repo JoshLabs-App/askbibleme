@@ -48,7 +48,13 @@
   margin: 0 0 0.9rem;
   font-size: 0.9375rem;
   line-height: 1.75;
+  text-align: justify;
+  text-justify: inter-ideograph;
   color: color-mix(in srgb, var(--ab-c-ink-900) 82%, transparent);
+}
+
+:lang(en) .read-chapter-info-edition-md .read-info-edition-p {
+  text-align: start;
 }
 
 .read-chapter-info-edition-md .read-info-edition-p:last-child {

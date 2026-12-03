@@ -71,6 +71,20 @@
 - `L868` — `fun userToJson`
 - `L877` — `fun shareImageOrText`
 
+### `components/bible/ReadChapterVersesClient.tsx`（共 1188 行）
+- `L55` — `function useVerseLongPress`
+- `L124` — `export function ReadChapterVersesClient`
+- `L405` — `scrollVerseIntoReadableCenter` (callback/handler)
+- `L467` — `runToggleBookmarkFromMenu` (callback/handler)
+- `L508` — `runInstantPickColor` (callback/handler)
+- `L526` — `openShareCardFromMenu` (callback/handler)
+- `L568` — `cancelVerseSelectionMode` (callback/handler)
+- `L573` — `toggleSelectedVerse` (callback/handler)
+- `L579` — `copySelectedVerses` (callback/handler)
+- `L931` — `function ReadChapterInlineVerseChunk`
+- `L1058` — `function ReadChapterVerseParagraph`
+- `L1185` — `function verseHasSearchKeyword`
+
 ### `components/nature/NatureVideoExperience.tsx`（共 1188 行）
 - `L71` — `const NATURE_SCENE_DWELL_MS`
 - `L74` — `const NATURE_VERSE_FIT_COMPRESS_MIN`
@@ -92,20 +106,6 @@
 - `L827` — `onNatureVideoBlankClick` (callback/handler)
 - `L854` — `onNatureHomePrefsChanged` (callback/handler)
 - `L859` — `onToggleLiveVideo` (callback/handler)
-
-### `components/bible/ReadChapterVersesClient.tsx`（共 1179 行）
-- `L55` — `function useVerseLongPress`
-- `L124` — `export function ReadChapterVersesClient`
-- `L401` — `scrollVerseIntoReadableCenter` (callback/handler)
-- `L463` — `runToggleBookmarkFromMenu` (callback/handler)
-- `L504` — `runInstantPickColor` (callback/handler)
-- `L522` — `openShareCardFromMenu` (callback/handler)
-- `L564` — `cancelVerseSelectionMode` (callback/handler)
-- `L569` — `toggleSelectedVerse` (callback/handler)
-- `L575` — `copySelectedVerses` (callback/handler)
-- `L926` — `function ReadChapterInlineVerseChunk`
-- `L1053` — `function ReadChapterVerseParagraph`
-- `L1176` — `function verseHasSearchKeyword`
 
 ### `lib/explore/years-days-eternity-content.ts`（共 1131 行）
 - `L3` — `const YEARS_DAYS_ETERNITY_ZH`

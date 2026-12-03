@@ -22,14 +22,11 @@
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   text-spacing-trim: space-first;
-  hanging-punctuation: first allow-end;
 }
 
-/* 精装书级现代 CSS 排版增强（不改变任何原有字号、行高与间距度量） */
+/* 精装书级现代 CSS 排版增强：禁用 text-wrap:pretty 与标点悬挂（WebKit 下整段缩窄导致右侧大留白、Chromium 下末四行偷字参差不齐） */
 .read-bible-typography p {
-  text-wrap: pretty;
   text-spacing-trim: space-first;
-  hanging-punctuation: first allow-end;
 }
 
 .read-bible-typography h1,

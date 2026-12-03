@@ -326,7 +326,12 @@
   font-weight: 500;
   line-height: 1.8;
   letter-spacing: 0.012em;
-  text-wrap: pretty;
+}
+
+/* 中文经文两端齐行（消除避头尾与节号宽度带来的右侧锯齿留白；英文保持左对齐避免窄栏单词大空隙） */
+.read-chapter-verses-root[data-cjk-scripture="1"] :is(.read-chapter-verse-paragraph-flow, .read-chapter-verse) {
+  text-align: justify;
+  text-justify: inter-ideograph;
 }
 
 .read-chapter-verse-inline-chunk {
@@ -410,9 +415,15 @@
   font-weight: 450;
   line-height: 1.5;
   letter-spacing: 0.01em;
+  text-align: start;
   color: color-mix(in srgb, var(--ab-c-umber-500) 76%, transparent);
   user-select: text;
   -webkit-user-select: text;
+}
+
+.read-chapter-verse-contrast[data-cjk-contrast="1"] {
+  text-align: justify;
+  text-justify: inter-ideograph;
 }
 
 .dark .read-chapter-verse-contrast {

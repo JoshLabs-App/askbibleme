@@ -346,6 +346,10 @@ export function ReadChapterVersesClient({
 
   const useParagraphFlowLayout =
     typography.verseParagraphFlow && contrastTranslationIds.length === 0;
+  const primaryIsCjk = useMemo(
+    () => verses.some((v) => /[\u3400-\u9FFF]/.test(v.text)),
+    [verses],
+  );
 
   const paragraphGroups = useMemo(() => {
     if (!useParagraphFlowLayout) return [];
@@ -681,6 +685,7 @@ export function ReadChapterVersesClient({
 
   return (
     <div
+      data-cjk-scripture={primaryIsCjk ? "1" : undefined}
       className={[
         "read-chapter-verses-root",
         highlightModeActive ? "read-chapter-verses-root--highlight-mode" : "",
@@ -1114,7 +1119,7 @@ function ReadChapterVerseParagraph({
         }
         aria-current={searchFocus || active || bookmarked ? "location" : undefined}
         className={[
-          "read-chapter-verse [text-wrap:pretty]",
+          "read-chapter-verse",
           searchFocus ? "read-chapter-verse--search-focus" : "",
           active ? "read-chapter-verse--audio-active" : "",
           highlightModeActive ? "read-chapter-verse--highlight-mode" : "",
@@ -1160,7 +1165,11 @@ function ReadChapterVerseParagraph({
           />
         </span>
         {contrastLines?.map((row) => (
-          <span key={`${v.verse}:${row.translationId}`} className="read-chapter-verse-contrast">
+          <span
+            key={`${v.verse}:${row.translationId}`}
+            data-cjk-contrast={/[\u3400-\u9FFF]/.test(row.text) ? "1" : undefined}
+            className="read-chapter-verse-contrast"
+          >
             {row.text}
           </span>
         ))}

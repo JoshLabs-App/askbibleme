@@ -100,7 +100,7 @@
 - **影响**：TovCore iOS 还在苹果审核，App 里诗歌一行点了去网页版、网页上也没有 App Store 按钮。
 - **要 JOSHUA 决定 / 做**：
   1. 三星连上无线调试（或插 USB 跑 `~/bin/connect_devices.sh --setup`）后说一声，我装安卓并看一眼界面。
-  2. TovCore 过审后：`data/sibling-apps/apps.json` 给 tovcore 加 `ios` 再跑上传脚本（App 不用发版）；网页 `lib/sibling-app-urls.ts` 加 App Store 入口。
+  2. TovCore 链接口径（2026-12-03 JOSHUA 定）：一律不推荐 TovCore 苹果 App Store 版，统一直接推网页版 `https://tovcore.com/`（已同步官网、`data/sibling-apps/apps.json`、双端兜底及 R2，Safari 添加到主屏幕指引）。
   3. 听到 / 查到 / 诗歌三个 App 里也做同样一节（读同一份线上清单，去掉自己）：推荐每个项目开一个会话做。
 
 ### O-26 三星没装上 1.0.49（搜索修复）（2026-10-04）

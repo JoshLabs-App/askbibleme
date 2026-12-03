@@ -107,11 +107,10 @@
         "en": "TovCore"
       },
       "tagline": {
-        "zh-CN": "像电影评级一样，看一首诗歌的神学。",
-        "zh-TW": "像電影評級一樣，看一首詩歌的神學。",
-        "en": "Worship songs rated like films — for their theology."
+        "zh-CN": "像电影评级一样，看一首诗歌的神学。苹果推荐用 Safari「添加到主屏幕」。",
+        "zh-TW": "像電影評級一樣，看一首詩歌的神學。蘋果推薦用 Safari「添加到主螢幕」。",
+        "en": "Worship songs rated like films — for their theology. Add to Home Screen in Safari."
       },
-      "android": "https://tovcore.com/install/",
       "web": "https://tovcore.com/"
     }
   ]

@@ -24,11 +24,11 @@
       "id": "tovcore",
       "name": "诗歌",
       "nameEn": "TovCore",
-      "tagline": "像电影评级一样，看一首诗歌的神学。",
-      "taglineEn": "Worship songs rated like films — for their theology.",
+      "tagline": "像电影评级一样，看一首诗歌的神学。因苹果商店限制，苹果用户推荐用 Safari 打开网页版并「添加到主屏幕」当作完整版 App 使用。",
+      "taglineEn": "Worship songs rated like films — for their theology. Due to App Store restrictions, Apple users are recommended to open the web version in Safari and Add to Home Screen as a full app.",
       "url": "https://tovcore.com/",
       "iosUrl": "",
-      "androidUrl": "https://tovcore.com/install/"
+      "androidUrl": ""
     }
   ]
 }

@@ -21,8 +21,5 @@ export const SIBLING_CHADAO_URL = "https://cd.askbible.me/" as const;
 /** 看到（SeeBible · 3D Bible Atlas）：网页版 + PWA 添加到桌面当 App 用 */
 export const SIBLING_KANDAO_URL = "https://kd.askbible.me/" as const;
 
-/** 诗歌（TovCore，01TovCore）：网页版；iOS 过审后在这里加 App Store 并补进 SiteHome 的入口 */
+/** 诗歌（TovCore，01TovCore）：统一推网页版 + 添加到主屏幕当作完整版 App 使用（一律不推荐苹果 App Store 版） */
 export const SIBLING_TOVCORE_URL = "https://tovcore.com/" as const;
-
-/** 诗歌：安卓下载页 */
-export const SIBLING_TOVCORE_ANDROID_URL = "https://tovcore.com/install/" as const;

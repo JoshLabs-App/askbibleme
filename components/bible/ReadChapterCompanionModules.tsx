@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import kandaoIndexRaw from "@/data/kandao-chapter-index.json";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
 import { toZhTwText } from "@/lib/i18n/zh-tw-text";
@@ -95,6 +96,27 @@ const SERMON_RATES = [1, 1.25, 1.5, 2, 0.75] as const;
 /** 默认各只展示前面一部分，其余点「展开更多」（查到「观察」环节每章通常 7–8 道，默认全展示；个别超长章才折叠） */
 const CHADAO_PREVIEW = 8;
 const SERMON_PREVIEW = 2;
+
+type KandaoSceneMeta = {
+  sceneId: string;
+  title: string;
+  titleEn: string;
+};
+
+type KandaoBookEntry = {
+  era: string;
+  place: string;
+  year: string;
+  world: string;
+  routes: number;
+  scenes?: Record<string, string>;
+};
+
+const KANDAO_INDEX = kandaoIndexRaw as {
+  domain: string;
+  scenes: Record<string, KandaoSceneMeta>;
+  books: Record<string, KandaoBookEntry>;
+};
 
 /** 正在播放（或暂停中）的那篇讲道下方展开的控制条（D-286，O-54 方案 A） */
 function SermonPlaybackBar({
@@ -281,7 +303,8 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
   const [entry, setEntry] = useState<CompanionChapterEntry | null>(null);
   const [sermonsExpanded, setSermonsExpanded] = useState(false);
   const [chadaoExpanded, setChadaoExpanded] = useState(false);
-  const anyEnabled = prefs.chadao || prefs.tingdao;
+  const anyEnabled = prefs.chadao || prefs.tingdao || prefs.kandao;
+  const needRemoteCompanion = prefs.chadao || prefs.tingdao;
 
   const zhText = useCallback(
     (text: string) => (locale === "zh-TW" ? toZhTwText(text) : text),
@@ -293,7 +316,7 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
   }, [bookId, chapter]);
 
   useEffect(() => {
-    if (!anyEnabled) return;
+    if (!needRemoteCompanion) return;
     let cancelled = false;
     void loadBookCompanionChapter(bookId, chapter).then((res) => {
       if (!cancelled) setEntry(res);
@@ -301,10 +324,11 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [anyEnabled, bookId, chapter]);
+  }, [needRemoteCompanion, bookId, chapter]);
 
   const toggleChadao = () => writeCompanionModulesPrefs({ chadao: !prefs.chadao });
   const toggleTingdao = () => writeCompanionModulesPrefs({ tingdao: !prefs.tingdao });
+  const toggleKandao = () => writeCompanionModulesPrefs({ kandao: !prefs.kandao });
 
   const handleToggleSermonPlay = (lesson: CompanionTingdaoLesson) => {
     const src = lesson.u.trim();
@@ -327,6 +351,11 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
 
   const refParam = `${bookId}.${chapter}`;
   const chadaoDeepLink = `https://cd.askbible.me/app/#/${encodeURIComponent(bookId)}/${chapter}?tab=study&from=askbible&ref=${encodeURIComponent(refParam)}`;
+  const normBookUpper = String(bookId || "").trim().toUpperCase();
+  const kandaoBook = KANDAO_INDEX.books[normBookUpper] ?? null;
+  const kandaoSceneId = kandaoBook?.scenes?.[String(chapter)] ?? null;
+  const kandaoScene = kandaoSceneId ? KANDAO_INDEX.scenes[kandaoSceneId] ?? null : null;
+  const kandaoDeepLink = `https://kd.askbible.me/?book=${encodeURIComponent(normBookUpper)}&ch=${chapter}&from=askbible&ref=${encodeURIComponent(refParam)}&lang=${encodeURIComponent(locale)}${playing ? "&audio=muted" : ""}`;
 
   if (!anyEnabled) {
     if (prefs.discoverHintDismissed) return null;
@@ -357,6 +386,15 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
             >
               <SfPlusIcon />
               <span>{locale === "en" ? "Tingdao Sermons" : zhText("听到 · 讲道伴听")}</span>
+            </button>
+            <button
+              type="button"
+              className="read-companion-toggle-pill"
+              aria-pressed={false}
+              onClick={toggleKandao}
+            >
+              <SfPlusIcon />
+              <span>{locale === "en" ? "SeeBible 3D Atlas" : zhText("看到 · 圣地地图")}</span>
             </button>
             <button
               type="button"
@@ -404,8 +442,69 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
             {prefs.tingdao ? <SfCheckIcon /> : <SfPlusIcon />}
             <span>{locale === "en" ? "Tingdao" : zhText("听到 · 讲道")}</span>
           </button>
+          <button
+            type="button"
+            className="read-companion-toggle-pill"
+            aria-pressed={prefs.kandao}
+            onClick={toggleKandao}
+          >
+            {prefs.kandao ? <SfCheckIcon /> : <SfPlusIcon />}
+            <span>{locale === "en" ? "SeeBible" : zhText("看到 · 地图")}</span>
+          </button>
         </div>
       </div>
+
+      {prefs.kandao && kandaoBook ? (
+        <div className="read-companion-card" data-companion-module="kandao">
+          <AppIdentityHead
+            icon="/site/sibling-kandao.svg"
+            name={locale === "en" ? "SeeBible" : zhText("看到")}
+            sub={
+              locale === "en"
+                ? "3D Bible Atlas · this chapter"
+                : zhText(kandaoScene ? "圣经世界 · 本章含 3D 历史实景" : "圣经世界 · 3D 圣地高程与路线")
+            }
+            appLabel={locale === "en" ? "3D Atlas" : zhText("圣经世界")}
+          />
+          <p className="read-companion-card-theme">
+            {kandaoScene
+              ? locale === "en"
+                ? kandaoScene.titleEn
+                : zhText(kandaoScene.title)
+              : locale === "en"
+                ? `${kandaoBook.place} · ${kandaoBook.year}`
+                : zhText(`${kandaoBook.place}（${kandaoBook.year}）`)}
+          </p>
+          {kandaoBook.world ? (
+            <p className="read-companion-sermon-meta">
+              {locale === "en"
+                ? `${kandaoBook.routes} historical route${kandaoBook.routes === 1 ? "" : "s"} · ${kandaoBook.world}`
+                : zhText(
+                    `${kandaoBook.routes > 0 ? `关联 ${kandaoBook.routes} 条历史路线 · ` : ""}同期世界：${kandaoBook.world}`,
+                  )}
+            </p>
+          ) : null}
+          <div className="read-companion-card-foot">
+            <a
+              href={kandaoDeepLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="read-companion-foot-link"
+            >
+              <span>
+                {kandaoScene
+                  ? locale === "en"
+                    ? "Step into 3D scene in SeeBible"
+                    : zhText("在看到进入本章 3D 历史实景")
+                  : locale === "en"
+                    ? "Explore 3D map & routes in SeeBible"
+                    : zhText("在看到查看本卷 3D 地形与路线")}
+              </span>
+              <SfArrowUpRightIcon />
+            </a>
+          </div>
+        </div>
+      ) : null}
 
       {prefs.chadao && cd && cd.qs.length > 0 ? (
         <div className="read-companion-card" data-companion-module="chadao">

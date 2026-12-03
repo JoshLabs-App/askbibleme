@@ -4,6 +4,7 @@ import { shellPlaybackUrlsEqual } from "@/lib/music-companion/shell-playback-sto
 type CompanionModulesPrefs = {
   chadao: boolean;
   tingdao: boolean;
+  kandao: boolean;
   discoverHintDismissed: boolean;
 };
 
@@ -38,6 +39,7 @@ const CHANGE_EVENT = "askbible:companion-modules-prefs-changed";
 const DEFAULT_PREFS: CompanionModulesPrefs = {
   chadao: false,
   tingdao: false,
+  kandao: false,
   discoverHintDismissed: false,
 };
 
@@ -58,6 +60,7 @@ function getCompanionModulesPrefsSnapshot(): CompanionModulesPrefs {
     cachedSnapshot = {
       chadao: Boolean(parsed.chadao),
       tingdao: Boolean(parsed.tingdao),
+      kandao: Boolean(parsed.kandao),
       discoverHintDismissed: Boolean(parsed.discoverHintDismissed),
     };
     return cachedSnapshot;
@@ -76,6 +79,7 @@ export function writeCompanionModulesPrefs(patch: Partial<CompanionModulesPrefs>
   const next: CompanionModulesPrefs = {
     chadao: patch.chadao ?? cur.chadao,
     tingdao: patch.tingdao ?? cur.tingdao,
+    kandao: patch.kandao ?? cur.kandao,
     discoverHintDismissed: patch.discoverHintDismissed ?? cur.discoverHintDismissed,
   };
   try {

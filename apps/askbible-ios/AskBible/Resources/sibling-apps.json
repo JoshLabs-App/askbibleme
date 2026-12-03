@@ -84,6 +84,21 @@
       "android": "https://cd.askbible.me/"
     },
     {
+      "id": "kandao",
+      "icon": "/site/sibling-kandao.svg",
+      "name": {
+        "zh-CN": "看到 · 圣经世界",
+        "zh-TW": "看到 · 聖經世界",
+        "en": "SeeBible · 3D Bible Atlas"
+      },
+      "tagline": {
+        "zh-CN": "真实 3D 圣地高程、全圣经 32 条历史路线与 7 大时代微缩实景，跟着经文走进现场。",
+        "zh-TW": "真實 3D 聖地高程、全聖經 32 條歷史路線與 7 大時代微縮實景，跟著經文走進現場。",
+        "en": "Real 3D biblical terrain, 32 historical routes, and miniature dioramas — step into the world of Scripture."
+      },
+      "web": "https://kd.askbible.me/"
+    },
+    {
       "id": "tovcore",
       "icon": "https://media.askbible.me/sibling-apps/tovcore.png",
       "name": {

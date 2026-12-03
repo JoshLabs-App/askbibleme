@@ -20,6 +20,7 @@ type SiblingAppEntry = {
 const LOCAL_SIBLING_ICONS: Record<string, string> = {
   tingdao: "/site/sibling-tingdao.png",
   chadao: "/site/sibling-chadao.png",
+  kandao: "/site/sibling-kandao.svg",
   tovcore: "/site/sibling-tovcore.png",
 };
 
@@ -69,7 +70,7 @@ export function ExploreSiblingAppsCard() {
           if (app.android) links.push({ label: androidLabel, href: app.android, primary: links.length === 0 });
           if (app.web) {
             const webHref =
-              (app.id === "tingdao" || app.id === "chadao") && !app.web.includes("from=")
+              (app.id === "tingdao" || app.id === "chadao" || app.id === "kandao") && !app.web.includes("from=")
                 ? `${app.web}${app.web.includes("?") ? "&" : "?"}from=askbible`
                 : app.web;
             links.push({ label: webLabel, href: webHref, primary: links.length === 0 });

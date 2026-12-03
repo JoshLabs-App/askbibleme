@@ -1,2 +1,4 @@
-• Easier sign-in: tap "Confirm sign-in" in the email, then the number shown on screen, and the app signs you in. The 6-digit code still works
-• Sign-in is now email only; use the same email to reach your existing account
+• Faster offline scripture search and fixed accidental page swiping when scrolling recent keywords
+• Improved chapter audio playback dock with previous/next chapter controls
+• Cleaner account & settings sheet accessible from the Explore header avatar
+• General typography, localization, and stability improvements

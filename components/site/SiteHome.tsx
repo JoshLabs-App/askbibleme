@@ -18,6 +18,7 @@ import { isDisplayStandalone } from "@/lib/pwa/display-mode";
 import {
   SIBLING_CHADAO_IOS_URL,
   SIBLING_CHADAO_URL,
+  SIBLING_KANDAO_URL,
   SIBLING_TINGDAO_ANDROID_URL,
   SIBLING_TINGDAO_IOS_URL,
   SIBLING_TINGDAO_URL,
@@ -47,9 +48,9 @@ const ENTRY_MDI_ICON: Record<Exclude<EntryIconKind, "web">, string> = {
   youtube: "youtube",
 };
 
-type SiteAppId = "askbible" | "tingdao" | "chadao" | "tovcore";
+type SiteAppId = "askbible" | "tingdao" | "chadao" | "kandao" | "tovcore";
 
-const SITE_APP_ORDER: SiteAppId[] = ["askbible", "tingdao", "chadao", "tovcore"];
+const SITE_APP_ORDER: SiteAppId[] = ["askbible", "tingdao", "chadao", "kandao", "tovcore"];
 
 const APP_AUTO_ROTATE_MS = 6500;
 
@@ -57,12 +58,14 @@ const SITE_APP_ICON: Record<SiteAppId, string> = {
   askbible: "/branding/icon-512.png",
   tingdao: "/site/sibling-tingdao.png",
   chadao: "/site/sibling-chadao.png",
+  kandao: "/site/sibling-kandao.png",
   tovcore: "/site/sibling-tovcore.png",
 };
 
 const screens = (name: string) => [1, 2, 3, 4].map((n) => `/site/${name}-screen-${n}.webp`);
 const TINGDAO_SCREENS = screens("tingdao");
 const CHADAO_SCREENS = screens("chadao");
+const KANDAO_SCREENS = screens("kandao");
 const TOVCORE_SCREENS = screens("tovcore");
 
 type SiblingEntry = { href: string; icon: EntryIconKind | { src: string } };
@@ -77,6 +80,7 @@ const SIBLING_ENTRIES: Record<Exclude<SiteAppId, "askbible">, SiblingEntry[]> = 
     { href: SIBLING_CHADAO_IOS_URL, icon: "ios" },
     { href: SIBLING_CHADAO_URL, icon: "apk" },
   ],
+  kandao: [{ href: SIBLING_KANDAO_URL, icon: { src: SITE_APP_ICON.kandao } }],
   tovcore: [
     { href: SIBLING_TOVCORE_URL, icon: { src: SITE_APP_ICON.tovcore } },
     { href: SIBLING_TOVCORE_ANDROID_URL, icon: "apk" },
@@ -155,6 +159,7 @@ export function SiteHome() {
     askbible: true,
     tingdao: false,
     chadao: false,
+    kandao: false,
     tovcore: false,
   });
   const heroRef = useRef<HTMLElement>(null);
@@ -170,10 +175,19 @@ export function SiteHome() {
     askbible: copy.appTabAskbible,
     tingdao: copy.heroTingdao.tab,
     chadao: copy.heroChadao.tab,
+    kandao: copy.heroKandao.tab,
     tovcore: copy.heroTovcore.tab,
   };
   const sibling =
-    app === "tingdao" ? copy.heroTingdao : app === "chadao" ? copy.heroChadao : app === "tovcore" ? copy.heroTovcore : null;
+    app === "tingdao"
+      ? copy.heroTingdao
+      : app === "chadao"
+        ? copy.heroChadao
+        : app === "kandao"
+          ? copy.heroKandao
+          : app === "tovcore"
+            ? copy.heroTovcore
+            : null;
 
   useEffect(() => {
     setShown((cur) => (cur[app] ? cur : { ...cur, [app]: true }));
@@ -206,7 +220,7 @@ export function SiteHome() {
 
   useEffect(() => {
     const id = window.setTimeout(() => {
-      for (const src of [TINGDAO_SCREENS[0], CHADAO_SCREENS[0], TOVCORE_SCREENS[0]]) {
+      for (const src of [TINGDAO_SCREENS[0], CHADAO_SCREENS[0], KANDAO_SCREENS[0], TOVCORE_SCREENS[0]]) {
         new Image().src = src;
       }
     }, 2500);
@@ -332,6 +346,7 @@ export function SiteHome() {
                       </a>
                     ))}
                   </div>
+                  {sibling.note ? <p className="site-home__stores-note">{sibling.note}</p> : null}
                 </div>
               ) : (
                 <div key="stores-askbible" className="site-home__stores-block">
@@ -391,6 +406,16 @@ export function SiteHome() {
                       href={SIBLING_CHADAO_URL}
                       alt={copy.heroChadao.phoneAlt}
                       active={app === "chadao"}
+                    />
+                  </div>
+                ) : null}
+                {shown.kandao || app === "kandao" ? (
+                  <div className="site-home__phone-layer" data-on={app === "kandao" ? "1" : "0"}>
+                    <SitePhoneSlides
+                      slides={KANDAO_SCREENS}
+                      href={SIBLING_KANDAO_URL}
+                      alt={copy.heroKandao.phoneAlt}
+                      active={app === "kandao"}
                     />
                   </div>
                 ) : null}
@@ -480,6 +505,7 @@ export function SiteHome() {
             <div className="site-home__versions site-home__versions--single">
               <VersionEntry copy={copy.siblingTingdao} href={SIBLING_TINGDAO_URL} icon={{ src: SITE_APP_ICON.tingdao }} external />
               <VersionEntry copy={copy.siblingChadao} href={SIBLING_CHADAO_URL} icon={{ src: "/site/sibling-chadao.png" }} external />
+              <VersionEntry copy={copy.siblingKandao} href={SIBLING_KANDAO_URL} icon={{ src: SITE_APP_ICON.kandao }} external />
               <VersionEntry copy={copy.siblingTovcore} href={SIBLING_TOVCORE_URL} icon={{ src: SITE_APP_ICON.tovcore }} external />
             </div>
           </section>

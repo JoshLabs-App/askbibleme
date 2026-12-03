@@ -25,6 +25,8 @@ type SiteHomeAppHeroCopy = {
   /** 手机模型里画面的说明（读屏用） */
   phoneAlt: string;
   entries: { name: string; sub: string }[];
+  /** 入口下方的一行轻提示（如添加到桌面当 App 用的指引） */
+  note?: string;
 };
 
 type SiteHomeCopy = {
@@ -33,6 +35,7 @@ type SiteHomeCopy = {
   appTabAskbible: string;
   heroTingdao: SiteHomeAppHeroCopy;
   heroChadao: SiteHomeAppHeroCopy;
+  heroKandao: SiteHomeAppHeroCopy;
   heroTovcore: SiteHomeAppHeroCopy;
   heroTitle: string;
   heroSub: string;
@@ -60,6 +63,7 @@ type SiteHomeCopy = {
   siblingsIntro: string;
   siblingTingdao: SiteHomeVersionCopy;
   siblingChadao: SiteHomeVersionCopy;
+  siblingKandao: SiteHomeVersionCopy;
   siblingTovcore: SiteHomeVersionCopy;
   footerAbout: string;
   languageLabel: string;
@@ -89,6 +93,14 @@ export const SITE_HOME_COPY: Record<"zh-CN" | "en", SiteHomeCopy> = {
         { name: "App Store", sub: "iPhone / iPad" },
         { name: "安卓下载", sub: "Android" },
       ],
+    },
+    heroKandao: {
+      tab: "看到",
+      title: "跟着经文，走进 3D 圣地现场。",
+      sub: "看到 · 圣经世界（SeeBible · 3D Bible Atlas）：真实 3D 圣地高程、全圣经 32 条历史路线与 7 大时代微缩实景。",
+      phoneAlt: "看到（圣经世界）里的 3D 圣地画面",
+      entries: [{ name: "打开看到", sub: "可添加到桌面当 App 用" }],
+      note: "手机浏览器打开后，点分享 / 菜单 →「添加到主屏幕」，即可像原生 App 一样从桌面直开。",
     },
     heroTovcore: {
       tab: "诗歌",
@@ -149,6 +161,11 @@ export const SITE_HOME_COPY: Record<"zh-CN" | "en", SiteHomeCopy> = {
       body: "给小组长用的归纳法查经工具：读经、备课、带组、排期，一套做完。工具只做参考，理念与方法全部公开。iPhone 和安卓都有。",
       action: "下载",
     },
+    siblingKandao: {
+      title: "看到 · 圣经世界",
+      body: "真实 3D 圣地高程、全圣经 32 条历史路线与 7 大时代微缩实景，打开后点「添加到主屏幕」即可当手机 App 使用。",
+      action: "打开网页版",
+    },
     siblingTovcore: {
       title: "诗歌",
       body: "TovCore 基督教歌评：像电影评级一样，逐首看一首诗歌的神学；电台只放神学分 7 分以上的诗歌。",
@@ -180,6 +197,14 @@ export const SITE_HOME_COPY: Record<"zh-CN" | "en", SiteHomeCopy> = {
         { name: "App Store", sub: "iPhone & iPad" },
         { name: "Android APK", sub: "Android" },
       ],
+    },
+    heroKandao: {
+      tab: "SeeBible",
+      title: "Step into the 3D world of Scripture.",
+      sub: "SeeBible · 3D Bible Atlas: real 3D biblical terrain, 32 historical routes, and miniature dioramas across 7 eras.",
+      phoneAlt: "Inside SeeBible 3D Bible Atlas",
+      entries: [{ name: "Open SeeBible", sub: "Add to Home Screen as an App" }],
+      note: "Open in your phone browser, then tap Share / Menu → Add to Home Screen to launch it like a native app.",
     },
     heroTovcore: {
       tab: "TovCore",
@@ -239,6 +264,11 @@ export const SITE_HOME_COPY: Record<"zh-CN" | "en", SiteHomeCopy> = {
       title: "查到 · Group Bible Study",
       body: "An inductive Bible study tool for small-group leaders: read, prepare, lead and schedule in one place. Tools are for reference only; our convictions and method are open to all. On iPhone and Android.",
       action: "Download",
+    },
+    siblingKandao: {
+      title: "SeeBible · 3D Bible Atlas",
+      body: "Real 3D biblical terrain, 32 historical routes, and miniature dioramas. Tap Add to Home Screen in your phone browser to use it like an app.",
+      action: "Open the web app",
     },
     siblingTovcore: {
       title: "TovCore",

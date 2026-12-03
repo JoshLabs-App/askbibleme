@@ -457,7 +457,7 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
       {prefs.kandao && kandaoBook ? (
         <div className="read-companion-card" data-companion-module="kandao">
           <AppIdentityHead
-            icon="/site/sibling-kandao.svg"
+            icon="/site/sibling-kandao.png"
             name={locale === "en" ? "SeeBible" : zhText("看到")}
             sub={
               locale === "en"

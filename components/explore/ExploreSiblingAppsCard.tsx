@@ -20,7 +20,7 @@ type SiblingAppEntry = {
 const LOCAL_SIBLING_ICONS: Record<string, string> = {
   tingdao: "/site/sibling-tingdao.png",
   chadao: "/site/sibling-chadao.png",
-  kandao: "/site/sibling-kandao.svg",
+  kandao: "/site/sibling-kandao.png",
   tovcore: "/site/sibling-tovcore.png",
 };
 

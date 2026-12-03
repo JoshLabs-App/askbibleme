@@ -260,7 +260,7 @@ async function handleMcpEndpoint(request, env, url, publicOrigin) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const { pathname } = url;
     const publicOrigin = url.hostname === "localhost" || url.hostname === "127.0.0.1" ? url.origin : PRODUCT_ORIGIN;
@@ -433,9 +433,6 @@ export default {
 
     // 5. 静态资源直出与分级缓存
     if (isStaticAssetFile(pathname)) {
-      const assetRes = await env.ASSETS.fetch(request);
-      if (!assetRes.ok) return assetRes;
-
       if (
         pathname === "/pack-manifest.json" ||
         pathname === "/v3/app-pack/pack-manifest.json" ||
@@ -443,25 +440,60 @@ export default {
         pathname === "/sw.js" ||
         pathname === "/opfs-sqlite-worker.js"
       ) {
+        const assetRes = await env.ASSETS.fetch(request);
+        if (!assetRes.ok) return assetRes;
         return withCacheControl(assetRes, "no-cache");
       }
+
+      /**
+       * 公开只读数据允许跨域 + 边缘 PoP 缓存：
+       * env.ASSETS 默认返回 `max-age=0, must-revalidate` 且 run_worker_first 每次都会进 Worker 拉取重压缩；
+       * 用 caches.default + 分级 Cache-Control 让经文分片、紧凑搜索索引、串珠与伴读数据在边缘命中仅需 ~20ms、浏览器二次访问 0ms。
+       */
+      if (CORS_PUBLIC_READ_PREFIXES.some((p) => pathname.startsWith(p))) {
+        const edgeCache =
+          request.method === "GET" && typeof caches !== "undefined" && caches?.default
+            ? caches.default
+            : null;
+        const cacheKey = edgeCache ? new Request(url.toString(), { method: "GET" }) : null;
+        if (edgeCache && cacheKey) {
+          const cached = await edgeCache.match(cacheKey);
+          if (cached) return cached;
+        }
+
+        const assetRes = await env.ASSETS.fetch(request);
+        if (!assetRes.ok) return assetRes;
+
+        const headers = new Headers(assetRes.headers);
+        headers.set("Access-Control-Allow-Origin", "*");
+        headers.set(
+          "Cache-Control",
+          "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+        );
+        const corsRes = new Response(assetRes.body, {
+          status: assetRes.status,
+          statusText: assetRes.statusText,
+          headers,
+        });
+        if (edgeCache && cacheKey) {
+          const putPromise = edgeCache.put(cacheKey, corsRes.clone());
+          if (ctx && typeof ctx.waitUntil === "function") {
+            ctx.waitUntil(putPromise);
+          } else {
+            await putPromise;
+          }
+        }
+        return corsRes;
+      }
+
+      const assetRes = await env.ASSETS.fetch(request);
+      if (!assetRes.ok) return assetRes;
+
       if (pathname.startsWith("/assets/") || pathname.startsWith("/v3/app-pack/assets/")) {
         return withCacheControl(assetRes, "public, max-age=31536000, immutable");
       }
       if (pathname === "/manifest.webmanifest") {
         return withCacheControl(assetRes, "public, max-age=3600");
-      }
-      /**
-       * 公开只读数据允许跨域：原生壳 WebView（appassets.androidplatform.net / askbible-pack:）
-       * 本地没有的译本、交叉引用、数据包要回落到这里取，没有 CORS 头会被 WebView 拦下，
-       * 读经页就只剩「暂时无法取得本章经文」。
-       * 必须覆盖 kernel/src/shims/native-api-shim.ts 在原生壳里转发到本站的全部只读路径
-       * （章末「陪你探索」/read/info-edition/、查到·听到 /read/companion/、经文时间戳 /verse-timings/）。
-       */
-      if (CORS_PUBLIC_READ_PREFIXES.some((p) => pathname.startsWith(p))) {
-        const corsRes = new Response(assetRes.body, assetRes);
-        corsRes.headers.set("Access-Control-Allow-Origin", "*");
-        return corsRes;
       }
       return assetRes;
     }

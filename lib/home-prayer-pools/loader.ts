@@ -6,6 +6,7 @@ import { parseVerseKey } from "@/lib/bible/parse-verse-key";
 import { scriptureXrefSnippetKey } from "@/lib/bible/join-verse-range-text";
 import type { VerseRef } from "@/lib/bible/verse-ref";
 import { HOME_PRAYER_POOL_PUBLIC_BASE } from "@/lib/home-prayer-pools/constants";
+import { loadStaticChapterVersesClient } from "@/lib/read/read-chapter-client";
 
 function isManifestValid(data: HomePrayerManifestV1): boolean {
   return data?.version === 1 && Array.isArray(data.entries);
@@ -73,14 +74,37 @@ export async function ensureTranslationBodiesLoaded(
   }
   if (refsByVerseKey.size === 0) return;
   try {
+    // 优先直接从 /scripture/{tid}/{book}.json 静态分片按章补齐，不依赖服务端 API
+    const remaining = new Map<string, VerseRef>();
+    await Promise.all(
+      [...refsByVerseKey.entries()].map(async ([verseKey, ref]) => {
+        const rows = await loadStaticChapterVersesClient(tid, ref.bookId, ref.chapter);
+        const text = rows?.find((r) => r.verse === ref.verseStart)?.text?.trim();
+        const row = bodies.get(verseKey);
+        if (text && row) {
+          row.byTranslationId = {
+            ...row.byTranslationId,
+            [tid]: {
+              lines: [text],
+              ref: row.locales[locale]?.ref ?? row.locales["zh-CN"]?.ref ?? row.locales.en?.ref ?? verseKey,
+            },
+          };
+        } else {
+          remaining.set(verseKey, ref);
+        }
+      }),
+    );
+    if (remaining.size === 0) return;
+
     const response = await fetch("/api/read/verse-snippets", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ translationId: tid, locale, refs: [...refsByVerseKey.values()] }),
+      body: JSON.stringify({ translationId: tid, locale, refs: [...remaining.values()] }),
     });
-    if (!response.ok) return;
+    const contentType = response.headers.get("content-type") || "";
+    if (!response.ok || !contentType.includes("application/json")) return;
     const payload = (await response.json()) as { snippets?: Record<string, string> };
-    for (const [verseKey, ref] of refsByVerseKey) {
+    for (const [verseKey, ref] of remaining) {
       const text = payload.snippets?.[scriptureXrefSnippetKey(ref)]?.trim();
       const row = bodies.get(verseKey);
       if (!text || !row) continue;

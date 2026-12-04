@@ -8,6 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { buildHomeVerseRotationByLocale } from "../lib/bible/home-verse-ref-rotation";
+import { LOCAL_SUBSTITUTE_TRANSLATION_IDS } from "../lib/bible/local-substitute-translation-ids";
 import { readBibleTranslationRegistry } from "../lib/bible/providers/registry";
 import { readReadingPlanRegistrySync } from "../lib/bible/reading-plans/reading-plans-store";
 import { readExploreFeaturedArticles } from "../lib/explore/explore-featured-articles";
@@ -208,7 +209,11 @@ async function main() {
     musicStore,
     relaxSettings,
     tvTranslations: translationRegistry.translations
-      .filter((t) => t.enabled !== false && /^(zh|en)/.test(t.language))
+      .filter((t) => {
+        if (t.enabled === false || !/^(zh|en)/.test(t.language)) return false;
+        const dataId = LOCAL_SUBSTITUTE_TRANSLATION_IDS[t.id] ?? t.id;
+        return fs.existsSync(path.join(cwd, "public", "scripture", dataId));
+      })
       .map(({ id, labelZh, labelEn, language }) => ({ id, labelZh, labelEn, language })),
   };
 

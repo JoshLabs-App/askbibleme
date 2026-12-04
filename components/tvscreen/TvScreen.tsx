@@ -10,6 +10,8 @@ import { toZhTwText } from "@/lib/i18n/zh-tw-text";
 import type { AppLocale } from "@/lib/i18n/config";
 import { resolveChapterAudioPlayableSrc, translationSupportsChapterAudio } from "@/lib/bible/read-chapter-audio";
 import { parseCuvChapterVerseTimingsPayload, verseNumberAtChapterAudioTime } from "@/lib/bible/cuv-chapter-verse-timings";
+import { LOCAL_SUBSTITUTE_TRANSLATION_IDS } from "@/lib/bible/local-substitute-translation-ids";
+import { loadStaticChapterVersesClient } from "@/lib/read/read-chapter-client";
 
 import { getScriptureBookDisplayName } from "@/lib/bible/scripture-book-display-name";
 import { resolveTodayReadingAudioStart } from "@/lib/read/today-reading-audio-start";
@@ -114,18 +116,29 @@ export function TvScreen({ videos, translations }: { videos: Video[]; translatio
   const loadChapter = useCallback(async (bookId: string, chapter: number) => {
     const key = `${version}:${bookId}:${chapter}`;
     if (chapterCacheRef.current[key]) return chapterCacheRef.current[key];
+    const staticRows = await loadStaticChapterVersesClient(version, bookId, chapter);
+    if (staticRows?.length) {
+      chapterCacheRef.current[key] = staticRows;
+      return staticRows;
+    }
     const query = new URLSearchParams({ translationId: version, bookId, chapter: String(chapter) });
     const response = await fetch(`/api/read/chapter?${query}`);
+    const contentType = response.headers.get("content-type") || "";
+    if (!response.ok || !contentType.includes("application/json")) throw new Error("chapter unavailable");
     const body = await response.json();
-    if (!response.ok || !body.ok || body.data.translationId !== version) throw new Error("chapter unavailable");
+    if (!body.ok || body.data.translationId !== version) throw new Error("chapter unavailable");
     const rows = body.data.verses as { verse: number; text: string }[];
     chapterCacheRef.current[key] = rows;
     return rows;
   }, [version]);
   const [translatedVerse, setTranslatedVerse] = useState<{ identity: string; text: string } | null>(null);
   const verseKey = verseKeys?.[activeIndex] || "";
+  const canonicalVersion = LOCAL_SUBSTITUTE_TRANSLATION_IDS[version] ?? version;
+  const usesPoolBuiltinText =
+    canonicalVersion === "cuv-simp" || canonicalVersion === "cuv-trad" || canonicalVersion === "web-en";
   const verseIdentity = `${version}:${verseKey}`;
   useEffect(() => {
+    if (usesPoolBuiltinText) return;
     let cancelled = false;
     const start = parseVerseKey(verseKey);
     if (!start) return;
@@ -135,7 +148,7 @@ export function TvScreen({ videos, translations }: { videos: Video[]; translatio
       if (!cancelled) setTranslatedVerse({ identity: verseIdentity, text: text || copy("此版本暂无这段经文", "This passage is unavailable in this version") });
     }).catch(() => { if (!cancelled) setTranslatedVerse({ identity: verseIdentity, text: copy("经文加载失败，请切换版本重试", "Could not load this passage. Please select a version again.") }); });
     return () => { cancelled = true; };
-  }, [verseKey, verseIdentity, loadChapter, copy]);
+  }, [usesPoolBuiltinText, verseKey, verseIdentity, loadChapter, copy]);
   const resetReading = () => {
     planRequestRef.current += 1;
     planAudioRef.current?.pause();
@@ -159,7 +172,11 @@ export function TvScreen({ videos, translations }: { videos: Video[]; translatio
 
   const entries = entriesByLocale[locale] ?? entriesByLocale["zh-CN"] ?? [];
   const entry = entries.length ? entries[activeIndex % entries.length] : null;
-  const verseText = translatedVerse?.identity === verseIdentity ? translatedVerse.text : copy("正在加载经文…", "Loading passage…");
+  const verseText = usesPoolBuiltinText
+    ? (entry?.lines?.join(" ") || copy("正在加载经文…", "Loading passage…"))
+    : translatedVerse?.identity === verseIdentity
+      ? translatedVerse.text
+      : (entry?.lines?.join(" ") || copy("正在加载经文…", "Loading passage…"));
   const video = videos.length ? videos[((sceneIdx % videos.length) + videos.length) % videos.length] : null;
 
   const say = useCallback((t: string) => {

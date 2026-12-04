@@ -202,6 +202,22 @@ function scheduleIdleNeighborPrefetch(translationId: string, bookId: string, cha
   }
 }
 
+/** 仅从静态按卷 JSON 读取单章经文（不走 /api/read/chapter），供电视页与金句池复用。 */
+export async function loadStaticChapterVersesClient(
+  translationId: string,
+  bookId: string,
+  chapter: number,
+): Promise<{ verse: number; text: string }[] | null> {
+  const dataId = LOCAL_SUBSTITUTE_TRANSLATION_IDS[translationId] ?? translationId;
+  const upperBook = bookId.toUpperCase();
+  if (!isSafeStaticScriptureIds(dataId, upperBook)) return null;
+  const file = await fetchBookFile(dataId, upperBook);
+  const entries = file?.c[String(chapter)];
+  if (!entries || entries.length === 0) return null;
+  const verses = staticScriptureEntriesToLoadedVerses(entries);
+  return verses.length > 0 ? verses : null;
+}
+
 /** 读一章：原生壳优先走 0ms /local-db/chapter SQLite，网页走按卷静态 JSON + 邻章预取，远程译本回落 /api/read/chapter。 */
 export async function loadReadChapterTranslationClient(
   index: BibleTranslationsIndex,

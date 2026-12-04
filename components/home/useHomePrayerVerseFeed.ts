@@ -135,7 +135,6 @@ export function useHomePrayerVerseFeed({ fallbackByLocale, locale, randomOrder }
 
   useEffect(() => {
     let cancelled = false;
-    let idleHandle: number | undefined;
     let fallbackTimer: number | undefined;
 
     const run = async () => {
@@ -202,17 +201,11 @@ export function useHomePrayerVerseFeed({ fallbackByLocale, locale, randomOrder }
       if (!cancelled) void run();
     };
 
-    if (typeof window.requestIdleCallback === "function") {
-      idleHandle = window.requestIdleCallback(kick, { timeout: 5000 });
-    } else {
-      fallbackTimer = window.setTimeout(kick, 1200);
-    }
+    // 立即异步启动金句池加载（不阻塞首帧渲染），避免电视与首页干等 1.2s-5s
+    fallbackTimer = window.setTimeout(kick, 0);
 
     return () => {
       cancelled = true;
-      if (idleHandle != null && typeof window.cancelIdleCallback === "function") {
-        window.cancelIdleCallback(idleHandle);
-      }
       if (fallbackTimer != null) window.clearTimeout(fallbackTimer);
     };
   }, [prefsToken, locale, randomOrder]);

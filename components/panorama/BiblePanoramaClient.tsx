@@ -2,16 +2,21 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useCuvChapterAudioVoice } from "@/components/bible/CuvChapterAudioVoiceContext";
 import { ReadChapterCatalogQuickPicker } from "@/components/bible/ReadChapterCatalogQuickPicker";
 import { useReadBibleTranslationSettings } from "@/components/bible/ReadBibleTypographyProvider";
 import { ReadChapterVersesClient } from "@/components/bible/ReadChapterVersesClient";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
 import { KandaoMapStage } from "@/components/panorama/KandaoMapStage";
 import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
+import { isCuvChapterAudioEffectiveSrc } from "@/lib/bible/parse-cuv-chapter-audio-src";
+import { resolveChapterAudioPlayableSrcSync } from "@/lib/bible/read-chapter-audio";
 import { resolveReadChapterNeighbors } from "@/lib/bible/read-chapter-neighbors";
 import { getScriptureBookDisplayName } from "@/lib/bible/scripture-book-display-name";
 import type { ScriptureVerseXrefs } from "@/lib/bible/scripture-xref-types";
 import { toZhTwText } from "@/lib/i18n/zh-tw-text";
+import { warmAudioMetadata } from "@/lib/media/web-audio-fast-start";
 import { resolveKandaoTarget } from "@/lib/read/kandao-index";
 import { resolveReadChapterPrimaryTranslationId } from "@/lib/read/read-bible-translation-prefs";
 import {
@@ -88,7 +93,18 @@ function resolveInitialTarget(): { bookId: string; chapter: number; shouldRedire
 export function BiblePanoramaClient() {
   const router = useRouter();
   const { locale } = useLocale();
-  const { translation, translationCatalog, translationCatalogReady } = useReadBibleTranslationSettings();
+  const { translation, translationCatalog, translationCatalogReady, chapterAudioTranslationId } =
+    useReadBibleTranslationSettings();
+  const { effectiveVoiceId } = useCuvChapterAudioVoice();
+  const {
+    playing,
+    loading: audioLoading,
+    effectiveSrc,
+    currentSec,
+    durationSec,
+    playScriptureChapter,
+    pauseScripturePlayback,
+  } = useMusicShellPlayback();
 
   const [initialResolved] = useState(resolveInitialTarget);
   const [target, setTarget] = useState<{ bookId: string; chapter: number }>({
@@ -189,6 +205,47 @@ export function BiblePanoramaClient() {
     () => resolveKandaoTarget(target.bookId, target.chapter, locale, "askbible-panorama"),
     [target.bookId, target.chapter, locale],
   );
+
+  const scriptureAudioActive = isCuvChapterAudioEffectiveSrc(effectiveSrc);
+  const isAudioPlaying = playing && scriptureAudioActive;
+  const isAudioBusy = audioLoading && scriptureAudioActive;
+  const audioProgressPct =
+    scriptureAudioActive && durationSec > 0 ? Math.min(100, Math.max(0, (currentSec / durationSec) * 100)) : 0;
+
+  useEffect(() => {
+    const tid = chapterAudioTranslationId?.trim();
+    if (!tid) return;
+    const syncSrc = resolveChapterAudioPlayableSrcSync({
+      translationId: tid,
+      bookId: target.bookId,
+      chapter: target.chapter,
+      voiceId: effectiveVoiceId(target.bookId),
+    });
+    if (syncSrc?.ok) {
+      warmAudioMetadata(syncSrc.src);
+    }
+  }, [chapterAudioTranslationId, effectiveVoiceId, target.bookId, target.chapter]);
+
+  const onToggleScriptureAudio = useCallback(() => {
+    if (isAudioPlaying) {
+      pauseScripturePlayback();
+      return;
+    }
+    void playScriptureChapter({
+      bookId: target.bookId,
+      chapter: target.chapter,
+      bookName: displayBookName,
+      translationId: chapterAudioTranslationId?.trim() || "cuv-simp",
+    });
+  }, [
+    chapterAudioTranslationId,
+    displayBookName,
+    isAudioPlaying,
+    pauseScripturePlayback,
+    playScriptureChapter,
+    target.bookId,
+    target.chapter,
+  ]);
 
   const loaded = state.status === "ready" && state.key === loadKey ? state : null;
   const missing = state.status === "missing" && state.key === loadKey;
@@ -354,6 +411,29 @@ export function BiblePanoramaClient() {
           <div className="flex shrink-0 items-center">
             <button
               type="button"
+              onClick={onToggleScriptureAudio}
+              aria-label={
+                isAudioPlaying
+                  ? pickCopy("暂停朗读", "Pause audio", locale)
+                  : pickCopy("朗读本章", "Listen to chapter", locale)
+              }
+              aria-pressed={isAudioPlaying}
+              className={[
+                "inline-flex h-9 w-9 items-center justify-center transition active:opacity-45",
+                isAudioPlaying || isAudioBusy
+                  ? "text-[var(--ab-c-amber-800)]"
+                  : "text-[var(--ab-c-bark-800)]",
+              ].join(" ")}
+            >
+              <ShellMaterialIcon
+                name={isAudioPlaying ? "pause" : "play"}
+                size={18}
+                color="currentColor"
+              />
+            </button>
+
+            <button
+              type="button"
               disabled={!prev}
               onClick={() => prev && selectChapter(prev.bookId, prev.chapter)}
               aria-label={pickCopy("上一章", "Previous chapter", locale)}
@@ -394,6 +474,15 @@ export function BiblePanoramaClient() {
             </button>
           </div>
         </header>
+
+        {scriptureAudioActive && durationSec > 0 ? (
+          <div className="h-[2px] w-full shrink-0 bg-[var(--ab-c-tan-200)]/45" aria-hidden>
+            <div
+              className="h-full bg-[var(--ab-c-amber-800)] transition-[width] duration-300"
+              style={{ width: `${audioProgressPct}%` }}
+            />
+          </div>
+        ) : null}
 
         {/* 经文滚动阅读区（收起态隐藏内容，避免误触） */}
         {snap !== "collapsed" ? (

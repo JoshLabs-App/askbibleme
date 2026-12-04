@@ -25,7 +25,7 @@
 
 ## 2. >800 行源码文件精确行号目录（严禁整读，按 `L<N>` 直达）
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1375 行）
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1373 行）
 - `L136` — `object VerseDeepLinkBus`
 - `L138` — `fun deliver`
 - `L146` — `class MainActivity`
@@ -34,16 +34,16 @@
 - `L179` — `fun onNewIntent`
 - `L186` — `fun hostActivity`
 - `L207` — `fun RootScreen`
-- `L440` — `fun loadChapterAudioNow`
-- `L477` — `fun openPlanChapter`
-- `L487` — `fun listenPlanChapter`
-- `L794` — `fun markPlanListened`
-- `L800` — `fun planPlay`
-- `L811` — `fun planRead`
-- `L822` — `fun planTogglePlay`
-- `L827` — `fun planNext`
-- `L830` — `fun planPrev`
-- `L1372` — `fun copyText`
+- `L438` — `fun loadChapterAudioNow`
+- `L475` — `fun openPlanChapter`
+- `L485` — `fun listenPlanChapter`
+- `L792` — `fun markPlanListened`
+- `L798` — `fun planPlay`
+- `L809` — `fun planRead`
+- `L820` — `fun planTogglePlay`
+- `L825` — `fun planNext`
+- `L828` — `fun planPrev`
+- `L1370` — `fun copyText`
 
 ### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1333 行）
 - `L76` — `class NativeMediaBridge`

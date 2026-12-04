@@ -222,11 +222,9 @@ private fun RootScreen() {
         val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
         val listener: (String) -> Unit = { _ ->
             mainHandler.post {
-                if (tab == ShellTab.HOME || tab == ShellTab.MUSIC) {
-                    reloadToken += 1
-                } else {
-                    pendingBackgroundReload = true
-                }
+                runCatching { AppPackStore.commitPendingSwap(context) }
+                pendingBackgroundReload = false
+                reloadToken += 1
             }
         }
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->

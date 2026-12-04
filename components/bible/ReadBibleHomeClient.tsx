@@ -149,53 +149,64 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
         </button>
       </div>
 
-      {/* 搜索框（支持经文引用直达，如 约 3:16）：仅「目录」标签页下方居中浮动 */}
+      {/* 搜索与继续阅读（方案 A：左圆搜索钮 + 右长继续主胶囊；无阅读记录时搜索独占整行） */}
       {mounted && activeTab === "catalog"
         ? createPortal(
             <div className="read-home-search-float">
-        <div className="read-home-search-half">
-      {isWideScreen ? (
-        <button
-          type="button"
-          onClick={() => openPanel("search")}
-          aria-label={pickCopy("搜索经文，或输入如 约 3:16 直达", "Search verses or jump e.g. John 3:16", locale)}
-          className="flex w-full items-center gap-2.5 rounded-2xl border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.96] px-3.5 py-2.5 text-left text-[13.5px] text-[var(--ab-c-umber-500)] shadow-md transition hover:bg-[var(--ab-c-paper-50)] dark:border-ab-bark-700 dark:bg-ab-bark-800/90 dark:text-[var(--ab-c-sand-500)]"
-        >
-          <ShellMaterialIcon name="search" size={18} color="currentColor" />
-          <span className="truncate">
-            {pickCopy("搜索经文", "Search", locale)}
-          </span>
-        </button>
-      ) : (
-        <Link
-          href="/read/search"
-          aria-label={pickCopy("搜索经文，或输入如 约 3:16 直达", "Search verses or jump e.g. John 3:16", locale)}
-          className="flex w-full items-center gap-2.5 rounded-2xl border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.96] px-3.5 py-2.5 text-[13.5px] text-[var(--ab-c-umber-500)] no-underline shadow-md transition hover:bg-[var(--ab-c-paper-50)] dark:border-ab-bark-700 dark:bg-ab-bark-800/90 dark:text-[var(--ab-c-sand-500)]"
-        >
-          <ShellMaterialIcon name="search" size={18} color="currentColor" />
-          <span className="truncate">
-            {pickCopy("搜索经文", "Search", locale)}
-          </span>
-        </Link>
-      )}
-        </div>
-        {lastRead ? (
-          <Link
-            href={`/read/${encodeURIComponent(lastRead.bookId)}/${lastRead.chapter}`}
-            className="read-home-continue-half flex min-w-0 flex-1 items-center justify-between gap-2 rounded-2xl border border-ab-amber-600/30 bg-ab-paper-50/[0.96] px-3.5 py-2.5 no-underline shadow-md transition hover:border-ab-amber-600/55 dark:border-ab-amber-300/30 dark:bg-ab-bark-850"
-          >
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ab-accent)]" aria-hidden />
-              <span className="truncate text-[13px] font-semibold text-ab-bark-700 dark:text-[var(--ab-c-cream-200)]">
-                {locale === "en"
-                  ? `Continue: ${lastRead.bookName} ${lastRead.chapter}`
-                  : pickCopy(`继续：${lastRead.bookName} ${lastRead.chapter}`, "", locale)}
-              </span>
-            </div>
-            <span className="shrink-0 text-[13px] font-semibold text-[var(--ab-c-amber-800)] dark:text-[var(--ab-c-amber-300)]">›</span>
-          </Link>
-        ) : null}
-      </div>,
+              <div className={lastRead ? "read-home-search-half" : "read-home-search-half read-home-search-half--full"}>
+                {isWideScreen ? (
+                  <button
+                    type="button"
+                    onClick={() => openPanel("search")}
+                    aria-label={pickCopy("搜索经文，或输入如 约 3:16 直达", "Search verses or jump e.g. John 3:16", locale)}
+                    className={[
+                      "flex h-[46px] items-center justify-center rounded-full border border-[rgb(var(--ab-c-umber-500-rgb)/0.24)] bg-[var(--ab-c-cream-200)] text-[var(--ab-c-bark-800)] shadow-[0_8px_26px_rgb(var(--ab-c-ink-900-rgb)/0.16)] transition hover:opacity-95 active:scale-[0.97]",
+                      lastRead ? "w-[46px]" : "w-full gap-2.5 px-4 text-left text-[13.5px] font-medium",
+                    ].join(" ")}
+                  >
+                    <ShellMaterialIcon name="search" size={20} color="currentColor" />
+                    {!lastRead ? (
+                      <span className="truncate">{pickCopy("搜索经文", "Search", locale)}</span>
+                    ) : null}
+                  </button>
+                ) : (
+                  <Link
+                    href="/read/search"
+                    aria-label={pickCopy("搜索经文，或输入如 约 3:16 直达", "Search verses or jump e.g. John 3:16", locale)}
+                    className={[
+                      "flex h-[46px] items-center justify-center rounded-full border border-[rgb(var(--ab-c-umber-500-rgb)/0.24)] bg-[var(--ab-c-cream-200)] text-[var(--ab-c-bark-800)] no-underline shadow-[0_8px_26px_rgb(var(--ab-c-ink-900-rgb)/0.16)] transition hover:opacity-95 active:scale-[0.97]",
+                      lastRead ? "w-[46px]" : "w-full gap-2.5 px-4 text-left text-[13.5px] font-medium",
+                    ].join(" ")}
+                  >
+                    <ShellMaterialIcon name="search" size={20} color="currentColor" />
+                    {!lastRead ? (
+                      <span className="truncate">{pickCopy("搜索经文", "Search", locale)}</span>
+                    ) : null}
+                  </Link>
+                )}
+              </div>
+              {lastRead ? (
+                <Link
+                  href={`/read/${encodeURIComponent(lastRead.bookId)}/${lastRead.chapter}`}
+                  className="read-home-continue-half flex h-[46px] min-w-0 flex-1 items-center justify-between gap-2 rounded-full border border-[rgb(var(--ab-c-umber-500-rgb)/0.24)] bg-[var(--ab-c-cream-200)] px-4 no-underline shadow-[0_8px_26px_rgb(var(--ab-c-ink-900-rgb)/0.16)] transition hover:opacity-95 active:scale-[0.98]"
+                >
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="inline-block h-[7px] w-[7px] shrink-0 rounded-full bg-[var(--ab-c-amber-800)]" aria-hidden />
+                    <span className="truncate text-[13.5px] font-semibold text-[var(--ab-c-bark-800)]">
+                      {locale === "en"
+                        ? `Continue · ${lastRead.bookName} ${lastRead.chapter}`
+                        : pickCopy(`继续 · ${lastRead.bookName} ${lastRead.chapter}`, "", locale)}
+                    </span>
+                  </div>
+                  <ShellMaterialIcon
+                    name="chevron-right"
+                    size={16}
+                    color="currentColor"
+                    className="shrink-0 text-[var(--ab-c-amber-800)]"
+                  />
+                </Link>
+              ) : null}
+            </div>,
             document.body,
           )
         : null}

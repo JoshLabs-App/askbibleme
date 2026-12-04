@@ -151,9 +151,38 @@ export function BiblePanoramaClient() {
       if (snap === "collapsed") {
         setSnap("half");
       }
+      if (playing && isCuvChapterAudioEffectiveSrc(effectiveSrc)) {
+        void playScriptureChapter({
+          bookId: normalizedBook,
+          chapter: safeChapter,
+          bookName,
+          translationId: chapterAudioTranslationId?.trim() || "cuv-simp",
+          stayInPlace: true,
+        });
+      }
     },
-    [locale, snap],
+    [chapterAudioTranslationId, effectiveSrc, locale, playScriptureChapter, playing, snap],
   );
+
+  useEffect(() => {
+    const onPanoramaSync = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ bookId?: string; chapter?: number }>).detail;
+      if (!detail?.bookId || !detail.chapter) return;
+      const normalizedBook = detail.bookId.trim().toUpperCase();
+      const safeChapter = Math.floor(detail.chapter);
+      if (normalizedBook === target.bookId && safeChapter === target.chapter) return;
+      setTarget({ bookId: normalizedBook, chapter: safeChapter });
+      const bookName = getScriptureBookDisplayName(normalizedBook, locale);
+      writeLastReadPosition({ bookId: normalizedBook, chapter: safeChapter, bookName });
+      if (typeof window !== "undefined") {
+        const nextUrl = `${window.location.pathname}?book=${encodeURIComponent(normalizedBook)}&ch=${safeChapter}`;
+        window.history.replaceState(null, "", nextUrl);
+      }
+      scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    window.addEventListener("askbible:panorama-select-chapter", onPanoramaSync);
+    return () => window.removeEventListener("askbible:panorama-select-chapter", onPanoramaSync);
+  }, [locale, target.bookId, target.chapter]);
 
   const index = useMemo(
     () => ({ translations: translationCatalog, defaultTranslationId: null }),

@@ -75,6 +75,20 @@ import {
   type ShellPlaybackRestorePlan,
 } from "./music-shell-playback-types";
 
+export function isPanoramaRoutePath(p: string): boolean {
+  const clean = (p.replace(/\/$/, "") || "/").replace(/^\/+/, "/");
+  return clean === "/panorama" || clean.startsWith("/panorama/") || clean === "/journey";
+}
+
+function notifyPanoramaChapterChange(bookId: string, chapter: number): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(
+    new CustomEvent("askbible:panorama-select-chapter", {
+      detail: { bookId, chapter },
+    }),
+  );
+}
+
 export function useMusicShellScriptureAndEnded({
   audioRef,
   loading,
@@ -169,7 +183,11 @@ export function useMusicShellScriptureAndEnded({
         return;
       }
       const planQuery = opts?.planFlow || readPlanFlowActive() ? "?planFlow=1" : "";
-      router.push(`/read/${target.bookId}/${target.chapter}${planQuery}`);
+      if (isPanoramaRoutePath(pathname)) {
+        notifyPanoramaChapterChange(target.bookId, target.chapter);
+      } else {
+        router.push(`/read/${target.bookId}/${target.chapter}${planQuery}`);
+      }
       playAfterNextBindRef.current = true;
       setPlaybackSrc(resolved.src.trim());
       if (opts?.planFlow || readPlanFlowActive()) {
@@ -416,12 +434,11 @@ export function useMusicShellScriptureAndEnded({
           .catch(() => {});
       };
       const route = parseReadChapterPath(pathname);
-      const stayInPlace =
-        Boolean(target.stayInPlace) ||
-        pathname === "/panorama" ||
-        pathname.startsWith("/panorama/") ||
-        pathname === "/journey";
-      if (!stayInPlace && (!route || route.bookId !== bookId || route.chapter !== chapter)) {
+      const onPanorama = isPanoramaRoutePath(pathname);
+      const stayInPlace = Boolean(target.stayInPlace) || onPanorama;
+      if (onPanorama) {
+        notifyPanoramaChapterChange(bookId, chapter);
+      } else if (!stayInPlace && (!route || route.bookId !== bookId || route.chapter !== chapter)) {
         const planQuery = readPlanFlowActive() ? "?planFlow=1" : "";
         router.push(`/read/${bookId}/${chapter}${planQuery}`);
       }

@@ -37,6 +37,21 @@ function pickCopy(zh: string, en: string, locale: string): string {
   return locale === "zh-TW" ? toZhTwText(zh) : zh;
 }
 
+function readTopSafeInsetPx(): number {
+  if (typeof window === "undefined") return 0;
+  const rootStyle = getComputedStyle(document.documentElement);
+  const customRaw = rootStyle.getPropertyValue("--askbible-safe-top").trim();
+  const customPx = Math.round(Number.parseFloat(customRaw) || 0);
+  if (customPx > 0) return customPx;
+  const probe = document.createElement("div");
+  probe.style.cssText =
+    "position:fixed;top:0;left:0;height:env(safe-area-inset-top,0px);width:0;pointer-events:none;visibility:hidden;";
+  document.body.appendChild(probe);
+  const envPx = Math.round(probe.getBoundingClientRect().height || 0);
+  probe.remove();
+  return envPx > 0 ? envPx : 0;
+}
+
 export const KandaoMapStage = memo(function KandaoMapStage({
   bookId,
   chapter,
@@ -83,6 +98,8 @@ export const KandaoMapStage = memo(function KandaoMapStage({
     return isNative ? 0 : 72;
   });
 
+  const [embedTopOffset] = useState(() => readTopSafeInsetPx());
+
   const target = useMemo(() => {
     const resolved = resolveKandaoTarget(fallbackPos.bookId, fallbackPos.chapter, locale, refSource);
     let url = resolved.embedUrl;
@@ -93,13 +110,16 @@ export const KandaoMapStage = memo(function KandaoMapStage({
         url += `&bottomOffset=${embedBottomOffset}`;
       }
     }
+    if ((fullScreen || seamlessRead) && embedTopOffset > 0) {
+      url += `&topOffset=${embedTopOffset}`;
+    }
     return {
       ...resolved,
       embedUrl: url,
     };
-  }, [embedBottomOffset, fallbackPos.bookId, fallbackPos.chapter, hideTopControls, locale, refSource, seamlessRead]);
+  }, [embedBottomOffset, embedTopOffset, fallbackPos.bookId, fallbackPos.chapter, fullScreen, hideTopControls, locale, refSource, seamlessRead]);
 
-  const baseMountKey = `${locale}|${hideTopControls ? "1" : "0"}|${seamlessRead ? "1" : "0"}|${embedBottomOffset}|${refSource}|${reloadKey}`;
+  const baseMountKey = `${locale}|${hideTopControls ? "1" : "0"}|${seamlessRead ? "1" : "0"}|${embedBottomOffset}|${embedTopOffset}|${refSource}|${reloadKey}`;
   if (mountedKeyRef.current !== baseMountKey) {
     mountedKeyRef.current = baseMountKey;
     mountedSrcRef.current = target.embedUrl;
@@ -197,7 +217,7 @@ export const KandaoMapStage = memo(function KandaoMapStage({
     return (
       <div className="fixed inset-0 z-10 h-[100dvh] w-full overflow-hidden bg-[var(--ab-c-ink-900)]">
         {!hideTopControls ? (
-          <div className="pointer-events-none fixed right-3 top-[calc(env(safe-area-inset-top,0px)+12px)] z-30 flex max-w-[calc(100vw-88px)] items-center gap-2">
+          <div className="pointer-events-none fixed right-3 top-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+12px)] z-30 flex max-w-[calc(100vw-88px)] items-center gap-2">
             <div className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-full border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.94] py-1.5 pl-3 pr-1.5 shadow-sm dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.94]">
               <span className="truncate text-[12px] font-semibold text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-cream-100)]">
                 {target.subtitle}

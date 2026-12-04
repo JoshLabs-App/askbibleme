@@ -8,14 +8,14 @@ export const SHELL_AMBIENT_CHIP_SIZE_PX = 28;
 export const SHELL_AMBIENT_ICON_GLYPH_PX = 28;
 export const SHELL_AMBIENT_ICON_GAP_PX = 10;
 
-export type ShellTabMaterialIconName = "home" | "layers" | "today" | "music-note" | "menu-book" | "auto-stories" | "explore";
+export type ShellTabMaterialIconName = "home" | "layers" | "map" | "today" | "music-note" | "menu-book" | "auto-stories" | "explore";
 
 export function shellTabMaterialIcon(tab: "home" | "panorama" | "today" | "music" | "read" | "explore"): ShellTabMaterialIconName {
   switch (tab) {
     case "home":
       return "home";
     case "panorama":
-      return "layers";
+      return "map";
     case "today":
       return "today";
     case "music":

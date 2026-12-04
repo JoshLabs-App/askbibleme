@@ -7,7 +7,7 @@ enum ShellTab: String, CaseIterable, Identifiable {
     /// 底栏图标：与网页 `lib/shell/shell-chrome-icons.ts`、安卓 `ui/ShellTabBar.kt` 同一套 Material 字形（D-284，原 SF Symbols 已弃用）
     var glyph: String {
         switch self {
-        case .panorama: return MI.layers
+        case .panorama: return MI.map
         case .home: return MI.home
         case .music: return MI.musicNote
         case .plan: return MI.today
@@ -22,8 +22,8 @@ enum ShellTab: String, CaseIterable, Identifiable {
         case (.home, .en): return "Home"
         case (.home, .zhTW): return "首頁"
         case (.home, _): return "首页"
-        case (.panorama, .en): return "Story"
-        case (.panorama, _): return "全景"
+        case (.panorama, .en): return "Atlas"
+        case (.panorama, _): return "地图"
         case (.music, .en): return "Music"
         case (.music, .zhTW): return "音樂"
         case (.music, _): return "音乐"

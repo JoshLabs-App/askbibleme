@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
 import { toZhTwText } from "@/lib/i18n/zh-tw-text";
 import {
   isKandaoMessageOrigin,
@@ -15,6 +17,7 @@ type Props = {
   bookId?: string;
   chapter?: number;
   refSource?: string;
+  fullScreen?: boolean;
   onSwitchToPanorama?: () => void;
 };
 
@@ -27,6 +30,7 @@ export function KandaoMapStage({
   bookId,
   chapter,
   refSource = "askbible-panorama",
+  fullScreen = false,
   onSwitchToPanorama,
 }: Props) {
   const { locale } = useLocale();
@@ -76,6 +80,93 @@ export function KandaoMapStage({
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   }, [router]);
+
+  const externalUrl = `https://kd.askbible.me/?book=${encodeURIComponent(target.book?.kandaoId || target.bookId)}&ch=${target.chapter}&ref=${encodeURIComponent(refSource)}`;
+
+  if (fullScreen) {
+    return (
+      <div className="fixed inset-0 z-10 h-[100dvh] w-full overflow-hidden bg-[var(--ab-c-ink-900)]">
+        {/* 右上角极轻浮动定位胶囊，避开左上角壳层菜单，不遮挡 3D 地形 */}
+        <div className="pointer-events-none fixed right-3 top-[calc(env(safe-area-inset-top,0px)+12px)] z-30 flex max-w-[calc(100vw-88px)] items-center gap-2">
+          <div className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-full border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.94] py-1.5 pl-3 pr-1.5 shadow-sm dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.94]">
+            <span className="truncate text-[12px] font-semibold text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-cream-100)]">
+              {target.subtitle}
+            </span>
+            <a
+              href={externalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={pickCopy("新窗口全屏打开", "Open Full", locale)}
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--ab-c-amber-800)] text-[var(--ab-c-paper-50)] no-underline transition hover:opacity-90"
+            >
+              <ShellMaterialIcon name="fullscreen" size={15} color="currentColor" />
+            </a>
+          </div>
+        </div>
+
+        {frameState !== "offline" ? (
+          <iframe
+            key={`${target.embedUrl}-${reloadKey}`}
+            src={target.embedUrl}
+            title={pickCopy("看到 · 3D 圣经地图", "SeeBible · 3D Bible Atlas", locale)}
+            className="h-full w-full border-0"
+            allow="fullscreen; autoplay"
+            onLoad={() => setFrameState("ready")}
+          />
+        ) : null}
+
+        {frameState === "loading" ? (
+          <div
+            role="status"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[var(--ab-c-paper-50)]/95 px-6 text-center dark:bg-[var(--ab-c-ink-900)]/95"
+          >
+            <p className="m-0 text-[14px] font-semibold text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-cream-100)]">
+              {pickCopy("正在载入 3D 圣经地图…", "Loading 3D Bible Atlas…", locale)}
+            </p>
+            <p className="m-0 text-[12.5px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-500)]">
+              {target.subtitle}
+            </p>
+          </div>
+        ) : null}
+
+        {frameState === "offline" ? (
+          <div
+            role="status"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[var(--ab-c-paper-50)] px-6 text-center dark:bg-[var(--ab-c-ink-900)]"
+          >
+            <p className="m-0 text-[15px] font-bold text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-cream-100)]">
+              {pickCopy("当前处于离线或弱网环境", "3D Atlas requires an internet connection", locale)}
+            </p>
+            <p className="m-0 max-w-xs text-[13px] leading-relaxed text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-500)]">
+              {pickCopy(
+                "3D 圣地高程与实景需要联网加载；救赎全景与圣经全文仍可完整离线阅读。",
+                "3D terrain and scenes load online; Redemption Story and full Scripture remain available offline.",
+                locale,
+              )}
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setFrameState("loading");
+                  setReloadKey((k) => k + 1);
+                }}
+                className="rounded-xl bg-[var(--ab-c-amber-800)] px-4 py-2 text-[13px] font-semibold text-[var(--ab-c-paper-50)]"
+              >
+                {pickCopy("重新加载", "Retry", locale)}
+              </button>
+              <Link
+                href="/read?tab=panorama"
+                className="rounded-xl border border-[var(--ab-c-tan-200)] bg-transparent px-4 py-2 text-[13px] font-semibold text-[var(--ab-c-amber-800)] no-underline dark:border-[var(--ab-c-bark-700)] dark:text-[var(--ab-c-gold)]"
+              >
+                {pickCopy("前往圣经与全景", "Go to Bible & Story", locale)}
+              </Link>
+            </div>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-3">

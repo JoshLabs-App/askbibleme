@@ -54,8 +54,8 @@ const homeItem: NavItemDef = {
 const panoramaItem: NavItemDef = {
   key: "panorama",
   href: "/panorama",
-  zhLabel: "全景",
-  enLabel: "Story",
+  zhLabel: "地图",
+  enLabel: "Atlas",
   match: (p) =>
     p === "/panorama" ||
     p.startsWith("/panorama/") ||

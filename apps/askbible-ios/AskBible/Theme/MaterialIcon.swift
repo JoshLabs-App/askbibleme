@@ -76,6 +76,7 @@ enum MI {
     static let replay = "\u{e042}"
     static let calendarMonth = "\u{ebcc}"
     static let layers = "\u{e53b}"
+    static let map = "\u{e55b}"
     static let historyEdu = "\u{ea3e}"
     static let autoStories = "\u{e666}"
     static let lightbulb = "\u{e0f0}"

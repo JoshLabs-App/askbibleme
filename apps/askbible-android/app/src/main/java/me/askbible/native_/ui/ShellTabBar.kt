@@ -83,8 +83,8 @@ fun ShellTabBar(
             ) { onSelect(ShellTab.HOME) }
 
             TabPillItem(
-                glyph = MI.LAYERS,
-                label = AppLocale.pick("全景", "Story", locale),
+                glyph = MI.MAP,
+                label = AppLocale.pick("地图", "Atlas", locale),
                 active = selected == ShellTab.MAP,
                 activeInk = activeInk,
                 inactiveInk = inactiveInk,

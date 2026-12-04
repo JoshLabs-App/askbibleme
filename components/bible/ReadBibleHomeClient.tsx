@@ -7,6 +7,7 @@ import { BibleCatalogReadOutline } from "@/components/bible/BibleCatalogReadOutl
 import { ReadBibleHomeVerseRotator } from "@/components/bible/ReadBibleHomeVerseRotator";
 import { ReadBibleTypographySettingsControl } from "@/components/bible/ReadBibleTypographySettingsControl";
 import { useReadWideQuickPanels } from "@/components/bible/ReadWideQuickPanels";
+import { BibleStoryPanoramaSection } from "@/components/panorama/BibleStoryPanoramaSection";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
 import { useTodayReadingPlan } from "@/hooks/useTodayReadingPlan";
@@ -30,7 +31,9 @@ function pickCopy(zh: string, en: string, locale: AppLocale): string {
   return zh;
 }
 
-/** `/read` 圣经目录 — 零遮挡顶栏 + 直达搜索框 + 继续阅读书签条 + 双列典籍目录（对齐 iOS/Android CatalogView）。 */
+const READ_HOME_TAB_STORAGE_KEY = "askbible-read-home-tab-v1";
+
+/** `/read` 圣经主页 — 零遮挡顶栏 + 「目录 / 全景」2 标签页切换 + 直达搜索框 + 继续阅读书签条。 */
 export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) {
   const { locale, t } = useLocale();
   const { isWideScreen, openPanel } = useReadWideQuickPanels();
@@ -46,16 +49,42 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
   });
   const [lastRead, setLastRead] = useState<ReadLastPosition | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [activeTab, setActiveTab] = useState<"catalog" | "panorama">("catalog");
   useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     setLastRead(readLastReadPosition());
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      const qTab = sp.get("tab");
+      if (qTab === "panorama" || qTab === "story") {
+        setActiveTab("panorama");
+        window.sessionStorage.setItem(READ_HOME_TAB_STORAGE_KEY, "panorama");
+        return;
+      }
+      if (qTab === "catalog") {
+        setActiveTab("catalog");
+        window.sessionStorage.setItem(READ_HOME_TAB_STORAGE_KEY, "catalog");
+        return;
+      }
+      const saved = window.sessionStorage.getItem(READ_HOME_TAB_STORAGE_KEY);
+      if (saved === "panorama") {
+        setActiveTab("panorama");
+      }
+    }
   }, []);
+
+  const selectTab = (tab: "catalog" | "panorama") => {
+    setActiveTab(tab);
+    if (typeof window !== "undefined") {
+      window.sessionStorage.setItem(READ_HOME_TAB_STORAGE_KEY, tab);
+    }
+  };
 
   const hasCatalog = catalogSections.length > 0;
 
   return (
-    <div className="read-bible-home-root relative mx-auto flex w-full max-w-[420px] shrink-0 flex-col">
+    <div className="read-bible-home-root relative mx-auto flex w-full max-w-[460px] shrink-0 flex-col">
       {/* 顶栏：圣经 + 译本排版胶囊 + 书签/笔记 */}
       <header className="mb-3 flex items-center justify-between gap-2">
         <h1 className="ab-page-title">
@@ -84,8 +113,44 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
         </div>
       </header>
 
-      {/* 搜索框（支持经文引用直达，如 约 3:16）：下方居中浮动，停在底部导航上方 */}
-      {mounted
+      {/* 2 标签切换条：目录 / 全景 */}
+      <div
+        role="tablist"
+        aria-label={pickCopy("切换圣经目录与救赎全景", "Switch Bible Catalog and Redemption Story", locale)}
+        className="mb-3.5 grid grid-cols-2 gap-1 rounded-xl border border-[var(--ab-c-tan-200)] bg-ab-paper-50/75 p-1 dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.75]"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "catalog"}
+          onClick={() => selectTab("catalog")}
+          className={[
+            "flex h-9 items-center justify-center rounded-lg border-0 text-[13.5px] font-semibold transition",
+            activeTab === "catalog"
+              ? "bg-[var(--ab-c-amber-800)] text-[var(--ab-c-paper-50)] shadow-sm"
+              : "bg-transparent text-[var(--ab-c-umber-500)] hover:text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-sand-500)] dark:hover:text-[var(--ab-c-cream-100)]",
+          ].join(" ")}
+        >
+          {pickCopy("圣经目录", "Catalog", locale)}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "panorama"}
+          onClick={() => selectTab("panorama")}
+          className={[
+            "flex h-9 items-center justify-center rounded-lg border-0 text-[13.5px] font-semibold transition",
+            activeTab === "panorama"
+              ? "bg-[var(--ab-c-amber-800)] text-[var(--ab-c-paper-50)] shadow-sm"
+              : "bg-transparent text-[var(--ab-c-umber-500)] hover:text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-sand-500)] dark:hover:text-[var(--ab-c-cream-100)]",
+          ].join(" ")}
+        >
+          {pickCopy("救赎全景", "Story", locale)}
+        </button>
+      </div>
+
+      {/* 搜索框（支持经文引用直达，如 约 3:16）：仅「目录」标签页下方居中浮动 */}
+      {mounted && activeTab === "catalog"
         ? createPortal(
             <div className="read-home-search-float">
         <div className="read-home-search-half">
@@ -135,25 +200,31 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
           )
         : null}
 
-      <section className="read-bible-read-home-catalog mt-1 w-full min-w-0 shrink-0">
-        <div className="read-bible-read-home-catalog-scroll w-full">
-          {hasCatalog ? (
-            <div className="bible-catalog-page--read bible-catalog-on-parchment min-h-0 w-full">
-              <BibleCatalogReadOutline
-                sections={catalogSections}
-                homeMode
-                activeBookId={lastRead?.bookId}
-              />
+      {activeTab === "panorama" ? (
+        <BibleStoryPanoramaSection />
+      ) : (
+        <>
+          <section className="read-bible-read-home-catalog mt-1 w-full min-w-0 shrink-0">
+            <div className="read-bible-read-home-catalog-scroll w-full">
+              {hasCatalog ? (
+                <div className="bible-catalog-page--read bible-catalog-on-parchment min-h-0 w-full">
+                  <BibleCatalogReadOutline
+                    sections={catalogSections}
+                    homeMode
+                    activeBookId={lastRead?.bookId}
+                  />
+                </div>
+              ) : (
+                <p className="mt-3 text-center text-[14px] leading-relaxed text-amber-900/62 dark:text-stone-400">
+                  {t("pages.read.catalogOutlineCta")}
+                </p>
+              )}
             </div>
-          ) : (
-            <p className="mt-3 text-center text-[14px] leading-relaxed text-amber-900/62 dark:text-stone-400">
-              {t("pages.read.catalogOutlineCta")}
-            </p>
-          )}
-        </div>
-      </section>
+          </section>
 
-      <ReadBibleHomeVerseRotator verses={homeVerses} />
+          <ReadBibleHomeVerseRotator verses={homeVerses} />
+        </>
+      )}
     </div>
   );
 }

@@ -80,6 +80,7 @@ object MI {
     const val REPLAY = "\uE042"
     const val CALENDAR_MONTH = "\uEBCC"
     const val LAYERS = "\uE53B"
+    const val MAP = "\uE55B"
     const val HISTORY_EDU = "\uEA3E"
     const val AUTO_STORIES = "\uE666"
     const val LIGHTBULB = "\uE0F0"

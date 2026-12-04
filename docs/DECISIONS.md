@@ -5,6 +5,12 @@
 
 ## 决定
 
+### D-299 五款圣经应用统一通行证、一处登录全矩阵互通与共享读经计划（2026-12-04）
+
+- **决定了什么**（JOSHUA 2026-12-04 拍板）：① **账号全量合一**：AskBible、看到（`kd.askbible.me`）、查到（`cd.askbible.me`）、听到（`td.askbible.me`）、诗歌 TovCore（`tovcore.com`）五款应用共用 `askbible-sync` 统一邮箱通行证（听到 7 人、诗歌 8 人按邮箱无损并入 `askbible-sync` 用户库至 39 人；`tingdao-sync` 与 `tovcore-sync` 通过 Service Binding 委托认证并按邮箱绑定原本地用户 ID，零历史进度丢失）。② **三层无感同登同退**：网页 `*.askbible.me` 共享根域 `Domain=.askbible.me` HttpOnly Cookie（`GET /v1/auth/sso`）秒通；跨域名 `tovcore.com` 与系列软件互跳附 60 秒单次即焚票据（`#sso=` + `/v1/auth/sso/authorize`）；五款 iOS 应用启用同团队（`AJ2998VZH6`）共享钥匙串 `$(AppIdentifierPrefix)me.askbible.shared`（随下一版 iOS 审核生效）。③ **共用同一套读经计划**：`askbible-sync` 新增权威计划摘要 `GET /v1/sync/reading/summary` 与单章打卡 `POST /v1/sync/reading/complete-chapter`；AskBible 与「看到」读完/听完双向自动打卡，查到与听到首页同步展示今日读经计划与一键跳读，不自动勾已读。
+- **为什么**：同一位信徒在读经、3D 现场、查经、听道、诗歌五端切换时无需重复收邮件登录，读经计划只有唯一真源不再各自为政。
+- **日期**：2026-12-04
+
 ### D-295 邮箱登录删掉 6 位验证码，只留「确认登录 + 配对数字」（2026-12-02）
 
 - **决定了什么**（JOSHUA 2026-12-02「直接删掉」，O-58）：网页 / iOS / 安卓发登录请求时带 `link: true`，服务端就不在邮件里放验证码（主题、正文都没有），库里只存一个猜不中的非数字串，登录页也不再有验证码框和「验证并登录」按钮。用户只能在邮件里点「确认登录」，再点和屏幕上一样的数字。

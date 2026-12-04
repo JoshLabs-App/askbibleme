@@ -75,3 +75,14 @@ CREATE TABLE IF NOT EXISTS mcp_proposals (
 
 CREATE INDEX IF NOT EXISTS idx_mcp_proposals_user_status
   ON mcp_proposals(user_id, status, created_at DESC);
+
+-- 五款圣经应用跨端一次性免登票据（60 秒有效、单次即焚，注销时一并删）
+CREATE TABLE IF NOT EXISTS sso_tickets (
+  ticket_hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  email TEXT NOT NULL,
+  expires_at INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_sso_tickets_user_id ON sso_tickets(user_id);

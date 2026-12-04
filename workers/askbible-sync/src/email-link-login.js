@@ -73,15 +73,19 @@ export async function linkInfo(db, token, now = Date.now()) {
   return { state: "pending", choices: JSON.parse(row.choices), device: row.device ?? "", createdAt: Number(row.created_at), email };
 }
 
-/** 点数字：对 → approved；错 → void */
-export async function confirmLink(db, token, pick, now = Date.now()) {
+/** 点数字：对 → approved（连带返回邮箱供确认页种同域 SSO Cookie）；错 → void */
+export async function confirmLinkWithEmail(db, token, pick, now = Date.now()) {
   const row = await rowByLink(db, token);
-  if (!row || row.status !== "pending" || Number(row.expires_at) < now) return "expired";
+  if (!row || row.status !== "pending" || Number(row.expires_at) < now) return { result: "expired", email: null };
   const right = Number(pick) === Number(row.pick);
   const res = await db.prepare(`UPDATE email_link_logins SET status = ? WHERE link_hash = ? AND status = 'pending'`)
     .bind(right ? "approved" : "void", row.link_hash).run();
-  if ((res.meta?.changes ?? 0) !== 1) return "expired";
-  return right ? "ok" : "wrong";
+  if ((res.meta?.changes ?? 0) !== 1) return { result: "expired", email: null };
+  return right ? { result: "ok", email: row.email } : { result: "wrong", email: null };
+}
+
+export async function confirmLink(db, token, pick, now = Date.now()) {
+  return (await confirmLinkWithEmail(db, token, pick, now)).result;
 }
 
 /** 原窗口轮询：approved → 标 used 并返回邮箱（只一次） */

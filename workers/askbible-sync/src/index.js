@@ -7,8 +7,19 @@
 // - Anonymous/authenticated feedback & content corrections
 
 import { mergeSyncBlobs } from "./merge.js";
-import { confirmLink, createEmailLink, describeDevice, linkInfo, pollLink } from "./email-link-login.js";
+import { confirmLinkWithEmail, createEmailLink, describeDevice, linkInfo, pollLink } from "./email-link-login.js";
 import { renderEmailLinkConfirmPage } from "./email-link-confirm-page.js";
+import {
+  appendClearSsoSessionCookies,
+  appendSsoSessionCookies,
+  buildCorsHeaders,
+  consumeSsoTicket,
+  createSsoTicket,
+  ensureSsoTicketsTable,
+  readSsoCookieToken,
+  sanitizeSsoReturnUrl,
+} from "./sso.js";
+import { buildCompleteChapterPatch, computeReadingPlanSummary } from "./reading-plan-summary.js";
 
 const OTP_TTL_MS = 10 * 60 * 1000;
 const OTP_COOLDOWN_MS = 45 * 1000;
@@ -58,21 +69,14 @@ async function ensureMcpProposalsTable(env) {
   mcpProposalsTableReady = true;
 }
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Device-Id, X-Platform",
-};
-
-function json(data, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store",
-      ...CORS_HEADERS,
-    },
+function json(data, status = 200, request = null, mutateHeaders = null) {
+  const headers = new Headers({
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    ...buildCorsHeaders(request),
   });
+  if (typeof mutateHeaders === "function") mutateHeaders(headers);
+  return new Response(JSON.stringify(data), { status, headers });
 }
 
 async function sha256Hex(text) {
@@ -193,8 +197,15 @@ async function ensureUserAndCreateSession(env, { email, preferredName, locale, d
   };
 }
 
-// 同一后台服务的兄弟 App（JOSHUA 2026-12-01：查到复用 askbible-sync）：只换邮件与确认页上的名字
-const APP_BRANDS = { askbible: "AskBible.me", chadao: "查到", selah: "Selah" };
+// 同一后台服务的五款圣经应用矩阵：只换邮件与确认页上的名字，账号与会话 100% 互通
+const APP_BRANDS = {
+  askbible: "AskBible.me",
+  kandao: "看到 · 圣经世界",
+  chadao: "查到",
+  tingdao: "听到",
+  tovcore: "诗歌 · TovCore",
+  selah: "Selah",
+};
 function appBrand(raw) {
   const key = String(raw || "").toLowerCase();
   return Object.hasOwn(APP_BRANDS, key) ? key : "askbible";
@@ -267,13 +278,10 @@ async function sendOtpEmail(env, email, code, locale, confirmUrl, app = "askbibl
   return { sent: true };
 }
 
-async function authenticate(request, env) {
-  const auth = request.headers.get("Authorization") || "";
-  if (!auth.startsWith("Bearer ")) return null;
-  const token = auth.slice(7).trim();
-  if (!token) return null;
-
-  const tokenHash = await sha256Hex(token);
+async function verifyRawToken(token, env) {
+  const clean = String(token || "").trim();
+  if (!clean) return null;
+  const tokenHash = await sha256Hex(clean);
   const now = Date.now();
   const sess = await env.DB.prepare(
     "SELECT token_hash, user_id, email, expires_at FROM sessions WHERE token_hash = ?"
@@ -298,10 +306,31 @@ async function authenticate(request, env) {
     .run();
 
   return {
+    rawToken: clean,
     tokenHash,
     expiresAt: new Date(newExpiresAt).toISOString(),
     userRow,
   };
+}
+
+async function authenticate(request, env, { allowCookie = true } = {}) {
+  const auth = request.headers.get("Authorization") || "";
+  if (auth.startsWith("Bearer ")) {
+    const bearer = auth.slice(7).trim();
+    if (bearer) {
+      const verified = await verifyRawToken(bearer, env);
+      if (verified) return verified;
+      // 显式传了失效 Bearer 时不静默回退旧 Cookie，以便客户端准确感知原令牌已注销
+      return null;
+    }
+  }
+  if (allowCookie) {
+    const cookieToken = readSsoCookieToken(request);
+    if (cookieToken) {
+      return verifyRawToken(cookieToken, env);
+    }
+  }
+  return null;
 }
 
 function normalizePath(pathname) {
@@ -311,29 +340,30 @@ function normalizePath(pathname) {
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: CORS_HEADERS });
+      return new Response(null, { status: 204, headers: buildCorsHeaders(request) });
     }
     const url = new URL(request.url);
     const path = normalizePath(url.pathname);
+    const respond = (data, status = 200, mutateHeaders = null) => json(data, status, request, mutateHeaders);
 
     try {
       if (request.method === "GET" && (path === "/healthz.txt" || path === "/health" || path === "/")) {
         return new Response("ok\n", {
           status: 200,
-          headers: { "Content-Type": "text/plain; charset=utf-8", ...CORS_HEADERS },
+          headers: { "Content-Type": "text/plain; charset=utf-8", ...buildCorsHeaders(request) },
         });
       }
 
-      // 1. Send 6-digit Email OTP
+      // 1. Send 6-digit Email OTP / Link
       if (request.method === "POST" && path === "/v1/auth/otp/send") {
         const body = await request.json().catch(() => ({}));
         const email = normalizeEmail(body.email);
         if (!isValidEmail(email)) {
-          return json({ ok: false, code: "invalid_email", error: "请输入有效的邮箱地址。" }, 400);
+          return respond({ ok: false, code: "invalid_email", error: "请输入有效的邮箱地址。" }, 400);
         }
         const demo = getReviewerDemoConfig(env);
         if (demo && email === demo.email) {
-          return json({
+          return respond({
             ok: true,
             email,
             expiresInSec: Math.floor(OTP_TTL_MS / 1000),
@@ -345,7 +375,7 @@ export default {
           .first();
         if (existing && now - Number(existing.created_at || 0) < OTP_COOLDOWN_MS) {
           const waitSec = Math.ceil((OTP_COOLDOWN_MS - (now - Number(existing.created_at))) / 1000);
-          return json({ ok: false, code: "rate_limited", error: `发送过于频繁，请 ${waitSec} 秒后再试。` }, 429);
+          return respond({ ok: false, code: "rate_limited", error: `发送过于频繁，请 ${waitSec} 秒后再试。` }, 429);
         }
         // 新客户端带 link:true → 不发验证码；库里存一个猜不中的非数字串占冷却位（旧版 App 仍走 6 位码）
         const linkOnly = body.link === true;
@@ -368,7 +398,7 @@ export default {
         const app = appBrand(body.app);
         const confirmUrl = `${confirmBase}/v1/auth/confirm#t=${link.linkToken}${app === "askbible" ? "" : `&app=${app}`}`;
         const delivery = await sendOtpEmail(env, email, linkOnly ? null : code, body.locale, confirmUrl, app);
-        return json({
+        return respond({
           ok: true,
           email,
           expiresInSec: Math.floor(OTP_TTL_MS / 1000),
@@ -378,27 +408,36 @@ export default {
         });
       }
 
-      // 1b. 邮件「确认登录」：确认页 / 取三个数 / 点一个（JoshLabs 邮箱登录标准）
+      // 1b. 邮件「确认登录」：确认页 / 取三个数 / 点一个（点对时同步在确认浏览器种下 .askbible.me 根域 SSO Cookie）
       if (request.method === "GET" && path === "/v1/auth/confirm") {
         return renderEmailLinkConfirmPage();
       }
       if (request.method === "POST" && path === "/v1/auth/link-info") {
         const body = await request.json().catch(() => ({}));
-        return json(await linkInfo(env.DB, String(body.token ?? "")));
+        return respond(await linkInfo(env.DB, String(body.token ?? "")));
       }
       if (request.method === "POST" && path === "/v1/auth/link-confirm") {
         const body = await request.json().catch(() => ({}));
-        return json({ result: await confirmLink(env.DB, String(body.token ?? ""), Number(body.pick)) });
+        const confirmed = await confirmLinkWithEmail(env.DB, String(body.token ?? ""), Number(body.pick));
+        if (confirmed.result === "ok" && confirmed.email) {
+          const ssoSession = await ensureUserAndCreateSession(env, {
+            email: confirmed.email,
+            deviceName: describeDevice(request),
+            platform: "web-sso",
+          });
+          return respond({ result: "ok" }, 200, (h) => appendSsoSessionCookies(h, request.url, ssoSession.sessionToken));
+        }
+        return respond({ result: confirmed.result });
       }
 
-      // 2. Verify 6-digit Email OTP
+      // 2. Verify 6-digit Email OTP / Poll Link
       if (request.method === "POST" && path === "/v1/auth/otp/verify") {
         const body = await request.json().catch(() => ({}));
         const rawCode = String(body.code || body.token || "").replace(/\D/g, "");
         if (!rawCode && typeof body.pendingId === "string" && body.pendingId) {
           const polled = await pollLink(env.DB, body.pendingId);
-          if (polled === "pending") return json({ ok: false, code: "link_pending", error: "等待在邮件里确认。" }, 409);
-          if (polled === "expired") return json({ ok: false, code: "link_login_expired", error: "确认链接已失效，请输入验证码或重发。" }, 401);
+          if (polled === "pending") return respond({ ok: false, code: "link_pending", error: "等待在邮件里确认。" }, 409);
+          if (polled === "expired") return respond({ ok: false, code: "link_login_expired", error: "确认链接已失效，请输入验证码或重发。" }, 401);
           const session = await ensureUserAndCreateSession(env, {
             email: polled.email,
             preferredName: body.displayName || body.name || "",
@@ -407,19 +446,21 @@ export default {
             deviceName: body.deviceName,
             platform: body.platform || "web",
           });
-          return json({ ok: true, ...session });
+          return respond({ ok: true, ...session }, 200, (h) =>
+            appendSsoSessionCookies(h, request.url, session.sessionToken)
+          );
         }
         const email = normalizeEmail(body.email);
         const code = rawCode;
         if (!isValidEmail(email) || code.length !== 6) {
-          return json({ ok: false, code: "invalid_otp", error: "请输入有效的邮箱与 6 位数字验证码。" }, 400);
+          return respond({ ok: false, code: "invalid_otp", error: "请输入有效的邮箱与 6 位数字验证码。" }, 400);
         }
         const demo = getReviewerDemoConfig(env);
         if (demo && email === demo.email) {
           const expectedDemoHash = await sha256Hex(`demo:${demo.email}:${demo.otp}`);
           const actualDemoHash = await sha256Hex(`demo:${email}:${code}`);
           if (actualDemoHash !== expectedDemoHash) {
-            return json({ ok: false, code: "invalid_otp", error: "验证码不正确，请核对后重试。" }, 401);
+            return respond({ ok: false, code: "invalid_otp", error: "验证码不正确，请核对后重试。" }, 401);
           }
           const session = await ensureUserAndCreateSession(env, {
             email,
@@ -429,7 +470,9 @@ export default {
             deviceName: body.deviceName,
             platform: body.platform || "android",
           });
-          return json({ ok: true, ...session });
+          return respond({ ok: true, ...session }, 200, (h) =>
+            appendSsoSessionCookies(h, request.url, session.sessionToken)
+          );
         }
         const now = Date.now();
         const otpRow = await env.DB.prepare(
@@ -438,18 +481,18 @@ export default {
           .bind(email)
           .first();
         if (!otpRow || Number(otpRow.expires_at || 0) < now) {
-          return json({ ok: false, code: "otp_expired", error: "验证码已过期，请重新获取。" }, 400);
+          return respond({ ok: false, code: "otp_expired", error: "验证码已过期，请重新获取。" }, 400);
         }
         if (Number(otpRow.attempts || 0) >= MAX_OTP_ATTEMPTS) {
           await env.DB.prepare("DELETE FROM otp_codes WHERE email = ?").bind(email).run();
-          return json({ ok: false, code: "otp_too_many_attempts", error: "尝试次数过多，请重新获取验证码。" }, 400);
+          return respond({ ok: false, code: "otp_too_many_attempts", error: "尝试次数过多，请重新获取验证码。" }, 400);
         }
         const expectedHash = await sha256Hex(`${email}:${code}`);
         if (expectedHash !== otpRow.code_hash) {
           await env.DB.prepare("UPDATE otp_codes SET attempts = attempts + 1 WHERE email = ?")
             .bind(email)
             .run();
-          return json({ ok: false, code: "invalid_otp", error: "验证码不正确，请核对后重试。" }, 401);
+          return respond({ ok: false, code: "invalid_otp", error: "验证码不正确，请核对后重试。" }, 401);
         }
         await env.DB.prepare("DELETE FROM otp_codes WHERE email = ?").bind(email).run();
 
@@ -461,25 +504,117 @@ export default {
           deviceName: body.deviceName,
           platform: body.platform || "web",
         });
-        return json({ ok: true, ...session });
+        return respond({ ok: true, ...session }, 200, (h) =>
+          appendSsoSessionCookies(h, request.url, session.sessionToken)
+        );
+      }
+
+      // 3. 跨子域 / 跨应用统一通行证 SSO 探测、一次性免登票据与跨域顶层授权跳转
+      if (request.method === "GET" && path === "/v1/auth/sso") {
+        const cookieToken = readSsoCookieToken(request);
+        const cookieAuth = cookieToken ? await verifyRawToken(cookieToken, env) : null;
+        const authHeader = request.headers.get("Authorization") || "";
+        const bearerToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+        const bearerAuth = bearerToken ? await verifyRawToken(bearerToken, env) : null;
+
+        // 优先使用根域共享 Cookie（保证另一站切换账号时全矩阵同步切换）；若尚无 Cookie 则把存量本机 Bearer 回种进根域 Cookie
+        const active = cookieAuth || bearerAuth;
+        if (!active) {
+          const hadStaleToken = Boolean(cookieToken || bearerToken);
+          return respond(
+            { ok: true, signedIn: false, ...(hadStaleToken ? { revoked: true } : {}) },
+            200,
+            cookieToken ? (h) => appendClearSsoSessionCookies(h, request.url) : null
+          );
+        }
+        return respond(
+          {
+            ok: true,
+            signedIn: true,
+            sessionToken: active.rawToken,
+            expiresAt: active.expiresAt,
+            user: formatUser(active.userRow),
+          },
+          200,
+          (h) => appendSsoSessionCookies(h, request.url, active.rawToken)
+        );
+      }
+
+      if (request.method === "POST" && path === "/v1/auth/sso/ticket") {
+        const auth = await authenticate(request, env);
+        if (!auth) return respond({ ok: false, code: "unauthorized", error: "未登录。" }, 401);
+        const issued = await createSsoTicket(env, {
+          userId: auth.userRow.id,
+          email: auth.userRow.email,
+        });
+        return respond({ ok: true, ...issued });
+      }
+
+      if (request.method === "POST" && path === "/v1/auth/sso/exchange") {
+        const body = await request.json().catch(() => ({}));
+        const consumed = await consumeSsoTicket(env, body.ticket);
+        if (!consumed) {
+          return respond({ ok: false, code: "invalid_sso_ticket", error: "免登票据已过期或已使用。" }, 401);
+        }
+        const session = await ensureUserAndCreateSession(env, {
+          email: consumed.email,
+          locale: body.locale,
+          deviceId: body.deviceId,
+          deviceName: body.deviceName || describeDevice(request),
+          platform: body.platform || "web-sso",
+        });
+        return respond({ ok: true, ...session }, 200, (h) =>
+          appendSsoSessionCookies(h, request.url, session.sessionToken)
+        );
+      }
+
+      if (request.method === "GET" && path === "/v1/auth/sso/authorize") {
+        const returnUrl = sanitizeSsoReturnUrl(url.searchParams.get("return_to") || "");
+        if (!returnUrl) {
+          return respond({ ok: false, code: "invalid_return_to", error: "不支持的回跳地址。" }, 400);
+        }
+        const cookieToken = readSsoCookieToken(request);
+        const cookieAuth = cookieToken ? await verifyRawToken(cookieToken, env) : null;
+        const hashParams = new URLSearchParams(returnUrl.hash.replace(/^#/, ""));
+        if (cookieAuth) {
+          const issued = await createSsoTicket(env, {
+            userId: cookieAuth.userRow.id,
+            email: cookieAuth.userRow.email,
+          });
+          hashParams.set("sso", issued.ticket);
+        } else {
+          hashParams.set("sso", "none");
+        }
+        returnUrl.hash = hashParams.toString();
+        return new Response(null, {
+          status: 302,
+          headers: {
+            Location: returnUrl.toString(),
+            "Cache-Control": "private, no-store",
+          },
+        });
       }
 
       // 4. Get Current Session
       if (request.method === "GET" && path === "/v1/auth/session") {
         const auth = await authenticate(request, env);
-        if (!auth) return json({ ok: false, code: "unauthorized", error: "登录已失效。" }, 401);
-        return json({ ok: true, expiresAt: auth.expiresAt, user: formatUser(auth.userRow) });
+        if (!auth) return respond({ ok: false, code: "unauthorized", error: "登录已失效。" }, 401);
+        return respond(
+          { ok: true, expiresAt: auth.expiresAt, user: formatUser(auth.userRow) },
+          200,
+          (h) => appendSsoSessionCookies(h, request.url, auth.rawToken)
+        );
       }
 
       // 5. Update Profile Display Name / Locale
       if (request.method === "PATCH" && path === "/v1/auth/profile") {
         const auth = await authenticate(request, env);
-        if (!auth) return json({ ok: false, code: "unauthorized", error: "未登录。" }, 401);
+        if (!auth) return respond({ ok: false, code: "unauthorized", error: "未登录。" }, 401);
         const body = await request.json().catch(() => ({}));
         let nextName = auth.userRow.display_name;
         if (typeof body.name === "string") {
           if (!isValidDisplayName(body.name)) {
-            return json({ ok: false, code: "invalid_name", error: "昵称长度需在 1–24 个字符之间。" }, 400);
+            return respond({ ok: false, code: "invalid_name", error: "昵称长度需在 1–24 个字符之间。" }, 400);
           }
           nextName = normalizeDisplayName(body.name);
         }
@@ -490,44 +625,136 @@ export default {
         await env.DB.prepare("UPDATE users SET display_name = ?, locale = ?, updated_at = ? WHERE id = ?")
           .bind(nextName, nextLocale, Date.now(), auth.userRow.id)
           .run();
-        return json({
+        return respond({
           ok: true,
           user: formatUser({ ...auth.userRow, display_name: nextName, locale: nextLocale }),
         });
       }
 
-      // 6. Logout Current Device
+      // 6. Logout Current Device & Root-Domain SSO Cookie
       if (request.method === "POST" && path === "/v1/auth/logout") {
-        const auth = await authenticate(request, env);
-        if (auth) {
-          await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(auth.tokenHash).run();
+        const cookieToken = readSsoCookieToken(request);
+        const authHeader = request.headers.get("Authorization") || "";
+        const bearerToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+        const hashes = new Set();
+        if (bearerToken) hashes.add(await sha256Hex(bearerToken));
+        if (cookieToken) hashes.add(await sha256Hex(cookieToken));
+        for (const h of hashes) {
+          await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(h).run();
         }
-        return json({ ok: true });
+        return respond({ ok: true }, 200, (h) => appendClearSsoSessionCookies(h, request.url));
       }
 
       // 7. Atomic Account Deletion
       if (request.method === "DELETE" && path === "/v1/auth/account") {
         const auth = await authenticate(request, env);
-        if (!auth) return json({ ok: false, code: "unauthorized", error: "未登录。" }, 401);
+        if (!auth) return respond({ ok: false, code: "unauthorized", error: "未登录。" }, 401);
         if (Number(auth.userRow.is_admin || 0) === 1) {
-          return json({ ok: false, code: "admin_protected", error: "管理员账号不支持在此注销。" }, 403);
+          return respond({ ok: false, code: "admin_protected", error: "管理员账号不支持在此注销。" }, 403);
         }
         const uid = auth.userRow.id;
         await ensureChadaoSyncTable(env);
+        await ensureSsoTicketsTable(env);
         await env.DB.batch([
+          env.DB.prepare("DELETE FROM sso_tickets WHERE user_id = ?").bind(uid),
           env.DB.prepare("DELETE FROM chadao_sync_docs WHERE user_id = ?").bind(uid),
           env.DB.prepare("DELETE FROM mcp_proposals WHERE user_id = ?").bind(uid),
           env.DB.prepare("DELETE FROM reading_sync_docs WHERE user_id = ?").bind(uid),
           env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(uid),
           env.DB.prepare("DELETE FROM users WHERE id = ?").bind(uid),
         ]);
-        return json({ ok: true });
+        return respond({ ok: true }, 200, (h) => appendClearSsoSessionCookies(h, request.url));
+      }
+
+      // 8a. 权威读经计划与进度摘要（供看到 / 查到 / 听到 / AskBible 全矩阵读取同一套读经计划）
+      if (request.method === "GET" && path === "/v1/sync/reading/summary") {
+        const tzDate = url.searchParams.get("tzDate") || undefined;
+        const auth = await authenticate(request, env);
+        if (!auth) {
+          // 未登录时也可取当日默认循环计划只读预览（signedIn: false）
+          if (url.searchParams.get("preview") === "1") {
+            const summary = await computeReadingPlanSummary({}, { tzDate });
+            return respond({ ok: true, signedIn: false, summary });
+          }
+          return respond({ ok: false, code: "unauthorized", error: "未登录。" }, 401);
+        }
+        const uid = auth.userRow.id;
+        const row = await env.DB.prepare(
+          "SELECT schema_version, revision, blobs_json, updated_at FROM reading_sync_docs WHERE user_id = ?"
+        )
+          .bind(uid)
+          .first();
+        const blobs = row ? JSON.parse(row.blobs_json || "{}") : {};
+        const summary = await computeReadingPlanSummary(blobs, { tzDate });
+        return respond({
+          ok: true,
+          signedIn: true,
+          user: formatUser(auth.userRow),
+          revision: row?.revision || null,
+          updatedAt: row ? new Date(Number(row.updated_at || Date.now())).toISOString() : null,
+          summary,
+        });
+      }
+
+      // 8a-2. 权威单章读完打卡（AskBible 与「看到」读完/听完双向自动打卡，联动今日计划与习惯日历）
+      if (request.method === "POST" && path === "/v1/sync/reading/complete-chapter") {
+        const auth = await authenticate(request, env);
+        if (!auth) return respond({ ok: false, code: "unauthorized", error: "未登录。" }, 401);
+        const body = await request.json().catch(() => ({}));
+        const uid = auth.userRow.id;
+        const tzDate = typeof body.tzDate === "string" ? body.tzDate : undefined;
+
+        const MAX_CAS_ATTEMPTS = 5;
+        for (let attempt = 0; attempt < MAX_CAS_ATTEMPTS; attempt++) {
+          const existing = await env.DB.prepare(
+            "SELECT schema_version, revision, blobs_json FROM reading_sync_docs WHERE user_id = ?"
+          )
+            .bind(uid)
+            .first();
+          const baseBlobs = existing ? JSON.parse(existing.blobs_json || "{}") : {};
+          const now = Date.now();
+          const patchBlobs = await buildCompleteChapterPatch(baseBlobs, {
+            bookId: body.bookId,
+            chapter: body.chapter,
+            tzDate,
+            nowMs: now,
+            updateLastPosition: body.updateLastPosition !== false,
+          });
+          if (!patchBlobs) {
+            return respond({ ok: false, code: "invalid_chapter", error: "无效的书卷或章号。" }, 400);
+          }
+          const mergedBlobs = mergeSyncBlobs(baseBlobs, patchBlobs, now);
+          const revision = `${now}-${randomHex(4)}`;
+          const blobsJson = JSON.stringify(mergedBlobs);
+          const res = existing
+            ? await env.DB.prepare(
+                "UPDATE reading_sync_docs SET revision = ?, blobs_json = ?, updated_at = ? WHERE user_id = ? AND revision = ?"
+              )
+                .bind(revision, blobsJson, now, uid, existing.revision)
+                .run()
+            : await env.DB.prepare(
+                "INSERT INTO reading_sync_docs (user_id, schema_version, revision, blobs_json, updated_at) VALUES (?, 1, ?, ?, ?) ON CONFLICT(user_id) DO NOTHING"
+              )
+                .bind(uid, revision, blobsJson, now)
+                .run();
+
+          if (Number(res?.meta?.changes || 0) > 0) {
+            const summary = await computeReadingPlanSummary(mergedBlobs, { tzDate, nowMs: now });
+            return respond({
+              ok: true,
+              revision,
+              updatedAt: new Date(now).toISOString(),
+              summary,
+            });
+          }
+        }
+        return respond({ ok: false, code: "sync_conflict", error: "并发同步冲突，请重试。" }, 409);
       }
 
       // 8. Authoritative Single-Point Reading Sync
       if (path === "/v1/sync/reading") {
         const auth = await authenticate(request, env);
-        if (!auth) return json({ ok: false, code: "unauthorized", error: "未登录。" }, 401);
+        if (!auth) return respond({ ok: false, code: "unauthorized", error: "未登录。" }, 401);
         const uid = auth.userRow.id;
 
         if (request.method === "GET") {
@@ -536,8 +763,8 @@ export default {
           )
             .bind(uid)
             .first();
-          if (!row) return json({ ok: true, doc: null });
-          return json({
+          if (!row) return respond({ ok: true, doc: null });
+          return respond({
             ok: true,
             doc: {
               schemaVersion: Number(row.schema_version || 1),
@@ -578,7 +805,7 @@ export default {
                   .run();
 
             if (Number(res?.meta?.changes || 0) > 0) {
-              return json({
+              return respond({
                 ok: true,
                 doc: {
                   schemaVersion: Number(existing?.schema_version || 1),
@@ -590,14 +817,14 @@ export default {
               });
             }
           }
-          return json({ ok: false, code: "sync_conflict", error: "并发同步冲突，请重试。" }, 409);
+          return respond({ ok: false, code: "sync_conflict", error: "并发同步冲突，请重试。" }, 409);
         }
       }
 
       // 8b. 查到同步文档（客户端合并后整份写回，最后写入为准）
       if (path === "/v1/sync/chadao") {
         const auth = await authenticate(request, env);
-        if (!auth) return json({ ok: false, code: "unauthorized", error: "未登录。" }, 401);
+        if (!auth) return respond({ ok: false, code: "unauthorized", error: "未登录。" }, 401);
         const uid = auth.userRow.id;
         await ensureChadaoSyncTable(env);
         if (request.method === "GET") {
@@ -606,8 +833,8 @@ export default {
           )
             .bind(uid)
             .first();
-          if (!row) return json({ ok: true, doc: null });
-          return json({
+          if (!row) return respond({ ok: true, doc: null });
+          return respond({
             ok: true,
             doc: {
               schemaVersion: Number(row.schema_version || 1),
@@ -621,10 +848,10 @@ export default {
         if (request.method === "PUT" || request.method === "POST") {
           const body = await request.json().catch(() => null);
           const blobs = body && typeof body.blobs === "object" && body.blobs && !Array.isArray(body.blobs) ? body.blobs : null;
-          if (!blobs) return json({ ok: false, code: "invalid_body", error: "缺少 blobs。" }, 400);
+          if (!blobs) return respond({ ok: false, code: "invalid_body", error: "缺少 blobs。" }, 400);
           const blobsJson = JSON.stringify(blobs);
           if (blobsJson.length > CHADAO_SYNC_MAX_BYTES) {
-            return json({ ok: false, code: "too_large", error: "同步数据过大。" }, 413);
+            return respond({ ok: false, code: "too_large", error: "同步数据过大。" }, 413);
           }
           const now = Date.now();
           const revision =
@@ -635,12 +862,12 @@ export default {
           )
             .bind(uid, revision, blobsJson, now)
             .run();
-          return json({
+          return respond({
             ok: true,
             doc: { schemaVersion: 1, userId: uid, revision, updatedAt: new Date(now).toISOString(), blobs },
           });
         }
-        return json({ ok: false, code: "method_not_allowed" }, 405);
+        return respond({ ok: false, code: "method_not_allowed" }, 405);
       }
 
       // 9. Feedback & Content Corrections
@@ -648,7 +875,7 @@ export default {
         const body = await request.json().catch(() => ({}));
         const message = String(body.message || "").trim();
         if (!message || message.length > 8000) {
-          return json({ ok: false, error: "内容不能为空且不超过 8000 字。" }, 400);
+          return respond({ ok: false, error: "内容不能为空且不超过 8000 字。" }, 400);
         }
         const kind = path === "/v1/feedback" ? "feedback" : "correction";
         const id = crypto.randomUUID();
@@ -660,14 +887,14 @@ export default {
         )
           .bind(id, kind, email, locale, JSON.stringify(body), now)
           .run();
-        return json({ ok: true, id });
+        return respond({ ok: true, id });
       }
 
       // 10. Open MCP Personal Summary & Two-Stage Write Proposal Inbox
       // Read: Tier 1 (authenticated user only). Write: Tier 2 (pending proposal -> in-app confirm).
       if (request.method === "GET" && path === "/v1/mcp/summary") {
         const auth = await authenticate(request, env);
-        if (!auth) return json({ ok: false, code: "unauthorized", error: "未登录。" }, 401);
+        if (!auth) return respond({ ok: false, code: "unauthorized", error: "未登录。" }, 401);
         await ensureMcpProposalsTable(env);
         const uid = auth.userRow.id;
         const docRow = await env.DB.prepare(
@@ -676,7 +903,9 @@ export default {
           .bind(uid)
           .first();
         const blobs = docRow ? JSON.parse(docRow.blobs_json || "{}") : {};
-        const bookmarksMap = blobs.bookmarks && typeof blobs.bookmarks === "object" ? blobs.bookmarks : {};
+        const bookmarksMap = blobs.bookmarks?.value && typeof blobs.bookmarks.value === "object"
+          ? blobs.bookmarks.value
+          : blobs.bookmarks && typeof blobs.bookmarks === "object" ? blobs.bookmarks : {};
         const activeBookmarks = Object.entries(bookmarksMap)
           .filter(([, v]) => v && typeof v === "object" && v.deleted !== true)
           .map(([key, v]) => ({
@@ -697,16 +926,20 @@ export default {
           .first()
           .catch(() => ({ cnt: 0 }));
 
-        const completion = blobs.chapterCompletion && typeof blobs.chapterCompletion === "object" ? blobs.chapterCompletion : {};
-        const completedCount = Object.values(completion).filter((v) => v && v.done !== false).length;
+        const completionVal = blobs.chapterCompletion?.value ?? blobs.chapterCompletion;
+        const completedCount = Array.isArray(completionVal?.completed)
+          ? completionVal.completed.length
+          : completionVal && typeof completionVal === "object"
+            ? Object.values(completionVal).filter((v) => v && typeof v === "object" && v.done !== false).length
+            : 0;
 
-        return json({
+        return respond({
           ok: true,
           user: { id: uid, name: auth.userRow.display_name },
-          lastPosition: blobs.lastPosition || null,
-          readTranslation: blobs.readTranslation || "cuv-simp",
-          readingPlanPrefs: blobs.readingPlanPrefs || null,
-          todayReadingDone: blobs.todayReadingDone || null,
+          lastPosition: blobs.lastPosition?.value || blobs.lastPosition || null,
+          readTranslation: blobs.readTranslation?.value || blobs.readTranslation || "cuv-simp",
+          readingPlanPrefs: blobs.readingPlanPrefs?.value || blobs.readingPlanPrefs || null,
+          todayReadingDone: blobs.todayReadingDone?.value || blobs.todayReadingDone || null,
           completedChaptersCount: completedCount,
           recentBookmarks: activeBookmarks,
           pendingProposalsCount: Number(pendingRes?.cnt || 0),
@@ -716,7 +949,7 @@ export default {
 
       if (path === "/v1/mcp/proposals") {
         const auth = await authenticate(request, env);
-        if (!auth) return json({ ok: false, code: "unauthorized", error: "未登录。" }, 401);
+        if (!auth) return respond({ ok: false, code: "unauthorized", error: "未登录。" }, 401);
         await ensureMcpProposalsTable(env);
         const uid = auth.userRow.id;
 
@@ -745,7 +978,7 @@ export default {
             createdAt: new Date(Number(r.created_at || Date.now())).toISOString(),
             resolvedAt: r.resolved_at ? new Date(Number(r.resolved_at)).toISOString() : null,
           }));
-          return json({ ok: true, proposals });
+          return respond({ ok: true, proposals });
         }
 
         if (request.method === "POST") {
@@ -753,7 +986,7 @@ export default {
           const action = String(body.action || "").trim();
           const allowed = new Set(["add_bookmark", "switch_reading_plan", "mark_chapter_read"]);
           if (!allowed.has(action)) {
-            return json({ ok: false, code: "invalid_action", error: "不支持的提案动作。" }, 400);
+            return respond({ ok: false, code: "invalid_action", error: "不支持的提案动作。" }, 400);
           }
           const payload = body.payload && typeof body.payload === "object" ? body.payload : {};
           const summary = String(body.summary || action).trim().slice(0, 200);
@@ -767,7 +1000,7 @@ export default {
             .bind(id, uid, action, JSON.stringify(payload), summary, sourceAgent, now)
             .run();
 
-          return json({
+          return respond({
             ok: true,
             proposal: {
               id,
@@ -785,7 +1018,7 @@ export default {
       const proposalActionMatch = path.match(/^\/v1\/mcp\/proposals\/([a-zA-Z0-9-]+)\/(approve|reject)$/);
       if (request.method === "POST" && proposalActionMatch) {
         const auth = await authenticate(request, env);
-        if (!auth) return json({ ok: false, code: "unauthorized", error: "未登录。" }, 401);
+        if (!auth) return respond({ ok: false, code: "unauthorized", error: "未登录。" }, 401);
         await ensureMcpProposalsTable(env);
         const uid = auth.userRow.id;
         const [, proposalId, decision] = proposalActionMatch;
@@ -795,9 +1028,9 @@ export default {
         )
           .bind(proposalId, uid)
           .first();
-        if (!row) return json({ ok: false, code: "not_found", error: "提案不存在。" }, 404);
+        if (!row) return respond({ ok: false, code: "not_found", error: "提案不存在。" }, 404);
         if (row.status !== "pending") {
-          return json({ ok: true, status: row.status, alreadyResolved: true });
+          return respond({ ok: true, status: row.status, alreadyResolved: true });
         }
 
         const now = Date.now();
@@ -805,10 +1038,11 @@ export default {
           await env.DB.prepare("UPDATE mcp_proposals SET status = 'rejected', resolved_at = ? WHERE id = ? AND user_id = ?")
             .bind(now, proposalId, uid)
             .run();
-          return json({ ok: true, id: proposalId, status: "rejected" });
+          return respond({ ok: true, id: proposalId, status: "rejected" });
         }
 
         // Approve: build minimal sync patch and merge atomically into reading_sync_docs
+        const nowIso = new Date(now).toISOString();
         const payload = JSON.parse(row.payload_json || "{}");
         const patchBlobs = {};
         if (row.action === "add_bookmark" && payload.bookId && payload.chapter) {
@@ -816,24 +1050,35 @@ export default {
             ? `${String(payload.bookId).toUpperCase()}:${Number(payload.chapter)}:${Number(payload.verse)}`
             : `${String(payload.bookId).toUpperCase()}:${Number(payload.chapter)}`;
           patchBlobs.bookmarks = {
-            [bKey]: {
-              bookId: String(payload.bookId).toUpperCase(),
-              chapter: Number(payload.chapter),
-              ...(payload.verse ? { verse: Number(payload.verse) } : {}),
-              ...(payload.note ? { note: String(payload.note).slice(0, 500) } : {}),
-              savedAt: now,
-              source: "mcp_proposal",
+            updatedAt: nowIso,
+            value: {
+              [bKey]: {
+                bookId: String(payload.bookId).toUpperCase(),
+                chapter: Number(payload.chapter),
+                ...(payload.verse ? { verse: Number(payload.verse) } : {}),
+                ...(payload.note ? { note: String(payload.note).slice(0, 500) } : {}),
+                savedAt: now,
+                source: "mcp_proposal",
+              },
             },
           };
         } else if (row.action === "mark_chapter_read" && payload.bookId && payload.chapter) {
           const cKey = `${String(payload.bookId).toUpperCase()}:${Number(payload.chapter)}`;
           patchBlobs.chapterCompletion = {
-            [cKey]: { done: true, completedAt: now, updatedAt: now },
+            updatedAt: nowIso,
+            value: { version: 1, completed: [cKey] },
           };
         } else if (row.action === "switch_reading_plan" && payload.planId) {
           patchBlobs.readingPlanPrefs = {
-            activePlanId: String(payload.planId),
-            updatedAt: now,
+            updatedAt: nowIso,
+            value: {
+              version: 1,
+              planId: String(payload.planId),
+              anchor: "from-today",
+              startedOn: nowIso.slice(0, 10),
+              chosen: true,
+              selectedAt: nowIso,
+            },
           };
         }
 
@@ -865,12 +1110,12 @@ export default {
           .bind(now, proposalId, uid)
           .run();
 
-        return json({ ok: true, id: proposalId, status: "approved", revision });
+        return respond({ ok: true, id: proposalId, status: "approved", revision });
       }
 
-      return json({ ok: false, error: "Not Found" }, 404);
+      return respond({ ok: false, error: "Not Found" }, 404);
     } catch (err) {
-      return json({ ok: false, error: err instanceof Error ? err.message : String(err) }, 500);
+      return respond({ ok: false, error: err instanceof Error ? err.message : String(err) }, 500);
     }
   },
 };

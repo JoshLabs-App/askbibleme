@@ -36,7 +36,7 @@ ok:'已确认。回到 AskBible.me 窗口，会自动登进。',wrong:'数字不
 gone:'这个链接已过期或已用过。请回到 AskBible.me 重新发起。',done:'已经确认过了。',fail:'出了点问题，请再试一次。'};
 const box=document.getElementById('box');const msg=document.getElementById('msg');msg.textContent=T.load;
 const hp=new URLSearchParams(location.hash.slice(1));const token=hp.get('t')||'';
-const B={chadao:'查到',selah:'Selah'}[hp.get('app')||'']||'AskBible.me';for(const k in T)T[k]=T[k].split('AskBible.me').join(B);document.title=B;
+const B={kandao:'看到 · 圣经世界',chadao:'查到',tingdao:'听到',tovcore:'诗歌 · TovCore',selah:'Selah'}[hp.get('app')||'']||'AskBible.me';for(const k in T)T[k]=T[k].split('AskBible.me').join(B);document.title=B;
 history.replaceState(null,'',location.pathname);
 const base=location.pathname.replace(/\\/confirm\\/?$/,'');
 async function post(path,body){const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});

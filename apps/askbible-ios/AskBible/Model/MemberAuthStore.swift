@@ -1,5 +1,87 @@
 import Foundation
 import Combine
+import Security
+#if canImport(UIKit)
+import UIKit
+#endif
+
+/// 五款圣经应用（AskBible / 看到 / 查到 / 听到 / 诗歌）同团队（AJ2998VZH6）共享钥匙串通行证
+enum SharedPassportKeychain {
+    private static let accessGroup = "AJ2998VZH6.me.askbible.shared"
+    private static let service = "me.askbible.passport.v1"
+    private static let account = "active_session"
+
+    enum State {
+        case active(MemberSession, updatedAtMs: Int64)
+        case signedOut(updatedAtMs: Int64)
+        case empty
+    }
+
+    private static func baseQuery() -> [String: Any] {
+        [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrAccessGroup as String: accessGroup,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+        ]
+    }
+
+    static func read() -> State {
+        var q = baseQuery()
+        q[kSecReturnData as String] = true
+        q[kSecMatchLimit as String] = kSecMatchLimitOne
+        var out: CFTypeRef?
+        let status = SecItemCopyMatching(q as CFDictionary, &out)
+        guard status == errSecSuccess,
+              let data = out as? Data,
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return .empty
+        }
+        let updatedAtMs = (obj["updatedAtMs"] as? NSNumber)?.int64Value ?? 0
+        if (obj["signedOut"] as? Bool) == true {
+            return .signedOut(updatedAtMs: updatedAtMs)
+        }
+        if let parsed = MemberAuthRules.parseSession(data) {
+            return .active(parsed, updatedAtMs: updatedAtMs)
+        }
+        return .empty
+    }
+
+    static func writeActive(_ session: MemberSession) {
+        let dict: [String: Any] = [
+            "sessionToken": session.sessionToken,
+            "expiresAt": session.expiresAt,
+            "user": [
+                "id": session.user.id,
+                "email": session.user.email,
+                "name": session.user.name,
+                "locale": session.user.locale as Any,
+                "isAdmin": session.user.isAdmin ?? false,
+                "createdAt": session.user.createdAt as Any,
+            ],
+            "updatedAtMs": Int64(Date().timeIntervalSince1970 * 1000),
+        ]
+        guard let data = try? JSONSerialization.data(withJSONObject: dict) else { return }
+        SecItemDelete(baseQuery() as CFDictionary)
+        var add = baseQuery()
+        add[kSecValueData as String] = data
+        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+        SecItemAdd(add as CFDictionary, nil)
+    }
+
+    static func writeSignedOut() {
+        let dict: [String: Any] = [
+            "signedOut": true,
+            "updatedAtMs": Int64(Date().timeIntervalSince1970 * 1000),
+        ]
+        guard let data = try? JSONSerialization.data(withJSONObject: dict) else { return }
+        SecItemDelete(baseQuery() as CFDictionary)
+        var add = baseQuery()
+        add[kSecValueData as String] = data
+        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+        SecItemAdd(add as CFDictionary, nil)
+    }
+}
 
 /// 会员登录状态（DECISIONS D-44：`askbible-sync` 1 年滑动会话 + 6 位邮箱验证码 ）。
 /// 保留完整的 `sessionGeneration` 隔离：退出或切换账号后，任何在途旧请求绝不能恢复旧会话或覆盖新昵称。
@@ -13,6 +95,9 @@ final class MemberAuthStore: ObservableObject {
     private var emailLinkPendingId: String?
     private var session: MemberSession?
     private let defaults: UserDefaults
+    private let syncSharedKeychain: Bool
+    private var foregroundObserver: NSObjectProtocol?
+    private static let savedAtKey = "askbible.mobile.member-session.savedAtMs"
     /// Changes on authentication attempts/logout, including a new login to the same account.
     /// A response from an older generation must never restore a signed-out session.
     private(set) var sessionGeneration: UInt64 = 0
@@ -23,6 +108,7 @@ final class MemberAuthStore: ObservableObject {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        self.syncSharedKeychain = (defaults === UserDefaults.standard)
         if let data = defaults.data(forKey: MemberAuthRules.sessionKey),
            let s = MemberAuthRules.parseSession(data) {
             session = s
@@ -31,7 +117,51 @@ final class MemberAuthStore: ObservableObject {
         } else {
             defaults.removeObject(forKey: MemberAuthRules.sessionKey)
         }
+        if syncSharedKeychain {
+            reconcileWithSharedKeychain(onInit: true)
+            #if canImport(UIKit)
+            foregroundObserver = NotificationCenter.default.addObserver(
+                forName: UIApplication.willEnterForegroundNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                Task { @MainActor in
+                    self?.reconcileWithSharedKeychain(onInit: false)
+                }
+            }
+            #endif
+        }
         bootstrapped = true
+    }
+
+    deinit {
+        if let obs = foregroundObserver {
+            NotificationCenter.default.removeObserver(obs)
+        }
+    }
+
+    private func reconcileWithSharedKeychain(onInit: Bool) {
+        guard syncSharedKeychain else { return }
+        let localSavedMs = Int64(defaults.double(forKey: Self.savedAtKey))
+        switch SharedPassportKeychain.read() {
+        case .active(let sharedSession, _):
+            if session?.sessionToken != sharedSession.sessionToken || session?.user.id != sharedSession.user.id {
+                persist(sharedSession, writeShared: false)
+                if !onInit {
+                    Task { await verifyRemote() }
+                }
+            }
+        case .signedOut(let outMs):
+            if session != nil && outMs > localSavedMs {
+                persist(nil, writeShared: false)
+            } else if let current = session, localSavedMs >= outMs {
+                SharedPassportKeychain.writeActive(current)
+            }
+        case .empty:
+            if let current = session {
+                SharedPassportKeychain.writeActive(current)
+            }
+        }
     }
 
     func refreshAdminFlag() async {
@@ -102,20 +232,29 @@ final class MemberAuthStore: ObservableObject {
         return sessionGeneration
     }
 
-    private func persist(_ s: MemberSession?) {
+    private func persist(_ s: MemberSession?, writeShared: Bool = true) {
         if session?.user.id != s?.user.id { invalidatePendingAuthentication() }
         session = s
         user = s?.user
+        let nowMs = Double(Int64(Date().timeIntervalSince1970 * 1000))
         if let s {
             let admin = s.user.isAdmin ?? defaults.bool(forKey: "is-admin.\(s.user.id)")
             isAdmin = admin
             defaults.set(admin, forKey: "is-admin.\(s.user.id)")
+            defaults.set(nowMs, forKey: Self.savedAtKey)
             if let data = try? JSONEncoder().encode(s) {
                 defaults.set(data, forKey: MemberAuthRules.sessionKey)
+            }
+            if syncSharedKeychain && writeShared {
+                SharedPassportKeychain.writeActive(s)
             }
         } else {
             isAdmin = false
             defaults.removeObject(forKey: MemberAuthRules.sessionKey)
+            defaults.removeObject(forKey: Self.savedAtKey)
+            if syncSharedKeychain && writeShared {
+                SharedPassportKeychain.writeSignedOut()
+            }
         }
     }
 

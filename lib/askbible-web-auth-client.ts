@@ -19,12 +19,88 @@ type AskbibleWebSession = {
 
 const SESSION_STORAGE_KEY = "askbible.web.member-session.v2";
 const DEVICE_ID_KEY = "askbible.web.device-id.v1";
+const SSO_TICKET_RE = /^[a-f0-9]{64}$/i;
 
 let memorySession: AskbibleWebSession | null = null;
 const authListeners = new Set<(event: "SIGNED_IN" | "SIGNED_OUT", session: AskbibleWebSession | null) => void>();
 
 function syncApiBase(): string {
   return endpointBase("api").replace(/\/+$/, "");
+}
+
+function ssoCookieApiBase(): string {
+  return "https://sync.askbible.me";
+}
+
+function extractAndStripUrlSsoTicket(): string | null {
+  if (typeof window === "undefined" || !window.location) return null;
+  try {
+    let ticket: string | null = null;
+    const rawHash = typeof window.location.hash === "string" ? window.location.hash : "";
+    if (rawHash.includes("sso=")) {
+      const hp = new URLSearchParams(rawHash.replace(/^#/, ""));
+      const val = hp.get("sso");
+      if (val) {
+        hp.delete("sso");
+        const nextHash = hp.toString();
+        window.history?.replaceState?.(
+          null,
+          "",
+          `${window.location.pathname || "/"}${window.location.search || ""}${nextHash ? `#${nextHash}` : ""}`,
+        );
+        if (SSO_TICKET_RE.test(val)) ticket = val.toLowerCase();
+      }
+    }
+    const rawSearch = typeof window.location.search === "string" ? window.location.search : "";
+    if (!ticket && rawSearch.includes("sso=")) {
+      const sp = new URLSearchParams(rawSearch);
+      const val = sp.get("sso");
+      if (val) {
+        sp.delete("sso");
+        const nextSearch = sp.toString();
+        window.history?.replaceState?.(
+          null,
+          "",
+          `${window.location.pathname || "/"}${nextSearch ? `?${nextSearch}` : ""}${window.location.hash || ""}`,
+        );
+        if (SSO_TICKET_RE.test(val)) ticket = val.toLowerCase();
+      }
+    }
+    return ticket;
+  } catch {
+    return null;
+  }
+}
+
+export async function decorateSiblingAppSsoUrl(targetUrl: string): Promise<string> {
+  const stored = readStoredAskbibleWebSession();
+  if (!stored?.sessionToken) return targetUrl;
+  try {
+    const u = new URL(targetUrl);
+    if (u.protocol !== "https:" && u.protocol !== "http:") return targetUrl;
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 1500) : undefined;
+    const res = await fetch(`${syncApiBase()}/v1/auth/sso/ticket`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        Authorization: `Bearer ${stored.sessionToken}`,
+        Accept: "application/json",
+      },
+      ...(ctrl ? { signal: ctrl.signal } : {}),
+    }).finally(() => {
+      if (timer) clearTimeout(timer);
+    });
+    if (!res.ok) return targetUrl;
+    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; ticket?: string };
+    if (!data?.ok || !data.ticket || !SSO_TICKET_RE.test(data.ticket)) return targetUrl;
+    const hp = new URLSearchParams(u.hash.replace(/^#/, ""));
+    hp.set("sso", data.ticket);
+    u.hash = hp.toString();
+    return u.toString();
+  } catch {
+    return targetUrl;
+  }
 }
 
 function getOrCreateDeviceId(): string {
@@ -147,14 +223,100 @@ export async function fetchAskbibleWebSessionUser(): Promise<{
   configured: boolean;
   user: AskbibleWebUser | null;
 }> {
+  const urlTicket = extractAndStripUrlSsoTicket();
+  if (urlTicket) {
+    try {
+      const exRes = await fetch(`${ssoCookieApiBase()}/v1/auth/sso/exchange`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          ticket: urlTicket,
+          deviceId: getOrCreateDeviceId(),
+          deviceName: typeof navigator !== "undefined" ? navigator.platform || "Browser" : "Browser",
+          platform: "web-sso",
+        }),
+      });
+      if (exRes.ok) {
+        const exData = (await exRes.json().catch(() => ({}))) as {
+          ok?: boolean;
+          sessionToken?: string;
+          expiresAt?: string;
+          user?: AskbibleWebUser;
+        };
+        if (exData?.ok && exData.sessionToken && exData.user?.id) {
+          const prev = readStoredAskbibleWebSession();
+          const changed = prev?.sessionToken !== exData.sessionToken || prev?.user.id !== exData.user.id;
+          const nextSess: AskbibleWebSession = {
+            sessionToken: exData.sessionToken,
+            expiresAt: exData.expiresAt || new Date(Date.now() + 365 * 86400_000).toISOString(),
+            user: {
+              id: exData.user.id,
+              email: exData.user.email,
+              name: exData.user.name || exData.user.email.split("@")[0] || exData.user.email,
+              locale: exData.user.locale ?? null,
+              isAdmin: Boolean(exData.user.isAdmin),
+              createdAt: exData.user.createdAt ?? null,
+            },
+          };
+          writeStoredAskbibleWebSession(nextSess, changed);
+          return { configured: true, user: nextSess.user };
+        }
+      }
+    } catch {
+      // Fall through to normal SSO / stored session check
+    }
+  }
+
   const stored = readStoredAskbibleWebSession();
+  const isNativeWebView =
+    typeof document !== "undefined" && document.documentElement?.getAttribute("data-native-shell") === "1";
+
   if (!stored) {
+    if (!isNativeWebView && typeof window !== "undefined" && window.location) {
+      try {
+        const ssoRes = await fetch(`${ssoCookieApiBase()}/v1/auth/sso`, {
+          method: "GET",
+          credentials: "include",
+          headers: { Accept: "application/json" },
+          cache: "no-store",
+        });
+        if (ssoRes.ok) {
+          const ssoData = (await ssoRes.json().catch(() => ({}))) as {
+            ok?: boolean;
+            signedIn?: boolean;
+            sessionToken?: string;
+            expiresAt?: string;
+            user?: AskbibleWebUser;
+          };
+          if (ssoData?.ok && ssoData.signedIn && ssoData.sessionToken && ssoData.user?.id) {
+            const adopted: AskbibleWebSession = {
+              sessionToken: ssoData.sessionToken,
+              expiresAt: ssoData.expiresAt || new Date(Date.now() + 365 * 86400_000).toISOString(),
+              user: {
+                id: ssoData.user.id,
+                email: ssoData.user.email,
+                name: ssoData.user.name || ssoData.user.email.split("@")[0] || ssoData.user.email,
+                locale: ssoData.user.locale ?? null,
+                isAdmin: Boolean(ssoData.user.isAdmin),
+                createdAt: ssoData.user.createdAt ?? null,
+              },
+            };
+            writeStoredAskbibleWebSession(adopted, true);
+            return { configured: true, user: adopted.user };
+          }
+        }
+      } catch {
+        // Offline or non-browser test mock: stay signed out quietly
+      }
+    }
     return { configured: true, user: null };
   }
 
   try {
     const res = await fetch(`${syncApiBase()}/v1/auth/session`, {
       method: "GET",
+      credentials: "include",
       headers: {
         Authorization: `Bearer ${stored.sessionToken}`,
         Accept: "application/json",
@@ -197,6 +359,14 @@ export async function fetchAskbibleWebSessionUser(): Promise<{
     };
     if (readStoredAskbibleWebSession()?.sessionToken === stored.sessionToken) {
       writeStoredAskbibleWebSession(updated, false);
+      if (!isNativeWebView && typeof window !== "undefined" && window.location) {
+        void fetch(`${ssoCookieApiBase()}/v1/auth/sso`, {
+          method: "GET",
+          credentials: "include",
+          headers: { Authorization: `Bearer ${stored.sessionToken}`, Accept: "application/json" },
+          cache: "no-store",
+        }).catch(() => {});
+      }
     }
     return { configured: true, user: updated.user };
   } catch {
@@ -256,6 +426,7 @@ export async function verifyAskbibleWebOtp(input: {
   try {
     const res = await fetch(`${syncApiBase()}/v1/auth/otp/verify`, {
       method: "POST",
+      credentials: "include",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
         email,
@@ -305,6 +476,7 @@ export async function pollAskbibleWebEmailLink(input: {
   try {
     const res = await fetch(`${syncApiBase()}/v1/auth/otp/verify`, {
       method: "POST",
+      credentials: "include",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
         pendingId: input.pendingId,
@@ -346,8 +518,9 @@ export async function signOutAskbibleWeb(expectedUserId?: string): Promise<void>
   if (expectedUserId && stored.user.id !== expectedUserId) return;
   clearStoredAskbibleWebSession(true);
   try {
-    await fetch(`${syncApiBase()}/v1/auth/logout`, {
+    await fetch(`${ssoCookieApiBase()}/v1/auth/logout`, {
       method: "POST",
+      credentials: "include",
       headers: { Authorization: `Bearer ${stored.sessionToken}` },
     });
   } catch {

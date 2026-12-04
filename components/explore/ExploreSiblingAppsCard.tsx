@@ -1,6 +1,7 @@
 "use client";
 
 import siblingCatalog from "@/data/sibling-apps/apps.json";
+import { decorateSiblingAppSsoUrl, readStoredAskbibleWebSession } from "@/lib/askbible-web-auth-client";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import type { AppLocale } from "@/lib/i18n/config";
 
@@ -107,6 +108,14 @@ export function ExploreSiblingAppsCard() {
                       <a
                         key={`${app.id}-${link.label}`}
                         href={link.href}
+                        onClick={(ev) => {
+                          if (!readStoredAskbibleWebSession()) return;
+                          if (link.href.includes("apps.apple.com") || link.href.includes("play.google.com")) return;
+                          ev.preventDefault();
+                          void decorateSiblingAppSsoUrl(link.href).then((url) => {
+                            window.open(url, "_blank", "noopener,noreferrer");
+                          });
+                        }}
                         target="_blank"
                         rel="noopener noreferrer"
                         className={[

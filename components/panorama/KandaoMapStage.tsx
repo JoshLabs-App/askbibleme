@@ -12,6 +12,14 @@ import {
   resolveKandaoTarget,
 } from "@/lib/read/kandao-index";
 import { readLastReadPosition } from "@/lib/read/read-last-position";
+import {
+  decorateSiblingAppSsoUrl,
+  readStoredAskbibleWebSession,
+  subscribeAskbibleWebAuth,
+} from "@/lib/askbible-web-auth-client";
+import { markReadChapterCompleted } from "@/lib/read/read-chapter-completion";
+import { markTodayReadingChapterVisit } from "@/lib/read/today-reading-done";
+import { flushMemberReadingSyncWebNow } from "@/lib/member-reading-sync/client/run-member-reading-sync-web";
 
 type Props = {
   bookId?: string;
@@ -130,8 +138,40 @@ export const KandaoMapStage = memo(function KandaoMapStage({
   }, [frameState, target.book?.kandaoId, target.bookId, target.chapter, target.embedUrl]);
 
   useEffect(() => {
+    if (frameState !== "ready") return;
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    const domain = target.embedUrl.startsWith("https://") ? new URL(target.embedUrl).origin : "https://kd.askbible.me";
+    const postAuth = () => {
+      win.postMessage(
+        {
+          type: "askbible:auth-sync",
+          session: readStoredAskbibleWebSession(),
+        },
+        domain,
+      );
+    };
+    postAuth();
+    return subscribeAskbibleWebAuth(() => {
+      postAuth();
+    });
+  }, [frameState, target.embedUrl]);
+
+  useEffect(() => {
     const onMessage = (ev: MessageEvent) => {
       if (!isKandaoMessageOrigin(ev.origin)) return;
+      const raw = ev.data as { type?: string; bookId?: string; chapter?: number } | null;
+      if (raw?.type === "kandao:chapter-completed" && typeof raw.bookId === "string" && typeof raw.chapter === "number") {
+        const bid = raw.bookId.trim().toUpperCase();
+        const ch = Math.floor(raw.chapter);
+        if (bid && ch >= 1) {
+          markReadChapterCompleted(bid, ch);
+          void markTodayReadingChapterVisit(bid, ch).then(() => {
+            flushMemberReadingSyncWebNow("kandao-embed");
+          });
+        }
+        return;
+      }
       const parsed = parseKandaoOpenScriptureMessage(ev.data);
       if (!parsed) return;
       if (onSelectChapter) {
@@ -145,6 +185,13 @@ export const KandaoMapStage = memo(function KandaoMapStage({
   }, [onSelectChapter, router]);
 
   const externalUrl = `https://kd.askbible.me/?book=${encodeURIComponent(target.book?.kandaoId || target.bookId)}&ch=${target.chapter}&ref=${encodeURIComponent(refSource)}`;
+  const openExternalWithSso = (ev: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!readStoredAskbibleWebSession()) return;
+    ev.preventDefault();
+    void decorateSiblingAppSsoUrl(externalUrl).then((url) => {
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+  };
 
   if (fullScreen) {
     return (
@@ -157,6 +204,7 @@ export const KandaoMapStage = memo(function KandaoMapStage({
               </span>
               <a
                 href={externalUrl}
+                onClick={openExternalWithSso}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={pickCopy("新窗口全屏打开", "Open Full", locale)}

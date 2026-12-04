@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { KandaoMapStage } from "@/components/panorama/KandaoMapStage";
 import panoramaJson from "@/data/bible/panorama.json";
 import {
   BIBLE_PANORAMA_ACTS,
@@ -89,6 +90,8 @@ export function BiblePanoramaClient() {
   const { locale } = useLocale();
   const [lastPos, setLastPos] = useState<ReadLastPosition | null>(null);
   const [activeAct, setActiveAct] = useState<number>(0);
+  const [activeView, setActiveView] = useState<"panorama" | "map">("panorama");
+  const [mapTarget, setMapTarget] = useState<{ bookId: string; chapter: number } | null>(null);
   const [expandedCardKey, setExpandedCardKey] = useState<string | null>(null);
   const [finderOpen, setFinderOpen] = useState(false);
   const [finderQuery, setFinderQuery] = useState("");
@@ -100,7 +103,18 @@ export function BiblePanoramaClient() {
       const loc = findPanoramaLocation(pos.bookId, pos.chapter);
       if (loc) setActiveAct(loc.actIndex);
     }
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get("view") === "map") {
+        setActiveView("map");
+      }
+    }
   }, []);
+
+  const openMapFor = (bookId: string, chapter: number) => {
+    setMapTarget({ bookId, chapter });
+    setActiveView("map");
+  };
 
   const currentBookId = lastPos?.bookId ?? "GEN";
   const currentChapter = lastPos?.chapter ?? 1;
@@ -126,31 +140,106 @@ export function BiblePanoramaClient() {
   }, [finderQuery, locale]);
 
   return (
-    <div className="mx-auto w-full max-w-[480px] px-5 pb-28 pt-5 text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-cream-200)]">
-      <header className="mb-5 flex items-start justify-between gap-3">
+    <div
+      className={[
+        "mx-auto w-full px-5 pb-28 pt-5 text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-cream-200)]",
+        activeView === "map" ? "max-w-[820px]" : "max-w-[480px]",
+      ].join(" ")}
+    >
+      <header className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <h1 className="ab-page-title">
-            {pickCopy("救赎全景", "Redemption Story", locale)}
+            {activeView === "map"
+              ? pickCopy("3D 圣经地图", "3D Bible Atlas", locale)
+              : pickCopy("救赎全景", "Redemption Story", locale)}
           </h1>
           <p className="mt-1 text-[13.5px] leading-relaxed text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-500)]">
-            {pickCopy(
-              "在完整的救赎故事中，读懂每一卷书在写什么",
-              "Understand what every book of Scripture is about within one redemptive story",
-              locale,
-            )}
+            {activeView === "map"
+              ? pickCopy(
+                  "圣地真实高程、历史路线与 3D 实景",
+                  "Real biblical terrain, historical routes, and 3D scenes",
+                  locale,
+                )
+              : pickCopy(
+                  "在完整的救赎故事中，读懂每一卷书在写什么",
+                  "Understand what every book of Scripture is about within one redemptive story",
+                  locale,
+                )}
           </p>
         </div>
+        {activeView === "panorama" ? (
+          <button
+            type="button"
+            onClick={() => {
+              setFinderQuery("");
+              setFinderOpen(true);
+            }}
+            className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--ab-c-tan-200)] bg-ab-paper-50/90 px-3 py-1.5 text-[12.5px] font-semibold text-[var(--ab-c-amber-800)] shadow-sm transition hover:bg-[var(--ab-c-cream-200)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.90] dark:text-[var(--ab-c-gold)]"
+          >
+            <span>{pickCopy("书卷速查", "66 Books", locale)}</span>
+          </button>
+        ) : null}
+      </header>
+
+      <div
+        role="tablist"
+        aria-label={pickCopy("切换全景与地图", "Switch Story and 3D Atlas", locale)}
+        className="mb-5 grid grid-cols-2 gap-1 rounded-xl border border-[var(--ab-c-tan-200)] bg-ab-paper-50/70 p-1 dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.75]"
+      >
         <button
           type="button"
-          onClick={() => {
-            setFinderQuery("");
-            setFinderOpen(true);
-          }}
-          className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--ab-c-tan-200)] bg-ab-paper-50/90 px-3 py-1.5 text-[12.5px] font-semibold text-[var(--ab-c-amber-800)] shadow-sm transition hover:bg-[var(--ab-c-cream-200)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.90] dark:text-[var(--ab-c-gold)]"
+          role="tab"
+          aria-selected={activeView === "panorama"}
+          onClick={() => setActiveView("panorama")}
+          className={[
+            "flex h-9 items-center justify-center rounded-lg border-0 text-[13.5px] font-semibold transition",
+            activeView === "panorama"
+              ? "bg-[var(--ab-c-amber-800)] text-[var(--ab-c-paper-50)] shadow-sm"
+              : "bg-transparent text-[var(--ab-c-umber-500)] hover:text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-sand-500)] dark:hover:text-[var(--ab-c-cream-100)]",
+          ].join(" ")}
         >
-          <span>{pickCopy("书卷速查", "66 Books", locale)}</span>
+          {pickCopy("救赎全景", "Story", locale)}
         </button>
-      </header>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeView === "map"}
+          onClick={() => setActiveView("map")}
+          className={[
+            "flex h-9 items-center justify-center gap-1.5 rounded-lg border-0 text-[13.5px] font-semibold transition",
+            activeView === "map"
+              ? "bg-[var(--ab-c-amber-800)] text-[var(--ab-c-paper-50)] shadow-sm"
+              : "bg-transparent text-[var(--ab-c-umber-500)] hover:text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-sand-500)] dark:hover:text-[var(--ab-c-cream-100)]",
+          ].join(" ")}
+        >
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.85"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+            <line x1="9" y1="3" x2="9" y2="18" />
+            <line x1="15" y1="6" x2="15" y2="21" />
+          </svg>
+          <span>{pickCopy("3D 圣经地图", "3D Atlas", locale)}</span>
+        </button>
+      </div>
+
+      {activeView === "map" ? (
+        <KandaoMapStage
+          bookId={mapTarget?.bookId ?? currentBookId}
+          chapter={mapTarget?.chapter ?? currentChapter}
+          refSource="askbible-panorama"
+          onSwitchToPanorama={() => setActiveView("panorama")}
+        />
+      ) : (
+        <>
 
       {/* 置顶：你正在这一幕 */}
       <section className="mb-6 rounded-[var(--ab-radius-card)] border border-[var(--ab-c-tan-200)] bg-ab-paper-50/90 p-4 shadow-sm dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.90]">
@@ -169,21 +258,45 @@ export function BiblePanoramaClient() {
           <ActLineArt actIndex={heroActIdx} />
         </div>
 
-        <Link
-          href={`/read/${encodeURIComponent(currentBookId)}/${currentChapter}`}
-          className="mt-3.5 flex h-11 w-full items-center justify-between rounded-xl bg-[var(--ab-c-amber-800)] px-4 text-[14.5px] font-semibold text-[var(--ab-c-paper-50)] no-underline transition hover:opacity-95"
-        >
-          <span className="truncate">
-            {lastPos
-              ? pickCopy(
-                  `接着阅读 · ${currentBookName} 第 ${currentChapter} 章`,
-                  `Continue · ${currentBookName} ${currentChapter}`,
-                  locale,
-                )
-              : pickCopy("从起初进入 · 创世记 第 1 章", "Begin from Genesis 1", locale)}
-          </span>
-          <span aria-hidden>›</span>
-        </Link>
+        <div className="mt-3.5 flex flex-wrap gap-2">
+          <Link
+            href={`/read/${encodeURIComponent(currentBookId)}/${currentChapter}`}
+            className="flex h-11 min-w-0 flex-1 items-center justify-between rounded-xl bg-[var(--ab-c-amber-800)] px-4 text-[14.5px] font-semibold text-[var(--ab-c-paper-50)] no-underline transition hover:opacity-95"
+          >
+            <span className="truncate">
+              {lastPos
+                ? pickCopy(
+                    `接着阅读 · ${currentBookName} 第 ${currentChapter} 章`,
+                    `Continue · ${currentBookName} ${currentChapter}`,
+                    locale,
+                  )
+                : pickCopy("从起初进入 · 创世记 第 1 章", "Begin from Genesis 1", locale)}
+            </span>
+            <span aria-hidden>›</span>
+          </Link>
+          <button
+            type="button"
+            onClick={() => openMapFor(currentBookId, currentChapter)}
+            className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-[var(--ab-c-tan-200)] bg-transparent px-3.5 text-[13.5px] font-semibold text-[var(--ab-c-amber-800)] transition hover:bg-[var(--ab-c-cream-200)] dark:border-[var(--ab-c-bark-700)] dark:text-[var(--ab-c-gold)]"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.85"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+              <line x1="9" y1="3" x2="9" y2="18" />
+              <line x1="15" y1="6" x2="15" y2="21" />
+            </svg>
+            <span>{pickCopy("3D 地图", "3D Map", locale)}</span>
+          </button>
+        </div>
       </section>
 
       {/* 纵向金线六幕时间轴 */}
@@ -365,6 +478,15 @@ export function BiblePanoramaClient() {
                                           );
                                         })}
                                       </div>
+                                      <div className="mt-2.5 flex justify-end">
+                                        <button
+                                          type="button"
+                                          onClick={() => openMapFor(sp.bookId, sp.first)}
+                                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--ab-c-tan-200)] bg-transparent px-2.5 py-1 text-[12px] font-semibold text-[var(--ab-c-amber-800)] transition hover:bg-[var(--ab-c-cream-200)] dark:border-ab-bark-700 dark:text-[var(--ab-c-gold)]"
+                                        >
+                                          <span>{pickCopy(`在 3D 地图中查看 ${bName}`, `View ${bName} in 3D Map`, locale)}</span>
+                                        </button>
+                                      </div>
                                     </div>
                                   ) : (
                                     <div className="mt-2">
@@ -402,6 +524,8 @@ export function BiblePanoramaClient() {
           locale,
         )}
       </p>
+        </>
+      )}
 
       {/* 66 卷速查弹层 */}
       {finderOpen ? (

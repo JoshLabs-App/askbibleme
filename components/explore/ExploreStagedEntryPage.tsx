@@ -1,6 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { ExploreParchmentChrome } from "@/components/explore/ExploreParchmentChrome";
 import { ExploreScriptureAccordionContent } from "@/components/explore/ExploreScriptureAccordionContent";
+import { KandaoMapStage } from "@/components/panorama/KandaoMapStage";
 import { readExploreModulesBundleSync } from "@/lib/explore/explore-modules-bundle-store";
 import {
   getExploreStagedRemoteModule,
@@ -73,6 +74,17 @@ export async function ExploreStagedEntryPage({ entryId }: Props) {
           bookAbbrMap={remoteModule.bookAbbrToId}
           verseTextsByLocale={verseTextsByLocale}
         />
+      </ExploreParchmentChrome>
+    );
+  }
+
+  if (entryId === "bible-maps") {
+    return (
+      <ExploreParchmentChrome>
+        <div className="mx-auto w-full max-w-[820px] px-4 pb-24 pt-4">
+          <h1 className="ab-page-title mb-3">{entryLabel}</h1>
+          <KandaoMapStage refSource="askbible-explore" />
+        </div>
       </ExploreParchmentChrome>
     );
   }

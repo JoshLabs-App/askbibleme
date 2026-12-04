@@ -1,12 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { createPortal, flushSync } from "react-dom";
-import kandaoIndexRaw from "@/data/kandao-chapter-index.json";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
 import { toZhTwText } from "@/lib/i18n/zh-tw-text";
 import { shellPlaybackUrlsEqual } from "@/lib/music-companion/shell-playback-storage";
+import {
+  isKandaoMessageOrigin,
+  parseKandaoOpenScriptureMessage,
+  resolveKandaoTarget,
+} from "@/lib/read/kandao-index";
 import {
   loadBookCompanionChapter,
   registerCompanionSermonAudio,
@@ -88,28 +93,6 @@ const SERMON_RATES = [1, 1.25, 1.5, 2, 0.75] as const;
 /** 默认各只展示前面一部分，其余点「展开更多」（查到「观察」环节每章通常 7–8 道，默认全展示；个别超长章才折叠） */
 const CHADAO_PREVIEW = 8;
 const SERMON_PREVIEW = 2;
-
-type KandaoSceneMeta = {
-  sceneId: string;
-  title: string;
-  titleEn: string;
-};
-
-type KandaoBookEntry = {
-  kandaoId?: string;
-  era: string;
-  place: string;
-  year: string;
-  world: string;
-  routes: number;
-  scenes?: Record<string, string>;
-};
-
-const KANDAO_INDEX = kandaoIndexRaw as {
-  domain: string;
-  scenes: Record<string, KandaoSceneMeta>;
-  books: Record<string, KandaoBookEntry>;
-};
 
 /** 正在播放（或暂停中）的那篇讲道下方展开的控制条（D-286，O-54 方案 A） */
 function SermonPlaybackBar({
@@ -321,6 +304,7 @@ function formatClock(sec: number): string {
 
 export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
   const { locale } = useLocale();
+  const router = useRouter();
   const prefs = useCompanionModulesPrefs();
   const {
     effectiveSrc,
@@ -372,13 +356,25 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
   useEffect(() => {
     if (!activeSheet) return;
     if (
-      (activeSheet.module === "kandao" && !prefs.kandao) ||
       (activeSheet.module === "chadao" && !prefs.chadao) ||
       (activeSheet.module === "tingdao" && !prefs.tingdao)
     ) {
       setActiveSheet(null);
     }
-  }, [prefs.kandao, prefs.chadao, prefs.tingdao, activeSheet]);
+  }, [prefs.chadao, prefs.tingdao, activeSheet]);
+
+  useEffect(() => {
+    if (!activeSheet || activeSheet.module !== "kandao" || typeof window === "undefined") return;
+    const onMessage = (ev: MessageEvent) => {
+      if (!isKandaoMessageOrigin(ev.origin)) return;
+      const parsed = parseKandaoOpenScriptureMessage(ev.data);
+      if (!parsed) return;
+      setActiveSheet(null);
+      router.push(`/read/${encodeURIComponent(parsed.bookId)}/${parsed.chapter}`);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [activeSheet, router]);
 
   useEffect(() => {
     if (!activeSheet || typeof window === "undefined") return;
@@ -457,13 +453,11 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
   const refParam = `${bookId}.${chapter}`;
   const chadaoEmbedUrl = `https://cd.askbible.me/app/#/${encodeURIComponent(bookId)}/${chapter}?tab=study&from=askbible&ref=${encodeURIComponent(refParam)}`;
   const chadaoAppFallbackHref = `${CHADAO_DOWNLOAD_URL}?from=askbible&ref=${encodeURIComponent(refParam)}`;
-  const normBookUpper = String(bookId || "").trim().toUpperCase();
-  const kandaoBook = KANDAO_INDEX.books[normBookUpper] ?? null;
-  const kandaoSceneId = kandaoBook?.scenes?.[String(chapter)] ?? null;
-  const kandaoScene = kandaoSceneId ? KANDAO_INDEX.scenes[kandaoSceneId] ?? null : null;
-  const kandaoTargetBook = kandaoBook?.kandaoId || normBookUpper;
-  const kandaoSceneParam = kandaoScene ? `&scene=${encodeURIComponent(kandaoScene.sceneId)}` : "";
-  const kandaoEmbedUrl = `https://kd.askbible.me/?book=${encodeURIComponent(kandaoTargetBook)}&ch=${chapter}${kandaoSceneParam}&embed=1&audio=muted&ref=${encodeURIComponent(refParam)}&lang=${encodeURIComponent(locale)}`;
+  const kandaoResolved = resolveKandaoTarget(bookId, chapter, locale, refParam);
+  const normBookUpper = kandaoResolved.bookId;
+  const kandaoBook = kandaoResolved.book;
+  const kandaoScene = kandaoResolved.scene;
+  const kandaoEmbedUrl = kandaoResolved.embedUrl;
 
   const openKandaoSheet = () => {
     if (!kandaoBook) return;
@@ -562,13 +556,38 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
     });
   };
 
-  if (!anyEnabled) {
-    return (
-      <section
-        className="read-companion-wrap"
-        aria-label={locale === "en" ? "Optional companion modules" : zhText("可选伴读轻模块")}
-      >
+  const cd = prefs.chadao ? entry?.cd : undefined;
+  const td = prefs.tingdao ? entry?.td : undefined;
+
+  return (
+    <section
+      className="read-companion-wrap"
+      aria-label={
+        anyEnabled
+          ? locale === "en"
+            ? "Chapter companion modules"
+            : zhText("本章伴读轻模块")
+          : locale === "en"
+            ? "Optional companion modules"
+            : zhText("可选伴读轻模块")
+      }
+    >
+      {!anyEnabled ? (
         <div className="read-companion-quiet-optin">
+          {kandaoScene ? (
+            <button
+              type="button"
+              className="read-companion-toggle-pill"
+              onClick={openKandaoSheet}
+            >
+              <SfExpandIcon />
+              <span>
+                {locale === "en"
+                  ? `3D Scene: ${kandaoScene.titleEn}`
+                  : zhText(`本章含 3D 历史实景 · ${kandaoScene.title}`)}
+              </span>
+            </button>
+          ) : null}
           <span className="read-companion-quiet-optin-label">
             {locale === "en" ? "Companion modules (optional)" : zhText("自由组合伴读轻模块")}
           </span>
@@ -602,52 +621,52 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
             </button>
           </div>
         </div>
-      </section>
-    );
-  }
-
-  const cd = prefs.chadao ? entry?.cd : undefined;
-  const td = prefs.tingdao ? entry?.td : undefined;
-
-  return (
-    <section
-      className="read-companion-wrap"
-      aria-label={locale === "en" ? "Chapter companion modules" : zhText("本章伴读轻模块")}
-    >
-      <div className="read-companion-toolbar">
-        <span className="read-companion-toolbar-title">
-          {locale === "en" ? "Companion modules" : zhText("伴读轻模块")}
-        </span>
-        <div className="read-companion-pill-group">
-          <button
-            type="button"
-            className="read-companion-toggle-pill"
-            aria-pressed={prefs.chadao}
-            onClick={toggleChadao}
-          >
-            {prefs.chadao ? <SfCheckIcon /> : <SfPlusIcon />}
-            <span>{locale === "en" ? "Chadao" : zhText("查到 · 提问")}</span>
-          </button>
-          <button
-            type="button"
-            className="read-companion-toggle-pill"
-            aria-pressed={prefs.tingdao}
-            onClick={toggleTingdao}
-          >
-            {prefs.tingdao ? <SfCheckIcon /> : <SfPlusIcon />}
-            <span>{locale === "en" ? "Tingdao" : zhText("听到 · 讲道")}</span>
-          </button>
-          <button
-            type="button"
-            className="read-companion-toggle-pill"
-            aria-pressed={prefs.kandao}
-            onClick={toggleKandao}
-          >
-            {prefs.kandao ? <SfCheckIcon /> : <SfPlusIcon />}
-            <span>{locale === "en" ? "SeeBible" : zhText("看到 · 地图")}</span>
-          </button>
-        </div>
-      </div>
+      ) : (
+        <>
+          <div className="read-companion-toolbar">
+            <span className="read-companion-toolbar-title">
+              {locale === "en" ? "Companion modules" : zhText("伴读轻模块")}
+            </span>
+            <div className="read-companion-pill-group">
+              <button
+                type="button"
+                className="read-companion-toggle-pill"
+                aria-pressed={prefs.chadao}
+                onClick={toggleChadao}
+              >
+                {prefs.chadao ? <SfCheckIcon /> : <SfPlusIcon />}
+                <span>{locale === "en" ? "Chadao" : zhText("查到 · 提问")}</span>
+              </button>
+              <button
+                type="button"
+                className="read-companion-toggle-pill"
+                aria-pressed={prefs.tingdao}
+                onClick={toggleTingdao}
+              >
+                {prefs.tingdao ? <SfCheckIcon /> : <SfPlusIcon />}
+                <span>{locale === "en" ? "Tingdao" : zhText("听到 · 讲道")}</span>
+              </button>
+              <button
+                type="button"
+                className="read-companion-toggle-pill"
+                aria-pressed={prefs.kandao}
+                onClick={toggleKandao}
+              >
+                {prefs.kandao ? <SfCheckIcon /> : <SfPlusIcon />}
+                <span>{locale === "en" ? "SeeBible" : zhText("看到 · 地图")}</span>
+              </button>
+              {!prefs.kandao && kandaoScene ? (
+                <button
+                  type="button"
+                  className="read-companion-toggle-pill"
+                  onClick={openKandaoSheet}
+                >
+                  <SfExpandIcon />
+                  <span>{locale === "en" ? "3D Scene" : zhText("3D 实景")}</span>
+                </button>
+              ) : null}
+            </div>
+          </div>
 
       {prefs.kandao && kandaoBook ? (
         <div className="read-companion-card" data-companion-module="kandao">
@@ -699,121 +718,6 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
           </div>
         </div>
       ) : null}
-
-      {activeSheet && typeof document !== "undefined"
-        ? createPortal(
-            <div
-              className="read-kandao-sheet-scrim"
-              role="presentation"
-              onClick={(ev) => {
-                if (ev.target === ev.currentTarget) setActiveSheet(null);
-              }}
-            >
-              <div
-                className="read-kandao-sheet"
-                role="dialog"
-                aria-modal="true"
-                aria-label={activeSheet.iframeTitle}
-                data-kandao-sheet="open"
-                data-companion-sheet={activeSheet.module}
-              >
-                <div className="read-kandao-sheet-head">
-                  <button
-                    type="button"
-                    className="read-kandao-sheet-back"
-                    onClick={() => setActiveSheet(null)}
-                  >
-                    <SfChevronLeftIcon />
-                    <span>{locale === "en" ? "Back to Scripture" : zhText("收起回到经文")}</span>
-                  </button>
-                  <div className="read-kandao-sheet-titles">
-                    <span className="read-kandao-sheet-brand">{activeSheet.brand}</span>
-                    <span className="read-kandao-sheet-sub">{activeSheet.subtitle}</span>
-                  </div>
-                </div>
-                <div className="read-kandao-sheet-stage">
-                  {sheetFrameState !== "offline" ? (
-                    <iframe
-                      key={`${activeSheet.key}-${sheetReloadKey}`}
-                      src={activeSheet.iframeUrl}
-                      title={activeSheet.iframeTitle}
-                      className="read-kandao-sheet-iframe"
-                      allow="fullscreen; autoplay"
-                      onLoad={() => setSheetFrameState("ready")}
-                    />
-                  ) : null}
-                  {sheetFrameState === "loading" ? (
-                    <div className="read-kandao-sheet-state" role="status">
-                      <p className="read-kandao-sheet-state-title">{activeSheet.loadingText}</p>
-                    </div>
-                  ) : null}
-                  {sheetFrameState === "offline" ? (
-                    <div className="read-kandao-sheet-state" role="status">
-                      <p className="read-kandao-sheet-state-title">{activeSheet.offlineTitle}</p>
-                      <p className="read-kandao-sheet-state-desc">{activeSheet.offlineDesc}</p>
-                      <button
-                        type="button"
-                        className="read-companion-foot-link read-companion-foot-btn"
-                        onClick={() => {
-                          setSheetFrameState("loading");
-                          setSheetReloadKey((k) => k + 1);
-                        }}
-                      >
-                        <span>{locale === "en" ? "Retry" : zhText("重试加载")}</span>
-                      </button>
-                    </div>
-                  ) : null}
-                </div>
-                {activeSheet.appBar ? (
-                  <div className="read-kandao-sheet-foot">
-                    <div className="read-kandao-sheet-foot-meta">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={activeSheet.appBar.icon}
-                        alt=""
-                        width={28}
-                        height={28}
-                        className="read-kandao-sheet-foot-icon"
-                      />
-                      <div className="read-kandao-sheet-foot-text">
-                        <span className="read-kandao-sheet-foot-title">{activeSheet.appBar.title}</span>
-                        <span className="read-kandao-sheet-foot-hint">{activeSheet.appBar.hint}</span>
-                      </div>
-                    </div>
-                    <a
-                      href={activeSheet.appBar.href}
-                      className="read-companion-foot-link read-kandao-sheet-foot-cta"
-                      onClick={(ev) => {
-                        const bar = activeSheet.appBar;
-                        if (!bar) return;
-                        if (bar.pauseAudioBeforeOpen && playing) {
-                          pausePlayback();
-                        }
-                        const targetHref = bar.resolveClickHref();
-                        const isNativeShell =
-                          typeof document !== "undefined" &&
-                          document.documentElement.dataset.nativeShell === "1";
-                        if (isNativeShell || targetHref.startsWith("intent://") || isIosUa()) {
-                          if (targetHref !== bar.href) {
-                            ev.preventDefault();
-                            window.location.href = targetHref;
-                          }
-                          return;
-                        }
-                        ev.preventDefault();
-                        window.open(targetHref, "_blank", "noopener,noreferrer");
-                      }}
-                    >
-                      <span>{activeSheet.appBar.ctaLabel}</span>
-                      <SfArrowUpRightIcon />
-                    </a>
-                  </div>
-                ) : null}
-              </div>
-            </div>,
-            document.body,
-          )
-        : null}
 
       {prefs.chadao && cd && cd.qs.length > 0 ? (
         <div className="read-companion-card" data-companion-module="chadao">
@@ -1028,6 +932,122 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
           )}
         </div>
       ) : null}
+        </>
+      )}
+      {activeSheet && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              className="read-kandao-sheet-scrim"
+              role="presentation"
+              onClick={(ev) => {
+                if (ev.target === ev.currentTarget) setActiveSheet(null);
+              }}
+            >
+              <div
+                className="read-kandao-sheet"
+                role="dialog"
+                aria-modal="true"
+                aria-label={activeSheet.iframeTitle}
+                data-kandao-sheet="open"
+                data-companion-sheet={activeSheet.module}
+              >
+                <div className="read-kandao-sheet-head">
+                  <button
+                    type="button"
+                    className="read-kandao-sheet-back"
+                    onClick={() => setActiveSheet(null)}
+                  >
+                    <SfChevronLeftIcon />
+                    <span>{locale === "en" ? "Back to Scripture" : zhText("收起回到经文")}</span>
+                  </button>
+                  <div className="read-kandao-sheet-titles">
+                    <span className="read-kandao-sheet-brand">{activeSheet.brand}</span>
+                    <span className="read-kandao-sheet-sub">{activeSheet.subtitle}</span>
+                  </div>
+                </div>
+                <div className="read-kandao-sheet-stage">
+                  {sheetFrameState !== "offline" ? (
+                    <iframe
+                      key={`${activeSheet.key}-${sheetReloadKey}`}
+                      src={activeSheet.iframeUrl}
+                      title={activeSheet.iframeTitle}
+                      className="read-kandao-sheet-iframe"
+                      allow="fullscreen; autoplay"
+                      onLoad={() => setSheetFrameState("ready")}
+                    />
+                  ) : null}
+                  {sheetFrameState === "loading" ? (
+                    <div className="read-kandao-sheet-state" role="status">
+                      <p className="read-kandao-sheet-state-title">{activeSheet.loadingText}</p>
+                    </div>
+                  ) : null}
+                  {sheetFrameState === "offline" ? (
+                    <div className="read-kandao-sheet-state" role="status">
+                      <p className="read-kandao-sheet-state-title">{activeSheet.offlineTitle}</p>
+                      <p className="read-kandao-sheet-state-desc">{activeSheet.offlineDesc}</p>
+                      <button
+                        type="button"
+                        className="read-companion-foot-link read-companion-foot-btn"
+                        onClick={() => {
+                          setSheetFrameState("loading");
+                          setSheetReloadKey((k) => k + 1);
+                        }}
+                      >
+                        <span>{locale === "en" ? "Retry" : zhText("重试加载")}</span>
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+                {activeSheet.appBar ? (
+                  <div className="read-kandao-sheet-foot">
+                    <div className="read-kandao-sheet-foot-meta">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={activeSheet.appBar.icon}
+                        alt=""
+                        width={28}
+                        height={28}
+                        className="read-kandao-sheet-foot-icon"
+                      />
+                      <div className="read-kandao-sheet-foot-text">
+                        <span className="read-kandao-sheet-foot-title">{activeSheet.appBar.title}</span>
+                        <span className="read-kandao-sheet-foot-hint">{activeSheet.appBar.hint}</span>
+                      </div>
+                    </div>
+                    <a
+                      href={activeSheet.appBar.href}
+                      className="read-companion-foot-link read-kandao-sheet-foot-cta"
+                      onClick={(ev) => {
+                        const bar = activeSheet.appBar;
+                        if (!bar) return;
+                        if (bar.pauseAudioBeforeOpen && playing) {
+                          pausePlayback();
+                        }
+                        const targetHref = bar.resolveClickHref();
+                        const isNativeShell =
+                          typeof document !== "undefined" &&
+                          document.documentElement.dataset.nativeShell === "1";
+                        if (isNativeShell || targetHref.startsWith("intent://") || isIosUa()) {
+                          if (targetHref !== bar.href) {
+                            ev.preventDefault();
+                            window.location.href = targetHref;
+                          }
+                          return;
+                        }
+                        ev.preventDefault();
+                        window.open(targetHref, "_blank", "noopener,noreferrer");
+                      }}
+                    >
+                      <span>{activeSheet.appBar.ctaLabel}</span>
+                      <SfArrowUpRightIcon />
+                    </a>
+                  </div>
+                ) : null}
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </section>
   );
 }

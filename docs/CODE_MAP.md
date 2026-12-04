@@ -18,8 +18,8 @@
 | **唯一纯静态内核 & 边缘薄 SEO（D-50）** | 静态内核：`kernel/src/App.tsx` · `kernel/src/routes/*` · `kernel/src/shims/*`<br>单色图标：`components/shell/sf-vector-glyphs.tsx` | 边缘托管：`workers/askbible-edge/src/index.js`<br>静态载荷：`scripts/gen-kernel-static-api.ts`<br>热更清单：`tools/build-app-pack.mjs` · `tools/check-contracts.mjs` | `npm run check:contracts`<br>`npm run test:edge` |
 | **双端极薄原生壳 & 离线包热更（D-44 / D-46）** | Android：`apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`<br>iOS：`apps/askbible-ios/AskBible/AskBibleApp.swift` | 离线包构建：`tools/build-web-pack.mjs`<br>多域名选线：`tools/endpoints-sync.mjs`（`data/endpoints.json`）<br>CF 直发：`scripts/deploy-direct.sh` | `npm run check:native`<br>`npm run check:web-pack` |
 
-- **`components/*` 模块分布**：`components/about/`(2) · `components/achievements/`(6) · `components/app-shell/`(9) · `components/auth/`(3) · `components/bible/`(55) · `components/calm/`(1) · `components/content-correction/`(1) · `components/explore/`(26) · `components/feedback/`(1) · `components/figures/`(0) · `components/home/`(12) · `components/i18n/`(1) · `components/install/`(3) · `components/legacy/`(3) · `components/media/`(1) · `components/member/`(2) · `components/music/`(15) · `components/nature/`(14) · `components/onboarding/`(1) · `components/panorama/`(1) · `components/pwa/`(1) · `components/relax/`(1) · `components/scripture/`(2) · `components/shell/`(16) · `components/site/`(5) · `components/tv/`(0) · `components/tvscreen/`(2) · `components/ui/`(2) · `components/verse/`(7)
-- **`lib/*` 模块分布**：`lib/__tests__/`(1) · `lib/achievements/`(4) · `lib/admin/`(6) · `lib/ai/`(11) · `lib/auth/`(7) · `lib/bible/`(150) · `lib/content-corrections/`(2) · `lib/daily-verse/`(2) · `lib/devotional/`(2) · `lib/dom/`(3) · `lib/endpoints/`(3) · `lib/explore/`(91) · `lib/feedback/`(1) · `lib/figures/`(3) · `lib/generated/`(0) · `lib/golden-verses/`(2) · `lib/home/`(13) · `lib/home-listening/`(3) · `lib/home-prayer-pools/`(16) · `lib/http/`(1) · `lib/i18n/`(9) · `lib/media/`(3) · `lib/member-reading-sync/`(16) · `lib/music/`(13) · `lib/music-companion/`(10) · `lib/nature/`(23) · `lib/onboarding/`(2) · `lib/prayer/`(1) · `lib/pwa/`(5) · `lib/read/`(81) · `lib/relax/`(3) · `lib/scripture/`(7) · `lib/shell/`(14) · `lib/ui/`(2) · `lib/verse/`(3)
+- **`components/*` 模块分布**：`components/about/`(2) · `components/achievements/`(6) · `components/app-shell/`(9) · `components/auth/`(3) · `components/bible/`(55) · `components/calm/`(1) · `components/content-correction/`(1) · `components/explore/`(26) · `components/feedback/`(1) · `components/figures/`(0) · `components/home/`(12) · `components/i18n/`(1) · `components/install/`(3) · `components/legacy/`(3) · `components/media/`(1) · `components/member/`(2) · `components/music/`(15) · `components/nature/`(14) · `components/onboarding/`(1) · `components/panorama/`(2) · `components/pwa/`(1) · `components/relax/`(1) · `components/scripture/`(2) · `components/shell/`(16) · `components/site/`(5) · `components/tv/`(0) · `components/tvscreen/`(2) · `components/ui/`(2) · `components/verse/`(7)
+- **`lib/*` 模块分布**：`lib/__tests__/`(1) · `lib/achievements/`(4) · `lib/admin/`(6) · `lib/ai/`(11) · `lib/auth/`(7) · `lib/bible/`(150) · `lib/content-corrections/`(2) · `lib/daily-verse/`(2) · `lib/devotional/`(2) · `lib/dom/`(3) · `lib/endpoints/`(3) · `lib/explore/`(91) · `lib/feedback/`(1) · `lib/figures/`(3) · `lib/generated/`(0) · `lib/golden-verses/`(2) · `lib/home/`(13) · `lib/home-listening/`(3) · `lib/home-prayer-pools/`(16) · `lib/http/`(1) · `lib/i18n/`(9) · `lib/media/`(3) · `lib/member-reading-sync/`(16) · `lib/music/`(13) · `lib/music-companion/`(10) · `lib/nature/`(23) · `lib/onboarding/`(2) · `lib/prayer/`(1) · `lib/pwa/`(5) · `lib/read/`(82) · `lib/relax/`(3) · `lib/scripture/`(7) · `lib/shell/`(14) · `lib/ui/`(2) · `lib/verse/`(3)
 
 ---
 
@@ -110,31 +110,31 @@
 ### `lib/explore/years-days-eternity-content.ts`（共 1131 行）
 - `L3` — `const YEARS_DAYS_ETERNITY_ZH`
 
-### `components/bible/ReadChapterCompanionModules.tsx`（共 1033 行）
-- `L24` — `function SfPlusIcon`
-- `L32` — `function SfCheckIcon`
-- `L40` — `function SfPlayIcon`
-- `L48` — `function SfPauseIcon`
-- `L57` — `function SfDocIcon`
-- `L66` — `function SfSkipIcon`
-- `L87` — `const SERMON_RATES`
-- `L89` — `const CHADAO_PREVIEW`
-- `L90` — `const SERMON_PREVIEW`
-- `L108` — `const KANDAO_INDEX`
-- `L115` — `function SermonPlaybackBar`
-- `L215` — `function SfArrowUpRightIcon`
-- `L223` — `function SfExpandIcon`
-- `L231` — `function SfChevronLeftIcon`
-- `L239` — `function SfChevronVerticalIcon`
-- `L247` — `const TINGDAO_ANDROID_INSTALL_URL`
-- `L248` — `const CHADAO_DOWNLOAD_URL`
-- `L250` — `function isAndroidUa`
-- `L254` — `function isIosUa`
-- `L259` — `function buildTingdaoAppOrDownloadHref`
-- `L269` — `function buildChadaoAppOrDownloadHref`
-- `L298` — `function AppIdentityHead`
-- `L314` — `function formatClock`
-- `L322` — `export function ReadChapterCompanionModules`
+### `components/bible/ReadChapterCompanionModules.tsx`（共 1053 行）
+- `L29` — `function SfPlusIcon`
+- `L37` — `function SfCheckIcon`
+- `L45` — `function SfPlayIcon`
+- `L53` — `function SfPauseIcon`
+- `L62` — `function SfDocIcon`
+- `L71` — `function SfSkipIcon`
+- `L92` — `const SERMON_RATES`
+- `L94` — `const CHADAO_PREVIEW`
+- `L95` — `const SERMON_PREVIEW`
+- `L98` — `function SermonPlaybackBar`
+- `L198` — `function SfArrowUpRightIcon`
+- `L206` — `function SfExpandIcon`
+- `L214` — `function SfChevronLeftIcon`
+- `L222` — `function SfChevronVerticalIcon`
+- `L230` — `const TINGDAO_ANDROID_INSTALL_URL`
+- `L231` — `const CHADAO_DOWNLOAD_URL`
+- `L233` — `function isAndroidUa`
+- `L237` — `function isIosUa`
+- `L242` — `function buildTingdaoAppOrDownloadHref`
+- `L252` — `function buildChadaoAppOrDownloadHref`
+- `L281` — `function AppIdentityHead`
+- `L297` — `function formatClock`
+- `L305` — `export function ReadChapterCompanionModules`
+- `L325` — `skipSermon` (callback/handler)
 
 ### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1031 行）
 - `L4` — `struct AskBibleApp`

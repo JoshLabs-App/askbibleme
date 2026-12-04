@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import kandaoIndexRaw from "@/data/kandao-chapter-index.json";
 import { scriptureBooks } from "@/lib/bible/scripture-books";
+import {
+  isKandaoMessageOrigin,
+  parseKandaoOpenScriptureMessage,
+  resolveKandaoTarget,
+} from "@/lib/read/kandao-index";
 
 type KandaoSceneMeta = {
   sceneId: string;
@@ -64,5 +69,22 @@ describe("kandao-chapter-index", () => {
         expect(KANDAO_INDEX.scenes[sceneId]).toBeDefined();
       }
     }
+  });
+
+  it("resolves embed URL, scene metadata, and postMessage payloads safely", () => {
+    const gen1 = resolveKandaoTarget("GEN", 1, "zh-CN", "askbible-panorama");
+    expect(gen1.scene?.sceneId).toBe("creation");
+    expect(gen1.embedUrl).toContain("https://kd.askbible.me/?book=GEN&ch=1&scene=creation&embed=1");
+
+    const jhn19 = resolveKandaoTarget("jhn", 19, "en", "JHN.19");
+    expect(jhn19.embedUrl).toContain("book=JOHN&ch=19&scene=calvary");
+
+    expect(isKandaoMessageOrigin("https://kd.askbible.me")).toBe(true);
+    expect(isKandaoMessageOrigin("https://evil.example.com")).toBe(false);
+    expect(parseKandaoOpenScriptureMessage({ type: "kandao:open-scripture", bookId: "gen", chapter: 22 })).toEqual({
+      bookId: "GEN",
+      chapter: 22,
+    });
+    expect(parseKandaoOpenScriptureMessage({ type: "kandao:open-scripture", bookId: "INVALID", chapter: 1 })).toBeNull();
   });
 });

@@ -96,14 +96,14 @@
   }
 }
 
-/* 读经章：底栏主导航（iOS 已移除底栏上方快捷操作行） */
+/* 读经章 / 今日：播放栏与底栏均为独立悬浮胶囊，页面自己保留底部柔和渐隐，与底部栏完全分离 */
 
 .read-bible-parchment-scroll:has(.read-chapter-header) {
   --read-parchment-edge-fade-top: 56px;
-  --read-parchment-edge-fade-bottom: 0px;
-  --read-parchment-edge-clear-bottom: 0px;
+  --read-parchment-edge-fade-bottom: 56px;
+  --read-parchment-edge-clear-bottom: env(safe-area-inset-bottom, 0px);
   padding-bottom: max(
-    calc(13.5rem + env(safe-area-inset-bottom, 0px)),
+    calc(12.5rem + env(safe-area-inset-bottom, 0px)),
     calc(var(--shell-bottom-dock-clearance, 0px) + 1.5rem)
   );
 }
@@ -111,17 +111,12 @@
 html[data-shell-scripture-dock="1"] .read-bible-parchment-scroll,
 html[data-plan-play-dock="1"] .read-bible-parchment-scroll,
 .read-bible-parchment-scroll:has(.read-plan-play-screen__dock--active) {
-  --read-parchment-edge-fade-bottom: 0px;
-  --read-parchment-edge-clear-bottom: 0px;
+  --read-parchment-edge-fade-bottom: 56px;
+  --read-parchment-edge-clear-bottom: env(safe-area-inset-bottom, 0px);
   padding-bottom: max(
-    calc(13.5rem + env(safe-area-inset-bottom, 0px)),
+    calc(12.5rem + env(safe-area-inset-bottom, 0px)),
     calc(var(--shell-bottom-dock-clearance, 0px) + 1.5rem)
   );
-}
-
-html[data-plan-play-dock="1"] .read-bible-parchment-scroll {
-  -webkit-mask-image: none;
-  mask-image: none;
 }
 
 .read-bible-parchment-column--read-chapter {

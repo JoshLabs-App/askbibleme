@@ -126,7 +126,7 @@ export function ReadScripturePlaybackDock({
     <div
       data-shell-swipe-nav-exclude
       className={[
-        "read-scripture-dock pointer-events-auto w-full min-w-0 max-w-[min(100%,var(--read-parchment-column-max,28rem))] border-t-[0.5px] border-[var(--ab-border)] px-1 pt-1 pb-0.5 text-[var(--ab-ink)]",
+        "read-scripture-dock pointer-events-auto w-[min(100%,25rem)] min-w-0 rounded-[26px] border border-[rgb(var(--ab-c-umber-500-rgb)/0.24)] bg-[var(--ab-c-cream-200)] px-3.5 pt-2 pb-2 text-[var(--ab-c-bark-800)] shadow-[0_8px_26px_rgb(var(--ab-c-ink-900-rgb)/0.16)]",
         className,
       ]
         .filter(Boolean)
@@ -185,7 +185,7 @@ export function ReadScripturePlaybackDock({
             }
           }}
           className={[
-            "flex h-11 flex-1 items-center",
+            "flex h-7 flex-1 items-center",
             durOk ? "cursor-pointer touch-none" : "cursor-default",
           ].join(" ")}
         >
@@ -202,30 +202,30 @@ export function ReadScripturePlaybackDock({
         </span>
       </div>
 
-      {/* 传输行：对齐 iOS PlaybackDock.swift 经典 5 键对称布局 */}
-      <div className="mt-0.5 flex items-center justify-between px-1">
+      {/* 传输行：独立悬浮胶囊内紧凑 5 键对称布局 */}
+      <div className="mt-0.5 flex items-center justify-between px-0.5">
         {onRead ? (
           <button
             type="button"
-            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--ab-ink)] outline-none transition active:scale-95 disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-amber-700/50"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--ab-ink)] outline-none transition active:scale-95 disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-amber-700/50"
             disabled={disabled}
             aria-label={readAccessibilityLabel ?? t("pages.read.planPlayReadChapter")}
             onClick={onRead}
           >
             <ShellMaterialIcon
               name={readIconName}
-              size={readIconName === "skip-previous" ? 36 : 24}
+              size={readIconName === "skip-previous" ? 28 : 22}
               color="currentColor"
             />
           </button>
         ) : (
-          <div className="h-12 w-12 shrink-0" aria-hidden />
+          <div className="h-10 w-10 shrink-0" aria-hidden />
         )}
 
-        <div className="flex items-center justify-center gap-7">
+        <div className="flex items-center justify-center gap-5">
           <button
             type="button"
-            className="inline-flex min-h-[48px] min-w-[56px] shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--ab-ink)] outline-none transition active:scale-95 disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-amber-700/50"
+            className="inline-flex min-h-[40px] min-w-[48px] shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--ab-ink)] outline-none transition active:scale-95 disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-amber-700/50"
             disabled={disabled}
             aria-label={`语音速度 ${scripturePlaybackRate}x`}
             onClick={onCycleRate}
@@ -236,7 +236,7 @@ export function ReadScripturePlaybackDock({
           <button
             type="button"
             className={[
-              "read-scripture-dock__play inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-0 p-0 outline-none transition active:scale-[0.97] disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-amber-700/50",
+              "read-scripture-dock__play inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-0 p-0 outline-none transition active:scale-[0.97] disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-amber-700/50",
               playing
                 ? "read-scripture-dock__play--playing"
                 : "read-scripture-dock__play--paused",
@@ -254,11 +254,11 @@ export function ReadScripturePlaybackDock({
             onClick={onTogglePlay}
           >
             {busy || preparing ? (
-              <span className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-current border-r-transparent" aria-hidden />
+              <span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-current border-r-transparent" aria-hidden />
             ) : (
               <ShellMaterialIcon
                 name={playing ? "pause" : "play-arrow"}
-                size={34}
+                size={26}
                 color="currentColor"
               />
             )}
@@ -267,7 +267,7 @@ export function ReadScripturePlaybackDock({
           <button
             type="button"
             className={[
-              "read-scripture-dock__loop inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-0 p-0 outline-none transition active:scale-95 focus-visible:ring-2 focus-visible:ring-amber-700/50",
+              "read-scripture-dock__loop inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-0 p-0 outline-none transition active:scale-95 focus-visible:ring-2 focus-visible:ring-amber-700/50",
               loopMode !== "off"
                 ? "read-scripture-dock__loop--active"
                 : "read-scripture-dock__loop--idle",
@@ -276,18 +276,18 @@ export function ReadScripturePlaybackDock({
             aria-label={loopLabel}
             onClick={onCycleLoop}
           >
-            <IconScriptureRepeatGlyph badge={repeatBadge} className="h-6 w-6" />
+            <IconScriptureRepeatGlyph badge={repeatBadge} className="h-5 w-5" />
           </button>
         </div>
 
         <button
           type="button"
-          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--ab-ink)] outline-none transition active:scale-95 disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-amber-700/50"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--ab-ink)] outline-none transition active:scale-95 disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-amber-700/50"
           disabled={playLocked}
           aria-label={t("pages.read.planPlayNextChapter")}
           onClick={onNext}
         >
-          <ShellMaterialIcon name="skip-next" size={36} color="currentColor" />
+          <ShellMaterialIcon name="skip-next" size={28} color="currentColor" />
         </button>
       </div>
     </div>

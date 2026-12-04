@@ -64,20 +64,34 @@ export const KandaoMapStage = memo(function KandaoMapStage({
     }
   }, [bookId, chapter]);
 
+  const [embedBottomOffset] = useState(() => {
+    if (!seamlessRead || typeof window === "undefined") return 0;
+    const raw = getComputedStyle(document.documentElement)
+      .getPropertyValue("--shell-bottom-dock-clearance")
+      .trim();
+    const px = Math.round(Number.parseFloat(raw) || 0);
+    if (px > 0) return px;
+    const isNative = document.documentElement.getAttribute("data-native-shell") === "1";
+    return isNative ? 0 : 72;
+  });
+
   const target = useMemo(() => {
     const resolved = resolveKandaoTarget(fallbackPos.bookId, fallbackPos.chapter, locale, refSource);
     let url = resolved.embedUrl;
     if (hideTopControls) url += "&hud=0";
     if (seamlessRead) {
       url = url.replace("&audio=muted", "") + "&seamless=1";
+      if (embedBottomOffset > 0) {
+        url += `&bottomOffset=${embedBottomOffset}`;
+      }
     }
     return {
       ...resolved,
       embedUrl: url,
     };
-  }, [fallbackPos.bookId, fallbackPos.chapter, hideTopControls, locale, refSource, seamlessRead]);
+  }, [embedBottomOffset, fallbackPos.bookId, fallbackPos.chapter, hideTopControls, locale, refSource, seamlessRead]);
 
-  const baseMountKey = `${locale}|${hideTopControls ? "1" : "0"}|${seamlessRead ? "1" : "0"}|${refSource}|${reloadKey}`;
+  const baseMountKey = `${locale}|${hideTopControls ? "1" : "0"}|${seamlessRead ? "1" : "0"}|${embedBottomOffset}|${refSource}|${reloadKey}`;
   if (mountedKeyRef.current !== baseMountKey) {
     mountedKeyRef.current = baseMountKey;
     mountedSrcRef.current = target.embedUrl;
@@ -134,12 +148,7 @@ export const KandaoMapStage = memo(function KandaoMapStage({
 
   if (fullScreen) {
     return (
-      <div
-        className={[
-          "fixed inset-x-0 top-0 z-10 w-full overflow-hidden bg-[var(--ab-c-ink-900)]",
-          seamlessRead ? "bottom-[var(--shell-bottom-dock-clearance,0px)]" : "bottom-0 h-[100dvh]",
-        ].join(" ")}
-      >
+      <div className="fixed inset-0 z-10 h-[100dvh] w-full overflow-hidden bg-[var(--ab-c-ink-900)]">
         {!hideTopControls ? (
           <div className="pointer-events-none fixed right-3 top-[calc(env(safe-area-inset-top,0px)+12px)] z-30 flex max-w-[calc(100vw-88px)] items-center gap-2">
             <div className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-full border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.94] py-1.5 pl-3 pr-1.5 shadow-sm dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.94]">

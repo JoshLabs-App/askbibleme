@@ -59,9 +59,9 @@ data class SiblingApp(
     val android: String?,
     val web: String?,
 ) {
-    /** 安卓上点这一行去哪：上了 Play 去 Play；没上的去网页版 / 官网（附带 from=askbible 以触发对方端浮动下载引导） */
+    /** 安卓上点这一行去哪：上了 Play 去 Play；其次去安卓下载/安装页；没有才去网页版 / 官网 */
     val androidTarget: String? get() {
-        val raw = googlePlay ?: web ?: android ?: return null
+        val raw = googlePlay ?: android ?: web ?: return null
         if ((id == "tingdao" || id == "chadao") && !raw.contains("play.google.com") && !raw.contains("from=")) {
             return if (raw.contains("?")) "$raw&from=askbible" else "$raw?from=askbible"
         }

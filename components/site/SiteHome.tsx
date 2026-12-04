@@ -18,10 +18,12 @@ import { isDisplayStandalone } from "@/lib/pwa/display-mode";
 import {
   SIBLING_CHADAO_IOS_URL,
   SIBLING_CHADAO_URL,
+  SIBLING_KANDAO_ANDROID_URL,
   SIBLING_KANDAO_URL,
   SIBLING_TINGDAO_ANDROID_URL,
   SIBLING_TINGDAO_IOS_URL,
   SIBLING_TINGDAO_URL,
+  SIBLING_TOVCORE_ANDROID_URL,
   SIBLING_TOVCORE_URL,
 } from "@/lib/sibling-app-urls";
 import { WEB_APP_HOME_PATH } from "@/lib/web-app-home-path";
@@ -79,8 +81,14 @@ const SIBLING_ENTRIES: Record<Exclude<SiteAppId, "askbible">, SiblingEntry[]> = 
     { href: SIBLING_CHADAO_IOS_URL, icon: "ios" },
     { href: SIBLING_CHADAO_URL, icon: "apk" },
   ],
-  kandao: [{ href: SIBLING_KANDAO_URL, icon: { src: SITE_APP_ICON.kandao } }],
-  tovcore: [{ href: SIBLING_TOVCORE_URL, icon: { src: SITE_APP_ICON.tovcore } }],
+  kandao: [
+    { href: SIBLING_KANDAO_URL, icon: { src: SITE_APP_ICON.kandao } },
+    { href: SIBLING_KANDAO_ANDROID_URL, icon: "apk" },
+  ],
+  tovcore: [
+    { href: SIBLING_TOVCORE_URL, icon: { src: SITE_APP_ICON.tovcore } },
+    { href: SIBLING_TOVCORE_ANDROID_URL, icon: "apk" },
+  ],
 };
 
 function EntryIcon({ kind, size }: { kind: EntryIconKind | { src: string }; size: number }) {

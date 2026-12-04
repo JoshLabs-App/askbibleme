@@ -18,8 +18,10 @@ export const SIBLING_CHADAO_IOS_URL = "https://apps.apple.com/app/id6815240486" 
 /** 查到：官网 + 安卓下载页（01查经；2026-10-01 起用新域，旧地址 chadao-media.joshlabs.app/download.html 照常可用） */
 export const SIBLING_CHADAO_URL = "https://cd.askbible.me/" as const;
 
-/** 看到（SeeBible · 3D Bible Atlas）：网页版 + PWA 添加到桌面当 App 用 */
+/** 看到（SeeBible · 3D Bible Atlas）：网页版 + 安卓 APK */
 export const SIBLING_KANDAO_URL = "https://kd.askbible.me/" as const;
+export const SIBLING_KANDAO_ANDROID_URL = "https://kd.askbible.me/downloads/seebible-android.apk" as const;
 
-/** 诗歌（TovCore，01TovCore）：统一推网页版 + 添加到主屏幕当作完整版 App 使用（一律不推荐苹果 App Store 版） */
+/** 诗歌（TovCore，01TovCore）：安卓安装 + 网页版（一律不推荐苹果 App Store 版） */
 export const SIBLING_TOVCORE_URL = "https://tovcore.com/" as const;
+export const SIBLING_TOVCORE_ANDROID_URL = "https://tovcore.com/install/" as const;

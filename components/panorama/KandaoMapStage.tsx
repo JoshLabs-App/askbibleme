@@ -18,6 +18,8 @@ type Props = {
   chapter?: number;
   refSource?: string;
   fullScreen?: boolean;
+  hideTopControls?: boolean;
+  onSelectChapter?: (bookId: string, chapter: number) => void;
   onSwitchToPanorama?: () => void;
 };
 
@@ -31,6 +33,8 @@ export function KandaoMapStage({
   chapter,
   refSource = "askbible-panorama",
   fullScreen = false,
+  hideTopControls = false,
+  onSelectChapter,
   onSwitchToPanorama,
 }: Props) {
   const { locale } = useLocale();
@@ -75,34 +79,39 @@ export function KandaoMapStage({
       if (!isKandaoMessageOrigin(ev.origin)) return;
       const parsed = parseKandaoOpenScriptureMessage(ev.data);
       if (!parsed) return;
+      if (onSelectChapter) {
+        onSelectChapter(parsed.bookId, parsed.chapter);
+        return;
+      }
       router.push(`/read/${encodeURIComponent(parsed.bookId)}/${parsed.chapter}`);
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [router]);
+  }, [onSelectChapter, router]);
 
   const externalUrl = `https://kd.askbible.me/?book=${encodeURIComponent(target.book?.kandaoId || target.bookId)}&ch=${target.chapter}&ref=${encodeURIComponent(refSource)}`;
 
   if (fullScreen) {
     return (
       <div className="fixed inset-0 z-10 h-[100dvh] w-full overflow-hidden bg-[var(--ab-c-ink-900)]">
-        {/* 右上角极轻浮动定位胶囊，避开左上角壳层菜单，不遮挡 3D 地形 */}
-        <div className="pointer-events-none fixed right-3 top-[calc(env(safe-area-inset-top,0px)+12px)] z-30 flex max-w-[calc(100vw-88px)] items-center gap-2">
-          <div className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-full border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.94] py-1.5 pl-3 pr-1.5 shadow-sm dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.94]">
-            <span className="truncate text-[12px] font-semibold text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-cream-100)]">
-              {target.subtitle}
-            </span>
-            <a
-              href={externalUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={pickCopy("新窗口全屏打开", "Open Full", locale)}
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--ab-c-amber-800)] text-[var(--ab-c-paper-50)] no-underline transition hover:opacity-90"
-            >
-              <ShellMaterialIcon name="fullscreen" size={15} color="currentColor" />
-            </a>
+        {!hideTopControls ? (
+          <div className="pointer-events-none fixed right-3 top-[calc(env(safe-area-inset-top,0px)+12px)] z-30 flex max-w-[calc(100vw-88px)] items-center gap-2">
+            <div className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-full border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.94] py-1.5 pl-3 pr-1.5 shadow-sm dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.94]">
+              <span className="truncate text-[12px] font-semibold text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-cream-100)]">
+                {target.subtitle}
+              </span>
+              <a
+                href={externalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={pickCopy("新窗口全屏打开", "Open Full", locale)}
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--ab-c-amber-800)] text-[var(--ab-c-paper-50)] no-underline transition hover:opacity-90"
+              >
+                <ShellMaterialIcon name="fullscreen" size={15} color="currentColor" />
+              </a>
+            </div>
           </div>
-        </div>
+        ) : null}
 
         {frameState !== "offline" ? (
           <iframe

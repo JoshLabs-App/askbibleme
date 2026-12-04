@@ -35,6 +35,8 @@ import type { readLegacyFiguresTimelineBookRows } from "@/lib/read-legacy-figure
 import type { readRelaxSettings } from "@/lib/relax/read-relax-settings";
 import { WEB_APP_HOME_PATH } from "@/lib/web-app-home-path";
 import "@/app/(app-shell)/explore/explore-parchment.css";
+import "@/app/(app-shell)/read/read-chapter-surfaces.css";
+import "@/components/panorama/panorama.css";
 import "@/components/figures/figure-parchment.css";
 import "@/app/(app-shell)/explore/figures/legacy-figures.css";
 import "@/app/(app-shell)/music/music-home.css";

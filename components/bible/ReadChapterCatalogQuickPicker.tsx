@@ -21,6 +21,8 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initialMode?: "books" | "chapters";
+  /** 传入时就地切换章节而不跳转离开当前页面（如地图读经页） */
+  onSelectChapter?: (bookId: string, chapter: number) => void;
 };
 
 /** 宽屏三栏：旧约 | 新约 | 章次（与 iPad 横屏目录一致） */
@@ -63,6 +65,7 @@ export function ReadChapterCatalogQuickPicker({
   chapter,
   open,
   onOpenChange,
+  onSelectChapter,
 }: Props) {
   const router = useRouter();
   const { t, locale } = useLocale();
@@ -138,9 +141,13 @@ export function ReadChapterCatalogQuickPicker({
   const navigateChapter = useCallback(
     (nextBookId: string, nextChapter: number) => {
       finishClose();
+      if (onSelectChapter) {
+        onSelectChapter(nextBookId, nextChapter);
+        return;
+      }
       router.push(chapterHref(nextBookId, nextChapter));
     },
-    [finishClose, router],
+    [finishClose, onSelectChapter, router],
   );
 
   const onJumpBookPress = useCallback((book: ScriptureCanonCatalogBook) => {
@@ -156,8 +163,10 @@ export function ReadChapterCatalogQuickPicker({
 
   const onHeaderBack = useCallback(() => {
     finishClose();
-    router.push("/read");
-  }, [finishClose, router]);
+    if (!onSelectChapter) {
+      router.push("/read");
+    }
+  }, [finishClose, onSelectChapter, router]);
 
   const chapterColumn = selectedBookId ? (
     <BibleChapterPickerPanel

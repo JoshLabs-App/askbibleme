@@ -144,17 +144,12 @@ export function OfflineRoute() {
   );
 }
 
-export function PanoramaRoute({ withExploreChrome = true }: { withExploreChrome?: boolean }) {
-  if (withExploreChrome) {
-    return (
-      <ScriptureChrome scrollHome>
-        <div className="explore-parchment-root">
-          <PanoramaClient />
-        </div>
-      </ScriptureChrome>
-    );
-  }
-  return <PanoramaClient />;
+export function PanoramaRoute(_props?: { withExploreChrome?: boolean }) {
+  return (
+    <ShellTemplateChromeLayout contentClassName="gap-0" immersive>
+      <PanoramaClient />
+    </ShellTemplateChromeLayout>
+  );
 }
 
 export function ExploreHomeRoute() {

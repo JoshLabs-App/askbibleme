@@ -153,11 +153,30 @@ final class AskBibleBridgeDispatcher {
             var dict = AppPackStore.shared.statusDictionary()
             dict["ok"] = true
             switch outcome {
-            case .readyToSwap(let bundleId): dict["outcome"] = "readyToSwap"; dict["readyBundleId"] = bundleId
-            case .upToDate: dict["outcome"] = "upToDate"
-            case .throttled: dict["outcome"] = "throttled"
-            case .unreachable: dict["outcome"] = "unreachable"
-            case .failed(let msg): dict["outcome"] = "failed"; dict["error"] = msg
+            case .readyToSwap(let bundleId):
+                dict["outcome"] = "readyToSwap"
+                dict["hasUpdate"] = true
+                dict["readyToSwap"] = true
+                dict["pendingBundleId"] = bundleId
+                dict["readyBundleId"] = bundleId
+                dict["reachable"] = true
+            case .upToDate:
+                dict["outcome"] = "upToDate"
+                dict["hasUpdate"] = false
+                dict["reachable"] = true
+            case .throttled:
+                dict["outcome"] = "throttled"
+                dict["hasUpdate"] = false
+                dict["reachable"] = true
+            case .unreachable:
+                dict["outcome"] = "unreachable"
+                dict["hasUpdate"] = false
+                dict["reachable"] = false
+            case .failed(let msg):
+                dict["outcome"] = "failed"
+                dict["hasUpdate"] = false
+                dict["reachable"] = false
+                dict["error"] = msg
             }
             return dict
 

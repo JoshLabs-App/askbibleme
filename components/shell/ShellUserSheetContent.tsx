@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useMemo, useState, type ReactNode } from "react";
+import { useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AppTextSizeContext, type AppTextSize } from "@/components/app-shell/AppTextSizeProvider";
 import { useAskbibleUser } from "@/components/auth/AskbibleUserProvider";
@@ -11,6 +11,7 @@ import { isNativeAppShellRuntime, openAskBibleSignIn } from "@/lib/auth/native-s
 import type { AppLocale } from "@/lib/i18n/config";
 import { getLocalePickerLabel } from "@/lib/i18n/locale-display-labels";
 import { toZhTwText } from "@/lib/i18n/zh-tw-text";
+import { fetchRemoteBuildMeta, getLoadedBuildId } from "@/lib/pwa/check-app-update";
 import { readTranslationsHref } from "@/lib/read/read-translations-route";
 
 /**
@@ -75,6 +76,41 @@ function Row({ label, detail, onClick }: { label: string; detail?: string; onCli
   );
 }
 
+type NativeBridgeHandle = {
+  call?: (method: string, params?: Record<string, unknown>) => Promise<Record<string, unknown>>;
+};
+
+function getNativeBridge(): NativeBridgeHandle | null {
+  if (typeof window === "undefined") return null;
+  const w = window as unknown as { AskBibleBridge?: NativeBridgeHandle };
+  return w.AskBibleBridge && typeof w.AskBibleBridge.call === "function" ? w.AskBibleBridge : null;
+}
+
+function shortPackCode(raw: string | null | undefined): string {
+  const clean = String(raw ?? "").trim();
+  if (!clean) return "";
+  const parts = clean.split("-");
+  const tail = parts[parts.length - 1] || clean;
+  return tail.slice(0, 7);
+}
+
+function formatLocalUpdateTime(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function SfRefreshIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+      <path d="M21 3v6h-6" />
+    </svg>
+  );
+}
+
 export function ShellUserSheetContent({ onClose }: { onClose: () => void }) {
   const router = useRouter();
   const pathname = usePathname() ?? "";
@@ -85,6 +121,146 @@ export function ShellUserSheetContent({ onClose }: { onClose: () => void }) {
   const { translation, translationCatalog } = useReadBibleTranslationSettings();
   const inNativeShell = isNativeAppShellRuntime();
   const [view, setView] = useState<"main" | "language">("main");
+  const [versionMeta, setVersionMeta] = useState<{
+    appVersion: string;
+    versionCode: number;
+    bundleId: string;
+    updatedAt: string;
+    isHotPack: boolean;
+  }>(() => ({
+    appVersion: "",
+    versionCode: 0,
+    bundleId: typeof window !== "undefined" ? getLoadedBuildId() : "",
+    updatedAt: "",
+    isHotPack: false,
+  }));
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateHint, setUpdateHint] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    const bridge = getNativeBridge();
+    if (bridge?.call) {
+      void bridge
+        .call("pack.status")
+        .then((res) => {
+          if (cancelled || !res) return;
+          const appVer = typeof res.appVersion === "string" ? res.appVersion : "";
+          const verCode = typeof res.versionCode === "number" ? res.versionCode : 0;
+          const bId =
+            typeof res.bundleId === "string"
+              ? res.bundleId
+              : typeof res.activeBundleId === "string"
+                ? res.activeBundleId
+                : getLoadedBuildId();
+          const ts =
+            (typeof res.activatedAt === "string" && res.activatedAt) ||
+            (typeof res.builtAt === "string" && res.builtAt) ||
+            "";
+          setVersionMeta({
+            appVersion: appVer,
+            versionCode: verCode,
+            bundleId: bId,
+            updatedAt: ts,
+            isHotPack: Boolean(res.isHotPack),
+          });
+        })
+        .catch(() => {});
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    void fetch("/pack-manifest.json", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { bundleId?: string; builtAt?: string } | null) => {
+        if (cancelled || !data) return;
+        setVersionMeta((prev) => ({
+          ...prev,
+          bundleId: data.bundleId || prev.bundleId || getLoadedBuildId(),
+          updatedAt: data.builtAt || prev.updatedAt,
+        }));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleManualCheckUpdate = () => {
+    if (checkingUpdate) return;
+    setCheckingUpdate(true);
+    setUpdateHint(tx("正在检查更新…", "Checking for updates…"));
+    const nowHm = () => {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    };
+
+    const bridge = getNativeBridge();
+    if (bridge?.call) {
+      void bridge
+        .call("pack.checkNow")
+        .then(async (res) => {
+          const apkAvail = Boolean(res?.apkUpdateAvailable);
+          const apkVer = typeof res?.apkNewVersion === "string" ? res.apkNewVersion : "";
+          const hasPackUpdate = Boolean(res?.hasUpdate || res?.readyToSwap || res?.pendingBundleId);
+          const reachable = res?.reachable !== false;
+          if (!reachable) {
+            setUpdateHint(tx("暂未连上更新服务器，请检查网络", "Cannot reach update server right now"));
+            return;
+          }
+          if (apkAvail) {
+            setUpdateHint(
+              tx(
+                `发现新版安装包 v${apkVer}，正在后台下载…`,
+                `New app v${apkVer} found, downloading in background…`,
+              ),
+            );
+          }
+          if (hasPackUpdate) {
+            const nextBundle =
+              typeof res?.pendingBundleId === "string"
+                ? res.pendingBundleId
+                : typeof res?.bundleId === "string"
+                  ? res.bundleId
+                  : "";
+            await bridge.call?.("pack.commitSwap", nextBundle ? { bundleId: nextBundle } : undefined).catch(() => {});
+            setUpdateHint(tx("已更新至最新内容，正在刷新…", "Updated to latest content, refreshing…"));
+            window.setTimeout(() => window.location.reload(), 300);
+            return;
+          }
+          if (!apkAvail) {
+            setUpdateHint(tx(`已是最新版本（${nowHm()} 检查）`, `Up to date (checked ${nowHm()})`));
+          }
+        })
+        .catch(() => {
+          setUpdateHint(tx("检查更新失败，请稍后重试", "Update check failed, please try again"));
+        })
+        .finally(() => {
+          setCheckingUpdate(false);
+        });
+      return;
+    }
+
+    void fetchRemoteBuildMeta()
+      .then((remote) => {
+        const loaded = getLoadedBuildId();
+        if (!remote) {
+          setUpdateHint(tx("暂未连上更新服务器，请检查网络", "Cannot reach update server right now"));
+          return;
+        }
+        if (remote.id && loaded && remote.id !== loaded) {
+          setUpdateHint(tx("发现新版本，正在刷新…", "New version found, refreshing…"));
+          window.dispatchEvent(new Event("askbible:manual-check-updates"));
+          window.setTimeout(() => window.location.reload(), 350);
+          return;
+        }
+        setUpdateHint(tx(`已是最新版本（${nowHm()} 检查）`, `Up to date (checked ${nowHm()})`));
+      })
+      .finally(() => {
+        setCheckingUpdate(false);
+      });
+  };
 
   const versionLabel = useMemo(() => {
     const meta = translationCatalog.find((item) => item.id === translation.primaryTranslationId);
@@ -222,6 +398,31 @@ export function ShellUserSheetContent({ onClose }: { onClose: () => void }) {
           <Row label={t("auth.deleteAccount")} onClick={removeAccount} />
         </div>
       ) : null}
+
+      <div className="shell-user-sheet__version-card">
+        <div className="shell-user-sheet__version-meta">
+          <span className="shell-user-sheet__version-title">
+            {versionMeta.appVersion
+              ? `${tx("版本", "Version")} ${versionMeta.appVersion}${versionMeta.versionCode > 0 ? ` (${versionMeta.versionCode})` : ""}${shortPackCode(versionMeta.bundleId) ? ` · ${shortPackCode(versionMeta.bundleId)}` : ""}`
+              : `${tx("网页版", "Web")}${shortPackCode(versionMeta.bundleId) ? ` · ${shortPackCode(versionMeta.bundleId)}` : ""}`}
+          </span>
+          {formatLocalUpdateTime(versionMeta.updatedAt) ? (
+            <span className="shell-user-sheet__version-time">
+              {tx("更新时间", "Updated")} {formatLocalUpdateTime(versionMeta.updatedAt)}
+            </span>
+          ) : null}
+          {updateHint ? <span className="shell-user-sheet__version-hint">{updateHint}</span> : null}
+        </div>
+        <button
+          type="button"
+          className="shell-user-sheet__update-btn"
+          disabled={checkingUpdate}
+          onClick={handleManualCheckUpdate}
+        >
+          <SfRefreshIcon />
+          <span>{checkingUpdate ? tx("检查中…", "Checking…") : tx("检查更新", "Check update")}</span>
+        </button>
+      </div>
 
       {!inNativeShell ? (
         // 回官网主页（askbible.me/）：网页版首页是 /web，这里故意写 "/"

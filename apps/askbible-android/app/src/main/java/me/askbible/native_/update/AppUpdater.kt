@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Environment
 import android.provider.Settings
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -12,6 +13,7 @@ import androidx.core.content.FileProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.askbible.native_.BuildConfig
@@ -35,6 +37,7 @@ import java.security.MessageDigest
  */
 object AppUpdater {
 
+    private const val TAG = "AppUpdater"
     val VERSION_URL: String get() = Endpoints.mediaBase + "/version.json"
 
     data class Info(
@@ -85,12 +88,16 @@ object AppUpdater {
     /** 自动轮询节流：1 分钟（「以后再说」只收起本次提示，见 skip） */
     private const val QUIET_MS = 60 * 1000L
 
-    /** 启动或回前台时静默自检（受 6 小时节流与跳过版本约束） */
+    /** 启动或回前台时静默自检；若刚冷启动网络尚未就绪，6 秒后自动补检一次 */
     fun checkInBackground(context: Context) {
         if (!BuildConfig.SELF_UPDATE) return
         val appContext = context.applicationContext
         bgScope.launch {
-            checkOutcome(appContext, force = false)
+            val out = checkOutcome(appContext, force = false)
+            if (out.status == CheckStatus.NETWORK_FAILED) {
+                delay(6_000L)
+                checkOutcome(appContext, force = true)
+            }
         }
     }
 
@@ -104,16 +111,21 @@ object AppUpdater {
                 return@withContext CheckOutcome(CheckStatus.THROTTLED)
             }
 
-            val info = fetch() ?: return@withContext CheckOutcome(CheckStatus.NETWORK_FAILED)
+            val info = fetch() ?: run {
+                Log.w(TAG, "version.json unreachable across all media candidates")
+                return@withContext CheckOutcome(CheckStatus.NETWORK_FAILED)
+            }
             prefs.edit().putLong(KEY_LAST_CHECK, now).apply()
+            Log.i(TAG, "checked version.json: remote=${info.version}(${info.versionCode}) local=${BuildConfig.VERSION_NAME}(${BuildConfig.VERSION_CODE})")
             if (info.versionCode <= BuildConfig.VERSION_CODE) {
-                return@withContext CheckOutcome(CheckStatus.UP_TO_DATE)
+                return@withContext CheckOutcome(CheckStatus.UP_TO_DATE, info)
             }
             CheckOutcome(CheckStatus.AVAILABLE, info)
         }
         withContext(Dispatchers.Main.immediate) {
             when (outcome.status) {
                 CheckStatus.AVAILABLE -> {
+                    bannerDismissed = false
                     pendingInfo = outcome.info
                     outcome.info?.let { startBackgroundDownload(context.applicationContext, it) }
                 }
@@ -125,8 +137,10 @@ object AppUpdater {
     }
 
     /** 返回比当前包新、且用户没在静默期里压掉的版本；没有就 null。 */
-    suspend fun check(context: Context, force: Boolean = false): Info? =
-        checkOutcome(context, force).info
+    suspend fun check(context: Context, force: Boolean = false): Info? {
+        val out = checkOutcome(context, force)
+        return if (out.status == CheckStatus.AVAILABLE) out.info else null
+    }
 
     /** 「以后再说」：只收起本次提示，不压掉这个版本，下次打开再提醒 */
     @Suppress("UNUSED_PARAMETER")
@@ -138,31 +152,39 @@ object AppUpdater {
         pendingInfo = null
     }
 
-    private fun fetch(): Info? = try {
-        val conn = (URL(VERSION_URL).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 8000
-            readTimeout = 8000
-            useCaches = false
-            setRequestProperty("Cache-Control", "no-cache")
+    private fun fetch(): Info? {
+        val bust = System.currentTimeMillis() / 1000L
+        val bases = LinkedHashSet<String>().apply {
+            add(Endpoints.mediaBase)
+            for (h in Endpoints.allHosts(Endpoints.Role.MEDIA)) add(h.trimEnd('/'))
         }
-        conn.use {
-            if (it.responseCode != 200) null
-            else {
-                val o = JSONObject(it.inputStream.bufferedReader().readText())
-                val url = o.optString("apkUrl")
-                if (url.isBlank()) null else Info(
-                    version = o.optString("version"),
-                    versionCode = o.optInt("versionCode"),
-                    // version.json 里写死的是其中一条线路，换到当前通的那条上（老版本只认原字段，所以不改数据格式）
-                    apkUrl = Endpoints.rebasedMedia(url),
-                    notes = o.optString("notes"),
-                    apkSize = o.optLong("apkSize", 0L),
-                    apkSha256 = o.optString("apkSha256", ""),
-                )
-            }
+        for (base in bases) {
+            val info = runCatching {
+                val conn = (URL("$base/version.json?t=$bust").openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 8000
+                    readTimeout = 8000
+                    useCaches = false
+                    setRequestProperty("Cache-Control", "no-store, no-cache")
+                }
+                conn.use {
+                    if (it.responseCode != 200) null
+                    else {
+                        val o = JSONObject(it.inputStream.bufferedReader().readText())
+                        val url = o.optString("apkUrl")
+                        if (url.isBlank()) null else Info(
+                            version = o.optString("version"),
+                            versionCode = o.optInt("versionCode"),
+                            apkUrl = Endpoints.rebasedMedia(url),
+                            notes = o.optString("notes"),
+                            apkSize = o.optLong("apkSize", 0L),
+                            apkSha256 = o.optString("apkSha256", ""),
+                        )
+                    }
+                }
+            }.getOrNull()
+            if (info != null) return info
         }
-    } catch (_: Exception) {
-        null
+        return null
     }
 
     private inline fun <T> HttpURLConnection.use(block: (HttpURLConnection) -> T): T =
@@ -217,40 +239,62 @@ object AppUpdater {
         bgScope.launch {
             val ok = withContext(Dispatchers.IO) {
                 if (isValidApk(target, info)) return@withContext true
+                target.parentFile?.mkdirs()
                 // 清掉旧版本留下的包和半截包
                 target.parentFile?.listFiles()?.forEach { f -> if (f.name.startsWith("AskBible-")) f.delete() }
                 val part = File(target.parentFile, target.name + ".part")
                 val limit = if (info.apkSize > 0L) info.apkSize else MAX_APK_BYTES
-                runCatching {
-                    val conn = (URL(info.apkUrl).openConnection() as HttpURLConnection).apply {
-                        connectTimeout = 15_000
-                        readTimeout = 30_000
-                    }
-                    conn.use { c ->
-                        if (c.responseCode != 200) return@runCatching false
-                        val declared = c.contentLengthLong
-                        if (declared > 0L && (declared > MAX_APK_BYTES || (info.apkSize > 0L && declared != info.apkSize))) {
-                            return@runCatching false
-                        }
-                        var total = 0L
-                        c.inputStream.use { input ->
-                            part.outputStream().use { out ->
-                                val buf = ByteArray(64 * 1024)
-                                while (true) {
-                                    val n = input.read(buf)
-                                    if (n <= 0) break
-                                    total += n
-                                    if (total > limit) return@runCatching false
-                                    out.write(buf, 0, n)
-                                }
+                val candidateUrls = LinkedHashSet<String>().apply {
+                    add(info.apkUrl)
+                    for (host in Endpoints.allHosts(Endpoints.Role.MEDIA)) {
+                        for (known in Endpoints.allHosts(Endpoints.Role.MEDIA)) {
+                            if (info.apkUrl.startsWith(known)) {
+                                add(host + info.apkUrl.substring(known.length))
                             }
                         }
-                        part.renameTo(target) && isValidApk(target, info)
                     }
-                }.getOrDefault(false).also { good ->
-                    part.delete()
-                    if (!good) target.delete()
                 }
+                var downloadedOk = false
+                for (dlUrl in candidateUrls) {
+                    part.delete()
+                    val attemptOk = runCatching {
+                        Log.i(TAG, "downloading APK ${info.version} from $dlUrl")
+                        val conn = (URL(dlUrl).openConnection() as HttpURLConnection).apply {
+                            connectTimeout = 15_000
+                            readTimeout = 45_000
+                            useCaches = false
+                        }
+                        conn.use { c ->
+                            if (c.responseCode != 200) return@runCatching false
+                            val declared = c.contentLengthLong
+                            if (declared > 0L && (declared > MAX_APK_BYTES || (info.apkSize > 0L && declared != info.apkSize))) {
+                                return@runCatching false
+                            }
+                            var total = 0L
+                            c.inputStream.use { input ->
+                                part.outputStream().use { out ->
+                                    val buf = ByteArray(64 * 1024)
+                                    while (true) {
+                                        val n = input.read(buf)
+                                        if (n <= 0) break
+                                        total += n
+                                        if (total > limit) return@runCatching false
+                                        out.write(buf, 0, n)
+                                    }
+                                }
+                            }
+                            part.renameTo(target) && isValidApk(target, info)
+                        }
+                    }.getOrDefault(false)
+                    if (attemptOk) {
+                        downloadedOk = true
+                        Log.i(TAG, "APK ${info.version} verified and ready to install")
+                        break
+                    }
+                }
+                part.delete()
+                if (!downloadedOk) target.delete()
+                downloadedOk
             }
             readyFile = if (ok) target else null
             phase = if (ok) Phase.READY else Phase.IDLE

@@ -211,13 +211,31 @@ final class AppPackStore: @unchecked Sendable {
 
     func statusDictionary() -> [String: Any] {
         let s = status()
+        lock.lock()
+        let builtAt = (activeManifest ?? builtinManifest)?.builtAt
+        let activatedAt = activeState?.activatedAt
+        let isHotPack = activeState != nil
+        lock.unlock()
+        let info = Bundle.main.infoDictionary ?? [:]
+        let shortVer = (info["CFBundleShortVersionString"] as? String) ?? "1.0"
+        let buildVer = (info["CFBundleVersion"] as? String) ?? ""
         var out: [String: Any] = [
+            "platform": "ios",
+            "appVersion": shortVer,
+            "versionCode": Int(buildVer) ?? 0,
+            "isHotPack": isHotPack,
             "activeSource": s.activeSource,
             "currentBuiltinId": s.currentBuiltinId,
             "isChecking": s.isChecking,
+            "readyToSwap": s.pendingBundleId != nil,
             "hasPendingSwap": s.pendingBundleId != nil,
         ]
-        if let v = s.activeBundleId { out["activeBundleId"] = v }
+        if let v = s.activeBundleId {
+            out["bundleId"] = v
+            out["activeBundleId"] = v
+        }
+        if let v = builtAt, !v.isEmpty { out["builtAt"] = v }
+        if let v = activatedAt, !v.isEmpty { out["activatedAt"] = v }
         if let v = s.pendingBundleId { out["pendingBundleId"] = v }
         if let v = s.installedOnBuiltinId { out["installedOnBuiltinId"] = v }
         if let v = s.lastCheckedAt { out["lastCheckedAt"] = v }

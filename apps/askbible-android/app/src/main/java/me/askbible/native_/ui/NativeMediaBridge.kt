@@ -491,16 +491,27 @@ class NativeMediaBridge(
                 resolveBridgeOk(callId, status)
             }
             "pack.checkNow" -> bridgeScope.launch {
+                val beforeBundleId = AppPackStore.activeSnapshot(appContext)?.manifest?.bundleId
                 val result = PackStore.refreshAppPackSync(appContext, force = true)
                 PackStore.refreshInstalledPacksSync(appContext, force = true)
+                val apkOutcome = me.askbible.native_.update.AppUpdater.checkOutcome(appContext, force = true)
+                val afterSnap = AppPackStore.activeSnapshot(appContext)
+                val resolvedBundleId = afterSnap?.manifest?.bundleId ?: result.bundleId
+                val hasUpdate = result.readyToSwap || (resolvedBundleId != null && resolvedBundleId != beforeBundleId)
                 val out = JSONObject()
-                    .put("reachable", result.reachable)
-                    .put("bundleId", result.bundleId ?: JSONObject.NULL)
+                    .put("hasUpdate", hasUpdate)
+                    .put("reachable", result.reachable || apkOutcome.status != me.askbible.native_.update.AppUpdater.CheckStatus.NETWORK_FAILED)
+                    .put("bundleId", resolvedBundleId ?: JSONObject.NULL)
+                    .put("builtAt", afterSnap?.manifest?.builtAt?.takeIf { it.isNotBlank() } ?: JSONObject.NULL)
+                    .put("activatedAt", afterSnap?.activeRecord?.activatedAt ?: JSONObject.NULL)
+                    .put("pendingBundleId", if (hasUpdate && resolvedBundleId != null) resolvedBundleId else JSONObject.NULL)
                     .put("downloadedFiles", result.downloadedFiles)
                     .put("reusedFiles", result.reusedFiles)
-                    .put("readyToSwap", result.readyToSwap)
-                if (result.readyToSwap && result.bundleId != null) {
-                    emitPackReadyToSwap(result.bundleId)
+                    .put("readyToSwap", hasUpdate)
+                    .put("apkUpdateAvailable", apkOutcome.status == me.askbible.native_.update.AppUpdater.CheckStatus.AVAILABLE)
+                    .put("apkNewVersion", apkOutcome.info?.version ?: JSONObject.NULL)
+                if (hasUpdate && resolvedBundleId != null) {
+                    emitPackReadyToSwap(resolvedBundleId)
                 }
                 resolveBridgeOk(callId, out)
             }

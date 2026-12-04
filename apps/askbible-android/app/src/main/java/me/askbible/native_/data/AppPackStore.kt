@@ -2,11 +2,12 @@ package me.askbible.native_.data
 
 import android.content.Context
 import android.os.Build
+import android.util.Log
+import me.askbible.native_.BuildConfig
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
-import java.lang.ref.WeakReference
 import java.net.HttpURLConnection
 import java.net.URL
 import java.nio.file.Files
@@ -25,6 +26,7 @@ import kotlin.concurrent.thread
  * 3. 仅下载变化文件进 `staging` 校验通过后暂存待切换，通过 `commitPendingSwap()` 原子切换，严禁弹任何更新提示弹窗。
  */
 object AppPackStore {
+    private const val TAG = "AskBiblePack"
     private const val PREFS = "app_pack_store"
     private const val KEY_LAST_CHECK_MS = "last_check_ms"
     private const val KEY_LAST_ERROR = "last_error"
@@ -32,6 +34,7 @@ object AppPackStore {
     const val CHECK_INTERVAL_MS = 30L * 60L * 1000L
     @Volatile
     private var refreshing = false
+    private val refreshExecLock = Any()
     private const val BUILTIN_ASSET_DIR = "app-pack"
 
     private val lock = Any()
@@ -40,7 +43,11 @@ object AppPackStore {
     @Volatile
     private var scheduler: ScheduledExecutorService? = null
 
-    private val readyListeners = CopyOnWriteArrayList<WeakReference<(String) -> Unit>>()
+    /**
+     * 强引用列表（由 MainActivity DisposableEffect.onDispose 与 NativeMediaBridge.detach 成对注销）。
+     * 严禁用 WeakReference 包裹局部匿名 lambda，否则首次年轻代 GC 会把监听器提前回收导致热更完成无法通知界面。
+     */
+    private val readyListeners = CopyOnWriteArrayList<(String) -> Unit>()
 
     data class AppPackSnapshot(
         val manifest: AppPackManifestRules.PackManifest,
@@ -69,20 +76,19 @@ object AppPackStore {
     fun pendingJsonFile(context: Context): File = File(stagingDir(context), "pending.json")
 
     fun addReadyToSwapListener(listener: (String) -> Unit) {
-        readyListeners.removeAll { it.get() == null || it.get() === listener }
-        readyListeners.add(WeakReference(listener))
+        if (!readyListeners.contains(listener)) {
+            readyListeners.add(listener)
+        }
     }
 
     fun removeReadyToSwapListener(listener: (String) -> Unit) {
-        readyListeners.removeAll { it.get() == null || it.get() === listener }
+        readyListeners.remove(listener)
     }
 
     private fun notifyReadyToSwap(bundleId: String) {
-        for (ref in readyListeners) {
-            val cb = ref.get()
-            if (cb != null) {
-                runCatching { cb(bundleId) }
-            }
+        Log.i(TAG, "notifyReadyToSwap bundleId=$bundleId listeners=${readyListeners.size}")
+        for (cb in readyListeners) {
+            runCatching { cb(bundleId) }
         }
     }
 
@@ -265,7 +271,14 @@ object AppPackStore {
     fun refreshInBackground(context: Context, force: Boolean = false) {
         val appCtx = context.applicationContext
         thread(name = "app-pack-refresh", isDaemon = true) {
-            runCatching { refreshSync(appCtx, force) }
+            val res = runCatching { refreshSync(appCtx, force) }.getOrNull()
+            // 冷启动网络尚未就绪时（如刚连上 Wi-Fi / TLS 首次握手超时），6 秒后静默补检一次
+            if (res != null && !res.reachable) {
+                runCatching {
+                    Thread.sleep(6_000L)
+                    refreshSync(appCtx, force = true)
+                }
+            }
         }
     }
 
@@ -277,23 +290,36 @@ object AppPackStore {
         val appCtx = context.applicationContext
         ensureBuiltinFreshness(appCtx)
 
+        if (!force) {
+            synchronized(lock) {
+                if (refreshing) {
+                    return RefreshResult(
+                        reachable = true,
+                        bundleId = activeSnapshot(appCtx)?.manifest?.bundleId,
+                        downloadedFiles = 0,
+                        reusedFiles = 0,
+                        readyToSwap = pendingBundleId(appCtx) != null,
+                    )
+                }
+            }
+        }
+
+        return synchronized(refreshExecLock) {
+            synchronized(lock) { refreshing = true }
+            try {
+                performRefreshLocked(appCtx)
+            } finally {
+                synchronized(lock) { refreshing = false }
+            }
+        }
+    }
+
+    private fun performRefreshLocked(appCtx: Context): RefreshResult {
         val sp = appCtx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
-        synchronized(lock) {
-            if (refreshing) {
-                return RefreshResult(
-                    reachable = true,
-                    bundleId = activeSnapshot(appCtx)?.manifest?.bundleId,
-                    downloadedFiles = 0,
-                    reusedFiles = 0,
-                    readyToSwap = pendingBundleId(appCtx) != null,
-                )
-            }
-            refreshing = true
-        }
-        try {
 
         val manifest = fetchManifest() ?: run {
+            Log.w(TAG, "manifest unreachable")
             sp.edit().putString(KEY_LAST_ERROR, "manifest_unreachable").apply()
             return RefreshResult(
                 reachable = false,
@@ -306,6 +332,7 @@ object AppPackStore {
         sp.edit().putLong(KEY_LAST_CHECK_MS, now).remove(KEY_LAST_ERROR).apply()
 
         if (isBadBundleId(appCtx, manifest.bundleId)) {
+            Log.w(TAG, "skip bad bundleId=${manifest.bundleId}")
             return RefreshResult(
                 reachable = true,
                 bundleId = manifest.bundleId,
@@ -317,6 +344,7 @@ object AppPackStore {
 
         val currentSnap = activeSnapshot(appCtx)
         if (currentSnap?.manifest?.bundleId == manifest.bundleId) {
+            Log.i(TAG, "up-to-date bundleId=${manifest.bundleId} isHot=${currentSnap.isHotPack}")
             return RefreshResult(
                 reachable = true,
                 bundleId = manifest.bundleId,
@@ -440,6 +468,7 @@ object AppPackStore {
         }.getOrDefault(false)
 
         if (ok) {
+            Log.i(TAG, "staged ${manifest.bundleId} (downloaded=$downloadedCount reused=$reusedCount), committing swap")
             runCatching { commitPendingSwap(appCtx) }
             notifyReadyToSwap(manifest.bundleId)
         }
@@ -450,9 +479,6 @@ object AppPackStore {
             reusedFiles = reusedCount,
             readyToSwap = ok,
         )
-        } finally {
-            synchronized(lock) { refreshing = false }
-        }
     }
 
     /**
@@ -562,28 +588,37 @@ object AppPackStore {
         val snap = activeSnapshot(appCtx)
         val pendingId = pendingBundleId(appCtx)
         val sp = appCtx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val lastMs = sp.getLong(KEY_LAST_CHECK_MS, 0L)
         return JSONObject().apply {
+            put("platform", "android")
+            put("appVersion", BuildConfig.VERSION_NAME)
+            put("versionCode", BuildConfig.VERSION_CODE)
             put("bundleId", snap?.manifest?.bundleId ?: JSONObject.NULL)
             put("activeBundleId", snap?.manifest?.bundleId ?: JSONObject.NULL)
+            put("builtAt", snap?.manifest?.builtAt?.takeIf { it.isNotBlank() } ?: JSONObject.NULL)
             put("builtinId", currentBuiltinId(appCtx))
             put("installedOnBuiltinId", snap?.activeRecord?.installedOnBuiltinId ?: JSONObject.NULL)
             put("activatedAt", snap?.activeRecord?.activatedAt ?: JSONObject.NULL)
             put("pendingBundleId", pendingId ?: JSONObject.NULL)
+            put("readyToSwap", pendingId != null)
             put("hasPendingSwap", pendingId != null)
             put("isHotPack", snap?.isHotPack == true)
-            put("lastCheckedAt", sp.getLong(KEY_LAST_CHECK_MS, 0L))
+            put("lastCheckedAt", if (lastMs > 0L) java.time.Instant.ofEpochMilli(lastMs).toString() else JSONObject.NULL)
             put("lastError", sp.getString(KEY_LAST_ERROR, null) ?: JSONObject.NULL)
         }
     }
 
     private fun fetchManifest(): AppPackManifestRules.PackManifest? {
+        val bust = System.currentTimeMillis() / 1000L
         val candidates = AppPackManifestRules.candidateManifestUrls(
             mediaBase = Endpoints.mediaBase,
             siteBase = Endpoints.siteBase,
         )
         for (raw in candidates) {
+            val sep = if (raw.contains('?')) '&' else '?'
+            val urlWithBust = "$raw${sep}t=$bust"
             val parsed = runCatching {
-                val conn = (URL(raw).openConnection() as HttpURLConnection).apply {
+                val conn = (URL(urlWithBust).openConnection() as HttpURLConnection).apply {
                     connectTimeout = 12_000
                     readTimeout = 12_000
                     useCaches = false

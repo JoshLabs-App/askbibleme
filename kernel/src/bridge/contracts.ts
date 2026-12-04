@@ -167,6 +167,10 @@ export type HapticStyle = "light" | "medium" | "success";
 export interface PackStatus {
   bundleId: string;
   builtAt: string;
+  activatedAt?: string | null;
+  appVersion?: string;
+  versionCode?: number;
+  isHotPack?: boolean;
   pendingBundleId?: string | null;
   readyToSwap: boolean;
   platform: PlatformKind;
@@ -232,7 +236,16 @@ export interface AskBibleBridgeMethodMap {
   };
   "pack.checkNow": {
     args: undefined;
-    result: { hasUpdate: boolean; bundleId: string; pendingBundleId?: string | null };
+    result: {
+      hasUpdate: boolean;
+      bundleId: string;
+      builtAt?: string | null;
+      activatedAt?: string | null;
+      pendingBundleId?: string | null;
+      reachable?: boolean;
+      apkUpdateAvailable?: boolean;
+      apkNewVersion?: string | null;
+    };
   };
   "pack.downloadTranslation": {
     args: { id: string };

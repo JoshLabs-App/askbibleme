@@ -236,7 +236,6 @@ object PackStore {
     fun refreshInstalledPacksInBackground(context: Context, force: Boolean = false) {
         val appContext = context.applicationContext
         thread(name = "packstore-refresh", isDaemon = true) {
-            runCatching { AppPackStore.refreshSync(appContext, force) }
             runCatching { refreshInstalledPacksSync(appContext, force) }
         }
     }

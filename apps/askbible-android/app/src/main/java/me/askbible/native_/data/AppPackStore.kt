@@ -31,6 +31,7 @@ object AppPackStore {
     private const val KEY_LAST_CHECK_MS = "last_check_ms"
     private const val KEY_LAST_ERROR = "last_error"
     private const val KEY_BAD_BUNDLES = "bad_bundle_ids"
+    private const val KEY_LAST_BUILTIN_ID = "last_builtin_id"
     const val CHECK_INTERVAL_MS = 30L * 60L * 1000L
     @Volatile
     private var refreshing = false
@@ -113,12 +114,16 @@ object AppPackStore {
     fun ensureBuiltinFreshness(context: Context): Boolean {
         val appCtx = context.applicationContext
         synchronized(lock) {
+            val currentBuiltin = currentBuiltinId(appCtx)
+            val sp = appCtx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            if (sp.getString(KEY_LAST_BUILTIN_ID, null) != currentBuiltin) {
+                sp.edit().putString(KEY_LAST_BUILTIN_ID, currentBuiltin).remove(KEY_BAD_BUNDLES).apply()
+            }
             val activeFile = activeJsonFile(appCtx)
             if (!activeFile.exists()) return false
             val active = runCatching {
                 AppPackManifestRules.parseActiveJson(activeFile.readText(Charsets.UTF_8))
             }.getOrNull()
-            val currentBuiltin = currentBuiltinId(appCtx)
             if (active == null || AppPackManifestRules.shouldPurgeSandboxForNewBuiltin(active, currentBuiltin)) {
                 deleteRecursively(rootDir(appCtx))
                 cachedSnapshot = null

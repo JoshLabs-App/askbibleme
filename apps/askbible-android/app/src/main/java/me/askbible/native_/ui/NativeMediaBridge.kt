@@ -100,7 +100,7 @@ class NativeMediaBridge(
         const val HOST = "pack.askbible.local"
         const val BASE_ORIGIN = "https://$HOST"
         const val BRIDGE_NAME = "askbibleNativeBridge"
-        const val WATCHDOG_TIMEOUT_MS = 3_000L
+        const val WATCHDOG_TIMEOUT_MS = 12_000L
         private const val TAG_PACK = "AskBiblePack"
         private const val TAG_PLAYBACK = "AskBiblePlayback"
     }

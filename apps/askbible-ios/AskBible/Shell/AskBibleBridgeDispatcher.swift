@@ -142,6 +142,9 @@ final class AskBibleBridgeDispatcher {
             onOpenChapter?(bookId, chapter)
             return ["ok": true, "bookId": bookId, "chapter": chapter]
 
+        case "shell.bootHealthy", "pack.bootHealthy":
+            return ["ok": true]
+
         case "pack.status":
             var dict = AppPackStore.shared.statusDictionary()
             dict["ok"] = true

@@ -20,4 +20,15 @@ if (rootEl) {
       <App />
     </StrictMode>,
   );
+  // 通知原生壳热更包首帧已健康挂载，解除 NativeMediaBridge 看门狗（避免 3s 超时误判回滚并拉黑 bundleId）
+  const reportBootHealthy = () => {
+    const w = window as unknown as {
+      AskBibleBridge?: { call?: (method: string, params?: Record<string, unknown>) => Promise<unknown> };
+    };
+    void w.AskBibleBridge?.call?.("pack.bootHealthy", { mounted: true })?.catch?.(() => {});
+  };
+  requestAnimationFrame(() => {
+    reportBootHealthy();
+    window.setTimeout(reportBootHealthy, 350);
+  });
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
@@ -45,6 +45,10 @@ export function KandaoMapStage({
   });
   const [frameState, setFrameState] = useState<"loading" | "ready" | "offline">("loading");
   const [reloadKey, setReloadKey] = useState(0);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  /** 仅首次挂载或切换语言/reloadKey 时重建 iframe；同页面切换章节走 postMessage 无刷新平滑定位 */
+  const mountedSrcRef = useRef<string | null>(null);
+  const mountedKeyRef = useRef<string>("");
 
   useEffect(() => {
     if (bookId) {
@@ -66,17 +70,39 @@ export function KandaoMapStage({
     };
   }, [fallbackPos.bookId, fallbackPos.chapter, hideTopControls, locale, refSource]);
 
+  const baseMountKey = `${locale}|${hideTopControls ? "1" : "0"}|${refSource}|${reloadKey}`;
+  if (mountedKeyRef.current !== baseMountKey) {
+    mountedKeyRef.current = baseMountKey;
+    mountedSrcRef.current = target.embedUrl;
+  }
+  const iframeSrc = mountedSrcRef.current ?? target.embedUrl;
+
   useEffect(() => {
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       setFrameState("offline");
       return;
     }
-    setFrameState("loading");
+    setFrameState((cur) => (cur === "ready" ? "ready" : "loading"));
     const timer = window.setTimeout(() => {
       setFrameState((cur) => (cur === "loading" ? "offline" : cur));
-    }, 10000);
+    }, 20000);
     return () => window.clearTimeout(timer);
-  }, [target.embedUrl, reloadKey]);
+  }, [iframeSrc, reloadKey]);
+
+  useEffect(() => {
+    if (frameState !== "ready") return;
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    const domain = target.embedUrl.startsWith("https://") ? new URL(target.embedUrl).origin : "https://kd.askbible.me";
+    win.postMessage(
+      {
+        type: "askbible:navigate",
+        bookId: target.book?.kandaoId || target.bookId,
+        chapter: target.chapter,
+      },
+      domain,
+    );
+  }, [frameState, target.book?.kandaoId, target.bookId, target.chapter, target.embedUrl]);
 
   useEffect(() => {
     const onMessage = (ev: MessageEvent) => {
@@ -119,8 +145,9 @@ export function KandaoMapStage({
 
         {frameState !== "offline" ? (
           <iframe
-            key={`${target.embedUrl}-${reloadKey}`}
-            src={target.embedUrl}
+            ref={iframeRef}
+            key={baseMountKey}
+            src={iframeSrc}
             title={pickCopy("看到 · 3D 圣经地图", "SeeBible · 3D Bible Atlas", locale)}
             className="h-full w-full border-0"
             allow="fullscreen; autoplay"
@@ -209,8 +236,9 @@ export function KandaoMapStage({
       <div className="relative h-[68vh] min-h-[440px] w-full overflow-hidden rounded-[var(--ab-radius-card)] border border-[var(--ab-c-tan-200)] bg-[var(--ab-c-ink-900)] shadow-sm dark:border-[var(--ab-c-bark-700)]">
         {frameState !== "offline" ? (
           <iframe
-            key={`${target.embedUrl}-${reloadKey}`}
-            src={target.embedUrl}
+            ref={iframeRef}
+            key={baseMountKey}
+            src={iframeSrc}
             title={pickCopy("看到 · 3D 圣经世界", "SeeBible · 3D Bible Atlas", locale)}
             className="h-full w-full border-0"
             allow="fullscreen; autoplay"

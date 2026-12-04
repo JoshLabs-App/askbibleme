@@ -54,6 +54,30 @@ function snapHeightPx(snap: SheetSnap, availablePx: number): number {
   return Math.max(240, Math.round(availablePx * 0.5));
 }
 
+function resolveInitialTarget(): { bookId: string; chapter: number; shouldRedirectStory: boolean } {
+  if (typeof window !== "undefined") {
+    const sp = new URLSearchParams(window.location.search);
+    const view = sp.get("view");
+    if (view === "story" || view === "panorama") {
+      return { bookId: "GEN", chapter: 1, shouldRedirectStory: true };
+    }
+    const qBook = sp.get("book");
+    const qCh = Number(sp.get("ch") || "1");
+    if (qBook) {
+      return {
+        bookId: qBook.trim().toUpperCase(),
+        chapter: Number.isFinite(qCh) && qCh > 0 ? Math.floor(qCh) : 1,
+        shouldRedirectStory: false,
+      };
+    }
+  }
+  const last = readLastReadPosition();
+  if (last) {
+    return { bookId: last.bookId, chapter: last.chapter, shouldRedirectStory: false };
+  }
+  return { bookId: "GEN", chapter: 1, shouldRedirectStory: false };
+}
+
 /**
  * 专属「地图读经页」（第二栏 `/panorama`）：
  * - 底层为全屏 3D 圣经地图（地图上方无浮动按钮）
@@ -66,9 +90,10 @@ export function BiblePanoramaClient() {
   const { locale } = useLocale();
   const { translation, translationCatalog, translationCatalogReady } = useReadBibleTranslationSettings();
 
+  const [initialResolved] = useState(resolveInitialTarget);
   const [target, setTarget] = useState<{ bookId: string; chapter: number }>({
-    bookId: "GEN",
-    chapter: 1,
+    bookId: initialResolved.bookId,
+    chapter: initialResolved.chapter,
   });
   const [snap, setSnap] = useState<SheetSnap>("half");
   const [dragHeightPx, setDragHeightPx] = useState<number | null>(null);
@@ -90,28 +115,10 @@ export function BiblePanoramaClient() {
   } | null>(null);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const sp = new URLSearchParams(window.location.search);
-      const view = sp.get("view");
-      if (view === "story" || view === "panorama") {
-        router.replace("/read?tab=panorama");
-        return;
-      }
-      const qBook = sp.get("book");
-      const qCh = Number(sp.get("ch") || "1");
-      if (qBook) {
-        setTarget({
-          bookId: qBook.trim().toUpperCase(),
-          chapter: Number.isFinite(qCh) && qCh > 0 ? Math.floor(qCh) : 1,
-        });
-        return;
-      }
+    if (initialResolved.shouldRedirectStory) {
+      router.replace("/read?tab=panorama");
     }
-    const last = readLastReadPosition();
-    if (last) {
-      setTarget({ bookId: last.bookId, chapter: last.chapter });
-    }
-  }, [router]);
+  }, [initialResolved.shouldRedirectStory, router]);
 
   const selectChapter = useCallback(
     (nextBookId: string, nextChapter: number) => {

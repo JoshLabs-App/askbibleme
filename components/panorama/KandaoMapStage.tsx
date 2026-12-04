@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
@@ -28,7 +28,7 @@ function pickCopy(zh: string, en: string, locale: string): string {
   return locale === "zh-TW" ? toZhTwText(zh) : zh;
 }
 
-export function KandaoMapStage({
+export const KandaoMapStage = memo(function KandaoMapStage({
   bookId,
   chapter,
   refSource = "askbible-panorama",
@@ -306,4 +306,4 @@ export function KandaoMapStage({
       </div>
     </div>
   );
-}
+});

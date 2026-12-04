@@ -83,6 +83,21 @@ function resolveInitialTarget(): { bookId: string; chapter: number; shouldRedire
   return { bookId: "GEN", chapter: 1, shouldRedirectStory: false };
 }
 
+function PanoramaAudioProgressBar() {
+  const { effectiveSrc, currentSec, durationSec } = useMusicShellPlayback();
+  const scriptureAudioActive = isCuvChapterAudioEffectiveSrc(effectiveSrc);
+  if (!scriptureAudioActive || durationSec <= 0) return null;
+  const pct = Math.min(100, Math.max(0, (currentSec / durationSec) * 100));
+  return (
+    <div className="h-[2px] w-full shrink-0 bg-[var(--ab-c-tan-200)]/45" aria-hidden>
+      <div
+        className="h-full bg-[var(--ab-c-amber-800)] transition-[width] duration-300"
+        style={{ width: `${pct}%` }}
+      />
+    </div>
+  );
+}
+
 /**
  * 专属「地图读经页」（第二栏 `/panorama`）：
  * - 底层为全屏 3D 圣经地图（地图上方无浮动按钮）
@@ -100,8 +115,6 @@ export function BiblePanoramaClient() {
     playing,
     loading: audioLoading,
     effectiveSrc,
-    currentSec,
-    durationSec,
     playScriptureChapter,
     pauseScripturePlayback,
   } = useMusicShellPlayback();
@@ -163,6 +176,12 @@ export function BiblePanoramaClient() {
     },
     [chapterAudioTranslationId, effectiveSrc, locale, playScriptureChapter, playing, snap],
   );
+
+  const selectChapterRef = useRef(selectChapter);
+  selectChapterRef.current = selectChapter;
+  const stableMapSelectChapter = useCallback((nextBookId: string, nextChapter: number) => {
+    selectChapterRef.current(nextBookId, nextChapter);
+  }, []);
 
   useEffect(() => {
     const onPanoramaSync = (ev: Event) => {
@@ -238,8 +257,6 @@ export function BiblePanoramaClient() {
   const scriptureAudioActive = isCuvChapterAudioEffectiveSrc(effectiveSrc);
   const isAudioPlaying = playing && scriptureAudioActive;
   const isAudioBusy = audioLoading && scriptureAudioActive;
-  const audioProgressPct =
-    scriptureAudioActive && durationSec > 0 ? Math.min(100, Math.max(0, (currentSec / durationSec) * 100)) : 0;
 
   useEffect(() => {
     const tid = chapterAudioTranslationId?.trim();
@@ -379,7 +396,7 @@ export function BiblePanoramaClient() {
         bookId={target.bookId}
         chapter={target.chapter}
         refSource="askbible-panorama"
-        onSelectChapter={selectChapter}
+        onSelectChapter={stableMapSelectChapter}
       />
 
       {/* 拖拽把手期间在地图上盖一层透明拦截，防止 iframe 吞掉指针事件 */}
@@ -449,7 +466,7 @@ export function BiblePanoramaClient() {
               }
               aria-pressed={isAudioPlaying}
               className={[
-                "inline-flex h-9 w-9 items-center justify-center transition active:opacity-45",
+                "inline-flex h-10 w-10 items-center justify-center transition active:opacity-45",
                 isAudioPlaying || isAudioBusy
                   ? "text-[var(--ab-c-amber-800)]"
                   : "text-[var(--ab-c-bark-800)]",
@@ -457,7 +474,7 @@ export function BiblePanoramaClient() {
             >
               <ShellMaterialIcon
                 name={isAudioPlaying ? "pause" : "play"}
-                size={18}
+                size={22}
                 color="currentColor"
               />
             </button>
@@ -467,9 +484,9 @@ export function BiblePanoramaClient() {
               disabled={!prev}
               onClick={() => prev && selectChapter(prev.bookId, prev.chapter)}
               aria-label={pickCopy("上一章", "Previous chapter", locale)}
-              className="inline-flex h-9 w-9 items-center justify-center text-[var(--ab-c-bark-800)] transition active:opacity-45 disabled:opacity-25"
+              className="inline-flex h-10 w-9 items-center justify-center text-[var(--ab-c-bark-800)] transition active:opacity-45 disabled:opacity-25"
             >
-              <ShellMaterialIcon name="chevron-left" size={18} color="currentColor" />
+              <ShellMaterialIcon name="chevron-left" size={22} color="currentColor" />
             </button>
 
             <button
@@ -477,9 +494,9 @@ export function BiblePanoramaClient() {
               disabled={!next}
               onClick={() => next && selectChapter(next.bookId, next.chapter)}
               aria-label={pickCopy("下一章", "Next chapter", locale)}
-              className="inline-flex h-9 w-9 items-center justify-center text-[var(--ab-c-bark-800)] transition active:opacity-45 disabled:opacity-25"
+              className="inline-flex h-10 w-9 items-center justify-center text-[var(--ab-c-bark-800)] transition active:opacity-45 disabled:opacity-25"
             >
-              <ShellMaterialIcon name="chevron-right" size={18} color="currentColor" />
+              <ShellMaterialIcon name="chevron-right" size={22} color="currentColor" />
             </button>
 
             <button
@@ -494,25 +511,18 @@ export function BiblePanoramaClient() {
                     ? pickCopy("恢复一半读经一半地图", "Restore split view", locale)
                     : pickCopy("收起读经面板", "Collapse reader", locale)
               }
-              className="inline-flex h-9 w-9 items-center justify-center text-[var(--ab-c-umber-500)] transition active:opacity-45"
+              className="inline-flex h-10 w-9 items-center justify-center text-[var(--ab-c-umber-500)] transition active:opacity-45"
             >
               <ShellMaterialIcon
                 name={snap === "collapsed" ? "chevron-up" : "chevron-down"}
-                size={18}
+                size={20}
                 color="currentColor"
               />
             </button>
           </div>
         </header>
 
-        {scriptureAudioActive && durationSec > 0 ? (
-          <div className="h-[2px] w-full shrink-0 bg-[var(--ab-c-tan-200)]/45" aria-hidden>
-            <div
-              className="h-full bg-[var(--ab-c-amber-800)] transition-[width] duration-300"
-              style={{ width: `${audioProgressPct}%` }}
-            />
-          </div>
-        ) : null}
+        <PanoramaAudioProgressBar />
 
         {/* 经文滚动阅读区（收起态隐藏内容，避免误触） */}
         {snap !== "collapsed" ? (

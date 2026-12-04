@@ -347,6 +347,7 @@ export function useMusicShellScriptureAndEnded({
       bookName?: string;
       translationId?: string;
       startAtSec?: number;
+      stayInPlace?: boolean;
     }) => {
       flushSync(() => {
         setShellAudioHomePrimed(true);
@@ -415,7 +416,12 @@ export function useMusicShellScriptureAndEnded({
           .catch(() => {});
       };
       const route = parseReadChapterPath(pathname);
-      if (!route || route.bookId !== bookId || route.chapter !== chapter) {
+      const stayInPlace =
+        Boolean(target.stayInPlace) ||
+        pathname === "/panorama" ||
+        pathname.startsWith("/panorama/") ||
+        pathname === "/journey";
+      if (!stayInPlace && (!route || route.bookId !== bookId || route.chapter !== chapter)) {
         const planQuery = readPlanFlowActive() ? "?planFlow=1" : "";
         router.push(`/read/${bookId}/${chapter}${planQuery}`);
       }

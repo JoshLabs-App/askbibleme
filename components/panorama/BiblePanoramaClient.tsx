@@ -236,6 +236,7 @@ export function BiblePanoramaClient() {
       chapter: target.chapter,
       bookName: displayBookName,
       translationId: chapterAudioTranslationId?.trim() || "cuv-simp",
+      stayInPlace: true,
     });
   }, [
     chapterAudioTranslationId,

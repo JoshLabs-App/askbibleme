@@ -48,6 +48,8 @@ export type MusicShellPlaybackValue = {
     bookName?: string;
     translationId?: string;
     startAtSec?: number;
+    /** 为 true 时就地开播而不跳转离开当前页（如地图读经页） */
+    stayInPlace?: boolean;
   }) => Promise<void>;
   /** 下一章（经朗读） */
   skipScriptureNext: () => Promise<void>;

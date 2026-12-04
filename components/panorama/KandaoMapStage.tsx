@@ -19,6 +19,7 @@ type Props = {
   refSource?: string;
   fullScreen?: boolean;
   hideTopControls?: boolean;
+  seamlessRead?: boolean;
   onSelectChapter?: (bookId: string, chapter: number) => void;
   onSwitchToPanorama?: () => void;
 };
@@ -34,6 +35,7 @@ export const KandaoMapStage = memo(function KandaoMapStage({
   refSource = "askbible-panorama",
   fullScreen = false,
   hideTopControls = false,
+  seamlessRead = false,
   onSelectChapter,
   onSwitchToPanorama,
 }: Props) {
@@ -64,14 +66,18 @@ export const KandaoMapStage = memo(function KandaoMapStage({
 
   const target = useMemo(() => {
     const resolved = resolveKandaoTarget(fallbackPos.bookId, fallbackPos.chapter, locale, refSource);
-    if (!hideTopControls) return resolved;
+    let url = resolved.embedUrl;
+    if (hideTopControls) url += "&hud=0";
+    if (seamlessRead) {
+      url = url.replace("&audio=muted", "") + "&seamless=1";
+    }
     return {
       ...resolved,
-      embedUrl: `${resolved.embedUrl}&hud=0`,
+      embedUrl: url,
     };
-  }, [fallbackPos.bookId, fallbackPos.chapter, hideTopControls, locale, refSource]);
+  }, [fallbackPos.bookId, fallbackPos.chapter, hideTopControls, locale, refSource, seamlessRead]);
 
-  const baseMountKey = `${locale}|${hideTopControls ? "1" : "0"}|${refSource}|${reloadKey}`;
+  const baseMountKey = `${locale}|${hideTopControls ? "1" : "0"}|${seamlessRead ? "1" : "0"}|${refSource}|${reloadKey}`;
   if (mountedKeyRef.current !== baseMountKey) {
     mountedKeyRef.current = baseMountKey;
     mountedSrcRef.current = target.embedUrl;
@@ -128,7 +134,12 @@ export const KandaoMapStage = memo(function KandaoMapStage({
 
   if (fullScreen) {
     return (
-      <div className="fixed inset-0 z-10 h-[100dvh] w-full overflow-hidden bg-[var(--ab-c-ink-900)]">
+      <div
+        className={[
+          "fixed inset-x-0 top-0 z-10 w-full overflow-hidden bg-[var(--ab-c-ink-900)]",
+          seamlessRead ? "bottom-[var(--shell-bottom-dock-clearance,0px)]" : "bottom-0 h-[100dvh]",
+        ].join(" ")}
+      >
         {!hideTopControls ? (
           <div className="pointer-events-none fixed right-3 top-[calc(env(safe-area-inset-top,0px)+12px)] z-30 flex max-w-[calc(100vw-88px)] items-center gap-2">
             <div className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-full border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.94] py-1.5 pl-3 pr-1.5 shadow-sm dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.94]">

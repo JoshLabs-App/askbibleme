@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo } from "react";
 import { AchievementFeedbackLayer } from "@/components/achievements/AchievementFeedbackLayer";
 import { AppImmersiveProvider } from "@/components/app-shell/AppImmersiveProvider";
 import { AskBibleAgentBridge } from "@/components/app-shell/AskBibleAgentBridge";
+import { TvAutoMode } from "@/components/app-shell/TvAutoMode";
 import { AskbibleUserProvider } from "@/components/auth/AskbibleUserProvider";
 import { CuvChapterAudioVoiceProvider } from "@/components/bible/CuvChapterAudioVoiceContext";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
@@ -336,6 +337,7 @@ export function App() {
                   </Suspense>
                   <EndpointsBoot />
                   <AskBibleAgentBridge />
+                  {!isNativeShell() && <TvAutoMode />}
                 </MediaPlaybackCoordinatorProvider>
               </MusicShellPlaybackProvider>
             </CuvChapterAudioVoiceProvider>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SiteHome } from "@/components/site/SiteHome";
 import { ASKBIBLE_PRODUCT_NAME, ASKBIBLE_PRODUCT_URL } from "@/lib/askbible-product-name";
+import { TV_BROWSER_UA_RE } from "@/lib/dom/is-tv-browser";
 import { WEB_APP_HOME_PATH } from "@/lib/web-app-home-path";
 
 /**
@@ -35,6 +36,10 @@ export const metadata: Metadata = {
 const STANDALONE_TO_WEB_APP_SCRIPT = `
 (function () {
   try {
+    if (new RegExp(${JSON.stringify(TV_BROWSER_UA_RE.source)}, "i").test(navigator.userAgent)) {
+      window.location.replace("/tv");
+      return;
+    }
     var m = window.matchMedia;
     var standalone =
       (m && (m("(display-mode: standalone)").matches || m("(display-mode: fullscreen)").matches)) ||

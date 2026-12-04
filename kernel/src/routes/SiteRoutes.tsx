@@ -6,14 +6,22 @@ import { TvScreen } from "@/components/tvscreen/TvScreen";
 import LoginPage from "@/app/(narrow-auth)/login/page";
 import type { AppLocale } from "@/lib/i18n/config";
 import type { HomeVerseEntry } from "@/lib/i18n/home-verses";
+import { isTvBrowser } from "@/lib/dom/is-tv-browser";
 import { WEB_APP_HOME_PATH } from "@/lib/web-app-home-path";
 import "@/app/(app-shell)/narrow-parchment.css";
+import { isNativeShell } from "../bridge/platform-adapter";
 import bootstrapShell from "../generated/bootstrap-shell.json";
 import { navigateSpa } from "../shims/next-navigation";
 
 export function SiteHomeRoute() {
+  const isTv = !isNativeShell() && isTvBrowser();
+
   useEffect(() => {
     try {
+      if (isTv) {
+        navigateSpa("/tv", { replace: true });
+        return;
+      }
       const m = window.matchMedia;
       const standalone =
         Boolean(m && (m("(display-mode: standalone)").matches || m("(display-mode: fullscreen)").matches)) ||
@@ -24,7 +32,9 @@ export function SiteHomeRoute() {
     } catch {
       // Ignore
     }
-  }, []);
+  }, [isTv]);
+
+  if (isTv) return null;
 
   return <SiteHome />;
 }

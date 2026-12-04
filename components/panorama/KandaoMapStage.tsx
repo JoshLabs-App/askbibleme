@@ -49,6 +49,7 @@ export function KandaoMapStage({
   /** 仅首次挂载或切换语言/reloadKey 时重建 iframe；同页面切换章节走 postMessage 无刷新平滑定位 */
   const mountedSrcRef = useRef<string | null>(null);
   const mountedKeyRef = useRef<string>("");
+  const lastNavigatedRef = useRef<string>("");
 
   useEffect(() => {
     if (bookId) {
@@ -74,6 +75,7 @@ export function KandaoMapStage({
   if (mountedKeyRef.current !== baseMountKey) {
     mountedKeyRef.current = baseMountKey;
     mountedSrcRef.current = target.embedUrl;
+    lastNavigatedRef.current = `${target.book?.kandaoId || target.bookId}|${target.chapter}`;
   }
   const iframeSrc = mountedSrcRef.current ?? target.embedUrl;
 
@@ -91,6 +93,9 @@ export function KandaoMapStage({
 
   useEffect(() => {
     if (frameState !== "ready") return;
+    const navKey = `${target.book?.kandaoId || target.bookId}|${target.chapter}`;
+    if (lastNavigatedRef.current === navKey) return;
+    lastNavigatedRef.current = navKey;
     const win = iframeRef.current?.contentWindow;
     if (!win) return;
     const domain = target.embedUrl.startsWith("https://") ? new URL(target.embedUrl).origin : "https://kd.askbible.me";

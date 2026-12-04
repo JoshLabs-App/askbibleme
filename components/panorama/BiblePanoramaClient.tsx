@@ -330,29 +330,29 @@ export function BiblePanoramaClient() {
           <span className="h-1 w-9 rounded-full bg-[var(--ab-c-tan-200)]" aria-hidden />
         </div>
 
-        {/* 紧凑控制栏：书卷·章切换 + 上/下章 + 面板大小调节 */}
-        <header className="flex shrink-0 items-center justify-between gap-1.5 border-b border-[var(--ab-c-tan-200)] px-3 pb-2.5">
-          <div className="flex min-w-0 items-center gap-1">
+        {/* iPhone 原生 Sheet 风格顶栏：零圆圈边框，左侧无框标题选择器 + 右侧无框纯图标 */}
+        <header className="flex shrink-0 items-center justify-between gap-2 px-4 pb-2">
+          <button
+            type="button"
+            onClick={() => setCatalogOpen(true)}
+            aria-label={pickCopy("切换书卷与章", "Switch book and chapter", locale)}
+            className="inline-flex min-w-0 items-center gap-1 py-1 text-left text-[17px] font-semibold tracking-tight text-[var(--ab-c-bark-800)] transition active:opacity-50"
+          >
+            <span className="truncate">
+              {displayBookName} {chapterLabel}
+            </span>
+            <ShellMaterialIcon name="chevron-down" size={14} color="currentColor" className="shrink-0 opacity-65" />
+          </button>
+
+          <div className="flex shrink-0 items-center">
             <button
               type="button"
               disabled={!prev}
               onClick={() => prev && selectChapter(prev.bookId, prev.chapter)}
               aria-label={pickCopy("上一章", "Previous chapter", locale)}
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--ab-c-tan-200)] bg-[var(--ab-c-cream-200)] text-[var(--ab-c-bark-800)] transition hover:opacity-90 disabled:opacity-35"
+              className="inline-flex h-9 w-9 items-center justify-center text-[var(--ab-c-bark-800)] transition active:opacity-45 disabled:opacity-25"
             >
-              <ShellMaterialIcon name="chevron-left" size={15} color="currentColor" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setCatalogOpen(true)}
-              aria-label={pickCopy("切换书卷与章", "Switch book and chapter", locale)}
-              className="inline-flex min-w-0 items-center gap-1 rounded-full border border-[var(--ab-c-tan-200)] bg-[var(--ab-c-cream-200)] px-2.5 py-1 text-[13px] font-semibold text-[var(--ab-c-bark-800)] transition hover:opacity-90"
-            >
-              <span className="truncate">
-                {displayBookName} {chapterLabel}
-              </span>
-              <ShellMaterialIcon name="chevron-down" size={14} color="currentColor" className="shrink-0 opacity-75" />
+              <ShellMaterialIcon name="chevron-left" size={18} color="currentColor" />
             </button>
 
             <button
@@ -360,42 +360,31 @@ export function BiblePanoramaClient() {
               disabled={!next}
               onClick={() => next && selectChapter(next.bookId, next.chapter)}
               aria-label={pickCopy("下一章", "Next chapter", locale)}
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--ab-c-tan-200)] bg-[var(--ab-c-cream-200)] text-[var(--ab-c-bark-800)] transition hover:opacity-90 disabled:opacity-35"
+              className="inline-flex h-9 w-9 items-center justify-center text-[var(--ab-c-bark-800)] transition active:opacity-45 disabled:opacity-25"
             >
-              <ShellMaterialIcon name="chevron-right" size={15} color="currentColor" />
+              <ShellMaterialIcon name="chevron-right" size={18} color="currentColor" />
             </button>
-          </div>
 
-          <div className="flex shrink-0 items-center gap-1">
-            {snap === "half" ? (
-              <button
-                type="button"
-                onClick={() => setSnap("collapsed")}
-                aria-label={pickCopy("收起读经面板", "Collapse reader", locale)}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[var(--ab-c-tan-200)] bg-transparent text-[var(--ab-c-umber-500)] transition hover:bg-[var(--ab-c-cream-200)] hover:text-[var(--ab-c-bark-800)]"
-              >
-                <ShellMaterialIcon name="chevron-down" size={15} color="currentColor" />
-              </button>
-            ) : null}
-            {snap === "expanded" ? (
-              <button
-                type="button"
-                onClick={() => setSnap("half")}
-                aria-label={pickCopy("恢复一半读经一半地图", "Restore split view", locale)}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[var(--ab-c-tan-200)] bg-transparent text-[var(--ab-c-umber-500)] transition hover:bg-[var(--ab-c-cream-200)] hover:text-[var(--ab-c-bark-800)]"
-              >
-                <ShellMaterialIcon name="chevron-down" size={15} color="currentColor" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setSnap(snap === "collapsed" ? "half" : "expanded")}
-                aria-label={pickCopy("展开读经面板", "Expand reader", locale)}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[var(--ab-c-tan-200)] bg-transparent text-[var(--ab-c-umber-500)] transition hover:bg-[var(--ab-c-cream-200)] hover:text-[var(--ab-c-bark-800)]"
-              >
-                <ShellMaterialIcon name="chevron-up" size={15} color="currentColor" />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() =>
+                setSnap((cur) => (cur === "collapsed" ? "half" : cur === "half" ? "collapsed" : "half"))
+              }
+              aria-label={
+                snap === "collapsed"
+                  ? pickCopy("展开读经面板", "Expand reader", locale)
+                  : snap === "expanded"
+                    ? pickCopy("恢复一半读经一半地图", "Restore split view", locale)
+                    : pickCopy("收起读经面板", "Collapse reader", locale)
+              }
+              className="inline-flex h-9 w-9 items-center justify-center text-[var(--ab-c-umber-500)] transition active:opacity-45"
+            >
+              <ShellMaterialIcon
+                name={snap === "collapsed" ? "chevron-up" : "chevron-down"}
+                size={18}
+                color="currentColor"
+              />
+            </button>
           </div>
         </header>
 
@@ -403,20 +392,12 @@ export function BiblePanoramaClient() {
         {snap !== "collapsed" ? (
           <div
             ref={scrollRef}
-            className="read-bible-typography min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6"
+            className="read-bible-typography min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-4 sm:px-6"
           >
             <div className="mx-auto max-w-[680px]">
-              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-                <h1 className="read-chapter-title !m-0">
-                  {displayBookName}{" "}
-                  <span className="read-chapter-title-chapter tabular-nums">
-                    {chapterLabel}
-                  </span>
-                </h1>
-                <span className="text-[12px] text-[var(--ab-c-umber-500)]">
-                  {kandaoTarget.subtitle}
-                </span>
-              </div>
+              <p className="m-0 mb-3 text-[12.5px] text-[var(--ab-c-umber-500)]">
+                {kandaoTarget.subtitle}
+              </p>
 
               {loaded?.data.fallbackFrom ? (
                 <p className="read-chapter-fallback-notice mb-3" role="status">

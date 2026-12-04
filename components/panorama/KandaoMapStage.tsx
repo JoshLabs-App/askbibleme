@@ -180,7 +180,16 @@ export const KandaoMapStage = memo(function KandaoMapStage({
   useEffect(() => {
     const onMessage = (ev: MessageEvent) => {
       if (!isKandaoMessageOrigin(ev.origin)) return;
-      const raw = ev.data as { type?: string; bookId?: string; chapter?: number } | null;
+      const raw = ev.data as { type?: string; bookId?: string; chapter?: number; tone?: string } | null;
+      if (raw?.type === "kandao:stage-tone") {
+        const root = document.documentElement;
+        if (raw.tone === "cosmic") {
+          root.setAttribute("data-shell-bottom-tone", "cosmic");
+        } else {
+          root.removeAttribute("data-shell-bottom-tone");
+        }
+        return;
+      }
       if (raw?.type === "kandao:chapter-completed" && typeof raw.bookId === "string" && typeof raw.chapter === "number") {
         const bid = raw.bookId.trim().toUpperCase();
         const ch = Math.floor(raw.chapter);
@@ -201,7 +210,10 @@ export const KandaoMapStage = memo(function KandaoMapStage({
       router.push(`/read/${encodeURIComponent(parsed.bookId)}/${parsed.chapter}`);
     };
     window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
+    return () => {
+      window.removeEventListener("message", onMessage);
+      document.documentElement.removeAttribute("data-shell-bottom-tone");
+    };
   }, [onSelectChapter, router]);
 
   const externalUrl = `https://kd.askbible.me/?book=${encodeURIComponent(target.book?.kandaoId || target.bookId)}&ch=${target.chapter}&ref=${encodeURIComponent(refSource)}`;

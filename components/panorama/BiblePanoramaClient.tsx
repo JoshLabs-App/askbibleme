@@ -367,7 +367,7 @@ export function BiblePanoramaClient() {
           </div>
 
           <div className="flex shrink-0 items-center gap-1">
-            {snap !== "collapsed" ? (
+            {snap === "half" ? (
               <button
                 type="button"
                 onClick={() => setSnap("collapsed")}
@@ -377,16 +377,7 @@ export function BiblePanoramaClient() {
                 <ShellMaterialIcon name="chevron-down" size={15} color="currentColor" />
               </button>
             ) : null}
-            {snap !== "expanded" ? (
-              <button
-                type="button"
-                onClick={() => setSnap(snap === "collapsed" ? "half" : "expanded")}
-                aria-label={pickCopy("展开读经面板", "Expand reader", locale)}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[var(--ab-c-tan-200)] bg-transparent text-[var(--ab-c-umber-500)] transition hover:bg-[var(--ab-c-cream-200)] hover:text-[var(--ab-c-bark-800)]"
-              >
-                <ShellMaterialIcon name="chevron-up" size={15} color="currentColor" />
-              </button>
-            ) : (
+            {snap === "expanded" ? (
               <button
                 type="button"
                 onClick={() => setSnap("half")}
@@ -394,6 +385,15 @@ export function BiblePanoramaClient() {
                 className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[var(--ab-c-tan-200)] bg-transparent text-[var(--ab-c-umber-500)] transition hover:bg-[var(--ab-c-cream-200)] hover:text-[var(--ab-c-bark-800)]"
               >
                 <ShellMaterialIcon name="chevron-down" size={15} color="currentColor" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setSnap(snap === "collapsed" ? "half" : "expanded")}
+                aria-label={pickCopy("展开读经面板", "Expand reader", locale)}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[var(--ab-c-tan-200)] bg-transparent text-[var(--ab-c-umber-500)] transition hover:bg-[var(--ab-c-cream-200)] hover:text-[var(--ab-c-bark-800)]"
+              >
+                <ShellMaterialIcon name="chevron-up" size={15} color="currentColor" />
               </button>
             )}
           </div>

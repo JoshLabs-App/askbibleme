@@ -57,10 +57,14 @@ export function KandaoMapStage({
     }
   }, [bookId, chapter]);
 
-  const target = useMemo(
-    () => resolveKandaoTarget(fallbackPos.bookId, fallbackPos.chapter, locale, refSource),
-    [fallbackPos.bookId, fallbackPos.chapter, locale, refSource],
-  );
+  const target = useMemo(() => {
+    const resolved = resolveKandaoTarget(fallbackPos.bookId, fallbackPos.chapter, locale, refSource);
+    if (!hideTopControls) return resolved;
+    return {
+      ...resolved,
+      embedUrl: `${resolved.embedUrl}&hud=0`,
+    };
+  }, [fallbackPos.bookId, fallbackPos.chapter, hideTopControls, locale, refSource]);
 
   useEffect(() => {
     if (typeof navigator !== "undefined" && navigator.onLine === false) {

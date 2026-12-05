@@ -490,6 +490,15 @@ export default {
       const assetRes = await env.ASSETS.fetch(request);
       if (!assetRes.ok) return assetRes;
 
+      if (pathname.startsWith("/v3/app-pack/") && pathname.endsWith(".html")) {
+        const headers = new Headers(assetRes.headers);
+        headers.set("Content-Type", "application/octet-stream");
+        headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+        return new Response(request.method === "HEAD" ? null : assetRes.body, {
+          status: assetRes.status,
+          headers,
+        });
+      }
       if (pathname.startsWith("/assets/") || pathname.startsWith("/v3/app-pack/assets/")) {
         return withCacheControl(assetRes, "public, max-age=31536000, immutable");
       }

@@ -1,4 +1,5 @@
 import { PRODUCT_NAME, resolveRouteMeta } from "./route-meta.js";
+import { injectFirstPaintSnapshot } from "./first-paint-snapshot.js";
 import {
   DEFAULT_TRANSLATION_ID,
   PRODUCT_ORIGIN,
@@ -515,7 +516,8 @@ export default {
     }
 
     const rawHtml = await indexRes.text();
-    const html = injectPageMeta(rawHtml, resolveRouteMeta(pathname), pathname, publicOrigin);
+    let html = injectPageMeta(rawHtml, resolveRouteMeta(pathname), pathname, publicOrigin);
+    if (request.method === "GET") html = await injectFirstPaintSnapshot(html, pathname, env, url.origin);
     return new Response(request.method === "HEAD" ? null : html, {
       status: 200,
       headers: {

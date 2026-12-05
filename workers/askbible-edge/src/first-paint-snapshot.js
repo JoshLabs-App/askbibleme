@@ -1,0 +1,62 @@
+// D-305 冷开首屏快照：把发布时预渲染的真实 DOM（tools/prerender-snapshots.mjs → /_snap/*.json）写进 HTML，
+// 章页按地址填本章经文。快照放在 #root 前、盖在最上层；真实页面出现同一元素后撤掉（最长 15 秒）。
+// 用户选了别的语言 / 译本、或在原生壳里时，内联脚本当场撤掉快照，不会闪错内容。
+import { resolveBook } from "../../../lib/ai/askbible-ai-catalog.mjs";
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+function pickSnapshot(pathname) {
+  if (pathname === "/") return { key: "home" };
+  if (pathname === "/explore/figures" || pathname === "/explore/figures/") return { key: "figures" };
+  const m = /^\/read\/([A-Za-z0-9]{3})\/(\d+)\/?$/.exec(pathname);
+  if (m) {
+    const book = resolveBook(m[1]);
+    const ch = Number(m[2]);
+    if (book && ch >= 1 && ch <= book.chapters) return { key: "read", book, ch };
+  }
+  return null;
+}
+
+async function loadJson(env, origin, path) {
+  const res = await env.ASSETS.fetch(new Request(`${origin}${path}`));
+  if (!res.ok) return null;
+  return res.json().catch(() => null);
+}
+
+function versesHtml(raw) {
+  const spans = raw.map((e, i) => {
+    const t = Array.isArray(e) ? e[1] : typeof e === "object" && e ? e.t ?? e.text : e;
+    const n = Array.isArray(e) ? e[0] : (e && (e.v ?? e.verse)) || i + 1;
+    return `<span data-verse="${n}" class="read-chapter-verse-inline-chunk"><sup class="read-chapter-verse-inline-num">${n}</sup><span>${esc(t || "")}</span> </span>`;
+  });
+  return `<p class="read-chapter-verse-paragraph-flow">${spans.join("")}</p>`;
+}
+
+export async function injectFirstPaintSnapshot(html, pathname, env, origin) {
+  try {
+    const pick = pickSnapshot(pathname);
+    if (!pick || !html.includes('<div id="root"></div>')) return html;
+    const snap = await loadJson(env, origin, `/_snap/${pick.key}.json`);
+    if (!snap?.html) return html;
+    let body = snap.html;
+    let guard = "";
+    if (pick.key === "read") {
+      const doc = await loadJson(env, origin, `/scripture/cuv-simp/${pick.book.id}.json`);
+      const raw = doc?.c?.[String(pick.ch)];
+      if (!Array.isArray(raw) || !raw.length) return html;
+      body = body
+        .replace("@@VERSES@@", versesHtml(raw))
+        .replaceAll("@@BOOK@@", esc(pick.book.zh))
+        .replaceAll("@@BID@@", pick.book.id)
+        .replaceAll("@@CH@@", String(pick.ch));
+      guard = '||(T&&!/cuv-simp/.test(T))';
+    }
+    const links = snap.css.map((h) => `<link rel="stylesheet" href="${esc(h)}">`).join("");
+    const ready = JSON.stringify(`#root ${snap.ready}`);
+    const script = `<script>(function(){var s=document.getElementById("ab-snap");if(!s)return;function off(){if(s&&s.parentNode){s.parentNode.removeChild(s);s=null}}try{var L=localStorage.getItem("selah-locale-v1"),T=localStorage.getItem("selah_read_bible_translation_v1");if(("AskBibleBridge" in window)||(L&&!/zh-CN/.test(L))${guard}){off();return}}catch(e){}var k=setInterval(function(){if(!s||document.querySelector(${ready})){clearInterval(k);requestAnimationFrame(off)}},50);setTimeout(function(){clearInterval(k);off()},15000)})();</script>`;
+    const wrap = `<div id="ab-snap" class="${esc(snap.bodyClass || "")}" style="position:fixed;inset:0;z-index:2147483000;overflow:auto;background:#ECD9B9">${body}</div>${script}`;
+    return html.replace("</head>", `${links}</head>`).replace('<div id="root"></div>', `${wrap}<div id="root"></div>`);
+  } catch {
+    return html;
+  }
+}

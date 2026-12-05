@@ -77,6 +77,10 @@ export function deferShellForEarlyMap(html, pathname) {
   // 主样式表会挡住 body 里起地图 iframe 的内联脚本（脚本要等前面的样式表）：地图页改为不挡，外壳执行前早已下完
   out = out.replace(/<link rel="stylesheet" crossorigin href="(\/assets\/index-[\w-]+\.css)">/, '<link rel="stylesheet" crossorigin href="$1" media="print" onload="this.media=\'all\'">');
   for (const h of pre) out = out.replace(`<link rel="modulepreload" crossorigin href="${h}">`, "");
-  const loader = `<script>(function(){var M=${JSON.stringify(mod[1])},P=${JSON.stringify(pre)},done=0;function boot(){if(done)return;done=1;P.forEach(function(h){var l=document.createElement("link");l.rel="modulepreload";l.crossOrigin="";l.href=h;document.head.appendChild(l)});var s=document.createElement("script");s.type="module";s.crossOrigin="";s.src=M;document.head.appendChild(s)}var f=document.getElementById("ab-kd-early");if(!f||f.hasAttribute("data-loaded"))return boot();f.addEventListener("ab-ready",boot);setTimeout(boot,3500)})();</script>`;
+  // 按地址预拉路由代码块的脚本（routePreloadPlugin）也挪到地图就绪后再跑
+  const rp = /<script>(\(function\(\)\{try\{if\("AskBibleBridge" in window\)return;var t=\[\["\^\/read"[\s\S]*?)<\/script>/.exec(out);
+  const routePreload = rp ? rp[1] : "";
+  if (rp) out = out.replace(rp[0], "");
+  const loader = `<script>(function(){var M=${JSON.stringify(mod[1])},P=${JSON.stringify(pre)},R=${JSON.stringify(routePreload).replace(/</g, "\\u003c")},done=0;function boot(){if(done)return;done=1;if(R){var r=document.createElement("script");r.textContent=R;document.head.appendChild(r)}P.forEach(function(h){var l=document.createElement("link");l.rel="modulepreload";l.crossOrigin="";l.href=h;document.head.appendChild(l)});var s=document.createElement("script");s.type="module";s.crossOrigin="";s.src=M;document.head.appendChild(s)}var f=document.getElementById("ab-kd-early");if(!f||f.hasAttribute("data-loaded"))return boot();f.addEventListener("ab-ready",boot);setTimeout(boot,3500)})();</script>`;
   return out.replace("</body>", `${loader}</body>`);
 }

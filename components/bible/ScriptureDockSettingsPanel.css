@@ -1,14 +1,16 @@
-/* 目录抽屉顶部播放设置（A 稿：倍速 / 重复 / 地图字幕），只用令牌色 */
-.dock-settings { padding: 0.25rem 1rem 0.5rem; border-bottom: 1px solid rgb(var(--ab-c-umber-500-rgb) / 0.18); }
-.dock-settings__row { padding: 0.3rem 0; }
-.dock-settings__row--inline { display: flex; align-items: center; justify-content: space-between; }
-.dock-settings__label { display: block; font-size: 13px; font-weight: 500; color: var(--ab-ink-secondary); margin-bottom: 0.25rem; }
-.dock-settings__row--inline .dock-settings__label { margin-bottom: 0; }
-.dock-settings__seg { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--ab-c-cream-200); }
-.dock-settings__opt { flex: 1; min-height: 32px; border: 0; border-radius: 8px; background: transparent; font-size: 13px; font-weight: 500; color: var(--ab-c-bark-800); }
-.dock-settings__opt--on { background: var(--ab-c-paper-50); box-shadow: 0 1px 3px rgb(var(--ab-c-ink-900-rgb) / 0.14); font-weight: 600; }
-.dock-settings__switch { position: relative; width: 44px; height: 26px; border: 0; border-radius: 13px; background: var(--ab-c-tan-200); transition: background 0.15s; }
-.dock-settings__switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--ab-c-paper-50); transition: transform 0.15s; }
-.dock-settings__switch--on { background: var(--ab-c-amber-300); }
-.dock-settings__switch--on::after { transform: translateX(18px); }
+/* 播放坞「⋯」小浮卡（D-322），只用令牌色 */
+.dock-settings-pop {
+  position: absolute; right: 0.5rem; bottom: calc(100% + 8px); z-index: 5;
+  width: 13.5rem; padding: 0.25rem 0.75rem; border-radius: 14px;
+  background: var(--ab-c-paper-50);
+  box-shadow: 0 6px 20px rgb(var(--ab-c-ink-900-rgb) / 0.2);
+}
+.dock-settings-pop__row {
+  display: flex; width: 100%; min-height: 40px; align-items: center; justify-content: space-between;
+  border: 0; border-bottom: 1px solid rgb(var(--ab-c-umber-500-rgb) / 0.14); background: transparent;
+  font-size: 14px; color: var(--ab-c-bark-800);
+}
+.dock-settings-pop__row:last-child { border-bottom: 0; }
+.dock-settings-pop__row b { font-weight: 600; color: var(--ab-ink-secondary); }
+.dock-settings-pop__row b.dock-settings-pop__val--on { color: var(--ab-c-amber-800); }
 .read-scripture-dock__dirty { display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: var(--ab-logo-gold); vertical-align: middle; }

@@ -6,7 +6,8 @@ import { useCuvChapterAudioVoice } from "@/components/bible/CuvChapterAudioVoice
 import { ReadScripturePlaybackDock } from "@/components/bible/ReadScripturePlaybackDock";
 import { ScriptureDockNowPlaying } from "@/components/bible/ScriptureDockNowPlaying";
 import { ReadChapterCatalogQuickPicker } from "@/components/bible/ReadChapterCatalogQuickPicker";
-import { ScriptureDockSettingsPanel, useDockSettingsDirty } from "@/components/bible/ScriptureDockSettingsPanel";
+import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
+import { ScriptureDockSettingsPopover, useDockSettingsDirty } from "@/components/bible/ScriptureDockSettingsPanel";
 import { useDockCaptionPref } from "@/hooks/useDockCaptionPref";
 import { useShellScriptureNowPlaying } from "@/hooks/useShellScriptureNowPlaying";
 import { useReadBibleTranslationSettings } from "@/components/bible/ReadBibleTypographyProvider";
@@ -125,6 +126,8 @@ export function ReadScriptureAudioDockStrip({ placement }: Props) {
   }, [skipScripturePrev]);
 
   const [catalogOpen, setCatalogOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const closeSettings = useCallback(() => setSettingsOpen(false), []);
   const [captionOn] = useDockCaptionPref();
   const dirty = useDockSettingsDirty();
   const now = useShellScriptureNowPlaying({ translationId: chapterAudioTranslationId, needText: false });
@@ -168,8 +171,22 @@ export function ReadScriptureAudioDockStrip({ placement }: Props) {
             open={catalogOpen}
             onOpenChange={setCatalogOpen}
             onSelectChapter={onChapterPage ? undefined : onPickOnMap}
-            topSlot={<ScriptureDockSettingsPanel />}
           />
+        </>
+      }
+      trailing={
+        <>
+          <button
+            type="button"
+            data-dock-settings-toggle
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--ab-ink)] outline-none transition active:scale-95 focus-visible:ring-2 focus-visible:ring-amber-700/50"
+            aria-label="播放设置"
+            aria-expanded={settingsOpen}
+            onClick={() => setSettingsOpen((v) => !v)}
+          >
+            <ShellMaterialIcon name="tune" size={24} color="currentColor" />
+          </button>
+          {settingsOpen ? <ScriptureDockSettingsPopover onClose={closeSettings} /> : null}
         </>
       }
     />

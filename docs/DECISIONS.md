@@ -1969,3 +1969,8 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
 - 决定：JOSHUA 选 A 稿（三行紧凑）。网页读经坞（`ReadScriptureAudioDockStrip` → `ReadScripturePlaybackDock` 新参数 `onOpenCatalog` / `onPrev`）传输行改为「目录 | 上一章 · 播放 · 下一章」，坞上倍速、循环两格移走；左键打开共用目录 `ReadChapterCatalogQuickPicker`（新 `topSlot` 插槽），顶部放 `ScriptureDockSettingsPanel`：倍速分段（0.75/1.0/1.25/1.5/2）、重复分段（不重复/本章/本卷）、地图字幕开关（默认开，`hooks/useDockCaptionPref.ts`，localStorage）。任一项非默认时坞顶行亮小金点。地图等非章页在抽屉里选章就地播，不跳页。
 - 为什么：D-320 定的方案 B，准则 A+ 只复用现有坞和目录组件。计划播放页（`ReadPlanPlayClient`）与灵修仍用旧布局，未传 `onOpenCatalog`。
 - **日期**：2026-12-05
+
+## D-322 播放设置与目录分开：坞右侧「调节」图标弹小浮卡，目录抽屉只放目录（2026-12-05，部分取代 D-321）
+- 决定：JOSHUA「不想这个设置播放占用这么多章节选择的地方……极简，或者分开」，选 A。坞传输行「目录 | 上一章 · 播放 · 下一章 | 调节」；右键弹 `ScriptureDockSettingsPopover`（坞上方小卡片，三行：倍速 / 重复 / 地图字幕，点一行轮换值，非默认值金色，点别处或 Esc 关）。目录抽屉撤掉 D-321 加的顶部三行与 `topSlot`。小金点、字幕开关存储不变。
+- 为什么：选章是高频动作，不能被设置挤占；设置就在播放的地方，用到时才出现（准则 H）。图标用现成 `tune`（没有 more-horiz 字形）。
+- **日期**：2026-12-05

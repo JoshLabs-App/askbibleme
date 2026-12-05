@@ -46,6 +46,8 @@ type Props = {
   /** 方案 B：左键打开目录抽屉，中间 上一章 / 播放 / 下一章，倍速与循环收进抽屉 */
   onOpenCatalog?: () => void;
   onPrev?: () => void;
+  /** 方案 B 右侧槽（「⋯」播放设置，D-322） */
+  trailing?: ReactNode;
 };
 
 /**
@@ -75,6 +77,7 @@ export function ReadScripturePlaybackDock({
   header,
   onOpenCatalog,
   onPrev,
+  trailing,
 }: Props) {
   const { locale, t } = useLocale();
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -170,7 +173,7 @@ export function ReadScripturePlaybackDock({
     <div
       data-shell-swipe-nav-exclude
       className={[
-        "read-scripture-dock pointer-events-auto w-[min(100%,25rem)] min-w-0 rounded-[26px] border border-[rgb(var(--ab-c-umber-500-rgb)/0.24)] bg-[var(--ab-c-cream-200)] px-3.5 pt-2 pb-2 text-[var(--ab-c-bark-800)] shadow-[0_8px_26px_rgb(var(--ab-c-ink-900-rgb)/0.16)]",
+        "read-scripture-dock pointer-events-auto relative w-[min(100%,25rem)] min-w-0 rounded-[26px] border border-[rgb(var(--ab-c-umber-500-rgb)/0.24)] bg-[var(--ab-c-cream-200)] px-3.5 pt-2 pb-2 text-[var(--ab-c-bark-800)] shadow-[0_8px_26px_rgb(var(--ab-c-ink-900-rgb)/0.16)]",
         className,
       ]
         .filter(Boolean)
@@ -262,7 +265,7 @@ export function ReadScripturePlaybackDock({
               <ShellMaterialIcon name="skip-next" size={28} color="currentColor" />
             </button>
           </div>
-          <div className="h-10 w-10 shrink-0" aria-hidden />
+          {trailing ?? <div className="h-10 w-10 shrink-0" aria-hidden />}
         </div>
       ) : (
       <div className="mt-0.5 flex items-center justify-between px-0.5">

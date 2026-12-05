@@ -81,6 +81,16 @@
             var pc2 = document.createElement("link");
             pc2.rel = "preconnect"; pc2.href = "https://kd.askbible.me";
             document.head.appendChild(pc2);
+            // 首次来访直接在 HTML 里起地图 iframe，不等外壳代码；KandaoMapStage 挂载后接管这同一个 iframe（D-304）
+            var lc = localStorage.getItem("selah-locale-v1");
+            if (p === "/panorama" && !location.search && !localStorage.getItem("askbible-read-last-v1") && (!lc || /zh-CN/.test(lc))) {
+              var f = document.createElement("iframe");
+              f.id = "ab-kd-early"; f.title = "看到 · 3D 圣经地图"; f.allow = "fullscreen; autoplay";
+              f.src = "https://kd.askbible.me/?book=GEN&ch=1&scene=creation&embed=1&ref=askbible-panorama&lang=zh-CN&hud=0&seamless=1&bottomOffset=68";
+              f.setAttribute("style", "position:fixed;inset:0;width:100%;height:100dvh;border:0;z-index:10;background:#1C1410");
+              f.onload = function () { f.setAttribute("data-loaded", "1"); };
+              document.body.appendChild(f);
+            }
           }
           if (/^\/read/.test(p)) {
             var l = document.createElement("link");

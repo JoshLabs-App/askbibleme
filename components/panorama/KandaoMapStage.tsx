@@ -169,6 +169,13 @@ export const KandaoMapStage = memo(function KandaoMapStage({
     lastNavigatedRef.current = `${target.book?.kandaoId || target.bookId}|${target.chapter}`;
   }
   const iframeSrc = mountedSrcRef.current ?? target.embedUrl;
+  /** index.html 冷开时先起的地图 iframe（#ab-kd-early）：全屏模式直接接管，不再新建、不重载（D-304） */
+  const [earlyFrame] = useState<HTMLIFrameElement | null>(() =>
+    fullScreen && typeof document !== "undefined"
+      ? (document.getElementById("ab-kd-early") as HTMLIFrameElement | null)
+      : null,
+  );
+  const adoptEarly = Boolean(earlyFrame) && reloadKey === 0;
 
   useEffect(() => {
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
@@ -268,10 +275,36 @@ export const KandaoMapStage = memo(function KandaoMapStage({
     });
   };
 
+  useEffect(() => {
+    if (!earlyFrame) return;
+    if (!adoptEarly) {
+      earlyFrame.remove();
+      return;
+    }
+    iframeRef.current = earlyFrame;
+    lastNavigatedRef.current = "GEN|1";
+    // 先起的 iframe 在 body 层：放到外壳下面，外壳在地图页的背景层透明、只留底栏可点
+    earlyFrame.style.zIndex = "0";
+    const css = document.createElement("style");
+    css.textContent =
+      ".app-shell-parchment-backdrop{display:none!important}.app-shell-fixed-chrome-outer{pointer-events:none}[data-kandao-early-stage]{background:transparent!important;pointer-events:none}";
+    document.head.appendChild(css);
+    const onLoad = () => setFrameState("ready");
+    if (earlyFrame.getAttribute("data-loaded") === "1") onLoad();
+    else earlyFrame.addEventListener("load", onLoad);
+    return () => {
+      earlyFrame.removeEventListener("load", onLoad);
+      css.remove();
+    };
+  }, [adoptEarly, earlyFrame]);
+
+  useEffect(() => () => earlyFrame?.remove(), [earlyFrame]);
+
   if (fullScreen) {
     return (
       <div
         data-shell-swipe-nav-exclude
+        data-kandao-early-stage={adoptEarly ? "" : undefined}
         className="fixed inset-0 z-10 h-[100dvh] w-full overflow-hidden bg-[var(--ab-c-ink-900)]"
       >
         {!hideTopControls ? (
@@ -294,7 +327,7 @@ export const KandaoMapStage = memo(function KandaoMapStage({
           </div>
         ) : null}
 
-        {frameState !== "offline" ? (
+        {frameState !== "offline" && !adoptEarly ? (
           <iframe
             ref={iframeRef}
             key={baseMountKey}

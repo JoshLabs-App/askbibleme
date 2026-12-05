@@ -55,8 +55,10 @@ export async function injectFirstPaintSnapshot(html, pathname, env, origin) {
       (snap.inlineCss ? `<style id="ab-snap-css">${snap.inlineCss.replace(/<\/style/gi, "")}</style>` : "") +
       (snap.css || []).map((h) => `<link rel="stylesheet" href="${esc(h)}">`).join("");
     const ready = JSON.stringify(`#root ${snap.ready}`);
-    const script = `<script>(function(){var s=document.getElementById("ab-snap");if(!s)return;function off(){if(s&&s.parentNode){s.parentNode.removeChild(s);s=null;var c=document.getElementById("ab-snap-css");c&&c.parentNode.removeChild(c)}}try{var L=localStorage.getItem("selah-locale-v1"),T=localStorage.getItem("selah_read_bible_translation_v1");if(("AskBibleBridge" in window)||(L&&!/zh-CN/.test(L))${guard}){off();return}}catch(e){}var k=setInterval(function(){if(!s||document.querySelector(${ready})){clearInterval(k);requestAnimationFrame(off)}},50);setTimeout(function(){clearInterval(k);off()},15000)})();</script>`;
+    const script = `<script>(function(){var s=document.getElementById("ab-snap");if(!s)return;function off(){if(s&&s.parentNode){s.parentNode.removeChild(s);s=null;var c=document.getElementById("ab-snap-css");c&&c.parentNode.removeChild(c)}}try{var L=localStorage.getItem("selah-locale-v1"),T=localStorage.getItem("selah_read_bible_translation_v1");if(("AskBibleBridge" in window)||(L&&!/zh-CN/.test(L))${guard}){off();return}}catch(e){}var k=setInterval(function(){if(!s||(document.querySelector(${ready})&&!document.querySelector('link[media="print"][href^="/assets/index-"]'))){clearInterval(k);requestAnimationFrame(off)}},50);setTimeout(function(){clearInterval(k);off()},15000)})();</script>`;
     const wrap = `<div id="ab-snap" class="${esc(snap.bodyClass || "")}" style="position:fixed;inset:0;z-index:2147483000;overflow:auto;background:#ECD9B9">${body}</div>${script}`;
+    // 快照自带用到的样式：主样式表改为不挡首屏（下完再生效，外壳代码比它晚到很多）
+    html = html.replace(/<link rel="stylesheet" crossorigin href="(\/assets\/index-[\w-]+\.css)">/, '<link rel="stylesheet" crossorigin href="$1" media="print" onload="this.media=\'all\'">');
     return html.replace("</head>", `${links}</head>`).replace('<div id="root"></div>', `${wrap}<div id="root"></div>`);
   } catch {
     return html;

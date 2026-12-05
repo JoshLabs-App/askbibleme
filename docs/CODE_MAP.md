@@ -71,31 +71,31 @@
 - `L881` — `fun userToJson`
 - `L890` — `fun shareImageOrText`
 
-### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1031 行）
+### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1038 行）
 - `L4` — `struct AskBibleApp`
 - `L17` — `struct RootView`
 - `L69` — `func openSupportMail`
 - `L74` — `func applyLocaleChoice`
-- `L186` — `func loadChapterAudioNow`
-- `L235` — `func skipToPrevChapter`
-- `L262` — `func skipToNextChapter`
-- `L303` — `func setSleepTimerAll`
-- `L314` — `func toggleBookmark`
-- `L322` — `func copyVerse`
-- `L328` — `func chapterHighlights`
-- `L337` — `func shareVerse`
-- `L346` — `func openVerseByKey`
-- `L365` — `func showToast`
-- `L376` — `func openToday`
-- `L381` — `func openPlanChapter`
-- `L391` — `func listenPlanChapter`
-- `L436` — `func markPlanListened`
-- `L443` — `func planPlay`
-- `L455` — `func planRead`
-- `L467` — `func planTogglePlay`
-- `L473` — `func planPrev`
-- `L478` — `func planNext`
-- `L483` — `func startPlanFlow`
+- `L188` — `func loadChapterAudioNow`
+- `L237` — `func skipToPrevChapter`
+- `L264` — `func skipToNextChapter`
+- `L305` — `func setSleepTimerAll`
+- `L316` — `func toggleBookmark`
+- `L324` — `func copyVerse`
+- `L330` — `func chapterHighlights`
+- `L339` — `func shareVerse`
+- `L348` — `func openVerseByKey`
+- `L367` — `func showToast`
+- `L378` — `func openToday`
+- `L383` — `func openPlanChapter`
+- `L393` — `func listenPlanChapter`
+- `L438` — `func markPlanListened`
+- `L445` — `func planPlay`
+- `L457` — `func planRead`
+- `L469` — `func planTogglePlay`
+- `L475` — `func planPrev`
+- `L480` — `func planNext`
+- `L485` — `func startPlanFlow`
 
 ### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/DevotionalScreen.kt`（共 943 行）
 - `L75` — `fun zh`

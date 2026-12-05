@@ -15,11 +15,11 @@
   "min_android": "Android 8.0+",
   "gradle_task": "assembleWeb",
   "apk_rel_path": "app/build/outputs/apk/web/app-web.apk",
-  "notes": "修复热更新切换与自动检查更新稳定性；设置页新增版本号、更新时间与手动检查更新；圣经目录与全景双标签及全屏 3D 圣地地图升级。",
+  "notes": "修复安卓地图读经页点击无响应、闪退与无法播放音频问题；补齐地图顶栏打孔屏避让与底部播放控制条原生底栏留白。",
   "changelog": [
-    "修复后台静默热更新就绪后立即切换重载与多线路自动更新兜底",
-    "设置页新增当前版本号、精确更新时间与一键手动检查更新",
-    "圣经目录与救赎全景双标签整合，支持应用内全屏 3D 圣地地图浏览"
+    "安卓地图读经页改为原生顶层 WebView 直连加载，消除跨域 iframe 独立进程吞点击与显卡闪退",
+    "开启 WebView 免手势音频播放并接入原生三路音频互斥压低联动，整章朗读与环境声景正常播放",
+    "补齐地图顶栏状态栏避让与底部播放条原生胶囊留白，完整露出播放/翻章/全文按钮并适配深空底栏"
   ],
   "intro": "安静地读经、听读，在圣经全景中认识书卷与经文脉络。",
   "icon_image": "apps/askbible-ios/AskBible/Assets.xcassets/AppIcon.appiconset/App-Icon-1024x1024@1x.png"

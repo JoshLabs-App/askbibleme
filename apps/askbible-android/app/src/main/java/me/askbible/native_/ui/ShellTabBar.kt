@@ -49,14 +49,19 @@ fun ShellTabBar(
     onSelect: (ShellTab) -> Unit,
     modifier: Modifier = Modifier,
     parchmentScrim: Boolean = false,
+    cosmicDark: Boolean = false,
     onCenterTap: () -> Unit = {},
 ) {
     val theme = LocalParchment.current
-    val dark = theme == Parchment.dark
-    val pillBg = if (dark) Color(0xFF262019) else Color(0xFFEADEC8)
-    val pillBorder = theme.borderStrong.toColor()
+    val dark = theme == Parchment.dark || cosmicDark
+    val pillBg = when {
+        cosmicDark -> Color(0xF014110E)
+        dark -> Color(0xFF262019)
+        else -> Color(0xFFEADEC8)
+    }
+    val pillBorder = if (cosmicDark) Brand.logo.toColor().copy(alpha = 0.22f) else theme.borderStrong.toColor()
     val activeInk = if (dark) Brand.logo.toColor() else Color(0xFFB55D08)
-    val inactiveInk = if (dark) Color(0xFFE6DAC6).copy(alpha = 0.78f) else theme.ink.toColor().copy(alpha = 0.82f)
+    val inactiveInk = if (dark) Color(0xFFE6DAC6).copy(alpha = 0.84f) else theme.ink.toColor().copy(alpha = 0.82f)
 
     Box(modifier.fillMaxWidth().padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
         if (parchmentScrim) ParchmentBackground(fillScreen = false, modifier = Modifier.matchParentSize())

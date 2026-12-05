@@ -11,6 +11,7 @@ import {
   parseKandaoOpenScriptureMessage,
   resolveKandaoTarget,
 } from "@/lib/read/kandao-index";
+import { measureAppShellSafeTopPx } from "@/lib/read/measure-app-shell-safe-top";
 import { readLastReadPosition } from "@/lib/read/read-last-position";
 import {
   decorateSiblingAppSsoUrl,
@@ -37,19 +38,53 @@ function pickCopy(zh: string, en: string, locale: string): string {
   return locale === "zh-TW" ? toZhTwText(zh) : zh;
 }
 
-function readTopSafeInsetPx(): number {
+export function resolveKandaoEmbedTopOffsetPx(): number {
   if (typeof window === "undefined") return 0;
+  const measured = measureAppShellSafeTopPx();
+  if (measured > 0) return Math.min(120, measured);
   const rootStyle = getComputedStyle(document.documentElement);
-  const customRaw = rootStyle.getPropertyValue("--askbible-safe-top").trim();
+  const customRaw =
+    rootStyle.getPropertyValue("--askbible-safe-top").trim() ||
+    rootStyle.getPropertyValue("--askbible-top-inset").trim();
   const customPx = Math.round(Number.parseFloat(customRaw) || 0);
-  if (customPx > 0) return customPx;
-  const probe = document.createElement("div");
-  probe.style.cssText =
-    "position:fixed;top:0;left:0;height:env(safe-area-inset-top,0px);width:0;pointer-events:none;visibility:hidden;";
-  document.body.appendChild(probe);
-  const envPx = Math.round(probe.getBoundingClientRect().height || 0);
-  probe.remove();
-  return envPx > 0 ? envPx : 0;
+  return customPx > 0 ? Math.min(120, customPx) : 0;
+}
+
+export function resolveKandaoEmbedBottomOffsetPx(seamlessRead: boolean): number {
+  if (!seamlessRead || typeof window === "undefined") return 0;
+  const root = document.documentElement;
+  const rawClearance = getComputedStyle(root)
+    .getPropertyValue("--shell-bottom-dock-clearance")
+    .trim();
+  const clearancePx = Math.round(Number.parseFloat(rawClearance) || 0);
+  if (clearancePx > 0) return Math.min(140, clearancePx);
+
+  const isNative = root.getAttribute("data-native-shell") === "1";
+  if (isNative) {
+    const winAny = window as unknown as {
+      __ASKBIBLE_INIT__?: { bottomInset?: unknown };
+      __ASKBIBLE_INIT_STATE__?: { bottomInset?: unknown };
+    };
+    const initBottom = Number(
+      winAny.__ASKBIBLE_INIT__?.bottomInset ??
+        winAny.__ASKBIBLE_INIT_STATE__?.bottomInset ??
+        0,
+    );
+    const cssBottom = Number.parseFloat(
+      root.style.getPropertyValue("--askbible-bottom-inset").trim(),
+    );
+    const rawNative =
+      Number.isFinite(initBottom) && initBottom > 0
+        ? Math.round(initBottom)
+        : Number.isFinite(cssBottom) && cssBottom > 0
+          ? Math.round(cssBottom)
+          : 0;
+    if (rawNative > 0) {
+      return Math.min(128, Math.max(76, rawNative - 12));
+    }
+    return 84;
+  }
+  return 72;
 }
 
 export const KandaoMapStage = memo(function KandaoMapStage({
@@ -87,18 +122,26 @@ export const KandaoMapStage = memo(function KandaoMapStage({
     }
   }, [bookId, chapter]);
 
-  const [embedBottomOffset] = useState(() => {
-    if (!seamlessRead || typeof window === "undefined") return 0;
-    const raw = getComputedStyle(document.documentElement)
-      .getPropertyValue("--shell-bottom-dock-clearance")
-      .trim();
-    const px = Math.round(Number.parseFloat(raw) || 0);
-    if (px > 0) return px;
-    const isNative = document.documentElement.getAttribute("data-native-shell") === "1";
-    return isNative ? 0 : 72;
-  });
+  const [embedBottomOffset, setEmbedBottomOffset] = useState(() =>
+    resolveKandaoEmbedBottomOffsetPx(seamlessRead),
+  );
+  const [embedTopOffset, setEmbedTopOffset] = useState(() => resolveKandaoEmbedTopOffsetPx());
 
-  const [embedTopOffset] = useState(() => readTopSafeInsetPx());
+  useEffect(() => {
+    const syncOffsets = () => {
+      const nextTop = resolveKandaoEmbedTopOffsetPx();
+      const nextBottom = resolveKandaoEmbedBottomOffsetPx(seamlessRead);
+      setEmbedTopOffset((prev) => (Math.abs(prev - nextTop) >= 4 ? nextTop : prev));
+      setEmbedBottomOffset((prev) => (Math.abs(prev - nextBottom) >= 4 ? nextBottom : prev));
+    };
+    syncOffsets();
+    window.addEventListener("askbible:shell.stateChanged", syncOffsets);
+    window.addEventListener("resize", syncOffsets);
+    return () => {
+      window.removeEventListener("askbible:shell.stateChanged", syncOffsets);
+      window.removeEventListener("resize", syncOffsets);
+    };
+  }, [seamlessRead]);
 
   const target = useMemo(() => {
     const resolved = resolveKandaoTarget(fallbackPos.bookId, fallbackPos.chapter, locale, refSource);
@@ -227,7 +270,10 @@ export const KandaoMapStage = memo(function KandaoMapStage({
 
   if (fullScreen) {
     return (
-      <div className="fixed inset-0 z-10 h-[100dvh] w-full overflow-hidden bg-[var(--ab-c-ink-900)]">
+      <div
+        data-shell-swipe-nav-exclude
+        className="fixed inset-0 z-10 h-[100dvh] w-full overflow-hidden bg-[var(--ab-c-ink-900)]"
+      >
         {!hideTopControls ? (
           <div className="pointer-events-none fixed right-3 top-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+12px)] z-30 flex max-w-[calc(100vw-88px)] items-center gap-2">
             <div className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-full border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.94] py-1.5 pl-3 pr-1.5 shadow-sm dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.94]">
@@ -338,7 +384,10 @@ export const KandaoMapStage = memo(function KandaoMapStage({
         </a>
       </div>
 
-      <div className="relative h-[68vh] min-h-[440px] w-full overflow-hidden rounded-[var(--ab-radius-card)] border border-[var(--ab-c-tan-200)] bg-[var(--ab-c-ink-900)] shadow-sm dark:border-[var(--ab-c-bark-700)]">
+      <div
+        data-shell-swipe-nav-exclude
+        className="relative h-[68vh] min-h-[440px] w-full overflow-hidden rounded-[var(--ab-radius-card)] border border-[var(--ab-c-tan-200)] bg-[var(--ab-c-ink-900)] shadow-sm dark:border-[var(--ab-c-bark-700)]"
+      >
         {frameState !== "offline" ? (
           <iframe
             ref={iframeRef}

@@ -85,6 +85,7 @@ import me.askbible.native_.ui.syncDetailText
 import me.askbible.native_.audio.LoopMode
 import me.askbible.native_.data.MemberAuthRules
 import me.askbible.native_.ui.AppPackWebView
+import me.askbible.native_.ui.MapAtlasWebView
 import me.askbible.native_.ui.RegisterScreen
 import me.askbible.native_.ui.LoginScreen
 import kotlinx.coroutines.launch
@@ -210,6 +211,7 @@ private fun RootScreen() {
     var tab by remember { mutableStateOf(ShellTab.HOME) }
     val tabState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     var panoramaLocate by remember { mutableIntStateOf(0) }
+    var mapCosmicStage by remember { mutableStateOf(false) }
     var size by remember { mutableStateOf(ReadSize.DEFAULT) }
     // 译本选择跨启动记住（RN selah_read_bible_translation_v1）
     val translationPrefs = remember { TranslationPrefs(context) }
@@ -594,7 +596,7 @@ private fun RootScreen() {
             else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
     }
     // 横着看时收起状态栏与导航栏；从边缘轻扫可临时叫出
-    LaunchedEffect(homeLandscape) {
+    LaunchedEffect(homeLandscape, tab, mapCosmicStage) {
         val window = hostActivity(context)?.window ?: return@LaunchedEffect
         val bars = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
         if (homeLandscape) {
@@ -602,6 +604,8 @@ private fun RootScreen() {
             bars.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
         } else {
             bars.show(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            val useLightIcons = tab == ShellTab.HOME || tab == ShellTab.MUSIC || (tab == ShellTab.MAP && mapCosmicStage)
+            bars.isAppearanceLightStatusBars = !useLightIcons
         }
     }
     // 每日灵修数据：第一次进计划页才下载（中文界面才有）
@@ -830,7 +834,10 @@ private fun RootScreen() {
     }
 
     Box(Modifier.fillMaxSize()) {
-        val stateKey = if (tab == ShellTab.HOME || tab == ShellTab.MUSIC) tab.name else "KERNEL_HOST"
+        val stateKey = when (tab) {
+            ShellTab.HOME, ShellTab.MUSIC, ShellTab.MAP -> tab.name
+            else -> "KERNEL_HOST"
+        }
         tabState.SaveableStateProvider(stateKey) {
             when (tab) {
                 ShellTab.HOME -> HomeScreen(
@@ -904,11 +911,43 @@ private fun RootScreen() {
                     sleepActive = audio.sleepDeadlineMs != null || music.sleepDeadlineMs != null || home.sleepDeadlineMs != null || ambient.sleepDeadlineMs != null,
                     onSleepTimer = { showSleepSheet = true },
                 )
-                ShellTab.MAP, ShellTab.PLAN, ShellTab.READ, ShellTab.EXPLORE -> {
+                ShellTab.MAP -> {
+                    val mapBookId = openedBook?.id ?: activity.lastPosition?.bookId ?: "GEN"
+                    val mapChap = if (openedBook != null) chapter else (activity.lastPosition?.chapter ?: 1)
+                    MapAtlasWebView(
+                        bookId = mapBookId,
+                        chapter = mapChap,
+                        locale = appLocale,
+                        authStore = auth,
+                        onNarrationStateChanged = { playing ->
+                            if (playing) {
+                                audio.pause()
+                                devotional.stop()
+                                home.stopVoice()
+                                music.setDucked(true)
+                                ambient.setDucked(true)
+                            } else {
+                                music.setDucked(audio.isPlaying)
+                                ambient.setDucked(audio.isPlaying || music.isPlaying || home.voiceOn || devotional.isPlaying)
+                            }
+                        },
+                        onCosmicToneChanged = { cosmic -> mapCosmicStage = cosmic },
+                        onChapterChanged = { bId, ch ->
+                            BibleCatalog.book(bId)?.let { b ->
+                                openedBook = b
+                                chapter = ch
+                                activity.recordOpened(b.id, ch, b.name(displayLocale))
+                                achievements.noteChapterOpened(b.id, ch)
+                            }
+                        },
+                        onGoToBible = { tab = ShellTab.READ },
+                        onBack = { tab = if (openedBook != null) ShellTab.READ else ShellTab.HOME },
+                    )
+                }
+                ShellTab.PLAN, ShellTab.READ, ShellTab.EXPLORE -> {
                     val activeBookId = openedBook?.id ?: activity.lastPosition?.bookId ?: "JHN"
                     val activeChap = if (openedBook != null) chapter else (activity.lastPosition?.chapter ?: 1)
                     val kernelRoute = when (tab) {
-                        ShellTab.MAP -> "/panorama"
                         ShellTab.PLAN -> "/plan"
                         // 与 iOS 一致：圣经 Tab 直接进当前章（没开过就进上次读到的那章），不落 /read 目录页
                         ShellTab.READ -> "/read/$activeBookId/$activeChap"
@@ -1024,6 +1063,7 @@ private fun RootScreen() {
                 // 羊皮底由外层 bottomScrim 连坞带导航栏一起铺；这里不再铺第二层，
                 // 否则两层纹理错位会在 Tab 行底边露出一条横线
                 parchmentScrim = false,
+                cosmicDark = tab == ShellTab.MAP && mapCosmicStage,
                 modifier = Modifier
                     .alpha(tabBarAlpha)
                     .padding(bottom = shellTabBarBottomInset())

@@ -1897,3 +1897,14 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
   3. **输入与大列表渲染零卡顿**：拆分输入态 `query` 与结果高亮态 `committedQuery`（`React.memo` 隔离 + `.read-scripture-search-results > li` 开启 `content-visibility: auto`），打字时不再每键同步重排 500 条命中；加 `searchSeqRef` 丢弃过期慢响应，预热后防抖缩至 `90ms`（回车立即触发）。
 - **为什么**：JOSHUA「现在的搜索，非常慢」。原实现在 App 内漏接 `/local-db/search` 误走 66 次公网请求，在网页端分 11 轮串行拉取 66 卷且每键重排 500 条 DOM。仅改内核与静态索引，走 `npm run ship` 热更四端同时生效，无需重出 APK/IPA。
 - **日期**：2026-12-02
+
+## D-300 修复安卓地图读经页点击失效、显卡闪退、音频禁播与顶底栏遮挡（2026-12-04）
+
+- **真机根因（三星 S23 Ultra `SM_S918W` 实抓日志与截图定位）**：
+  1. **跨域 OOPIF `iframe` 吞点击 + Adreno-GSL 崩溃**：原 `ShellTab.MAP` 走 `https://pack.askbible.local` 内核再套跨域 `<iframe src="https://kd.askbible.me/...">`，在 Android Chromium 158 + Compose `AndroidView(WebView)` 下拉起独立 `SandboxedProcessService0`（双进程内存超 1 GB），不仅吞掉 `iframe` 内全部 `<button>` 点击，还在共享 WebGL2 纹理时高频触发 `Adreno-GSL ioctl_kgsl_syncobj_create fail 22` 与 `GPU state invalid`，导致前台进程被系统 `SIGKILL (status=9)` 强杀。
+  2. **顶底偏移误传 `0` 导致播放按钮整排被盖住**：`KandaoMapStage.tsx` 在 `data-native-shell="1"` 下将 `bottomOffset` 硬编码返回 `0`（忽略 `--askbible-bottom-inset`），且 `topOffset` 仅读羊皮卷页才写的 `--askbible-safe-top`，导致顶栏压进三星打孔状态栏，底部 `StagePlayBar` 的「上一章 / 播放 / 下一章 / 全文」整排控制键完全被原生 `ShellTabBar` 遮住。
+  3. **WebView 默认拦截音频播放**：安卓 `WebView` 未设 `mediaPlaybackRequiresUserGesture = false`，拦截了整章真人朗读与场景环境声景。
+- **决定了什么**：
+  1. 安卓 `ShellTab.MAP` 独立挂载原生顶层 `MapAtlasWebView.kt` 直连 `kd.askbible.me` 无缝舞台（零跨域 `iframe`、单渲染进程省 ~430MB 内存），开启 `mediaPlaybackRequiresUserGesture = false`、`databaseEnabled = true`，补齐 USFM ↔ 看到书卷码与 3D 场景映射、离线重试兜底、系统返回键优先关抽屉、SSO 会话直注、深空舞台底栏变暗及与原生三路音频的互斥/压低联动。
+  2. 共享内核 `KandaoMapStage.tsx` 复用 `measureAppShellSafeTopPx()` 并读取原生 `--askbible-bottom-inset` 动态同步 `topOffset` / `bottomOffset`（同步修复 iOS 与 Web 端），外框加 `data-shell-swipe-nav-exclude` 防横向拖地图误切路由。
+- **日期**：2026-12-04

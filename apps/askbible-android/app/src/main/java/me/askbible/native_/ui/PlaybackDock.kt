@@ -1,5 +1,7 @@
 package me.askbible.native_.ui
 
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.shadow
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -83,9 +85,15 @@ fun PlaybackDock(
     // 限制播放坞内时间字号上限，避免全局特大字号下 0:00 / 5:19 比经文正文还大（对齐 iOS PlaybackDock）
     CompositionLocalProvider(LocalDensity provides Density(density.density, minOf(density.fontScale, 1.15f))) {
     // 底色由 MainActivity 连坞带底栏一起铺（bottomScrim）；这里不再单独铺一层，两层羊皮纹错位会在坞底露出一条接缝
-    Column(modifier.fillMaxWidth()) {
-        // RN wrap.borderTop 是 hairline（1 物理像素）的 border 色 —— 在羊皮纹上几乎看不见
-        Box(Modifier.fillMaxWidth().height(0.5.dp).background(theme.border.toColor()))
+    // 播放栏与底栏一样做成独立悬浮椭圆胶囊（对齐网页 dbac6bc8）
+    val dockShape = androidx.compose.foundation.shape.RoundedCornerShape(30.dp)
+    val dockDark = theme == Parchment.dark
+    Column(modifier.fillMaxWidth().padding(horizontal = 16.dp)
+        .widthIn(max = ShellMetrics.tabRowMaxWidth.dp)
+        .shadow(8.dp, dockShape)
+        .clip(dockShape)
+        .background(if (dockDark) Color(0xFF262019) else Color(0xFFEADEC8))
+        .border(0.8.dp, theme.borderStrong.toColor(), dockShape)) {
 
         Column(
             Modifier.padding(

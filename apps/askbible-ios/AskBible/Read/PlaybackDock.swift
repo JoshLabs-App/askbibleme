@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 读经播放坞：100% 对齐安卓 `PlaybackDock.kt`（D-45）。
-/// 底色由外层 `AskTabShell` 的 `ParchmentPinnedBottom` 连坞带底栏整宽无缝铺设。
+/// 自带悬浮椭圆胶囊底色，与底栏两个独立胶囊（2026-12-05）。
 struct PlaybackDock: View {
     @ObservedObject var audio: ChapterAudioPlayer
     var available: Bool = true
@@ -20,10 +20,6 @@ struct PlaybackDock: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Rectangle()
-                .fill(theme.border)
-                .frame(height: 1 / UIScreen.main.scale)
-
             VStack(spacing: 0) {
                 if let message = audio.errorMessage {
                     Text(message)
@@ -54,6 +50,21 @@ struct PlaybackDock: View {
             .padding(.horizontal, ShellMetrics.dockPaddingH)
             .padding(.bottom, ShellMetrics.dockMarginBottom)
         }
+        // 播放栏与底栏一样做成独立悬浮椭圆胶囊（对齐网页 dbac6bc8）
+        .frame(maxWidth: 400)
+        .background(
+            RoundedRectangle(cornerRadius: 30, style: .continuous)
+                .fill(theme.isDark
+                      ? Color(red: 34 / 255, green: 28 / 255, blue: 22 / 255)
+                      : Color(red: 238 / 255, green: 227 / 255, blue: 208 / 255))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 30, style: .continuous)
+                .strokeBorder(theme.border, lineWidth: 0.75)
+        )
+        .shadow(color: .black.opacity(0.14), radius: 10, x: 0, y: 4)
+        .padding(.horizontal, 14)
+        .frame(maxWidth: .infinity)
     }
 
     private var scrubber: some View {

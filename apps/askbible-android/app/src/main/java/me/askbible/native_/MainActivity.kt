@@ -1016,7 +1016,6 @@ private fun RootScreen() {
         val standalonePage = (onPlanTab && planRoute != "play" && !showSearch) || authRoute != null || (tab == ShellTab.MUSIC && musicChromeHidden) || homeLandscape
         val anyDock = showDock || showPlanDock
         if (!standalonePage) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-        if (anyDock) ParchmentPinnedBottom(Modifier.matchParentSize())
         Column(Modifier.fillMaxWidth()) {
             if (showDock) {
                 PlaybackDock(

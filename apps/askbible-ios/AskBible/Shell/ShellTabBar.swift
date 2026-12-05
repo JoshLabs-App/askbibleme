@@ -160,12 +160,6 @@ struct AskTabShell<Screen: View, Dock: View>: View {
                         .padding(.bottom, bottomPad)
                     }
                     .frame(maxWidth: .infinity)
-                    .background {
-                        if dockActive {
-                            ParchmentPinnedBottom()
-                                .ignoresSafeArea(edges: .bottom)
-                        }
-                    }
                 }
             }
             .ignoresSafeArea(edges: .bottom)

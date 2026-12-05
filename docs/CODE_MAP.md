@@ -25,7 +25,7 @@
 
 ## 2. >800 行源码文件精确行号目录（严禁整读，按 `L<N>` 直达）
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1414 行）
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1413 行）
 - `L137` — `object VerseDeepLinkBus`
 - `L139` — `fun deliver`
 - `L147` — `class MainActivity`
@@ -43,7 +43,7 @@
 - `L824` — `fun planTogglePlay`
 - `L829` — `fun planNext`
 - `L832` — `fun planPrev`
-- `L1411` — `fun copyText`
+- `L1410` — `fun copyText`
 
 ### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1358 行）
 - `L76` — `class NativeMediaBridge`

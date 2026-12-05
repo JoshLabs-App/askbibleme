@@ -47,6 +47,7 @@ object MI {
     const val SKIP_NEXT = ""
     const val SKIP_PREVIOUS = ""
     const val ARROW_BACK = ""
+    const val TUNE = "\uE429"
     const val SETTINGS = ""
     const val BOOKMARK_BORDER = ""
     const val HISTORY = ""

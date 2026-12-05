@@ -25,7 +25,7 @@
 
 ## 2. >800 行源码文件精确行号目录（严禁整读，按 `L<N>` 直达）
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1428 行）
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1432 行）
 - `L141` — `object VerseDeepLinkBus`
 - `L143` — `fun deliver`
 - `L151` — `class MainActivity`
@@ -43,7 +43,7 @@
 - `L830` — `fun planTogglePlay`
 - `L835` — `fun planNext`
 - `L838` — `fun planPrev`
-- `L1425` — `fun copyText`
+- `L1429` — `fun copyText`
 
 ### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1358 行）
 - `L76` — `class NativeMediaBridge`
@@ -71,7 +71,7 @@
 - `L887` — `fun userToJson`
 - `L896` — `fun shareImageOrText`
 
-### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1058 行）
+### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1064 行）
 - `L4` — `struct AskBibleApp`
 - `L17` — `struct RootView`
 - `L71` — `func openSupportMail`
@@ -97,7 +97,7 @@
 - `L482` — `func planNext`
 - `L487` — `func startPlanFlow`
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/DevotionalScreen.kt`（共 932 行）
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/DevotionalScreen.kt`（共 933 行）
 - `L75` — `fun zh`
 - `L78` — `fun minutesLabel`
 - `L85` — `fun DevotionalCard`
@@ -107,9 +107,9 @@
 - `L849` — `fun DevotionalProgress`
 - `L890` — `fun DevotionalDock`
 - `L895` — `fun playDay`
-- `L929` — `fun clock`
+- `L930` — `fun clock`
 
-### `apps/askbible-ios/AskBible/Read/DevotionalView.swift`（共 842 行）
+### `apps/askbible-ios/AskBible/Read/DevotionalView.swift`（共 843 行）
 - `L5` — `struct DevotionalCard`
 - `L156` — `struct DevotionalCatalogView`
 - `L296` — `func topBar`

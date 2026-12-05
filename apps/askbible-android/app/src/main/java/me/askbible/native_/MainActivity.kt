@@ -1038,6 +1038,8 @@ private fun RootScreen() {
                     available = audioUrl != null,
                     onSkipNext = skipNext,
                     onSkipPrev = skipPrev,
+                    // D-322：左键开目录（与点底栏「读经」同一个书卷 / 章选择）
+                    onOpenCatalog = { openedBook?.let { pickingBook = it; pickerShowBooks = true } },
                 )
                 // RN shellTabBarStyles.wrap.gap：坞与 Tab 行之间 6
                 Spacer(Modifier.height(ShellMetrics.tabBarDockGap.dp))
@@ -1053,6 +1055,8 @@ private fun RootScreen() {
                     onSkipNext = { planNext() },
                     onSkipPrev = { planPrev() },
                     onToggle = { planTogglePlay() },
+                    // D-322：计划页左键开目录 → 去读经页的书卷 / 章选择
+                    onOpenCatalog = { tab = ShellTab.READ; pickingBook = openedBook; pickerShowBooks = true },
                 )
                 Spacer(Modifier.height(ShellMetrics.tabBarDockGap.dp))
             }

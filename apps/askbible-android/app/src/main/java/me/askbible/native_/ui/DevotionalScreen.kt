@@ -907,6 +907,7 @@ fun DevotionalDock(player: DevotionalPlayer, theme: Parchment, onOpen: () -> Uni
         theme = theme,
         onSkipPrev = { playDay(days.getOrNull(idx - 1)) },
         onSkipNext = { playDay(days.getOrNull(idx + 1)) },
+        onOpenCatalog = onOpen,
         header = {
             Row(Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(

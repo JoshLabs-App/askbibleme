@@ -814,6 +814,7 @@ struct DevotionalDock: View {
             available: day.audio != nil,
             onSkipNext: { if let d = neighbor(1) { player.play(d) } },
             onSkipPrev: { if let d = neighbor(-1) { player.play(d) } },
+            onOpenCatalog: onOpen,
             header: AnyView(
                 HStack(spacing: 8) {
                     Button(action: onOpen) {

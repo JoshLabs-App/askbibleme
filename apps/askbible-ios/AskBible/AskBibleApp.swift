@@ -699,7 +699,9 @@ struct RootView: View {
                         audio: audio,
                         available: audioURL != nil,
                         onSkipNext: skipToNextChapter,
-                        onSkipPrev: skipToPrevChapter
+                        onSkipPrev: skipToPrevChapter,
+                        // D-322：左键开目录（与再点底栏「读经」同一个书卷 / 章选择）
+                        onOpenCatalog: { if let opened = openedChapter { pickerStartInBooks = true; openedBook = opened.book } }
                     )
                 } else if planDockActive {
                     PlaybackDock(
@@ -707,7 +709,11 @@ struct RootView: View {
                         available: planActiveAudioAvailable,
                         onSkipNext: planNext,
                         onSkipPrev: planPrev,
-                        onToggle: planTogglePlay
+                        onToggle: planTogglePlay,
+                        onOpenCatalog: {
+                            tab = .read
+                            if let opened = openedChapter { pickerStartInBooks = true; openedBook = opened.book }
+                        }
                     )
                 }
             }

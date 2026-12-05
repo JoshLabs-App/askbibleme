@@ -40,10 +40,12 @@ struct PlaybackDock: View {
     /// 有值时左键为「上一章」（章页播放坞，JOSHUA 2026-12-02）；否则为搜索
     var onSkipPrev: (() -> Void)? = nil
     var onToggle: (() -> Void)? = nil
+    var onOpenCatalog: (() -> Void)? = nil
 
     var body: some View {
         PlaybackDockView(audio: audio.dockAudio, available: available, onSearch: onSearch,
-                         onSkipNext: onSkipNext, onSkipPrev: onSkipPrev, onToggle: onToggle)
+                         onSkipNext: onSkipNext, onSkipPrev: onSkipPrev, onToggle: onToggle,
+                         onOpenCatalog: onOpenCatalog)
     }
 }
 
@@ -55,6 +57,8 @@ struct PlaybackDockView: View {
     var onSkipNext: () -> Void = {}
     var onSkipPrev: (() -> Void)? = nil
     var onToggle: (() -> Void)? = nil
+    /// 方案 B（D-322）：有值时一行「目录 | 上一 · 播放 · 下一 | 调节」，语速 / 循环收进调节菜单
+    var onOpenCatalog: (() -> Void)? = nil
     /// 坞顶一行（灵修：日期 · 篇名 + ×）
     var header: AnyView? = nil
 
@@ -142,8 +146,58 @@ struct PlaybackDockView: View {
             .foregroundStyle(theme.muted)
     }
 
+    @ViewBuilder private var transport: some View {
+        if let onOpenCatalog { transportB(onOpenCatalog) } else { transportA }
+    }
+
+    /// 方案 B 传输行（D-322，对齐网页 ReadScripturePlaybackDock onOpenCatalog）
+    private func transportB(_ openCatalog: @escaping () -> Void) -> some View {
+        HStack(spacing: 0) {
+            glyphButton(MI.menuBook, size: ShellMetrics.loopIconSize, frame: ShellMetrics.transportButtonSize, action: openCatalog)
+                .frame(maxWidth: .infinity)
+            glyphButton(MI.skipPrevious, size: ShellMetrics.skipIconSize, frame: ShellMetrics.transportButtonSize, action: { onSkipPrev?() })
+                .disabled(!available || onSkipPrev == nil)
+                .opacity(available ? 1 : 0.35)
+                .frame(maxWidth: .infinity)
+            playButton.frame(maxWidth: .infinity)
+            glyphButton(MI.skipNext, size: ShellMetrics.skipIconSize, frame: ShellMetrics.transportButtonSize, action: onSkipNext)
+                .disabled(!available)
+                .opacity(available ? 1 : 0.35)
+                .frame(maxWidth: .infinity)
+            Group {
+                if audio.rate != nil || audio.loopMode != nil { settingsMenu }
+                else { Color.clear.frame(height: ShellMetrics.transportButtonSize) }
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    /// 调节键：系统小菜单（点别处自动关），倍速 / 重复各一行，点一行轮换（D-322）
+    private var settingsMenu: some View {
+        let en = AppLocale.current == .en
+        let tw = AppLocale.current == .zhTW
+        return Menu {
+            if let r = audio.rate {
+                Button { audio.cycleRate() } label: {
+                    Text("\(en ? "Speed" : "倍速")  \(r == r.rounded() ? String(Int(r)) : String(r))×")
+                }
+            }
+            if let m = audio.loopMode {
+                let v: String = m.badge == nil ? (en ? "Off" : tw ? "不重複" : "不重复") : m.badge == "1" ? (en ? "Chapter" : "本章") : (en ? "Book" : "本卷")
+                Button { audio.cycleLoop() } label: {
+                    Text("\(en ? "Repeat" : tw ? "重複" : "重复")  \(v)")
+                }
+            }
+        } label: {
+            MaterialIcon(glyph: MI.tune, size: ShellMetrics.loopIconSize, color: theme.ink)
+                .frame(width: ShellMetrics.transportButtonSize, height: ShellMetrics.transportButtonSize)
+                .contentShape(Rectangle())
+        }
+        .menuActionDismissBehavior(.disabled)
+    }
+
     /// 五格等宽：播放键永远在正中（原来左右键宽度不同把播放键挤偏）
-    private var transport: some View {
+    private var transportA: some View {
         HStack(spacing: 0) {
             Group {
                 if let onSkipPrev {

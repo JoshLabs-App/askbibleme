@@ -76,6 +76,8 @@ export function ReadDevotionalPlaybackDock({
       onPrev={() => playNeighbor(-1)}
       onNext={() => playNeighbor(1)}
       onOpenCatalog={() => onOpen(md)}
+      prevLabel={tw ? "前一天" : "前一天"}
+      nextLabel={tw ? "後一天" : "后一天"}
       trailing={<ScriptureDockSettingsButton />}
       header={
         <div className="flex items-center gap-2 px-1 pb-0.5">

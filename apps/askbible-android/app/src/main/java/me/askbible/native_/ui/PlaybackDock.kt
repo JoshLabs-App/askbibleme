@@ -104,7 +104,8 @@ fun PlaybackDock(
     onSkipPrev: (() -> Unit)? = null,
     /** 播放键的自定义动作（计划播放页：没建池时从选中章起播）；null 走 audio.toggle() */
     onToggle: (() -> Unit)? = null,
-) = PlaybackDock(audio.dockAudio(), available, modifier, theme, onSearch, onSkipNext, onSkipPrev, onToggle)
+    onOpenCatalog: (() -> Unit)? = null,
+) = PlaybackDock(audio.dockAudio(), available, modifier, theme, onSearch, onSkipNext, onSkipPrev, onToggle, null, onOpenCatalog)
 
 @Composable
 fun PlaybackDock(
@@ -118,6 +119,8 @@ fun PlaybackDock(
     onToggle: (() -> Unit)? = null,
     /** 坞顶一行（灵修：书名 · 篇名 + ×）；null 不显示 */
     header: (@Composable () -> Unit)? = null,
+    /** 方案 B（D-322）：有值时一行「目录 | 上一 · 播放 · 下一 | 调节」，语速 / 循环收进调节小卡片 */
+    onOpenCatalog: (() -> Unit)? = null,
 ) {
     val elapsed = ChapterAudioPlayer.timeLabel(audio.currentTime)
     // RN 右侧显示总时长（formatClock(durationSec)），没有时长时是 "—:—"
@@ -219,6 +222,9 @@ fun PlaybackDock(
                      softWrap = false, modifier = Modifier.widthIn(min = ShellMetrics.timeLabelMinWidth.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale))
             }
 
+            if (onOpenCatalog != null) {
+                DockRowB(audio, available, theme, ink, onOpenCatalog, onSkipPrev, onSkipNext, onToggle)
+            } else
             // 传输控制：经典 5 键对称布局（左：搜索 · 语速 | 正中：播放 | 右：循环 · 下一章）
             Row(
                 Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = ShellMetrics.dockMarginBottom.dp),
@@ -301,6 +307,102 @@ fun PlaybackDock(
         }
     }
     }
+    }
+}
+
+/** 方案 B 传输行（D-322，对齐网页 ReadScripturePlaybackDock onOpenCatalog）：五格等宽，播放键正中 */
+@Composable
+private fun DockRowB(
+    audio: DockAudio,
+    available: Boolean,
+    theme: Parchment,
+    ink: Color,
+    onOpenCatalog: () -> Unit,
+    onSkipPrev: (() -> Unit)?,
+    onSkipNext: () -> Unit,
+    onToggle: (() -> Unit)?,
+) {
+    val dim = ink.copy(alpha = if (available) 1f else 0.35f)
+    Row(
+        Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = ShellMetrics.dockMarginBottom.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            GlyphBox(ShellMetrics.transportButtonSize, ShellMetrics.loopIconSize, MI.MENU_BOOK, ink, onOpenCatalog)
+        }
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            GlyphBox(ShellMetrics.transportButtonSize, ShellMetrics.skipIconSize, MI.SKIP_PREVIOUS, dim) {
+                if (available) onSkipPrev?.invoke()
+            }
+        }
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.size(ShellMetrics.playButtonSize.dp).clip(CircleShape)
+                    .background(if (audio.isPlaying) Brand.logo.toColor() else ink)
+                    .alpha(if (available) 1f else 0.35f)
+                    .clickableNoRipple { if (available) { if (onToggle != null) onToggle() else audio.toggle() } },
+                contentAlignment = Alignment.Center,
+            ) {
+                val fg = if (audio.isPlaying) ink else theme.surfaceSolid.toColor()
+                if (audio.isLoading && audio.wantsPlayback) {
+                    CircularProgressIndicator(color = fg, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
+                } else {
+                    MaterialIcon(
+                        if (audio.isPlaying) MI.PAUSE else MI.PLAY_ARROW,
+                        ShellMetrics.playIconSize, fg,
+                        modifier = Modifier.offset(x = if (audio.isPlaying) 0.dp else ShellMetrics.playIconNudge.dp),
+                    )
+                }
+            }
+        }
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            GlyphBox(ShellMetrics.transportButtonSize, ShellMetrics.skipIconSize, MI.SKIP_NEXT, dim) {
+                if (available) onSkipNext()
+            }
+        }
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            if (audio.rate != null || audio.loopMode != null) DockSettingsButton(audio, theme, ink)
+        }
+    }
+}
+
+/** 调节键 + 小卡片：倍速 / 重复，点一行轮换，非默认值金色，点别处关（D-322） */
+@Composable
+private fun DockSettingsButton(audio: DockAudio, theme: Parchment, ink: Color) {
+    var open by remember { mutableStateOf(false) }
+    val zh = me.askbible.native_.data.AppLocale.current != me.askbible.native_.data.AppLocale.EN
+    val tw = me.askbible.native_.data.AppLocale.current == me.askbible.native_.data.AppLocale.ZH_TW
+    val gold = Brand.logo.toColor()
+    Box {
+        GlyphBox(ShellMetrics.transportButtonSize, ShellMetrics.loopIconSize, MI.TUNE, ink) { open = !open }
+        androidx.compose.material3.DropdownMenu(
+            expanded = open,
+            onDismissRequest = { open = false },
+            containerColor = theme.surfaceSolid.toColor(),
+        ) {
+            audio.rate?.let { r ->
+                SettingRow(if (zh) "倍速" else "Speed", "${if (r % 1f == 0f) r.toInt().toString() else r.toString()}×", r != 1f, ink, gold) { audio.cycleRate() }
+            }
+            audio.loopMode?.let { m ->
+                val v = when (m.badge) {
+                    null -> if (!zh) "Off" else if (tw) "不重複" else "不重复"
+                    "1" -> if (zh) "本章" else "Chapter"
+                    else -> if (zh) "本卷" else "Book"
+                }
+                SettingRow(if (!zh) "Repeat" else if (tw) "重複" else "重复", v, m != LoopMode.FORWARD, ink, gold) { audio.cycleLoop() }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingRow(label: String, value: String, on: Boolean, ink: Color, gold: Color, onClick: () -> Unit) {
+    Row(
+        Modifier.widthIn(min = 200.dp).defaultMinSize(minHeight = 44.dp).clickableNoRipple(onClick).padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, color = ink, fontSize = 15.sp, modifier = Modifier.weight(1f))
+        Text(value, color = if (on) gold else ink.copy(alpha = 0.6f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 

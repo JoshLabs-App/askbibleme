@@ -33,6 +33,7 @@ enum MI {
     static let skipNext = "\u{e044}"
     static let skipPrevious = "\u{e045}"
     static let arrowBack = "\u{e5c4}"
+    static let tune = "\u{e429}"
     static let settings = "\u{e8b8}"
     static let bookmarkBorder = "\u{e867}"
     static let history = "\u{e889}"

@@ -48,6 +48,8 @@ type Props = {
   onPrev?: () => void;
   /** 方案 B 右侧槽（「⋯」播放设置，D-322） */
   trailing?: ReactNode;
+  prevLabel?: string;
+  nextLabel?: string;
 };
 
 /**
@@ -78,6 +80,8 @@ export function ReadScripturePlaybackDock({
   onOpenCatalog,
   onPrev,
   trailing,
+  prevLabel,
+  nextLabel,
 }: Props) {
   const { locale, t } = useLocale();
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -257,11 +261,11 @@ export function ReadScripturePlaybackDock({
             <ShellMaterialIcon name="menu-book" size={22} color="currentColor" />
           </button>
           <div className="flex items-center justify-center gap-6">
-            <button type="button" className={iconBtn} disabled={playLocked || !onPrev} aria-label={t("pages.read.planPlayPrevChapter")} onClick={onPrev}>
+            <button type="button" className={iconBtn} disabled={playLocked || !onPrev} aria-label={prevLabel ?? t("pages.read.planPlayPrevChapter")} onClick={onPrev}>
               <ShellMaterialIcon name="skip-previous" size={28} color="currentColor" />
             </button>
             {playButton}
-            <button type="button" className={iconBtn} disabled={playLocked} aria-label={t("pages.read.planPlayNextChapter")} onClick={onNext}>
+            <button type="button" className={iconBtn} disabled={playLocked} aria-label={nextLabel ?? t("pages.read.planPlayNextChapter")} onClick={onNext}>
               <ShellMaterialIcon name="skip-next" size={28} color="currentColor" />
             </button>
           </div>

@@ -15,11 +15,10 @@
   "min_android": "Android 8.0+",
   "gradle_task": "assembleWeb",
   "apk_rel_path": "app/build/outputs/apk/web/app-web.apk",
-  "notes": "修复安卓地图读经页点击无响应、闪退与无法播放音频问题；补齐地图顶栏打孔屏避让与底部播放控制条原生底栏留白。",
+  "notes": "播放栏改为与底栏一致的独立悬浮椭圆胶囊。",
   "changelog": [
-    "安卓地图读经页改为原生顶层 WebView 直连加载，消除跨域 iframe 独立进程吞点击与显卡闪退",
-    "开启 WebView 免手势音频播放并接入原生三路音频互斥压低联动，整章朗读与环境声景正常播放",
-    "补齐地图顶栏状态栏避让与底部播放条原生胶囊留白，完整露出播放/翻章/全文按钮并适配深空底栏"
+    "读经播放栏改为独立悬浮椭圆胶囊，与底部图标栏分开浮动",
+    "去掉播放栏背后的整宽底色带，与网页版一致"
   ],
   "intro": "安静地读经、听读，在圣经全景中认识书卷与经文脉络。",
   "icon_image": "apps/askbible-ios/AskBible/Assets.xcassets/AppIcon.appiconset/App-Icon-1024x1024@1x.png"

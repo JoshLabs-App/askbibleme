@@ -185,7 +185,7 @@ export default defineConfig({
           if (id.includes("/lib/i18n/") || id.includes("/components/i18n/")) {
             return "shell-i18n";
           }
-          // 音乐首页界面只在音乐页用，别塞进开场必下的 shell-services（D-302）
+          // 音乐首页界面只在音乐页用，别塞进开场必下的 shell-services（D-304）
           if (/\/components\/music\/MusicHome(Client|Visuals|BackdropScene)/.test(id)) return undefined;
           if (
             id.includes("/lib/music-companion/") ||

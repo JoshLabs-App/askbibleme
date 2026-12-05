@@ -56,7 +56,7 @@ function remember<T>(cache: Map<string, Promise<T | null>>, key: string, make: (
 
 async function fetchJson(url: string): Promise<unknown | null> {
   try {
-    // 内核入口冷开时可能已提前发出同一请求（kernel/src/main.tsx，D-302），用一次即清
+    // 内核入口冷开时可能已提前发出同一请求（kernel/src/main.tsx，D-304），用一次即清
     const early = typeof window !== "undefined"
       ? (window as unknown as { __abEarlyFetch?: Record<string, Promise<Response>> }).__abEarlyFetch
       : undefined;

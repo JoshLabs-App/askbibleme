@@ -12,7 +12,7 @@ import { App } from "./App";
 
 installKernelRuntimePatches();
 
-// 冷开时按地址提前并行下载本页路由代码，不等外壳渲染完再串行拉（D-302）；本页数据在 index.html 里更早发出
+// 冷开时按地址提前并行下载本页路由代码，不等外壳渲染完再串行拉（D-304）；本页数据在 index.html 里更早发出
 {
   const path = window.location.pathname;
   void import("./routes/AppShellFrame").catch(() => {});

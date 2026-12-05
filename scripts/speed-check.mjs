@@ -7,7 +7,7 @@ import { join, dirname } from 'node:path';
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const RUNS = Number(arg('--runs', 5));
-// 默认模拟中档安卓：4G（1.6Mbps/150ms）+ CPU 慢 4 倍（D-302）；--fast 为本机 Mac 参考档
+// 默认模拟中档安卓：4G（1.6Mbps/150ms）+ CPU 慢 4 倍（D-304）；--fast 为本机 Mac 参考档
 const SLOW = !process.argv.includes('--fast');
 const BASE = arg('--base', 'https://askbible.me');
 const today = new Date().toLocaleDateString('sv-SE');
@@ -16,7 +16,7 @@ const OUT = arg('--out', process.argv.includes('--save') ? `docs/perf/runs/${tod
 
 // 体感上限（ms）
 export const BUDGET = SLOW ? {
-  // 中档安卓 + 4G 上限（D-302）
+  // 中档安卓 + 4G 上限（D-304）
   'audio.start': 500, 'chapter.next': 300, 'open.home': 2500, 'open.read': 2500, 'open.figures': 2500,
   'search.result': 300, 'map.open': 3000, 'map.frame.p95': 20,
 } : {

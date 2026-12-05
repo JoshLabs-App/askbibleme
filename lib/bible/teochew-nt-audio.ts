@@ -16,7 +16,7 @@ type ManifestShape = {
   entries: TeochewNtAudioManifestEntry[];
 };
 
-/** 清单 64KB，只在选了潮语时才按需加载，不进开场外壳代码（D-302）。 */
+/** 清单 64KB，只在选了潮语时才按需加载，不进开场外壳代码（D-304）。 */
 let byKeyPromise: Promise<Map<string, TeochewNtAudioManifestEntry>> | null = null;
 function loadByKey(): Promise<Map<string, TeochewNtAudioManifestEntry>> {
   byKeyPromise ??= import("@/data/bible/teochew-nt-audio-manifest.json").then((mod) => {

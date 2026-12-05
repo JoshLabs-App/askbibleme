@@ -38,7 +38,8 @@
 - 2026-12-02 D-297：App 章页没有播放栏＝内核开章从不通知原生壳。内核路由层改为每到 `/read/<书>/<章>` 调 `reader.openChapter`（热更生效）；安卓圣经 Tab 路由对齐 iOS 随下一版 APK（O-50）。**原生壳依赖的内核状态一律由内核主动报。**
 - 2026-12-02 D-298：经文搜索提速——App 内直查本地 SQLite `/local-db/search`（离线 ~15–60ms，不再发 66 次公网请求）；网页端改为进搜索页预热单文件紧凑索引 `/scripture/_search/{tid}.json`（1 次请求替代 11 轮串行瀑布，内存扫描 ~2–3ms）+ 结果列表 `memo`/`content-visibility` 隔离，热更生效。
 - 2026-12-04 D-301：每周速度体检上线（`node scripts/speed-check.mjs`，周一 04:00 定时任务 `askbible-weekly-speed-checkup`，结果 `docs/perf/runs/`）；首份基线全达标，见 `docs/perf/README.md`。
-- 下一步：等 iOS 审核；O-39 iOS 随下一版提审；改原生文案后跑 `npm run gen:site-copy`（O-37 已关，`npm run check` 含自检）。3 个 Apple 中转邮箱账号先不动（O-38）。
+- 2026-12-05 D-304：测速改以中档安卓 4G 为准（`node scripts/speed-check.mjs`，`--fast` 为 Mac 档），三轮冷开优化已上线（读经页 6.5→5.0s、人物页 7.0→5.5s）；仍超标的见 O-60（拆开场外壳代码、拆探索页路由、地图在看到项目里优化）。
+- 下一步：做 O-60；等 iOS 审核；O-39 iOS 随下一版提审；改原生文案后跑 `npm run gen:site-copy`（O-37 已关，`npm run check` 含自检）。3 个 Apple 中转邮箱账号先不动（O-38）。
 
 ---
 

@@ -4,7 +4,11 @@
 - 定时：每晚 02:30 `~/bin/speed-nightly.mjs`（launchd）跑本脚本，存 `docs/perf/nightly/`，超标 / 退步写 `~/Desktop/APP/TEMP/speed-nightly/flags.json`；每周一 04:00 定时任务 `askbible-weekly-speed-checkup` 读 flags + 近 7 晚数据，只处理超标 / 退步项。手动跑另存 `docs/perf/runs/`。
 - 规则：超上限 / 比上周退步 >20% / 每类最慢的一项 → 查原因、优化、验证、`npm run ship` 上线，决定写 DECISIONS。不整体移植 Rust（D-301）。
 
-## 量法与上限（ms）
+## 测速档位
+
+默认模拟中档安卓（4G 1.6Mbps / 150ms + CPU 慢 4 倍），上限见 D-304；`--fast` 是 Mac 参考档，用下面 D-301 原上限。`--save` 才写 `docs/perf/runs/`。
+
+## 量法与 Mac 档上限（ms）
 
 | 项 | 量法 | 上限 |
 |---|---|---|

@@ -18,7 +18,7 @@
 | **唯一纯静态内核 & 边缘薄 SEO（D-50）** | 静态内核：`kernel/src/App.tsx` · `kernel/src/routes/*` · `kernel/src/shims/*`<br>单色图标：`components/shell/sf-vector-glyphs.tsx` | 边缘托管：`workers/askbible-edge/src/index.js`<br>静态载荷：`scripts/gen-kernel-static-api.ts`<br>热更清单：`tools/build-app-pack.mjs` · `tools/check-contracts.mjs` | `npm run check:contracts`<br>`npm run test:edge` |
 | **双端极薄原生壳 & 离线包热更（D-44 / D-46）** | Android：`apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`<br>iOS：`apps/askbible-ios/AskBible/AskBibleApp.swift` | 离线包构建：`tools/build-web-pack.mjs`<br>多域名选线：`tools/endpoints-sync.mjs`（`data/endpoints.json`）<br>CF 直发：`scripts/deploy-direct.sh` | `npm run check:native`<br>`npm run check:web-pack` |
 
-- **`components/*` 模块分布**：`components/about/`(2) · `components/achievements/`(6) · `components/app-shell/`(10) · `components/auth/`(4) · `components/bible/`(59) · `components/calm/`(1) · `components/content-correction/`(1) · `components/explore/`(26) · `components/feedback/`(1) · `components/figures/`(0) · `components/home/`(12) · `components/i18n/`(1) · `components/install/`(3) · `components/legacy/`(3) · `components/legal/`(1) · `components/media/`(1) · `components/member/`(2) · `components/music/`(18) · `components/nature/`(14) · `components/onboarding/`(1) · `components/panorama/`(3) · `components/pwa/`(1) · `components/relax/`(1) · `components/scripture/`(2) · `components/shell/`(16) · `components/site/`(5) · `components/tv/`(0) · `components/tvscreen/`(2) · `components/ui/`(2) · `components/verse/`(7)
+- **`components/*` 模块分布**：`components/about/`(2) · `components/achievements/`(6) · `components/app-shell/`(10) · `components/auth/`(4) · `components/bible/`(59) · `components/calm/`(1) · `components/content-correction/`(1) · `components/explore/`(26) · `components/feedback/`(1) · `components/figures/`(0) · `components/home/`(12) · `components/i18n/`(1) · `components/install/`(3) · `components/legacy/`(3) · `components/legal/`(1) · `components/media/`(1) · `components/member/`(2) · `components/music/`(18) · `components/nature/`(17) · `components/onboarding/`(1) · `components/panorama/`(3) · `components/pwa/`(1) · `components/relax/`(1) · `components/scripture/`(2) · `components/shell/`(16) · `components/site/`(5) · `components/tv/`(0) · `components/tvscreen/`(2) · `components/ui/`(2) · `components/verse/`(7)
 - **`lib/*` 模块分布**：`lib/__tests__/`(1) · `lib/achievements/`(4) · `lib/admin/`(6) · `lib/ai/`(11) · `lib/auth/`(7) · `lib/bible/`(153) · `lib/content-corrections/`(2) · `lib/daily-verse/`(2) · `lib/devotional/`(2) · `lib/dom/`(4) · `lib/endpoints/`(3) · `lib/explore/`(93) · `lib/feedback/`(1) · `lib/figures/`(3) · `lib/generated/`(0) · `lib/golden-verses/`(2) · `lib/home/`(13) · `lib/home-listening/`(3) · `lib/home-prayer-pools/`(16) · `lib/http/`(1) · `lib/i18n/`(9) · `lib/media/`(3) · `lib/member-reading-sync/`(17) · `lib/music/`(14) · `lib/music-companion/`(10) · `lib/nature/`(24) · `lib/onboarding/`(2) · `lib/prayer/`(1) · `lib/pwa/`(5) · `lib/read/`(83) · `lib/relax/`(3) · `lib/scripture/`(7) · `lib/shell/`(15) · `lib/ui/`(2) · `lib/verse/`(3)
 
 ---
@@ -71,28 +71,6 @@
 - `L881` — `fun userToJson`
 - `L890` — `fun shareImageOrText`
 
-### `components/nature/NatureVideoExperience.tsx`（共 1188 行）
-- `L71` — `const NATURE_SCENE_DWELL_MS`
-- `L74` — `const NATURE_VERSE_FIT_COMPRESS_MIN`
-- `L86` — `const NATURE_VIDEO_STAGE_FRAME`
-- `L90` — `const NATURE_BG_COVER_MEDIA`
-- `L94` — `const INTRO_REVEAL_MIN_DELAY_MS`
-- `L97` — `function isNatureVideoFullyLoaded`
-- `L111` — `const SLOW_INTRO_HINT_DELAY_MS`
-- `L113` — `const PLAYBACK_WAIT_HINT_DELAY_MS`
-- `L116` — `const HOME_CHROME_AUTO_HIDE_MS`
-- `L121` — `export function NatureVideoExperience`
-- `L282` — `selectScene` (callback/handler)
-- `L305` — `onToggleAmbientSlot` (callback/handler)
-- `L447` — `clearPlaybackWaitHint` (callback/handler)
-- `L455` — `schedulePlaybackWaitHint` (callback/handler)
-- `L463` — `commitIntroReveal` (callback/handler)
-- `L478` — `maybeRevealIntroFromBuffer` (callback/handler)
-- `L499` — `onTimeUpdatePollIntroReveal` (callback/handler)
-- `L827` — `onNatureVideoBlankClick` (callback/handler)
-- `L854` — `onNatureHomePrefsChanged` (callback/handler)
-- `L859` — `onToggleLiveVideo` (callback/handler)
-
 ### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1031 行）
 - `L4` — `struct AskBibleApp`
 - `L17` — `struct RootView`
@@ -141,6 +119,19 @@
 - `L710` — `struct DevotionalAudioBar`
 - `L782` — `func formatClock`
 - `L789` — `struct DevotionalDock`
+
+### `components/nature/NatureVideoExperience.tsx`（共 841 行）
+- `L78` — `export function NatureVideoExperience`
+- `L204` — `selectScene` (callback/handler)
+- `L227` — `onToggleAmbientSlot` (callback/handler)
+- `L369` — `clearPlaybackWaitHint` (callback/handler)
+- `L377` — `schedulePlaybackWaitHint` (callback/handler)
+- `L385` — `commitIntroReveal` (callback/handler)
+- `L400` — `maybeRevealIntroFromBuffer` (callback/handler)
+- `L421` — `onTimeUpdatePollIntroReveal` (callback/handler)
+- `L603` — `onNatureVideoBlankClick` (callback/handler)
+- `L621` — `onNatureHomePrefsChanged` (callback/handler)
+- `L626` — `onToggleLiveVideo` (callback/handler)
 
 ---
 

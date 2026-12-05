@@ -1,0 +1,1 @@
+import{l as r}from"./index-DGA1mcTA.js";function o(t,a){const e=r(t.bookId,a)||t.bookId;return t.startChapter===t.endChapter?`${e} ${t.startChapter}`:`${e} ${t.startChapter}–${t.endChapter}`}function n(t,a){return t.ranges.map(e=>o(e,a)).join(" · ")}export{n as f};

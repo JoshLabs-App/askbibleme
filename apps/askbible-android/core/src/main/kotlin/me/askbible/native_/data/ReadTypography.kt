@@ -81,16 +81,17 @@ object ShellMetrics {
 
     // 播放坞
     const val dockPaddingTop = 4f
-    const val dockPaddingH = 20f
+    const val dockPaddingH = 16f
+    const val dockMaxWidth = 340f
     const val dockMarginBottom = 2f
     const val scrubberRowHeight = 23f
     const val scrubberTimeGap = 8f
     const val timeFontSize = 12f
     const val timeLabelMinWidth = 36f
-    const val transportMainGap = 28f
+    const val transportMainGap = 22f
     const val loopButtonSize = 44f
-    const val transportButtonSize = 48f
-    const val playButtonSize = 64f
+    const val transportButtonSize = 40f
+    const val playButtonSize = 52f
     const val skipIconSize = 36f
     const val playIconSize = 34f
     const val loopIconSize = 24f

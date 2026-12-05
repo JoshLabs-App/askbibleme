@@ -88,8 +88,9 @@ fun PlaybackDock(
     // 播放栏与底栏一样做成独立悬浮椭圆胶囊（对齐网页 dbac6bc8）
     val dockShape = androidx.compose.foundation.shape.RoundedCornerShape(30.dp)
     val dockDark = theme == Parchment.dark
-    Column(modifier.fillMaxWidth().padding(horizontal = 16.dp)
-        .widthIn(max = ShellMetrics.tabRowMaxWidth.dp)
+    Box(modifier.fillMaxWidth().padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+    Column(Modifier.fillMaxWidth()
+        .widthIn(max = ShellMetrics.dockMaxWidth.dp)
         .shadow(8.dp, dockShape)
         .clip(dockShape)
         .background(if (dockDark) Color(0xFF262019) else Color(0xFFEADEC8))
@@ -248,6 +249,7 @@ fun PlaybackDock(
                 }
             }
         }
+    }
     }
     }
 }

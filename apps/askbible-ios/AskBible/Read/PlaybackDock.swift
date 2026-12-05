@@ -51,7 +51,7 @@ struct PlaybackDock: View {
             .padding(.bottom, ShellMetrics.dockMarginBottom)
         }
         // 播放栏与底栏一样做成独立悬浮椭圆胶囊（对齐网页 dbac6bc8）
-        .frame(maxWidth: 400)
+        .frame(maxWidth: ShellMetrics.dockMaxWidth)
         .background(
             RoundedRectangle(cornerRadius: 30, style: .continuous)
                 .fill(theme.isDark

@@ -96,16 +96,17 @@ enum ShellMetrics {
 
     // 播放坞
     static let dockPaddingTop: CGFloat = 4
-    static let dockPaddingH: CGFloat = 20
+    static let dockPaddingH: CGFloat = 16
+    static let dockMaxWidth: CGFloat = 340
     static let dockMarginBottom: CGFloat = 2
     static let scrubberRowHeight: CGFloat = 23
     static let scrubberTimeGap: CGFloat = 8
     static let timeFontSize: CGFloat = 12
     static let timeLabelMinWidth: CGFloat = 36
-    static let transportMainGap: CGFloat = 28
+    static let transportMainGap: CGFloat = 22
     static let loopButtonSize: CGFloat = 44
-    static let transportButtonSize: CGFloat = 48
-    static let playButtonSize: CGFloat = 64
+    static let transportButtonSize: CGFloat = 40
+    static let playButtonSize: CGFloat = 52
     static let skipIconSize: CGFloat = 36
     static let playIconSize: CGFloat = 34
     static let loopIconSize: CGFloat = 24

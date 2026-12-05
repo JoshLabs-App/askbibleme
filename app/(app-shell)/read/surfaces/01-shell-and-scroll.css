@@ -307,3 +307,13 @@ html[data-plan-play-dock="1"] .read-bible-parchment-scroll,
   line-height: 1.35;
   color: color-mix(in srgb, var(--ab-c-umber-700) 82%, transparent);
 }
+
+/* 纸纹（2026-12-05 美化）：羊皮底上叠 3.5% 细噪点，内联 SVG 不足 1KB、无额外请求 */
+.app-shell-parchment-backdrop::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}

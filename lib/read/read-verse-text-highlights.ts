@@ -26,8 +26,17 @@ export const LEGACY_VERSE_TEXT_HIGHLIGHT_COLOR_MAP: Record<string, string> = {
 const VERSE_TEXT_HIGHLIGHT_ALPHA: Record<string, readonly [number, number]> = {
   "#FFB103": [0.45, 0.28],
   "#A3B565": [0.5, 0.28],
-  "#4E86A0": [0.46, 0.32],
-  "#C0625F": [0.42, 0.3],
+  "#4E86A0": [0.4, 0.34],
+  "#C0625F": [0.36, 0.3],
+};
+
+/**
+ * 显示色（2026-12-05 美化：冷色换暖色同系）。存量数据与 iOS 同步仍用上面的 hex 作 ID，
+ * 只在渲染时换成暖色：青石蓝 → 灰紫，石榴红 → 赭红。不改存储值，避免跨端同步打回默认黄。
+ */
+const VERSE_TEXT_HIGHLIGHT_DISPLAY_HEX: Record<string, string> = {
+  "#4E86A0": "#80688A",
+  "#C0625F": "#B86242",
 };
 
 const HIGHLIGHT_COLOR_SET = new Set<string>(VERSE_TEXT_HIGHLIGHT_PALETTE);
@@ -40,9 +49,10 @@ const HIGHLIGHT_COLOR_SET = new Set<string>(VERSE_TEXT_HIGHLIGHT_PALETTE);
 export function verseTextHighlightStyle(color: string): Record<string, string> {
   const hex = normalizeVerseTextHighlightColor(color);
   const [light, night] = VERSE_TEXT_HIGHLIGHT_ALPHA[hex] ?? [0.45, 0.28];
-  const r = Number.parseInt(hex.slice(1, 3), 16);
-  const g = Number.parseInt(hex.slice(3, 5), 16);
-  const b = Number.parseInt(hex.slice(5, 7), 16);
+  const shown = VERSE_TEXT_HIGHLIGHT_DISPLAY_HEX[hex] ?? hex;
+  const r = Number.parseInt(shown.slice(1, 3), 16);
+  const g = Number.parseInt(shown.slice(3, 5), 16);
+  const b = Number.parseInt(shown.slice(5, 7), 16);
   return { "--vh-rgb": `${r} ${g} ${b}`, "--vh-a": `${light}`, "--vh-a-dark": `${night}` };
 }
 

@@ -99,7 +99,12 @@
   --ab-verse-line-height: 1.88;
 
   --ab-font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Segoe UI", sans-serif;
-  --ab-font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+  --ab-font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+  /* 2026-12-05 美化：全站唯一缓动曲线与三档时长（按下 / 淡入淡出 / 翻章） */
+  --ab-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ab-dur-press: 200ms;
+  --ab-dur-fade: 280ms;
+  --ab-dur-page: 320ms;
   --ab-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* 页面标题唯一规格（D-270）：主 Tab / 栏目页用 page，说明类长文页用 doc */

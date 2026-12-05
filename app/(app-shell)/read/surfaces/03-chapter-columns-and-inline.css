@@ -328,6 +328,12 @@
   letter-spacing: 0.012em;
 }
 
+/* 2026-12-05 美化：经文正文用书卷宋体（系统自带，零下载）；节号见 .read-chapter-verse-inline-num */
+.read-chapter-verses-root :is(.read-chapter-verse-paragraph-flow, .read-chapter-verse) {
+  font-family: var(--ab-font-serif);
+  line-height: 1.85;
+}
+
 /* 中文经文两端齐行（消除避头尾与节号宽度带来的右侧锯齿留白；英文保持左对齐避免窄栏单词大空隙） */
 .read-chapter-verses-root[data-cjk-scripture="1"] :is(.read-chapter-verse-paragraph-flow, .read-chapter-verse) {
   text-align: justify;
@@ -361,11 +367,14 @@
 }
 
 .read-chapter-verse-inline-num {
-  margin-right: 0.2em;
-  font-size: 0.72em;
-  font-weight: 650;
-  vertical-align: baseline;
-  color: color-mix(in srgb, var(--ab-c-umber-700) 72%, transparent);
+  margin: 0 0.18em 0 0.06em;
+  font-family: var(--ab-font-sans);
+  font-size: 0.6em;
+  font-weight: 500;
+  vertical-align: 0.5em;
+  line-height: 0;
+  color: color-mix(in srgb, var(--ab-c-umber-700) 55%, transparent);
+  transition: opacity var(--ab-dur-fade) var(--ab-ease);
 }
 
 .read-chapter-verse-inline-chunk--search-focus .read-chapter-verse-inline-num,

@@ -369,9 +369,13 @@
 
 .read-chapter-verse-num {
   display: inline;
-  margin-right: 0.5ch;
-  font-size: 0.84em;
-  font-weight: 700;
+  margin-right: 0.4ch;
+  font-family: var(--ab-font-sans);
+  font-size: 0.66em;
+  font-weight: 500;
+  vertical-align: 0.42em;
+  line-height: 0;
+  transition: opacity var(--ab-dur-fade) var(--ab-ease);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: color-mix(in srgb, var(--ab-c-umber-700) 72%, transparent);
@@ -401,4 +405,13 @@
 
 .dark .read-chapter-verse-num {
   color: color-mix(in srgb, var(--ab-c-cream-200) 72%, transparent);
+}
+
+/* 纯读模式（2026-12-05 美化）：轻点经文切换，顶栏、播放坞、底栏、节号淡出，只剩经文 */
+:is(.read-chapter-top-actions, .read-scripture-dock, .home-bottom-nav__bar) {
+  transition: opacity var(--ab-dur-fade) var(--ab-ease);
+}
+html[data-read-pure] :is(.read-chapter-top-actions, .read-scripture-dock, .home-bottom-nav__bar, .read-chapter-verse-inline-num, .read-chapter-verse-num) {
+  opacity: 0;
+  pointer-events: none;
 }

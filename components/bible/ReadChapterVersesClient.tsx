@@ -7,6 +7,7 @@ import { normalizeScriptureSearchQuery } from "@/lib/bible/scripture-search";
 import { useCuvChapterAudioVoice } from "@/components/bible/CuvChapterAudioVoiceContext";
 import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
 import { useReadChapterFollowSentence } from "@/hooks/useReadChapterFollowSentence";
+import { useReadPureTap } from "@/hooks/useReadPureTap";
 import type { LoadedChapterVerse } from "@/lib/bible/loaded-chapter-verse";
 import { resolveChapterAudioPlayableSrc, translationSupportsChapterAudio } from "@/lib/bible/read-chapter-audio";
 import { shellPlaybackUrlsEqual } from "@/lib/music-companion/shell-playback-storage";
@@ -63,6 +64,7 @@ export function ReadChapterVersesClient({
   const [verseActionMenu, setVerseActionMenu] = useState<VerseActionMenuState>(null);
   const [shareCardPayload, setShareCardPayload] = useState<VerseShareCardPayload | null>(null);
   const [verseSelectionMode, setVerseSelectionMode] = useState(false);
+  const onScriptureTapTogglePure = useReadPureTap(highlightModeActive || verseSelectionMode);
   const [selectedVerses, setSelectedVerses] = useState<number[]>([]);
   const highlightDraftMapRef = useRef<ChapterHighlightMap | null>(null);
 
@@ -574,6 +576,7 @@ export function ReadChapterVersesClient({
   return (
     <div
       data-cjk-scripture={primaryIsCjk ? "1" : undefined}
+      onClick={onScriptureTapTogglePure}
       className={[
         "read-chapter-verses-root",
         highlightModeActive ? "read-chapter-verses-root--highlight-mode" : "",

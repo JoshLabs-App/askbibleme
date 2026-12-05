@@ -16,6 +16,8 @@ export type ReadBibleTypographyPrefsV1 = {
   size: ReadBibleSizeId;
   verseParagraphFlow: boolean;
   chapterSegmentMode: "default" | "t1";
+  /** 经文正文字体：serif 宋体（默认，D-305）/ sans 黑体 */
+  scriptureFont: "serif" | "sans";
 };
 
 export type ChapterSegmentMode = ReadBibleTypographyPrefsV1["chapterSegmentMode"];
@@ -120,6 +122,7 @@ export const DEFAULT_READ_BIBLE_TYPOGRAPHY_PREFS: ReadBibleTypographyPrefsV1 = {
   size: "l",
   verseParagraphFlow: true,
   chapterSegmentMode: "t1",
+  scriptureFont: "serif",
 };
 
 export function readBibleTypographyCssVars(prefs: ReadBibleTypographyPrefsV1): Record<string, string> {
@@ -127,6 +130,8 @@ export function readBibleTypographyCssVars(prefs: ReadBibleTypographyPrefsV1): R
   return {
     "--read-bible-font-family": READ_BIBLE_FONT_STACK_SYSTEM,
     "--read-bible-catalog-font-family": READ_BIBLE_FONT_STACK_SYSTEM,
+    "--read-scripture-font-family":
+      prefs.scriptureFont === "sans" ? READ_BIBLE_FONT_STACK_SYSTEM : "var(--ab-font-serif)",
     "--read-bible-verse-font-size": sz.verseRem,
     "--read-bible-contrast-verse-font-size": sz.contrastVerseRem,
     "--read-bible-chapter-title-font-size": sz.chapterTitleRem,
@@ -184,6 +189,7 @@ export function parseReadBibleTypographyPrefs(raw: string | null): ReadBibleTypo
         if (rawMode === "default") return "default";
         return fallback.chapterSegmentMode;
       })(),
+      scriptureFont: j.scriptureFont === "sans" ? "sans" : "serif",
     };
   } catch {
     return fallback;
@@ -208,6 +214,7 @@ export function writeReadBibleTypographyPrefsToStorage(prefs: ReadBibleTypograph
         : DEFAULT_READ_BIBLE_TYPOGRAPHY_PREFS.size,
       verseParagraphFlow: prefs.verseParagraphFlow === true,
       chapterSegmentMode: prefs.chapterSegmentMode === "t1" ? "t1" : "default",
+      scriptureFont: prefs.scriptureFont === "sans" ? "sans" : "serif",
     };
     window.localStorage.setItem(READ_BIBLE_TYPOGRAPHY_STORAGE_KEY, JSON.stringify(normalized));
   } catch {

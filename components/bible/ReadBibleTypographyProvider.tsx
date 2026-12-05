@@ -50,6 +50,7 @@ type ReadBibleReadSettingsContextValue = {
   sizeAtLargePreset: boolean;
   setVerseParagraphFlow: (enabled: boolean) => void;
   setChapterSegmentMode: (mode: ChapterSegmentMode) => void;
+  setScriptureFont: (font: "serif" | "sans") => void;
   translation: ReadBibleTranslationPrefsV1;
   contrastTranslationIds: string[];
   contrastTranslationId: string | null;
@@ -203,6 +204,15 @@ export function ReadBibleTypographyProvider({ children }: { children: ReactNode 
     setTypography((p) => {
       const next = { ...p, verseParagraphFlow: enabled };
       if (next.verseParagraphFlow === p.verseParagraphFlow) return p;
+      writeReadBibleTypographyPrefsToStorage(next);
+      return next;
+    });
+  }, []);
+
+  const setScriptureFont = useCallback((font: "serif" | "sans") => {
+    setTypography((p) => {
+      if (p.scriptureFont === font) return p;
+      const next = { ...p, scriptureFont: font };
       writeReadBibleTypographyPrefsToStorage(next);
       return next;
     });
@@ -413,6 +423,7 @@ export function ReadBibleTypographyProvider({ children }: { children: ReactNode 
       setSizeToLargePreset,
       setVerseParagraphFlow,
       setChapterSegmentMode,
+      setScriptureFont,
       translation: resolvedTranslation,
       contrastTranslationIds,
       contrastTranslationId,
@@ -441,6 +452,7 @@ export function ReadBibleTypographyProvider({ children }: { children: ReactNode 
       setSizeToLargePreset,
       setVerseParagraphFlow,
       setChapterSegmentMode,
+      setScriptureFont,
       resolvedTranslation,
       contrastTranslationIds,
       contrastTranslationId,
@@ -477,6 +489,7 @@ export function useReadBibleTypography(): Pick<
   | "setSizeToLargePreset"
   | "setVerseParagraphFlow"
   | "setChapterSegmentMode"
+  | "setScriptureFont"
 > {
   const v = useContext(ReadBibleReadSettingsContext);
   if (!v) throw new Error("useReadBibleTypography must be used under ReadBibleTypographyProvider");
@@ -492,6 +505,7 @@ export function useReadBibleTypography(): Pick<
     setSizeToLargePreset: v.setSizeToLargePreset,
     setVerseParagraphFlow: v.setVerseParagraphFlow,
     setChapterSegmentMode: v.setChapterSegmentMode,
+    setScriptureFont: v.setScriptureFont,
   };
 }
 

@@ -330,7 +330,7 @@
 
 /* 2026-12-05 美化：经文正文用书卷宋体（系统自带，零下载）；节号见 .read-chapter-verse-inline-num */
 .read-chapter-verses-root :is(.read-chapter-verse-paragraph-flow, .read-chapter-verse) {
-  font-family: var(--ab-font-serif);
+  font-family: var(--read-scripture-font-family, var(--ab-font-serif));
   line-height: 1.85;
 }
 

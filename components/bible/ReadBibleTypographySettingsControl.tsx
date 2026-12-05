@@ -65,7 +65,7 @@ export function ReadBibleTypographySettingsControl({
   const { t, locale } = useLocale();
   const router = useRouter();
   const pathname = usePathname();
-  const { sizeAtMin, sizeAtMax, sizeAtDefault, sizeAtLargePreset, bumpSize, resetSizeToDefault, setSizeToLargePreset, typography, setVerseParagraphFlow, setChapterSegmentMode } =
+  const { sizeAtMin, sizeAtMax, sizeAtDefault, sizeAtLargePreset, bumpSize, resetSizeToDefault, setSizeToLargePreset, typography, setVerseParagraphFlow, setChapterSegmentMode, setScriptureFont } =
     useReadBibleTypography();
   const {
     translation,
@@ -403,7 +403,7 @@ export function ReadBibleTypographySettingsControl({
                     </span>
                   ) : null}
                 </p>
-                <div className="grid grid-cols-2 gap-1.5">
+                <div className="grid grid-cols-3 gap-1.5">
                   <button
                     type="button"
                     role="switch"
@@ -437,6 +437,19 @@ export function ReadBibleTypographySettingsControl({
                   >
                     <ShellMaterialIcon name="subject" size={14} color="currentColor" />
                     <span>{locale === "en" ? "Paragraphs" : locale === "zh-TW" ? "段落連排" : "段落连排"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={locale === "en" ? "Scripture font" : locale === "zh-TW" ? "經文字體" : "经文字体"}
+                    className="flex h-8 items-center justify-center gap-1 rounded-lg border border-ab-amber-800/[0.22] bg-ab-paper-50/[0.72] px-2 text-[12.5px] font-medium text-[var(--ab-c-ink-900)] transition hover:bg-ab-amber-600/[0.06]"
+                    style={{ fontFamily: "var(--read-scripture-font-family, var(--ab-font-serif))" }}
+                    onClick={() => setScriptureFont(typography.scriptureFont === "sans" ? "serif" : "sans")}
+                  >
+                    <span>
+                      {typography.scriptureFont === "sans"
+                        ? locale === "en" ? "Sans" : locale === "zh-TW" ? "黑體" : "黑体"
+                        : locale === "en" ? "Serif" : locale === "zh-TW" ? "宋體" : "宋体"}
+                    </span>
                   </button>
                 </div>
               </div>

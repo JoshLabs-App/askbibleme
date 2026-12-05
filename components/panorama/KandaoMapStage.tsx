@@ -67,9 +67,10 @@ export function resolveKandaoEmbedBottomOffsetPx(seamlessRead: boolean): number 
     .getPropertyValue("--shell-bottom-dock-clearance")
     .trim();
   const clearancePx = Math.round(Number.parseFloat(rawClearance) || 0);
-  if (clearancePx > 0) return Math.min(140, clearancePx);
-
+  // 原生壳优先按原生底栏算：网页的 --shell-bottom-dock-clearance 在 App 里不代表原生悬浮底栏高度
   const isNative = root.getAttribute("data-native-shell") === "1";
+  if (!isNative && clearancePx > 0) return Math.min(140, clearancePx);
+
   if (isNative) {
     const winAny = window as unknown as {
       __ASKBIBLE_INIT__?: { bottomInset?: unknown };

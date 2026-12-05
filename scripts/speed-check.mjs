@@ -7,6 +7,7 @@ import { join, dirname } from 'node:path';
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const RUNS = Number(arg('--runs', 5));
+const SLOW = process.argv.includes('--slow'); // 模拟中档安卓：4G（1.6Mbps/150ms）+ CPU 慢 4 倍
 const BASE = arg('--base', 'https://askbible.me');
 const today = new Date().toLocaleDateString('sv-SE');
 const OUT = arg('--out', `docs/perf/runs/${today}.json`);
@@ -34,8 +35,13 @@ const AUDIO_HOOK = () => {
   document.addEventListener('playing', () => { window.__ab.playing ??= performance.now(); }, true);
 };
 
-const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--autoplay-policy=no-user-gesture-required'] });
+const _launch = chromium.launch.bind(chromium);
+const browser = await _launch({ channel: 'chrome', headless: true, args: ['--autoplay-policy=no-user-gesture-required'] });
 const R = {};
+if (SLOW) {
+  const orig = browser.newContext.bind(browser);
+  browser.newContext = async (o) => { const c = await orig(o); c.on('page', async (pg) => { try { const s = await c.newCDPSession(pg); await s.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8 }); await s.send('Emulation.setCPUThrottlingRate', { rate: 4 }); } catch {} }); return c; };
+}
 const push = (k, v) => (R[k] ??= []).push(v);
 try {
   for (let i = 0; i < RUNS; i++) {

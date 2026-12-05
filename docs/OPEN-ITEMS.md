@@ -859,7 +859,8 @@ done
 ### ~~O-59 脚本路径指向已删除的 01youtube 软链（2026-12-03 已关）~~
 - **解决**：已核实 `~/Desktop/APP/03听到-studio/01youtube` 下 `.venv` 与 `NotoSerifSC-VF.ttf` 均存在，并将 `scripts/build-verse-font.py` 路径更新单独提交入库。
 
-## O-60 中档安卓 4G 下冷开仍超上限（2026-12-05，代理继续做）
-- 现状：首页 3.0s / 读经页 5.0s / 人物页 5.5s（上限 2.5s），地图 7.5s（上限 3s），音频起播 680ms（上限 500ms）。
-- 原因与下一步：① 开场必下 JS 约 265KB gzip（`shell-services` 142KB：图标字形表 76KB、`bootstrap-shell.json` 62KB、`music-companion.json` 50KB；`shell-i18n` 69KB 含中英两份文案）——图标按需、曲库和英文文案延后加载；② `ShellExploreRoutes` 一个文件装全部探索页（166KB gzip，含精选文章 108KB、sql.js 45KB），拆成按页的路由文件；③ 地图是内嵌的 kd.askbible.me（看到），要在看到项目里量和优化；④ 音频首包来自 media.fhl.net，查能否走自有 CDN 或更早预连。
-- 不需要 JOSHUA 决定；每晚测速 + 每周任务会继续跟进。
+## O-60 中档安卓 4G 下冷开仍超上限（2026-12-05 更新，代理继续做）
+- 现状（第二批优化后，5 次中位）：首页 3.0s、读经页 4.0s、人物页 4.0s（上限 2.5s），地图 6.5s（上限 3s）。音频 / 翻章 / 搜索已达标。
+- 已查清：读经页冷开要下约 450KB（JS+CSS 约 300KB gzip、整卷经文 61KB、羊皮纸底图 29KB），4G 1.6Mbps 下光下载就近 2.5s；JS 执行（CPU 慢 4 倍）再加约 0.5–1s。
+- 下一步（按收益）：① 边缘 Worker 把章页经文直接写进 HTML（未等 JS 先见正文），经文改按章取而非整卷；② CSS 拆分（index/ShellReadRoutes/read-chapter-surfaces 三份共 65KB gzip）；③ 图标字形表（76KB 原始）按页拆；④ 地图在「看到」项目里减 App 包（98KB）和 maplibre 首屏依赖。
+- 不需要 JOSHUA 决定。

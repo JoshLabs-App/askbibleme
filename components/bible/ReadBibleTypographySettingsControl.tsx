@@ -81,7 +81,7 @@ export function ReadBibleTypographySettingsControl({
   } = useReadBibleTranslationSettings();
   const [open, setOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<SettingsMenu>(null);
-  const [translationPickerMode, setTranslationPickerMode] = useState<"multi" | null>(null);
+  const [translationPickerMode, setTranslationPickerMode] = useState<"multi" | "primary" | null>(null);
   const [dragState, setDragState] = useState<{
     fromIndex: number;
     overIndex: number;
@@ -339,9 +339,21 @@ export function ReadBibleTypographySettingsControl({
                             </svg>
                           </button>
                         ) : null}
-                        <span className={["min-w-0 flex-1 truncate", isPrimary ? "font-semibold" : ""].join(" ")}>
-                          {label}
-                        </span>
+                        {isPrimary ? (
+                          /* 对齐安卓：点主版本这一行直接弹版本列表换版本 */
+                          <button
+                            type="button"
+                            disabled={!translationCatalogReady || primaryOptions.length === 0}
+                            onClick={() => setTranslationPickerMode("primary")}
+                            aria-label={`${t("pages.read.typography.primaryTranslation")} ${label}`}
+                            className="flex min-w-0 flex-1 items-center gap-1 text-left font-semibold"
+                          >
+                            <span className="min-w-0 flex-1 truncate">{label}</span>
+                            <ShellMaterialIcon name="expand_more" size={18} color="var(--ab-c-umber-500)" />
+                          </button>
+                        ) : (
+                          <span className="min-w-0 flex-1 truncate">{label}</span>
+                        )}
                         {isPrimary && selectedTranslationIds.length > 1 ? (
                           <span className="shrink-0 rounded bg-ab-amber-600/[0.14] px-1.5 py-0.5 text-[10px] font-semibold text-ab-amber-800">
                             {locale === "en" ? "Main" : "主"}
@@ -509,8 +521,8 @@ export function ReadBibleTypographySettingsControl({
       ) : null}
     </div>
     <ReadBibleTranslationPickerOverlay
-      open={translationPickerMode === "multi"}
-      mode="multi"
+      open={translationPickerMode !== null}
+      mode={translationPickerMode ?? "multi"}
       title={t("pages.read.typography.primaryTranslation")}
       options={primaryOptions}
       primaryValue={translation.primaryTranslationId}
@@ -519,7 +531,10 @@ export function ReadBibleTypographySettingsControl({
       noneLabel={t("pages.read.typography.contrastNone")}
       confirmLabel={locale === "en" ? "Confirm" : locale === "zh-TW" ? toZhTwText("确认") : "确认"}
       onClose={() => setTranslationPickerMode(null)}
-      onSelectPrimary={(id) => setPrimaryTranslationId(id)}
+      onSelectPrimary={(id) => {
+        setPrimaryTranslationId(id);
+        refreshChapterIfNeeded();
+      }}
       onConfirmContrast={(ids) => setContrastTranslationIds(ids)}
       onConfirmMulti={(ids) => {
         setSelectedTranslationIds(ids);

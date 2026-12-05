@@ -109,4 +109,20 @@ for pass in 1 2 3; do
 done
 [ "$DEPLOYED" = "1" ] || exit 1
 
+# D-308 安卓安装包随发布自动上线：build.gradle 的 versionName 比线上 version.json 新时，
+# 用本次发布的同一份代码打包上传（deploy_android.py），版本没变就跳过（网页改动靠应用内后台更新，不用重出安装包）。
+AND_DIR="apps/askbible-android"
+LOCAL_VER="$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' "$AND_DIR/app/build.gradle.kts" | head -1)"
+ONLINE_VER="$(curl -fsS --max-time 15 https://media.askbible.me/version.json | sed -n 's/.*"version": *"\([^"]*\)".*/\1/p')"
+if [ -n "$LOCAL_VER" ] && [ "$LOCAL_VER" != "$ONLINE_VER" ]; then
+  echo "安卓 $LOCAL_VER 比线上 ${ONLINE_VER:-未知} 新：自动打包上传安装包…"
+  # 不进 git 的背景视频、音乐和签名配置从主目录带过来，否则安装包会缺内容或签不上
+  for rel in app/src/main/assets/nature app/src/main/assets/music local.properties; do
+    [ -e "$ROOT/$AND_DIR/$rel" ] && cp -cRP "$ROOT/$AND_DIR/$rel" "$AND_DIR/$(dirname "$rel")/" 2>/dev/null || cp -RP "$ROOT/$AND_DIR/$rel" "$AND_DIR/$(dirname "$rel")/" 2>/dev/null || true
+  done
+  python3 "$HOME/bin/deploy_android.py" --config "$TMP/.android-deploy.json"
+else
+  echo "安卓版本 ${LOCAL_VER:-?} 与线上相同，不重出安装包。"
+fi
+
 echo "4/4 发布完成，预期 /api/app-build id=${SHA}；继续核对正式站 https://askbible.me 实际页面。"

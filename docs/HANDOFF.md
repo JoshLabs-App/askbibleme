@@ -32,7 +32,7 @@
 - 2026-12-02 D-291：用户菜单 = 探索右上头像 → 底部弹卡（`ShellUserSheetContent.tsx`），左侧抽屉已删；探索问候改「平安，天路客」。
 - 2026-12-02 D-292：一级页上滑后顶部淡入羊皮卷底小标题栏（`ShellCompactTitleBar.tsx`，挂在壳层，不用逐页接）。D-293：操作能仿 iPhone 的都仿 iPhone（通用原则）。
 - 2026-12-02 D-294：探索页头像放大标题行右侧，滑上去后进顶部小标题栏右侧（`ShellUserAvatarButton`）。
-- 2026-12-02 安卓 1.0.74 (272) 官网 APK 已上传（1.0.73 自带的网页包是早上的旧版，1.0.74 重新打进最新网页包）。出 APK 只跑 `python3 ~/bin/deploy_android.py`：`.android-deploy.json` 的 `prebuild` 会先自动跑 `npm run build:kernel`（同步 iOS / 安卓自带网页包，跑完记得把同步出来的 app-pack 一起提交）；版本号只改 build.gradle 的 versionName（配置里不再写 `version`，脚本自动读 build.gradle）。网页版面改动不用重出安装包：已装的 App 打开后后台下载，切到后台再回来（或重开）就换上。未上 Play。
+- 2026-12-02 安卓 1.0.74 (272) 官网 APK 已上传（1.0.73 自带的网页包是早上的旧版，1.0.74 重新打进最新网页包）。出 APK：改 build.gradle 的 versionName 后正常跑 `scripts/deploy-direct.sh`，发布末尾会自动打包上传（D-308）；单独补发安卓才手动跑 `python3 ~/bin/deploy_android.py`：`.android-deploy.json` 的 `prebuild` 会先自动跑 `npm run build:kernel`（同步 iOS / 安卓自带网页包，跑完记得把同步出来的 app-pack 一起提交）；版本号只改 build.gradle 的 versionName（配置里不再写 `version`，脚本自动读 build.gradle）。网页版面改动不用重出安装包：已装的 App 打开后后台下载，切到后台再回来（或重开）就换上。未上 Play。
 - 2026-12-02 安卓 1.0.76 (274) 官网 APK 已上线（14.3 MB，含 D-297 章页播放坞、D-295 邮箱登录、D-296 新版小提示 + 后台下载 + 立即更新）。**坑：别在手建 worktree 里出 APK**——`assets/nature/`（背景视频 + 海报约 1.7 MB）不进 git，worktree 里没有，1.0.75 (12.6 MB) 就因此缺了背景视频；主目录干净时直接在主目录跑 `deploy_android.py`，主目录有别人的脏文件时先把 `assets/nature/` 拷进 worktree。未上 Play（等 JOSHUA 三星体验）。
 - 2026-12-02 D-296：安卓官网版原生更新改「小提示 → 后台静默下载（核大小 / sha256，≤18 MB）→ 立即更新」（`update/AppUpdater.kt` + `UpdateGate.kt`），version.json 带 `apkSize` / `apkSha256`。O-57 申诉材料 `docs/play-protect-appeal.md` 等 JOSHUA 提交。
 - 2026-12-02 D-297：App 章页没有播放栏＝内核开章从不通知原生壳。内核路由层改为每到 `/read/<书>/<章>` 调 `reader.openChapter`（热更生效）；安卓圣经 Tab 路由对齐 iOS 随下一版 APK（O-50）。**原生壳依赖的内核状态一律由内核主动报。**

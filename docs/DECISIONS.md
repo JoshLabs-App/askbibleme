@@ -1943,3 +1943,8 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
 - 为什么：中档安卓 4G 下必下 JS 约 230KB gzip，光下载 + 4 倍慢 CPU 执行就超 2.5s，继续拆包压不到；地图是外壳与看到抢同一条带宽和主线程。
 - 结果（线上 5 次中位，中档安卓 4G）：首页 3.0→0.84s、读经页 4.1→0.56s、人物页 4.0→0.56s（首屏出内容；完整可操作约 3.7s）、地图 7.4→2.75s；音频 / 翻章 / 搜索照旧达标。
 - 坑：快照与构建同批生成，别手动改 `_snap`；地图页先起的 iframe 在 body 层（z-index 0），外壳在地图页的羊皮纸背景层会被临时隐藏、只留底栏可点；看到不发 stage-tone 时外壳 3.5s 后照常启动。
+
+## D-308 AskBible 发布时自动上传安卓安装包
+- **决定了什么**：`scripts/deploy-direct.sh` 网站发布成功后，比较 `apps/askbible-android/app/build.gradle.kts` 的 versionName 和线上 `media.askbible.me/version.json`；本机更新就用同一份代码自动跑 `deploy_android.py` 打包上传（自动从主目录带上不进 git 的 `assets/nature`、`assets/music`、`local.properties`），版本相同就跳过。
+- **为什么**：JOSHUA 2026-12-05「AskBible 那边的发布也自动打安卓包」。按版本号触发而不是每次都打：网页改动靠应用内后台更新，每次都重出 14MB 安装包、递增 versionCode 会让用户反复收到无内容的更新提示。
+- **日期**：2026-12-05

@@ -67,8 +67,8 @@ if (earlyMap && !earlyMap.hasAttribute("data-loaded")) {
     booted = true;
     bootKernel();
   };
-  earlyMap.addEventListener("load", () => window.setTimeout(go, 600), { once: true });
-  window.setTimeout(go, 3000);
+  earlyMap.addEventListener("ab-ready", go, { once: true });
+  window.setTimeout(go, 3500);
 } else {
   bootKernel();
 }

@@ -47,7 +47,8 @@ const browser = await _launch({ channel: 'chrome', headless: true, args: ['--aut
 const R = {};
 if (SLOW) {
   const orig = browser.newContext.bind(browser);
-  browser.newContext = async (o) => { const c = await orig(o); c.on('page', async (pg) => { try { const s = await c.newCDPSession(pg); await s.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8 }); await s.send('Emulation.setCPUThrottlingRate', { rate: 4 }); } catch {} }); return c; };
+  // 限速必须在打开地址前挂好（HTML 自带首屏后，异步挂会漏掉第一个请求，D-304）
+  browser.newContext = async (o) => { const c = await orig(o); const np = c.newPage.bind(c); c.newPage = async () => { const pg = await np(); const s = await c.newCDPSession(pg); await s.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8 }); await s.send('Emulation.setCPUThrottlingRate', { rate: 4 }); return pg; }; return c; };
 }
 const push = (k, v) => (R[k] ??= []).push(v);
 try {

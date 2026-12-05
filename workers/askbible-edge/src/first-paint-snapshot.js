@@ -64,3 +64,17 @@ export async function injectFirstPaintSnapshot(html, pathname, env, origin) {
     return html;
   }
 }
+
+// D-304 地图页首次来访：index.html 会先起「看到」地图 iframe。外壳代码（约 230KB）改为等地图舞台就绪
+// （iframe 上 data-loaded，由 kandao:stage-tone 消息置位）再下载，不和地图抢 4G 带宽；最多等 3.5 秒。
+// 回访（无先起 iframe）立即照常加载。
+export function deferShellForEarlyMap(html, pathname) {
+  if (pathname !== "/panorama") return html;
+  const mod = /<script type="module" crossorigin src="(\/assets\/index-[\w-]+\.js)"><\/script>/.exec(html);
+  if (!mod) return html;
+  const pre = [...html.matchAll(/<link rel="modulepreload" crossorigin href="(\/assets\/[\w.-]+\.js)">/g)].map((m) => m[1]);
+  let out = html.replace(mod[0], "");
+  for (const h of pre) out = out.replace(`<link rel="modulepreload" crossorigin href="${h}">`, "");
+  const loader = `<script>(function(){var M=${JSON.stringify(mod[1])},P=${JSON.stringify(pre)},done=0;function boot(){if(done)return;done=1;P.forEach(function(h){var l=document.createElement("link");l.rel="modulepreload";l.crossOrigin="";l.href=h;document.head.appendChild(l)});var s=document.createElement("script");s.type="module";s.crossOrigin="";s.src=M;document.head.appendChild(s)}var f=document.getElementById("ab-kd-early");if(!f||f.hasAttribute("data-loaded"))return boot();f.addEventListener("ab-ready",boot);setTimeout(boot,3500)})();</script>`;
+  return out.replace("</body>", `${loader}</body>`);
+}

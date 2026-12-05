@@ -88,7 +88,13 @@
               f.id = "ab-kd-early"; f.title = "看到 · 3D 圣经地图"; f.allow = "fullscreen; autoplay";
               f.src = "https://kd.askbible.me/?book=GEN&ch=1&scene=creation&embed=1&ref=askbible-panorama&lang=zh-CN&hud=0&seamless=1&bottomOffset=68";
               f.setAttribute("style", "position:fixed;inset:0;width:100%;height:100dvh;border:0;z-index:10;background:#1C1410");
-              f.onload = function () { f.setAttribute("data-loaded", "1"); };
+              f.onload = function () { f.setAttribute("data-frame-loaded", "1"); };
+              // 地图舞台挂上后「看到」会发 kandao:stage-tone：以它为就绪信号，外壳再开始下载 / 执行（D-304）
+              window.addEventListener("message", function (ev) {
+                if (ev.origin !== "https://kd.askbible.me" || !ev.data || ev.data.type !== "kandao:stage-tone") return;
+                f.setAttribute("data-tone", String(ev.data.tone || ""));
+                if (!f.hasAttribute("data-loaded")) { f.setAttribute("data-loaded", "1"); f.dispatchEvent(new Event("ab-ready")); }
+              });
               document.body.appendChild(f);
             }
           }

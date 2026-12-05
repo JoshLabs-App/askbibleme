@@ -290,10 +290,18 @@ export const KandaoMapStage = memo(function KandaoMapStage({
       ".app-shell-parchment-backdrop{display:none!important}.app-shell-fixed-chrome-outer{pointer-events:none}[data-kandao-early-stage]{background:transparent!important;pointer-events:none}";
     document.head.appendChild(css);
     const onLoad = () => setFrameState("ready");
-    if (earlyFrame.getAttribute("data-loaded") === "1") onLoad();
-    else earlyFrame.addEventListener("load", onLoad);
+    if (earlyFrame.hasAttribute("data-loaded") || earlyFrame.hasAttribute("data-frame-loaded")) onLoad();
+    else {
+      earlyFrame.addEventListener("load", onLoad);
+      earlyFrame.addEventListener("ab-ready", onLoad);
+    }
+    // 外壳挂上前「看到」已发过的底色消息存在 data-tone 上
+    if (earlyFrame.getAttribute("data-tone") === "cosmic") {
+      document.documentElement.setAttribute("data-shell-bottom-tone", "cosmic");
+    }
     return () => {
       earlyFrame.removeEventListener("load", onLoad);
+      earlyFrame.removeEventListener("ab-ready", onLoad);
       css.remove();
     };
   }, [adoptEarly, earlyFrame]);

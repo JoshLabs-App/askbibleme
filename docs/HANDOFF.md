@@ -7,7 +7,7 @@
 
 ## 当前状态 / 下一步（2026-12-05）
 - 2026-12-05 D-303：开工先读 `docs/OWNERSHIP.md`（目录归属 + 依赖方向）；`npm run check:boundaries` 已进提交钩子和发布门禁，基线已清零（0 条），之后任何新违规直接拦下。
-- 2026-12-05 播放器统一（D-309）：灵修并入读经播放坞，三端各只有一个播放坞（网页 `ReadScripturePlaybackDock` / 安卓 `PlaybackDock(DockAudio)` / iOS `PlaybackDockView`），新音频场景只传状态 + `header` 插槽，**不准另写播放条**。安卓 1.0.86 随发布自动出包；iOS 需重新提审才生效。
+- 2026-12-05 播放器统一（D-309）：灵修并入读经播放坞，三端各只有一个播放坞（网页 `ReadScripturePlaybackDock` / 安卓 `PlaybackDock(DockAudio)` / iOS `PlaybackDockView`），新音频场景只传状态 + `header` 插槽，**不准另写播放条**。安卓 1.0.86 随发布自动出包；iOS 1.1.16 (156) 已提审（2026-12-05，上次 bb737bd4 那次其实没传上去）。
 - 2026-12-04 D-300：修复三星安卓真机地图页（`ShellTab.MAP`）无法点击操作、偶发 `SIGKILL` 闪退及无法播放音频问题——新增安卓原生顶层 `MapAtlasWebView` 直连 `kd.askbible.me` 无缝舞台（消除 `pack.askbible.local` 套跨域 `iframe` 引发的 Chromium OOPIF 吞点击与 Adreno-GSL 共享纹理崩溃），开启 `mediaPlaybackRequiresUserGesture = false` 并打通原生三路音频互斥/压低联动、SSO 同步与深空底栏自适应；同时修复 `KandaoMapStage` 原生壳 `topOffset/bottomOffset` 误传 `0` 导致顶栏压状态栏、底部整排播放按钮被原生底栏遮挡的问题（安卓 `1.0.81 (279)` + 热更已发）。
 - 2026-12-04 D-299：五款圣经应用（AskBible + 看到 + 查到 + 听到 + 诗歌 TovCore）统一通行证与共享读经计划已打通上线——`askbible-sync` 新增 `.askbible.me` 根域共享 Cookie（`GET /v1/auth/sso`）、60 秒单次免登票据（`POST /v1/auth/sso/ticket|exchange` + `/authorize`）及权威读经计划 `GET /v1/sync/reading/summary` / `POST /v1/sync/reading/complete-chapter`；AskBible 与看到双向自动打卡，查到与听到首页只读展示今日读经计划；五款 iOS 应用已接 `AJ2998VZH6.me.askbible.shared` 共享钥匙串（随下一版 iOS 提审生效）。
 - 登录只留邮箱：邮件「确认登录」+ 确认页三选一配对数字 + 原窗口轮询，6 位码兜底（D-51、D-268）。askbible-sync 也给查到（app=chadao）、看到（app=kandao）、听到（app=tingdao）、诗歌（app=tovcore）、Selah（app=selah）用。

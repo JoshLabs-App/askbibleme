@@ -63,6 +63,22 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // D-302 冷开提速：页面一开始就并行拉本页数据（首次来访章页经文 / 探索页数据），代码到了直接用 window.__abEarlyFetch
+      (function () {
+        try {
+          if ("AskBibleBridge" in window || location.hostname === "pack.askbible.local") return;
+          var p = location.pathname, url = null, opt = undefined;
+          var m = /^\/read\/([a-z0-9]{3})\/\d+/i.exec(p);
+          if (m && !localStorage.getItem("selah_read_bible_translation_v1")) {
+            url = "/scripture/cuv-simp/" + m[1].toUpperCase() + ".json"; opt = { cache: "force-cache" };
+          } else if (/^\/explore/.test(p)) url = "/api-static/explore-home.json";
+          if (!url) return;
+          var req = fetch(url, opt); req.catch(function () {});
+          (window.__abEarlyFetch = window.__abEarlyFetch || {})[url] = req;
+        } catch (e) {}
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

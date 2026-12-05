@@ -61,7 +61,10 @@ let exploreHomePromise: Promise<ExploreHomePayload | null> | null = null;
 function loadExploreHomeStatic(): Promise<ExploreHomePayload | null> {
   if (cachedExploreHome) return Promise.resolve(cachedExploreHome);
   if (!exploreHomePromise) {
-    exploreHomePromise = fetch("/api-static/explore-home.json")
+    const early = (window as unknown as { __abEarlyFetch?: Record<string, Promise<Response>> }).__abEarlyFetch;
+    const pending = early?.["/api-static/explore-home.json"];
+    if (pending) delete early!["/api-static/explore-home.json"];
+    exploreHomePromise = (pending ?? fetch("/api-static/explore-home.json"))
       .then((res) => (res.ok ? (res.json() as Promise<ExploreHomePayload>) : null))
       .then((v) => {
         if (v) cachedExploreHome = v;

@@ -12,13 +12,17 @@ import { App } from "./App";
 
 installKernelRuntimePatches();
 
-// 冷开时按地址提前并行下载本页路由代码，不等外壳渲染完再串行拉（D-302）
+// 冷开时按地址提前并行下载本页路由代码，不等外壳渲染完再串行拉（D-302）；本页数据在 index.html 里更早发出
 {
   const path = window.location.pathname;
   void import("./routes/AppShellFrame").catch(() => {});
-  if (path.startsWith("/read")) void import("./routes/ShellReadRoutes").catch(() => {});
+  if (path.startsWith("/read")) {
+    void import("./routes/ShellReadRoutes").catch(() => {});
+  }
   else if (path.startsWith("/explore") || path === "/panorama" || path === "/journey" || path === "/figures")
+  {
     void import("./routes/ShellExploreRoutes").catch(() => {});
+  }
 }
 
 const rootEl = document.getElementById("root");

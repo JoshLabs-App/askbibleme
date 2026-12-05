@@ -12,7 +12,7 @@
 
 | 项 | 量法 | 上限 |
 |---|---|---|
-| audio.start | 读经页点播放坞 → 首个 `playing` 事件 | 300 |
+| audio.start | 翻到章页 1.5 秒后点播放坞 → 首个 `playing` 事件 | 300 |
 | chapter.next | 点章末「第 N+1 章」→ 标题换章且正文出现后下一帧 | 150 |
 | open.home / open.read / open.figures | 新 context 冷开 → 关键元素可见（底栏 / 节号 / 人物链接） | 2000 |
 | search.result | 搜索页输入关键词 → 结果链接出现 | 300 |

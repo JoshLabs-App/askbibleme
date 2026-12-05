@@ -73,6 +73,11 @@
           if (m && !localStorage.getItem("selah_read_bible_translation_v1")) {
             url = "/scripture/cuv-simp/" + m[1].toUpperCase() + ".json"; opt = { cache: "force-cache" };
           } else if (/^\/explore/.test(p)) url = "/api-static/explore-home.json";
+          if (/^\/read/.test(p)) {
+            var l = document.createElement("link");
+            l.rel = "preload"; l.as = "fetch"; l.crossOrigin = "anonymous"; l.href = "/api-static/bible-translations-catalog.json";
+            document.head.appendChild(l);
+          }
           if (!url) return;
           var req = fetch(url, opt); req.catch(function () {});
           (window.__abEarlyFetch = window.__abEarlyFetch || {})[url] = req;

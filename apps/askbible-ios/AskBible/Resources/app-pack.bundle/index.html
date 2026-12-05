@@ -60,12 +60,13 @@
         });
       })();
     </script>
-    <script type="module" crossorigin src="/assets/index-CcQAjwP5.js"></script>
+    <script type="module" crossorigin src="/assets/index-GEWprLcm.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/vendor-react-CCnUEGxr.js">
     <link rel="modulepreload" crossorigin href="/assets/shell-i18n-awEZ2npr.js">
-    <link rel="modulepreload" crossorigin href="/assets/shell-services-B9_MLx_V.js">
+    <link rel="modulepreload" crossorigin href="/assets/shell-services-Cr5dee2X.js">
     <link rel="stylesheet" crossorigin href="/assets/index-DMY0kX7T.css">
-  </head>
+  <script>(function(){try{if("AskBibleBridge" in window)return;var t=[["^/read",["assets/ShellReadRoutes-C6JRm5t6.js","assets/ShellReadRoutes-8No05NCx.css","assets/read-chapter-surfaces-CPTazBdu.css","assets/onboarding-devotion-prefs-CnIx-Qa4.js","assets/kandao-index-BBfVSz7r.js","assets/ContentCorrectionEntry-Cucaxbtd.js","assets/parchment-control-surface-uGd9f2Qu.js","assets/music-auto-hide-chrome-C9nlSdzk.js","assets/resolve-chapter-page-scripture-play-target-BFocnNww.js","assets/UnifiedNotesSection-CguH7dhL.js","assets/static-scripture-verses-pF9dQvZM.js","assets/cuv-chapter-verse-timings-CMOMxUud.js","assets/read-chapter-client-DJuuN0Hg.js","assets/ScriptureChrome-9dZWZCPD.js","assets/ScriptureChrome-boKoYrgj.css","assets/triple-loop-plan-sync-BwfFL-tB.js"]],["^/explore/figures(/|$)",["assets/ShellExploreRoutes-Cb6r8Zc4.js","assets/ShellExploreRoutes-0esfWNYx.css","assets/read-chapter-surfaces-CPTazBdu.css","assets/narrow-parchment-CeeA_9XI.css","assets/ScriptureChrome-9dZWZCPD.js","assets/ScriptureChrome-boKoYrgj.css","assets/music-auto-hide-chrome-C9nlSdzk.js","assets/ExploreFiguresPageClient-BNteCu5J.js","assets/ExploreProsePage-FPgmevpq.js","assets/legacy-figure-locale-client-BXEgmWzC.js","assets/explore-content-refresh-web-BJStwasX.js","assets/ExploreFigureDetailClient-WOa2VQ4n.js","assets/LegacyArticleMarkdown-CQgZPuiT.js","assets/parse-askbible-read-link-Bgy-mgpY.js","assets/vendor-markdown-BGL0hSwh.js"]],["^/explore/?$",["assets/ShellExploreRoutes-Cb6r8Zc4.js","assets/ShellExploreRoutes-0esfWNYx.css","assets/read-chapter-surfaces-CPTazBdu.css","assets/narrow-parchment-CeeA_9XI.css","assets/ScriptureChrome-9dZWZCPD.js","assets/ScriptureChrome-boKoYrgj.css","assets/music-auto-hide-chrome-C9nlSdzk.js","assets/ExploreHomeContent-BGy2Hq0C.js","assets/ExploreHomeContent-BkRllZT1.css","assets/UnifiedNotesSection-CguH7dhL.js","assets/read-explore-featured-article-localized-D1b-j9g7.js","assets/explore-featured-article-slugs-Dt8XWH0C.js","assets/explore-content-refresh-web-BJStwasX.js","assets/reading-planner-routes-BmGBZgX_.js"]],["^/(panorama|journey)$",["assets/ShellExploreRoutes-Cb6r8Zc4.js","assets/ShellExploreRoutes-0esfWNYx.css","assets/read-chapter-surfaces-CPTazBdu.css","assets/narrow-parchment-CeeA_9XI.css","assets/ScriptureChrome-9dZWZCPD.js","assets/ScriptureChrome-boKoYrgj.css","assets/music-auto-hide-chrome-C9nlSdzk.js","assets/BiblePanoramaClient-B6qKnpfQ.js","assets/kandao-index-BBfVSz7r.js"]],["",["assets/AppShellFrame-C_yJMFXx.js","assets/music-auto-hide-chrome-C9nlSdzk.js","assets/HomePrayerVerseFeedContext-Cs1WBpF8.js","assets/read-chapter-client-DJuuN0Hg.js","assets/static-scripture-verses-pF9dQvZM.js","assets/scenes-page-surface-C2UF_lM7.js","assets/HomeShellFloatingRouteNav-1PfZkESJ.js","assets/resolve-chapter-page-scripture-play-target-BFocnNww.js","assets/ReadScripturePlaybackDock-wfgryAyw.js","assets/MediaPlaybackIcons-BoM624DK.js","assets/read-plan-play-route-BxN3tea3.js"]]],p=location.pathname,seen={};for(var i=0;i<t.length;i++){if(!new RegExp(t[i][0]).test(p))continue;for(var j=0;j<t[i][1].length;j++){var f=t[i][1][j];if(seen[f])continue;seen[f]=1;var l=document.createElement("link");if(/\.css$/.test(f)){l.rel="preload";l.as="style"}else{l.rel="modulepreload";l.crossOrigin=""}l.href="/"+f;document.head.appendChild(l)}}}catch(e){}})();</script>
+</head>
   <body>
     <div id="root"></div>
     <script>
@@ -78,6 +79,11 @@
           if (m && !localStorage.getItem("selah_read_bible_translation_v1")) {
             url = "/scripture/cuv-simp/" + m[1].toUpperCase() + ".json"; opt = { cache: "force-cache" };
           } else if (/^\/explore/.test(p)) url = "/api-static/explore-home.json";
+          if (/^\/read/.test(p)) {
+            var l = document.createElement("link");
+            l.rel = "preload"; l.as = "fetch"; l.crossOrigin = "anonymous"; l.href = "/api-static/bible-translations-catalog.json";
+            document.head.appendChild(l);
+          }
           if (!url) return;
           var req = fetch(url, opt); req.catch(function () {});
           (window.__abEarlyFetch = window.__abEarlyFetch || {})[url] = req;

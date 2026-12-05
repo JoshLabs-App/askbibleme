@@ -121,6 +121,60 @@ function repoPublicFallbackPlugin(): Plugin {
   };
 }
 
+/**
+ * 冷开按地址预下载本页代码（D-304）：打包时算出每类地址要的路由代码块（含依赖与 CSS），
+ * 写成内联脚本放进 index.html，页面一打开就和外壳代码并行下载，不再等外壳执行完才拉。
+ */
+function routePreloadPlugin(): Plugin {
+  const groups: Array<[string, string[]]> = [
+    ["^/read", ["routes/ShellReadRoutes.tsx"]],
+    ["^/explore/figures(/|$)", ["routes/ShellExploreRoutes.tsx", "components/explore/ExploreFiguresPageClient.tsx", "components/explore/ExploreFigureDetailClient.tsx"]],
+    ["^/explore/?$", ["routes/ShellExploreRoutes.tsx", "components/explore/ExploreHomeContent.tsx"]],
+    ["^/(panorama|journey)$", ["routes/ShellExploreRoutes.tsx", "components/panorama/BiblePanoramaClient.tsx"]],
+    ["", ["routes/AppShellFrame.tsx"]],
+  ];
+  return {
+    name: "askbible-route-preload",
+    apply: "build",
+    transformIndexHtml: {
+      order: "post",
+      handler(html, ctx) {
+        const bundle = ctx.bundle;
+        if (!bundle) return html;
+        const chunks = Object.values(bundle).filter((c): c is import("rollup").OutputChunk => c.type === "chunk");
+        const entry = chunks.find((c) => c.isEntry);
+        const already = new Set<string>();
+        const walk = (name: string, out: Set<string>) => {
+          if (out.has(name)) return;
+          out.add(name);
+          const c = bundle[name];
+          if (c && c.type === "chunk") c.imports.forEach((n) => walk(n, out));
+        };
+        if (entry) walk(entry.fileName, already);
+        const table: Array<[string, string[]]> = [];
+        for (const [re, mods] of groups) {
+          const files = new Set<string>();
+          for (const m of mods) {
+            const c = chunks.find((x) => x.facadeModuleId?.endsWith(m)) ?? chunks.find((x) => x.moduleIds.some((id) => id.endsWith(m)));
+            if (!c) continue;
+            const deps = new Set<string>();
+            walk(c.fileName, deps);
+            for (const d of deps) {
+              if (already.has(d)) continue;
+              files.add(d);
+              const meta = (bundle[d] as { viteMetadata?: { importedCss?: Set<string> } }).viteMetadata;
+              meta?.importedCss?.forEach((css) => files.add(css));
+            }
+          }
+          if (files.size) table.push([re, [...files]]);
+        }
+        const script = `<script>(function(){try{if("AskBibleBridge" in window)return;var t=${JSON.stringify(table)},p=location.pathname,seen={};for(var i=0;i<t.length;i++){if(!new RegExp(t[i][0]).test(p))continue;for(var j=0;j<t[i][1].length;j++){var f=t[i][1][j];if(seen[f])continue;seen[f]=1;var l=document.createElement("link");if(/\\.css$/.test(f)){l.rel="preload";l.as="style"}else{l.rel="modulepreload";l.crossOrigin=""}l.href="/"+f;document.head.appendChild(l)}}}catch(e){}})();</script>`;
+        return html.replace("</head>", `${script}\n</head>`);
+      },
+    },
+  };
+}
+
 export default defineConfig({
   base: "/",
   define: {
@@ -129,7 +183,7 @@ export default defineConfig({
     "process.env.NODE_ENV": JSON.stringify(process.env.NODE_ENV || "production"),
     "process.env.NEXT_PUBLIC_APP_BUILD_ID": JSON.stringify(process.env.NEXT_PUBLIC_APP_BUILD_ID || shortVersion),
   },
-  plugins: [react(), repoPublicFallbackPlugin(), packManifestPlugin("dist-pack", buildHash)],
+  plugins: [react(), repoPublicFallbackPlugin(), routePreloadPlugin(), packManifestPlugin("dist-pack", buildHash)],
   resolve: {
     dedupe: ["react", "react-dom"],
     alias: [

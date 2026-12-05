@@ -237,13 +237,14 @@ export function ExploreFigureDetailRoute({ slug }: { slug: string }) {
     let cancelled = false;
     fetch("/data/static-bundles/legacy-figure-preview.json")
       .then((res) => (res.ok ? res.json() : null))
-      .then((bundle: { profiles?: Record<string, LegacyFigureProfile> } | LegacyFigureProfile[] | null) => {
+      .then((bundle: { profiles?: Record<string, LegacyFigureProfile> | LegacyFigureProfile[] } | LegacyFigureProfile[] | null) => {
         if (cancelled || !bundle) return;
-        if (Array.isArray(bundle)) {
-          const hit = bundle.find((p) => p.slug === slug) ?? null;
-          setProfile(hit);
-        } else if (bundle.profiles && typeof bundle.profiles === "object") {
-          setProfile(bundle.profiles[slug] ?? null);
+        // 数据文件的 profiles 是数组（不是按 slug 的对象），两种都认
+        const list = Array.isArray(bundle) ? bundle : bundle.profiles;
+        if (Array.isArray(list)) {
+          setProfile(list.find((p) => p.slug === slug) ?? null);
+        } else if (list && typeof list === "object") {
+          setProfile(list[slug] ?? null);
         }
       })
       .catch(() => {});

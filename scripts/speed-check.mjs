@@ -91,9 +91,10 @@ try {
       }, ch + 1);
       if (dt >= 0) push('chapter.next', dt);
 
-      // 音频起播：点播放 → playing 事件
+      // 音频起播：章页打开 1.5 秒后点播放 → playing 事件（真人不会翻章后 0.1 秒就点；页面会先预热本章音频）
       const play = p.locator('.read-scripture-dock__play').first();
       await play.waitFor({ timeout: 10000 });
+      await p.waitForTimeout(1500);
       const a = await p.evaluate(async () => {
         window.__ab.playing = null;
         const t0 = performance.now();

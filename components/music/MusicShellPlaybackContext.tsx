@@ -79,7 +79,10 @@ export function MusicShellPlaybackProvider({ children }: { children: ReactNode }
   const devotionalAccessRef = useRef({ locale, isAdmin });
   devotionalAccessRef.current = { locale, isAdmin };
   useEffect(() => {
-    if (devotionalAvailable(locale, isAdmin)) void loadDevotionalDays(locale).catch(() => {});
+    if (!devotionalAvailable(locale, isAdmin)) return;
+    // 灵修稿只在播完一曲时用到：首屏空闲后再拉，不跟当前页抢网速（D-302）
+    const id = window.setTimeout(() => void loadDevotionalDays(locale).catch(() => {}), 6000);
+    return () => window.clearTimeout(id);
   }, [locale, isAdmin]);
 
   const { effectiveVoiceId } = useCuvChapterAudioVoice();
@@ -289,7 +292,8 @@ export function MusicShellPlaybackProvider({ children }: { children: ReactNode }
     const a = audioRef.current;
     if (!a) return;
     const isHomeNature = pathname === "/" || isWebAppHomePath(pathname) || pathname === "/nature";
-    a.preload = shellPlaybackRestoreRef.current || !isHomeNature ? "metadata" : "none";
+    // 背景音乐只在要恢复播放时预取元数据；其他页不预取，避免冷开时抢网速（D-302）
+    a.preload = shellPlaybackRestoreRef.current ? "metadata" : "none";
     const bindSrc = !effectiveSrc.trim() || !isHomeNature || shellAudioHomePrimed ? effectiveSrc.trim() : "";
 
     if (!bindSrc) {

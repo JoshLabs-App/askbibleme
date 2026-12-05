@@ -4,8 +4,10 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useLayoutEffect,
   useMemo,
+  useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
@@ -19,7 +21,7 @@ import {
   readLocaleCookieClient,
   type AppLocale,
 } from "@/lib/i18n/config";
-import { MESSAGES } from "@/lib/i18n/messages";
+import { MESSAGES, enMessagesLoaded, ensureEnMessages } from "@/lib/i18n/messages";
 import { translate } from "@/lib/i18n/translate";
 import { toZhTwText, zhTwOverrideForKey } from "@/lib/i18n/zh-tw-text";
 
@@ -103,6 +105,16 @@ export function LocaleProvider({
   const getServerSnapshot = useMemo(() => createGetServerSnapshot(initialLocaleGuess), [initialLocaleGuess]);
 
   const locale = useSyncExternalStore(subscribeLocale, getSnapshot, getServerSnapshot);
+  /** 英文文案按需加载完成后刷新一次翻译（D-304）。 */
+  const [enReady, setEnReady] = useState(enMessagesLoaded);
+  useEffect(() => {
+    if (locale !== "en" || enReady) return;
+    let alive = true;
+    void ensureEnMessages().then(() => alive && setEnReady(true));
+    return () => {
+      alive = false;
+    };
+  }, [locale, enReady]);
 
   useLayoutEffect(() => {
     document.documentElement.lang =
@@ -159,7 +171,8 @@ export function LocaleProvider({
       if (locale === "zh-TW") s = toZhTwText(s);
       return s;
     },
-    [locale],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale, enReady],
   );
 
   const value = useMemo(() => ({ locale, setLocale, t }), [locale, setLocale, t]);

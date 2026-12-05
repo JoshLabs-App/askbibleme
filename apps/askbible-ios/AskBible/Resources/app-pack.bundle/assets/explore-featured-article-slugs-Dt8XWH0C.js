@@ -1,0 +1,1 @@
+const r=["a-mnw5wdz7-14908d","a-mnwkmd4g-cb4d00","article_1778108127353_fzymbc","a-macarthur-lifelong-bible-reading"],a=["a-mnw5wdz7-14908d","a-mnwkmd4g-cb4d00","article_1778108127353_fzymbc","a-macarthur-lifelong-bible-reading"];function n(e){return a.includes(e)}function t(e){return`/explore/articles/${e}`}function c(e){return r.includes(e)}export{n as a,t as e,c as i};

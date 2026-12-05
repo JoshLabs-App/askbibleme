@@ -1,29 +1,9 @@
-import { Suspense, useCallback, useEffect, useState } from "react";
-import { AboutPage } from "@/components/about/AboutPage";
-import { AchievementsView } from "@/components/achievements/AchievementsView";
-import { ExploreArticleScriptureContent } from "@/components/explore/ExploreArticleScriptureContent";
-import { ExploreFigureDetailClient } from "@/components/explore/ExploreFigureDetailClient";
-import { ExploreFiguresPageClient } from "@/components/explore/ExploreFiguresPageClient";
-import { ExploreHistoricalCreedsContent } from "@/components/explore/ExploreHistoricalCreedsContent";
-import { ExploreHomeContent } from "@/components/explore/ExploreHomeContent";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { ExploreParchmentChrome } from "@/components/explore/ExploreParchmentChrome";
-import { ExploreScriptureAccordionContent } from "@/components/explore/ExploreScriptureAccordionContent";
-import { ExploreYearDayCountContent } from "@/components/explore/ExploreYearDayCountContent";
-import { UnifiedReadingWelcomeFlow } from "@/components/explore/reading-planner/UnifiedReadingWelcomeFlow";
-import { FeedbackPageClient } from "@/components/feedback/FeedbackPageClient";
 import { useLocale } from "@/components/i18n/LocaleProvider";
-import { AppInstallGuidePage } from "@/components/install/AppInstallGuidePage";
-import { MusicHomeClient } from "@/components/music/MusicHomeClient";
-import { NatureScenesPickerPage } from "@/components/nature/NatureScenesPickerPage";
-import { NatureVideoExperience } from "@/components/nature/NatureVideoExperience";
-import { OnboardingDevotionIntro } from "@/components/onboarding/OnboardingDevotionIntro";
-import { BiblePanoramaClient as PanoramaClient } from "@/components/panorama/BiblePanoramaClient";
-import { OfflinePageClient } from "@/components/pwa/OfflinePageClient";
-import { RelaxCalmExperience } from "@/components/relax/RelaxCalmExperience";
 import { NarrowParchmentChrome } from "@/components/shell/NarrowParchmentChrome";
 import { ScriptureChrome } from "@/components/scripture/ScriptureChrome";
 import { ShellTemplateChromeLayout } from "@/components/shell/ShellTemplateChromeLayout";
-import PrivacyRoutePage from "@/components/legal/PrivacyPage";
 import type { readExploreFeaturedArticles } from "@/lib/explore/explore-featured-articles";
 import { EMPTY_EXPLORE_MODULES_BUNDLE, type ExploreModulesBundle } from "@/lib/explore/explore-modules-bundle-types";
 import type { AppLocale } from "@/lib/i18n/config";
@@ -43,6 +23,38 @@ import "@/app/(app-shell)/music/music-home.css";
 import "@/app/(app-shell)/narrow-parchment.css";
 import bootstrapShell from "../generated/bootstrap-shell.json";
 import { useRouter, useSearchParams } from "../shims/next-navigation";
+
+// 每个探索子页的界面按需加载，人物页不再整包下载全部探索页（D-304）
+const AboutPage = lazy(() => import("@/components/about/AboutPage").then((m) => ({ default: m.AboutPage })));
+const AchievementsView = lazy(() => import("@/components/achievements/AchievementsView").then((m) => ({ default: m.AchievementsView })));
+const ExploreArticleScriptureContent = lazy(() => import("@/components/explore/ExploreArticleScriptureContent").then((m) => ({ default: m.ExploreArticleScriptureContent })));
+const ExploreFigureDetailClient = lazy(() => import("@/components/explore/ExploreFigureDetailClient").then((m) => ({ default: m.ExploreFigureDetailClient })));
+const ExploreFiguresPageClient = lazy(() => import("@/components/explore/ExploreFiguresPageClient").then((m) => ({ default: m.ExploreFiguresPageClient })));
+const ExploreHistoricalCreedsContent = lazy(() => import("@/components/explore/ExploreHistoricalCreedsContent").then((m) => ({ default: m.ExploreHistoricalCreedsContent })));
+const ExploreHomeContent = lazy(() => import("@/components/explore/ExploreHomeContent").then((m) => ({ default: m.ExploreHomeContent })));
+const ExploreScriptureAccordionContent = lazy(() => import("@/components/explore/ExploreScriptureAccordionContent").then((m) => ({ default: m.ExploreScriptureAccordionContent })));
+const ExploreYearDayCountContent = lazy(() => import("@/components/explore/ExploreYearDayCountContent").then((m) => ({ default: m.ExploreYearDayCountContent })));
+const UnifiedReadingWelcomeFlow = lazy(() => import("@/components/explore/reading-planner/UnifiedReadingWelcomeFlow").then((m) => ({ default: m.UnifiedReadingWelcomeFlow })));
+const FeedbackPageClient = lazy(() => import("@/components/feedback/FeedbackPageClient").then((m) => ({ default: m.FeedbackPageClient })));
+const AppInstallGuidePage = lazy(() => import("@/components/install/AppInstallGuidePage").then((m) => ({ default: m.AppInstallGuidePage })));
+/** 音乐页界面和曲库一起按需加载（D-304） */
+const MusicHomeWithStore = lazy(() =>
+  Promise.all([import("@/components/music/MusicHomeClient"), import("../generated/bootstrap-music.json")]).then(([m, b]) => ({
+    default: () => (
+      <m.MusicHomeClient
+        initialStore={(b.default ?? b).musicStore as unknown as MusicCompanionStore}
+        layout="templateChrome"
+      />
+    ),
+  })),
+);
+const NatureScenesPickerPage = lazy(() => import("@/components/nature/NatureScenesPickerPage").then((m) => ({ default: m.NatureScenesPickerPage })));
+const NatureVideoExperience = lazy(() => import("@/components/nature/NatureVideoExperience").then((m) => ({ default: m.NatureVideoExperience })));
+const OnboardingDevotionIntro = lazy(() => import("@/components/onboarding/OnboardingDevotionIntro").then((m) => ({ default: m.OnboardingDevotionIntro })));
+const OfflinePageClient = lazy(() => import("@/components/pwa/OfflinePageClient").then((m) => ({ default: m.OfflinePageClient })));
+const RelaxCalmExperience = lazy(() => import("@/components/relax/RelaxCalmExperience").then((m) => ({ default: m.RelaxCalmExperience })));
+const PanoramaClient = lazy(() => import("@/components/panorama/BiblePanoramaClient").then((m) => ({ default: m.BiblePanoramaClient })));
+const PrivacyRoutePage = lazy(() => import("@/components/legal/PrivacyPage"));
 
 type ExploreFeaturedArticle = ReturnType<typeof readExploreFeaturedArticles>[number];
 type NatureSettings = Awaited<ReturnType<typeof readNatureSettings>>;
@@ -90,7 +102,6 @@ export function ScenesRoute() {
 }
 
 export function MusicRoute() {
-  const store = bootstrapShell.musicStore as unknown as MusicCompanionStore;
   return (
     <ShellTemplateChromeLayout
       contentClassName="gap-0"
@@ -98,7 +109,7 @@ export function MusicRoute() {
       topBarTone="onDark"
       appShellBackground="var(--bg-canvas)"
     >
-      <MusicHomeClient initialStore={store} layout="templateChrome" />
+      <MusicHomeWithStore />
     </ShellTemplateChromeLayout>
   );
 }

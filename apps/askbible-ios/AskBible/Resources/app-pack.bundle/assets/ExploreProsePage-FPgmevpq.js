@@ -1,0 +1,1 @@
+import{j as o}from"./vendor-react-CCnUEGxr.js";function r({children:e,className:x}){return o.jsx("div",{className:["explore-prose-page mx-auto w-full max-w-xl flex-1 px-5 pb-24 pt-6 sm:max-w-2xl md:px-8",x].filter(Boolean).join(" "),children:e})}export{r as E};

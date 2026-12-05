@@ -1,14 +1,5 @@
-import { Suspense, useEffect, useState, type ReactNode } from "react";
-import { ReadBibleHomeClient } from "@/components/bible/ReadBibleHomeClient";
-import { ReadBibleTranslationsPageClient } from "@/components/bible/ReadBibleTranslationsPageClient";
-import { ReadCatalogStandaloneClient } from "@/components/bible/ReadCatalogStandaloneClient";
+import { Suspense, lazy, useEffect, useState, type ReactNode } from "react";
 import { ReadChapterPageClient } from "@/components/bible/ReadChapterPageClient";
-import { ReadFavoritesClient } from "@/components/bible/ReadFavoritesClient";
-import { ReadNtDeepRepeatPlanDetailClient } from "@/components/bible/ReadNtDeepRepeatPlanDetailClient";
-import { ReadPlanPlayClient } from "@/components/bible/ReadPlanPlayClient";
-import { ReadPlanDetailClient, ReadPlansPageClient } from "@/components/bible/ReadPlansPageClient";
-import { ReadScriptureSearchClient } from "@/components/bible/ReadScriptureSearchClient";
-import { ReadTripleLoopPlanDetailClient } from "@/components/bible/ReadTripleLoopPlanDetailClient";
 import { ReadTripleLoopPlanSync } from "@/components/bible/ReadTripleLoopPlanSync";
 import { ReadWideQuickPanelsProvider } from "@/components/bible/ReadWideQuickPanels";
 import { useLocale } from "@/components/i18n/LocaleProvider";
@@ -21,6 +12,18 @@ import "@/app/(app-shell)/read/read-chapter-surfaces.css";
 import "@/app/(app-shell)/read/catalog/bible-catalog.css";
 import "@/app/(app-shell)/read/plan-play/read-plan-play.css";
 import bootstrapShell from "../generated/bootstrap-shell.json";
+
+// 章页之外的读经子页按需加载，冷开章页只下章页代码（D-304）
+const ReadBibleHomeClient = lazy(() => import("@/components/bible/ReadBibleHomeClient").then((m) => ({ default: m.ReadBibleHomeClient })));
+const ReadBibleTranslationsPageClient = lazy(() => import("@/components/bible/ReadBibleTranslationsPageClient").then((m) => ({ default: m.ReadBibleTranslationsPageClient })));
+const ReadCatalogStandaloneClient = lazy(() => import("@/components/bible/ReadCatalogStandaloneClient").then((m) => ({ default: m.ReadCatalogStandaloneClient })));
+const ReadFavoritesClient = lazy(() => import("@/components/bible/ReadFavoritesClient").then((m) => ({ default: m.ReadFavoritesClient })));
+const ReadNtDeepRepeatPlanDetailClient = lazy(() => import("@/components/bible/ReadNtDeepRepeatPlanDetailClient").then((m) => ({ default: m.ReadNtDeepRepeatPlanDetailClient })));
+const ReadPlanPlayClient = lazy(() => import("@/components/bible/ReadPlanPlayClient").then((m) => ({ default: m.ReadPlanPlayClient })));
+const ReadScriptureSearchClient = lazy(() => import("@/components/bible/ReadScriptureSearchClient").then((m) => ({ default: m.ReadScriptureSearchClient })));
+const ReadTripleLoopPlanDetailClient = lazy(() => import("@/components/bible/ReadTripleLoopPlanDetailClient").then((m) => ({ default: m.ReadTripleLoopPlanDetailClient })));
+const ReadPlanDetailClient = lazy(() => import("@/components/bible/ReadPlansPageClient").then((m) => ({ default: m.ReadPlanDetailClient })));
+const ReadPlansPageClient = lazy(() => import("@/components/bible/ReadPlansPageClient").then((m) => ({ default: m.ReadPlansPageClient })));
 
 function ReadLayoutWrap({ children }: { children: ReactNode }) {
   return (

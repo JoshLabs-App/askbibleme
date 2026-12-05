@@ -9,12 +9,21 @@ import "./tokens/page-titles.css";
 import "./tokens/native-shell-overrides.css";
 import { installKernelRuntimePatches } from "./shims/native-api-shim";
 import { App } from "./App";
+import { ensureEnMessages } from "@/lib/i18n/messages";
+import { LOCALE_STORAGE_KEY } from "@/lib/i18n/config";
 
 installKernelRuntimePatches();
 
 // 冷开时按地址提前并行下载本页路由代码，不等外壳渲染完再串行拉（D-304）；本页数据在 index.html 里更早发出
 {
   const path = window.location.pathname;
+  try {
+    // 英文用户：首屏前就开始拉英文文案，减少先闪中文
+    if (window.localStorage.getItem(LOCALE_STORAGE_KEY) === "en" || (!window.localStorage.getItem(LOCALE_STORAGE_KEY) && !/^zh/i.test(navigator.language)))
+      void ensureEnMessages().catch(() => {});
+  } catch {
+    /* ignore */
+  }
   void import("./routes/AppShellFrame").catch(() => {});
   if (path.startsWith("/read")) {
     void import("./routes/ShellReadRoutes").catch(() => {});

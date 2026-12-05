@@ -1,0 +1,1 @@
+const n={backgroundColor:"#0f2744",backgroundImage:"linear-gradient(180deg, #8ec5e8 0%, #3d7aa8 42%, #1a4a6e 72%, #0f2744 100%)"};function s(a){const e=a||"";return e==="/scenes"||e.startsWith("/scenes/")}export{n as S,s as i};

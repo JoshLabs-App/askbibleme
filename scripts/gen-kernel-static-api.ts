@@ -206,7 +206,6 @@ async function main() {
       en: homeVersesEn,
     },
     natureSettings,
-    musicStore,
     relaxSettings,
     tvTranslations: translationRegistry.translations
       .filter((t) => {
@@ -225,6 +224,8 @@ async function main() {
 
   // 1. Write synchronous shell bootstrap for kernel
   writeJsonIfChanged(path.join(cwd, "kernel", "src", "generated", "bootstrap-shell.json"), bootstrapShell);
+  // 曲库只有音乐页用，单独成文件，不进开场外壳代码（D-304）
+  writeJsonIfChanged(path.join(cwd, "kernel", "src", "generated", "bootstrap-music.json"), { musicStore });
 
   // 2. Write static API payloads into public/api-static/ AND kernel/public/api-static/
   const apiStaticFiles: Record<string, unknown> = {

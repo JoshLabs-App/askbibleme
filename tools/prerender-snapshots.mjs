@@ -62,16 +62,36 @@ async function main() {
           const h1 = root.querySelector(".read-chapter-title");
           if (h1) h1.innerHTML = '@@BOOK@@ <span class="read-chapter-title-chapter tabular-nums">第@@CH@@章</span>';
         }
-        const css = [...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => new URL(l.href).pathname);
+        // 只抽快照实际用到的样式规则，内联进 HTML（不再等整份样式表下载）
+        const keep = (sel) => {
+          if (/(^|[\s,>+~(])(:root|html|body|\*)/.test(sel)) return true;
+          const bare = sel.replace(/::?[a-z-]+(\([^)]*\))?/gi, "").trim();
+          if (!bare) return false;
+          try { return bare.split(",").some((x) => x.trim() && document.querySelector(x)); } catch { return false; }
+        };
+        const walkRules = (rules) => {
+          let out = "";
+          for (const r of rules) {
+            if (r instanceof CSSStyleRule) { if (keep(r.selectorText)) out += r.cssText; }
+            else if (r instanceof CSSMediaRule || r instanceof CSSSupportsRule || (typeof CSSLayerBlockRule !== "undefined" && r instanceof CSSLayerBlockRule)) {
+              const inner = walkRules(r.cssRules);
+              if (inner) out += r.cssText.slice(0, r.cssText.indexOf("{") + 1) + inner + "}";
+            } else if (r instanceof CSSFontFaceRule || r instanceof CSSPropertyRule) out += r.cssText;
+          }
+          return out;
+        };
+        let inlineCss = "";
+        for (const sh of document.styleSheets) { try { inlineCss += walkRules(sh.cssRules); } catch {} }
+        const css = [];
         let html = root.innerHTML;
         if (key === "read") {
           html = html.replace(/创世记 1/g, "@@BOOK@@ @@CH@@").replace(/bookId=GEN&amp;chapter=1/g, "bookId=@@BID@@&amp;chapter=@@CH@@");
         }
-        return { css, html, bodyClass: document.body.className };
+        return { css, inlineCss, html, bodyClass: document.body.className };
       }, pg.key);
       if (pg.key === "read" && !snap.html.includes("@@VERSES@@")) throw new Error("章页快照缺经文位");
       writeFileSync(join(OUT, `${pg.key}.json`), JSON.stringify({ ...snap, ready: pg.ready }));
-      console.log(`快照 ${pg.key}: ${(snap.html.length / 1024).toFixed(1)}KB, css ${snap.css.length}`);
+      console.log(`快照 ${pg.key}: ${(snap.html.length / 1024).toFixed(1)}KB, 内联样式 ${(snap.inlineCss.length / 1024).toFixed(1)}KB`);
       await ctx.close();
     }
   } finally {

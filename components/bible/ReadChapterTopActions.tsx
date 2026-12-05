@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ReadBibleTypographySettingsControl } from "@/components/bible/ReadBibleTypographySettingsControl";
 import { ReadChapterCatalogQuickPicker } from "@/components/bible/ReadChapterCatalogQuickPicker";
 import { useReadWideQuickPanels } from "@/components/bible/ReadWideQuickPanels";
@@ -35,6 +35,22 @@ export function ReadChapterTopActions() {
   const pathname = usePathname() ?? "";
   const { isWideScreen, openPanel } = useReadWideQuickPanels();
   const [catalogOpen, setCatalogOpen] = useState(false);
+
+  /** 顶部按钮跟着正文滚，停在最顶时关掉滚动区顶部渐隐，免得这排按钮被淡掉；一滚动渐隐就回来 */
+  useEffect(() => {
+    const scroller = document.querySelector<HTMLElement>(".read-bible-parchment-scroll");
+    if (!scroller) return;
+    const sync = () => {
+      if (scroller.scrollTop < 48) scroller.setAttribute("data-at-top", "");
+      else scroller.removeAttribute("data-at-top");
+    };
+    sync();
+    scroller.addEventListener("scroll", sync, { passive: true });
+    return () => {
+      scroller.removeEventListener("scroll", sync);
+      scroller.removeAttribute("data-at-top");
+    };
+  }, [pathname]);
   const route = useMemo(() => parseReadChapterPathname(pathname), [pathname]);
   const currentBookLabel = useMemo(() => {
     if (!route) return "";

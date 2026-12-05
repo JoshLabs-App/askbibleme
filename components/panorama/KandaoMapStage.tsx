@@ -4,6 +4,7 @@ import Link from "next/link";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
 import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
 import { toZhTwText } from "@/lib/i18n/zh-tw-text";
 import {
@@ -129,6 +130,10 @@ export const KandaoMapStage = memo(function KandaoMapStage({
   const [frameState, setFrameState] = useState<"loading" | "ready" | "offline">("loading");
   const [reloadKey, setReloadKey] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  /** 和地图互相让声音（D-317 配合）：地图读经时暂停壳层音乐 / 灵修；壳层在放声音时让地图压低背景声 */
+  const shell = useMusicShellPlayback();
+  const shellRef = useRef(shell);
+  shellRef.current = shell;
   /** 仅首次挂载或切换语言/reloadKey 时重建 iframe；同页面切换章节走 postMessage 无刷新平滑定位 */
   const mountedSrcRef = useRef<string | null>(null);
   const mountedKeyRef = useRef<string>("");
@@ -251,9 +256,23 @@ export const KandaoMapStage = memo(function KandaoMapStage({
   }, [frameState, target.embedUrl]);
 
   useEffect(() => {
+    if (frameState !== "ready") return;
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    const domain = target.embedUrl.startsWith("https://") ? new URL(target.embedUrl).origin : "https://kd.askbible.me";
+    win.postMessage({ type: "askbible:reading-audio", playing: shell.playing }, domain);
+  }, [frameState, shell.playing, target.embedUrl]);
+
+  useEffect(() => {
     const onMessage = (ev: MessageEvent) => {
       if (!isKandaoMessageOrigin(ev.origin)) return;
       const raw = ev.data as { type?: string; bookId?: string; chapter?: number; tone?: string } | null;
+      if (raw?.type === "kandao:narration") {
+        if ((raw as { playing?: boolean }).playing && shellRef.current.playing) {
+          shellRef.current.pausePlayback();
+        }
+        return;
+      }
       if (raw?.type === "kandao:stage-tone") {
         const root = document.documentElement;
         if (raw.tone === "cosmic") {

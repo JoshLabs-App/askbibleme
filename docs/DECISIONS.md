@@ -1908,3 +1908,8 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
   1. 安卓 `ShellTab.MAP` 独立挂载原生顶层 `MapAtlasWebView.kt` 直连 `kd.askbible.me` 无缝舞台（零跨域 `iframe`、单渲染进程省 ~430MB 内存），开启 `mediaPlaybackRequiresUserGesture = false`、`databaseEnabled = true`，补齐 USFM ↔ 看到书卷码与 3D 场景映射、离线重试兜底、系统返回键优先关抽屉、SSO 会话直注、深空舞台底栏变暗及与原生三路音频的互斥/压低联动。
   2. 共享内核 `KandaoMapStage.tsx` 复用 `measureAppShellSafeTopPx()` 并读取原生 `--askbible-bottom-inset` 动态同步 `topOffset` / `bottomOffset`（同步修复 iOS 与 Web 端），外框加 `data-shell-swipe-nav-exclude` 防横向拖地图误切路由。
 - **日期**：2026-12-04
+
+## D-301 不整体移植 Rust，改建每周速度体检（2026-12-04）
+- 决定：AskBible 瓶颈在音频、渲染、网络，不在计算，不整体移植 Rust；照 Cabinet-X 建每周速度体检（`scripts/perf-weekly.mjs`，说明与基线 `docs/perf/README.md`），每周一 04:00 自动跑，超上限 / 退步 >20% / 每类最慢的才优化上线。只有量出确属重计算的小块才考虑 Rust/WASM。
+- 首份基线全部达标（音频起播中位 176ms、翻章 30ms、搜索 108ms、冷开 0.4–0.95s、地图 1.5s、帧 p95 16.8ms）。
+- 为什么：先量再改，避免为不存在的瓶颈重写。

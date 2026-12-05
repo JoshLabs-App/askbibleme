@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-04",
+  "base": "https://askbible.me",
+  "runs": 5,
+  "budget": {
+    "audio.start": 300,
+    "chapter.next": 150,
+    "open.home": 2000,
+    "open.read": 2000,
+    "open.figures": 2000,
+    "search.result": 300,
+    "map.open": 3000,
+    "map.frame.p95": 20
+  },
+  "metrics": {
+    "open.home": {
+      "median": 426,
+      "worst": 930,
+      "n": 5,
+      "samples": [
+        426,
+        464,
+        930,
+        393,
+        407
+      ]
+    },
+    "open.read": {
+      "median": 905,
+      "worst": 913,
+      "n": 5,
+      "samples": [
+        898,
+        913,
+        913,
+        898,
+        905
+      ]
+    },
+    "open.figures": {
+      "median": 949,
+      "worst": 981,
+      "n": 5,
+      "samples": [
+        949,
+        981,
+        954,
+        912,
+        913
+      ]
+    },
+    "chapter.next": {
+      "median": 29.9,
+      "worst": 38.4,
+      "n": 5,
+      "samples": [
+        30.5,
+        24.6,
+        38.4,
+        28.4,
+        29.9
+      ]
+    },
+    "audio.start": {
+      "median": 175.5,
+      "worst": 262,
+      "n": 5,
+      "samples": [
+        262,
+        175.5,
+        242.7,
+        168.6,
+        117.9
+      ]
+    },
+    "search.result": {
+      "median": 108,
+      "worst": 114,
+      "n": 5,
+      "samples": [
+        112,
+        108,
+        106,
+        114,
+        107
+      ]
+    },
+    "map.open": {
+      "median": 1548,
+      "worst": 1751,
+      "n": 5,
+      "samples": [
+        1472,
+        1423,
+        1709,
+        1751,
+        1548
+      ]
+    },
+    "map.frame.p95": {
+      "median": 16.8,
+      "worst": 16.8,
+      "n": 5,
+      "samples": [
+        16.8,
+        16.7,
+        16.7,
+        16.8,
+        16.8
+      ]
+    }
+  },
+  "report": "# AskBible 速度体检 2026-12-04（https://askbible.me，每项 5 次）\n\n| 项 | 中位 ms | 最慢 ms | 上限 | 上周中位 | 结论 |\n|---|---|---|---|---|---|\n| open.home | 426 | 930 | 2000 | - | 达标 |\n| open.read | 905 | 913 | 2000 | - | 达标 |\n| open.figures | 949 | 981 | 2000 | - | 达标 |\n| chapter.next | 29.9 | 38.4 | 150 | - | 达标 |\n| audio.start | 175.5 | 262 | 300 | - | 达标 |\n| search.result | 108 | 114 | 300 | - | 达标 |\n| map.open | 1548 | 1751 | 3000 | - | 达标 |\n| map.frame.p95 | 16.8 | 16.8 | 20 | - | 达标 |"
+}

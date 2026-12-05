@@ -9,7 +9,7 @@
 
 | 业务域 | 前端视图与状态（`app/*` / `components/*` / `hooks/*`） | 数据逻辑与后端（`lib/*` / `workers/*` / `tools/*`） | 验证命令 / 单测 |
 | :--- | :--- | :--- | :--- |
-| **三路音频与壳层播放（音乐 · 读经 · 金句）** | 壳层播放核：`components/music/MusicShellPlaybackContext.tsx` · `components/music/use-music-shell-audio-events.ts` · `components/music/use-music-shell-media-session.ts` · `components/music/use-music-shell-persistence.ts` · `components/music/use-music-shell-scripture-and-ended.ts` · `components/music/use-music-shell-sleep-and-hooks.ts`<br>全屏音乐页：`components/music/music-home-album-theme.ts` · `components/music/MusicAlbumGlyph.tsx` · `components/music/MusicHomeBackdropScene.tsx` · `components/music/MusicHomeClient.tsx` · `components/music/MusicHomeIcons.tsx` · `components/music/MusicHomeProgressBar.tsx` · `components/music/MusicHomeQueue.tsx` · `components/music/MusicHomeVisuals.tsx` | 默认「安静」曲池：`lib/music-companion/*`<br>专辑推进：`lib/music/album-playback.ts` · `lib/music/shell-music-advance.ts`<br>媒体锁屏桥：`lib/music/shell-media-session-web.ts` | `npm test`<br>`npm run check:chapter-audio` |
+| **三路音频与壳层播放（音乐 · 读经 · 金句）** | 壳层播放核：`components/music/MusicShellPlaybackContext.tsx` · `components/music/use-music-shell-audio-events.ts` · `components/music/use-music-shell-media-session.ts` · `components/music/use-music-shell-persistence.ts` · `components/music/use-music-shell-scripture-and-ended.ts` · `components/music/use-music-shell-sleep-and-hooks.ts`<br>全屏音乐页：`components/music/music-home-album-theme.ts` · `components/music/music-home-helpers.ts` · `components/music/MusicAlbumGlyph.tsx` · `components/music/MusicHomeAlbumRow.tsx` · `components/music/MusicHomeBackdropScene.tsx` · `components/music/MusicHomeClient.tsx` · `components/music/MusicHomeControls.tsx` · `components/music/MusicHomeIcons.tsx` · `components/music/MusicHomeProgressBar.tsx` · `components/music/MusicHomeQueue.tsx` · `components/music/MusicHomeTrackFromQuery.tsx` · `components/music/MusicHomeVisuals.tsx` | 默认「安静」曲池：`lib/music-companion/*`<br>专辑推进：`lib/music/album-playback.ts` · `lib/music/shell-music-advance.ts`<br>媒体锁屏桥：`lib/music/shell-media-session-web.ts` | `npm test`<br>`npm run check:chapter-audio` |
 | **圣经阅读 · 双语对照 · 译本与搜经** | 章页阅读：`app/(app-shell)/read/[bookId]/[chapter]/page.tsx`<br>经文渲染：`components/bible/ReadChapterVersesClient.tsx`<br>目录大纲：`components/bible/BibleCatalogReadOutline.tsx` | 译本选择：`lib/bible/pick-translation-for-locale.ts`<br>章节音频：`lib/bible/read-chapter-audio.ts`<br>静态分包：`scripts/build-static-scripture.ts` | `npm run check:scripture-data`<br>`npm run check:book-catalog` |
 | **读经计划 · 今日跟读 · 灵修（Solid Joys）** | 计划总览：`app/(app-shell)/read/plans/page.tsx`<br>跟读播放：`components/bible/ReadPlanPlayClient.tsx`<br>灵修视图：`components/bible/ReadPlanDevotional.tsx` | 计划队列：`lib/read/reading-plan-chapter-queue.ts`<br>灵修交接：`lib/devotional/solid-joys.ts`<br>跟读时间轴：`tools/build-verse-timings-db.mjs` | `npm run check:reading-plan`<br>`npm run check:verse-timings` |
 | **自然首页 · 金句轮播 · 羊皮卷五栏壳层（D-45）** | 首页/自然页：`components/nature/NatureVideoExperience.tsx`<br>金句轮播：`components/home/HomeVerseRotator.tsx` | 场景生成：`tools/gen-nature-scenes.mjs`<br>金句池：`lib/daily-verse/*` · `lib/golden-verses/*` | `npm run check:endpoints` |
@@ -18,7 +18,7 @@
 | **唯一纯静态内核 & 边缘薄 SEO（D-50）** | 静态内核：`kernel/src/App.tsx` · `kernel/src/routes/*` · `kernel/src/shims/*`<br>单色图标：`components/shell/sf-vector-glyphs.tsx` | 边缘托管：`workers/askbible-edge/src/index.js`<br>静态载荷：`scripts/gen-kernel-static-api.ts`<br>热更清单：`tools/build-app-pack.mjs` · `tools/check-contracts.mjs` | `npm run check:contracts`<br>`npm run test:edge` |
 | **双端极薄原生壳 & 离线包热更（D-44 / D-46）** | Android：`apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`<br>iOS：`apps/askbible-ios/AskBible/AskBibleApp.swift` | 离线包构建：`tools/build-web-pack.mjs`<br>多域名选线：`tools/endpoints-sync.mjs`（`data/endpoints.json`）<br>CF 直发：`scripts/deploy-direct.sh` | `npm run check:native`<br>`npm run check:web-pack` |
 
-- **`components/*` 模块分布**：`components/about/`(2) · `components/achievements/`(6) · `components/app-shell/`(10) · `components/auth/`(4) · `components/bible/`(55) · `components/calm/`(1) · `components/content-correction/`(1) · `components/explore/`(26) · `components/feedback/`(1) · `components/figures/`(0) · `components/home/`(12) · `components/i18n/`(1) · `components/install/`(3) · `components/legacy/`(3) · `components/legal/`(1) · `components/media/`(1) · `components/member/`(2) · `components/music/`(14) · `components/nature/`(14) · `components/onboarding/`(1) · `components/panorama/`(3) · `components/pwa/`(1) · `components/relax/`(1) · `components/scripture/`(2) · `components/shell/`(16) · `components/site/`(5) · `components/tv/`(0) · `components/tvscreen/`(2) · `components/ui/`(2) · `components/verse/`(7)
+- **`components/*` 模块分布**：`components/about/`(2) · `components/achievements/`(6) · `components/app-shell/`(10) · `components/auth/`(4) · `components/bible/`(59) · `components/calm/`(1) · `components/content-correction/`(1) · `components/explore/`(26) · `components/feedback/`(1) · `components/figures/`(0) · `components/home/`(12) · `components/i18n/`(1) · `components/install/`(3) · `components/legacy/`(3) · `components/legal/`(1) · `components/media/`(1) · `components/member/`(2) · `components/music/`(18) · `components/nature/`(14) · `components/onboarding/`(1) · `components/panorama/`(3) · `components/pwa/`(1) · `components/relax/`(1) · `components/scripture/`(2) · `components/shell/`(16) · `components/site/`(5) · `components/tv/`(0) · `components/tvscreen/`(2) · `components/ui/`(2) · `components/verse/`(7)
 - **`lib/*` 模块分布**：`lib/__tests__/`(1) · `lib/achievements/`(4) · `lib/admin/`(6) · `lib/ai/`(11) · `lib/auth/`(7) · `lib/bible/`(153) · `lib/content-corrections/`(2) · `lib/daily-verse/`(2) · `lib/devotional/`(2) · `lib/dom/`(4) · `lib/endpoints/`(3) · `lib/explore/`(93) · `lib/feedback/`(1) · `lib/figures/`(3) · `lib/generated/`(0) · `lib/golden-verses/`(2) · `lib/home/`(13) · `lib/home-listening/`(3) · `lib/home-prayer-pools/`(16) · `lib/http/`(1) · `lib/i18n/`(9) · `lib/media/`(3) · `lib/member-reading-sync/`(17) · `lib/music/`(14) · `lib/music-companion/`(10) · `lib/nature/`(24) · `lib/onboarding/`(2) · `lib/prayer/`(1) · `lib/pwa/`(5) · `lib/read/`(83) · `lib/relax/`(3) · `lib/scripture/`(7) · `lib/shell/`(15) · `lib/ui/`(2) · `lib/verse/`(3)
 
 ---
@@ -71,20 +71,6 @@
 - `L881` — `fun userToJson`
 - `L890` — `fun shareImageOrText`
 
-### `components/bible/ReadChapterVersesClient.tsx`（共 1188 行）
-- `L55` — `function useVerseLongPress`
-- `L124` — `export function ReadChapterVersesClient`
-- `L405` — `scrollVerseIntoReadableCenter` (callback/handler)
-- `L467` — `runToggleBookmarkFromMenu` (callback/handler)
-- `L508` — `runInstantPickColor` (callback/handler)
-- `L526` — `openShareCardFromMenu` (callback/handler)
-- `L568` — `cancelVerseSelectionMode` (callback/handler)
-- `L573` — `toggleSelectedVerse` (callback/handler)
-- `L579` — `copySelectedVerses` (callback/handler)
-- `L931` — `function ReadChapterInlineVerseChunk`
-- `L1058` — `function ReadChapterVerseParagraph`
-- `L1185` — `function verseHasSearchKeyword`
-
 ### `components/nature/NatureVideoExperience.tsx`（共 1188 行）
 - `L71` — `const NATURE_SCENE_DWELL_MS`
 - `L74` — `const NATURE_VERSE_FIT_COMPRESS_MIN`
@@ -106,58 +92,6 @@
 - `L827` — `onNatureVideoBlankClick` (callback/handler)
 - `L854` — `onNatureHomePrefsChanged` (callback/handler)
 - `L859` — `onToggleLiveVideo` (callback/handler)
-
-### `workers/askbible-sync/src/index.js`（共 1121 行）
-- `L24` — `const OTP_TTL_MS`
-- `L25` — `const OTP_COOLDOWN_MS`
-- `L26` — `const MAX_OTP_ATTEMPTS`
-- `L27` — `const SESSION_TTL_MS`
-- `L28` — `const DISPLAY_NAME_MAX_LEN`
-- `L35` — `const CHADAO_SYNC_MAX_BYTES`
-- `L36` — `function ensureChadaoSyncTable`
-- `L49` — `function ensureMcpProposalsTable`
-- `L72` — `function json`
-- `L82` — `function sha256Hex`
-- `L88` — `function randomHex`
-- `L94` — `function generateOtpCode`
-- `L100` — `function normalizeEmail`
-- `L104` — `function isValidEmail`
-- `L108` — `function getReviewerDemoConfig`
-- `L115` — `function normalizeDisplayName`
-- `L119` — `function isValidDisplayName`
-- `L125` — `function formatUser`
-- `L136` — `function ensureUserAndCreateSession`
-- `L201` — `const APP_BRANDS`
-- `L209` — `function appBrand`
-- `L214` — `function sendOtpEmail`
-- `L281` — `function verifyRawToken`
-- `L316` — `function authenticate`
-
-### `components/bible/ReadChapterCompanionModules.tsx`（共 1053 行）
-- `L29` — `function SfPlusIcon`
-- `L37` — `function SfCheckIcon`
-- `L45` — `function SfPlayIcon`
-- `L53` — `function SfPauseIcon`
-- `L62` — `function SfDocIcon`
-- `L71` — `function SfSkipIcon`
-- `L92` — `const SERMON_RATES`
-- `L94` — `const CHADAO_PREVIEW`
-- `L95` — `const SERMON_PREVIEW`
-- `L98` — `function SermonPlaybackBar`
-- `L198` — `function SfArrowUpRightIcon`
-- `L206` — `function SfExpandIcon`
-- `L214` — `function SfChevronLeftIcon`
-- `L222` — `function SfChevronVerticalIcon`
-- `L230` — `const TINGDAO_ANDROID_INSTALL_URL`
-- `L231` — `const CHADAO_DOWNLOAD_URL`
-- `L233` — `function isAndroidUa`
-- `L237` — `function isIosUa`
-- `L242` — `function buildTingdaoAppOrDownloadHref`
-- `L252` — `function buildChadaoAppOrDownloadHref`
-- `L281` — `function AppIdentityHead`
-- `L297` — `function formatClock`
-- `L305` — `export function ReadChapterCompanionModules`
-- `L325` — `skipSermon` (callback/handler)
 
 ### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1031 行）
 - `L4` — `struct AskBibleApp`
@@ -185,28 +119,6 @@
 - `L478` — `func planNext`
 - `L483` — `func startPlanFlow`
 
-### `components/music/MusicHomeClient.tsx`（共 946 行）
-- `L60` — `const DEFAULT_ALBUM`
-- `L61` — `const MUSIC_UI_AUTO_HIDE_MS`
-- `L65` — `function pickScene`
-- `L75` — `function formatNowClock`
-- `L83` — `function formatTime`
-- `L90` — `function initialSceneIndex`
-- `L101` — `function computeRandomTrackPoolIdx`
-- `L107` — `function urlsEqual`
-- `L119` — `function MusicHomeTrackFromQuery`
-- `L142` — `function countTracksWithSrc`
-- `L146` — `export function MusicHomeClient`
-- `L185` — `bumpUserSkip` (callback/handler)
-- `L360` — `selectTrack` (callback/handler)
-- `L372` — `selectAlbum` (callback/handler)
-- `L451` — `resetUiAutoHide` (callback/handler)
-- `L505` — `onLandscapeStageToggle` (callback/handler)
-- `L554` — `onPrev` (callback/handler)
-- `L564` — `onNext` (callback/handler)
-- `L570` — `onMusicSwipe` (callback/handler)
-- `L584` — `cycleSleepTimer` (callback/handler)
-
 ### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/DevotionalScreen.kt`（共 943 行）
 - `L75` — `fun zh`
 - `L78` — `fun minutesLabel`
@@ -230,62 +142,34 @@
 - `L782` — `func formatClock`
 - `L789` — `struct DevotionalDock`
 
-### `components/bible/ReadPlanDevotional.tsx`（共 868 行）
-- `L34` — `function formatClock`
-- `L41` — `function shiftMdByDays`
-- `L48` — `export function ReadPlanDevotional`
-- `L229` — `export function ReadPlanDevotionalCatalog`
-- `L250` — `scrollToTopCard` (callback/handler)
-- `L308` — `playDay` (callback/handler)
-- `L768` — `export function ReadDevotionalPlaybackDock`
-
-### `components/bible/ReadPlanPlayClient.tsx`（共 815 行）
-- `L68` — `function pickPlanCopy`
-- `L74` — `const WEEKDAY_LABELS_ZH`
-- `L75` — `const WEEKDAY_LABELS_EN`
-- `L78` — `export function ReadPlanPlayClient`
-- `L260` — `markViewDateListened` (callback/handler)
-- `L267` — `syncPlanPlayAudioSession` (callback/handler)
-- `L289` — `playAtIndex` (callback/handler)
-- `L334` — `onTogglePlay` (callback/handler)
-- `L361` — `onNext` (callback/handler)
-- `L370` — `onPrev` (callback/handler)
-- `L379` — `onSelectCalendarAhead` (callback/handler)
-- `L384` — `openDevotionalCatalog` (callback/handler)
-- `L393` — `closeDevotionalCatalog` (callback/handler)
-- `L415` — `onConfirmDay` (callback/handler)
-- `L426` — `onReadChapter` (callback/handler)
-- `L780` — `function PlanPlayPinnedBottomDock`
-
 ---
 
 ## 3. Cloudflare Workers & D1 数据库全图
 
 ### A. `workers/askbible-sync` 认证与读经同步路由（自动扫描 `workers/askbible-sync/src/index.js`）
-- `GET /healthz.txt` → `workers/askbible-sync/src/index.js`(L350)
-- `GET /health` → `workers/askbible-sync/src/index.js`(L350)
-- `GET /` → `workers/askbible-sync/src/index.js`(L350)
-- `POST /v1/auth/otp/send` → `workers/askbible-sync/src/index.js`(L358)
-- `GET /v1/auth/confirm` → `workers/askbible-sync/src/index.js`(L412)
-- `POST /v1/auth/link-info` → `workers/askbible-sync/src/index.js`(L415)
-- `POST /v1/auth/link-confirm` → `workers/askbible-sync/src/index.js`(L419)
-- `POST /v1/auth/otp/verify` → `workers/askbible-sync/src/index.js`(L434)
-- `GET /v1/auth/sso` → `workers/askbible-sync/src/index.js`(L513)
-- `POST /v1/auth/sso/ticket` → `workers/askbible-sync/src/index.js`(L543)
-- `POST /v1/auth/sso/exchange` → `workers/askbible-sync/src/index.js`(L553)
-- `GET /v1/auth/sso/authorize` → `workers/askbible-sync/src/index.js`(L571)
-- `GET /v1/auth/session` → `workers/askbible-sync/src/index.js`(L599)
-- `PATCH /v1/auth/profile` → `workers/askbible-sync/src/index.js`(L610)
-- `POST /v1/auth/logout` → `workers/askbible-sync/src/index.js`(L635)
-- `DELETE /v1/auth/account` → `workers/askbible-sync/src/index.js`(L649)
-- `GET /v1/sync/reading/summary` → `workers/askbible-sync/src/index.js`(L670)
-- `POST /v1/sync/reading/complete-chapter` → `workers/askbible-sync/src/index.js`(L700)
-- `ANY /v1/sync/reading` → `workers/askbible-sync/src/index.js`(L755)
-- `ANY /v1/sync/chadao` → `workers/askbible-sync/src/index.js`(L825)
-- `POST /v1/feedback` → `workers/askbible-sync/src/index.js`(L874)
-- `POST /v1/corrections` → `workers/askbible-sync/src/index.js`(L874)
-- `GET /v1/mcp/summary` → `workers/askbible-sync/src/index.js`(L895)
-- `ANY /v1/mcp/proposals` → `workers/askbible-sync/src/index.js`(L950)
+- `GET /healthz.txt` → `workers/askbible-sync/src/index.js`(L63)
+- `GET /health` → `workers/askbible-sync/src/index.js`(L63)
+- `GET /` → `workers/askbible-sync/src/index.js`(L63)
+- `POST /v1/auth/otp/send` → `workers/askbible-sync/src/index.js`(L71)
+- `GET /v1/auth/confirm` → `workers/askbible-sync/src/index.js`(L125)
+- `POST /v1/auth/link-info` → `workers/askbible-sync/src/index.js`(L128)
+- `POST /v1/auth/link-confirm` → `workers/askbible-sync/src/index.js`(L132)
+- `POST /v1/auth/otp/verify` → `workers/askbible-sync/src/index.js`(L147)
+- `GET /v1/auth/sso` → `workers/askbible-sync/src/index.js`(L226)
+- `POST /v1/auth/sso/ticket` → `workers/askbible-sync/src/index.js`(L256)
+- `POST /v1/auth/sso/exchange` → `workers/askbible-sync/src/index.js`(L266)
+- `GET /v1/auth/sso/authorize` → `workers/askbible-sync/src/index.js`(L284)
+- `GET /v1/auth/session` → `workers/askbible-sync/src/index.js`(L312)
+- `PATCH /v1/auth/profile` → `workers/askbible-sync/src/index.js`(L323)
+- `POST /v1/auth/logout` → `workers/askbible-sync/src/index.js`(L348)
+- `DELETE /v1/auth/account` → `workers/askbible-sync/src/index.js`(L362)
+- `GET /v1/sync/reading/summary` → `workers/askbible-sync/src/index.js`(L383)
+- `POST /v1/sync/reading/complete-chapter` → `workers/askbible-sync/src/index.js`(L413)
+- `ANY /v1/sync/reading` → `workers/askbible-sync/src/index.js`(L468)
+- `ANY /v1/sync/chadao` → `workers/askbible-sync/src/index.js`(L538)
+- `POST /v1/feedback` → `workers/askbible-sync/src/index.js`(L587)
+- `POST /v1/corrections` → `workers/askbible-sync/src/index.js`(L587)
+- `GET /v1/mcp/summary` → `workers/askbible-sync/src/index.js`(L608)
 - 边缘代理 Worker：`workers/site-proxy/worker.js`（白名单路径透传上游 + `/healthz.txt` 探针）
 - Web 主站 Worker 配置：`cloudflare.config.ts`（Worker 名 `askbible-web`，Service Binding `ASKBIBLE_SYNC`）
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// AskBible 每周速度体检（D-301）。用法：node scripts/perf-weekly.mjs [--runs 5] [--base https://askbible.me] [--out docs/perf/runs/YYYY-MM-DD.json]
+// AskBible 每周速度体检（D-301）。用法：node scripts/speed-check.mjs [--runs 5] [--base https://askbible.me] [--out docs/perf/runs/YYYY-MM-DD.json]
 // 真 Chrome（系统 Chrome + npx 缓存的 playwright-core），单实例，finally close()。
 import { existsSync, readdirSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -143,3 +143,6 @@ for (const [k, m] of Object.entries(result.metrics)) {
 result.report = lines.join('\n');
 writeFileSync(OUT, JSON.stringify(result, null, 2));
 console.log(result.report);
+// 给 ~/bin/speed-nightly.mjs：最后一行打印 {"items":[...]}（中位数）
+const NAMES = { 'audio.start': '音频起播', 'chapter.next': '翻章', 'open.home': '首页打开', 'open.read': '读经页打开', 'open.figures': '人物页打开', 'search.result': '搜索出结果', 'map.open': '地图打开', 'map.frame.p95': '地图每帧p95' };
+console.log(JSON.stringify({ items: Object.entries(result.metrics).map(([k, m]) => ({ name: NAMES[k] ?? k, ms: m.median, limit: BUDGET[k] })) }));

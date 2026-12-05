@@ -1,7 +1,7 @@
 # AskBible 每周速度体检
 
-- 脚本：`node scripts/perf-weekly.mjs [--runs 5] [--base https://askbible.me]`（系统 Chrome + npx 缓存 playwright-core，单实例），结果写 `docs/perf/runs/<日期>.json`，自动对比上一份。
-- 定时：每周一 04:00 本机定时任务 `askbible-weekly-speed-checkup`（与 Cabinet-X 的错开）。
+- 脚本：`node scripts/speed-check.mjs [--runs 5] [--base https://askbible.me]`（系统 Chrome + npx 缓存 playwright-core，单实例），结果写 `docs/perf/runs/<日期>.json`，自动对比上一份。
+- 定时：每晚 02:30 `~/bin/speed-nightly.mjs`（launchd）跑本脚本，存 `docs/perf/nightly/`，超标 / 退步写 `~/Desktop/APP/TEMP/speed-nightly/flags.json`；每周一 04:00 定时任务 `askbible-weekly-speed-checkup` 读 flags + 近 7 晚数据，只处理超标 / 退步项。手动跑另存 `docs/perf/runs/`。
 - 规则：超上限 / 比上周退步 >20% / 每类最慢的一项 → 查原因、优化、验证、`npm run ship` 上线，决定写 DECISIONS。不整体移植 Rust（D-301）。
 
 ## 量法与上限（ms）

@@ -1953,3 +1953,7 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
 - **决定了什么**：网页 `ReadScripturePlaybackDock`、安卓 `PlaybackDock(DockAudio)`、iOS `PlaybackDockView(DockAudio)` 是各端唯一的播放坞；灵修不再自画播放条，改为同一个坞 + 坞顶一行「日期 · 篇名 + ×」，左右键为前一天 / 后一天，语速与循环两格留空。以后新增音频场景也只传状态和插槽，不另写播放条。
 - **为什么**：JOSHUA 2026-12-05 截图「播放器没有全部更新……多处不同，还会出错」（安卓灵修条无底色叠在卡片上）；并定为开发硬要求「多处共用同一个组件」。
 - **日期**：2026-12-05
+
+## D-310 底部避让改用 App 实测悬浮栏高度，不再写死（2026-12-05）
+- 决定：iOS / 安卓原生壳实测「屏幕最底 → 最上面那条悬浮栏（播放坞 / 底栏）顶边」的距离（含安全区），作为 `chromeBottom` 推给网页，网页设 `--askbible-chrome-bottom`；网页统一令牌 `--ab-native-chrome-clear`（`kernel/src/tokens/native-shell-overrides.css`）= 实测值，旧版 App 退回「`--askbible-bottom-inset` 估算 + 2.5rem」。地图卡片（KandaoMapStage）、章节跳转弹层、伴读弹层、用户面板、译本选择底部避让都只用这一个值再加自己的小间距。本机手机外壳 `kernel/phone-frame.html` 同样实测传入。
+- 为什么：JOSHUA「能够自动避开来算，不要写死，才不会出现这种问题」「如果合理就全部优化」。原来 App 只给「底栏 60 + 20」且不含安全区，网页各处再猜加减，底栏一改、换机型、手机外壳里就对不上（地图卡片当天反复被压 / 空太多）。

@@ -56,7 +56,7 @@
   overscroll-behavior: contain;
   margin: 0 auto;
   max-width: 32rem;
-  padding: 0.5rem 1rem calc(var(--askbible-bottom-inset, 0px) + max(1.25rem, env(safe-area-inset-bottom, 0px)));
+  padding: 0.5rem 1rem calc(var(--ab-native-chrome-clear, calc(max(1.25rem, env(safe-area-inset-bottom, 0px)) - 0.75rem)) + 0.75rem);
   border-radius: 22px 22px 0 0;
   background: var(--ab-surface);
   color: var(--ab-ink);

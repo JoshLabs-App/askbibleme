@@ -25,25 +25,25 @@
 
 ## 2. >800 行源码文件精确行号目录（严禁整读，按 `L<N>` 直达）
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1413 行）
-- `L137` — `object VerseDeepLinkBus`
-- `L139` — `fun deliver`
-- `L147` — `class MainActivity`
-- `L148` — `fun onCreate`
-- `L171` — `fun onStart`
-- `L180` — `fun onNewIntent`
-- `L187` — `fun hostActivity`
-- `L208` — `fun RootScreen`
-- `L440` — `fun loadChapterAudioNow`
-- `L477` — `fun openPlanChapter`
-- `L487` — `fun listenPlanChapter`
-- `L796` — `fun markPlanListened`
-- `L802` — `fun planPlay`
-- `L813` — `fun planRead`
-- `L824` — `fun planTogglePlay`
-- `L829` — `fun planNext`
-- `L832` — `fun planPrev`
-- `L1410` — `fun copyText`
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1428 行）
+- `L141` — `object VerseDeepLinkBus`
+- `L143` — `fun deliver`
+- `L151` — `class MainActivity`
+- `L152` — `fun onCreate`
+- `L175` — `fun onStart`
+- `L184` — `fun onNewIntent`
+- `L191` — `fun hostActivity`
+- `L212` — `fun RootScreen`
+- `L446` — `fun loadChapterAudioNow`
+- `L483` — `fun openPlanChapter`
+- `L493` — `fun listenPlanChapter`
+- `L802` — `fun markPlanListened`
+- `L808` — `fun planPlay`
+- `L819` — `fun planRead`
+- `L830` — `fun planTogglePlay`
+- `L835` — `fun planNext`
+- `L838` — `fun planPrev`
+- `L1425` — `fun copyText`
 
 ### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1358 行）
 - `L76` — `class NativeMediaBridge`
@@ -71,31 +71,31 @@
 - `L887` — `fun userToJson`
 - `L896` — `fun shareImageOrText`
 
-### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1051 行）
+### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1058 行）
 - `L4` — `struct AskBibleApp`
 - `L17` — `struct RootView`
-- `L69` — `func openSupportMail`
-- `L74` — `func applyLocaleChoice`
-- `L188` — `func loadChapterAudioNow`
-- `L237` — `func skipToPrevChapter`
-- `L264` — `func skipToNextChapter`
-- `L305` — `func setSleepTimerAll`
-- `L316` — `func toggleBookmark`
-- `L324` — `func copyVerse`
-- `L330` — `func chapterHighlights`
-- `L339` — `func shareVerse`
-- `L348` — `func openVerseByKey`
-- `L367` — `func showToast`
-- `L378` — `func openToday`
-- `L383` — `func openPlanChapter`
-- `L393` — `func listenPlanChapter`
-- `L438` — `func markPlanListened`
-- `L445` — `func planPlay`
-- `L457` — `func planRead`
-- `L469` — `func planTogglePlay`
-- `L475` — `func planPrev`
-- `L480` — `func planNext`
-- `L485` — `func startPlanFlow`
+- `L71` — `func openSupportMail`
+- `L76` — `func applyLocaleChoice`
+- `L190` — `func loadChapterAudioNow`
+- `L239` — `func skipToPrevChapter`
+- `L266` — `func skipToNextChapter`
+- `L307` — `func setSleepTimerAll`
+- `L318` — `func toggleBookmark`
+- `L326` — `func copyVerse`
+- `L332` — `func chapterHighlights`
+- `L341` — `func shareVerse`
+- `L350` — `func openVerseByKey`
+- `L369` — `func showToast`
+- `L380` — `func openToday`
+- `L385` — `func openPlanChapter`
+- `L395` — `func listenPlanChapter`
+- `L440` — `func markPlanListened`
+- `L447` — `func planPlay`
+- `L459` — `func planRead`
+- `L471` — `func planTogglePlay`
+- `L477` — `func planPrev`
+- `L482` — `func planNext`
+- `L487` — `func startPlanFlow`
 
 ### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/DevotionalScreen.kt`（共 932 行）
 - `L75` — `fun zh`

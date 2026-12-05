@@ -624,7 +624,7 @@
   align-items: stretch;
   padding: calc(var(--askbible-safe-top, env(safe-area-inset-top, 0px)) + 0.5rem)
     0.5rem
-    calc(var(--askbible-bottom-inset, 0px) + 3rem);
+    calc(var(--ab-native-chrome-clear, 0px) + 0.5rem);
 }
 
 :root[data-native-shell="1"] .read-kandao-sheet {

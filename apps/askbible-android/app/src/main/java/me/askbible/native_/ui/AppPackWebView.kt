@@ -63,6 +63,8 @@ fun AppPackWebView(
     locateRequest: Int = 0,
     topInsetDp: Int? = null,
     bottomInsetDp: Int? = null,
+    /** 实测：屏幕最底到最上面那条悬浮栏（播放坞 / 底栏）顶边的距离，含导航条；0 = 未测到 */
+    chromeBottomDp: Int = 0,
     handleSystemBack: Boolean = true,
     chapterAudio: ChapterAudioPlayer? = null,
     musicPlayer: MusicPlayer? = null,
@@ -122,6 +124,7 @@ fun AppPackWebView(
         locateRequest,
         resolvedTopInsetDp,
         resolvedBottomInsetDp,
+        chromeBottomDp,
         authUserId,
         authUserName,
     ) {
@@ -137,6 +140,7 @@ fun AppPackWebView(
             put("locateRequest", locateRequest)
             put("topInset", resolvedTopInsetDp)
             put("bottomInset", resolvedBottomInsetDp)
+            put("chromeBottom", chromeBottomDp)
             put("userId", authUserId)
             put("userName", authUserName)
         }.toString()
@@ -350,6 +354,11 @@ private fun buildKernelSyncScript(stateJson: String, isDark: Boolean, localeTag:
               }
               if (typeof st.bottomInset === 'number') {
                 root.style.setProperty('--askbible-bottom-inset', st.bottomInset + 'px');
+              }
+              if (typeof st.chromeBottom === 'number' && st.chromeBottom > 0) {
+                root.style.setProperty('--askbible-chrome-bottom', st.chromeBottom + 'px');
+              } else {
+                root.style.removeProperty('--askbible-chrome-bottom');
               }
             }
             if (window.localStorage) {

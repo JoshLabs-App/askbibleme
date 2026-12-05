@@ -77,6 +77,10 @@ export function resolveKandaoEmbedBottomOffsetPx(seamlessRead: boolean): number 
   if (!isNative && clearancePx > 0) return Math.min(140, clearancePx);
 
   if (isNative) {
+    // 新版 App 实测悬浮栏顶边到屏幕最底的距离（含安全区）：卡片外层自带抬高 6 + 内边距 8，减 6 后卡片底边距悬浮栏顶约 8
+    const chromeBottom = Number.parseFloat(root.style.getPropertyValue("--askbible-chrome-bottom").trim());
+    if (Number.isFinite(chromeBottom) && chromeBottom > 0) return Math.min(160, Math.max(0, Math.round(chromeBottom) - 6));
+    // 旧版 App：只有估算的 bottomInset，按估算拼
     const winAny = window as unknown as {
       __ASKBIBLE_INIT__?: { bottomInset?: unknown };
       __ASKBIBLE_INIT_STATE__?: { bottomInset?: unknown };

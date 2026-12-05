@@ -48,6 +48,10 @@ describe("KandaoMapStage embed safe-area & bottom-dock offsets", () => {
 
     expect(resolveKandaoEmbedTopOffsetPx()).toBe(38);
     expect(resolveKandaoEmbedBottomOffsetPx(true)).toBe(80);
+    // 新版 App 传入实测悬浮栏高度：直接用，减 6 后卡片底边距悬浮栏顶约 8
+    styleProps.set("--askbible-chrome-bottom", "110px");
+    expect(resolveKandaoEmbedBottomOffsetPx(true)).toBe(104);
+    styleProps.delete("--askbible-chrome-bottom");
     expect(resolveKandaoEmbedBottomOffsetPx(false)).toBe(0);
   });
 

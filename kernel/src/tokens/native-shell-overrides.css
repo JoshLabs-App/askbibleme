@@ -4,3 +4,9 @@ html[data-native-shell="1"] .read-scripture-dock,
 html[data-native-shell="1"] .scripture-audio-dock-strip {
   display: none !important;
 }
+
+/* 原生悬浮栏（播放坞 + 底栏）占掉的屏幕底部高度：新版 App 实测传入 --askbible-chrome-bottom（含安全区），
+   旧版 App 只有估算的 --askbible-bottom-inset，退回「估算 + 2.5rem」。各处底部避让只用这一个令牌，再加自己的小间距 */
+html[data-native-shell="1"] {
+  --ab-native-chrome-clear: var(--askbible-chrome-bottom, calc(var(--askbible-bottom-inset, 0px) + 2.5rem));
+}

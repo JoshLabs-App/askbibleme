@@ -160,6 +160,15 @@ struct AskTabShell<Screen: View, Dock: View>: View {
                         .padding(.bottom, bottomPad)
                     }
                     .frame(maxWidth: .infinity)
+                    // 实测悬浮栏顶边到屏幕最底的距离（含安全区），推给网页统一避让，不再各处写死
+                    .background(
+                        GeometryReader { g in
+                            Color.clear.preference(
+                                key: ShellChromeBottomKey.self,
+                                value: max(0, geo.frame(in: .global).maxY + geo.safeAreaInsets.bottom - g.frame(in: .global).minY)
+                            )
+                        }
+                    )
                 }
             }
             .ignoresSafeArea(edges: .bottom)
@@ -177,4 +186,10 @@ extension View {
             )
         }
     }
+}
+
+/// 悬浮栏（播放坞 + 底栏）占掉的屏幕底部高度，含安全区；没有底栏时为 0
+struct ShellChromeBottomKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }

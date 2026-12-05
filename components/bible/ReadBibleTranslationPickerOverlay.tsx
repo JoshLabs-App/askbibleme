@@ -144,7 +144,7 @@ export function ReadBibleTranslationPickerOverlay({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-ab-ink-900/[0.45] px-3 pt-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+0.75rem)] pb-[calc(var(--askbible-bottom-inset,env(safe-area-inset-bottom,0px))+3rem)] dark:bg-black/65">
+    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-ab-ink-900/[0.45] px-3 pt-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+0.75rem)] pb-[calc(var(--ab-native-chrome-clear,calc(env(safe-area-inset-bottom,0px)+2.5rem))+0.5rem)] dark:bg-black/65">
       <button type="button" className="absolute inset-0" aria-label="关闭译本选择" onClick={onClose} />
       <section
         role="dialog"

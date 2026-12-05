@@ -1,5 +1,9 @@
 package me.askbible.native_
 
+import kotlin.math.roundToInt
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.ui.graphics.Color
@@ -218,6 +222,8 @@ private fun RootScreen() {
     // 下载型译本（KJV）的下载器；在线译本逐章抓取见 RemoteChapterStore
     val downloader = remember { TranslationDownloader(context) }
     var reloadToken by remember { mutableIntStateOf(0) }
+    var chromeBottomDp by remember { mutableStateOf(0) }
+    val chromeDensity = androidx.compose.ui.platform.LocalDensity.current
     var pendingBackgroundReload by remember { mutableStateOf(false) }
     val rootLifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
     androidx.compose.runtime.DisposableEffect(context, rootLifecycleOwner) {
@@ -964,6 +970,7 @@ private fun RootScreen() {
                         currentChapter = activeChap,
                         locateRequest = panoramaLocate,
                         bottomInsetDp = bottomPadDp,
+                        chromeBottomDp = chromeBottomDp,
                         chapterAudio = audio,
                         musicPlayer = music,
                         homeController = home,
@@ -1015,7 +1022,15 @@ private fun RootScreen() {
         // 计划目录 / 详情是独立子页，不放底栏；播放页是主页级页面，底栏照常
         val standalonePage = (onPlanTab && planRoute != "play" && !showSearch) || authRoute != null || (tab == ShellTab.MUSIC && musicChromeHidden) || homeLandscape
         val anyDock = showDock || showPlanDock
-        if (!standalonePage) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+        LaunchedEffect(standalonePage) { if (standalonePage) chromeBottomDp = 0 }
+        if (!standalonePage) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+            // 实测悬浮栏顶边到屏幕最底的距离，推给网页统一避让（不再各处写死）
+            .onGloballyPositioned { c ->
+                val rootH = c.findRootCoordinates().size.height
+                val topPx = c.positionInRoot().y
+                val dp = ((rootH - topPx) / chromeDensity.density).roundToInt().coerceAtLeast(0)
+                if (kotlin.math.abs(dp - chromeBottomDp) >= 1) chromeBottomDp = dp
+            }) {
         Column(Modifier.fillMaxWidth()) {
             if (showDock) {
                 PlaybackDock(

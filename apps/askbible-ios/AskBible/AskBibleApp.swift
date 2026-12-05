@@ -39,6 +39,8 @@ struct RootView: View {
     /// 15 秒一跳：使用时长打点 + 记当天为读经日；每三跳（45 秒）轮询一次同步（RN AppUsageTimeBridge / useMemberReadingSync）
     private let usageTicker = Timer.publish(every: 15, on: .main, in: .common).autoconnect()
     @State private var usageTicks = 0
+    /// 实测：屏幕最底到最上面那条悬浮栏（播放坞 / 底栏）顶边的距离，含安全区；推给网页做底部避让
+    @State private var shellChromeBottom: CGFloat = 0
     /// 界面语言跟系统走；读经展示语言再跟主译本走（英文译本 → 英文面）
     // 界面语言：手动设置（探索页）优先，否则跟系统
     @State private var showHomeMusic = false
@@ -709,6 +711,10 @@ struct RootView: View {
                     )
                 }
             }
+            .onPreferenceChange(ShellChromeBottomKey.self) { v in
+                let r = v.rounded()
+                if abs(r - shellChromeBottom) >= 1 { shellChromeBottom = r }
+            }
             if let route = authRoute {
                 switch route {
                 case .login:
@@ -988,6 +994,7 @@ struct RootView: View {
                     "locateRequest": panoramaLocate,
                     "userId": auth.user?.id ?? "",
                     "userName": auth.user?.name ?? "",
+                    "chromeBottom": Int(shellChromeBottom),
                 ],
                 chapterAudio: audio,
                 musicPlayer: music,

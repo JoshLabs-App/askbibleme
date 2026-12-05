@@ -15,10 +15,10 @@
   "min_android": "Android 8.0+",
   "gradle_task": "assembleWeb",
   "apk_rel_path": "app/build/outputs/apk/web/app-web.apk",
-  "notes": "播放器统一：灵修和读经用同一个播放栏。",
+  "notes": "底部按实际悬浮栏高度自动避让，地图卡片不再被底栏压住。",
   "changelog": [
-    "灵修播放改用和读经同一个播放栏，不再叠字、样式一致",
-    "灵修播放栏左右键可切换前一天 / 后一天"
+    "App 实测底部悬浮栏高度并告诉页面，所有底部弹层和地图卡片自动避开",
+    "地图页经文卡片与底栏间距统一"
   ],
   "intro": "安静地读经、听读，在圣经全景中认识书卷与经文脉络。",
   "icon_image": "apps/askbible-ios/AskBible/Assets.xcassets/AppIcon.appiconset/App-Icon-1024x1024@1x.png"

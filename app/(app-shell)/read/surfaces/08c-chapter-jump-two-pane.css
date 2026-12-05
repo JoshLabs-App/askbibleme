@@ -190,11 +190,11 @@
   font-weight: 700;
 }
 
-/* App 原生壳：底部压着原生播放栏 + Tab 栏（壳传 --askbible-bottom-inset，开章时 177；但实际坞高 118 比标称 97 多，再多让 3rem），弹层底部让出来，免得两栏和「关闭」被盖住 */
+/* App 原生壳：底部压着原生播放栏 + Tab 栏，按悬浮栏实际高度（--ab-native-chrome-clear）让出来，免得两栏和「关闭」被盖住 */
 html[data-native-shell="1"] .read-chapter-jump-panel--catalog {
-  padding-bottom: calc(var(--askbible-bottom-inset, 0px) + 3rem);
+  padding-bottom: calc(var(--ab-native-chrome-clear, 0px) + 0.5rem);
 }
 
 html[data-native-shell="1"] .read-chapter-jump-catalog-scroll--two-pane {
-  height: min(560px, calc(88dvh - var(--askbible-bottom-inset, 0px) - 10rem));
+  height: min(560px, calc(88dvh - var(--ab-native-chrome-clear, 0px) - 7.5rem));
 }

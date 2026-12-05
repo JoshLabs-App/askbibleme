@@ -223,6 +223,11 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
             if (typeof next.bottomInset === 'number') {
               root.style.setProperty('--askbible-bottom-inset', next.bottomInset + 'px');
             }
+            if (typeof next.chromeBottom === 'number' && next.chromeBottom > 0) {
+              root.style.setProperty('--askbible-chrome-bottom', next.chromeBottom + 'px');
+            } else {
+              root.style.removeProperty('--askbible-chrome-bottom');
+            }
           }
           window.__ASKBIBLE_INIT__ = next;
           window.__lastNativeRoute = next.route || '/';
@@ -354,6 +359,11 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
                 }
                 if (typeof next.bottomInset === 'number') {
                   root.style.setProperty('--askbible-bottom-inset', next.bottomInset + 'px');
+                }
+                if (typeof next.chromeBottom === 'number' && next.chromeBottom > 0) {
+                  root.style.setProperty('--askbible-chrome-bottom', next.chromeBottom + 'px');
+                } else {
+                  root.style.removeProperty('--askbible-chrome-bottom');
                 }
               }
               window.__ASKBIBLE_INIT__ = next;

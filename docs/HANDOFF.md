@@ -39,8 +39,8 @@
 - 2026-12-02 D-298：经文搜索提速——App 内直查本地 SQLite `/local-db/search`（离线 ~15–60ms，不再发 66 次公网请求）；网页端改为进搜索页预热单文件紧凑索引 `/scripture/_search/{tid}.json`（1 次请求替代 11 轮串行瀑布，内存扫描 ~2–3ms）+ 结果列表 `memo`/`content-visibility` 隔离，热更生效。
 - 2026-12-04 D-301：每周速度体检上线（`node scripts/speed-check.mjs`，周一 04:00 定时任务 `askbible-weekly-speed-checkup`，结果 `docs/perf/runs/`）；首份基线全达标，见 `docs/perf/README.md`。
 - 2026-12-05 D-305：读经页美化六项上线（宋体正文、淡节号、暖色划重点、轻点纯读、统一缓动令牌、纸纹）；原生两处（iOS 暖色划重点、App 纯读隐藏底栏）已改已编译，随下一版 iOS / 安卓发（O-61 已关）。
-- 2026-12-05 D-304：测速改以中档安卓 4G 为准（`node scripts/speed-check.mjs`，`--fast` 为 Mac 档），两批冷开优化已上线（读经页 6.5→4.0s、人物页 7.0→4.0s，音频 / 翻章 / 搜索达标）；仍超标的和下一步见 O-60（章页经文写进 HTML、拆 CSS、看到地图）。
-- 下一步：做 O-60；等 iOS 审核；O-39 iOS 随下一版提审；改原生文案后跑 `npm run gen:site-copy`（O-37 已关，`npm run check` 含自检）。3 个 Apple 中转邮箱账号先不动（O-38）。
+- 2026-12-05 D-304 / D-307：测速以中档安卓 4G 为准（`node scripts/speed-check.mjs`，`--fast` 为 Mac 档），已全部达标（首页 0.84s、读经 / 人物 0.56s、地图 2.75s，O-60 已关）。冷开靠首屏快照：发布时 `tools/prerender-snapshots.mjs` 预渲染（ship 自动跑），边缘 `workers/askbible-edge/src/first-paint-snapshot.js` 写进 HTML；地图页首访在 `kernel/index.html` 先起看到 iframe，`KandaoMapStage` 接管。改首页 / 人物页 / 章页结构不用管快照（每次发布重新生成）。
+- 下一步：等 iOS 审核；O-39 iOS 随下一版提审；改原生文案后跑 `npm run gen:site-copy`（O-37 已关，`npm run check` 含自检）。3 个 Apple 中转邮箱账号先不动（O-38）。
 
 ---
 

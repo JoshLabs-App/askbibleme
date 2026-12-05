@@ -50,6 +50,16 @@ export function resolveKandaoEmbedTopOffsetPx(): number {
   return customPx > 0 ? Math.min(120, customPx) : 0;
 }
 
+function readSafeAreaBottomPx(): number {
+  if (!document.body) return 0;
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none";
+  document.body.appendChild(probe);
+  const px = Math.round(probe.getBoundingClientRect().height || 0);
+  probe.remove();
+  return px;
+}
+
 export function resolveKandaoEmbedBottomOffsetPx(seamlessRead: boolean): number {
   if (!seamlessRead || typeof window === "undefined") return 0;
   const root = document.documentElement;
@@ -79,10 +89,12 @@ export function resolveKandaoEmbedBottomOffsetPx(seamlessRead: boolean): number 
         : Number.isFinite(cssBottom) && cssBottom > 0
           ? Math.round(cssBottom)
           : 0;
+    // 原生壳报的 bottomInset 不含手机底部安全区（iPhone 约 34），悬浮底栏要再加上，否则地图卡片被底栏压住
+    const safeBottom = readSafeAreaBottomPx();
     if (rawNative > 0) {
-      return Math.min(128, Math.max(76, rawNative - 12));
+      return Math.min(160, Math.max(84, rawNative + safeBottom + 6));
     }
-    return 84;
+    return Math.min(160, 86 + safeBottom);
   }
   return 72;
 }

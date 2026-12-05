@@ -51,6 +51,11 @@ export function resolveKandaoEmbedTopOffsetPx(): number {
 }
 
 function readSafeAreaBottomPx(): number {
+  // 外壳（手机模型等）显式传入的安全区优先；读不到再量 env(safe-area-inset-bottom)
+  const passed = Number.parseFloat(
+    document.documentElement?.style?.getPropertyValue?.("--askbible-safe-bottom")?.trim() ?? "",
+  );
+  if (Number.isFinite(passed) && passed > 0) return Math.round(passed);
   if (!document.body) return 0;
   const probe = document.createElement("div");
   probe.style.cssText = "position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none";

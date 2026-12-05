@@ -15,10 +15,10 @@
   "min_android": "Android 8.0+",
   "gradle_task": "assembleWeb",
   "apk_rel_path": "app/build/outputs/apk/web/app-web.apk",
-  "notes": "播放键正中对齐，循环图标与其它按键统一。",
+  "notes": "播放栏再缩小，更精致。",
   "changelog": [
-    "播放栏五个按键等宽排布，播放键正好居中",
-    "循环播放图标改为与其它按键同一套实心图标"
+    "播放栏整体再缩小：播放键、按钮、图标、语速标识同比收小",
+    "播放栏更窄、进度条一行更矮"
   ],
   "intro": "安静地读经、听读，在圣经全景中认识书卷与经文脉络。",
   "icon_image": "apps/askbible-ios/AskBible/Assets.xcassets/AppIcon.appiconset/App-Icon-1024x1024@1x.png"

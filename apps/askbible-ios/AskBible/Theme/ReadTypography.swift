@@ -97,20 +97,20 @@ enum ShellMetrics {
     // 播放坞
     static let dockPaddingTop: CGFloat = 4
     static let dockPaddingH: CGFloat = 16
-    static let dockMaxWidth: CGFloat = 340
+    static let dockMaxWidth: CGFloat = 300
     static let dockMarginBottom: CGFloat = 2
-    static let scrubberRowHeight: CGFloat = 23
+    static let scrubberRowHeight: CGFloat = 18
     static let scrubberTimeGap: CGFloat = 8
     static let timeFontSize: CGFloat = 12
     static let timeLabelMinWidth: CGFloat = 36
     static let transportMainGap: CGFloat = 22
-    static let loopButtonSize: CGFloat = 44
-    static let transportButtonSize: CGFloat = 40
-    static let playButtonSize: CGFloat = 52
-    static let skipIconSize: CGFloat = 36
-    static let playIconSize: CGFloat = 34
+    static let loopButtonSize: CGFloat = 36
+    static let transportButtonSize: CGFloat = 34
+    static let playButtonSize: CGFloat = 44
+    static let skipIconSize: CGFloat = 28
+    static let playIconSize: CGFloat = 26
     static let loopIconSize: CGFloat = 24
-    static let speedButtonSize: CGFloat = 56
+    static let speedButtonSize: CGFloat = 44
     /// RN 是 3；Josh 2026-09-09 看真机「播放三角偏了」：字形本身框中心已偏右约 2pt，再挪 3 就明显偏，改成 0
     static let playIconNudge: CGFloat = 0
 

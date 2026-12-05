@@ -201,10 +201,10 @@ struct SpeedRateImage: View {
                     .aspectRatio(contentMode: .fit)
                     .foregroundStyle(color)
             } else {
-                Text(key == "1" ? "1x" : "\(rate)x").askFont(size: 22, weight: .bold).foregroundStyle(color)
+                Text(key == "1" ? "1x" : "\(rate)x").askFont(size: 15, weight: .bold).foregroundStyle(color)
             }
         }
-        .frame(width: ShellMetrics.speedButtonSize, height: 22)
+        .frame(width: ShellMetrics.speedButtonSize, height: ShellMetrics.speedButtonSize * 22 / 56)
     }
 }
 

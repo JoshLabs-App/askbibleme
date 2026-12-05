@@ -82,20 +82,20 @@ object ShellMetrics {
     // 播放坞
     const val dockPaddingTop = 4f
     const val dockPaddingH = 16f
-    const val dockMaxWidth = 340f
+    const val dockMaxWidth = 300f
     const val dockMarginBottom = 2f
-    const val scrubberRowHeight = 23f
+    const val scrubberRowHeight = 18f
     const val scrubberTimeGap = 8f
     const val timeFontSize = 12f
     const val timeLabelMinWidth = 36f
     const val transportMainGap = 22f
-    const val loopButtonSize = 44f
-    const val transportButtonSize = 40f
-    const val playButtonSize = 52f
-    const val skipIconSize = 36f
-    const val playIconSize = 34f
+    const val loopButtonSize = 36f
+    const val transportButtonSize = 34f
+    const val playButtonSize = 44f
+    const val skipIconSize = 28f
+    const val playIconSize = 26f
     const val loopIconSize = 24f
-    const val speedButtonSize = 56f
+    const val speedButtonSize = 44f
     /** RN 是 3；Josh 2026-09-09 看真机「播放三角偏了」：字形本身框中心已偏右约 2dp，再挪 3 就明显偏，改成 0 */
     const val playIconNudge = 0f
 

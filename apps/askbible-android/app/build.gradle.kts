@@ -16,8 +16,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // 必须大于 Play 上 RN 版已用过的 versionCode（RN android/app/build.gradle = 238）
-        versionCode = 282
-        versionName = "1.0.84"
+        versionCode = 283
+        versionName = "1.0.85"
         buildConfigField("long", "BUILD_EPOCH_MS", "${System.currentTimeMillis()}L")
         ndk {
             abiFilters += "arm64-v8a"

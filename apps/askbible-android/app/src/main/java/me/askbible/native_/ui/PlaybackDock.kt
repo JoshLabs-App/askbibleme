@@ -280,12 +280,12 @@ fun SpeedRateImage(rate: Double, color: Color) {
     if (bitmap != null) {
         Image(
             bitmap, contentDescription = null,
-            modifier = Modifier.size(ShellMetrics.speedButtonSize.dp, 22.dp),
+            modifier = Modifier.size(ShellMetrics.speedButtonSize.dp, (ShellMetrics.speedButtonSize * 22f / 56f).dp),
             contentScale = ContentScale.Fit,
             colorFilter = ColorFilter.tint(color),
         )
     } else {
-        Text(if (key == "1") "1x" else "${rate}x", color = color, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(if (key == "1") "1x" else "${rate}x", color = color, fontSize = 15.sp, fontWeight = FontWeight.Bold)
     }
 }
 

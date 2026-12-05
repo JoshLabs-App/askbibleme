@@ -1,5 +1,6 @@
 "use client";
 
+import { ScriptureDockSettingsButton } from "@/components/bible/ScriptureDockSettingsPanel";
 import { useEffect, useState } from "react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
@@ -72,10 +73,10 @@ export function ReadDevotionalPlaybackDock({
         if (shell.playing) shell.pausePlayback();
         else if (src) shell.setPlaybackSrc(src, { autoPlay: true });
       }}
-      onRead={() => playNeighbor(-1)}
-      readIconName="skip-previous"
-      readAccessibilityLabel="前一天"
+      onPrev={() => playNeighbor(-1)}
       onNext={() => playNeighbor(1)}
+      onOpenCatalog={() => onOpen(md)}
+      trailing={<ScriptureDockSettingsButton />}
       header={
         <div className="flex items-center gap-2 px-1 pb-0.5">
           <button

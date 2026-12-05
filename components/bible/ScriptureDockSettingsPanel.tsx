@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
 import "./ScriptureDockSettingsPanel.css";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
@@ -85,5 +86,26 @@ export function ScriptureDockSettingsPopover({ onClose }: { onClose: () => void 
         <b className={!caption ? "dock-settings-pop__val--on" : undefined}>{caption ? onText : offText}</b>
       </button>
     </div>
+  );
+}
+
+/** 播放坞右侧「调节」键 + 小浮卡，坞的 `trailing` 槽统一用这个（D-322） */
+export function ScriptureDockSettingsButton() {
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  return (
+    <>
+      <button
+        type="button"
+        data-dock-settings-toggle
+        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--ab-ink)] outline-none transition active:scale-95 focus-visible:ring-2 focus-visible:ring-amber-700/50"
+        aria-label="播放设置"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <ShellMaterialIcon name="tune" size={24} color="currentColor" />
+      </button>
+      {open ? <ScriptureDockSettingsPopover onClose={close} /> : null}
+    </>
   );
 }

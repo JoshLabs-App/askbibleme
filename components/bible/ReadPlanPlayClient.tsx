@@ -43,7 +43,8 @@ import {
 import { buildPlanChapterQueue } from "@/lib/read/read-plan-flow-nav";
 import { readAheadDays, setReadingPlanAheadDays } from "@/lib/read/reading-plan-ahead";
 import { toLocalDateString } from "@/lib/read/reading-plan-prefs";
-import { nextScripturePlaybackRate } from "@/lib/read/scripture-playback-rate-web";
+import { ReadChapterCatalogQuickPicker } from "@/components/bible/ReadChapterCatalogQuickPicker";
+import { ScriptureDockSettingsButton } from "@/components/bible/ScriptureDockSettingsPanel";
 import {
   prefetchTodayReadingPlanQueueAudioWeb,
   prefetchUpcomingPlanFlowChapterAudioWeb,
@@ -92,6 +93,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
 
 
   const [cursor, setCursor] = useState(0);
+  const [catalogOpen, setCatalogOpen] = useState(false);
   const resumeStartSecRef = useRef(0);
   const [starting, setStarting] = useState(false);
   const [viewAhead, setViewAhead] = useState(0);
@@ -110,10 +112,6 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
     currentSec,
     durationSec,
     seekRatio,
-    scripturePlaybackRate,
-    setScripturePlaybackRate,
-    scriptureAudioRepeatMode,
-    setScriptureAudioRepeatMode,
     playScriptureChapter,
     pauseScripturePlayback,
   } = useMusicShellPlayback();
@@ -479,13 +477,6 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
   const busy = starting || isPreparing;
   const hasQueue = queue.length > 0;
 
-  const loopMode =
-    scriptureAudioRepeatMode === "chapter"
-      ? "chapter"
-      : scriptureAudioRepeatMode === "book"
-        ? "book"
-        : "off";
-
   const activeDevotionalMd = devotionalKeyFromAudioSrc(effectiveSrc);
 
   if (devotionalCatalogMd) {
@@ -753,23 +744,34 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
             currentSec={currentSec}
             durationSec={durationSec}
             seekRatio={seekRatio}
-            scripturePlaybackRate={scripturePlaybackRate}
-            loopMode={loopMode}
             onTogglePlay={() => void onTogglePlay()}
             onNext={() => void onNext()}
-            onRead={() => void onPrev()}
-            readIconName="skip-previous"
-            readAccessibilityLabel={t("pages.read.planPlayPrevChapter")}
-            onCycleRate={() => setScripturePlaybackRate(nextScripturePlaybackRate(scripturePlaybackRate))}
-            onCycleLoop={() => {
-              const next =
-                scriptureAudioRepeatMode === "off"
-                  ? "chapter"
-                  : scriptureAudioRepeatMode === "chapter"
-                    ? "book"
-                    : "off";
-              setScriptureAudioRepeatMode(next);
-            }}
+            onPrev={() => void onPrev()}
+            onOpenCatalog={() => setCatalogOpen(true)}
+            trailing={<ScriptureDockSettingsButton />}
+            header={
+              queue[cursor] ? (
+                <ReadChapterCatalogQuickPicker
+                  bookId={queue[cursor].bookId}
+                  chapter={queue[cursor].chapter}
+                  open={catalogOpen}
+                  onOpenChange={setCatalogOpen}
+                  onSelectChapter={(bookId, chapter) => {
+                    const i = queue.findIndex((q) => q.bookId === bookId && q.chapter === chapter);
+                    if (i >= 0) {
+                      void playAtIndex(i);
+                      return;
+                    }
+                    void playScriptureChapter({
+                      bookId,
+                      chapter,
+                      bookName: getScriptureBookDisplayName(bookId, locale),
+                      translationId: chapterAudioTranslationId,
+                    });
+                  }}
+                />
+              ) : null
+            }
           />
         )}
       </PlanPlayPinnedBottomDock>

@@ -22,7 +22,7 @@ import { getShellDefaultAudioSrc } from "@/lib/music-companion/shell-default-aud
 import { shellPlaybackUrlsEqual } from "@/lib/music-companion/shell-playback-storage";
 import type { MusicCompanionStore } from "@/lib/music-companion/types";
 import { getCompanionSermonMeta } from "@/lib/read/companion-modules-prefs";
-import type { DevicePlaybackCell } from "./music-shell-playback-types";
+import type { DevicePlaybackCell } from "@/lib/music/shell-playback-types";
 
 export function useMusicShellMediaSession({
   audioRef,

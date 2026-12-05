@@ -1,4 +1,4 @@
-import type { MusicShellPlaybackValue } from "@/components/music/MusicShellPlaybackContext";
+import type { MusicShellPlaybackValue } from "@/lib/music/shell-playback-types";
 import { isCuvChapterAudioEffectiveSrc } from "@/lib/bible/parse-cuv-chapter-audio-src";
 import { resolveHomeAlbumPlayIndex } from "@/lib/home/home-nature-album-press";
 import {

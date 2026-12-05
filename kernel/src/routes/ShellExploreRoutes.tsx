@@ -23,7 +23,7 @@ import { RelaxCalmExperience } from "@/components/relax/RelaxCalmExperience";
 import { NarrowParchmentChrome } from "@/components/shell/NarrowParchmentChrome";
 import { ScriptureChrome } from "@/components/scripture/ScriptureChrome";
 import { ShellTemplateChromeLayout } from "@/components/shell/ShellTemplateChromeLayout";
-import PrivacyRoutePage from "@/app/(app-shell)/(narrow-parchment)/privacy/page";
+import PrivacyRoutePage from "@/components/legal/PrivacyPage";
 import type { readExploreFeaturedArticles } from "@/lib/explore/explore-featured-articles";
 import { EMPTY_EXPLORE_MODULES_BUNDLE, type ExploreModulesBundle } from "@/lib/explore/explore-modules-bundle-types";
 import type { AppLocale } from "@/lib/i18n/config";

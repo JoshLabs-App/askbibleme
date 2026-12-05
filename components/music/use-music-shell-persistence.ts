@@ -26,7 +26,7 @@ import {
   audioUrlEquals,
   type DevicePlaybackCell,
   type ShellPlaybackRestorePlan,
-} from "./music-shell-playback-types";
+} from "@/lib/music/shell-playback-types";
 
 /** 减轻「回前台就拉曲库」：全平台最短间隔（毫秒） */
 const COMPANION_FETCH_MIN_INTERVAL_MS = 45_000;

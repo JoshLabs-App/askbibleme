@@ -1,4 +1,4 @@
-import type { NatureMediaPolicy } from "@/hooks/useNatureMediaPolicy";
+import type { NatureMediaPolicy } from "@/lib/nature/nature-media-policy-types";
 import { isIosLikeUserAgent } from "@/lib/dom/ios";
 import { isPrefetchableNatureVideoSrc } from "@/lib/nature/is-prefetchable-nature-video-src";
 

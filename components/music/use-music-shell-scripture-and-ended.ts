@@ -73,7 +73,7 @@ import {
   type ScriptureAudioRepeatMode,
   type ScriptureListenTarget,
   type ShellPlaybackRestorePlan,
-} from "./music-shell-playback-types";
+} from "@/lib/music/shell-playback-types";
 
 export function isPanoramaRoutePath(p: string): boolean {
   const clean = (p.replace(/\/$/, "") || "/").replace(/^\/+/, "/");

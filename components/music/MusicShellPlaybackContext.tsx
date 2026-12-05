@@ -47,7 +47,7 @@ import {
   type ScriptureAudioRepeatMode,
   type ScriptureListenTarget,
   type ShellPlaybackRestorePlan,
-} from "./music-shell-playback-types";
+} from "@/lib/music/shell-playback-types";
 import { useMusicShellAudioEvents } from "./use-music-shell-audio-events";
 import { useMusicShellMediaSession } from "./use-music-shell-media-session";
 import { useMusicShellPersistence } from "./use-music-shell-persistence";

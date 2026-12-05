@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { MusicShellSleepTimerMinutes } from "./music-shell-playback-types";
+import type { MusicShellSleepTimerMinutes } from "@/lib/music/shell-playback-types";
 
 export function useMusicShellSleepAndPlayHooks({
   pausePlayback,

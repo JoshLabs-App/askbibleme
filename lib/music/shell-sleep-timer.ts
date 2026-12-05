@@ -1,4 +1,4 @@
-import type { MusicShellSleepTimerMinutes } from "@/components/music/MusicShellPlaybackContext";
+import type { MusicShellSleepTimerMinutes } from "@/lib/music/shell-playback-types";
 
 export function cycleShellSleepTimerMinutes(
   current: MusicShellSleepTimerMinutes,

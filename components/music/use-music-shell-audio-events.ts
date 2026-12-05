@@ -19,7 +19,7 @@ import { prefetchMusicTrackBundle } from "@/lib/music/prefetch-music-track";
 import { shellPlaybackUrlsEqual } from "@/lib/music-companion/shell-playback-storage";
 import type { MusicCompanionStore } from "@/lib/music-companion/types";
 import { addScriptureListenSecondsWeb } from "@/lib/read/scripture-listen-totals-web";
-import { audioUrlEquals, type ScriptureListenTarget } from "./music-shell-playback-types";
+import { audioUrlEquals, type ScriptureListenTarget } from "@/lib/music/shell-playback-types";
 
 export function useMusicShellAudioEvents({
   audioRef,

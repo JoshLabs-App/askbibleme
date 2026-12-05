@@ -1,4 +1,4 @@
-import { isNatureHomeShellPath } from "@/components/home/HomeDockChromeContext";
+import { isNatureHomeShellPath } from "@/lib/shell/nature-home-shell-path";
 
 function normalizePath(pathname: string): string {
   return pathname.replace(/\/$/, "") || "/";

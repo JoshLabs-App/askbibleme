@@ -3,7 +3,7 @@ import { HomePrayerVerseFeedProvider } from "@/components/home/HomePrayerVerseFe
 import { AppDownloadClient } from "@/components/install/AppDownloadClient";
 import { SiteHome } from "@/components/site/SiteHome";
 import { TvScreen } from "@/components/tvscreen/TvScreen";
-import LoginPage from "@/app/(narrow-auth)/login/page";
+import LoginPage from "@/components/auth/LoginPage";
 import type { AppLocale } from "@/lib/i18n/config";
 import type { HomeVerseEntry } from "@/lib/i18n/home-verses";
 import { isTvBrowser } from "@/lib/dom/is-tv-browser";

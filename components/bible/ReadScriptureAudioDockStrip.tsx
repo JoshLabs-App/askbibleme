@@ -7,7 +7,7 @@ import { ReadScripturePlaybackDock } from "@/components/bible/ReadScripturePlayb
 import { useReadBibleTranslationSettings } from "@/components/bible/ReadBibleTypographyProvider";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
-import { fetchDefaultTranslationIdCached } from "@/components/music/music-shell-playback-types";
+import { fetchDefaultTranslationIdCached } from "@/lib/music/shell-playback-types";
 import { useReadChapterPageAudioAvailable } from "@/hooks/useReadChapterPageAudioAvailable";
 import { isCuvChapterAudioEffectiveSrc } from "@/lib/bible/parse-cuv-chapter-audio-src";
 import { resolveChapterAudioPlayableSrcSync } from "@/lib/bible/read-chapter-audio";

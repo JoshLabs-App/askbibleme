@@ -241,6 +241,7 @@ export default defineConfig({
           }
           // 音乐首页界面只在音乐页用，别塞进开场必下的 shell-services（D-304）
           if (/\/components\/music\/MusicHome(Client|Visuals|BackdropScene)/.test(id)) return undefined;
+          if (id.includes("/lib/music-companion/shipped-store") || id.includes("/data/music-companion.json")) return undefined;
           if (
             id.includes("/lib/music-companion/") ||
             id.includes("/components/music/") ||
@@ -249,7 +250,8 @@ export default defineConfig({
             id.includes("/lib/achievements/") ||
             id.includes("bootstrap-shell.json")
           ) {
-            return "shell-services";
+            // D-304：不再强制合成 shell-services 大包，交给 Rollup 按实际引用拆分（开场必下 267KB→230KB gzip）
+            return undefined;
           }
           return undefined;
         },

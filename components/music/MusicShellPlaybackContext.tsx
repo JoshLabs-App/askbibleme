@@ -28,10 +28,9 @@ import {
   shellPlaybackUrlsEqual,
   writeScriptureAudioRepeatModePersisted,
 } from "@/lib/music-companion/shell-playback-storage";
-import {
-  musicCompanionStoreHasPlayableTracks,
-  shippedPublicMusicCompanionStore,
-} from "@/lib/music-companion/shipped-store";
+function musicCompanionStoreHasPlayableTracks(store: MusicCompanionStore | null): boolean {
+  return Boolean(store?.audioTracks.some((t) => Boolean(t.src?.trim())));
+}
 import type { MusicCompanionStore } from "@/lib/music-companion/types";
 import {
   readScripturePlaybackRatePersisted,
@@ -86,7 +85,17 @@ export function MusicShellPlaybackProvider({ children }: { children: ReactNode }
   }, [locale, isAdmin]);
 
   const { effectiveVoiceId } = useCuvChapterAudioVoice();
-  const [store, setStore] = useState<MusicCompanionStore | null>(() => shippedPublicMusicCompanionStore);
+  /** 随包曲库 50KB，首屏后按需加载，不进开场外壳代码（D-304）。 */
+  const [store, setStore] = useState<MusicCompanionStore | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void import("@/lib/music-companion/shipped-store").then((m) => {
+      if (alive) setStore((prev) => prev ?? m.shippedPublicMusicCompanionStore);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
   /** 首屏已有随包曲库；网络刷新不阻塞播放。 */
   const [loading] = useState(false);
   /**

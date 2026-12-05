@@ -319,7 +319,7 @@ export function SiteHome() {
                     }}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={SITE_APP_ICON[id]} alt="" width={44} height={44} />
+                    <img src={SITE_APP_ICON[id]} alt="" width={44} height={44} loading="lazy" decoding="async" />
                     <span>{appTabs[id]}</span>
                   </button>
                 ))}

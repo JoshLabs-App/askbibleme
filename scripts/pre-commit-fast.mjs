@@ -52,6 +52,14 @@ if ((colorRes.status ?? 1) !== 0) {
   process.exit(colorRes.status ?? 1);
 }
 
+const boundRes = spawnSync(process.execPath, [resolve(rootDir, 'scripts/check-boundaries.mjs')], {
+  cwd: rootDir,
+  stdio: 'inherit',
+});
+if ((boundRes.status ?? 1) !== 0) {
+  process.exit(boundRes.status ?? 1);
+}
+
 const sizeRes = spawnSync(process.execPath, [resolve(rootDir, 'tools/check-app-size.mjs')], {
   cwd: rootDir,
   stdio: 'inherit',

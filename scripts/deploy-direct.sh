@@ -10,6 +10,9 @@ if [ "${1:-}" = --remote ]; then
   exit 1
 fi
 
+# 门禁：模块边界 / 文件体积，未过不上线
+node scripts/check-boundaries.mjs
+
 REF="${1:-main}"
 git fetch -q origin "$REF"
 SHA="$(git rev-parse "origin/$REF")"

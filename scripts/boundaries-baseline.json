@@ -1,0 +1,18 @@
+[
+  "import kernel/src/routes/AppShellFrame.tsx -> app/(app-shell)/app-shell-providers",
+  "import kernel/src/routes/ShellExploreRoutes.tsx -> app/(app-shell)/(narrow-parchment)/privacy/page",
+  "import kernel/src/routes/SiteRoutes.tsx -> app/(narrow-auth)/login/page",
+  "import lib/home/home-nature-album-playback.ts -> components/music/MusicShellPlaybackContext",
+  "import lib/music/shell-sleep-timer.ts -> components/music/MusicShellPlaybackContext",
+  "import lib/nature/can-nature-home-full-video-fetch.ts -> hooks/useNatureMediaPolicy",
+  "import lib/shell/shell-primary-route.ts -> components/home/HomeDockChromeContext",
+  "size components/bible/ReadChapterCompanionModules.tsx",
+  "size components/bible/ReadChapterVersesClient.tsx",
+  "size components/bible/ReadPlanDevotional.tsx",
+  "size components/bible/ReadPlanPlayClient.tsx",
+  "size components/music/MusicHomeClient.tsx",
+  "size components/nature/NatureVideoExperience.tsx",
+  "size lib/bible/scripture-book-notes.ts",
+  "size lib/explore/years-days-eternity-content.ts",
+  "size workers/askbible-sync/src/index.js"
+]

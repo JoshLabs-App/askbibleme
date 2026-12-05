@@ -269,10 +269,10 @@ function scanMusicSubmodules() {
   const files = walkFiles('components/music', (rel) => /\.(ts|tsx)$/.test(rel));
   const playbackCore = files
     .filter((f) => f.includes('MusicShellPlaybackContext') || f.includes('music-shell-'))
-    .map((rel) => `\`${rel}\`(${countLines(rel)}L)`);
+    .map((rel) => `\`${rel}\``);
   const musicUi = files
     .filter((f) => !f.includes('MusicShellPlaybackContext') && !f.includes('music-shell-'))
-    .map((rel) => `\`${rel}\`(${countLines(rel)}L)`);
+    .map((rel) => `\`${rel}\``);
   return { playbackCore, musicUi };
 }
 

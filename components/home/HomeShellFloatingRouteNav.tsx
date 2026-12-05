@@ -6,7 +6,6 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ReadChapterActionChrome } from "@/components/bible/ReadChapterActionChrome";
 import { ReadChapterCatalogQuickPicker } from "@/components/bible/ReadChapterCatalogQuickPicker";
 import { ReadScriptureAudioDockStrip } from "@/components/bible/ReadScriptureAudioDockStrip";
-import { ScriptureAudioDockStrip } from "@/components/bible/ScriptureAudioDockStrip";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
 import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
@@ -174,9 +173,10 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
   const onReadTab = navItems.find((item) => item.key === "read")?.match(pathname) ?? false;
   const scriptureActive = playing && isCuvChapterAudioEffectiveSrc(effectiveSrc);
 
+  /** 全 App 一个播放坞（D-309/D-320）：读经页常驻，其它页（含地图）在播经时同一个坞 */
   const showFullScriptureDock =
-    onReadTab &&
     !isPlanPlay &&
+    (onReadTab || scriptureActive || (loading && isCuvChapterAudioEffectiveSrc(effectiveSrc))) &&
     shouldShowReadScriptureAudioDock({
       readChapterAudioAvailable,
       onChapterPage,
@@ -394,8 +394,6 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
       ) : null}
       {showFullScriptureDock ? (
         <ReadScriptureAudioDockStrip placement={placement} />
-      ) : !isPlanPlay ? (
-        <ScriptureAudioDockStrip placement={placement} />
       ) : null}
       <ReadChapterActionChrome />
       <nav

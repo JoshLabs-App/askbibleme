@@ -4,6 +4,7 @@ import { useCallback, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useCuvChapterAudioVoice } from "@/components/bible/CuvChapterAudioVoiceContext";
 import { ReadScripturePlaybackDock } from "@/components/bible/ReadScripturePlaybackDock";
+import { ScriptureDockNowPlaying } from "@/components/bible/ScriptureDockNowPlaying";
 import { useReadBibleTranslationSettings } from "@/components/bible/ReadBibleTypographyProvider";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
@@ -32,6 +33,8 @@ export function ReadScriptureAudioDockStrip({ placement }: Props) {
   const readChapterAudioAvailable = useReadChapterPageAudioAvailable();
   const chapterRoute = parseReadChapterPathname(pathname);
   const onChapterPage = chapterRoute !== null;
+  /** 地图页（/panorama、/journey）：播放坞多一行经文字幕（D-320） */
+  const onMapRoute = /^\/(panorama|journey)(\/|$)/.test(pathname.replace(/^\/(zh-TW|en)(?=\/)/, ""));
   const routeBookId = chapterRoute?.bookId ?? "";
   const routeChapter = chapterRoute?.chapter ?? 0;
 
@@ -165,6 +168,7 @@ export function ReadScriptureAudioDockStrip({ placement }: Props) {
       readAccessibilityLabel={t("pages.read.planPlayPrevChapter")}
       onCycleRate={onCycleRate}
       onCycleLoop={onCycleLoop}
+      header={scriptureActive ? <ScriptureDockNowPlaying caption={onMapRoute} /> : null}
     />
   );
 }

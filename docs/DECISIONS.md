@@ -1957,3 +1957,10 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
 ## D-310 底部避让改用 App 实测悬浮栏高度，不再写死（2026-12-05）
 - 决定：iOS / 安卓原生壳实测「屏幕最底 → 最上面那条悬浮栏（播放坞 / 底栏）顶边」的距离（含安全区），作为 `chromeBottom` 推给网页，网页设 `--askbible-chrome-bottom`；网页统一令牌 `--ab-native-chrome-clear`（`kernel/src/tokens/native-shell-overrides.css`）= 实测值，旧版 App 退回「`--askbible-bottom-inset` 估算 + 2.5rem」。地图卡片（KandaoMapStage）、章节跳转弹层、伴读弹层、用户面板、译本选择底部避让都只用这一个值再加自己的小间距。本机手机外壳 `kernel/phone-frame.html` 同样实测传入。
 - 为什么：JOSHUA「能够自动避开来算，不要写死，才不会出现这种问题」「如果合理就全部优化」。原来 App 只给「底栏 60 + 20」且不含安全区，网页各处再猜加减，底栏一改、换机型、手机外壳里就对不上（地图卡片当天反复被压 / 空太多）。
+
+## D-320 全 App 一个播放坞：地图与读经共用，顶行显示「书卷 章 · 第 N 节」，地图多一行字幕（2026-12-05）
+- 决定：播放器只有壳层一个（`MusicShellPlayback`），播放坞 UI 只留 `ReadScripturePlaybackDock`（奶油色，对齐原生 PlaybackDock）。删掉旧的深色小条 `ScriptureAudioDockStrip`；读经页之外只要在播经就显示同一个坞。坞顶行 `ScriptureDockNowPlaying` 显示书卷章节和当前节，地图路由（/panorama、/journey）再多一行当前节经文字幕，点一下展开整节。
+- JOSHUA 定的后续：方案 B（单行 + 上一章 / 暂停 / 下一章）；速度和重复收进共用目录抽屉顶部；调过非默认设置时标题旁亮小金点；字幕可在抽屉里关，默认开。
+- 为什么：JOSHUA「地图页和读经页共用一个播放器……切换时不需要重新拉起」，加上准则 A+「多处共用同一个组件」。
+- 未完成：地图页是沉浸式（`html[data-app-immersive]` 会把整个外壳底栏连同播放坞一起隐藏），由嵌入的圣经世界自己画经文卡片和朗读。要在地图上看到这个坞，得跨仓去改圣经世界，见 HANDOFF。
+- **日期**：2026-12-05

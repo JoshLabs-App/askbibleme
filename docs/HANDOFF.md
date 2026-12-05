@@ -6,6 +6,12 @@
 **对外名称**：**AskBible.me**（域名 `askbible.me`）。内部名 `selah-*`、包名 `me.askbible` **不得**出现在用户界面。
 
 ## 当前状态 / 下一步（2026-12-05）
+
+**统一播放坞 D-320（本轮）**：网页端读经页和其它页已改为同一个播放坞，顶行显示「书卷 章 · 第 N 节」，地图路由多一行字幕；旧深色条已删。本机实测：读经页播放后切到地图，声音不断，字幕跟着节号走。
+**下一步（按顺序）**：
+1. 跨仓改圣经世界：外壳在播经时，圣经世界隐藏自带的经文卡片和朗读（新增 `askbible:shell-player` 消息，或给嵌入 URL 加 `shellPlayer=1`）；AskBible 在沉浸式地图上放行 `.home-bottom-nav` 里的播放坞（只放播放坞，底栏仍然隐藏）。外壳把 `{bookId, chapter, verse}` 推给地图，地图点亮对应地名（复用现有 postMessage 通道，见 `components/panorama/KandaoMapStage.tsx`）。
+2. 共用目录抽屉：复用 `ReadChapterCatalogQuickPicker`，顶部加倍速 / 重复 / 地图字幕开关；播放坞左按钮改为打开抽屉，坞上的倍速、循环两格移走，非默认时标题旁亮小金点。
+3. 原生 PlaybackDock（iOS `PlaybackDock.swift` / 安卓 `PlaybackDock.kt`）同步改成方案 B，否则 App 和网页不一致。
 - 2026-12-05 D-303：开工先读 `docs/OWNERSHIP.md`（目录归属 + 依赖方向）；`npm run check:boundaries` 已进提交钩子和发布门禁，基线已清零（0 条），之后任何新违规直接拦下。
 - 2026-12-05 播放器统一（D-309）：灵修并入读经播放坞，三端各只有一个播放坞（网页 `ReadScripturePlaybackDock` / 安卓 `PlaybackDock(DockAudio)` / iOS `PlaybackDockView`），新音频场景只传状态 + `header` 插槽，**不准另写播放条**。安卓 1.0.86 随发布自动出包；iOS 1.1.16 (156) 已提审（2026-12-05，上次 bb737bd4 那次其实没传上去）。
 - 2026-12-04 D-300：修复三星安卓真机地图页（`ShellTab.MAP`）无法点击操作、偶发 `SIGKILL` 闪退及无法播放音频问题——新增安卓原生顶层 `MapAtlasWebView` 直连 `kd.askbible.me` 无缝舞台（消除 `pack.askbible.local` 套跨域 `iframe` 引发的 Chromium OOPIF 吞点击与 Adreno-GSL 共享纹理崩溃），开启 `mediaPlaybackRequiresUserGesture = false` 并打通原生三路音频互斥/压低联动、SSO 同步与深空底栏自适应；同时修复 `KandaoMapStage` 原生壳 `topOffset/bottomOffset` 误传 `0` 导致顶栏压状态栏、底部整排播放按钮被原生底栏遮挡的问题（安卓 `1.0.81 (279)` + 热更已发）。

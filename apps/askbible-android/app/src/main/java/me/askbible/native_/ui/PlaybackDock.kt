@@ -180,6 +180,8 @@ fun PlaybackDock(
                 Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = ShellMetrics.dockMarginBottom.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                // 五格等宽：播放键永远在正中（原来左右键宽度不同把播放键挤偏）
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 if (onSkipPrev != null) {
                     GlyphBox(ShellMetrics.transportButtonSize, ShellMetrics.skipIconSize, MI.SKIP_PREVIOUS, ink.copy(alpha = if (available) 1f else 0.35f)) {
                         if (available) onSkipPrev()
@@ -187,13 +189,9 @@ fun PlaybackDock(
                 } else {
                     GlyphBox(ShellMetrics.transportButtonSize, ShellMetrics.loopIconSize, MI.SEARCH, ink, onSearch)
                 }
+                }
 
-                Spacer(Modifier.weight(1f))
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(ShellMetrics.transportMainGap.dp),
-                ) {
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     Box(
                         Modifier.defaultMinSize(minWidth = ShellMetrics.speedButtonSize.dp,
                                                 minHeight = ShellMetrics.transportButtonSize.dp)
@@ -202,6 +200,9 @@ fun PlaybackDock(
                     ) {
                         SpeedRateImage(audio.rate.toDouble(), ink)
                     }
+                    }
+
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
 
                     Box(
                         Modifier.size(ShellMetrics.playButtonSize.dp).clip(CircleShape)
@@ -222,6 +223,9 @@ fun PlaybackDock(
                         }
                     }
 
+                    }
+
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     Box(
                         Modifier.size(ShellMetrics.loopButtonSize.dp).clip(CircleShape)
                             .background(
@@ -232,17 +236,17 @@ fun PlaybackDock(
                             .clickableNoRipple { audio.cycleLoop() },
                         contentAlignment = Alignment.Center,
                     ) {
-                        RepeatGlyph(
-                            badge = audio.loopMode.badge,
-                            color = if (audio.loopMode == LoopMode.FORWARD) theme.muted.toColor() else ink,
-                            size = ShellMetrics.loopIconSize,
-                        )
+                        // 与其它键同一套 Material 实心字形：本章「repeat_one」，本书「repeat」+ B 角标，往前为淡色 repeat
+                        val loopTint = if (audio.loopMode == LoopMode.FORWARD) theme.muted.toColor() else ink
+                        MaterialIcon(if (audio.loopMode.badge == "1") MI.REPEAT_ONE else MI.REPEAT, ShellMetrics.skipIconSize * 0.8f, loopTint)
+                        if (audio.loopMode.badge != null && audio.loopMode.badge != "1") {
+                            Text(audio.loopMode.badge!!, color = loopTint, fontSize = 9.sp, fontWeight = FontWeight.Bold,
+                                 modifier = Modifier.align(Alignment.TopEnd))
+                        }
                     }
-                }
+                    }
 
-                Spacer(Modifier.weight(1f))
-
-                Box(Modifier.alpha(if (available) 1f else 0.35f)) {
+                Box(Modifier.weight(1f).alpha(if (available) 1f else 0.35f), contentAlignment = Alignment.Center) {
                     GlyphBox(ShellMetrics.transportButtonSize, ShellMetrics.skipIconSize, MI.SKIP_NEXT, ink) {
                         if (available) onSkipNext()
                     }

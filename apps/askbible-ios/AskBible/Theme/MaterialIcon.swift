@@ -71,6 +71,7 @@ enum MI {
     static let swapHoriz = "\u{e8d4}"
     static let stairs = "\u{f1a9}"
     static let repeatGlyph = "\u{e040}"
+    static let repeatOne = "\u{e041}"
     static let sync = "\u{e627}"
     static let spa = "\u{eb4c}"
     static let replay = "\u{e042}"

@@ -94,51 +94,52 @@ struct PlaybackDock: View {
             .foregroundStyle(theme.muted)
     }
 
+    /// 五格等宽：播放键永远在正中（原来左右键宽度不同把播放键挤偏）
     private var transport: some View {
         HStack(spacing: 0) {
-            if let onSkipPrev {
-                glyphButton(MI.skipPrevious, size: ShellMetrics.skipIconSize, frame: ShellMetrics.transportButtonSize, action: onSkipPrev)
-                    .disabled(!available)
-                    .opacity(available ? 1 : 0.35)
-            } else {
-                glyphButton(MI.search, size: ShellMetrics.loopIconSize, frame: ShellMetrics.transportButtonSize, action: onSearch)
-            }
-
-            Spacer(minLength: 0)
-
-            HStack(spacing: ShellMetrics.transportMainGap) {
-                Button { audio.cycleRate() } label: {
-                    SpeedRateImage(rate: Double(audio.rate), color: theme.ink)
-                        .frame(minWidth: ShellMetrics.speedButtonSize,
-                               minHeight: ShellMetrics.transportButtonSize)
-                        .contentShape(Rectangle())
+            Group {
+                if let onSkipPrev {
+                    glyphButton(MI.skipPrevious, size: ShellMetrics.skipIconSize, frame: ShellMetrics.transportButtonSize, action: onSkipPrev)
+                        .disabled(!available)
+                        .opacity(available ? 1 : 0.35)
+                } else {
+                    glyphButton(MI.search, size: ShellMetrics.loopIconSize, frame: ShellMetrics.transportButtonSize, action: onSearch)
                 }
-                .buttonStyle(.plain)
-
-                playButton
-
-                Button { audio.cycleLoop() } label: {
-                    RepeatGlyph(badge: audio.loopMode.badge,
-                                color: audio.loopMode == .forward ? theme.muted : theme.ink,
-                                size: ShellMetrics.loopIconSize)
-                        .frame(width: ShellMetrics.loopButtonSize, height: ShellMetrics.loopButtonSize)
-                        .background {
-                            if audio.loopMode != .forward {
-                                Circle().fill(theme.isDark ? Color.white.opacity(0.14) : Color(parchment: 0x5c4030, opacity: 0.1))
-                            }
-                        }
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.plain)
             }
+            .frame(maxWidth: .infinity)
 
-            Spacer(minLength: 0)
+            Button { audio.cycleRate() } label: {
+                SpeedRateImage(rate: Double(audio.rate), color: theme.ink)
+                    .frame(minHeight: ShellMetrics.transportButtonSize)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .frame(maxWidth: .infinity)
+
+            playButton
+                .frame(maxWidth: .infinity)
+
+            Button { audio.cycleLoop() } label: {
+                // 与其它键同一套 Material 实心字形：本章 repeat_one，本书 repeat + B 角标，往前为淡色
+                let tint = audio.loopMode == .forward ? theme.muted : theme.ink
+                ZStack(alignment: .topTrailing) {
+                    MaterialIcon(glyph: audio.loopMode.badge == "1" ? MI.repeatOne : MI.repeatGlyph,
+                                 size: ShellMetrics.skipIconSize * 0.8, color: tint)
+                    if let b = audio.loopMode.badge, b != "1" {
+                        Text(b).font(.system(size: 9, weight: .bold)).foregroundStyle(tint)
+                    }
+                }
+                .frame(width: ShellMetrics.loopButtonSize, height: ShellMetrics.loopButtonSize)
+                .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .frame(maxWidth: .infinity)
 
             glyphButton(MI.skipNext, size: ShellMetrics.skipIconSize, frame: ShellMetrics.transportButtonSize, action: onSkipNext)
                 .disabled(!available)
                 .opacity(available ? 1 : 0.35)
+                .frame(maxWidth: .infinity)
         }
-        .padding(.horizontal, 4)
     }
 
     private var playButton: some View {

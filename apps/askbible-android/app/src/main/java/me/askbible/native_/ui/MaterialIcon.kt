@@ -75,6 +75,7 @@ object MI {
     const val SWAP_HORIZ = "\uE8D4"
     const val STAIRS = "\uF1A9"
     const val REPEAT = "\uE040"
+    const val REPEAT_ONE = "\uE041"
     const val SYNC = "\uE627"
     const val SPA = "\uEB4C"
     const val REPLAY = "\uE042"

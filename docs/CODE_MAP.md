@@ -120,19 +120,6 @@
 - `L782` — `func formatClock`
 - `L789` — `struct DevotionalDock`
 
-### `components/nature/NatureVideoExperience.tsx`（共 841 行）
-- `L78` — `export function NatureVideoExperience`
-- `L204` — `selectScene` (callback/handler)
-- `L227` — `onToggleAmbientSlot` (callback/handler)
-- `L369` — `clearPlaybackWaitHint` (callback/handler)
-- `L377` — `schedulePlaybackWaitHint` (callback/handler)
-- `L385` — `commitIntroReveal` (callback/handler)
-- `L400` — `maybeRevealIntroFromBuffer` (callback/handler)
-- `L421` — `onTimeUpdatePollIntroReveal` (callback/handler)
-- `L603` — `onNatureVideoBlankClick` (callback/handler)
-- `L621` — `onNatureHomePrefsChanged` (callback/handler)
-- `L626` — `onToggleLiveVideo` (callback/handler)
-
 ---
 
 ## 3. Cloudflare Workers & D1 数据库全图

@@ -1,22 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLandscapeNarrow } from "@/hooks/useLandscapeNarrow";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { AppShellTopBar } from "@/components/app-shell/AppShellTopBar";
 import { useRouter } from "next/navigation";
 import { SCENE_DEFAULT_AMBIENT } from "@/lib/nature/ambient-scene-slots";
 import { useHomePrayerVerseFeedContext } from "@/components/home/HomePrayerVerseFeedContext";
-import { HomeVerseRotator } from "@/components/home/HomeVerseRotator";
 import type { NatureSettingsV2 } from "@/lib/nature/types";
 import { resolveNaturePlayback } from "@/lib/nature/resolve-nature-playback";
 import { useNatureMediaPolicy } from "@/hooks/useNatureMediaPolicy";
-import {
-  NATURE_HOME_ROOT_THEME,
-  NATURE_HOME_THEME_LOCK_DATASET_KEY,
-  NATURE_HOME_THEME_LOCK_VALUE,
-} from "@/lib/nature/root-theme";
-import { DEFAULT_BRAND_COLORS } from "@/lib/site-branding-colors";
 import {
   NATURE_HOME_TEXT_SCALE_DEFAULT_STEP_INDEX,
   natureHomeTextScaleAtStep,
@@ -34,44 +27,40 @@ import { exitFullscreenCompat, requestFullscreenCompat } from "@/lib/dom/fullscr
 import { isIosLikeUserAgent } from "@/lib/dom/ios";
 import "@/components/nature/nature-home-portrait-pan.css";
 import "@/app/(app-shell)/nature/nature-home-shell.css";
-import {
-  fetchNatureSettingsIfStale,
-  markNatureSettingsRevisionSynced,
-  natureSettingsStaleOnVisible,
-} from "@/lib/nature/sync-nature-settings-client";
-import { isPrefetchableNatureVideoSrc } from "@/lib/nature/is-prefetchable-nature-video-src";
 import { canNatureHomeFullVideoFetch } from "@/lib/nature/can-nature-home-full-video-fetch";
 import { useNatureHomeFullVideoFetch } from "@/hooks/useNatureHomeFullVideoFetch";
-import { NatureVideoLoadProgress } from "@/components/nature/NatureVideoLoadProgress";
 import { useShellBackgroundVideoCoordination } from "@/hooks/useShellBackgroundVideoCoordination";
 import { HomeShellFloatingRouteNav } from "@/components/home/HomeShellFloatingRouteNav";
 import { NatureHomeBottomBand } from "@/components/nature/NatureHomeBottomBand";
 import { NatureHomeAmbientSlotAudio } from "@/components/nature/NatureHomeAmbientSlotAudio";
-import {
-  readNatureHomeAmbientSceneSlotId,
-  writeNatureHomeAmbientSceneSlotId,
-} from "@/lib/home/nature-home-ambient-scene-prefs";
-import {
-  readNatureHomeLoopAllScenesEnabled,
-  writeNatureHomeLoopAllScenesEnabled,
-} from "@/lib/home/nature-home-loop-all-scenes-prefs";
+import { writeNatureHomeAmbientSceneSlotId } from "@/lib/home/nature-home-ambient-scene-prefs";
+import { writeNatureHomeLoopAllScenesEnabled } from "@/lib/home/nature-home-loop-all-scenes-prefs";
 import { SCENE_LOOP_SWITCH_MS } from "@/lib/nature/home-scene-strip-metrics";
 import type { NatureAmbientSceneSlotId } from "@/lib/nature/ambient-scene-slots";
 import { useScreenWakeLock } from "@/hooks/useScreenWakeLock";
+import { writeNatureLiveVideoEnabled } from "@/lib/home/nature-home-live-video-prefs";
 import {
-  NATURE_HOME_LIVE_VIDEO_PREFS_EVENT,
-  readNatureLiveVideoEnabled,
-  writeNatureLiveVideoEnabled,
-} from "@/lib/home/nature-home-live-video-prefs";
-
-/**
- * 停留后再挂 `<video>` 解码（非「切换」时刻）。
- * 有首图时：揭晓 = 本延迟 + {@link INTRO_REVEAL_MIN_DELAY_MS} + 整段缓冲完成；弱网多停静图。
- */
-const NATURE_SCENE_DWELL_MS = 3000;
-
-/** 无滚动：先整体 `scale`；仍超出带区时再收紧行数（`line-clamp`）并二次压缩 */
-const NATURE_VERSE_FIT_COMPRESS_MIN = 0.06;
+  INTRO_REVEAL_MIN_DELAY_MS,
+  isNatureVideoFullyLoaded,
+  NATURE_BG_COVER_MEDIA,
+  NATURE_VIDEO_STAGE_FRAME,
+  PLAYBACK_WAIT_HINT_DELAY_MS,
+  SLOW_INTRO_HINT_DELAY_MS,
+} from "@/components/nature/nature-video-experience-constants";
+import {
+  useNatureHomeChromeIdle,
+  useNatureHomePrefsHydration,
+  useNatureHomeRootThemeLock,
+  useNatureSceneDwell,
+  useNatureSettingsSync,
+  useNatureVerseFit,
+  useNatureVideoPreload,
+} from "@/components/nature/useNatureVideoExperienceEffects";
+import {
+  createNatureBackdropGestureHandlers,
+  NatureVerseFitBox,
+  NatureVideoStatusHint,
+} from "@/components/nature/NatureVideoExperienceParts";
 
 
 type Props = {
@@ -81,39 +70,6 @@ type Props = {
   /** 电视壳：导航链到 `/tv/*` */
   shellRoot?: string;
 };
-
-/** 背景视频槽：与滚动区 `canvas` 对齐；flex 填满顶栏以下区域 */
-const NATURE_VIDEO_STAGE_FRAME =
-  "relative z-[1] flex min-h-0 w-full flex-1 overflow-hidden bg-canvas transform-gpu";
-
-/** 与背景 `<video>` 同定位；竖屏贴左 cover，见 `nature-home-portrait-pan.css` */
-const NATURE_BG_COVER_MEDIA =
-  "nature-bg-cover-media absolute top-1/2 h-full min-h-full w-full min-w-full object-cover";
-
-/** 有首图时：至少停留静图此时长，且视频完全载入后，才淡出静图露出 `<video>` */
-const INTRO_REVEAL_MIN_DELAY_MS = 5000;
-
-/** 流式揭晓：整段循环影片已缓冲就绪 */
-function isNatureVideoFullyLoaded(v: HTMLVideoElement): boolean {
-  if (v.readyState < HTMLMediaElement.HAVE_ENOUGH_DATA) return false;
-  const dur = v.duration;
-  if (!Number.isFinite(dur) || dur <= 0) return false;
-  try {
-    const ranges = v.buffered;
-    if (ranges.length === 0) return false;
-    return ranges.end(ranges.length - 1) >= dur - 0.2;
-  } catch {
-    return false;
-  }
-}
-
-/** 静图阶段：超过揭晓最短等待后再提示加载慢 */
-const SLOW_INTRO_HINT_DELAY_MS = INTRO_REVEAL_MIN_DELAY_MS + 2500;
-/** 播放中 rebuffer 稍候再提示，避免闪一下 */
-const PLAYBACK_WAIT_HINT_DELAY_MS = 2800;
-
-/** 首页闲置收起（D-28）：设置簇收起后再等这么久，底栏藏起、常用键压淡（iOS toolsAutoCloseNs 同值） */
-const HOME_CHROME_AUTO_HIDE_MS = 7000;
 
 /**
  * 自然：有首图时进页显静图、后台 fetch 整段 MP4，下完再挂 `<video>` 并淡出静图；否则约 3s 起流式缓冲揭晓。
@@ -186,73 +142,19 @@ export function NatureVideoExperience({ initial, settingsRevision, shellRoot = "
     setActiveVideoId(resolveNatureHomeActiveVideoId(initial));
   }, [initial]);
 
-  useLayoutEffect(() => {
-    if (activeSceneHydratedRef.current) return;
-    activeSceneHydratedRef.current = true;
-    setActiveVideoId(resolveNatureHomeActiveVideoId(natureSettings));
-  }, [natureSettings]);
+  useNatureHomePrefsHydration({
+    natureSettings,
+    activeSceneHydratedRef,
+    liveVideoPrefsHydratedRef,
+    ambientPrefsHydratedRef,
+    loopAllPrefsHydratedRef,
+    setActiveVideoId,
+    setLiveVideoEnabled,
+    setActiveAmbientSlotId,
+    setLoopAllScenesEnabled,
+  });
 
-  useLayoutEffect(() => {
-    if (liveVideoPrefsHydratedRef.current) return;
-    liveVideoPrefsHydratedRef.current = true;
-    setLiveVideoEnabled(readNatureLiveVideoEnabled());
-  }, []);
-
-  useEffect(() => {
-    const onLiveVideoPrefs = () => setLiveVideoEnabled(readNatureLiveVideoEnabled());
-    window.addEventListener(NATURE_HOME_LIVE_VIDEO_PREFS_EVENT, onLiveVideoPrefs);
-    return () => window.removeEventListener(NATURE_HOME_LIVE_VIDEO_PREFS_EVENT, onLiveVideoPrefs);
-  }, []);
-
-  useLayoutEffect(() => {
-    if (ambientPrefsHydratedRef.current) return;
-    ambientPrefsHydratedRef.current = true;
-    const stored = readNatureHomeAmbientSceneSlotId()?.trim() ?? "";
-    if (stored) setActiveAmbientSlotId(stored as NatureAmbientSceneSlotId);
-  }, []);
-
-  useLayoutEffect(() => {
-    if (loopAllPrefsHydratedRef.current) return;
-    loopAllPrefsHydratedRef.current = true;
-    setLoopAllScenesEnabled(readNatureHomeLoopAllScenesEnabled());
-  }, []);
-
-  useEffect(() => {
-    markNatureSettingsRevisionSynced(settingsRevision);
-    let cancelled = false;
-
-    const apply = (data: NatureSettingsV2) => {
-      setNatureSettings(data);
-      setActiveVideoId((prev) => {
-        const ids = new Set(data.videos.map((v) => v.id.trim()).filter(Boolean));
-        const p = prev.trim();
-        if (p && ids.has(p)) return prev;
-        return resolveNatureHomeActiveVideoId(data);
-      });
-    };
-
-    void (async () => {
-      const data = await fetchNatureSettingsIfStale(settingsRevision);
-      if (cancelled || !data) return;
-      apply(data);
-    })();
-
-    const onVis = () => {
-      if (document.visibilityState !== "visible") return;
-      if (!natureSettingsStaleOnVisible()) return;
-      void (async () => {
-        const data = await fetchNatureSettingsIfStale(settingsRevision, { force: true });
-        if (cancelled || !data) return;
-        apply(data);
-      })();
-    };
-    document.addEventListener("visibilitychange", onVis);
-
-    return () => {
-      cancelled = true;
-      document.removeEventListener("visibilitychange", onVis);
-    };
-  }, [settingsRevision]);
+  useNatureSettingsSync(settingsRevision, setNatureSettings, setActiveVideoId);
 
   const playbackSettings = useMemo(
     () => ({
@@ -390,39 +292,15 @@ export function NatureVideoExperience({ initial, settingsRevision, shellRoot = "
   const playbackVideoSrc =
     useFullVideoIntro && fullFetchObjectUrl ? fullFetchObjectUrl : videoSrc;
 
-  useEffect(() => {
-    setDwellVideoAllowed(false);
-    setDwellPolicyResolved(false);
-
-    if (!hasConfiguredVideoSrc) {
-      return;
-    }
-
-    if (posterOnlyLowPower) {
-      setDwellVideoAllowed(false);
-      setDwellPolicyResolved(true);
-      return;
-    }
-
-    if (useFullVideoIntro) {
-      setDwellVideoAllowed(false);
-      setDwellPolicyResolved(true);
-      return;
-    }
-
-    const id = window.setTimeout(() => {
-      setDwellPolicyResolved(true);
-      setDwellVideoAllowed(!mediaPolicy.lowBatteryStatic);
-    }, NATURE_SCENE_DWELL_MS);
-
-    return () => window.clearTimeout(id);
-  }, [
+  useNatureSceneDwell({
     activeVideoId,
     hasConfiguredVideoSrc,
     posterOnlyLowPower,
-    mediaPolicy.lowBatteryStatic,
+    mediaPolicy,
     useFullVideoIntro,
-  ]);
+    setDwellVideoAllowed,
+    setDwellPolicyResolved,
+  });
 
   const conservationHintKey = useMemo(() => {
     if (!hasConfiguredVideoSrc || videoBroken || showNatureVideoDecoder) return null;
@@ -652,171 +530,25 @@ export function NatureVideoExperience({ initial, settingsRevision, shellRoot = "
     }
   }, [rate, playbackVideoSrc, videoBroken, posterOnlyLowPower]);
 
-  /** 首屏起预拉当前成片（整段 fetch 路径不用，避免重复拉流） */
-  useEffect(() => {
-    if (useFullVideoIntro) return;
-    if (!hasConfiguredVideoSrc || !videoSrc.trim() || posterOnlyLowPower) return;
-    if (!isPrefetchableNatureVideoSrc(videoSrc)) return;
-    if (isIosLikeUserAgent()) return;
-    if (mediaPolicy.saveData) return;
-    if (mediaPolicy.lowBatteryStatic) return;
-    if (
-      typeof mediaPolicy.deviceMemoryGb === "number" &&
-      mediaPolicy.deviceMemoryGb > 0 &&
-      mediaPolicy.deviceMemoryGb <= 4
-    ) {
-      return;
-    }
-    let abs: string;
-    try {
-      abs = new URL(videoSrc, window.location.origin).href;
-    } catch {
-      return;
-    }
-    const link = document.createElement("link");
-    link.rel = "preload";
-    link.as = "video";
-    link.href = abs;
-    document.head.appendChild(link);
-    return () => {
-      try {
-        link.remove();
-      } catch {
-        /* ignore */
-      }
-    };
-  }, [
-    sceneIntroKey,
+  useNatureVideoPreload({
+    videoRef,
     videoSrc,
-    hasConfiguredVideoSrc,
-    posterOnlyLowPower,
-    mediaPolicy.saveData,
-    mediaPolicy.lowBatteryStatic,
-    mediaPolicy.deviceMemoryGb,
-    useFullVideoIntro,
-  ]);
-
-  /** 流式路径：解码器挂载后 preload=auto */
-  useEffect(() => {
-    if (useFullVideoIntro) return;
-    if (!showNatureVideoDecoder) return;
-    if (isIosLikeUserAgent()) return;
-    if (!mediaPolicy.documentVisible) return;
-    if (mediaPolicy.lowBatteryStatic) return;
-    if (mediaPolicy.saveData) return;
-    if (
-      typeof mediaPolicy.deviceMemoryGb === "number" &&
-      mediaPolicy.deviceMemoryGb > 0 &&
-      mediaPolicy.deviceMemoryGb <= 4
-    ) {
-      return;
-    }
-    const el = videoRef.current;
-    if (!el || !videoSrc || videoBroken) return;
-    let cancelled = false;
-    let idleHandle: number | null = null;
-    let kickTimeout: ReturnType<typeof setTimeout> | null = null;
-
-    const kick = () => {
-      if (cancelled) return;
-      const v = videoRef.current;
-      if (!v || !videoSrc) return;
-      v.preload = "auto";
-      try {
-        v.load();
-      } catch {
-        /* ignore */
-      }
-    };
-
-    if (typeof requestIdleCallback !== "undefined") {
-      idleHandle = requestIdleCallback(
-        () => {
-          idleHandle = null;
-          kick();
-        },
-        { timeout: 900 },
-      );
-    } else {
-      kickTimeout = setTimeout(() => {
-        kickTimeout = null;
-        kick();
-      }, 32);
-    }
-
-    return () => {
-      cancelled = true;
-      if (idleHandle != null && typeof cancelIdleCallback !== "undefined") {
-        cancelIdleCallback(idleHandle);
-      }
-      if (kickTimeout != null) clearTimeout(kickTimeout);
-    };
-  }, [
-    videoSrc,
-    videoBroken,
-    hasStillIntro,
-    mediaPolicy.documentVisible,
-    mediaPolicy.lowBatteryStatic,
-    mediaPolicy.saveData,
-    mediaPolicy.deviceMemoryGb,
-    showNatureVideoDecoder,
-    useFullVideoIntro,
-  ]);
-
-  /** 后台标签：暂停解码；前台且解码器已挂则静音播放 */
-  useEffect(() => {
-    const v = videoRef.current;
-    if (!v || !playbackVideoSrc.trim() || videoBroken || posterOnlyLowPower) return;
-    if (!showNatureVideoDecoder) return;
-    if (!mediaPolicy.documentVisible) {
-      v.pause();
-      return;
-    }
-    void v.play().catch(() => {});
-  }, [
-    mediaPolicy.documentVisible,
     playbackVideoSrc,
     videoBroken,
+    hasStillIntro,
+    hasConfiguredVideoSrc,
     posterOnlyLowPower,
+    mediaPolicy,
+    sceneIntroKey,
+    useFullVideoIntro,
     showNatureVideoDecoder,
-  ]);
+  });
 
   useEffect(() => {
     setVideoBroken(false);
   }, [videoSrc]);
 
-  useLayoutEffect(() => {
-    const metas = [...document.querySelectorAll('meta[name="theme-color"]')] as HTMLMetaElement[];
-    const snapshot = metas.map((el) => ({
-      el,
-      content: el.getAttribute("content"),
-      media: el.getAttribute("media"),
-    }));
-    for (const m of metas) {
-      m.setAttribute("content", NATURE_HOME_ROOT_THEME);
-    }
-    const html = document.documentElement;
-    const body = document.body;
-    html.dataset[NATURE_HOME_THEME_LOCK_DATASET_KEY] = NATURE_HOME_THEME_LOCK_VALUE;
-    const prevHtmlBg = html.style.backgroundColor;
-    const prevBodyBg = body.style.backgroundColor;
-    const prevColorScheme = html.style.colorScheme;
-    html.style.backgroundColor = DEFAULT_BRAND_COLORS.canvas;
-    body.style.backgroundColor = DEFAULT_BRAND_COLORS.canvas;
-    html.style.colorScheme = "dark";
-    return () => {
-      Reflect.deleteProperty(html.dataset, NATURE_HOME_THEME_LOCK_DATASET_KEY);
-      for (const { el, content, media } of snapshot) {
-        if (content != null) el.setAttribute("content", content);
-        else el.removeAttribute("content");
-        if (media != null) el.setAttribute("media", media);
-        else el.removeAttribute("media");
-      }
-      html.style.backgroundColor = prevHtmlBg;
-      body.style.backgroundColor = prevBodyBg;
-      html.style.colorScheme = prevColorScheme;
-    };
-  }, []);
+  useNatureHomeRootThemeLock();
 
   useLayoutEffect(() => {
     setTextScaleStepIndex(readNatureHomeTextScaleStepIndex());
@@ -831,23 +563,14 @@ export function NatureVideoExperience({ initial, settingsRevision, shellRoot = "
     setHomeIdleEpoch((n) => n + 1);
   }, []);
 
-  /** 闲置 7 秒：先收设置簇（NatureHomeBottomBand 自己计时），再过 7 秒收起整层界面；任何一次操作都重新计时 */
-  useEffect(() => {
-    if (homeChromeHidden || sceneToolsOpen || albumOptionsOpen) return;
-    const id = window.setTimeout(() => setHomeChromeHidden(true), HOME_CHROME_AUTO_HIDE_MS);
-    return () => window.clearTimeout(id);
-  }, [homeChromeHidden, sceneToolsOpen, albumOptionsOpen, homeIdleEpoch]);
-
-  /** 点到任何按键都算一次操作：重新计时，收起状态下顺便叫回界面（空白处由 onNatureVideoBlankClick 处理） */
-  useEffect(() => {
-    const onPointerDown = (e: PointerEvent) => {
-      setHomeIdleEpoch((n) => n + 1);
-      const el = e.target instanceof Element ? e.target : null;
-      if (el?.closest("button, a, [role='button'], input") && !el.closest("[data-nature-blank]")) setHomeChromeHidden(false);
-    };
-    document.addEventListener("pointerdown", onPointerDown, true);
-    return () => document.removeEventListener("pointerdown", onPointerDown, true);
-  }, []);
+  useNatureHomeChromeIdle({
+    homeChromeHidden,
+    sceneToolsOpen,
+    albumOptionsOpen,
+    homeIdleEpoch,
+    setHomeChromeHidden,
+    setHomeIdleEpoch,
+  });
 
   const verseTextZoom = natureHomeTextScaleAtStep(textScaleStepIndex);
 
@@ -892,58 +615,34 @@ export function NatureVideoExperience({ initial, settingsRevision, shellRoot = "
     setVerseTightLineClamp(false);
   }, [activeIndex, verseTextZoom, bilingual, hasNatureVisual]);
 
-  /**
-   * 金句装不下所在区域时整体缩小（先限行数，再等比缩）。
-   * 量的是「没缩之前」的大小：外层 transform 会把 getBoundingClientRect 一起缩小，所以要除回当前缩放，
-   * 否则缩过一次之后下一次会以为装得下、又放回原大，字就被区域裁掉一半。
-   * 字体是后到的（宋体 webfont swap 之后字会变宽），内容和区域两个都要盯，字体到了也重算。
-   */
-  useLayoutEffect(() => {
-    if (!hasNatureVisual) return;
-    const box = natureVerseFitBoxRef.current;
-    const inner = natureVerseFitMeasureRef.current;
-    if (!box || !inner) return;
-
-    const applyFit = () => {
-      const bw = box.clientWidth;
-      const bh = box.clientHeight;
-      const current = natureVerseFitCompressRef.current || 1;
-      const r = inner.getBoundingClientRect();
-      const w = r.width / current;
-      const h = r.height / current;
-      if (!(bw >= 8 && bh >= 8 && w >= 0.5 && h >= 0.5)) return;
-
-      const raw = Math.min(bw / w, bh / h);
-      if (raw < 0.998 && !verseTightLineClamp) setVerseTightLineClamp(true);
-
-      const next = Math.min(1, Math.max(NATURE_VERSE_FIT_COMPRESS_MIN, Number.isFinite(raw) ? raw : 1));
-      if (Math.abs(current - next) >= 0.004) {
-        natureVerseFitCompressRef.current = next;
-        setNatureVerseFitCompress(next);
-      }
-    };
-
-    applyFit();
-    const ro = new ResizeObserver(() => applyFit());
-    ro.observe(box);
-    ro.observe(inner);
-    const fonts = typeof document !== "undefined" ? document.fonts : undefined;
-    fonts?.addEventListener?.("loadingdone", applyFit);
-    return () => {
-      ro.disconnect();
-      fonts?.removeEventListener?.("loadingdone", applyFit);
-    };
-  }, [
+  useNatureVerseFit({
     hasNatureVisual,
+    natureVerseFitBoxRef,
+    natureVerseFitMeasureRef,
+    natureVerseFitCompressRef,
+    setNatureVerseFitCompress,
+    verseTightLineClamp,
+    setVerseTightLineClamp,
     bilingual,
     homeVerseVisible,
     verseTextZoom,
     activeIndex,
-    verseTightLineClamp,
-    natureVerseAppearance.fontFamily,
-    natureVerseAppearance.textEffect,
-  ]);
+    natureVerseAppearance,
+  });
 
+  const backdropGestureHandlers = createNatureBackdropGestureHandlers({
+    gestureStart,
+    dragged,
+    sceneToolsOpen,
+    setHomeChromeHidden,
+    setHomeIdleEpoch,
+    sceneEntries,
+    activeVideoId,
+    selectScene,
+    setSceneToolsOpen,
+    router,
+    shellRoot,
+  });
   return (
     <div data-shell-swipe-nav-exclude className="relative flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-hidden bg-canvas text-white [color-scheme:dark]">
       <AppShellTopBar
@@ -1023,105 +722,35 @@ export function NatureVideoExperience({ initial, settingsRevision, shellRoot = "
               />
             ) : null}
           </div>
-          {videoBroken && hasConfiguredVideoSrc ? (
-            <p
-              className="pointer-events-none absolute bottom-[max(5.25rem,calc(env(safe-area-inset-bottom,0px)+4.75rem))] left-3 right-3 z-[3] text-center text-[12px] leading-snug text-amber-100/80 sm:left-6 sm:right-6 sm:text-[13px]"
-              role="status"
-              aria-live="polite"
-            >
-              {t("nature.videoDecodeErrorShort")}
-            </p>
-          ) : showFullFetchProgress ? (
-            <NatureVideoLoadProgress
-              progress={fullFetchProgress}
-              label={t("nature.downloadProgressHint")}
-            />
-          ) : (showSlowIntroHint || showPlaybackWaitHint) && !posterOnlyLowPower ? (
-            <p
-              className="pointer-events-none absolute bottom-[max(5.25rem,calc(env(safe-area-inset-bottom,0px)+4.75rem))] left-3 right-3 z-[3] text-center text-[12px] leading-snug text-white/50 sm:left-6 sm:right-6 sm:text-[13px]"
-              aria-live="polite"
-            >
-              {showSlowIntroHint && !introRevealed ? t("nature.slowVisualHint") : t("nature.playbackBufferingHint")}
-            </p>
-          ) : conservationHintKey ? (
-            <p
-              className="pointer-events-none absolute bottom-[max(5.25rem,calc(env(safe-area-inset-bottom,0px)+4.75rem))] left-3 right-3 z-[3] text-center text-[12px] leading-snug text-white/50 sm:left-6 sm:right-6 sm:text-[13px]"
-              aria-live="polite"
-            >
-              {conservationHintKey === "lowBattery"
-                ? t("nature.lowBatteryStillHint")
-                : conservationHintKey === "saveData"
-                  ? t("nature.saveDataStillHint")
-                  : t("nature.lowMemoryStillHint")}
-            </p>
-          ) : null}
+          <NatureVideoStatusHint
+            t={t}
+            videoBroken={videoBroken}
+            hasConfiguredVideoSrc={hasConfiguredVideoSrc}
+            showFullFetchProgress={showFullFetchProgress}
+            fullFetchProgress={fullFetchProgress}
+            showSlowIntroHint={showSlowIntroHint}
+            showPlaybackWaitHint={showPlaybackWaitHint}
+            posterOnlyLowPower={posterOnlyLowPower}
+            introRevealed={introRevealed}
+            conservationHintKey={conservationHintKey}
+          />
           <button
             type="button"
             className="absolute inset-0 z-[7] cursor-default touch-none border-0 bg-transparent p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35"
             aria-label={t("nature.homeBackdropTapAria")}
             data-nature-blank
             onClick={onNatureVideoBlankClick}
-            onPointerDown={(e) => {
-              const box = e.currentTarget.getBoundingClientRect();
-              dragged.current = false;
-              gestureStart.current = { x: e.clientX, y: e.clientY, height: box.height, top: box.top };
-              e.currentTarget.setPointerCapture(e.pointerId);
-            }}
-            onPointerCancel={() => { gestureStart.current = null; }}
-            onPointerUp={(e) => {
-              const start = gestureStart.current; gestureStart.current = null;
-              if (!start || sceneToolsOpen) return;
-              const dx = e.clientX - start.x, dy = e.clientY - start.y;
-              if (Math.max(Math.abs(dx), Math.abs(dy)) < 50) return;
-              dragged.current = true;
-              setHomeChromeHidden(false); setHomeIdleEpoch(n => n + 1);
-              if (Math.abs(dx) > Math.abs(dy) * 1.5 && sceneEntries.length) {
-                const index = Math.max(0, sceneEntries.findIndex(v => v.id === activeVideoId));
-                selectScene(sceneEntries[(index + (dx < 0 ? 1 : -1) + sceneEntries.length) % sceneEntries.length].id);
-              } else if (dy < -50 && start.y - start.top > start.height * .55) setSceneToolsOpen(true);
-              else if (dy > 60) router.push(`${shellRoot}/music`);
-            }}
-            onKeyDown={(e) => { if (e.key === "ArrowUp") { e.preventDefault(); setSceneToolsOpen(true); } else if (e.key === "ArrowDown") { e.preventDefault(); router.push(`${shellRoot}/music`); } }}
+            {...backdropGestureHandlers}
           />
           <p className="sr-only">{t("nature.videoBgAnnounced")}</p>
-          <div
-            ref={natureVerseFitBoxRef}
-            className={[
-              "nature-verse-fit-box pointer-events-none absolute inset-x-0 top-[38.2%] z-[12]",
-              "flex max-h-[min(52dvh,calc(100%-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-11rem))]",
-              "-translate-y-1/2 flex-col items-center justify-center overflow-hidden px-5 sm:px-6",
-              "[@media(max-height:500px)_and_(orientation:portrait)]:top-[32%]",
-              "landscape:max-h-[min(44dvh,calc(100%-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-9.5rem))]",
-            ].join(" ")}
-          >
-            <div
-              className="mx-auto flex min-w-0 max-w-full justify-center"
-              style={{
-                transform: `scale(${natureVerseFitCompress})`,
-                transformOrigin: "center center",
-              }}
-            >
-              <div
-                ref={natureVerseFitMeasureRef}
-                className="mx-auto min-w-0 overflow-x-clip"
-                style={
-                  {
-                    zoom: verseTextZoom,
-                    maxWidth: `min(80vw, ${80 / verseTextZoom}vw)`,
-                  } satisfies CSSProperties
-                }
-              >
-                <HomeVerseRotator
-                  variant="dark"
-                  prominence="nature"
-                  natureHomeFontFamily={natureVerseAppearance.fontFamily}
-                  natureHomeTextEffect={natureVerseAppearance.textEffect}
-                  natureTightLineClamp={verseTightLineClamp}
-                  className="w-full min-h-[6.5rem] sm:min-h-[7.5rem] landscape:min-h-0 [@media(max-height:500px)_and_(orientation:portrait)]:min-h-[4rem] [@media(max-height:500px)_and_(orientation:portrait)]:sm:min-h-[4.25rem]"
-                />
-              </div>
-            </div>
-          </div>
+          <NatureVerseFitBox
+            boxRef={natureVerseFitBoxRef}
+            measureRef={natureVerseFitMeasureRef}
+            compress={natureVerseFitCompress}
+            verseTextZoom={verseTextZoom}
+            natureVerseAppearance={natureVerseAppearance}
+            verseTightLineClamp={verseTightLineClamp}
+          />
           {renderBottomBand()}
           <HomeShellFloatingRouteNav placement="videoStage" shellRoot={shellRoot} />
           <NatureHomeAmbientSlotAudio
@@ -1144,27 +773,7 @@ export function NatureVideoExperience({ initial, settingsRevision, shellRoot = "
               aria-label={t("nature.homeBackdropTapAria")}
               data-nature-blank
               onClick={onNatureVideoBlankClick}
-            onPointerDown={(e) => {
-              const box = e.currentTarget.getBoundingClientRect();
-              dragged.current = false;
-              gestureStart.current = { x: e.clientX, y: e.clientY, height: box.height, top: box.top };
-              e.currentTarget.setPointerCapture(e.pointerId);
-            }}
-            onPointerCancel={() => { gestureStart.current = null; }}
-            onPointerUp={(e) => {
-              const start = gestureStart.current; gestureStart.current = null;
-              if (!start || sceneToolsOpen) return;
-              const dx = e.clientX - start.x, dy = e.clientY - start.y;
-              if (Math.max(Math.abs(dx), Math.abs(dy)) < 50) return;
-              dragged.current = true;
-              setHomeChromeHidden(false); setHomeIdleEpoch(n => n + 1);
-              if (Math.abs(dx) > Math.abs(dy) * 1.5 && sceneEntries.length) {
-                const index = Math.max(0, sceneEntries.findIndex(v => v.id === activeVideoId));
-                selectScene(sceneEntries[(index + (dx < 0 ? 1 : -1) + sceneEntries.length) % sceneEntries.length].id);
-              } else if (dy < -50 && start.y - start.top > start.height * .55) setSceneToolsOpen(true);
-              else if (dy > 60) router.push(`${shellRoot}/music`);
-            }}
-            onKeyDown={(e) => { if (e.key === "ArrowUp") { e.preventDefault(); setSceneToolsOpen(true); } else if (e.key === "ArrowDown") { e.preventDefault(); router.push(`${shellRoot}/music`); } }}
+            {...backdropGestureHandlers}
             />
             <div className="relative z-10 flex min-h-0 flex-1 flex-col pointer-events-none">
               <div className="mx-auto mt-6 max-w-sm rounded-2xl bg-ab-bark-800 px-5 py-6 text-center ring-1 ring-white/18 sm:mt-8">

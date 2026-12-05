@@ -3,16 +3,7 @@
 import Link from "next/link";
 import { WEB_APP_HOME_PATH } from "@/lib/web-app-home-path";
 
-import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  IconRepeatAll,
-  IconRepeatOne,
-  IconSkipNext,
-  IconSkipPrev,
-  IconTimer,
-  MusicHomeAlbumIconGlyph,
-} from "@/components/music/MusicHomeIcons";
 import { MusicHomeQueue } from "@/components/music/MusicHomeQueue";
 import { MusicHomeVisuals } from "@/components/music/MusicHomeVisuals";
 import { MusicHomeBackdropScene } from "@/components/music/MusicHomeBackdropScene";
@@ -20,12 +11,10 @@ import { MusicHomeProgressBar } from "@/components/music/MusicHomeProgressBar";
 import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
 import { IconPause, IconPlay } from "@/components/ui/MediaPlaybackIcons";
 import {
-  MUSIC_HOME_ALBUM_SWATCH,
   MUSIC_HOME_DEFAULT_ALBUM,
   musicHomeAlbumCssKey,
-  musicHomeAlbumIcon,
 } from "@/components/music/music-home-album-theme";
-import type { AudioTrack, MusicCompanionStore, Scene } from "@/lib/music-companion/types";
+import type { MusicCompanionStore } from "@/lib/music-companion/types";
 import {
   inferTrackAlbumFromCompanionTrack,
   MUSIC_ALBUMS as KNOWN_MUSIC_ALBUMS,
@@ -47,6 +36,19 @@ import {
   analysisSrcFromAudioPath,
   sampleTrackAnalysisAt,
 } from "@/lib/music/track-analysis";
+import { MusicHomeTrackFromQuery } from "@/components/music/MusicHomeTrackFromQuery";
+import { MusicHomeAlbumRow } from "@/components/music/MusicHomeAlbumRow";
+import { MusicHomeControls } from "@/components/music/MusicHomeControls";
+import {
+  computeRandomTrackPoolIdx,
+  countTracksWithSrc,
+  formatNowClock,
+  formatTime,
+  initialSceneIndex,
+  pickScene,
+  urlsEqual,
+  type MusicRepeatMode,
+} from "@/components/music/music-home-helpers";
 
 type Props = {
   initialStore: MusicCompanionStore;
@@ -60,88 +62,6 @@ type Props = {
 const DEFAULT_ALBUM = MUSIC_HOME_DEFAULT_ALBUM;
 const MUSIC_UI_AUTO_HIDE_MS = 5000;
 
-type MusicRepeatMode = "off" | "one" | "all";
-
-function pickScene(store: MusicCompanionStore): Scene | null {
-  const { scenes, defaultSceneId } = store;
-  if (scenes.length === 0) return null;
-  if (defaultSceneId) {
-    const s = scenes.find((x) => x.id === defaultSceneId);
-    if (s) return s;
-  }
-  return [...scenes].sort((a, b) => a.order - b.order)[0] ?? null;
-}
-
-function formatNowClock(d: Date): string {
-  return d.toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
-}
-
-function formatTime(sec: number): string {
-  if (!Number.isFinite(sec) || sec < 0) return "0:00";
-  const m = Math.floor(sec / 60);
-  const s = Math.floor(sec % 60);
-  return `${m}:${s.toString().padStart(2, "0")}`;
-}
-
-function initialSceneIndex(s: MusicCompanionStore): number {
-  const ord = [...s.scenes].sort((a, b) => a.order - b.order);
-  if (ord.length === 0) return 0;
-  if (s.defaultSceneId) {
-    const i = ord.findIndex((x) => x.id === s.defaultSceneId);
-    if (i >= 0) return i;
-  }
-  return 0;
-}
-
-/** 与壳层默认池一致：多曲随机下标；单曲为 0 */
-function computeRandomTrackPoolIdx(store: MusicCompanionStore): number {
-  const tracks = store.audioTracks.filter((t) => t.src?.trim());
-  if (tracks.length <= 1) return 0;
-  return Math.floor(Math.random() * tracks.length);
-}
-
-function urlsEqual(a: string, b: string): boolean {
-  const x = a.trim();
-  const y = b.trim();
-  if (!x || !y) return false;
-  if (typeof window === "undefined") return x === y;
-  try {
-    return new URL(x, window.location.href).href === new URL(y, window.location.href).href;
-  } catch {
-    return x === y;
-  }
-}
-
-function MusicHomeTrackFromQuery({
-  tracksWithSrc,
-  bumpUserSkip,
-  setTrackPoolIdx,
-}: {
-  tracksWithSrc: AudioTrack[];
-  bumpUserSkip: () => void;
-  setTrackPoolIdx: (n: number) => void;
-}) {
-  const sp = useSearchParams();
-  const appliedTrackRef = useRef<string | null>(null);
-  useEffect(() => {
-    const tid = sp.get("track")?.trim();
-    if (!tid || appliedTrackRef.current === tid) return;
-    const idx = tracksWithSrc.findIndex((t) => t.id === tid);
-    if (idx < 0) return;
-    appliedTrackRef.current = tid;
-    bumpUserSkip();
-    setTrackPoolIdx(idx);
-  }, [sp, tracksWithSrc, bumpUserSkip, setTrackPoolIdx]);
-  return null;
-}
-
-function countTracksWithSrc(store: MusicCompanionStore): number {
-  return store.audioTracks.filter((t) => t.src?.trim()).length;
-}
 
 export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) {
   const { t, locale } = useLocale();
@@ -783,34 +703,12 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
             )}
 
             <div className={!chromeVisible ? "music-home-chrome-hidden" : undefined}>
-            <div className="music-home-album-row">
-              {albumNames.map((albumName) => {
-                const selected = albumName === album;
-                const icon = musicHomeAlbumIcon(albumName);
-                const swatch = MUSIC_HOME_ALBUM_SWATCH[albumName];
-                return (
-                  <button
-                    key={albumName}
-                    type="button"
-                    className={[
-                      "music-home-album-btn",
-                      selected ? "music-home-album-btn--active" : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" ")}
-                    aria-pressed={selected}
-                    aria-label={`${albumName}（${albumCounts[albumName] ?? 0}）`}
-                    onClick={() => selectAlbum(albumName)}
-                  >
-                    <MusicHomeAlbumIconGlyph
-                      kind={icon}
-                      color={selected && swatch ? swatch : undefined}
-                      className="h-[30px] w-[30px]"
-                    />
-                  </button>
-                );
-              })}
-            </div>
+            <MusicHomeAlbumRow
+              albumNames={albumNames}
+              album={album}
+              albumCounts={albumCounts}
+              selectAlbum={selectAlbum}
+            />
 
             {selectedTrackTitle ? (
               <p className="music-home-selected-track" aria-live="polite">
@@ -857,84 +755,17 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
                     <IconPlay className="music-home-play-icon" />
                   )}
                 </button>
-                <div
-                  className={[
-                    "music-home-controls",
-                    landscapeNarrow ? "music-home-controls--landscape" : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
-                >
-                  <button
-                    type="button"
-                    className="music-home-icon-btn"
-                    aria-label={t("music.home.prevTrack")}
-                    onClick={onPrev}
-                  >
-                    <IconSkipPrev />
-                  </button>
-                  <button
-                    type="button"
-                    className={[
-                      "music-home-icon-btn",
-                      musicRepeatMode === "one" ? "music-home-icon-btn--on" : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" ")}
-                    aria-pressed={musicRepeatMode === "one"}
-                    aria-label={musicRepeatMode === "one" ? "单曲循环已开启" : "单曲循环已关闭"}
-                    onClick={() =>
-                      setMusicRepeatMode((mode) => (mode === "one" ? "off" : "one"))
-                    }
-                  >
-                    <IconRepeatOne />
-                  </button>
-                  <button
-                    type="button"
-                    className={[
-                      "music-home-icon-btn",
-                      musicRepeatMode === "all" ? "music-home-icon-btn--on" : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" ")}
-                    aria-pressed={musicRepeatMode === "all"}
-                    aria-label={musicRepeatMode === "all" ? "全部循环已开启" : "全部循环已关闭"}
-                    onClick={() =>
-                      setMusicRepeatMode((mode) => (mode === "all" ? "off" : "all"))
-                    }
-                  >
-                    <IconRepeatAll />
-                  </button>
-                  <button
-                    type="button"
-                    className={[
-                      "music-home-icon-btn music-home-timer-btn",
-                      sleepTimerMinutes > 0 ? "music-home-icon-btn--on" : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" ")}
-                    aria-pressed={sleepTimerMinutes > 0}
-                    aria-label={
-                      sleepTimerMinutes > 0
-                        ? `睡眠定时 ${sleepTimerMinutes} 分钟，点按切换`
-                        : t("music.sleepTimer.watchAria")
-                    }
-                    onClick={cycleSleepTimer}
-                  >
-                    <IconTimer />
-                    {sleepTimerBadge ? (
-                      <span className="music-home-timer-badge">{sleepTimerBadge}</span>
-                    ) : null}
-                  </button>
-                  <button
-                    type="button"
-                    className="music-home-icon-btn"
-                    aria-label={t("music.home.nextTrack")}
-                    onClick={onNext}
-                  >
-                    <IconSkipNext />
-                  </button>
-                </div>
+                <MusicHomeControls
+                  t={t}
+                  landscapeNarrow={landscapeNarrow}
+                  musicRepeatMode={musicRepeatMode}
+                  setMusicRepeatMode={setMusicRepeatMode}
+                  sleepTimerMinutes={sleepTimerMinutes}
+                  sleepTimerBadge={sleepTimerBadge}
+                  cycleSleepTimer={cycleSleepTimer}
+                  onPrev={onPrev}
+                  onNext={onNext}
+                />
               </div>
             ) : null}
             </div>

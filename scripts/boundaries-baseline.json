@@ -1,11 +1,1 @@
-[
-  "size components/bible/ReadChapterCompanionModules.tsx",
-  "size components/bible/ReadChapterVersesClient.tsx",
-  "size components/bible/ReadPlanDevotional.tsx",
-  "size components/bible/ReadPlanPlayClient.tsx",
-  "size components/music/MusicHomeClient.tsx",
-  "size components/nature/NatureVideoExperience.tsx",
-  "size lib/bible/scripture-book-notes.ts",
-  "size lib/explore/years-days-eternity-content.ts",
-  "size workers/askbible-sync/src/index.js"
-]
+[]

@@ -73,6 +73,15 @@
           if (m && !localStorage.getItem("selah_read_bible_translation_v1")) {
             url = "/scripture/cuv-simp/" + m[1].toUpperCase() + ".json"; opt = { cache: "force-cache" };
           } else if (/^\/explore/.test(p)) url = "/api-static/explore-home.json";
+          if (/^\/(panorama|journey)$/.test(p)) {
+            // 地图是内嵌的 kd.askbible.me：先建好连接，省掉 iframe 起步时的 DNS/TLS 往返（D-304）
+            var pc = document.createElement("link");
+            pc.rel = "preconnect"; pc.href = "https://kd.askbible.me"; pc.crossOrigin = "anonymous";
+            document.head.appendChild(pc);
+            var pc2 = document.createElement("link");
+            pc2.rel = "preconnect"; pc2.href = "https://kd.askbible.me";
+            document.head.appendChild(pc2);
+          }
           if (/^\/read/.test(p)) {
             var l = document.createElement("link");
             l.rel = "preload"; l.as = "fetch"; l.crossOrigin = "anonymous"; l.href = "/api-static/bible-translations-catalog.json";

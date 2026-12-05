@@ -1,4 +1,3 @@
-import manifest from "@/data/bible/teochew-nt-audio-manifest.json";
 import type { CuvChapterAudioVoiceId } from "@/lib/bible/cuv-chapter-audio-voices";
 import { voiceSupportsBook } from "@/lib/bible/cuv-chapter-audio-voices";
 
@@ -17,26 +16,24 @@ type ManifestShape = {
   entries: TeochewNtAudioManifestEntry[];
 };
 
-const MANIFEST = manifest as ManifestShape;
-
-const BY_KEY = new Map<string, TeochewNtAudioManifestEntry>();
-for (const e of MANIFEST.entries) {
-  BY_KEY.set(`${e.bookId}:${e.chapter}`, e);
+/** 清单 64KB，只在选了潮语时才按需加载，不进开场外壳代码（D-302）。 */
+let byKeyPromise: Promise<Map<string, TeochewNtAudioManifestEntry>> | null = null;
+function loadByKey(): Promise<Map<string, TeochewNtAudioManifestEntry>> {
+  byKeyPromise ??= import("@/data/bible/teochew-nt-audio-manifest.json").then((mod) => {
+    const m = new Map<string, TeochewNtAudioManifestEntry>();
+    for (const e of ((mod.default ?? mod) as ManifestShape).entries) m.set(`${e.bookId}:${e.chapter}`, e);
+    return m;
+  });
+  return byKeyPromise;
 }
 
-function getTeochewNtManifestEntry(
+async function getTeochewNtManifestEntry(
   bookId: string,
   chapter: number,
-): TeochewNtAudioManifestEntry | null {
+): Promise<TeochewNtAudioManifestEntry | null> {
   const id = String(bookId || "").trim().toUpperCase();
   if (!id || !Number.isInteger(chapter) || chapter < 1) return null;
-  return BY_KEY.get(`${id}:${chapter}`) ?? null;
-}
-
-/** 众生命堂 TSTSCC 原始公开 URL（唯一音源）。 */
-function buildExternalTeochewNtChapterAudioUrl(bookId: string, chapter: number): string {
-  const entry = getTeochewNtManifestEntry(bookId, chapter);
-  return entry?.remoteUrl?.trim() ?? "";
+  return (await loadByKey()).get(`${id}:${chapter}`) ?? null;
 }
 
 export async function resolveTeochewNtChapterAudioPlayableSrc(args: {
@@ -47,10 +44,11 @@ export async function resolveTeochewNtChapterAudioPlayableSrc(args: {
   void args.toAbsolute;
   if (!voiceSupportsBook("teochew-nt", args.bookId)) return { ok: false };
 
-  const entry = getTeochewNtManifestEntry(args.bookId, args.chapter);
+  const entry = await getTeochewNtManifestEntry(args.bookId, args.chapter);
   if (!entry) return { ok: false };
 
-  const external = buildExternalTeochewNtChapterAudioUrl(args.bookId, args.chapter);
+  /** 众生命堂 TSTSCC 原始公开 URL（唯一音源）。 */
+  const external = entry.remoteUrl?.trim() ?? "";
   if (external) return { ok: true, src: external };
   return { ok: false };
 }

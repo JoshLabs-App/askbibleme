@@ -7,15 +7,22 @@ import { join, dirname } from 'node:path';
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const RUNS = Number(arg('--runs', 5));
-const SLOW = process.argv.includes('--slow'); // 模拟中档安卓：4G（1.6Mbps/150ms）+ CPU 慢 4 倍
+// 默认模拟中档安卓：4G（1.6Mbps/150ms）+ CPU 慢 4 倍（D-302）；--fast 为本机 Mac 参考档
+const SLOW = !process.argv.includes('--fast');
 const BASE = arg('--base', 'https://askbible.me');
 const today = new Date().toLocaleDateString('sv-SE');
-const OUT = arg('--out', `docs/perf/runs/${today}.json`);
+// 只有 --save 或 --out 才落盘（每晚测速由 ~/bin/speed-nightly.mjs 自己存 docs/perf/nightly/）
+const OUT = arg('--out', process.argv.includes('--save') ? `docs/perf/runs/${today}${SLOW ? '' : '-fast'}.json` : null);
 
 // 体感上限（ms）
-export const BUDGET = {
+export const BUDGET = SLOW ? {
+  // 中档安卓 + 4G 上限（D-302）
+  'audio.start': 500, 'chapter.next': 300, 'open.home': 2500, 'open.read': 2500, 'open.figures': 2500,
+  'search.result': 300, 'map.open': 3000, 'map.frame.p95': 20,
+} : {
+  // Mac 参考档（D-301 原上限）
   'audio.start': 300, 'chapter.next': 150, 'open.home': 2000, 'open.read': 2000, 'open.figures': 2000,
-  'search.result': 300, 'map.open': 3000, 'map.frame.p95': 20 // 无头 Chrome 锁 60Hz，一帧=16.7，留 vsync 抖动余量；>20 才算真掉帧,
+  'search.result': 300, 'map.open': 3000, 'map.frame.p95': 20,
 };
 
 function findPlaywright() {
@@ -134,11 +141,11 @@ try {
   }
 } finally { await browser.close(); }
 
-const result = { date: today, base: BASE, runs: RUNS, budget: BUDGET, metrics: Object.fromEntries(Object.entries(R).map(([k, v]) => [k, stat(v)])) };
+const result = { date: today, base: BASE, runs: RUNS, profile: SLOW ? 'mid-android-4g' : 'mac', budget: BUDGET, metrics: Object.fromEntries(Object.entries(R).map(([k, v]) => [k, stat(v)])) };
 // 对比上周
-const runsDir = dirname(OUT);
+const runsDir = 'docs/perf/runs';
 mkdirSync(runsDir, { recursive: true });
-const prev = existsSync(runsDir) ? readdirSync(runsDir).filter((f) => f.endsWith('.json') && f < `${today}.json`).sort().at(-1) : null;
+const prev = readdirSync(runsDir).filter((f) => f.endsWith(SLOW ? '.json' : '-fast.json') && (SLOW ? !f.includes('-fast') : true) && f < `${today}`).sort().at(-1);
 const prevM = prev ? JSON.parse(readFileSync(join(runsDir, prev), 'utf8')).metrics : {};
 const lines = [`# AskBible 速度体检 ${today}（${BASE}，每项 ${RUNS} 次）`, '', '| 项 | 中位 ms | 最慢 ms | 上限 | 上周中位 | 结论 |', '|---|---|---|---|---|---|'];
 for (const [k, m] of Object.entries(result.metrics)) {
@@ -147,7 +154,7 @@ for (const [k, m] of Object.entries(result.metrics)) {
   lines.push(`| ${k} | ${m.median} | ${m.worst} | ${b} | ${pm ?? '-'} | ${flags} |`);
 }
 result.report = lines.join('\n');
-writeFileSync(OUT, JSON.stringify(result, null, 2));
+if (OUT) writeFileSync(OUT, JSON.stringify(result, null, 2));
 console.log(result.report);
 // 给 ~/bin/speed-nightly.mjs：最后一行打印 {"items":[...]}（中位数）
 const NAMES = { 'audio.start': '音频起播', 'chapter.next': '翻章', 'open.home': '首页打开', 'open.read': '读经页打开', 'open.figures': '人物页打开', 'search.result': '搜索出结果', 'map.open': '地图打开', 'map.frame.p95': '地图每帧p95' };

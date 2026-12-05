@@ -1948,3 +1948,8 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
 - **决定了什么**：`scripts/deploy-direct.sh` 网站发布成功后，比较 `apps/askbible-android/app/build.gradle.kts` 的 versionName 和线上 `media.askbible.me/version.json`；本机更新就用同一份代码自动跑 `deploy_android.py` 打包上传（自动从主目录带上不进 git 的 `assets/nature`、`assets/music`、`local.properties`），版本相同就跳过。
 - **为什么**：JOSHUA 2026-12-05「AskBible 那边的发布也自动打安卓包」。按版本号触发而不是每次都打：网页改动靠应用内后台更新，每次都重出 14MB 安装包、递增 versionCode 会让用户反复收到无内容的更新提示。
 - **日期**：2026-12-05
+
+## D-309 全 App 只有一个播放坞（灵修并入读经播放坞）
+- **决定了什么**：网页 `ReadScripturePlaybackDock`、安卓 `PlaybackDock(DockAudio)`、iOS `PlaybackDockView(DockAudio)` 是各端唯一的播放坞；灵修不再自画播放条，改为同一个坞 + 坞顶一行「日期 · 篇名 + ×」，左右键为前一天 / 后一天，语速与循环两格留空。以后新增音频场景也只传状态和插槽，不另写播放条。
+- **为什么**：JOSHUA 2026-12-05 截图「播放器没有全部更新……多处不同，还会出错」（安卓灵修条无底色叠在卡片上）；并定为开发硬要求「多处共用同一个组件」。
+- **日期**：2026-12-05

@@ -71,7 +71,7 @@
 - `L887` — `fun userToJson`
 - `L896` — `fun shareImageOrText`
 
-### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1050 行）
+### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1051 行）
 - `L4` — `struct AskBibleApp`
 - `L17` — `struct RootView`
 - `L69` — `func openSupportMail`
@@ -97,7 +97,7 @@
 - `L480` — `func planNext`
 - `L485` — `func startPlanFlow`
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/DevotionalScreen.kt`（共 943 行）
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/DevotionalScreen.kt`（共 932 行）
 - `L75` — `fun zh`
 - `L78` — `fun minutesLabel`
 - `L85` — `fun DevotionalCard`
@@ -106,9 +106,10 @@
 - `L813` — `fun DevotionalAudioBar`
 - `L849` — `fun DevotionalProgress`
 - `L890` — `fun DevotionalDock`
-- `L940` — `fun clock`
+- `L895` — `fun playDay`
+- `L929` — `fun clock`
 
-### `apps/askbible-ios/AskBible/Read/DevotionalView.swift`（共 868 行）
+### `apps/askbible-ios/AskBible/Read/DevotionalView.swift`（共 842 行）
 - `L5` — `struct DevotionalCard`
 - `L156` — `struct DevotionalCatalogView`
 - `L296` — `func topBar`
@@ -118,7 +119,8 @@
 - `L600` — `func dayCatalogRow`
 - `L710` — `struct DevotionalAudioBar`
 - `L782` — `func formatClock`
-- `L789` — `struct DevotionalDock`
+- `L790` — `struct DevotionalDock`
+- `L798` — `func neighbor`
 
 ---
 

@@ -63,6 +63,35 @@ import me.askbible.native_.data.ShellMetrics
  * 进度行 minHeight 23 / 时间 12sp 500 minWidth 36；下一行分三段，
  * 左 search 24（框 44），中段 gap 28 装「语速图 56×22 + 播放 64（图标 34）+ 循环 44（自绘 24）」，右 skip-next 36（框 48）。
  */
+/**
+ * 播放坞只认这几样状态：读经和灵修共用同一个坞（D-309，JOSHUA「播放器用一个」）。
+ * rate / loopMode 为 null 时（灵修）语速、循环两格留空，播放键仍在正中。
+ */
+class DockAudio(
+    val isPlaying: Boolean,
+    val isLoading: Boolean,
+    val wantsPlayback: Boolean,
+    val currentTime: Double,
+    val duration: Double,
+    val errorMessage: String? = null,
+    val isPreparingFirstTimeData: Boolean = false,
+    val rate: Float? = null,
+    val loopMode: LoopMode? = null,
+    val seekTo: (Double) -> Unit,
+    val toggle: () -> Unit,
+    val cycleRate: () -> Unit = {},
+    val cycleLoop: () -> Unit = {},
+) {
+    val progress: Double get() = if (duration > 0) (currentTime / duration).coerceIn(0.0, 1.0) else 0.0
+}
+
+fun ChapterAudioPlayer.dockAudio() = DockAudio(
+    isPlaying = isPlaying, isLoading = isLoading, wantsPlayback = wantsPlayback,
+    currentTime = currentTime, duration = duration, errorMessage = errorMessage,
+    isPreparingFirstTimeData = isPreparingFirstTimeData, rate = rate, loopMode = loopMode,
+    seekTo = ::seekTo, toggle = ::toggle, cycleRate = ::cycleRate, cycleLoop = ::cycleLoop,
+)
+
 @Composable
 fun PlaybackDock(
     audio: ChapterAudioPlayer,
@@ -75,6 +104,20 @@ fun PlaybackDock(
     onSkipPrev: (() -> Unit)? = null,
     /** 播放键的自定义动作（计划播放页：没建池时从选中章起播）；null 走 audio.toggle() */
     onToggle: (() -> Unit)? = null,
+) = PlaybackDock(audio.dockAudio(), available, modifier, theme, onSearch, onSkipNext, onSkipPrev, onToggle)
+
+@Composable
+fun PlaybackDock(
+    audio: DockAudio,
+    available: Boolean,
+    modifier: Modifier = Modifier,
+    theme: Parchment = LocalParchment.current,
+    onSearch: () -> Unit = {},
+    onSkipNext: () -> Unit = {},
+    onSkipPrev: (() -> Unit)? = null,
+    onToggle: (() -> Unit)? = null,
+    /** 坞顶一行（灵修：书名 · 篇名 + ×）；null 不显示 */
+    header: (@Composable () -> Unit)? = null,
 ) {
     val elapsed = ChapterAudioPlayer.timeLabel(audio.currentTime)
     // RN 右侧显示总时长（formatClock(durationSec)），没有时长时是 "—:—"
@@ -104,6 +147,7 @@ fun PlaybackDock(
                 bottom = ShellMetrics.dockMarginBottom.dp,
             )
         ) {
+            header?.invoke()
             audio.errorMessage?.let {
                 Text(it, color = theme.divineSpeech.toColor(), fontSize = 11.sp, maxLines = 1)
             }
@@ -192,13 +236,14 @@ fun PlaybackDock(
                 }
 
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    Box(
+                    val rate = audio.rate
+                    if (rate != null) Box(
                         Modifier.defaultMinSize(minWidth = ShellMetrics.speedButtonSize.dp,
                                                 minHeight = ShellMetrics.transportButtonSize.dp)
                             .clickableNoRipple { audio.cycleRate() },
                         contentAlignment = Alignment.Center,
                     ) {
-                        SpeedRateImage(audio.rate.toDouble(), ink)
+                        SpeedRateImage(rate.toDouble(), ink)
                     }
                     }
 
@@ -226,10 +271,11 @@ fun PlaybackDock(
                     }
 
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    Box(
+                    val loopMode = audio.loopMode
+                    if (loopMode != null) Box(
                         Modifier.size(ShellMetrics.loopButtonSize.dp).clip(CircleShape)
                             .background(
-                                if (audio.loopMode != LoopMode.FORWARD)
+                                if (loopMode != LoopMode.FORWARD)
                                     (if (theme == Parchment.dark) Color(0x2EEDE2CF) else Color(0x1A5C4030))
                                 else Color.Transparent
                             )
@@ -237,10 +283,10 @@ fun PlaybackDock(
                         contentAlignment = Alignment.Center,
                     ) {
                         // 与其它键同一套 Material 实心字形：本章「repeat_one」，本书「repeat」+ B 角标，往前为淡色 repeat
-                        val loopTint = if (audio.loopMode == LoopMode.FORWARD) theme.muted.toColor() else ink
-                        MaterialIcon(if (audio.loopMode.badge == "1") MI.REPEAT_ONE else MI.REPEAT, ShellMetrics.skipIconSize * 0.8f, loopTint)
-                        if (audio.loopMode.badge != null && audio.loopMode.badge != "1") {
-                            Text(audio.loopMode.badge!!, color = loopTint, fontSize = 9.sp, fontWeight = FontWeight.Bold,
+                        val loopTint = if (loopMode == LoopMode.FORWARD) theme.muted.toColor() else ink
+                        MaterialIcon(if (loopMode.badge == "1") MI.REPEAT_ONE else MI.REPEAT, ShellMetrics.skipIconSize * 0.8f, loopTint)
+                        if (loopMode.badge != null && loopMode.badge != "1") {
+                            Text(loopMode.badge!!, color = loopTint, fontSize = 9.sp, fontWeight = FontWeight.Bold,
                                  modifier = Modifier.align(Alignment.TopEnd))
                         }
                     }

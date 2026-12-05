@@ -2,6 +2,36 @@ import SwiftUI
 
 /// 读经播放坞：100% 对齐安卓 `PlaybackDock.kt`（D-45）。
 /// 自带悬浮椭圆胶囊底色，与底栏两个独立胶囊（2026-12-05）。
+/// 播放坞只认这几样状态：读经和灵修共用同一个坞（D-309，JOSHUA「播放器用一个」）。
+/// rate / loopMode 为 nil 时（灵修）语速、循环两格留空，播放键仍在正中。
+struct DockAudio {
+    var isPlaying: Bool
+    var isLoading: Bool
+    var wantsPlayback: Bool
+    var currentTime: Double
+    var duration: Double
+    var errorMessage: String? = nil
+    var isPreparingFirstTimeData: Bool = false
+    var rate: Float? = nil
+    var loopMode: LoopMode? = nil
+    var seek: (Double) -> Void
+    var toggle: () -> Void
+    var cycleRate: () -> Void = {}
+    var cycleLoop: () -> Void = {}
+    var progress: Double { duration > 0 ? min(max(currentTime / duration, 0), 1) : 0 }
+}
+
+extension ChapterAudioPlayer {
+    var dockAudio: DockAudio {
+        DockAudio(isPlaying: isPlaying, isLoading: isLoading, wantsPlayback: wantsPlayback,
+                  currentTime: currentTime, duration: duration, errorMessage: errorMessage,
+                  isPreparingFirstTimeData: isPreparingFirstTimeData, rate: rate, loopMode: loopMode,
+                  seek: { [weak self] in self?.seek(to: $0) }, toggle: { [weak self] in self?.toggle() },
+                  cycleRate: { [weak self] in self?.cycleRate() }, cycleLoop: { [weak self] in self?.cycleLoop() })
+    }
+}
+
+/// 读经入口：订阅读经播放器，画的是同一个 `PlaybackDockView`
 struct PlaybackDock: View {
     @ObservedObject var audio: ChapterAudioPlayer
     var available: Bool = true
@@ -10,6 +40,23 @@ struct PlaybackDock: View {
     /// 有值时左键为「上一章」（章页播放坞，JOSHUA 2026-12-02）；否则为搜索
     var onSkipPrev: (() -> Void)? = nil
     var onToggle: (() -> Void)? = nil
+
+    var body: some View {
+        PlaybackDockView(audio: audio.dockAudio, available: available, onSearch: onSearch,
+                         onSkipNext: onSkipNext, onSkipPrev: onSkipPrev, onToggle: onToggle)
+    }
+}
+
+/// 全 App 唯一的播放坞外观（读经、计划、灵修都画它）
+struct PlaybackDockView: View {
+    let audio: DockAudio
+    var available: Bool = true
+    var onSearch: () -> Void = {}
+    var onSkipNext: () -> Void = {}
+    var onSkipPrev: (() -> Void)? = nil
+    var onToggle: (() -> Void)? = nil
+    /// 坞顶一行（灵修：日期 · 篇名 + ×）
+    var header: AnyView? = nil
 
     @Environment(\.parchment) private var theme
 
@@ -21,6 +68,7 @@ struct PlaybackDock: View {
     var body: some View {
         VStack(spacing: 0) {
             VStack(spacing: 0) {
+                if let header { header }
                 if let message = audio.errorMessage {
                     Text(message)
                         .askFont(size: 11)
@@ -108,31 +156,39 @@ struct PlaybackDock: View {
             }
             .frame(maxWidth: .infinity)
 
-            Button { audio.cycleRate() } label: {
-                SpeedRateImage(rate: Double(audio.rate), color: theme.ink)
-                    .frame(minHeight: ShellMetrics.transportButtonSize)
-                    .contentShape(Rectangle())
+            Group {
+                if let rate = audio.rate {
+                    Button { audio.cycleRate() } label: {
+                        SpeedRateImage(rate: Double(rate), color: theme.ink)
+                            .frame(minHeight: ShellMetrics.transportButtonSize)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                } else { Color.clear.frame(height: ShellMetrics.transportButtonSize) }
             }
-            .buttonStyle(.plain)
             .frame(maxWidth: .infinity)
 
             playButton
                 .frame(maxWidth: .infinity)
 
-            Button { audio.cycleLoop() } label: {
-                // 与其它键同一套 Material 实心字形：本章 repeat_one，本书 repeat + B 角标，往前为淡色
-                let tint = audio.loopMode == .forward ? theme.muted : theme.ink
-                ZStack(alignment: .topTrailing) {
-                    MaterialIcon(glyph: audio.loopMode.badge == "1" ? MI.repeatOne : MI.repeatGlyph,
-                                 size: ShellMetrics.skipIconSize * 0.8, color: tint)
-                    if let b = audio.loopMode.badge, b != "1" {
-                        Text(b).font(.system(size: 9, weight: .bold)).foregroundStyle(tint)
+            Group {
+                if let loopMode = audio.loopMode {
+                    Button { audio.cycleLoop() } label: {
+                        // 与其它键同一套 Material 实心字形：本章 repeat_one，本书 repeat + B 角标，往前为淡色
+                        let tint = loopMode == .forward ? theme.muted : theme.ink
+                        ZStack(alignment: .topTrailing) {
+                            MaterialIcon(glyph: loopMode.badge == "1" ? MI.repeatOne : MI.repeatGlyph,
+                                         size: ShellMetrics.skipIconSize * 0.8, color: tint)
+                            if let b = loopMode.badge, b != "1" {
+                                Text(b).font(.system(size: 9, weight: .bold)).foregroundStyle(tint)
+                            }
+                        }
+                        .frame(width: ShellMetrics.loopButtonSize, height: ShellMetrics.loopButtonSize)
+                        .contentShape(Circle())
                     }
-                }
-                .frame(width: ShellMetrics.loopButtonSize, height: ShellMetrics.loopButtonSize)
-                .contentShape(Circle())
+                    .buttonStyle(.plain)
+                } else { Color.clear.frame(height: ShellMetrics.transportButtonSize) }
             }
-            .buttonStyle(.plain)
             .frame(maxWidth: .infinity)
 
             glyphButton(MI.skipNext, size: ShellMetrics.skipIconSize, frame: ShellMetrics.transportButtonSize, action: onSkipNext)
@@ -241,7 +297,7 @@ struct RepeatGlyph: View {
 }
 
 struct SeekableProgressBar: View {
-    @ObservedObject var audio: ChapterAudioPlayer
+    let audio: DockAudio
     var trackHeight: CGFloat
     var trackColor: Color
     var fillColor: Color = Brand.logo
@@ -271,7 +327,7 @@ struct SeekableProgressBar: View {
                         defer { dragFraction = nil }
                         guard audio.duration > 0, geo.size.width > 0 else { return }
                         let f = min(max(value.location.x / geo.size.width, 0), 1)
-                        audio.seek(to: f * audio.duration)
+                        audio.seek(f * audio.duration)
                     }
             )
         }

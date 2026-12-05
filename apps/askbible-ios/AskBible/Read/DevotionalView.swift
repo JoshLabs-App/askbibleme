@@ -785,84 +785,58 @@ struct DevotionalAudioBar: View {
     }
 }
 
-/// 底部灵修播放坞（对齐 Android `DevotionalDock`：点标题进入该天灵修页，点 × 关闭恢复读经坞）
+/// 底部灵修播放坞：画的是全 App 唯一的 `PlaybackDockView`（D-309），坞顶多一行「日期 · 篇名 + ×」，
+/// 左右键换成前一天 / 后一天，语速与循环两格留空。点标题进入该天灵修页，点 × 关闭恢复读经坞。
 struct DevotionalDock: View {
     let day: DevotionalDay
     @ObservedObject var player: DevotionalPlayer
     let locale: AppLocale
+    var days: [DevotionalDay] = []
     var onOpen: () -> Void = {}
     @Environment(\.parchment) private var theme
 
+    private func neighbor(_ delta: Int) -> DevotionalDay? {
+        guard let i = days.firstIndex(where: { $0.md == day.md }), days.indices.contains(i + delta) else { return nil }
+        return days[i + delta]
+    }
+
     var body: some View {
-        VStack(spacing: 6) {
-            Divider().overlay(theme.border)
-            VStack(spacing: 6) {
+        PlaybackDockView(
+            audio: DockAudio(
+                isPlaying: player.wantsPlayback,
+                isLoading: player.isLoading,
+                wantsPlayback: player.wantsPlayback,
+                currentTime: player.position,
+                duration: player.duration,
+                seek: { player.remoteSeek(to: $0) },
+                toggle: { if player.wantsPlayback { player.remotePause() } else { player.play(day) } }
+            ),
+            available: day.audio != nil,
+            onSkipNext: { if let d = neighbor(1) { player.play(d) } },
+            onSkipPrev: { if let d = neighbor(-1) { player.play(d) } },
+            header: AnyView(
                 HStack(spacing: 8) {
                     Button(action: onOpen) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(locale.zh(SolidJoys.title))
-                                .askFont(size: 12)
-                                .foregroundStyle(theme.muted)
-                            Text("\(locale.zh(day.dateLabel)) · \(day.title)")
-                                .askFont(size: 15, weight: .semibold)
-                                .foregroundStyle(theme.ink)
-                                .lineLimit(1)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
+                        Text("\(locale.zh(day.dateLabel)) · \(day.title)")
+                            .askFont(size: 14, weight: .semibold)
+                            .foregroundStyle(theme.ink)
+                            .lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-
-                    Button {
-                        player.stop()
-                    } label: {
+                    Button { player.stop() } label: {
                         Image(systemName: "xmark")
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(theme.muted)
-                            .frame(width: 36, height: 36)
+                            .frame(width: 32, height: 32)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(locale.zh("关闭灵修播放"))
                 }
-
-                HStack(spacing: 10) {
-                    if player.duration > 0 {
-                        Slider(
-                            value: Binding(
-                                get: { min(player.position, player.duration) },
-                                set: { player.remoteSeek(to: $0) }
-                            ),
-                            in: 0...max(1, player.duration)
-                        )
-                        .tint(theme.accentOt)
-                    } else {
-                        Capsule()
-                            .fill(theme.ink.opacity(0.12))
-                            .frame(height: 4)
-                    }
-
-                    Button {
-                        if player.wantsPlayback { player.remotePause() } else { player.play(day) }
-                    } label: {
-                        ZStack {
-                            Circle().fill(Color(rgb: 0x241F1B))
-                            if player.isLoading {
-                                ProgressView().tint(Color(rgb: 0xF5EFE4))
-                            } else {
-                                Image(systemName: player.wantsPlayback ? "pause.fill" : "play.fill")
-                                    .font(.system(size: 17, weight: .bold))
-                                    .foregroundStyle(Color(rgb: 0xF5EFE4))
-                            }
-                        }
-                        .frame(width: 44, height: 44)
-                        .contentShape(Circle())
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(.horizontal, 18)
-            .padding(.vertical, 8)
-        }
+                .padding(.leading, 4)
+            )
+        )
     }
 }

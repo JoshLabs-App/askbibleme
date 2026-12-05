@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
 import { ScriptureSpeedRateIcon } from "@/components/bible/ScriptureSpeedRateIcon";
@@ -31,13 +31,16 @@ type Props = {
   currentSec: number;
   durationSec: number;
   seekRatio: (ratio: number) => void;
-  scripturePlaybackRate: number;
-  loopMode: LoopMode;
+  scripturePlaybackRate?: number;
+  loopMode?: LoopMode;
   onTogglePlay: () => void;
   onNext: () => void;
   onRead?: () => void;
-  onCycleRate: () => void;
-  onCycleLoop: () => void;
+  /** 不传时语速 / 循环两格留空（灵修）；全 App 只有这一个播放坞（D-309） */
+  onCycleRate?: () => void;
+  onCycleLoop?: () => void;
+  /** 坞顶一行（灵修：日期 · 篇名 + ×） */
+  header?: ReactNode;
   readIconName?: "search" | "menu-book" | "skip-previous";
   readAccessibilityLabel?: string;
 };
@@ -57,8 +60,8 @@ export function ReadScripturePlaybackDock({
   currentSec,
   durationSec,
   seekRatio,
-  scripturePlaybackRate,
-  loopMode,
+  scripturePlaybackRate = 1,
+  loopMode = "off",
   onTogglePlay,
   onNext,
   onRead,
@@ -66,6 +69,7 @@ export function ReadScripturePlaybackDock({
   onCycleLoop,
   readIconName = "menu-book",
   readAccessibilityLabel,
+  header,
 }: Props) {
   const { locale, t } = useLocale();
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -133,6 +137,7 @@ export function ReadScripturePlaybackDock({
         .join(" ")}
       aria-label={t("playback.scriptureDockLabel")}
     >
+      {header}
       {showFirstTimePreparing ? (
         <p className="m-0 pb-0.5 text-center text-[11px] font-medium text-[var(--ab-ink-secondary)]">
           {firstTimeLabel}
@@ -223,7 +228,7 @@ export function ReadScripturePlaybackDock({
         )}
 
         <div className="flex items-center justify-center gap-5">
-          <button
+          {onCycleRate ? <button
             type="button"
             className="inline-flex min-h-[40px] min-w-[48px] shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--ab-ink)] outline-none transition active:scale-95 disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-amber-700/50"
             disabled={disabled}
@@ -231,7 +236,7 @@ export function ReadScripturePlaybackDock({
             onClick={onCycleRate}
           >
             <ScriptureSpeedRateIcon rate={scripturePlaybackRate} />
-          </button>
+          </button> : <div className="h-10 w-12 shrink-0" aria-hidden />}
 
           <button
             type="button"
@@ -264,7 +269,7 @@ export function ReadScripturePlaybackDock({
             )}
           </button>
 
-          <button
+          {onCycleLoop ? <button
             type="button"
             className={[
               "read-scripture-dock__loop inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-0 p-0 outline-none transition active:scale-95 focus-visible:ring-2 focus-visible:ring-amber-700/50",
@@ -277,7 +282,7 @@ export function ReadScripturePlaybackDock({
             onClick={onCycleLoop}
           >
             <IconScriptureRepeatGlyph badge={repeatBadge} className="h-5 w-5" />
-          </button>
+          </button> : <div className="h-10 w-10 shrink-0" aria-hidden />}
         </div>
 
         <button

@@ -686,6 +686,7 @@ struct RootView: View {
                         day: day,
                         player: devotional,
                         locale: appLocale,
+                        days: devotionals.orderedDays,
                         onOpen: {
                             planRoute = .devotional(SolidJoys.dateForKey(key))
                             tab = .plan

@@ -883,58 +883,47 @@ private fun DevotionalProgress(pos: Long, dur: Long, theme: Parchment, enabled: 
 }
 
 /**
- * 计划页底部播放坞在播灵修时换成这一条（D-8：一个时间只有一个声音来源，坞上写清在听什么）。
- * 上：书名 · 篇名（点了进灵修页）+ ×（关掉灵修，坞恢复成读经）；下：进度 + 播放 / 暂停。
+ * 计划页在播灵修时，底部仍是读经那一个播放坞（D-309：全 App 只有一种播放器），
+ * 只是坞顶多一行「书名 · 篇名 + ×」，左右键换成前一天 / 后一天，语速与循环两格留空。
  */
 @Composable
 fun DevotionalDock(player: DevotionalPlayer, theme: Parchment, onOpen: () -> Unit) {
     val key = player.currentKey ?: return
     val day = SolidJoys.dayByKey(key)
-    Column(Modifier.fillMaxWidth()) {
-        Box(Modifier.fillMaxWidth().height(0.5.dp).background(theme.border.toColor()))
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .defaultMinSize(minHeight = ShellMetrics.dockContentHeight.dp)
-                .padding(start = ShellMetrics.dockPaddingH.dp + 4.dp, end = ShellMetrics.dockPaddingH.dp, top = 10.dp, bottom = 6.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f).clickableNoRipple(onOpen)) {
-                    Text(zh(SolidJoys.TITLE), color = theme.muted.toColor(), fontSize = 13.sp)
-                    Text(
-                        day?.let { "${zh(it.dateLabel)} · ${it.title}" } ?: "",
-                        color = theme.ink.toColor(),
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Box(Modifier.size(40.dp).clickableNoRipple { player.stop() }, contentAlignment = Alignment.Center) {
-                    MaterialIcon(MI.CLOSE, 20f, theme.muted.toColor())
-                }
-            }
-            Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) {
-                    DevotionalProgress(player.positionMs, player.durationMs, theme, enabled = player.durationMs > 0, onSeek = player::seekTo)
-                }
-                Box(
-                    Modifier
-                        .padding(start = 10.dp)
-                        .size(52.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xFF241F1B))
-                        .clickableNoRipple {
-                            if (player.isPlaying) player.pause() else day?.audio?.let { player.play(day.md, it, "${day.dateLabel} ${day.title}") }
-                        },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (player.isLoading) CircularProgressIndicator(Modifier.size(22.dp), color = ON_DARK, strokeWidth = 2.dp)
-                    else MaterialIcon(if (player.isPlaying) MI.PAUSE else MI.PLAY_ARROW, 28f, ON_DARK)
+    val days = SolidJoys.orderedDays()
+    val idx = days.indexOfFirst { it.md == key }
+    fun playDay(d: DevotionalDay?) { d?.audio?.let { player.play(d.md, it, "${d.dateLabel} ${d.title}") } }
+    PlaybackDock(
+        audio = DockAudio(
+            isPlaying = player.isPlaying,
+            isLoading = player.isLoading,
+            wantsPlayback = player.wantsPlayback,
+            currentTime = player.positionMs / 1000.0,
+            duration = player.durationMs / 1000.0,
+            seekTo = { sec -> player.seekTo((sec * 1000).toLong()) },
+            toggle = { if (player.isPlaying) player.pause() else playDay(day) },
+        ),
+        available = day?.audio != null,
+        theme = theme,
+        onSkipPrev = { playDay(days.getOrNull(idx - 1)) },
+        onSkipNext = { playDay(days.getOrNull(idx + 1)) },
+        header = {
+            Row(Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    day?.let { "${zh(it.dateLabel)} · ${it.title}" } ?: zh(SolidJoys.TITLE),
+                    Modifier.weight(1f).clickableNoRipple(onOpen),
+                    color = theme.ink.toColor(),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Box(Modifier.size(32.dp).clickableNoRipple { player.stop() }, contentAlignment = Alignment.Center) {
+                    MaterialIcon(MI.CLOSE, 18f, theme.muted.toColor())
                 }
             }
-        }
-    }
+        },
+    )
 }
 
 private fun clock(ms: Long): String {

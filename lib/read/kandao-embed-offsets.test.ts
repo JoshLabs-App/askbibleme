@@ -47,7 +47,7 @@ describe("KandaoMapStage embed safe-area & bottom-dock offsets", () => {
     });
 
     expect(resolveKandaoEmbedTopOffsetPx()).toBe(38);
-    expect(resolveKandaoEmbedBottomOffsetPx(true)).toBe(104);
+    expect(resolveKandaoEmbedBottomOffsetPx(true)).toBe(80);
     expect(resolveKandaoEmbedBottomOffsetPx(false)).toBe(0);
   });
 

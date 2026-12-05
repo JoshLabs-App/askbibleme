@@ -98,7 +98,8 @@ export function resolveKandaoEmbedBottomOffsetPx(seamlessRead: boolean): number 
     // 原生壳报的 bottomInset 不含手机底部安全区（iPhone 约 34），悬浮底栏要再加上，否则地图卡片被底栏压住
     const safeBottom = readSafeAreaBottomPx();
     if (rawNative > 0) {
-      return Math.min(160, Math.max(84, rawNative + safeBottom + 6));
+      // bottomInset = 底栏 60 + 20 余量；卡片自身再抬 6：减 18 后卡片底边距底栏顶约 8
+      return Math.min(160, Math.max(76, rawNative + safeBottom - 18));
     }
     return Math.min(160, 86 + safeBottom);
   }

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AskBible 美化六项总样稿 2026-12-05</title>
+<style>
+:root{--canvas:#ECD9B9;--surface:#F5EBE0;--ink:#1C1410;--muted:#5C4030;--wood:#3D2E24;--accent:#D97707;--logo:#FFB103;
+--ease:cubic-bezier(.22,.61,.36,1);--s1:8px;--s2:16px;--s3:24px;--s4:32px;--s6:48px;--r:14px}
+*{box-sizing:border-box}body{margin:0;background:#E4D2B2;color:var(--ink);font:15px/1.6 -apple-system,"PingFang SC",sans-serif;padding:var(--s4)}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:var(--s6) 0 var(--s1);color:var(--wood)}
+.note{color:var(--muted);font-size:13px;margin:0 0 var(--s2)}
+.row{display:flex;gap:var(--s3);flex-wrap:wrap}
+.phone{width:340px;min-height:420px;border-radius:28px;padding:var(--s4) var(--s3);background:var(--canvas);box-shadow:0 10px 30px rgba(61,46,36,.18);position:relative;overflow:hidden}
+.tag{font:600 12px -apple-system,sans-serif;color:var(--muted);margin-bottom:var(--s2);letter-spacing:.04em}
+.rec{color:var(--accent)}
+.ch{font-size:13px;color:var(--muted);margin-bottom:var(--s2)}
+/* 现状 */
+.v0 p{font:16px/1.6 -apple-system,"PingFang SC",sans-serif;margin:0 0 8px}.v0 sup{color:#38486C;font-weight:700;margin-right:4px}
+/* 宋体书卷 */
+.v1 p{font:17px/1.85 "Songti SC","Source Han Serif SC","Noto Serif SC",serif;margin:0;text-indent:0;text-spacing-trim:space-all}
+.v1 .n,.v2 .n,.rd .n{font:500 10px -apple-system,sans-serif;color:rgba(92,64,48,.55);vertical-align:.5em;margin:0 3px 0 1px}
+.v1 h3{font:600 20px "Songti SC",serif;margin:0 0 var(--s2);letter-spacing:.08em}
+/* 楷体温和 */
+.v2 p{font:18px/1.9 "Kaiti SC","STKaiti","Kaiti",serif;margin:0}
+.v2 h3{font:600 20px "Kaiti SC",serif;margin:0 0 var(--s2);letter-spacing:.08em}
+/* 纸纹 */
+.paper::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.035;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E")}
+/* 色板 */
+.sw{display:flex;gap:var(--s1);margin:var(--s1) 0 var(--s2)}.sw span{width:56px;height:36px;border-radius:8px;font:11px -apple-system;display:flex;align-items:flex-end;padding:3px 5px;color:#1C1410}
+mark{padding:1px 0;border-radius:3px}
+/* 纯读 */
+.rd{transition:all .28s var(--ease)}.rd .chrome{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:var(--s3);transition:opacity .28s var(--ease)}
+.rd.pure .chrome,.rd.pure .bar{opacity:0}.rd.pure .n{opacity:0}
+.rd p{font:17px/1.85 "Songti SC",serif;margin:0}
+.bar{position:absolute;left:0;right:0;bottom:0;height:64px;background:var(--wood);display:flex;justify-content:space-around;align-items:center;transition:opacity .28s var(--ease)}
+.bar i{width:26px;height:26px;border-radius:7px;border:2px solid #F4EBE1;opacity:.85}
+button{font:600 13px -apple-system;border:0;border-radius:10px;padding:8px 14px;background:var(--wood);color:#F4EBE1;cursor:pointer;transition:transform .2s var(--ease)}button:active{transform:scale(.96)}
+/* 夜读 */
+.night{background:#1A1512;color:#EADFCF}.night .ch,.night .tag{color:#A8957F}.night p{color:#E6D9C6}.night .n{color:rgba(216,200,180,.45)}
+.night.old{background:#000}.night.old p{color:#fff;font-family:-apple-system,sans-serif}
+/* 令牌表 */
+table{border-collapse:collapse;font-size:13px;background:var(--surface);border-radius:var(--r);overflow:hidden}
+td,th{padding:8px 14px;border-bottom:1px solid rgba(92,64,48,.12);text-align:left}
+.demo{width:60px;height:28px;border-radius:8px;background:var(--accent)}
+.mv .demo{animation:mv 1.6s var(--ease) infinite alternate}@keyframes mv{to{transform:translateY(-6px);opacity:.5}}
+</style></head><body>
+<h1>AskBible 美化：六项一起出的样稿</h1>
+<p class="note">同一段经文（约翰福音 1:1–5，和合本）。标「推荐」的是我建议的选项。字体先用系统自带字体预览，正式上线换成思源宋体子集。</p>
+
+<h2>1 · 正文字体和排版（推荐：宋体书卷）</h2>
+<p class="note">每行 28–36 个字；节号缩小、调淡、上标，不打断阅读；行距 1.85。</p>
+<div class="row">
+ <div class="phone v0"><div class="tag">A · 现状</div><div class="ch">约翰福音 第1章</div>
+  <p><sup>1</sup>太初有道，道与神同在，道就是神。</p><p><sup>2</sup>这道太初与神同在。</p><p><sup>3</sup>万物是借着他造的；凡被造的，没有一样不是借着他造的。</p><p><sup>4</sup>生命在他里头，这生命就是人的光。</p><p><sup>5</sup>光照在黑暗里，黑暗却不接受光。</p></div>
+ <div class="phone v1 paper"><div class="tag rec">B · 宋体书卷 · 推荐</div><h3>约翰福音 一</h3>
+  <p><span class="n">1</span>太初有道，道与神同在，道就是神。<span class="n">2</span>这道太初与神同在。<span class="n">3</span>万物是借着他造的；凡被造的，没有一样不是借着他造的。<span class="n">4</span>生命在他里头，这生命就是人的光。<span class="n">5</span>光照在黑暗里，黑暗却不接受光。</p></div>
+ <div class="phone v2 paper"><div class="tag">C · 楷体温和</div><h3>约翰福音 一</h3>
+  <p><span class="n">1</span>太初有道，道与神同在，道就是神。<span class="n">2</span>这道太初与神同在。<span class="n">3</span>万物是借着他造的；凡被造的，没有一样不是借着他造的。<span class="n">4</span>生命在他里头，这生命就是人的光。<span class="n">5</span>光照在黑暗里，黑暗却不接受光。</p></div>
+</div>
+
+<h2>2 · 划重点色板（推荐：暖色同系）</h2>
+<div class="row"><div>
+ <div class="tag">现状：冷色、荧光</div>
+ <div class="sw"><span style="background:#7BC96F">绿</span><span style="background:#0FBCDB">青</span><span style="background:#F48FB1">粉</span><span style="background:#FFE066">黄</span></div>
+ <div class="tag rec">新：麦穗金 / 橄榄 / 赭红 / 灰紫（透明度 35%）</div>
+ <div class="sw"><span style="background:rgba(232,176,64,.45)">麦穗</span><span style="background:rgba(138,146,88,.4)">橄榄</span><span style="background:rgba(184,98,66,.35)">赭红</span><span style="background:rgba(128,104,138,.35)">灰紫</span></div>
+</div>
+<div class="phone v1 paper" style="min-height:auto"><p><span class="n">1</span><mark style="background:rgba(232,176,64,.45)">太初有道，道与神同在，道就是神。</mark><span class="n">4</span><mark style="background:rgba(138,146,88,.4)">生命在他里头，这生命就是人的光。</mark><span class="n">5</span><mark style="background:rgba(184,98,66,.35)">光照在黑暗里</mark>，<mark style="background:rgba(128,104,138,.35)">黑暗却不接受光。</mark></p></div></div>
+
+<h2>3 · 纯读模式（轻点切换）</h2>
+<div class="row"><div class="phone rd paper" id="rd" onclick="this.classList.toggle('pure')">
+ <div class="chrome"><span>目录</span><span>约翰福音 1</span><span>Aa</span></div>
+ <p><span class="n">1</span>太初有道，道与神同在，道就是神。<span class="n">2</span>这道太初与神同在。<span class="n">3</span>万物是借着他造的；凡被造的，没有一样不是借着他造的。<span class="n">4</span>生命在他里头，这生命就是人的光。<span class="n">5</span>光照在黑暗里，黑暗却不接受光。</p>
+ <div class="bar"><i></i><i></i><i></i><i></i></div></div>
+ <p class="note" style="max-width:260px">点手机画面：顶栏、底栏和节号会淡出，只剩经文；再点一下就回来。淡入淡出 280ms，用统一的缓动曲线。</p></div>
+
+<h2>4 · 间距和动效统一规范</h2>
+<div class="row"><table>
+<tr><th>令牌</th><th>值</th><th>用途</th></tr>
+<tr><td>间距 s1 / s2 / s3 / s4 / s6</td><td>8 / 16 / 24 / 32 / 48</td><td>所有边距只能用这五档</td></tr>
+<tr><td>圆角 r</td><td>14</td><td>卡片；按钮 10</td></tr>
+<tr><td>缓动 ease</td><td>cubic-bezier(.22,.61,.36,1)</td><td>全站唯一一条缓动曲线</td></tr>
+<tr><td>时长</td><td>200 / 280 / 320ms</td><td>按下 / 淡入淡出 / 翻章</td></tr>
+<tr class="mv"><td>示例</td><td><div class="demo"></div></td><td><button>按下缩到 0.96</button></td></tr>
+</table></div>
+
+<h2>5 · 夜读（推荐：暖炭色，不用纯黑）</h2>
+<div class="row">
+ <div class="phone night old"><div class="tag">纯黑配纯白（不采用）</div><p>太初有道，道与神同在，道就是神。这道太初与神同在。万物是借着他造的。</p></div>
+ <div class="phone night v1 paper"><div class="tag rec">暖炭 #1A1512 配米白 · 推荐</div><h3 style="color:#EADFCF">约翰福音 一</h3><p><span class="n">1</span>太初有道，道与神同在，道就是神。<span class="n">2</span>这道太初与神同在。<span class="n">3</span>万物是借着他造的；凡被造的，没有一样不是借着他造的。</p></div>
+</div>
+
+<h2>6 · 纸张质感</h2>
+<p class="note">上面 B、C 和夜读推荐稿都叠了 3.5% 的细噪点纸纹（内联 SVG，不到 1KB，没有额外请求）。下面左右对比：</p>
+<div class="row">
+ <div class="phone" style="min-height:160px"><div class="tag">无纸纹</div></div>
+ <div class="phone paper" style="min-height:160px"><div class="tag rec">有纸纹</div></div>
+</div>
+</body></html>

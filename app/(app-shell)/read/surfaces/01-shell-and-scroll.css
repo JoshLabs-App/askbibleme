@@ -139,9 +139,11 @@ html[data-plan-play-dock="1"] .read-bible-parchment-scroll,
   margin: 0 auto;
   max-width: 100%;
   font-size: var(--read-bible-chapter-title-font-size, clamp(1.375rem, 4.8vw, 1.6rem));
+  /* 书名与章号跟正文同一字体（默认宋体；Aa 切黑体时一起换），D-305 */
+  font-family: var(--read-scripture-font-family, var(--ab-font-serif));
   font-weight: 600;
   line-height: 1.3;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.02em;
   text-align: center;
   text-wrap: balance;
   color: var(--ab-c-ink-900);

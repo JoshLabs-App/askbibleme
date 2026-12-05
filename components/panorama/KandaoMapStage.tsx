@@ -5,6 +5,7 @@ import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
+import { useShellScriptureNowPlaying } from "@/hooks/useShellScriptureNowPlaying";
 import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
 import { toZhTwText } from "@/lib/i18n/zh-tw-text";
 import {
@@ -262,6 +263,40 @@ export const KandaoMapStage = memo(function KandaoMapStage({
     const domain = target.embedUrl.startsWith("https://") ? new URL(target.embedUrl).origin : "https://kd.askbible.me";
     win.postMessage({ type: "askbible:reading-audio", playing: shell.playing }, domain);
   }, [frameState, shell.playing, target.embedUrl]);
+
+  /**
+   * 统一播放坞在播经时告诉地图（D-320 下一步 1）：地图隐藏自带播放条 / 朗读，节号跟外壳走点亮地名；
+   * 外壳换章时地图跟着换章。
+   */
+  const shellNow = useShellScriptureNowPlaying({ translationId: "", needText: false });
+  const shellActive = shell.playing && shellNow !== null;
+  const shellBook = shellActive ? resolveKandaoTarget(shellNow.bookId, shellNow.chapter, locale, refSource).book : null;
+  const shellKandaoId = shellActive ? shellBook?.kandaoId || shellNow.bookId : null;
+  const shellChapter = shellActive ? shellNow.chapter : null;
+  const shellVerse = shellActive ? shellNow.verse : null;
+  useEffect(() => {
+    if (frameState !== "ready") return;
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    const domain = target.embedUrl.startsWith("https://") ? new URL(target.embedUrl).origin : "https://kd.askbible.me";
+    if (shellKandaoId && shellChapter) {
+      const navKey = `${shellKandaoId}|${shellChapter}`;
+      if (lastNavigatedRef.current !== navKey) {
+        lastNavigatedRef.current = navKey;
+        win.postMessage({ type: "askbible:navigate", bookId: shellKandaoId, chapter: shellChapter }, domain);
+      }
+    }
+    win.postMessage(
+      {
+        type: "askbible:shell-player",
+        active: Boolean(shellKandaoId),
+        bookId: shellKandaoId,
+        chapter: shellChapter,
+        verse: shellVerse,
+      },
+      domain,
+    );
+  }, [frameState, shellKandaoId, shellChapter, shellVerse, target.embedUrl]);
 
   useEffect(() => {
     const onMessage = (ev: MessageEvent) => {

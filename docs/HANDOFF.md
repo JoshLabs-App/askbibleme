@@ -9,7 +9,7 @@
 
 **统一播放坞 D-320（本轮）**：网页端读经页和其它页已改为同一个播放坞，顶行显示「书卷 章 · 第 N 节」，地图路由多一行字幕；旧深色条已删。本机实测：读经页播放后切到地图，声音不断，字幕跟着节号走。
 **下一步（按顺序）**：
-1. 跨仓改圣经世界：外壳在播经时，圣经世界隐藏自带的经文卡片和朗读（新增 `askbible:shell-player` 消息，或给嵌入 URL 加 `shellPlayer=1`）；AskBible 在沉浸式地图上放行 `.home-bottom-nav` 里的播放坞（只放播放坞，底栏仍然隐藏）。外壳把 `{bookId, chapter, verse}` 推给地图，地图点亮对应地名（复用现有 postMessage 通道，见 `components/panorama/KandaoMapStage.tsx`）。
+1. **代码已提交、等 JOSHUA 过目后上线**（2026-12-05）：圣经世界有上线闸（推 main 要 `JOSHUA_APPROVED=1`），改动在分支 `feat/shell-player` 提交 1d72916（已推 GitHub，两边 tsc / 边界门禁已过）；JOSHUA 说「上线」后：快进合入 main → 圣经世界 `JOSHUA_APPROVED=1 npm run deploy` → AskBible 发布 → 本机实测。AskBible `KandaoMapStage.tsx` 在播经时发 `askbible:shell-player {active,bookId(kandaoId),chapter,verse}`，外壳换章时同时发 `askbible:navigate`；圣经世界改动在 worktree `APP/TEMP/圣经世界-TEMP/.worktrees/shell-player`（分支 `feat/shell-player`，基于 origin/main；圣经世界主工作区落后 41 且有他人改动，别在那里改）：新增 `src/features/seamless/useShellPlayer.ts`，`SeamlessAtlasView.tsx` 收到 active 时停自带朗读、隐藏 `StagePlayBar`、`currentVerse` 跟外壳节号、导演按播放态取景（`useMapAndSoundSync` 仍只报自带朗读，否则发 `kandao:narration` 会把外壳暂停）。剩：worktree 链 node_modules → tsc/构建 → 两仓提交 → 先发圣经世界再发 AskBible → 本机实测。沉浸横屏放行播放坞未做（网页地图竖屏 D-320 已实测坞可见）。原始要求：外壳在播经时，圣经世界隐藏自带的经文卡片和朗读（新增 `askbible:shell-player` 消息，或给嵌入 URL 加 `shellPlayer=1`）；AskBible 在沉浸式地图上放行 `.home-bottom-nav` 里的播放坞（只放播放坞，底栏仍然隐藏）。外壳把 `{bookId, chapter, verse}` 推给地图，地图点亮对应地名（复用现有 postMessage 通道，见 `components/panorama/KandaoMapStage.tsx`）。
 2. 共用目录抽屉：复用 `ReadChapterCatalogQuickPicker`，顶部加倍速 / 重复 / 地图字幕开关；播放坞左按钮改为打开抽屉，坞上的倍速、循环两格移走，非默认时标题旁亮小金点。
 3. 原生 PlaybackDock（iOS `PlaybackDock.swift` / 安卓 `PlaybackDock.kt`）同步改成方案 B，否则 App 和网页不一致。
 - 2026-12-05 D-303：开工先读 `docs/OWNERSHIP.md`（目录归属 + 依赖方向）；`npm run check:boundaries` 已进提交钩子和发布门禁，基线已清零（0 条），之后任何新违规直接拦下。

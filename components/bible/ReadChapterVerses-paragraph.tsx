@@ -1,0 +1,401 @@
+"use client";
+
+import { Fragment, useRef } from "react";
+import type { LoadedChapterVerse } from "@/lib/bible/loaded-chapter-verse";
+import { resolveVerseSpeechParts } from "@/lib/bible/resolve-verse-speech-parts";
+import type { ScriptureVerseXrefsSerialized } from "@/lib/bible/load-chapter-xrefs";
+import { ReadChapterVerseText } from "@/components/bible/ReadChapterVerseText";
+import { type VerseHighlightMap } from "@/lib/read/read-verse-highlight-utils";
+import type { ChapterSegment } from "@/lib/bible/load-chapter-segments";
+
+export function useVerseLongPress(onLongPress: () => void, delayMs = 520) {
+  const timerRef = useRef<number | null>(null);
+  const activePointerIdRef = useRef<number | null>(null);
+
+  const clear = () => {
+    if (timerRef.current != null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    activePointerIdRef.current = null;
+  };
+
+  return {
+    onPointerDown: (e: React.PointerEvent) => {
+      if (e.button !== 0) return;
+      if (e.pointerType !== "mouse" && e.pointerType !== "pen" && e.pointerType !== "touch") return;
+      clear();
+      activePointerIdRef.current = e.pointerId;
+      timerRef.current = window.setTimeout(() => {
+        timerRef.current = null;
+        onLongPress();
+      }, delayMs);
+    },
+    onPointerUp: (e: React.PointerEvent) => {
+      if (activePointerIdRef.current != null && activePointerIdRef.current !== e.pointerId) return;
+      clear();
+    },
+    onPointerCancel: (e: React.PointerEvent) => {
+      if (activePointerIdRef.current != null && activePointerIdRef.current !== e.pointerId) return;
+      clear();
+    },
+    onPointerLeave: (e: React.PointerEvent) => {
+      if (activePointerIdRef.current != null && activePointerIdRef.current !== e.pointerId) return;
+      clear();
+    },
+    onTouchStart: (e: React.TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      clear();
+      timerRef.current = window.setTimeout(onLongPress, delayMs);
+    },
+    onTouchEnd: clear,
+    onTouchMove: clear,
+    onTouchCancel: clear,
+    onContextMenu: (e: React.MouseEvent) => {
+      e.preventDefault();
+      onLongPress();
+    },
+  };
+}
+
+export type ContrastVerseLine = { translationId: string; text: string };
+
+export type Props = {
+  translationId: string;
+  bookId: string;
+  bookName: string;
+  chapter: number;
+  verses: LoadedChapterVerse[];
+  segments?: ChapterSegment[] | null;
+  /** @deprecated 单对照；请用 `contrasts` */
+  contrastVerses?: LoadedChapterVerse[] | null;
+  contrasts?: { translationId: string; verses: LoadedChapterVerse[] }[] | null;
+  chapterXrefs?: ScriptureVerseXrefsSerialized[] | null;
+  /** 经文搜索跳入：高亮该节并滚到视口中央 */
+  initialFocusVerse?: number | null;
+  /** 经文搜索跳入：节内高亮关键词（服务端 ?q=） */
+  initialSearchQuery?: string | null;
+};
+
+export type ReadChapterInlineVerseChunkProps = {
+  verse: LoadedChapterVerse;
+  index: number;
+  verseRef?: (node: HTMLElement | null) => void;
+  translationId: string;
+  bookId: string;
+  chapter: number;
+  searchFocus: boolean;
+  searchKeyword?: string | null;
+  bookmarked: boolean;
+  active: boolean;
+  /** 跟读高亮：当前正在读的那一句在节正文里的字符区间 */
+  audioFollowRange: { start: number; end: number } | null;
+  highlightModeActive: boolean;
+  selectionMode: boolean;
+  highlightedIndexes: VerseHighlightMap | null;
+  activeHighlightColor: string;
+  xrefBundle: ScriptureVerseXrefsSerialized | undefined;
+  selected: boolean;
+  onToggleSelected: () => void;
+  onToggleHighlightUnit: (start: number, end: number, color: string) => void;
+  onPaintHighlightUnit: (start: number, end: number, mode: "add" | "remove", color: string) => void;
+  onDoubleClick: () => void;
+  onOpenActionMenu: () => void;
+  onOpenXref: () => void;
+  t: (path: string, vars?: Record<string, string>) => string;
+  enableLongPress: boolean;
+};
+
+export function ReadChapterInlineVerseChunk({
+  verse: v,
+  verseRef,
+  translationId,
+  bookId,
+  chapter,
+  searchFocus,
+  searchKeyword = null,
+  bookmarked,
+  active,
+  audioFollowRange,
+  highlightModeActive,
+  selectionMode,
+  highlightedIndexes,
+  activeHighlightColor,
+  xrefBundle,
+  selected,
+  onToggleSelected,
+  onToggleHighlightUnit,
+  onPaintHighlightUnit,
+  onDoubleClick,
+  onOpenActionMenu,
+  onOpenXref,
+  t,
+  enableLongPress,
+}: ReadChapterInlineVerseChunkProps) {
+  const longPressHandlers = useVerseLongPress(onOpenActionMenu);
+  const hasXref = Boolean(xrefBundle);
+  const parts = resolveVerseSpeechParts(v, {
+    translationId,
+    bookId,
+    chapter,
+    verse: v.verse,
+  });
+  return (
+    <span
+      ref={verseRef}
+      data-verse={v.verse}
+      className={[
+        "read-chapter-verse-inline-chunk",
+        searchFocus ? "read-chapter-verse-inline-chunk--search-focus" : "",
+        active ? "read-chapter-verse-inline-chunk--audio-active" : "",
+        selected ? "read-chapter-verse-inline-chunk--selected" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      onDoubleClick={onDoubleClick}
+      onClick={selectionMode ? onToggleSelected : undefined}
+      {...(highlightModeActive || !enableLongPress ? {} : longPressHandlers)}
+      onContextMenu={
+        highlightModeActive
+          ? undefined
+          : (e) => {
+              e.preventDefault();
+              onOpenActionMenu();
+            }
+      }
+    >
+      {hasXref ? (
+        <button
+          type="button"
+          className={`read-chapter-verse-inline-num read-chapter-verse-inline-num--xref${selected ? " read-chapter-verse-num--selected" : ""}`}
+          aria-label={`${v.verse}. ${t("pages.read.verseXrefMarkerA11y")}`}
+          onPointerDown={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (selectionMode) {
+              onToggleSelected();
+            } else {
+              onOpenXref();
+            }
+          }}
+        >
+          {v.verse}
+        </button>
+      ) : (
+        <sup className="read-chapter-verse-inline-num">{v.verse}</sup>
+      )}
+      <ReadChapterVerseText
+        audioFollowRange={audioFollowRange}
+        text={v.text}
+        parts={parts}
+        highlightedCharIndexes={highlightedIndexes}
+        highlightEditMode={highlightModeActive}
+        activeHighlightColor={activeHighlightColor}
+        onToggleHighlightUnit={onToggleHighlightUnit}
+        onPaintHighlightUnit={onPaintHighlightUnit}
+        bookmarkMark={bookmarked}
+        searchKeyword={searchKeyword}
+      />{" "}
+    </span>
+  );
+}
+
+export type VerseParagraphProps = {
+  verse: LoadedChapterVerse;
+  index: number;
+  bookId: string;
+  chapter: number;
+  translationId: string;
+  headings: string[];
+  showParagraphBreak: boolean;
+  searchFocus: boolean;
+  searchKeyword?: string | null;
+  bookmarked: boolean;
+  active: boolean;
+  /** 跟读高亮：当前正在读的那一句在节正文里的字符区间 */
+  audioFollowRange: { start: number; end: number } | null;
+  contrastLines: ContrastVerseLine[] | null;
+  xrefBundle: ScriptureVerseXrefsSerialized | undefined;
+  highlightModeActive: boolean;
+  selectionMode: boolean;
+  highlightedIndexes: VerseHighlightMap | null;
+  activeHighlightColor: string;
+  selected: boolean;
+  onToggleSelected: () => void;
+  onToggleHighlightUnit: (start: number, end: number, color: string) => void;
+  onPaintHighlightUnit: (start: number, end: number, mode: "add" | "remove", color: string) => void;
+  onDoubleClick: () => void;
+  onOpenActionMenu: () => void;
+  onOpenXref: () => void;
+  verseRef: (node: HTMLElement | null) => void;
+  t: (path: string, vars?: Record<string, string>) => string;
+  enableLongPress: boolean;
+};
+
+export function ReadChapterVerseParagraph({
+  verse: v,
+  bookId,
+  chapter,
+  translationId,
+  headings,
+  showParagraphBreak,
+  searchFocus,
+  searchKeyword = null,
+  bookmarked,
+  active,
+  audioFollowRange,
+  contrastLines,
+  xrefBundle,
+  highlightModeActive,
+  selectionMode,
+  highlightedIndexes,
+  activeHighlightColor,
+  selected,
+  onToggleSelected,
+  onToggleHighlightUnit,
+  onPaintHighlightUnit,
+  onDoubleClick,
+  onOpenActionMenu,
+  onOpenXref,
+  verseRef,
+  t,
+  enableLongPress,
+}: VerseParagraphProps) {
+  const longPressHandlers = useVerseLongPress(onOpenActionMenu);
+  const hasXref = Boolean(xrefBundle);
+  const parts = resolveVerseSpeechParts(v, {
+    translationId,
+    bookId,
+    chapter,
+    verse: v.verse,
+  });
+
+  return (
+    <Fragment>
+      {showParagraphBreak ? <div className="read-chapter-paragraph-break" aria-hidden="true" /> : null}
+      {headings.map((title, headingIndex) => (
+        <h2
+          key={`${bookId}:${chapter}:${v.verse}:h:${headingIndex}`}
+          className="read-chapter-segment-heading"
+        >
+          {title}
+        </h2>
+      ))}
+      <p
+        ref={verseRef}
+        data-verse={v.verse}
+        onDoubleClick={onDoubleClick}
+        {...(highlightModeActive || !enableLongPress ? {} : longPressHandlers)}
+        onContextMenu={
+          highlightModeActive
+            ? undefined
+            : (e) => {
+                e.preventDefault();
+                onOpenActionMenu();
+              }
+        }
+        aria-current={searchFocus || active || bookmarked ? "location" : undefined}
+        className={[
+          "read-chapter-verse",
+          searchFocus ? "read-chapter-verse--search-focus" : "",
+          active ? "read-chapter-verse--audio-active" : "",
+          highlightModeActive ? "read-chapter-verse--highlight-mode" : "",
+          selected ? "read-chapter-verse--selected" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        onClick={selectionMode ? onToggleSelected : undefined}
+      >
+        {hasXref ? (
+          <button
+            type="button"
+            className={`read-chapter-verse-num read-chapter-verse-num--xref${selected ? " read-chapter-verse-num--selected" : ""}`}
+            aria-label={`${v.verse}. ${t("pages.read.verseXrefMarkerA11y")}`}
+            onPointerDown={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (selectionMode) {
+                onToggleSelected();
+              } else {
+                onOpenXref();
+              }
+            }}
+          >
+            {v.verse}
+          </button>
+        ) : (
+          <span className={`read-chapter-verse-num${selected ? " read-chapter-verse-num--selected" : ""}`}>{v.verse}</span>
+        )}
+        <span className="read-chapter-verse-primary">
+          <ReadChapterVerseText
+            audioFollowRange={audioFollowRange}
+            text={v.text}
+            parts={parts}
+            highlightedCharIndexes={highlightedIndexes}
+            highlightEditMode={highlightModeActive}
+            activeHighlightColor={activeHighlightColor}
+            onToggleHighlightUnit={onToggleHighlightUnit}
+            onPaintHighlightUnit={onPaintHighlightUnit}
+            bookmarkMark={bookmarked}
+            searchKeyword={searchKeyword}
+          />
+        </span>
+        {contrastLines?.map((row) => (
+          <span
+            key={`${v.verse}:${row.translationId}`}
+            data-cjk-contrast={/[\u3400-\u9FFF]/.test(row.text) ? "1" : undefined}
+            className="read-chapter-verse-contrast"
+          >
+            {row.text}
+          </span>
+        ))}
+      </p>
+    </Fragment>
+  );
+}
+
+/**
+ * 搜索跳进来：那节里找得到关键词就只标关键词，不铺整节框（Josh 2026-09-26「不要整个四方格高亮」）；
+ * 找不到（在线译本借内置译本搜的）才退回整节框。
+ */
+export function verseHasSearchKeyword(text: string, query: string | null | undefined): boolean {
+  const q = (query ?? "").trim().toLowerCase();
+  return q.length > 0 && text.toLowerCase().includes(q);
+}
+
+export function buildContrastByVerse(
+  contrasts: Props["contrasts"],
+  contrastVerses: Props["contrastVerses"],
+): Map<number, ContrastVerseLine[]> | null {
+  const rows =
+    contrasts && contrasts.length > 0
+      ? contrasts
+      : contrastVerses?.length
+        ? [{ translationId: "contrast", verses: contrastVerses }]
+        : [];
+  if (!rows.length) return null;
+  const m = new Map<number, ContrastVerseLine[]>();
+  for (const row of rows) {
+    for (const v of row.verses) {
+      const text = v.text.trim();
+      if (!text) continue;
+      const bucket = m.get(v.verse) ?? [];
+      bucket.push({ translationId: row.translationId, text });
+      m.set(v.verse, bucket);
+    }
+  }
+  return m.size ? m : null;
+}
+
+export function buildXrefsByVerse(
+  chapterXrefs: Props["chapterXrefs"],
+): Map<number, ScriptureVerseXrefsSerialized> | null {
+  if (!chapterXrefs?.length) return null;
+  const m = new Map<number, ScriptureVerseXrefsSerialized>();
+  for (const row of chapterXrefs) {
+    if (row.incoming.length || row.outgoing.length) m.set(row.verse, row);
+  }
+  return m.size ? m : null;
+}

@@ -117,6 +117,12 @@ final class AskBibleBridgeDispatcher {
             if !tab.isEmpty { onSetTab?(tab) }
             return ["ok": true, "tab": tab]
 
+        case "shell.setChromeHidden":
+            // 纯读模式（D-305 / O-61）：网页轻点经文时让原生底栏一起淡出
+            let hidden = (params["hidden"] as? Bool) ?? false
+            NotificationCenter.default.post(name: .askBibleReaderChromeHidden, object: nil, userInfo: ["hidden": hidden])
+            return ["ok": true, "hidden": hidden]
+
         case "shell.setTheme":
             let mode = (params["mode"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? "system"
             let normalized = (mode == "light" || mode == "dark") ? mode : "system"
@@ -376,4 +382,10 @@ final class AskBibleBridgeDispatcher {
         while let presented = current?.presentedViewController { current = presented }
         return current
     }
+}
+
+
+extension Notification.Name {
+    /// 网页纯读模式开关（userInfo["hidden"]: Bool），AskBibleApp 据此淡出底栏
+    static let askBibleReaderChromeHidden = Notification.Name("askBibleReaderChromeHidden")
 }

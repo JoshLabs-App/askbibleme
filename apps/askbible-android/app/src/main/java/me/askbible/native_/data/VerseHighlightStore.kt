@@ -40,9 +40,17 @@ object VerseHighlightRules {
     private val FILL_ALPHA = mapOf(
         "#FFB103" to (0.45f to 0.28f),
         "#A3B565" to (0.50f to 0.28f),
-        "#4E86A0" to (0.46f to 0.32f),
-        "#C0625F" to (0.42f to 0.30f),
+        "#4E86A0" to (0.40f to 0.34f),
+        "#C0625F" to (0.36f to 0.30f),
     )
+
+    /** 显示色（D-305 / O-61）：存储 hex 不变，只在渲染时把冷色换成暖色（与网页、iOS 同一张表） */
+    private val DISPLAY_HEX = mapOf(
+        "#4E86A0" to "#80688A", // 青石蓝 → 灰紫
+        "#C0625F" to "#B86242", // 石榴红 → 赭红
+    )
+
+    fun displayHex(raw: String): String = normalizeColor(raw).let { DISPLAY_HEX[it] ?: it }
 
     fun fillAlpha(raw: String, dark: Boolean): Float {
         val (light, night) = FILL_ALPHA[normalizeColor(raw)] ?: (0.45f to 0.28f)

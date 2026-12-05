@@ -32,15 +32,21 @@ enum VerseHighlightRules {
     static let fillAlpha: [String: (CGFloat, CGFloat)] = [
         "#FFB103": (0.45, 0.28),
         "#A3B565": (0.50, 0.28),
-        "#4E86A0": (0.46, 0.32),
-        "#C0625F": (0.42, 0.30),
+        "#4E86A0": (0.40, 0.34),
+        "#C0625F": (0.36, 0.30),
+    ]
+
+    /// 显示色（D-305 / O-61）：存储 hex 不变，只在渲染时把冷色换成暖色（与网页同一张表）
+    static let displayHex: [String: String] = [
+        "#4E86A0": "#80688A", // 青石蓝 → 灰紫
+        "#C0625F": "#B86242", // 石榴红 → 赭红
     ]
 
     /// 颜料 hex → 实际铺的颜色（随系统深浅自动换 alpha）。渲染端一律走这里。
     static func fillColor(_ raw: String) -> UIColor {
         let hex = normalizeColor(raw)
         let (light, dark) = fillAlpha[hex] ?? (0.45, 0.28)
-        let base = UIColor(Color(hex: hex))
+        let base = UIColor(Color(hex: displayHex[hex] ?? hex))
         return UIColor { trait in
             base.withAlphaComponent(trait.userInterfaceStyle == .dark ? dark : light)
         }

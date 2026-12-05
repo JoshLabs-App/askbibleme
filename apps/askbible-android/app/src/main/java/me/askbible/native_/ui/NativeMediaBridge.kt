@@ -437,6 +437,12 @@ class NativeMediaBridge(
                     .onSuccess { resolveBridgeOk(callId, it) }
                     .onFailure { resolveBridgeErr(callId, it.message ?: "audio_intent_failed") }
             }
+            "shell.setChromeHidden" -> mainHandler.post {
+                // 纯读模式（D-305 / O-61）：网页轻点经文时底栏一起淡出
+                val hidden = params.optBoolean("hidden", false)
+                ReaderChromeState.hidden.value = hidden
+                resolveBridgeOk(callId, JSONObject().put("hidden", hidden))
+            }
             "shell.setTab" -> mainHandler.post {
                 val tab = params.optString("tab", "").trim()
                 val route = params.optString("route", "").trim().ifEmpty { null }
@@ -1343,4 +1349,10 @@ class NativeMediaBridge(
         "m4a" -> "audio/mp4"
         else -> "application/octet-stream"
     }
+}
+
+
+/** 网页章页纯读模式开关（D-305 / O-61），MainActivity 据此淡出底栏 */
+object ReaderChromeState {
+    val hidden = androidx.compose.runtime.mutableStateOf(false)
 }

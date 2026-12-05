@@ -582,7 +582,7 @@ private fun RootScreen() {
     // 首页金句跟当前读经版本走：内置译本读本机库，在线译本（含法语等）取该版本的正文
     LaunchedEffect(translation.id) { home.setSource(translation) }
     // 首页静默：停在首页时 +XP 这类飘字不进队列（Josh 2026-10-02「保持首页不打扰」）
-    LaunchedEffect(tab) { achievements.quiet = tab == ShellTab.HOME; if (tab != ShellTab.HOME) homeChromeHidden = false }
+    LaunchedEffect(tab) { achievements.quiet = tab == ShellTab.HOME; if (tab != ShellTab.HOME) homeChromeHidden = false; me.askbible.native_.ui.ReaderChromeState.hidden.value = false }
     // 横屏观影（仅手机首页）：首页本身露在最上面时才放开转向；离开首页、开菜单 / 登录 / 引导等立刻锁回竖屏。
     // 平板不动（系统在大屏上本来就不按竖屏锁）。
     val isPhone = configuration.smallestScreenWidthDp < 600
@@ -1043,7 +1043,8 @@ private fun RootScreen() {
                 Spacer(Modifier.height(ShellMetrics.tabBarDockGap.dp))
             }
             // 首页闲置收起时底栏淡出（D-28）；淡出期间点那一带只是把界面叫回来，不切 Tab
-            val homeBarHidden = tab == ShellTab.HOME && homeChromeHidden
+            val readerPureHidden = tab == ShellTab.READ && me.askbible.native_.ui.ReaderChromeState.hidden.value
+            val homeBarHidden = (tab == ShellTab.HOME && homeChromeHidden) || readerPureHidden
             val tabBarAlpha by androidx.compose.animation.core.animateFloatAsState(
                 if (homeBarHidden) 0f else 1f, androidx.compose.animation.core.tween(300), label = "homeTabBar")
             Box {
@@ -1070,7 +1071,7 @@ private fun RootScreen() {
                     .height(ShellMetrics.tabRowHeight.dp),
             )
             if (homeBarHidden) Box(Modifier.matchParentSize().pointerInput(Unit) {
-                detectTapGestures { homeChromeHidden = false }
+                detectTapGestures { homeChromeHidden = false; me.askbible.native_.ui.ReaderChromeState.hidden.value = false }
             })
             }
         }

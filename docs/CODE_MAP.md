@@ -25,7 +25,7 @@
 
 ## 2. >800 行源码文件精确行号目录（严禁整读，按 `L<N>` 直达）
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1413 行）
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1414 行）
 - `L137` — `object VerseDeepLinkBus`
 - `L139` — `fun deliver`
 - `L147` — `class MainActivity`
@@ -43,9 +43,9 @@
 - `L824` — `fun planTogglePlay`
 - `L829` — `fun planNext`
 - `L832` — `fun planPrev`
-- `L1410` — `fun copyText`
+- `L1411` — `fun copyText`
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1346 行）
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1358 行）
 - `L76` — `class NativeMediaBridge`
 - `L199` — `fun configureWebView`
 - `L306` — `fun loadInlinePack`
@@ -60,18 +60,18 @@
 - `L418` — `fun emitBackPressed`
 - `L422` — `fun emitPackReadyToSwap`
 - `L429` — `fun callBridge`
-- `L630` — `fun resolveBridgeOk`
-- `L641` — `fun resolveBridgeErr`
-- `L654` — `fun postMessage`
-- `L694` — `fun markBootHealthy`
-- `L702` — `fun handleAudioIntent`
-- `L776` — `fun buildAudioStateJson`
-- `L825` — `fun triggerHaptic`
-- `L858` — `fun readSessionJson`
-- `L881` — `fun userToJson`
-- `L890` — `fun shareImageOrText`
+- `L636` — `fun resolveBridgeOk`
+- `L647` — `fun resolveBridgeErr`
+- `L660` — `fun postMessage`
+- `L700` — `fun markBootHealthy`
+- `L708` — `fun handleAudioIntent`
+- `L782` — `fun buildAudioStateJson`
+- `L831` — `fun triggerHaptic`
+- `L864` — `fun readSessionJson`
+- `L887` — `fun userToJson`
+- `L896` — `fun shareImageOrText`
 
-### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1038 行）
+### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1050 行）
 - `L4` — `struct AskBibleApp`
 - `L17` — `struct RootView`
 - `L69` — `func openSupportMail`

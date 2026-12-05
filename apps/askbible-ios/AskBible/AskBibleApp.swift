@@ -128,6 +128,8 @@ struct RootView: View {
     @State private var tab: ShellTab = .home
     /// 睡眠专辑放着时音乐页把按钮藏起来了，底栏一起藏（RN musicAutoHideChrome）
     @State private var musicChromeHidden = false
+    /// 网页章页纯读模式（D-305 / O-61）：底栏跟着淡出
+    @State private var readerPureHidden = false
     /// 首页闲置后连底栏一起淡出（Josh 2026-09-18：首页要全景，不要底色和文字压着）
     @State private var homeChromeHidden = false
     /// iPhone 首页正横着：观影模式，底栏、状态栏、Home 条都收起
@@ -513,6 +515,7 @@ struct RootView: View {
                     openVerseByKey(key, fromHome: false)
                 }
             }
+            .modifier(ReaderPureObserver(hidden: $readerPureHidden, tabKey: "\(tab)"))
             .onReceive(NotificationCenter.default.publisher(for: NSLocale.currentLocaleDidChangeNotification)) { _ in
                 deviceLocale = .device
                 if localeOverride == nil { AppLocale.current = deviceLocale }
@@ -662,8 +665,8 @@ struct RootView: View {
                 locale: appLocale,
                 dockActive: readDockActive || planDockActive || devotionalDockActive,
                 showTabBar: !(tab == .plan && planRoute != .play && !showSearch) && authRoute == nil && !(tab == .music && musicChromeHidden) && !homeLandscapeActive,
-                homeBarHidden: tab == .home && homeChromeHidden,
-                onWakeHomeChrome: { withAnimation(.easeInOut(duration: 0.3)) { homeChromeHidden = false } },
+                homeBarHidden: (tab == .home && homeChromeHidden) || (tab == .read && readerPureHidden),
+                onWakeHomeChrome: { withAnimation(.easeInOut(duration: 0.3)) { homeChromeHidden = false; readerPureHidden = false } },
                 onEnterPlan: openToday,
                 onReselectRead: {
                     if showSearch || showFavorites {
@@ -1027,5 +1030,21 @@ struct RootView: View {
                 onResumeReading: { tab = .read }
             )
         }
+    }
+}
+
+
+/// 网页章页纯读模式（D-305 / O-61）：收原生广播淡出底栏，切 Tab 复原
+private struct ReaderPureObserver: ViewModifier {
+    @Binding var hidden: Bool
+    let tabKey: String
+
+    func body(content: Content) -> some View {
+        content
+            .onReceive(NotificationCenter.default.publisher(for: .askBibleReaderChromeHidden)) { note in
+                let next = (note.userInfo?["hidden"] as? Bool) ?? false
+                withAnimation(.easeInOut(duration: 0.28)) { hidden = next }
+            }
+            .onChange(of: tabKey) { _, _ in hidden = false }
     }
 }

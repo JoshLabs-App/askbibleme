@@ -286,6 +286,10 @@ export function createWebFallbackBridge(
       return { ok: true, bookId: args.bookId, chapter: args.chapter };
     },
 
+    async "shell.setChromeHidden"(args) {
+      return { ok: true, hidden: args.hidden };
+    },
+
     async "shell.setTheme"(args) {
       try {
         localStorage.setItem(THEME_STORAGE_KEY, args.mode);

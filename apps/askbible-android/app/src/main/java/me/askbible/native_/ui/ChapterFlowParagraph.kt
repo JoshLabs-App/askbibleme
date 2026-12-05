@@ -351,4 +351,4 @@ fun hexColor(hex: String): Color {
  * 渲染端一律走这里，不要直接 hexColor() 当不透明底用。
  */
 fun verseHighlightFill(hex: String, dark: Boolean): Color =
-    hexColor(hex).copy(alpha = VerseHighlightRules.fillAlpha(hex, dark))
+    hexColor(VerseHighlightRules.displayHex(hex)).copy(alpha = VerseHighlightRules.fillAlpha(hex, dark))

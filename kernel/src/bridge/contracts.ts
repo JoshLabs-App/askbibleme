@@ -222,6 +222,11 @@ export interface AskBibleBridgeMethodMap {
     args: { bookId: string; chapter: number };
     result: { ok?: boolean; bookId: string; chapter: number };
   };
+  /** 章页纯读模式时让原生底栏淡出 / 回来（D-305 / O-61）。iOS / 安卓壳已实现。 */
+  "shell.setChromeHidden": {
+    args: { hidden: boolean };
+    result: { ok?: boolean; hidden: boolean };
+  };
   "shell.setTheme": {
     args: { mode: ThemeMode };
     result: { ok: boolean; resolved: "light" | "dark" };

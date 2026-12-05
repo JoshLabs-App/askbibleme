@@ -1,12 +1,15 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useCuvChapterAudioVoice } from "@/components/bible/CuvChapterAudioVoiceContext";
 import { ReadScripturePlaybackDock } from "@/components/bible/ReadScripturePlaybackDock";
 import { ScriptureDockNowPlaying } from "@/components/bible/ScriptureDockNowPlaying";
+import { ReadChapterCatalogQuickPicker } from "@/components/bible/ReadChapterCatalogQuickPicker";
+import { ScriptureDockSettingsPanel, useDockSettingsDirty } from "@/components/bible/ScriptureDockSettingsPanel";
+import { useDockCaptionPref } from "@/hooks/useDockCaptionPref";
+import { useShellScriptureNowPlaying } from "@/hooks/useShellScriptureNowPlaying";
 import { useReadBibleTranslationSettings } from "@/components/bible/ReadBibleTypographyProvider";
-import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
 import { fetchDefaultTranslationIdCached } from "@/lib/music/shell-playback-types";
 import { useReadChapterPageAudioAvailable } from "@/hooks/useReadChapterPageAudioAvailable";
@@ -18,7 +21,6 @@ import {
   resolveChapterPageScripturePlayTarget,
 } from "@/lib/read/resolve-chapter-page-scripture-play-target";
 import { shouldShowReadScriptureAudioDock } from "@/lib/read/read-scripture-dock-visibility";
-import { nextScripturePlaybackRate } from "@/lib/read/scripture-playback-rate-web";
 
 type Placement = "fixedShell" | "videoStage";
 
@@ -27,7 +29,6 @@ type Props = { placement: Placement };
 /** 读经章页播放坞 — 对齐 App `ReadScriptureAudioDockStrip`。 */
 export function ReadScriptureAudioDockStrip({ placement }: Props) {
   const pathname = usePathname() ?? "";
-  const { t } = useLocale();
   const { chapterAudioTranslationId } = useReadBibleTranslationSettings();
   const { effectiveVoiceId } = useCuvChapterAudioVoice();
   const readChapterAudioAvailable = useReadChapterPageAudioAvailable();
@@ -69,10 +70,6 @@ export function ReadScriptureAudioDockStrip({ placement }: Props) {
     currentSec,
     durationSec,
     seekRatio,
-    scripturePlaybackRate,
-    setScripturePlaybackRate,
-    scriptureAudioRepeatMode,
-    setScriptureAudioRepeatMode,
     playScriptureChapter,
     skipScriptureNext,
     skipScripturePrev,
@@ -123,32 +120,31 @@ export function ReadScriptureAudioDockStrip({ placement }: Props) {
     void skipScriptureNext();
   }, [skipScriptureNext]);
 
-  const onCycleRate = useCallback(() => {
-    setScripturePlaybackRate(nextScripturePlaybackRate(scripturePlaybackRate));
-  }, [scripturePlaybackRate, setScripturePlaybackRate]);
-
-  const onCycleLoop = useCallback(() => {
-    const next =
-      scriptureAudioRepeatMode === "off"
-        ? "chapter"
-        : scriptureAudioRepeatMode === "chapter"
-          ? "book"
-          : "off";
-    setScriptureAudioRepeatMode(next);
-  }, [scriptureAudioRepeatMode, setScriptureAudioRepeatMode]);
-
   const onPrev = useCallback(() => {
     void skipScripturePrev();
   }, [skipScripturePrev]);
 
-  if (placement !== "fixedShell" || !show) return null;
+  const [catalogOpen, setCatalogOpen] = useState(false);
+  const [captionOn] = useDockCaptionPref();
+  const dirty = useDockSettingsDirty();
+  const now = useShellScriptureNowPlaying({ translationId: chapterAudioTranslationId, needText: false });
+  const catalogBookId = (scriptureActive && now?.bookId) || routeBookId || "GEN";
+  const catalogChapter = (scriptureActive && now?.chapter) || routeChapter || 1;
 
-  const loopMode =
-    scriptureAudioRepeatMode === "chapter"
-      ? "chapter"
-      : scriptureAudioRepeatMode === "book"
-        ? "book"
-        : "off";
+  /** 地图等非章页：选章就地播，不离开当前页 */
+  const onPickOnMap = useCallback(
+    (bookId: string, chapter: number) => {
+      const target = resolveChapterPageScripturePlayTarget("", {
+        bookId,
+        chapter,
+        translationId: chapterAudioTranslationId,
+      });
+      if (target) void playScriptureChapter(target);
+    },
+    [chapterAudioTranslationId, playScriptureChapter],
+  );
+
+  if (placement !== "fixedShell" || !show) return null;
 
   return (
     <ReadScripturePlaybackDock
@@ -159,16 +155,23 @@ export function ReadScriptureAudioDockStrip({ placement }: Props) {
       currentSec={currentSec}
       durationSec={durationSec}
       seekRatio={seekRatio}
-      scripturePlaybackRate={scripturePlaybackRate}
-      loopMode={loopMode}
       onTogglePlay={onTogglePlay}
       onNext={onNext}
-      onRead={onPrev}
-      readIconName="skip-previous"
-      readAccessibilityLabel={t("pages.read.planPlayPrevChapter")}
-      onCycleRate={onCycleRate}
-      onCycleLoop={onCycleLoop}
-      header={scriptureActive ? <ScriptureDockNowPlaying caption={onMapRoute} /> : null}
+      onPrev={onPrev}
+      onOpenCatalog={() => setCatalogOpen(true)}
+      header={
+        <>
+          {scriptureActive ? <ScriptureDockNowPlaying caption={onMapRoute && captionOn} dirty={dirty} /> : null}
+          <ReadChapterCatalogQuickPicker
+            bookId={catalogBookId}
+            chapter={catalogChapter}
+            open={catalogOpen}
+            onOpenChange={setCatalogOpen}
+            onSelectChapter={onChapterPage ? undefined : onPickOnMap}
+            topSlot={<ScriptureDockSettingsPanel />}
+          />
+        </>
+      }
     />
   );
 }

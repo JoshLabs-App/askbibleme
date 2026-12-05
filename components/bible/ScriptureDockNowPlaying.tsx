@@ -10,7 +10,7 @@ import { scriptureBooks } from "@/lib/bible/scripture-books";
  * 统一播放坞顶行：「书卷 章 · 第 N 节」；地图页再多一行当前节经文字幕（点一下展开整节）。
  * 读经页正文已有跟读高亮，所以字幕只在 caption=true（地图）时出（D-320）。
  */
-export function ScriptureDockNowPlaying({ caption }: { caption: boolean }) {
+export function ScriptureDockNowPlaying({ caption, dirty = false }: { caption: boolean; dirty?: boolean }) {
   const { locale } = useLocale();
   const { chapterAudioTranslationId } = useReadBibleTranslationSettings();
   const now = useShellScriptureNowPlaying({ translationId: chapterAudioTranslationId, needText: caption });
@@ -27,6 +27,7 @@ export function ScriptureDockNowPlaying({ caption }: { caption: boolean }) {
       <p className="m-0 truncate text-[13px] font-semibold leading-snug text-[var(--ab-c-bark-800)]">
         {bookLabel} {now.chapter}
         <span className="font-medium text-[var(--ab-ink-secondary)]">{verseLabel}</span>
+        {dirty ? <span className="read-scripture-dock__dirty" aria-hidden /> : null}
       </p>
       {caption && now.verseText ? (
         <button

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
@@ -23,6 +24,8 @@ type Props = {
   initialMode?: "books" | "chapters";
   /** 传入时就地切换章节而不跳转离开当前页面（如地图读经页） */
   onSelectChapter?: (bookId: string, chapter: number) => void;
+  /** 抽屉顶部插槽（播放坞打开时放倍速 / 重复 / 地图字幕） */
+  topSlot?: ReactNode;
 };
 
 /** 宽屏三栏：旧约 | 新约 | 章次（与 iPad 横屏目录一致） */
@@ -66,6 +69,7 @@ export function ReadChapterCatalogQuickPicker({
   open,
   onOpenChange,
   onSelectChapter,
+  topSlot,
 }: Props) {
   const router = useRouter();
   const { t, locale } = useLocale();
@@ -231,6 +235,8 @@ export function ReadChapterCatalogQuickPicker({
           </h2>
           <span className="read-chapter-jump-header-spacer" aria-hidden />
         </header>
+
+        {topSlot}
 
         <div
           className={[

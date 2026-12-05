@@ -1964,3 +1964,8 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
 - 为什么：JOSHUA「地图页和读经页共用一个播放器……切换时不需要重新拉起」，加上准则 A+「多处共用同一个组件」。
 - 未完成：地图页是沉浸式（`html[data-app-immersive]` 会把整个外壳底栏连同播放坞一起隐藏），由嵌入的圣经世界自己画经文卡片和朗读。要在地图上看到这个坞，得跨仓去改圣经世界，见 HANDOFF。
 - **日期**：2026-12-05
+
+## D-321 播放坞方案 B 落地：左键开目录抽屉，抽屉顶部倍速 / 重复 / 地图字幕（2026-12-05）
+- 决定：JOSHUA 选 A 稿（三行紧凑）。网页读经坞（`ReadScriptureAudioDockStrip` → `ReadScripturePlaybackDock` 新参数 `onOpenCatalog` / `onPrev`）传输行改为「目录 | 上一章 · 播放 · 下一章」，坞上倍速、循环两格移走；左键打开共用目录 `ReadChapterCatalogQuickPicker`（新 `topSlot` 插槽），顶部放 `ScriptureDockSettingsPanel`：倍速分段（0.75/1.0/1.25/1.5/2）、重复分段（不重复/本章/本卷）、地图字幕开关（默认开，`hooks/useDockCaptionPref.ts`，localStorage）。任一项非默认时坞顶行亮小金点。地图等非章页在抽屉里选章就地播，不跳页。
+- 为什么：D-320 定的方案 B，准则 A+ 只复用现有坞和目录组件。计划播放页（`ReadPlanPlayClient`）与灵修仍用旧布局，未传 `onOpenCatalog`。
+- **日期**：2026-12-05

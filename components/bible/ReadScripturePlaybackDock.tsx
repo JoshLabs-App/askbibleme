@@ -43,6 +43,9 @@ type Props = {
   header?: ReactNode;
   readIconName?: "search" | "menu-book" | "skip-previous";
   readAccessibilityLabel?: string;
+  /** 方案 B：左键打开目录抽屉，中间 上一章 / 播放 / 下一章，倍速与循环收进抽屉 */
+  onOpenCatalog?: () => void;
+  onPrev?: () => void;
 };
 
 /**
@@ -70,6 +73,8 @@ export function ReadScripturePlaybackDock({
   readIconName = "menu-book",
   readAccessibilityLabel,
   header,
+  onOpenCatalog,
+  onPrev,
 }: Props) {
   const { locale, t } = useLocale();
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -125,6 +130,41 @@ export function ReadScripturePlaybackDock({
         : t("pages.read.planPlayRepeatOff");
 
   const repeatBadge = loopMode === "chapter" ? "1" : loopMode === "book" ? "B" : null;
+
+  const iconBtn =
+    "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--ab-ink)] outline-none transition active:scale-95 disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-amber-700/50";
+  const playButton = (
+    <button
+      type="button"
+      className={[
+        "read-scripture-dock__play inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-0 p-0 outline-none transition active:scale-[0.97] disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-amber-700/50",
+        playing
+          ? "read-scripture-dock__play--playing"
+          : "read-scripture-dock__play--paused",
+      ].join(" ")}
+      disabled={playLocked}
+      aria-label={
+        preparing
+          ? t("pages.read.chapterAudioPreparing")
+          : playing
+            ? t("pages.read.chapterAudioPause")
+            : t("pages.read.planPlayPlay")
+      }
+      aria-pressed={playing}
+      aria-busy={preparing || busy}
+      onClick={onTogglePlay}
+    >
+      {busy || preparing ? (
+        <span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-current border-r-transparent" aria-hidden />
+      ) : (
+        <ShellMaterialIcon
+          name={playing ? "pause" : "play-arrow"}
+          size={26}
+          color="currentColor"
+        />
+      )}
+    </button>
+  );
 
   return (
     <div
@@ -208,6 +248,23 @@ export function ReadScripturePlaybackDock({
       </div>
 
       {/* 传输行：独立悬浮胶囊内紧凑 5 键对称布局 */}
+      {onOpenCatalog ? (
+        <div className="mt-0.5 flex items-center justify-between px-0.5">
+          <button type="button" className={iconBtn} disabled={disabled} aria-label={t("pages.read.chapterJumpTitle")} onClick={onOpenCatalog}>
+            <ShellMaterialIcon name="menu-book" size={22} color="currentColor" />
+          </button>
+          <div className="flex items-center justify-center gap-6">
+            <button type="button" className={iconBtn} disabled={playLocked || !onPrev} aria-label={t("pages.read.planPlayPrevChapter")} onClick={onPrev}>
+              <ShellMaterialIcon name="skip-previous" size={28} color="currentColor" />
+            </button>
+            {playButton}
+            <button type="button" className={iconBtn} disabled={playLocked} aria-label={t("pages.read.planPlayNextChapter")} onClick={onNext}>
+              <ShellMaterialIcon name="skip-next" size={28} color="currentColor" />
+            </button>
+          </div>
+          <div className="h-10 w-10 shrink-0" aria-hidden />
+        </div>
+      ) : (
       <div className="mt-0.5 flex items-center justify-between px-0.5">
         {onRead ? (
           <button
@@ -238,36 +295,7 @@ export function ReadScripturePlaybackDock({
             <ScriptureSpeedRateIcon rate={scripturePlaybackRate} />
           </button> : <div className="h-10 w-12 shrink-0" aria-hidden />}
 
-          <button
-            type="button"
-            className={[
-              "read-scripture-dock__play inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-0 p-0 outline-none transition active:scale-[0.97] disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-amber-700/50",
-              playing
-                ? "read-scripture-dock__play--playing"
-                : "read-scripture-dock__play--paused",
-            ].join(" ")}
-            disabled={playLocked}
-            aria-label={
-              preparing
-                ? t("pages.read.chapterAudioPreparing")
-                : playing
-                  ? t("pages.read.chapterAudioPause")
-                  : t("pages.read.planPlayPlay")
-            }
-            aria-pressed={playing}
-            aria-busy={preparing || busy}
-            onClick={onTogglePlay}
-          >
-            {busy || preparing ? (
-              <span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-current border-r-transparent" aria-hidden />
-            ) : (
-              <ShellMaterialIcon
-                name={playing ? "pause" : "play-arrow"}
-                size={26}
-                color="currentColor"
-              />
-            )}
-          </button>
+          {playButton}
 
           {onCycleLoop ? <button
             type="button"
@@ -295,6 +323,7 @@ export function ReadScripturePlaybackDock({
           <ShellMaterialIcon name="skip-next" size={28} color="currentColor" />
         </button>
       </div>
+      )}
     </div>
   );
 }

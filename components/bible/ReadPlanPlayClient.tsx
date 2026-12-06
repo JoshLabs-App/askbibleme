@@ -15,7 +15,7 @@ import {
 } from "@/lib/devotional/solid-joys";
 import { ReadNtDeepRepeatStagesBelowToday } from "@/components/bible/ReadNtDeepRepeatStagesBelowToday";
 import { ReadPlanPlayMonthCalendar } from "@/components/bible/ReadPlanPlayMonthCalendar";
-import { ReadScripturePlaybackDock } from "@/components/bible/ReadScripturePlaybackDock";
+import { setScriptureDockOverride } from "@/lib/read/scripture-dock-override";
 import { useCuvChapterAudioVoice } from "@/components/bible/CuvChapterAudioVoiceContext";
 import { useReadBibleTranslationSettings } from "@/components/bible/ReadBibleTypographyProvider";
 import { useLocale } from "@/components/i18n/LocaleProvider";
@@ -93,7 +93,6 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
 
 
   const [cursor, setCursor] = useState(0);
-  const [catalogOpen, setCatalogOpen] = useState(false);
   const resumeStartSecRef = useRef(0);
   const [starting, setStarting] = useState(false);
   const [viewAhead, setViewAhead] = useState(0);
@@ -478,6 +477,43 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
   const hasQueue = queue.length > 0;
 
   const activeDevotionalMd = devotionalKeyFromAudioSrc(effectiveSrc);
+  /** 经文播放交给全站唯一的播放坞（准则 A+）：本页只提供计划队列的 播放 / 上一 / 下一 / 目录 */
+  const cursorItem = queue[cursor] ?? null;
+  const onSelectCatalogChapter = useCallback(
+    (bookId: string, chapter: number) => {
+      const i = queue.findIndex((q) => q.bookId === bookId && q.chapter === chapter);
+      if (i >= 0) {
+        void playAtIndex(i);
+        return;
+      }
+      void playScriptureChapter({
+        bookId,
+        chapter,
+        bookName: getScriptureBookDisplayName(bookId, locale),
+        translationId: chapterAudioTranslationId,
+      });
+    },
+    [chapterAudioTranslationId, locale, playAtIndex, playScriptureChapter, queue],
+  );
+  useEffect(() => {
+    if (activeDevotionalMd || !hasQueue) {
+      setScriptureDockOverride(null);
+      return;
+    }
+    setScriptureDockOverride({
+      busy,
+      playing: isScripturePlaying,
+      preparing: isPreparing,
+      onTogglePlay: () => void onTogglePlay(),
+      onNext: () => void onNext(),
+      onPrev: () => void onPrev(),
+      catalog: cursorItem
+        ? { bookId: cursorItem.bookId, chapter: cursorItem.chapter, onSelectChapter: onSelectCatalogChapter }
+        : null,
+    });
+  }, [activeDevotionalMd, busy, cursorItem, hasQueue, isPreparing, isScripturePlaying, onNext, onPrev, onSelectCatalogChapter, onTogglePlay]);
+  useEffect(() => () => setScriptureDockOverride(null), []);
+
 
   if (devotionalCatalogMd) {
     return (
@@ -728,52 +764,13 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
         ) : null}
       </div>
 
-      <PlanPlayPinnedBottomDock active={Boolean(activeDevotionalMd) || hasQueue}>
+      <PlanPlayPinnedBottomDock active={Boolean(activeDevotionalMd)}>
         {activeDevotionalMd ? (
           <ReadDevotionalPlaybackDock
             md={activeDevotionalMd}
             onOpen={openDevotionalCatalog}
           />
-        ) : (
-          <ReadScripturePlaybackDock
-            visible={hasQueue}
-            busy={busy}
-            disabled={!hasQueue}
-            playing={isScripturePlaying}
-            preparing={isPreparing}
-            currentSec={currentSec}
-            durationSec={durationSec}
-            seekRatio={seekRatio}
-            onTogglePlay={() => void onTogglePlay()}
-            onNext={() => void onNext()}
-            onPrev={() => void onPrev()}
-            onOpenCatalog={() => setCatalogOpen(true)}
-            trailing={<ScriptureDockSettingsButton />}
-            header={
-              queue[cursor] ? (
-                <ReadChapterCatalogQuickPicker
-                  bookId={queue[cursor].bookId}
-                  chapter={queue[cursor].chapter}
-                  open={catalogOpen}
-                  onOpenChange={setCatalogOpen}
-                  onSelectChapter={(bookId, chapter) => {
-                    const i = queue.findIndex((q) => q.bookId === bookId && q.chapter === chapter);
-                    if (i >= 0) {
-                      void playAtIndex(i);
-                      return;
-                    }
-                    void playScriptureChapter({
-                      bookId,
-                      chapter,
-                      bookName: getScriptureBookDisplayName(bookId, locale),
-                      translationId: chapterAudioTranslationId,
-                    });
-                  }}
-                />
-              ) : null
-            }
-          />
-        )}
+        ) : null}
       </PlanPlayPinnedBottomDock>
     </div>
   );

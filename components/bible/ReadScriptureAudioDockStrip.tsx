@@ -19,6 +19,7 @@ import {
   parseReadChapterPathname,
   resolveChapterPageScripturePlayTarget,
 } from "@/lib/read/resolve-chapter-page-scripture-play-target";
+import { useScriptureDockOverride } from "@/lib/read/scripture-dock-override";
 import { shouldShowReadScriptureAudioDock } from "@/lib/read/read-scripture-dock-visibility";
 
 type Placement = "fixedShell" | "videoStage";
@@ -140,30 +141,35 @@ export function ReadScriptureAudioDockStrip({ placement }: Props) {
     [chapterAudioTranslationId, playScriptureChapter],
   );
 
-  if (placement !== "fixedShell" || !show) return null;
+  /** 计划播放页等接管：用页面的队列逻辑，坞还是这一个 */
+  const override = useScriptureDockOverride();
+  if (placement !== "fixedShell" || (!show && !override)) return null;
+  const pickBookId = override?.catalog && !scriptureActive ? override.catalog.bookId : catalogBookId;
+  const pickChapter = override?.catalog && !scriptureActive ? override.catalog.chapter : catalogChapter;
+  const pickSelect = override?.catalog ? override.catalog.onSelectChapter : onChapterPage ? undefined : onPickOnMap;
 
   return (
     <ReadScripturePlaybackDock
       visible
-      busy={preparing}
-      playing={playing && scriptureActive}
-      preparing={preparing}
+      busy={override ? override.busy : preparing}
+      playing={override ? override.playing : playing && scriptureActive}
+      preparing={override ? override.preparing : preparing}
       currentSec={currentSec}
       durationSec={durationSec}
       seekRatio={seekRatio}
-      onTogglePlay={onTogglePlay}
-      onNext={onNext}
-      onPrev={onPrev}
+      onTogglePlay={override ? override.onTogglePlay : onTogglePlay}
+      onNext={override ? override.onNext : onNext}
+      onPrev={override ? override.onPrev : onPrev}
       onOpenCatalog={() => setCatalogOpen(true)}
       header={
         <>
           {scriptureActive ? <ScriptureDockNowPlaying dirty={dirty} /> : null}
           <ReadChapterCatalogQuickPicker
-            bookId={catalogBookId}
-            chapter={catalogChapter}
+            bookId={pickBookId}
+            chapter={pickChapter}
             open={catalogOpen}
             onOpenChange={setCatalogOpen}
-            onSelectChapter={onChapterPage ? undefined : onPickOnMap}
+            onSelectChapter={pickSelect}
           />
         </>
       }

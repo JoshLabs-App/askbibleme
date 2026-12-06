@@ -5,6 +5,11 @@
 
 ## 待决
 
+### O-63 AskBible 地图与 SeeBible App 读经页是同一个页面，要不要拆（2026-12-06）
+- 现状：AskBible 地图调用的是 kd.askbible.me 的 `SeamlessAtlasView`，与 SeeBible App 读经页同一份代码；靠网址参数 `embed=1&seamless=1&hud=0` 和 `askbible:*` 消息切换成「被 AskBible 调用」模式。本轮改的 `useShellPlayer` 只在收到 AskBible 的消息时生效，SeeBible App 自己不会发这条消息，所以不受影响。
+- 影响：以后给 AskBible 改地图，如果没走 embed 开关，会连带改到 SeeBible App 的读经页。
+- 需要 JOSHUA 决定：拆成两个页，还是留一个页加硬边界。推荐留一个页加硬边界：凡 AskBible 专用的行为一律只在 embed 模式或收到 askbible 消息时生效，再在圣经世界加一条门禁测试，验证非 embed 模式不受影响。拆成两份会让两边的地图逐渐分叉，违反准则 A+。
+
 - **O-62 iOS 新播放坞先不提审（2026-12-05，JOSHUA「先不提交」）**
   - 现状：iOS `PlaybackDock.swift` 已按 D-322 改成「目录 | 上一 · 播放 · 下一 | 调节」，编译通过，未提审、未在模拟器实点。
   - 影响：iPhone 用户仍是旧坞（左上一章、坞上倍速 / 循环）；网页与安卓 1.0.88 已是新坞，三端暂不一致。

@@ -7,7 +7,6 @@ import { ReadScripturePlaybackDock } from "@/components/bible/ReadScripturePlayb
 import { ScriptureDockNowPlaying } from "@/components/bible/ScriptureDockNowPlaying";
 import { ReadChapterCatalogQuickPicker } from "@/components/bible/ReadChapterCatalogQuickPicker";
 import { ScriptureDockSettingsButton, useDockSettingsDirty } from "@/components/bible/ScriptureDockSettingsPanel";
-import { useDockCaptionPref } from "@/hooks/useDockCaptionPref";
 import { useShellScriptureNowPlaying } from "@/hooks/useShellScriptureNowPlaying";
 import { useReadBibleTranslationSettings } from "@/components/bible/ReadBibleTypographyProvider";
 import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
@@ -34,8 +33,6 @@ export function ReadScriptureAudioDockStrip({ placement }: Props) {
   const readChapterAudioAvailable = useReadChapterPageAudioAvailable();
   const chapterRoute = parseReadChapterPathname(pathname);
   const onChapterPage = chapterRoute !== null;
-  /** 地图页（/panorama、/journey）：播放坞多一行经文字幕（D-320） */
-  const onMapRoute = /^\/(panorama|journey)(\/|$)/.test(pathname.replace(/^\/(zh-TW|en)(?=\/)/, ""));
   const routeBookId = chapterRoute?.bookId ?? "";
   const routeChapter = chapterRoute?.chapter ?? 0;
 
@@ -125,7 +122,6 @@ export function ReadScriptureAudioDockStrip({ placement }: Props) {
   }, [skipScripturePrev]);
 
   const [catalogOpen, setCatalogOpen] = useState(false);
-  const [captionOn] = useDockCaptionPref();
   const dirty = useDockSettingsDirty();
   const now = useShellScriptureNowPlaying({ translationId: chapterAudioTranslationId, needText: false });
   const catalogBookId = (scriptureActive && now?.bookId) || routeBookId || "GEN";
@@ -161,7 +157,7 @@ export function ReadScriptureAudioDockStrip({ placement }: Props) {
       onOpenCatalog={() => setCatalogOpen(true)}
       header={
         <>
-          {scriptureActive ? <ScriptureDockNowPlaying caption={onMapRoute && captionOn} dirty={dirty} /> : null}
+          {scriptureActive ? <ScriptureDockNowPlaying dirty={dirty} /> : null}
           <ReadChapterCatalogQuickPicker
             bookId={catalogBookId}
             chapter={catalogChapter}

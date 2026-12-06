@@ -1,4 +1,1 @@
-• Google sign-in on Android returns to the app more reliably after authorization
-• Verse bookmarks and account sync are more stable
-• Music repeat-one and playback controls work more accurately
-• Reading and Explore screens feel more consistent
+One player across the app: switching between Today, Reading and Map keeps playback going; the map follows the chapter being played.

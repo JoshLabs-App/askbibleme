@@ -246,6 +246,8 @@ class MapAtlasBridge(
 fun MapAtlasWebView(
     bookId: String,
     chapter: Int,
+    /** App 的统一播放坞正在播这一章：地图藏起自带经文卡片 / 朗读，让位给坞（D-320） */
+    shellPlaying: Boolean = false,
     locale: AppLocale = AppLocale.current,
     theme: Parchment = LocalParchment.current,
     authStore: MemberAuthStore? = null,
@@ -389,6 +391,22 @@ fun MapAtlasWebView(
 
     LaunchedEffect(authSessionJson) {
         webViewRef?.let { injectBridgeAndSafeArea(it) }
+    }
+
+    // 地图常驻时跟随播放坞换章（与网页 KandaoMapStage 同一条 askbible:navigate 消息，D-320）
+    val navBook = USFM_TO_KANDAO_ID[bookId.trim().uppercase()] ?: bookId.trim().uppercase()
+    LaunchedEffect(navBook, chapter, pageVisible) {
+        val wv = webViewRef ?: return@LaunchedEffect
+        if (!pageVisible || navBook.isEmpty()) return@LaunchedEffect
+        val js = "window.dispatchEvent(new MessageEvent('message',{origin:'https://askbible.me',data:{type:'askbible:navigate',bookId:'$navBook',chapter:${maxOf(1, chapter)}}}));"
+        wv.evaluateJavascript(js, null)
+    }
+    LaunchedEffect(navBook, chapter, pageVisible, shellPlaying) {
+        val wv = webViewRef ?: return@LaunchedEffect
+        if (!pageVisible) return@LaunchedEffect
+        val data = if (shellPlaying) "{type:'askbible:shell-player',active:true,bookId:'$navBook',chapter:${maxOf(1, chapter)},verse:null}"
+            else "{type:'askbible:shell-player',active:false}"
+        wv.evaluateJavascript("window.dispatchEvent(new MessageEvent('message',{origin:'https://askbible.me',data:$data}));", null)
     }
 
     LaunchedEffect(webViewRef, reloadNonce) {

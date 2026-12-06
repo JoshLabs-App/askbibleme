@@ -350,6 +350,8 @@ private fun RootScreen() {
     var planFlowListen by remember { mutableStateOf(false) }
     // 播放页在听的章（章页没开时的音源目标）
     var listenBook by remember { mutableStateOf<BookRef?>(null) }
+    /** 播放坞里真正载入的那一章（地图跟它走，D-320）；章页开着别的章、计划页在播时两者可能不同 */
+    var dockAudioPos by remember { mutableStateOf<Pair<String, Int>?>(null) }
     var listenChapter by remember { mutableIntStateOf(1) }
     // 章页是从计划页开的：返回回计划 Tab、不停播
     var chapterFromPlan by remember { mutableStateOf(false) }
@@ -445,6 +447,7 @@ private fun RootScreen() {
      */
     fun loadChapterAudioNow(b: BookRef?, ch: Int, tr: ScriptureTranslation = translation, autoPlay: Boolean) {
         listenTarget.value = b?.let { it.id to ch }
+        if (b != null) dockAudioPos = b.id to ch
         resolveAudioJob.value?.cancel()
         resolveAudioJob.value = null
         if (b == null) return
@@ -781,7 +784,11 @@ private fun RootScreen() {
     val onReadTab = tab == ShellTab.READ
     // 搜索 / 收藏页盖在上面时藏坞（RN 非章页只在播放中才出坞）
     // 章页照常；目录页只在播放中才出坞（计划页点播后切到圣经页也能控制）
-    val showDock = onReadTab && (!(showSearch || showFavorites) || audio.isPlaying) && (book != null || (audio.isPlaying && targetBook != null))
+    // 正在播经时，首页 / 地图 / 探索也出同一个坞（与网页一致，D-320）
+    val scripturePlayingElsewhere = audio.isPlaying && targetBook != null &&
+        (tab == ShellTab.HOME || tab == ShellTab.MAP || tab == ShellTab.EXPLORE) && !showSearch
+    val showDock = scripturePlayingElsewhere ||
+        (onReadTab && (!(showSearch || showFavorites) || audio.isPlaying) && (book != null || (audio.isPlaying && targetBook != null)))
 
     // 播放页（RN ReadPlanPlayScreen：本页队列 vs 全局播放池，谁在播就跟谁的游标）
     val planContentAhead = PlanPlay.contentAhead(planViewAhead, plans.prefs.ahead)
@@ -918,11 +925,13 @@ private fun RootScreen() {
                     onSleepTimer = { showSleepSheet = true },
                 )
                 ShellTab.MAP -> {
-                    val mapBookId = openedBook?.id ?: activity.lastPosition?.bookId ?: "GEN"
-                    val mapChap = if (openedBook != null) chapter else (activity.lastPosition?.chapter ?: 1)
+                    // 地图跟随播放坞里的经文（播放 / 暂停都跟，D-320）；没有经文时跟阅读位置
+                    val mapBookId = dockAudioPos?.first ?: openedBook?.id ?: activity.lastPosition?.bookId ?: "GEN"
+                    val mapChap = dockAudioPos?.second ?: if (openedBook != null) chapter else (activity.lastPosition?.chapter ?: 1)
                     MapAtlasWebView(
                         bookId = mapBookId,
                         chapter = mapChap,
+                        shellPlaying = audio.isPlaying && dockAudioPos != null,
                         locale = appLocale,
                         authStore = auth,
                         onNarrationStateChanged = { playing ->
@@ -1032,32 +1041,27 @@ private fun RootScreen() {
                 if (kotlin.math.abs(dp - chromeBottomDp) >= 1) chromeBottomDp = dp
             }) {
         Column(Modifier.fillMaxWidth()) {
-            if (showDock) {
-                PlaybackDock(
-                    audio = audio,
-                    available = audioUrl != null,
-                    onSkipNext = skipNext,
-                    onSkipPrev = skipPrev,
-                    // D-322：左键开目录（与点底栏「读经」同一个书卷 / 章选择）
-                    onOpenCatalog = { openedBook?.let { pickingBook = it; pickerShowBooks = true } },
-                )
-                // RN shellTabBarStyles.wrap.gap：坞与 Tab 行之间 6
-                Spacer(Modifier.height(ShellMetrics.tabBarDockGap.dp))
-            } else if (showDevotionalDock) {
+            if (showDevotionalDock) {
                 DevotionalDock(devotional, me.askbible.native_.ui.LocalParchment.current,
                                onOpen = { devotional.currentKey?.let { md -> devotionalDate = me.askbible.native_.data.SolidJoys.dateForKey(md) }; planRoute = "devotional" })
                 Spacer(Modifier.height(ShellMetrics.tabBarDockGap.dp))
-            } else if (showPlanDock) {
-                // 播放页的坞：左键是上一章（D-287）；播放键没建池时从选中章起播
+            } else if (showDock || showPlanDock) {
+                // 全 App 一个播放坞（D-320，与网页同一逻辑）：同一个调用点，切页面不重建；
+                // 计划播放页只把 上一 / 下一 / 播放 换成计划队列的动作（D-287：播放键没建池时从选中章起播）
+                val planMode = showPlanDock
                 PlaybackDock(
                     audio = audio,
-                    available = planActiveAudioAvailable,
-                    onSkipNext = { planNext() },
-                    onSkipPrev = { planPrev() },
-                    onToggle = { planTogglePlay() },
-                    // D-322：计划页左键开目录 → 去读经页的书卷 / 章选择
-                    onOpenCatalog = { tab = ShellTab.READ; pickingBook = openedBook; pickerShowBooks = true },
+                    available = if (planMode) planActiveAudioAvailable else audioUrl != null || audio.isPlaying,
+                    onSkipNext = { if (planMode) planNext() else skipNext() },
+                    onSkipPrev = { if (planMode) planPrev() else skipPrev() },
+                    onToggle = if (planMode) ({ planTogglePlay() }) else null,
+                    // D-322：左键开目录（与点底栏「读经」同一个书卷 / 章选择）
+                    onOpenCatalog = {
+                        if (tab != ShellTab.READ) tab = ShellTab.READ
+                        (openedBook ?: targetBook)?.let { pickingBook = it; pickerShowBooks = true }
+                    },
                 )
+                // RN shellTabBarStyles.wrap.gap：坞与 Tab 行之间 6
                 Spacer(Modifier.height(ShellMetrics.tabBarDockGap.dp))
             }
             // 首页闲置收起时底栏淡出（D-28）；淡出期间点那一带只是把界面叫回来，不切 Tab

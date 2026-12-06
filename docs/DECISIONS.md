@@ -1961,6 +1961,7 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
 ## D-320 全 App 一个播放坞：地图与读经共用，顶行显示「书卷 章 · 第 N 节」，地图多一行字幕（2026-12-05）
 - 调整（2026-12-06，JOSHUA「经文的展示不要放一起，经文在地图的上端」）：播放坞各页面完全同一个样子，不再在地图里多一行字幕；字幕改为地图顶部独立浮层 `ScriptureMapCaption`（开关仍是坞设置里的「字幕」）。地图始终跟随播放坞里的当前章（播放 / 暂停都跟），回到地图重新对齐。
 - 再调整（2026-12-06，JOSHUA「需要全站统一的一个」）：今日读经（计划播放页）不再自己画坞，改为通过 `lib/read/scripture-dock-override.ts` 把计划队列的 播放 / 上一 / 下一 / 目录 交给外壳那一个 `ReadScriptureAudioDockStrip`；灵修坞不变。实测计划页 → 章页 → 地图同一个坞节点、播放不中断。
+- 原生同一逻辑（2026-12-06，JOSHUA「同一个逻辑的」）：安卓 / iOS 读经坞与计划坞合并为同一个调用点（计划页只换按钮动作）；安卓正在播经时首页 / 地图 / 探索也出坞，地图跟随「坞里真正载入的那一章」(`dockAudioPos`)，并向地图注入与网页同一条 `askbible:navigate` / `askbible:shell-player` 消息。SeeBible（圣经世界）`useShellPlayer` 不再要求有父页，App 顶层 WebView 也能收到，地图自带经文卡片 / 朗读让位给 AskBible 的坞。跨仓不共用组件文件（Preact vs React），以消息协议为单一来源。安卓 1.0.89；iOS 仅改代码，按 O-62 暂不提审。
 - 决定：播放器只有壳层一个（`MusicShellPlayback`），播放坞 UI 只留 `ReadScripturePlaybackDock`（奶油色，对齐原生 PlaybackDock）。删掉旧的深色小条 `ScriptureAudioDockStrip`；读经页之外只要在播经就显示同一个坞。坞顶行 `ScriptureDockNowPlaying` 显示书卷章节和当前节，地图路由（/panorama、/journey）再多一行当前节经文字幕，点一下展开整节。
 - JOSHUA 定的后续：方案 B（单行 + 上一章 / 暂停 / 下一章）；速度和重复收进共用目录抽屉顶部；调过非默认设置时标题旁亮小金点；字幕可在抽屉里关，默认开。
 - 为什么：JOSHUA「地图页和读经页共用一个播放器……切换时不需要重新拉起」，加上准则 A+「多处共用同一个组件」。

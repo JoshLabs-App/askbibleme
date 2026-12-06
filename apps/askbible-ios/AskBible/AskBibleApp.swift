@@ -694,24 +694,18 @@ struct RootView: View {
                             tab = .plan
                         }
                     )
-                } else if readDockActive {
+                } else if readDockActive || planDockActive {
+                    // 全 App 一个播放坞（D-320，与网页同一逻辑）：同一个调用点，切页面不重建；计划页只换按钮动作
+                    let planMode = planDockActive
                     PlaybackDock(
                         audio: audio,
-                        available: audioURL != nil,
-                        onSkipNext: skipToNextChapter,
-                        onSkipPrev: skipToPrevChapter,
+                        available: planMode ? planActiveAudioAvailable : audioURL != nil,
+                        onSkipNext: { if planMode { planNext() } else { skipToNextChapter() } },
+                        onSkipPrev: { if planMode { planPrev() } else { skipToPrevChapter() } },
+                        onToggle: planMode ? planTogglePlay : nil,
                         // D-322：左键开目录（与再点底栏「读经」同一个书卷 / 章选择）
-                        onOpenCatalog: { if let opened = openedChapter { pickerStartInBooks = true; openedBook = opened.book } }
-                    )
-                } else if planDockActive {
-                    PlaybackDock(
-                        audio: audio,
-                        available: planActiveAudioAvailable,
-                        onSkipNext: planNext,
-                        onSkipPrev: planPrev,
-                        onToggle: planTogglePlay,
                         onOpenCatalog: {
-                            tab = .read
+                            if tab != .read { tab = .read }
                             if let opened = openedChapter { pickerStartInBooks = true; openedBook = opened.book }
                         }
                     )

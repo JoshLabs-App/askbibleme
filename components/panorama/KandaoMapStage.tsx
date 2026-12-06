@@ -124,10 +124,14 @@ export const KandaoMapStage = memo(function KandaoMapStage({
 }: Props) {
   const { locale } = useLocale();
   const router = useRouter();
-  const [fallbackPos, setFallbackPos] = useState<{ bookId: string; chapter: number }>({
-    bookId: bookId || "GEN",
-    chapter: chapter ?? 1,
-  });
+  /** 正在播经时（例如在今日读经开播后切回地图），地图开在正在播的那一章，不回到上次停留的章 */
+  const shellNowEarly = useShellScriptureNowPlaying({ translationId: "", needText: false });
+  const shellPlayingPos =
+    useMusicShellPlayback().playing && shellNowEarly ? { bookId: shellNowEarly.bookId, chapter: shellNowEarly.chapter } : null;
+  const [fallbackPos, setFallbackPos] = useState<{ bookId: string; chapter: number }>(
+    () => shellPlayingPos ?? { bookId: bookId || "GEN", chapter: chapter ?? 1 },
+  );
+  const shellPlayingAtMountRef = useRef(shellPlayingPos !== null);
   const [frameState, setFrameState] = useState<"loading" | "ready" | "offline">("loading");
   const [reloadKey, setReloadKey] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
@@ -141,6 +145,10 @@ export const KandaoMapStage = memo(function KandaoMapStage({
   const lastNavigatedRef = useRef<string>("");
 
   useEffect(() => {
+    if (shellPlayingAtMountRef.current) {
+      shellPlayingAtMountRef.current = false;
+      return;
+    }
     if (bookId) {
       setFallbackPos({ bookId, chapter: chapter ?? 1 });
       return;
@@ -279,11 +287,15 @@ export const KandaoMapStage = memo(function KandaoMapStage({
     const win = iframeRef.current?.contentWindow;
     if (!win) return;
     const domain = target.embedUrl.startsWith("https://") ? new URL(target.embedUrl).origin : "https://kd.askbible.me";
+    let retryTimer: number | undefined;
     if (shellKandaoId && shellChapter) {
       const navKey = `${shellKandaoId}|${shellChapter}`;
       if (lastNavigatedRef.current !== navKey) {
         lastNavigatedRef.current = navKey;
-        win.postMessage({ type: "askbible:navigate", bookId: shellKandaoId, chapter: shellChapter }, domain);
+        const msg = { type: "askbible:navigate", bookId: shellKandaoId, chapter: shellChapter };
+        win.postMessage(msg, domain);
+        // 地图刚加载完时可能还没挂上消息监听，过一会儿再发一次（同章重复跳转无副作用）
+        retryTimer = window.setTimeout(() => win.postMessage(msg, domain), 1200);
       }
     }
     win.postMessage(
@@ -296,6 +308,7 @@ export const KandaoMapStage = memo(function KandaoMapStage({
       },
       domain,
     );
+    return () => window.clearTimeout(retryTimer);
   }, [frameState, shellKandaoId, shellChapter, shellVerse, target.embedUrl]);
 
   useEffect(() => {
@@ -359,7 +372,7 @@ export const KandaoMapStage = memo(function KandaoMapStage({
       return;
     }
     iframeRef.current = earlyFrame;
-    lastNavigatedRef.current = "GEN|1";
+    lastNavigatedRef.current = "GEN|1"; // 冷开 iframe 停在创世记；下面的外壳同步会再跳到正在播的章
     // 先起的 iframe 在 body 层：放到外壳下面，外壳在地图页的背景层透明、只留底栏可点
     earlyFrame.style.zIndex = "0";
     const css = document.createElement("style");

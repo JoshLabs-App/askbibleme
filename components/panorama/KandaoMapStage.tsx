@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
 import { useShellScriptureNowPlaying } from "@/hooks/useShellScriptureNowPlaying";
@@ -124,10 +124,13 @@ export const KandaoMapStage = memo(function KandaoMapStage({
 }: Props) {
   const { locale } = useLocale();
   const router = useRouter();
+  /** 每次回到地图页都重新对齐当前读经章（地图页常驻不卸载，地图内自己点过别的章也要拉回来） */
+  const pathname = usePathname() ?? "";
+  const onMapPath = /^\/(?:(?:zh-TW|en)\/)?(panorama|journey)(\/|$)/.test(pathname);
   /** 正在播经时（例如在今日读经开播后切回地图），地图开在正在播的那一章，不回到上次停留的章 */
   const shellNowEarly = useShellScriptureNowPlaying({ translationId: "", needText: false });
   const shellPlayingPos =
-    useMusicShellPlayback().playing && shellNowEarly ? { bookId: shellNowEarly.bookId, chapter: shellNowEarly.chapter } : null;
+    shellNowEarly ? { bookId: shellNowEarly.bookId, chapter: shellNowEarly.chapter } : null;
   const [fallbackPos, setFallbackPos] = useState<{ bookId: string; chapter: number }>(
     () => shellPlayingPos ?? { bookId: bookId || "GEN", chapter: chapter ?? 1 },
   );
@@ -277,22 +280,34 @@ export const KandaoMapStage = memo(function KandaoMapStage({
    * 外壳换章时地图跟着换章。
    */
   const shellNow = useShellScriptureNowPlaying({ translationId: "", needText: false });
+  const shellNowRef = useRef(shellNow);
+  shellNowRef.current = shellNow;
   const shellActive = shell.playing && shellNow !== null;
-  const shellBook = shellActive ? resolveKandaoTarget(shellNow.bookId, shellNow.chapter, locale, refSource).book : null;
-  const shellKandaoId = shellActive ? shellBook?.kandaoId || shellNow.bookId : null;
-  const shellChapter = shellActive ? shellNow.chapter : null;
+  /** 跳章跟随播放坞里的经文（播放或暂停都跟）；隐藏地图自带播放条只在真正播放时 */
+  const navBook = shellNow ? resolveKandaoTarget(shellNow.bookId, shellNow.chapter, locale, refSource).book : null;
+  const navKandaoId = shellNow ? navBook?.kandaoId || shellNow.bookId : null;
+  const navChapter = shellNow ? shellNow.chapter : null;
+  const shellKandaoId = shellActive ? navKandaoId : null;
+  const shellChapter = shellActive ? navChapter : null;
   const shellVerse = shellActive ? shellNow.verse : null;
   useEffect(() => {
-    if (frameState !== "ready") return;
+    if (!onMapPath) return;
+    lastNavigatedRef.current = "";
+    if (shellNowRef.current || bookId) return;
+    const last = readLastReadPosition();
+    if (last) setFallbackPos({ bookId: last.bookId, chapter: last.chapter });
+  }, [onMapPath, bookId]);
+  useEffect(() => {
+    if (frameState !== "ready" || !onMapPath) return;
     const win = iframeRef.current?.contentWindow;
     if (!win) return;
     const domain = target.embedUrl.startsWith("https://") ? new URL(target.embedUrl).origin : "https://kd.askbible.me";
     let retryTimer: number | undefined;
-    if (shellKandaoId && shellChapter) {
-      const navKey = `${shellKandaoId}|${shellChapter}`;
+    if (navKandaoId && navChapter) {
+      const navKey = `${navKandaoId}|${navChapter}`;
       if (lastNavigatedRef.current !== navKey) {
         lastNavigatedRef.current = navKey;
-        const msg = { type: "askbible:navigate", bookId: shellKandaoId, chapter: shellChapter };
+        const msg = { type: "askbible:navigate", bookId: navKandaoId, chapter: navChapter };
         win.postMessage(msg, domain);
         // 地图刚加载完时可能还没挂上消息监听，过一会儿再发一次（同章重复跳转无副作用）
         retryTimer = window.setTimeout(() => win.postMessage(msg, domain), 1200);
@@ -309,7 +324,7 @@ export const KandaoMapStage = memo(function KandaoMapStage({
       domain,
     );
     return () => window.clearTimeout(retryTimer);
-  }, [frameState, shellKandaoId, shellChapter, shellVerse, target.embedUrl]);
+  }, [frameState, onMapPath, navKandaoId, navChapter, shellKandaoId, shellChapter, shellVerse, target.embedUrl]);
 
   useEffect(() => {
     const onMessage = (ev: MessageEvent) => {

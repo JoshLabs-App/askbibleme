@@ -19,6 +19,12 @@
   transform: translateX(-50%);
 }
 
+/* App 里原生播放坞 + 底栏高度会变（有音频时多出播放坞）：按 App 实测推来的令牌避让，
+   否则搜索条被压在原生播放坞后面露出一角（JOSHUA 2026-12-05 截图） */
+html[data-native-shell="1"] .read-home-search-float {
+  bottom: calc(var(--ab-native-chrome-clear) + 0.5rem);
+}
+
 .read-home-search-half {
   display: flex;
   flex-shrink: 0;

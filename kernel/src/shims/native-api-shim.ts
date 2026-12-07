@@ -17,6 +17,9 @@ const STATIC_API_MAP: Record<string, string> = {
 };
 
 const REMOTE_ORIGIN = "https://askbible.me";
+declare const __ASKBIBLE_BUNDLE_ID__: string | undefined;
+const API_STATIC_REV =
+  typeof __ASKBIBLE_BUNDLE_ID__ === "string" ? __ASKBIBLE_BUNDLE_ID__ : "";
 let installed = false;
 
 export function installKernelRuntimePatches(): void {
@@ -60,10 +63,11 @@ export function installKernelRuntimePatches(): void {
     // 2. Static JSON API map
     const mappedStatic = STATIC_API_MAP[pathname];
     if (mappedStatic && (!init?.method || init.method.toUpperCase() === "GET")) {
+      const revQuery = API_STATIC_REV ? `?v=${encodeURIComponent(API_STATIC_REV)}` : "";
       if (native && mappedStatic.startsWith("/data/")) {
-        return rawFetch(`${REMOTE_ORIGIN}${mappedStatic}`, init);
+        return rawFetch(`${REMOTE_ORIGIN}${mappedStatic}${revQuery}`, init);
       }
-      return rawFetch(mappedStatic, init);
+      return rawFetch(native ? mappedStatic : `${mappedStatic}${revQuery}`, init);
     }
 
     // 3. Reading plan day endpoint: /api/read/reading-plan/:planId?dayIndex=N

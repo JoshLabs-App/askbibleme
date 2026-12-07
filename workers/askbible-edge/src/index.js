@@ -454,8 +454,13 @@ export default {
        * 用 caches.default + 分级 Cache-Control 让经文分片、紧凑搜索索引、串珠与伴读数据在边缘命中仅需 ~20ms、浏览器二次访问 0ms。
        */
       if (CORS_PUBLIC_READ_PREFIXES.some((p) => pathname.startsWith(p))) {
+        const isUnversionedApiStatic =
+          pathname.startsWith("/api-static/") && !url.searchParams.has("v");
         const edgeCache =
-          request.method === "GET" && typeof caches !== "undefined" && caches?.default
+          !isUnversionedApiStatic &&
+          request.method === "GET" &&
+          typeof caches !== "undefined" &&
+          caches?.default
             ? caches.default
             : null;
         const cacheKey = edgeCache ? new Request(url.toString(), { method: "GET" }) : null;
@@ -471,7 +476,9 @@ export default {
         headers.set("Access-Control-Allow-Origin", "*");
         headers.set(
           "Cache-Control",
-          "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+          isUnversionedApiStatic
+            ? "public, max-age=60, stale-while-revalidate=600"
+            : "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
         );
         const corsRes = new Response(assetRes.body, {
           status: assetRes.status,

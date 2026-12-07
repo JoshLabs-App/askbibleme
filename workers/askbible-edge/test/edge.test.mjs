@@ -176,13 +176,20 @@ describe("askbible-edge worker", () => {
       "/read/companion/JHN.json",
       "/read/info-edition/JHN.json",
       "/scripture/_search/cuv-simp.json",
-      "/api-static/explore-home.json",
+      "/api-static/explore-home.json?v=rev123",
     ]) {
       const res = await worker.fetch(new Request(`https://askbible.me${path}`), env);
       assert.equal(res.status, 200, path);
       assert.equal(res.headers.get("Access-Control-Allow-Origin"), "*", path);
       assert.match(res.headers.get("Cache-Control") || "", /max-age=3600/, path);
     }
+    const unversionedApiStaticRes = await worker.fetch(
+      new Request("https://askbible.me/api-static/explore-home.json"),
+      env,
+    );
+    assert.equal(unversionedApiStaticRes.status, 200);
+    assert.equal(unversionedApiStaticRes.headers.get("Access-Control-Allow-Origin"), "*");
+    assert.match(unversionedApiStaticRes.headers.get("Cache-Control") || "", /max-age=60/);
     // 与 kernel/src/shims/native-api-shim.ts 的原生转发清单对拍：转发出去却没 CORS 头，WebView 会拦下（章末陪你探索 / 查到 / 听到空白）
     const { readFileSync } = await import("node:fs");
     const shim = readFileSync(new URL("../../../kernel/src/shims/native-api-shim.ts", import.meta.url), "utf8");

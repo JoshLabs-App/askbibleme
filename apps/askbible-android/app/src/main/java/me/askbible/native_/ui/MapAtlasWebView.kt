@@ -113,11 +113,12 @@ internal fun buildKandaoSeamlessUrl(
     locale: AppLocale,
     topOffsetDp: Int,
     bottomOffsetDp: Int,
+    initialTab: String? = null,
 ): String {
     val normBook = bookUsfm.trim().uppercase().ifEmpty { "GEN" }
     val safeCh = maxOf(1, chapter)
     val targetBook = USFM_TO_KANDAO_ID[normBook] ?: normBook
-    val sceneId = CHAPTER_SCENES[normBook]?.get(safeCh)
+    val sceneId = if (initialTab == "journey") null else CHAPTER_SCENES[normBook]?.get(safeCh)
     return Uri.Builder()
         .scheme("https")
         .authority(KANDAO_HOST)
@@ -128,6 +129,7 @@ internal fun buildKandaoSeamlessUrl(
         .appendQueryParameter("embed", "1")
         .appendQueryParameter("hud", "0")
         .appendQueryParameter("seamless", "1")
+        .apply { if (!initialTab.isNullOrEmpty()) appendQueryParameter("tab", initialTab) }
         .appendQueryParameter("ref", "askbible-panorama")
         .appendQueryParameter("lang", locale.tag)
         .appendQueryParameter("topOffset", topOffsetDp.coerceIn(24, 120).toString())
@@ -283,6 +285,7 @@ fun MapAtlasWebView(
             locale = locale,
             topOffsetDp = topSafeDp,
             bottomOffsetDp = bottomClearanceDp,
+            initialTab = if (shellPlaying) "read" else "journey",
         )
     }
 

@@ -83,7 +83,7 @@ export async function ExploreStagedEntryPage({ entryId }: Props) {
       <ExploreParchmentChrome>
         <div className="mx-auto w-full max-w-[820px] px-4 pb-24 pt-4">
           <h1 className="ab-page-title mb-3">{entryLabel}</h1>
-          <KandaoMapStage refSource="askbible-explore" />
+          <KandaoMapStage seamlessRead defaultTab="journey" refSource="askbible-explore" />
         </div>
       </ExploreParchmentChrome>
     );

@@ -32,6 +32,7 @@ type Props = {
   fullScreen?: boolean;
   hideTopControls?: boolean;
   seamlessRead?: boolean;
+  defaultTab?: "journey" | "read";
   onSelectChapter?: (bookId: string, chapter: number) => void;
   onSwitchToPanorama?: () => void;
 };
@@ -120,6 +121,7 @@ export const KandaoMapStage = memo(function KandaoMapStage({
   fullScreen = false,
   hideTopControls = false,
   seamlessRead = false,
+  defaultTab = "read",
   onSelectChapter,
   onSwitchToPanorama,
 }: Props) {
@@ -184,12 +186,14 @@ export const KandaoMapStage = memo(function KandaoMapStage({
     };
   }, [seamlessRead]);
 
+  const initialMountTab = shellPlayingPos !== null ? "read" : defaultTab;
+
   const target = useMemo(() => {
     const resolved = resolveKandaoTarget(fallbackPos.bookId, fallbackPos.chapter, locale, refSource);
     let url = resolved.embedUrl;
     if (hideTopControls) url += "&hud=0";
     if (seamlessRead) {
-      url = url.replace("&audio=muted", "") + "&seamless=1";
+      url = url.replace("&audio=muted", "") + `&seamless=1&tab=${initialMountTab}`;
       if (embedBottomOffset > 0) {
         url += `&bottomOffset=${embedBottomOffset}`;
       }
@@ -201,7 +205,7 @@ export const KandaoMapStage = memo(function KandaoMapStage({
       ...resolved,
       embedUrl: url,
     };
-  }, [embedBottomOffset, embedTopOffset, fallbackPos.bookId, fallbackPos.chapter, fullScreen, hideTopControls, locale, refSource, seamlessRead]);
+  }, [embedBottomOffset, embedTopOffset, fallbackPos.bookId, fallbackPos.chapter, fullScreen, hideTopControls, initialMountTab, locale, refSource, seamlessRead]);
 
   const baseMountKey = `${locale}|${hideTopControls ? "1" : "0"}|${seamlessRead ? "1" : "0"}|${embedBottomOffset}|${embedTopOffset}|${refSource}|${reloadKey}`;
   if (mountedKeyRef.current !== baseMountKey) {
@@ -243,10 +247,11 @@ export const KandaoMapStage = memo(function KandaoMapStage({
         type: "askbible:navigate",
         bookId: target.book?.kandaoId || target.bookId,
         chapter: target.chapter,
+        tab: shellRef.current.playing ? "read" : defaultTab,
       },
       domain,
     );
-  }, [frameState, target.book?.kandaoId, target.bookId, target.chapter, target.embedUrl]);
+  }, [defaultTab, frameState, target.book?.kandaoId, target.bookId, target.chapter, target.embedUrl]);
 
   useEffect(() => {
     if (frameState !== "ready") return;
@@ -308,7 +313,12 @@ export const KandaoMapStage = memo(function KandaoMapStage({
       const navKey = `${navKandaoId}|${navChapter}`;
       if (lastNavigatedRef.current !== navKey) {
         lastNavigatedRef.current = navKey;
-        const msg = { type: "askbible:navigate", bookId: navKandaoId, chapter: navChapter };
+        const msg = {
+          type: "askbible:navigate",
+          bookId: navKandaoId,
+          chapter: navChapter,
+          tab: shellActive ? "read" : defaultTab,
+        };
         win.postMessage(msg, domain);
         // 地图刚加载完时可能还没挂上消息监听，过一会儿再发一次（同章重复跳转无副作用）
         retryTimer = window.setTimeout(() => win.postMessage(msg, domain), 1200);
@@ -325,7 +335,7 @@ export const KandaoMapStage = memo(function KandaoMapStage({
       domain,
     );
     return () => window.clearTimeout(retryTimer);
-  }, [frameState, onMapPath, navKandaoId, navChapter, shellKandaoId, shellChapter, shellVerse, target.embedUrl]);
+  }, [defaultTab, frameState, onMapPath, navKandaoId, navChapter, shellActive, shellKandaoId, shellChapter, shellVerse, target.embedUrl]);
 
   useEffect(() => {
     const onMessage = (ev: MessageEvent) => {

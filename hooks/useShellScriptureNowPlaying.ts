@@ -27,7 +27,7 @@ export function useShellScriptureNowPlaying(opts: {
   translationId: string;
   needText: boolean;
 }): ShellScriptureNowPlaying | null {
-  const { effectiveSrc, currentSec } = useMusicShellPlayback();
+  const { effectiveSrc, getPlaybackProgress, subscribePlaybackProgress } = useMusicShellPlayback();
   const parsed = useMemo(() => tryParseCuvChapterAudioEffectiveSrc(effectiveSrc), [effectiveSrc]);
   const tid = (parsed?.audioTranslationId || opts.translationId || "").trim();
   const key = parsed ? `${tid}|${parsed.voiceId}|${parsed.bookId}|${parsed.chapter}` : "";
@@ -37,6 +37,7 @@ export function useShellScriptureNowPlaying(opts: {
     list: null,
   });
   const [texts, setTexts] = useState<{ key: string; map: Map<number, string> | null }>({ key: "", map: null });
+  const [verse, setVerse] = useState<number | null>(null);
 
   useEffect(() => {
     if (!parsed || !key) return;
@@ -61,9 +62,21 @@ export function useShellScriptureNowPlaying(opts: {
     };
   }, [key, opts.needText, parsed, tid]);
 
+  useEffect(() => {
+    const list = timings.key === key ? timings.list : null;
+    if (!parsed || !list?.length) {
+      setVerse((prev) => (prev === null ? prev : null));
+      return;
+    }
+    const sync = (sec: number) => {
+      const next = verseNumberAtChapterAudioTime(sec, list);
+      setVerse((prev) => (prev === next ? prev : next));
+    };
+    sync(getPlaybackProgress().currentSec);
+    return subscribePlaybackProgress((progress) => sync(progress.currentSec));
+  }, [getPlaybackProgress, key, parsed, subscribePlaybackProgress, timings]);
+
   if (!parsed) return null;
-  const list = timings.key === key ? timings.list : null;
-  const verse = list ? verseNumberAtChapterAudioTime(currentSec, list) : null;
   const map = texts.key === key ? texts.map : null;
   return {
     bookId: parsed.bookId,

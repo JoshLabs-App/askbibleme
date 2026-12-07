@@ -39,6 +39,7 @@ function createMockEnv(syncCalls = []) {
     ["/read/companion/JHN.json", { body: "{}", type: "application/json" }],
     ["/read/info-edition/JHN.json", { body: "{}", type: "application/json" }],
     ["/scripture/_search/cuv-simp.json", { body: "{\"v\":1,\"b\":{}}", type: "application/json" }],
+    ["/api-static/explore-home.json", { body: "{}", type: "application/json" }],
   ]);
 
   return {
@@ -171,7 +172,12 @@ describe("askbible-edge worker", () => {
 
   it("allows CORS on every read-only path the native shell forwards to askbible.me", async () => {
     const env = createMockEnv();
-    for (const path of ["/read/companion/JHN.json", "/read/info-edition/JHN.json", "/scripture/_search/cuv-simp.json"]) {
+    for (const path of [
+      "/read/companion/JHN.json",
+      "/read/info-edition/JHN.json",
+      "/scripture/_search/cuv-simp.json",
+      "/api-static/explore-home.json",
+    ]) {
       const res = await worker.fetch(new Request(`https://askbible.me${path}`), env);
       assert.equal(res.status, 200, path);
       assert.equal(res.headers.get("Access-Control-Allow-Origin"), "*", path);

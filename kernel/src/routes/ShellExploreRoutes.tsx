@@ -8,28 +8,27 @@ import type { readExploreFeaturedArticles } from "@/lib/explore/explore-featured
 import { EMPTY_EXPLORE_MODULES_BUNDLE, type ExploreModulesBundle } from "@/lib/explore/explore-modules-bundle-types";
 import type { AppLocale } from "@/lib/i18n/config";
 import type { LegacyFigureProfile } from "@/lib/legacy-figure-preview";
-import type { MusicCompanionStore } from "@/lib/music-companion/types";
 import type { readNatureSettings } from "@/lib/nature/read-nature-settings";
 import { natureSettingsRevision } from "@/lib/nature/nature-settings-revision";
 import type { readLegacyFiguresTimelineBookRows } from "@/lib/read-legacy-figures-timeline";
 import type { readRelaxSettings } from "@/lib/relax/read-relax-settings";
 import { WEB_APP_HOME_PATH } from "@/lib/web-app-home-path";
-import "@/app/(app-shell)/explore/explore-parchment.css";
 import "@/app/(app-shell)/read/read-chapter-surfaces.css";
-import "@/components/panorama/panorama.css";
-import "@/components/figures/figure-parchment.css";
-import "@/app/(app-shell)/explore/figures/legacy-figures.css";
-import "@/app/(app-shell)/music/music-home.css";
+import "@/app/(app-shell)/explore/explore-parchment.css";
 import "@/app/(app-shell)/narrow-parchment.css";
 import bootstrapShell from "../generated/bootstrap-shell.json";
 import { useRouter, useSearchParams } from "../shims/next-navigation";
 
-// 每个探索子页的界面按需加载，人物页不再整包下载全部探索页（D-304）
+// 每个探索子页的界面与专属样式按需加载，人物/地图/音乐互不拖累首包（D-304）
 const AboutPage = lazy(() => import("@/components/about/AboutPage").then((m) => ({ default: m.AboutPage })));
 const AchievementsView = lazy(() => import("@/components/achievements/AchievementsView").then((m) => ({ default: m.AchievementsView })));
 const ExploreArticleScriptureContent = lazy(() => import("@/components/explore/ExploreArticleScriptureContent").then((m) => ({ default: m.ExploreArticleScriptureContent })));
-const ExploreFigureDetailClient = lazy(() => import("@/components/explore/ExploreFigureDetailClient").then((m) => ({ default: m.ExploreFigureDetailClient })));
-const ExploreFiguresPageClient = lazy(() => import("@/components/explore/ExploreFiguresPageClient").then((m) => ({ default: m.ExploreFiguresPageClient })));
+const ExploreFigureDetailClient = lazy(() =>
+  import("./lazy-figures").then((m) => ({ default: m.ExploreFigureDetailClient })),
+);
+const ExploreFiguresPageClient = lazy(() =>
+  import("./lazy-figures").then((m) => ({ default: m.ExploreFiguresPageClient })),
+);
 const ExploreHistoricalCreedsContent = lazy(() => import("@/components/explore/ExploreHistoricalCreedsContent").then((m) => ({ default: m.ExploreHistoricalCreedsContent })));
 const ExploreHomeContent = lazy(() => import("@/components/explore/ExploreHomeContent").then((m) => ({ default: m.ExploreHomeContent })));
 const ExploreScriptureAccordionContent = lazy(() => import("@/components/explore/ExploreScriptureAccordionContent").then((m) => ({ default: m.ExploreScriptureAccordionContent })));
@@ -37,23 +36,14 @@ const ExploreYearDayCountContent = lazy(() => import("@/components/explore/Explo
 const UnifiedReadingWelcomeFlow = lazy(() => import("@/components/explore/reading-planner/UnifiedReadingWelcomeFlow").then((m) => ({ default: m.UnifiedReadingWelcomeFlow })));
 const FeedbackPageClient = lazy(() => import("@/components/feedback/FeedbackPageClient").then((m) => ({ default: m.FeedbackPageClient })));
 const AppInstallGuidePage = lazy(() => import("@/components/install/AppInstallGuidePage").then((m) => ({ default: m.AppInstallGuidePage })));
-/** 音乐页界面和曲库一起按需加载（D-304） */
-const MusicHomeWithStore = lazy(() =>
-  Promise.all([import("@/components/music/MusicHomeClient"), import("../generated/bootstrap-music.json")]).then(([m, b]) => ({
-    default: () => (
-      <m.MusicHomeClient
-        initialStore={(b.default ?? b).musicStore as unknown as MusicCompanionStore}
-        layout="templateChrome"
-      />
-    ),
-  })),
-);
+/** 音乐页界面和曲库、音乐样式一起按需加载（D-304） */
+const MusicHomeWithStore = lazy(() => import("./lazy-music-home"));
 const NatureScenesPickerPage = lazy(() => import("@/components/nature/NatureScenesPickerPage").then((m) => ({ default: m.NatureScenesPickerPage })));
 const NatureVideoExperience = lazy(() => import("@/components/nature/NatureVideoExperience").then((m) => ({ default: m.NatureVideoExperience })));
 const OnboardingDevotionIntro = lazy(() => import("@/components/onboarding/OnboardingDevotionIntro").then((m) => ({ default: m.OnboardingDevotionIntro })));
 const OfflinePageClient = lazy(() => import("@/components/pwa/OfflinePageClient").then((m) => ({ default: m.OfflinePageClient })));
 const RelaxCalmExperience = lazy(() => import("@/components/relax/RelaxCalmExperience").then((m) => ({ default: m.RelaxCalmExperience })));
-const PanoramaClient = lazy(() => import("@/components/panorama/BiblePanoramaClient").then((m) => ({ default: m.BiblePanoramaClient })));
+const PanoramaClient = lazy(() => import("./lazy-panorama"));
 const PrivacyRoutePage = lazy(() => import("@/components/legal/PrivacyPage"));
 
 type ExploreFeaturedArticle = ReturnType<typeof readExploreFeaturedArticles>[number];

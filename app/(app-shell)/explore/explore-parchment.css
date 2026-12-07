@@ -1,5 +1,3 @@
-@import "../read/read-chapter-surfaces.css";
-
 /* 探索页：与 iOS `exploreParchmentStyles` + `ExploreScreen` 对齐 */
 .prayer-on-parchment .explore-parchment-root {
   color: color-mix(in srgb, var(--ab-c-ink-900) 94%, transparent);

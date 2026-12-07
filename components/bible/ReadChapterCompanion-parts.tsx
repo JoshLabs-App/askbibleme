@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useMusicShellPlaybackProgress } from "@/components/music/MusicShellPlaybackContext";
 
 export type Props = {
   bookId: string;
@@ -78,8 +79,6 @@ export const SERMON_PREVIEW = 2;
 /** 正在播放（或暂停中）的那篇讲道下方展开的控制条（D-286，O-54 方案 A） */
 export function SermonPlaybackBar({
   playing,
-  currentSec,
-  durationSec,
   rate,
   locale,
   onToggle,
@@ -88,8 +87,6 @@ export function SermonPlaybackBar({
   onCycleRate,
 }: {
   playing: boolean;
-  currentSec: number;
-  durationSec: number;
   rate: number;
   locale: string;
   onToggle: () => void;
@@ -97,6 +94,7 @@ export function SermonPlaybackBar({
   onSkip: (deltaSec: number) => void;
   onCycleRate: () => void;
 }) {
+  const { currentSec, durationSec } = useMusicShellPlaybackProgress();
   const trackRef = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<number | null>(null);
   const durOk = durationSec > 0;

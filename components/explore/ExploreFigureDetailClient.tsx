@@ -1,5 +1,6 @@
 "use client";
 
+import "@/components/figures/figure-parchment.css";
 import Link from "next/link";
 import { ExploreProsePage } from "@/components/explore/ExploreProsePage";
 import { LegacyArticleMarkdown } from "@/components/legacy/LegacyArticleMarkdown";

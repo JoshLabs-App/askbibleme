@@ -3,7 +3,10 @@
 import { ScriptureDockSettingsButton } from "@/components/bible/ScriptureDockSettingsPanel";
 import { useEffect, useState } from "react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
-import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
+import {
+  useMusicShellPlayback,
+  useMusicShellPlaybackProgress,
+} from "@/components/music/MusicShellPlaybackContext";
 import { ReadScripturePlaybackDock } from "@/components/bible/ReadScripturePlaybackDock";
 import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
 import { SOLID_JOYS_TITLE_TW, SOLID_JOYS_TITLE_ZH, dateFromDevotionalKey, devotionalAudioUrl, devotionalDateLabel, devotionalKey, loadDevotionalDays, type DevotionalDay } from "@/lib/devotional/solid-joys";
@@ -31,6 +34,7 @@ export function ReadDevotionalPlaybackDock({
 }) {
   const { locale } = useLocale();
   const shell = useMusicShellPlayback();
+  const progress = useMusicShellPlaybackProgress();
   const tw = locale === "zh-TW";
   const [day, setDay] = useState<DevotionalDay>();
   const [list, setList] = useState<DevotionalDay[]>([]);
@@ -65,8 +69,8 @@ export function ReadDevotionalPlaybackDock({
   return (
     <ReadScripturePlaybackDock
       playing={shell.playing}
-      currentSec={shell.currentSec}
-      durationSec={shell.durationSec}
+      currentSec={progress.currentSec}
+      durationSec={progress.durationSec}
       seekRatio={shell.seekRatio}
       disabled={!src}
       onTogglePlay={() => {

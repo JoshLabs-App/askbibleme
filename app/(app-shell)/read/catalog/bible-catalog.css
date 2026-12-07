@@ -1,5 +1,3 @@
-@import "../read-chapter-surfaces.css";
-
 /* ── Bible catalog（再简约）────────────────────────────────── */
 .bible-catalog-page--read {
   --bc-border: rgb(var(--brand-border-rgb));

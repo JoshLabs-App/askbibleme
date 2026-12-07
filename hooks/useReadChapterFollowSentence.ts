@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { MusicShellPlaybackProgressValue } from "@/lib/music/shell-playback-types";
 import type { CuvChapterAudioVoiceId } from "@/lib/bible/cuv-chapter-audio-voices";
 import {
   fetchChapterVerseTimings,
@@ -42,10 +43,24 @@ export function useReadChapterFollowSentence(args: {
   bookId: string;
   chapter: number;
   verses: readonly VerseLike[];
-  currentSec: number;
+  currentSec?: number;
+  getPlaybackProgress?: () => MusicShellPlaybackProgressValue;
+  subscribePlaybackProgress?: (listener: (progress: MusicShellPlaybackProgressValue) => void) => () => void;
 }): ReadChapterFollow {
-  const { enabled, translationId, voiceId, bookId, chapter, verses, currentSec } = args;
+  const {
+    enabled,
+    translationId,
+    voiceId,
+    bookId,
+    chapter,
+    verses,
+    currentSec,
+    getPlaybackProgress,
+    subscribePlaybackProgress,
+  } = args;
   const [timings, setTimings] = useState<CuvChapterVerseTiming[] | null>(null);
+  const [subscribedFollow, setSubscribedFollow] = useState<ReadChapterFollow>(IDLE);
+  const subscribedKeyRef = useRef("");
 
   useEffect(() => {
     if (!enabled) {
@@ -61,7 +76,7 @@ export function useReadChapterFollowSentence(args: {
     };
   }, [bookId, chapter, enabled, translationId, voiceId]);
 
-  // 整章切一次句，缓存住；下面的派生会被每次 timeupdate 调到
+  // 整章切一次句，缓存住；下面的派生只做二分 + 累加
   const sentenceIndex = useMemo(() => {
     const out = new Map<number, { ranges: VerseSentenceRange[]; weights: number[] }>();
     for (const v of verses) {
@@ -74,31 +89,65 @@ export function useReadChapterFollowSentence(args: {
     return out;
   }, [verses]);
 
-  const key = (() => {
-    if (!enabled || !timings?.length) return "";
-    const hit = activeVerseProgressAt(currentSec, timings);
-    if (!hit) return "";
-    const entry = sentenceIndex.get(hit.verse);
-    if (!entry) return "";
-    return `${hit.verse}:${verseSentenceIndexAt(hit.progress, entry.weights)}`;
-  })();
+  const resolveKey = useCallback(
+    (sec: number): string => {
+      if (!enabled || !timings?.length) return "";
+      const hit = activeVerseProgressAt(sec, timings);
+      if (!hit) return "";
+      const entry = sentenceIndex.get(hit.verse);
+      if (!entry) return "";
+      return `${hit.verse}:${verseSentenceIndexAt(hit.progress, entry.weights)}`;
+    },
+    [enabled, sentenceIndex, timings],
+  );
 
-  // key 不变就返回上一次的对象：下游 memo / props 比较才跳得过
-  const lastRef = useRef<{ key: string; value: ReadChapterFollow }>({ key: "", value: IDLE });
-  if (lastRef.current.key !== key) {
-    if (!key) {
-      lastRef.current = { key, value: IDLE };
-    } else {
+  const materializeFollow = useCallback(
+    (key: string): ReadChapterFollow => {
+      if (!key) return IDLE;
       const [rawVerse, rawSentence] = key.split(":");
       const verse = Number(rawVerse);
-      lastRef.current = {
-        key,
-        value: {
-          verse,
-          sentence: sentenceIndex.get(verse)?.ranges[Number(rawSentence)] ?? null,
-        },
+      return {
+        verse,
+        sentence: sentenceIndex.get(verse)?.ranges[Number(rawSentence)] ?? null,
       };
+    },
+    [sentenceIndex],
+  );
+
+  const useSubscription = currentSec === undefined && Boolean(subscribePlaybackProgress && getPlaybackProgress);
+
+  useEffect(() => {
+    if (!useSubscription || !subscribePlaybackProgress || !getPlaybackProgress) return;
+    if (!enabled || !timings?.length) {
+      if (subscribedKeyRef.current !== "") {
+        subscribedKeyRef.current = "";
+        setSubscribedFollow(IDLE);
+      }
+      return;
     }
+    const syncAt = (sec: number) => {
+      const nextKey = resolveKey(sec);
+      if (subscribedKeyRef.current === nextKey) return;
+      subscribedKeyRef.current = nextKey;
+      setSubscribedFollow(materializeFollow(nextKey));
+    };
+    syncAt(getPlaybackProgress().currentSec);
+    return subscribePlaybackProgress((progress) => syncAt(progress.currentSec));
+  }, [
+    enabled,
+    getPlaybackProgress,
+    materializeFollow,
+    resolveKey,
+    subscribePlaybackProgress,
+    timings,
+    useSubscription,
+  ]);
+
+  // 兼容直接传 currentSec 的调用方；key 不变就返回上一次对象
+  const key = useSubscription ? "" : resolveKey(currentSec ?? 0);
+  const lastRef = useRef<{ key: string; value: ReadChapterFollow }>({ key: "", value: IDLE });
+  if (!useSubscription && lastRef.current.key !== key) {
+    lastRef.current = { key, value: materializeFollow(key) };
   }
-  return lastRef.current.value;
+  return useSubscription ? subscribedFollow : lastRef.current.value;
 }

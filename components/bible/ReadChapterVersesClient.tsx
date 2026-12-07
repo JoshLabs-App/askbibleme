@@ -67,6 +67,11 @@ export function ReadChapterVersesClient({
   const onScriptureTapTogglePure = useReadPureTap(highlightModeActive || verseSelectionMode);
   const [selectedVerses, setSelectedVerses] = useState<number[]>([]);
   const highlightDraftMapRef = useRef<ChapterHighlightMap | null>(null);
+  const highlightedVerseIndexesRef = useRef(highlightedVerseIndexes);
+  highlightedVerseIndexesRef.current = highlightedVerseIndexes;
+  const registerVerseEl = useCallback((index: number, node: HTMLElement | null) => {
+    if (index >= 0) verseElRefs.current[index] = node;
+  }, []);
 
   const activeHighlightMap = highlightModeActive
     ? (highlightDraftMap ?? highlightedVerseIndexes)
@@ -91,7 +96,7 @@ export function ReadChapterVersesClient({
   const initialFocusVerse = initialFocusVerseProp ?? focusVerseFromUrl;
   const [bookmarkFeedback, setBookmarkFeedback] = useState<string | null>(null);
   const { effectiveVoiceId } = useCuvChapterAudioVoice();
-  const { effectiveSrc, playing, currentSec } = useMusicShellPlayback();
+  const { effectiveSrc, playing, getPlaybackProgress, subscribePlaybackProgress } = useMusicShellPlayback();
   const playVoice = effectiveVoiceId(bookId);
   const [resolvedChapterSrc, setResolvedChapterSrc] = useState<string | null>(null);
   const verseElRefs = useRef<(HTMLElement | null)[]>([]);
@@ -280,7 +285,8 @@ export function ReadChapterVersesClient({
     bookId,
     chapter,
     verses,
-    currentSec,
+    getPlaybackProgress,
+    subscribePlaybackProgress,
   });
   const activeIndex = useMemo(() => {
     if (follow.verse == null) return null;
@@ -314,7 +320,7 @@ export function ReadChapterVersesClient({
     scrollVerseIntoReadableCenter(el);
   }, [searchFocusVerse, scrollVerseIntoReadableCenter, verses]);
 
-  const onVerseDoubleClick = (v: LoadedChapterVerse) => {
+  const onVerseDoubleClick = useCallback((v: LoadedChapterVerse) => {
     if (highlightModeActive || verseSelectionMode) return;
     void (async () => {
       const ref = {
@@ -337,12 +343,12 @@ export function ReadChapterVersesClient({
         added ? t("pages.read.verseBookmarkSaved") : t("pages.read.verseBookmarkRemoved"),
       );
     })();
-  };
+  }, [bookId, bookName, chapter, highlightModeActive, t, toggleVerseBookmark, translationId, verseSelectionMode]);
 
-  const openVerseActionMenu = (v: LoadedChapterVerse) => {
+  const openVerseActionMenu = useCallback((v: LoadedChapterVerse) => {
     if (highlightModeActive || verseSelectionMode) return;
     setVerseActionMenu({ verse: v.verse, text: v.text });
-  };
+  }, [highlightModeActive, verseSelectionMode]);
 
   const verseActionMenuBookmarked = useMemo(() => {
     if (!verseActionMenu) return false;
@@ -499,15 +505,15 @@ export function ReadChapterVersesClient({
     setVerseActionMenu(null);
   };
 
-  const toggleVerseHighlightUnit = (
+  const toggleVerseHighlightUnit = useCallback((
     verse: number,
-    current: VerseHighlightMap | null,
     start: number,
     end: number,
     color: string,
   ) => {
     if (!highlightModeActive) return;
-    const next = new Map(current ?? []);
+    const base = cloneHighlightMap(highlightDraftMapRef.current ?? highlightedVerseIndexesRef.current);
+    const next = new Map(base.get(verse) ?? []);
     let allSelected = true;
     for (let i = start; i < end; i += 1) {
       if (!next.has(i)) {
@@ -519,14 +525,13 @@ export function ReadChapterVersesClient({
       if (allSelected) next.delete(i);
       else next.set(i, color);
     }
-    const base = cloneHighlightMap(highlightDraftMapRef.current ?? highlightedVerseIndexes);
     if (next.size) base.set(verse, next);
     else base.delete(verse);
     highlightDraftMapRef.current = base;
     setHighlightDraftMap(base);
-  };
+  }, [highlightModeActive]);
 
-  const paintVerseHighlightUnit = (
+  const paintVerseHighlightUnit = useCallback((
     verse: number,
     start: number,
     end: number,
@@ -534,7 +539,7 @@ export function ReadChapterVersesClient({
     color: string,
   ) => {
     if (!highlightModeActive) return;
-    const base = cloneHighlightMap(highlightDraftMapRef.current ?? highlightedVerseIndexes);
+    const base = cloneHighlightMap(highlightDraftMapRef.current ?? highlightedVerseIndexesRef.current);
     const verseSet = new Map(base.get(verse) ?? []);
     for (let i = start; i < end; i += 1) {
       if (mode === "add") verseSet.set(i, color);
@@ -544,7 +549,7 @@ export function ReadChapterVersesClient({
     else base.delete(verse);
     highlightDraftMapRef.current = base;
     setHighlightDraftMap(base);
-  };
+  }, [highlightModeActive]);
 
   const finishHighlightMode = () => {
     const latestDraft = highlightDraftMapRef.current ?? highlightDraftMap ?? highlightedVerseIndexes;
@@ -615,14 +620,14 @@ export function ReadChapterVersesClient({
                 <p className="read-chapter-verse-paragraph-flow">
                   {group.verses.map((v) => {
                     const i = verses.findIndex((row) => row.verse === v.verse);
-                    return (
+                      const bm = isBookmarked({ translationId, bookId, chapter, verse: v.verse });
+                      const isActive = searchFocusVerse !== v.verse && !bm && activeIndex !== null && i === activeIndex;
+                      return (
                       <ReadChapterInlineVerseChunk
                         key={`pv:${v.verse}`}
                         verse={v}
                         index={i}
-                        verseRef={(node) => {
-                          if (i >= 0) verseElRefs.current[i] = node;
-                        }}
+                        onVerseRef={registerVerseEl}
                         translationId={translationId}
                         bookId={bookId}
                         chapter={chapter}
@@ -632,48 +637,21 @@ export function ReadChapterVersesClient({
                             ? searchQueryFromUrl
                             : null
                         }
-                        bookmarked={isBookmarked({
-                          translationId,
-                          bookId,
-                          chapter,
-                          verse: v.verse,
-                        })}
-                        active={
-                          searchFocusVerse !== v.verse &&
-                          !isBookmarked({ translationId, bookId, chapter, verse: v.verse }) &&
-                          activeIndex !== null &&
-                          i === activeIndex
-                        }
-                        audioFollowRange={
-                          searchFocusVerse !== v.verse &&
-                          !isBookmarked({ translationId, bookId, chapter, verse: v.verse }) &&
-                          activeIndex !== null &&
-                          i === activeIndex
-                            ? follow.sentence
-                            : null
-                        }
+                        bookmarked={bm}
+                        active={isActive}
+                        audioFollowRange={isActive ? follow.sentence : null}
                         highlightModeActive={highlightModeActive}
                         highlightedIndexes={activeHighlightMap.get(v.verse) ?? null}
                         activeHighlightColor={activeHighlightColor}
                         xrefBundle={xrefsByVerse?.get(v.verse)}
                         selectionMode={verseSelectionMode}
                         selected={selectedVerses.includes(v.verse)}
-                        onToggleSelected={() => toggleSelectedVerse(v.verse)}
-                        onToggleHighlightUnit={(start, end, color) =>
-                          toggleVerseHighlightUnit(
-                            v.verse,
-                            activeHighlightMap.get(v.verse) ?? null,
-                            start,
-                            end,
-                            color,
-                          )
-                        }
-                        onPaintHighlightUnit={(start, end, mode, color) =>
-                          paintVerseHighlightUnit(v.verse, start, end, mode, color)
-                        }
-                        onDoubleClick={() => onVerseDoubleClick(v)}
-                        onOpenActionMenu={() => openVerseActionMenu(v)}
-                        onOpenXref={() => setXrefSheetVerse(v.verse)}
+                        onToggleSelected={toggleSelectedVerse}
+                        onToggleHighlightUnit={toggleVerseHighlightUnit}
+                        onPaintHighlightUnit={paintVerseHighlightUnit}
+                        onDoubleClick={onVerseDoubleClick}
+                        onOpenActionMenu={openVerseActionMenu}
+                        onOpenXref={setXrefSheetVerse}
                         t={t}
                         enableLongPress={!isWideScreen}
                       />
@@ -683,58 +661,45 @@ export function ReadChapterVersesClient({
               </Fragment>
             );
           })
-        : verses.map((v, i) => (
-        <ReadChapterVerseParagraph
-          key={`${bookId}:${chapter}:${v.verse}`}
-          verse={v}
-          index={i}
-          bookId={bookId}
-          chapter={chapter}
-          translationId={translationId}
-          headings={segmentMeta.headingByVerse.get(v.verse) ?? []}
-          showParagraphBreak={i > 0 && segmentMeta.paragraphStarts.has(v.verse)}
-          searchFocus={searchFocusVerse === v.verse && !verseHasSearchKeyword(v.text, searchQueryFromUrl)}
-          searchKeyword={
-            searchFocusVerse === v.verse && searchQueryFromUrl ? searchQueryFromUrl : null
-          }
-          bookmarked={(() => {
-            const bm = isBookmarked({ translationId, bookId, chapter, verse: v.verse });
-            return bm;
-          })()}
-          active={(() => {
-            const bm = isBookmarked({ translationId, bookId, chapter, verse: v.verse });
-            return searchFocusVerse !== v.verse && !bm && activeIndex !== null && i === activeIndex;
-          })()}
-          audioFollowRange={(() => {
-            const bm = isBookmarked({ translationId, bookId, chapter, verse: v.verse });
-            const on =
-              searchFocusVerse !== v.verse && !bm && activeIndex !== null && i === activeIndex;
-            return on ? follow.sentence : null;
-          })()}
-          contrastLines={contrastByVerse?.get(v.verse) ?? null}
-          xrefBundle={xrefsByVerse?.get(v.verse)}
-          highlightModeActive={highlightModeActive}
-          highlightedIndexes={activeHighlightMap.get(v.verse) ?? null}
-          activeHighlightColor={activeHighlightColor}
-          selectionMode={verseSelectionMode}
-          selected={selectedVerses.includes(v.verse)}
-          onToggleSelected={() => toggleSelectedVerse(v.verse)}
-          onToggleHighlightUnit={(start, end, color) =>
-            toggleVerseHighlightUnit(v.verse, activeHighlightMap.get(v.verse) ?? null, start, end, color)
-          }
-          onPaintHighlightUnit={(start, end, mode, color) =>
-            paintVerseHighlightUnit(v.verse, start, end, mode, color)
-          }
-          onDoubleClick={() => onVerseDoubleClick(v)}
-          onOpenActionMenu={() => openVerseActionMenu(v)}
-          onOpenXref={() => setXrefSheetVerse(v.verse)}
-          verseRef={(node) => {
-            verseElRefs.current[i] = node;
-          }}
-          t={t}
-          enableLongPress={!isWideScreen}
-        />
-      ))}
+        : verses.map((v, i) => {
+          const bm = isBookmarked({ translationId, bookId, chapter, verse: v.verse });
+          const isActive = searchFocusVerse !== v.verse && !bm && activeIndex !== null && i === activeIndex;
+          return (
+            <ReadChapterVerseParagraph
+              key={`${bookId}:${chapter}:${v.verse}`}
+              verse={v}
+              index={i}
+              bookId={bookId}
+              chapter={chapter}
+              translationId={translationId}
+              headings={segmentMeta.headingByVerse.get(v.verse) ?? []}
+              showParagraphBreak={i > 0 && segmentMeta.paragraphStarts.has(v.verse)}
+              searchFocus={searchFocusVerse === v.verse && !verseHasSearchKeyword(v.text, searchQueryFromUrl)}
+              searchKeyword={
+                searchFocusVerse === v.verse && searchQueryFromUrl ? searchQueryFromUrl : null
+              }
+              bookmarked={bm}
+              active={isActive}
+              audioFollowRange={isActive ? follow.sentence : null}
+              contrastLines={contrastByVerse?.get(v.verse) ?? null}
+              xrefBundle={xrefsByVerse?.get(v.verse)}
+              highlightModeActive={highlightModeActive}
+              highlightedIndexes={activeHighlightMap.get(v.verse) ?? null}
+              activeHighlightColor={activeHighlightColor}
+              selectionMode={verseSelectionMode}
+              selected={selectedVerses.includes(v.verse)}
+              onToggleSelected={toggleSelectedVerse}
+              onToggleHighlightUnit={toggleVerseHighlightUnit}
+              onPaintHighlightUnit={paintVerseHighlightUnit}
+              onDoubleClick={onVerseDoubleClick}
+              onOpenActionMenu={openVerseActionMenu}
+              onOpenXref={setXrefSheetVerse}
+              onVerseRef={registerVerseEl}
+              t={t}
+              enableLongPress={!isWideScreen}
+            />
+          );
+        })}
       <InstantVerseHighlightPopover
         open={verseActionMenu !== null && !highlightModeActive}
         verseNumber={verseActionMenu?.verse ?? 1}

@@ -41,6 +41,7 @@ import {
   audioUrlEquals,
   type DeviceLibraryPlaybackInfo,
   type DevicePlaybackCell,
+  type MusicShellPlaybackProgressValue,
   type MusicShellPlaybackValue,
   type MusicShellSleepTimerMinutes,
   type ScriptureAudioRepeatMode,
@@ -55,17 +56,27 @@ import { useMusicShellSleepAndPlayHooks } from "./use-music-shell-sleep-and-hook
 
 export type {
   DeviceLibraryPlaybackInfo,
+  MusicShellPlaybackProgressValue,
   MusicShellPlaybackValue,
   MusicShellSleepTimerMinutes,
   ScriptureAudioRepeatMode,
 };
 
 const MusicShellPlaybackContext = createContext<MusicShellPlaybackValue | null>(null);
+const MusicShellPlaybackProgressContext = createContext<MusicShellPlaybackProgressValue | null>(null);
 
 export function useMusicShellPlayback(): MusicShellPlaybackValue {
   const ctx = useContext(MusicShellPlaybackContext);
   if (!ctx) {
     throw new Error("useMusicShellPlayback must be used within MusicShellPlaybackProvider");
+  }
+  return ctx;
+}
+
+export function useMusicShellPlaybackProgress(): MusicShellPlaybackProgressValue {
+  const ctx = useContext(MusicShellPlaybackProgressContext);
+  if (!ctx) {
+    throw new Error("useMusicShellPlaybackProgress must be used within MusicShellPlaybackProvider");
   }
   return ctx;
 }
@@ -433,6 +444,40 @@ export function MusicShellPlaybackProvider({ children }: { children: ReactNode }
     durationSec,
   });
 
+  const progressRef = useRef<MusicShellPlaybackProgressValue>({ currentSec: 0, durationSec: 0 });
+  const progressListenersRef = useRef(new Set<(progress: MusicShellPlaybackProgressValue) => void>());
+
+  useEffect(() => {
+    const cur = progressRef.current;
+    if (cur.currentSec === currentSec && cur.durationSec === durationSec) return;
+    const next = { currentSec, durationSec };
+    progressRef.current = next;
+    for (const listener of progressListenersRef.current) {
+      try {
+        listener(next);
+      } catch {
+        // Ignore subscriber error
+      }
+    }
+  }, [currentSec, durationSec]);
+
+  const getPlaybackProgress = useCallback((): MusicShellPlaybackProgressValue => progressRef.current, []);
+
+  const subscribePlaybackProgress = useCallback(
+    (listener: (progress: MusicShellPlaybackProgressValue) => void) => {
+      progressListenersRef.current.add(listener);
+      return () => {
+        progressListenersRef.current.delete(listener);
+      };
+    },
+    [],
+  );
+
+  const progressValue = useMemo<MusicShellPlaybackProgressValue>(
+    () => ({ currentSec, durationSec }),
+    [currentSec, durationSec],
+  );
+
   const value = useMemo<MusicShellPlaybackValue>(
     () => ({
       canPlayMusic,
@@ -457,8 +502,8 @@ export function MusicShellPlaybackProvider({ children }: { children: ReactNode }
       shellOverrideSrc: playbackOverride,
       setPlaybackSrc,
       refetchCompanionStore,
-      currentSec,
-      durationSec,
+      getPlaybackProgress,
+      subscribePlaybackProgress,
       seekRatio,
       musicStore: store,
       getAudioElement,
@@ -499,8 +544,8 @@ export function MusicShellPlaybackProvider({ children }: { children: ReactNode }
       playbackOverride,
       setPlaybackSrc,
       refetchCompanionStore,
-      currentSec,
-      durationSec,
+      getPlaybackProgress,
+      subscribePlaybackProgress,
       seekRatio,
       store,
       getAudioElement,
@@ -522,15 +567,17 @@ export function MusicShellPlaybackProvider({ children }: { children: ReactNode }
 
   return (
     <MusicShellPlaybackContext.Provider value={value}>
-      <audio
-        ref={audioRef}
-        preload="none"
-        playsInline
-        className="hidden"
-        controls={false}
-        aria-hidden
-      />
-      {children}
+      <MusicShellPlaybackProgressContext.Provider value={progressValue}>
+        <audio
+          ref={audioRef}
+          preload="none"
+          playsInline
+          className="hidden"
+          controls={false}
+          aria-hidden
+        />
+        {children}
+      </MusicShellPlaybackProgressContext.Provider>
     </MusicShellPlaybackContext.Provider>
   );
 }

@@ -2,56 +2,67 @@
 /* eslint-disable no-restricted-globals */
 
 const CACHE_PREFIX = "askbible-pack-";
-const DEFAULT_BUCKET = `${CACHE_PREFIX}shell`;
+const DEFAULT_BUCKET = `${CACHE_PREFIX}shell-v2`;
 const SCRIPTURE_BUCKET = "askbible-scripture-v1";
-const MANIFEST_URL = "/pack-manifest.json";
+const DATA_BUCKET = "askbible-data-v1";
+const CORE_PRECACHE = ["/", "/index.html", "/manifest.webmanifest"];
+const DATA_PREFIXES = ["/api-static/", "/xrefs/", "/read/info-edition/", "/read/companion/", "/data/"];
 
-let activeCacheName = DEFAULT_BUCKET;
-
-async function resolveManifest() {
-  try {
-    const res = await fetch(MANIFEST_URL, { cache: "no-store" });
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (data && typeof data.bundleId === "string" && data.files) {
-      return data;
-    }
-  } catch {
-    // Offline or unavailable
-  }
-  return null;
+function isBypassPath(pathname) {
+  return (
+    pathname.startsWith("/local-db/") ||
+    pathname.startsWith("/api/") ||
+    pathname.startsWith("/v3/app-pack/") ||
+    pathname === "/pack-manifest.json" ||
+    pathname === "/app-build.json" ||
+    pathname === "/sw.js" ||
+    pathname === "/opfs-sqlite-worker.js"
+  );
 }
 
-async function precacheFromManifest(manifest) {
-  if (!manifest) {
-    const cache = await caches.open(DEFAULT_BUCKET);
-    await cache.addAll(["/", "/index.html", "/manifest.webmanifest"]).catch(() => {});
-    return;
+async function cacheFirst(req, bucket) {
+  const cache = await caches.open(bucket);
+  const cached = await cache.match(req);
+  if (cached && cached.status === 200) return cached;
+  try {
+    const res = await fetch(req);
+    if (res.ok && res.status === 200) {
+      void cache.put(req, res.clone());
+    }
+    return res;
+  } catch {
+    return cached || Response.error();
   }
+}
 
-  activeCacheName = `${CACHE_PREFIX}${manifest.bundleId}`;
-  const cache = await caches.open(activeCacheName);
-  const paths = ["/", "/manifest.webmanifest", ...Object.keys(manifest.files).map((p) => `/${p.replace(/^\/+/, "")}`)];
-
-  await Promise.all(
-    paths.map(async (path) => {
-      try {
-        const hit = await cache.match(path);
-        if (hit) return;
-        const res = await fetch(path, { cache: "no-cache" });
-        if (res.ok) await cache.put(path, res);
-      } catch {
-        // Skip failed file; silent updater retries later
+async function staleWhileRevalidate(req, bucket) {
+  const cache = await caches.open(bucket);
+  const cached = await cache.match(req);
+  const networkPromise = fetch(req)
+    .then((res) => {
+      if (res.ok && res.status === 200) {
+        void cache.put(req, res.clone());
       }
-    }),
-  );
+      return res;
+    })
+    .catch(() => null);
+  return (cached && cached.status === 200 ? cached : null) || (await networkPromise) || Response.error();
 }
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
-      const manifest = await resolveManifest();
-      await precacheFromManifest(manifest);
+      const cache = await caches.open(DEFAULT_BUCKET);
+      await Promise.all(
+        CORE_PRECACHE.map(async (path) => {
+          try {
+            const res = await fetch(path, { cache: "no-cache" });
+            if (res.ok && res.status === 200) await cache.put(path, res);
+          } catch {
+            // Skip failed shell item when offline
+          }
+        }),
+      );
     })(),
   );
 });
@@ -59,13 +70,11 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
-      const manifest = await resolveManifest();
-      const targetName = manifest ? `${CACHE_PREFIX}${manifest.bundleId}` : activeCacheName;
-      activeCacheName = targetName;
+      const keep = new Set([DEFAULT_BUCKET, SCRIPTURE_BUCKET, DATA_BUCKET]);
       const keys = await caches.keys();
       await Promise.all(
         keys.map((key) => {
-          if (key.startsWith(CACHE_PREFIX) && key !== targetName) {
+          if ((key.startsWith(CACHE_PREFIX) || key.startsWith("selah-")) && !keep.has(key)) {
             return caches.delete(key);
           }
           return Promise.resolve();
@@ -77,41 +86,32 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("message", (event) => {
-  if (event.data && event.data.type === "SKIP_WAITING") {
+  const type = event.data && event.data.type;
+  if (type === "SKIP_WAITING" || type === "SELAH_SKIP_WAITING") {
     self.skipWaiting();
   }
 });
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
-  if (req.method !== "GET") return;
+  if (req.method !== "GET" || req.headers.has("Range")) return;
 
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-
-  if (
-    url.pathname.startsWith("/local-db/") ||
-    url.pathname === "/pack-manifest.json" ||
-    url.pathname === "/app-build.json" ||
-    url.pathname.startsWith("/api/")
-  ) {
-    return;
-  }
+  if (url.origin !== self.location.origin || isBypassPath(url.pathname)) return;
 
   if (req.mode === "navigate") {
     event.respondWith(
       (async () => {
+        const cache = await caches.open(DEFAULT_BUCKET);
         try {
           const network = await fetch(req);
-          if (network.ok) return network;
+          if (network.ok && network.status === 200) return network;
         } catch {
-          // Offline fallback to cached index.html
+          // Offline fallback to cached shell HTML
         }
-        const cache = await caches.open(activeCacheName);
         return (
           (await cache.match("/index.html")) ||
           (await cache.match("/")) ||
-          (await caches.match("/index.html")) ||
           Response.error()
         );
       })(),
@@ -120,52 +120,19 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (url.pathname.startsWith("/assets/")) {
-    event.respondWith(
-      (async () => {
-        const cached = await caches.match(req);
-        if (cached) return cached;
-        const res = await fetch(req);
-        if (res.ok) {
-          const cache = await caches.open(activeCacheName);
-          cache.put(req, res.clone());
-        }
-        return res;
-      })(),
-    );
+    event.respondWith(cacheFirst(req, DEFAULT_BUCKET));
     return;
   }
 
   if (url.pathname.startsWith("/scripture/")) {
-    event.respondWith(
-      (async () => {
-        const cache = await caches.open(SCRIPTURE_BUCKET);
-        const cached = await cache.match(req);
-        const networkPromise = fetch(req)
-          .then((res) => {
-            if (res.ok) cache.put(req, res.clone());
-            return res;
-          })
-          .catch(() => null);
-        return cached || (await networkPromise) || Response.error();
-      })(),
-    );
+    event.respondWith(staleWhileRevalidate(req, SCRIPTURE_BUCKET));
     return;
   }
 
-  event.respondWith(
-    (async () => {
-      const cached = await caches.match(req);
-      if (cached) return cached;
-      try {
-        const res = await fetch(req);
-        if (res.ok) {
-          const cache = await caches.open(activeCacheName);
-          cache.put(req, res.clone());
-        }
-        return res;
-      } catch {
-        return Response.error();
-      }
-    })(),
-  );
+  if (DATA_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
+    event.respondWith(staleWhileRevalidate(req, DATA_BUCKET));
+    return;
+  }
+
+  event.respondWith(cacheFirst(req, DEFAULT_BUCKET));
 });

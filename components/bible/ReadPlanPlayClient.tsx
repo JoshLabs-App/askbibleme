@@ -108,8 +108,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
     playing,
     loading,
     effectiveSrc,
-    currentSec,
-    durationSec,
+    getPlaybackProgress,
     seekRatio,
     playScriptureChapter,
     pauseScripturePlayback,
@@ -339,6 +338,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
       // the translation from the site default and can swap the paused chapter's audio out
       // from under a reader using a non-default translation (see 2af7e63b).
       markViewDateListened();
+      const { currentSec } = getPlaybackProgress();
       resumeStartSecRef.current = currentSec > 0 ? currentSec : 0;
       await playAtIndex(activeIndex);
       return;
@@ -346,7 +346,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
     await playAtIndex(activeIndex);
   }, [
     activeIndex,
-    currentSec,
+    getPlaybackProgress,
     isScripturePlaying,
     markViewDateListened,
     pauseScripturePlayback,

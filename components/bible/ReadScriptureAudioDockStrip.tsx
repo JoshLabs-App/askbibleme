@@ -9,7 +9,10 @@ import { ReadChapterCatalogQuickPicker } from "@/components/bible/ReadChapterCat
 import { ScriptureDockSettingsButton, useDockSettingsDirty } from "@/components/bible/ScriptureDockSettingsPanel";
 import { useShellScriptureNowPlaying } from "@/hooks/useShellScriptureNowPlaying";
 import { useReadBibleTranslationSettings } from "@/components/bible/ReadBibleTypographyProvider";
-import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
+import {
+  useMusicShellPlayback,
+  useMusicShellPlaybackProgress,
+} from "@/components/music/MusicShellPlaybackContext";
 import { fetchDefaultTranslationIdCached } from "@/lib/music/shell-playback-types";
 import { useReadChapterPageAudioAvailable } from "@/hooks/useReadChapterPageAudioAvailable";
 import { isCuvChapterAudioEffectiveSrc } from "@/lib/bible/parse-cuv-chapter-audio-src";
@@ -65,8 +68,6 @@ export function ReadScriptureAudioDockStrip({ placement }: Props) {
     playing,
     loading,
     effectiveSrc,
-    currentSec,
-    durationSec,
     seekRatio,
     playScriptureChapter,
     skipScriptureNext,
@@ -74,6 +75,7 @@ export function ReadScriptureAudioDockStrip({ placement }: Props) {
     pauseScripturePlayback,
     togglePlayScripture,
   } = useMusicShellPlayback();
+  const { currentSec, durationSec } = useMusicShellPlaybackProgress();
 
   const scriptureActive = isCuvChapterAudioEffectiveSrc(effectiveSrc);
   const preparing = loading && (scriptureActive || onChapterPage);

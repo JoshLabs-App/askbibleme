@@ -1,7 +1,5 @@
-/* 读经与祷告共用羊皮卷样式汇总入口（严格保持原始级联顺序与媒体查询优先级） */
+/* 读经与祷告共用羊皮卷样式汇总入口（基础背景与壳层由应用入口统一导入，避免多路由重复打包） */
 @import "./read-bible-typography.css";
-@import "./read-parchment-background.css";
-@import "./read-parchment-shell-chrome.css";
 @import "./surfaces/01-shell-and-scroll.css";
 @import "./surfaces/02-search-and-read-home.css";
 @import "./surfaces/02b-read-home.css";

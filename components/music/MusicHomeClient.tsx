@@ -8,7 +8,10 @@ import { MusicHomeQueue } from "@/components/music/MusicHomeQueue";
 import { MusicHomeVisuals } from "@/components/music/MusicHomeVisuals";
 import { MusicHomeBackdropScene } from "@/components/music/MusicHomeBackdropScene";
 import { MusicHomeProgressBar } from "@/components/music/MusicHomeProgressBar";
-import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
+import {
+  useMusicShellPlayback,
+  useMusicShellPlaybackProgress,
+} from "@/components/music/MusicShellPlaybackContext";
 import { IconPause, IconPlay } from "@/components/ui/MediaPlaybackIcons";
 import {
   MUSIC_HOME_DEFAULT_ALBUM,
@@ -71,8 +74,6 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
   const inTemplateChrome = layout === "templateChrome";
 
   const {
-    currentSec,
-    durationSec,
     seekRatio,
     setPlaybackSrc,
     effectiveSrc,
@@ -86,7 +87,9 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
     togglePlayMusic,
     canPlayMusic,
     setMusicAlbumRepeatModeOverride,
+    getPlaybackProgress,
   } = useMusicShellPlayback();
+  const { currentSec, durationSec } = useMusicShellPlaybackProgress();
   const [musicRepeatMode, setMusicRepeatMode] = useState<MusicRepeatMode>("all");
   const [uiVisible, setUiVisible] = useState(true);
   const [landscapeMenuVisible, setLandscapeMenuVisible] = useState(false);
@@ -472,14 +475,14 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
   }, []);
 
   const onPrev = useCallback(() => {
-    if (musicActive && currentSec > 3) {
+    if (musicActive && getPlaybackProgress().currentSec > 3) {
       seekRatio(0);
       return;
     }
     if (tracksWithSrc.length <= 1) return;
     const prevIdx = resolvedTrackIdx <= 0 ? tracksWithSrc.length - 1 : resolvedTrackIdx - 1;
     selectTrack(prevIdx, playing);
-  }, [currentSec, musicActive, resolvedTrackIdx, seekRatio, selectTrack, tracksWithSrc.length, playing]);
+  }, [getPlaybackProgress, musicActive, resolvedTrackIdx, seekRatio, selectTrack, tracksWithSrc.length, playing]);
 
   const onNext = useCallback(() => {
     if (tracksWithSrc.length <= 1) return;

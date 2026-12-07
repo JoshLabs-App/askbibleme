@@ -1,5 +1,6 @@
 "use client";
 
+import "@/components/figures/figure-parchment.css";
 import { LegacyFiguresTimeline } from "@/components/legacy/LegacyFiguresTimeline";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useLegacyFiguresTimelineRefresh } from "@/hooks/useLegacyFiguresTimelineRefresh";

@@ -17,12 +17,11 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
   const {
     effectiveSrc,
     playing,
-    currentSec,
-    durationSec,
     setPlaybackSrc,
     pausePlayback,
     seekRatio,
     getAudioElement,
+    getPlaybackProgress,
   } = useMusicShellPlayback();
   // 讲道语速只作用于当前音频，不写入读经语速偏好
   const [sermonRate, setSermonRate] = useState(1);
@@ -493,9 +492,7 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
                 {(sermonsExpanded ? td.ls : td.ls.slice(0, SERMON_PREVIEW)).map((lesson) => {
                   const isCurrent = Boolean(effectiveSrc && shellPlaybackUrlsEqual(effectiveSrc, lesson.u));
                   const isPlayingNow = isCurrent && playing;
-                  const seekQuery = isCurrent && currentSec > 3 ? `&t=${Math.floor(currentSec)}` : "";
                   const enQuery = lesson.b === "英文原声" ? "&en=1" : "";
-                  const transcriptQuery = `l=${encodeURIComponent(lesson.k)}&from=askbible&ref=${encodeURIComponent(refParam)}${seekQuery}${enQuery}&open=transcript`;
                   const metaParts = [
                     lesson.s ? zhText(lesson.s) : "",
                     lesson.b ? zhText(lesson.b) : "",
@@ -543,13 +540,15 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
                           className="read-companion-doc-btn"
                           aria-label={locale === "en" ? "Transcript & Notes" : zhText("文稿与笔记")}
                           title={locale === "en" ? "Transcript & Notes" : zhText("文稿与笔记")}
-                          onClick={() =>
+                          onClick={() => {
+                            const sec = isCurrent ? getPlaybackProgress().currentSec : 0;
+                            const seekQuery = sec > 3 ? `&t=${Math.floor(sec)}` : "";
                             openTingdaoSheet({
                               key: `lesson-${lesson.k}`,
                               subtitle: zhText(lesson.t),
-                              queryWithoutLeadingQuestionMark: transcriptQuery,
-                            })
-                          }
+                              queryWithoutLeadingQuestionMark: `l=${encodeURIComponent(lesson.k)}&from=askbible&ref=${encodeURIComponent(refParam)}${seekQuery}${enQuery}&open=transcript`,
+                            });
+                          }}
                         >
                           <SfDocIcon />
                         </button>
@@ -557,8 +556,6 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
                       {isCurrent ? (
                         <SermonPlaybackBar
                           playing={playing}
-                          currentSec={currentSec}
-                          durationSec={durationSec}
                           rate={sermonRate}
                           locale={locale}
                           onToggle={() => handleToggleSermonPlay(lesson)}

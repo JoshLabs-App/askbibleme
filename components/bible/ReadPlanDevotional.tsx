@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAskbibleUser } from "@/components/auth/AskbibleUserProvider";
 import { useLocale } from "@/components/i18n/LocaleProvider";
-import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
+import {
+  useMusicShellPlayback,
+  useMusicShellPlaybackProgress,
+} from "@/components/music/MusicShellPlaybackContext";
 import { IconPause, IconPlay } from "@/components/ui/MediaPlaybackIcons";
 import { SOLID_JOYS_CREDIT_AUTHOR, SOLID_JOYS_CREDIT_LINK, SOLID_JOYS_CREDIT_TRANSLATION_TW, SOLID_JOYS_CREDIT_TRANSLATION_ZH, SOLID_JOYS_TITLE_TW, SOLID_JOYS_TITLE_ZH, devotionalAudioUrl, devotionalAvailable, devotionalBrief, devotionalDateLabel, devotionalKey, devotionalMinutesLabel, devotionalMonth, groupDevotionalDaysByMonth, loadDevotional, loadDevotionalDays, readDevotionalAuto, writeDevotionalAuto, type DevotionalDay } from "@/lib/devotional/solid-joys";
 import { setPlanFlowActive } from "@/lib/read/plan-flow-session";
@@ -200,6 +203,7 @@ export function ReadPlanDevotionalCatalog({
 }) {
   const { locale } = useLocale();
   const shell = useMusicShellPlayback();
+  const progress = useMusicShellPlaybackProgress();
   const tw = locale === "zh-TW";
   const topAnchorRef = useRef<HTMLDivElement | null>(null);
   const activeMonthPillRef = useRef<HTMLButtonElement | null>(null);
@@ -290,11 +294,11 @@ export function ReadPlanDevotionalCatalog({
   const selectedMine = !!selectedSrc && shell.effectiveSrc === selectedSrc;
   const selectedPlaying = selectedMine && shell.playing;
   const selectedTotalSec =
-    selectedMine && shell.durationSec > 0
-      ? shell.durationSec
+    selectedMine && progress.durationSec > 0
+      ? progress.durationSec
       : selectedDay?.audioSec ?? 0;
   const selectedPosSec = selectedMine
-    ? Math.min(shell.currentSec, Math.max(selectedTotalSec, shell.currentSec))
+    ? Math.min(progress.currentSec, Math.max(selectedTotalSec, progress.currentSec))
     : 0;
 
   return (
@@ -433,16 +437,16 @@ export function ReadPlanDevotionalCatalog({
                           {selectedTotalSec > 0 ? formatClock(selectedTotalSec) : "--:--"}
                         </span>
                       </div>
-                      {selectedMine && shell.durationSec > 0 ? (
+                      {selectedMine && progress.durationSec > 0 ? (
                         <input
                           aria-label={tw ? "播放進度" : "播放进度"}
                           type="range"
                           min={0}
-                          max={shell.durationSec}
+                          max={progress.durationSec}
                           step={1}
-                          value={Math.min(shell.currentSec, shell.durationSec)}
+                          value={Math.min(progress.currentSec, progress.durationSec)}
                           onChange={(e) =>
-                            shell.seekRatio(Number(e.target.value) / shell.durationSec)
+                            shell.seekRatio(Number(e.target.value) / progress.durationSec)
                           }
                           className="mt-1.5 h-1.5 w-full cursor-pointer accent-[var(--ab-c-amber-600)] dark:accent-[var(--ab-c-amber-300)]"
                         />

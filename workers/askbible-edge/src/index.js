@@ -36,6 +36,7 @@ const CORS_PUBLIC_READ_PREFIXES = [
   "/scripture/",
   "/xrefs/",
   "/data/",
+  "/api-static/",
   "/read/companion/",
   "/read/info-edition/",
   "/read/open-usfm-chapter-segments.",

@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useRef } from "react";
+import { Fragment, memo, useCallback, useRef } from "react";
 import type { LoadedChapterVerse } from "@/lib/bible/loaded-chapter-verse";
 import { resolveVerseSpeechParts } from "@/lib/bible/resolve-verse-speech-parts";
 import type { ScriptureVerseXrefsSerialized } from "@/lib/bible/load-chapter-xrefs";
@@ -80,7 +80,7 @@ export type Props = {
 export type ReadChapterInlineVerseChunkProps = {
   verse: LoadedChapterVerse;
   index: number;
-  verseRef?: (node: HTMLElement | null) => void;
+  onVerseRef?: (index: number, node: HTMLElement | null) => void;
   translationId: string;
   bookId: string;
   chapter: number;
@@ -96,19 +96,26 @@ export type ReadChapterInlineVerseChunkProps = {
   activeHighlightColor: string;
   xrefBundle: ScriptureVerseXrefsSerialized | undefined;
   selected: boolean;
-  onToggleSelected: () => void;
-  onToggleHighlightUnit: (start: number, end: number, color: string) => void;
-  onPaintHighlightUnit: (start: number, end: number, mode: "add" | "remove", color: string) => void;
-  onDoubleClick: () => void;
-  onOpenActionMenu: () => void;
-  onOpenXref: () => void;
+  onToggleSelected: (verse: number) => void;
+  onToggleHighlightUnit: (verse: number, start: number, end: number, color: string) => void;
+  onPaintHighlightUnit: (
+    verse: number,
+    start: number,
+    end: number,
+    mode: "add" | "remove",
+    color: string,
+  ) => void;
+  onDoubleClick: (verse: LoadedChapterVerse) => void;
+  onOpenActionMenu: (verse: LoadedChapterVerse) => void;
+  onOpenXref: (verse: number) => void;
   t: (path: string, vars?: Record<string, string>) => string;
   enableLongPress: boolean;
 };
 
-export function ReadChapterInlineVerseChunk({
+export const ReadChapterInlineVerseChunk = memo(function ReadChapterInlineVerseChunk({
   verse: v,
-  verseRef,
+  index,
+  onVerseRef,
   translationId,
   bookId,
   chapter,
@@ -132,7 +139,24 @@ export function ReadChapterInlineVerseChunk({
   t,
   enableLongPress,
 }: ReadChapterInlineVerseChunkProps) {
-  const longPressHandlers = useVerseLongPress(onOpenActionMenu);
+  const handleOpenActionMenu = useCallback(() => onOpenActionMenu(v), [onOpenActionMenu, v]);
+  const handleDoubleClick = useCallback(() => onDoubleClick(v), [onDoubleClick, v]);
+  const handleToggleSelected = useCallback(() => onToggleSelected(v.verse), [onToggleSelected, v.verse]);
+  const handleOpenXref = useCallback(() => onOpenXref(v.verse), [onOpenXref, v.verse]);
+  const handleToggleHighlight = useCallback(
+    (start: number, end: number, color: string) => onToggleHighlightUnit(v.verse, start, end, color),
+    [onToggleHighlightUnit, v.verse],
+  );
+  const handlePaintHighlight = useCallback(
+    (start: number, end: number, mode: "add" | "remove", color: string) =>
+      onPaintHighlightUnit(v.verse, start, end, mode, color),
+    [onPaintHighlightUnit, v.verse],
+  );
+  const bindVerseRef = useCallback(
+    (node: HTMLElement | null) => onVerseRef?.(index, node),
+    [index, onVerseRef],
+  );
+  const longPressHandlers = useVerseLongPress(handleOpenActionMenu);
   const hasXref = Boolean(xrefBundle);
   const parts = resolveVerseSpeechParts(v, {
     translationId,
@@ -142,7 +166,7 @@ export function ReadChapterInlineVerseChunk({
   });
   return (
     <span
-      ref={verseRef}
+      ref={bindVerseRef}
       data-verse={v.verse}
       className={[
         "read-chapter-verse-inline-chunk",
@@ -152,15 +176,15 @@ export function ReadChapterInlineVerseChunk({
       ]
         .filter(Boolean)
         .join(" ")}
-      onDoubleClick={onDoubleClick}
-      onClick={selectionMode ? onToggleSelected : undefined}
+      onDoubleClick={handleDoubleClick}
+      onClick={selectionMode ? handleToggleSelected : undefined}
       {...(highlightModeActive || !enableLongPress ? {} : longPressHandlers)}
       onContextMenu={
         highlightModeActive
           ? undefined
           : (e) => {
               e.preventDefault();
-              onOpenActionMenu();
+              handleOpenActionMenu();
             }
       }
     >
@@ -174,9 +198,9 @@ export function ReadChapterInlineVerseChunk({
           onClick={(e) => {
             e.stopPropagation();
             if (selectionMode) {
-              onToggleSelected();
+              handleToggleSelected();
             } else {
-              onOpenXref();
+              handleOpenXref();
             }
           }}
         >
@@ -192,14 +216,14 @@ export function ReadChapterInlineVerseChunk({
         highlightedCharIndexes={highlightedIndexes}
         highlightEditMode={highlightModeActive}
         activeHighlightColor={activeHighlightColor}
-        onToggleHighlightUnit={onToggleHighlightUnit}
-        onPaintHighlightUnit={onPaintHighlightUnit}
+        onToggleHighlightUnit={handleToggleHighlight}
+        onPaintHighlightUnit={handlePaintHighlight}
         bookmarkMark={bookmarked}
         searchKeyword={searchKeyword}
       />{" "}
     </span>
   );
-}
+});
 
 export type VerseParagraphProps = {
   verse: LoadedChapterVerse;
@@ -222,19 +246,26 @@ export type VerseParagraphProps = {
   highlightedIndexes: VerseHighlightMap | null;
   activeHighlightColor: string;
   selected: boolean;
-  onToggleSelected: () => void;
-  onToggleHighlightUnit: (start: number, end: number, color: string) => void;
-  onPaintHighlightUnit: (start: number, end: number, mode: "add" | "remove", color: string) => void;
-  onDoubleClick: () => void;
-  onOpenActionMenu: () => void;
-  onOpenXref: () => void;
-  verseRef: (node: HTMLElement | null) => void;
+  onToggleSelected: (verse: number) => void;
+  onToggleHighlightUnit: (verse: number, start: number, end: number, color: string) => void;
+  onPaintHighlightUnit: (
+    verse: number,
+    start: number,
+    end: number,
+    mode: "add" | "remove",
+    color: string,
+  ) => void;
+  onDoubleClick: (verse: LoadedChapterVerse) => void;
+  onOpenActionMenu: (verse: LoadedChapterVerse) => void;
+  onOpenXref: (verse: number) => void;
+  onVerseRef: (index: number, node: HTMLElement | null) => void;
   t: (path: string, vars?: Record<string, string>) => string;
   enableLongPress: boolean;
 };
 
-export function ReadChapterVerseParagraph({
+export const ReadChapterVerseParagraph = memo(function ReadChapterVerseParagraph({
   verse: v,
+  index,
   bookId,
   chapter,
   translationId,
@@ -258,11 +289,28 @@ export function ReadChapterVerseParagraph({
   onDoubleClick,
   onOpenActionMenu,
   onOpenXref,
-  verseRef,
+  onVerseRef,
   t,
   enableLongPress,
 }: VerseParagraphProps) {
-  const longPressHandlers = useVerseLongPress(onOpenActionMenu);
+  const handleOpenActionMenu = useCallback(() => onOpenActionMenu(v), [onOpenActionMenu, v]);
+  const handleDoubleClick = useCallback(() => onDoubleClick(v), [onDoubleClick, v]);
+  const handleToggleSelected = useCallback(() => onToggleSelected(v.verse), [onToggleSelected, v.verse]);
+  const handleOpenXref = useCallback(() => onOpenXref(v.verse), [onOpenXref, v.verse]);
+  const handleToggleHighlight = useCallback(
+    (start: number, end: number, color: string) => onToggleHighlightUnit(v.verse, start, end, color),
+    [onToggleHighlightUnit, v.verse],
+  );
+  const handlePaintHighlight = useCallback(
+    (start: number, end: number, mode: "add" | "remove", color: string) =>
+      onPaintHighlightUnit(v.verse, start, end, mode, color),
+    [onPaintHighlightUnit, v.verse],
+  );
+  const bindVerseRef = useCallback(
+    (node: HTMLElement | null) => onVerseRef(index, node),
+    [index, onVerseRef],
+  );
+  const longPressHandlers = useVerseLongPress(handleOpenActionMenu);
   const hasXref = Boolean(xrefBundle);
   const parts = resolveVerseSpeechParts(v, {
     translationId,
@@ -283,16 +331,16 @@ export function ReadChapterVerseParagraph({
         </h2>
       ))}
       <p
-        ref={verseRef}
+        ref={bindVerseRef}
         data-verse={v.verse}
-        onDoubleClick={onDoubleClick}
+        onDoubleClick={handleDoubleClick}
         {...(highlightModeActive || !enableLongPress ? {} : longPressHandlers)}
         onContextMenu={
           highlightModeActive
             ? undefined
             : (e) => {
                 e.preventDefault();
-                onOpenActionMenu();
+                handleOpenActionMenu();
               }
         }
         aria-current={searchFocus || active || bookmarked ? "location" : undefined}
@@ -305,7 +353,7 @@ export function ReadChapterVerseParagraph({
         ]
           .filter(Boolean)
           .join(" ")}
-        onClick={selectionMode ? onToggleSelected : undefined}
+        onClick={selectionMode ? handleToggleSelected : undefined}
       >
         {hasXref ? (
           <button
@@ -317,9 +365,9 @@ export function ReadChapterVerseParagraph({
             onClick={(e) => {
               e.stopPropagation();
               if (selectionMode) {
-                onToggleSelected();
+                handleToggleSelected();
               } else {
-                onOpenXref();
+                handleOpenXref();
               }
             }}
           >
@@ -336,8 +384,8 @@ export function ReadChapterVerseParagraph({
             highlightedCharIndexes={highlightedIndexes}
             highlightEditMode={highlightModeActive}
             activeHighlightColor={activeHighlightColor}
-            onToggleHighlightUnit={onToggleHighlightUnit}
-            onPaintHighlightUnit={onPaintHighlightUnit}
+            onToggleHighlightUnit={handleToggleHighlight}
+            onPaintHighlightUnit={handlePaintHighlight}
             bookmarkMark={bookmarked}
             searchKeyword={searchKeyword}
           />
@@ -354,7 +402,7 @@ export function ReadChapterVerseParagraph({
       </p>
     </Fragment>
   );
-}
+});
 
 /**
  * 搜索跳进来：那节里找得到关键词就只标关键词，不铺整节框（Josh 2026-09-26「不要整个四方格高亮」）；

@@ -33,6 +33,11 @@ export type ScriptureListenTarget = {
   src: string;
 };
 
+export type MusicShellPlaybackProgressValue = {
+  currentSec: number;
+  durationSec: number;
+};
+
 export type MusicShellPlaybackValue = {
   /** 壳层曲库是否有可播音乐（与是否正在播经文无关） */
   canPlayMusic: boolean;
@@ -81,8 +86,8 @@ export type MusicShellPlaybackValue = {
   setPlaybackSrc: (src: string | null, opts?: { autoPlay?: boolean }) => void;
   /** 再次请求 `/api/music/companion` 并更新壳层曲库 */
   refetchCompanionStore: () => Promise<{ ok: true } | { ok: false; status?: number; message?: string }>;
-  currentSec: number;
-  durationSec: number;
+  getPlaybackProgress: () => MusicShellPlaybackProgressValue;
+  subscribePlaybackProgress: (listener: (progress: MusicShellPlaybackProgressValue) => void) => () => void;
   seekRatio: (ratio: number) => void;
   /** 壳层曲库（曲目元数据等） */
   musicStore: MusicCompanionStore | null;

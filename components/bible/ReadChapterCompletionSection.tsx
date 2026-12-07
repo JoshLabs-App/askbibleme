@@ -393,7 +393,7 @@ function ReadChapterCompletionPlanPanel({
 
 export function ReadChapterCompletionSection({ bookId, chapter }: Props) {
   const { locale } = useLocale();
-  const { currentSec, durationSec, playing, effectiveSrc } = useMusicShellPlayback();
+  const { playing, effectiveSrc, getPlaybackProgress, subscribePlaybackProgress } = useMusicShellPlayback();
   const [completed, setCompleted] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const markedRef = useRef(false);
@@ -439,11 +439,15 @@ export function ReadChapterCompletionSection({ bookId, chapter }: Props) {
     if (completed || !playing) return;
     const parsed = tryParseCuvChapterAudioEffectiveSrc(effectiveSrc);
     if (!parsed || parsed.bookId !== bookId || parsed.chapter !== chapter) return;
-    if (durationSec <= 0) return;
-    if (currentSec >= Math.max(0, durationSec - 1.2)) {
-      markChapterDone();
-    }
-  }, [completed, playing, effectiveSrc, currentSec, durationSec, bookId, chapter, markChapterDone]);
+    const checkDone = (sec: number, dur: number) => {
+      if (dur > 0 && sec >= Math.max(0, dur - 1.2)) {
+        markChapterDone();
+      }
+    };
+    const initial = getPlaybackProgress();
+    checkDone(initial.currentSec, initial.durationSec);
+    return subscribePlaybackProgress((progress) => checkDone(progress.currentSec, progress.durationSec));
+  }, [completed, playing, effectiveSrc, bookId, chapter, markChapterDone, getPlaybackProgress, subscribePlaybackProgress]);
 
   const isEnglish = locale === "en";
   const completedLabel = isEnglish ? "Completed" : locale === "zh-TW" ? toZhTwText("已完成读经") : "已完成读经";

@@ -11,6 +11,7 @@ import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
 import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
 import { isCuvChapterAudioEffectiveSrc } from "@/lib/bible/parse-cuv-chapter-audio-src";
+import { isKandaoMessageOrigin } from "@/lib/read/kandao-index";
 import { isReadPlanPlayPath, readPlanPlayHref } from "@/lib/read/read-plan-play-route";
 import { isExploreHomeRoute } from "@/lib/explore/explore-route-chrome";
 import { isReadBibleHomeRoute } from "@/lib/read/read-route-chrome";
@@ -153,6 +154,53 @@ function parseReadChapterRoute(pathname: string): { bookId: string; chapter: num
   return { bookId: match[1].toUpperCase(), chapter };
 }
 
+const EMBED_HOST_SESSION_KEY = "askbible_embed_host";
+const EMBED_BOTTOM_SESSION_KEY = "askbible_embed_bottom";
+
+function isAllowedEmbedParentOrigin(origin: string): boolean {
+  if (isKandaoMessageOrigin(origin)) return true;
+  try {
+    const parsed = new URL(origin);
+    return (
+      (parsed.protocol === "http:" || parsed.protocol === "https:") &&
+      (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1")
+    );
+  } catch {
+    return false;
+  }
+}
+
+function clampEmbedBottom(raw: number): number {
+  if (!Number.isFinite(raw)) return 84;
+  return Math.max(0, Math.min(160, Math.round(raw)));
+}
+
+function resolveEmbedHostState(): { isEmbedHost: boolean; bottomOffset: number } {
+  if (typeof window === "undefined") return { isEmbedHost: false, bottomOffset: 84 };
+  try {
+    const sp = new URLSearchParams(window.location.search);
+    const embedParam = sp.get("embed")?.trim().toLowerCase() ?? "";
+    const themeParam = sp.get("theme")?.trim().toLowerCase() ?? "";
+    if (themeParam === "dark" || themeParam === "light") {
+      document.documentElement.classList.toggle("dark", themeParam === "dark");
+    }
+    if (embedParam === "1" || embedParam === "true") {
+      const bottomParam = sp.get("bottomOffset");
+      const bottomOffset = bottomParam !== null ? clampEmbedBottom(Number(bottomParam)) : 84;
+      window.sessionStorage.setItem(EMBED_HOST_SESSION_KEY, "1");
+      window.sessionStorage.setItem(EMBED_BOTTOM_SESSION_KEY, String(bottomOffset));
+      return { isEmbedHost: true, bottomOffset };
+    }
+    if (window.sessionStorage.getItem(EMBED_HOST_SESSION_KEY) === "1") {
+      const storedBottom = Number(window.sessionStorage.getItem(EMBED_BOTTOM_SESSION_KEY) ?? "84");
+      return { isEmbedHost: true, bottomOffset: clampEmbedBottom(storedBottom) };
+    }
+  } catch {
+    // 忽略 storage 受限时的异常
+  }
+  return { isEmbedHost: false, bottomOffset: 84 };
+}
+
 type Placement = "fixedShell" | "videoStage";
 
 type Props = { placement: Placement; /** 电视壳：`/tv` */ shellRoot?: string };
@@ -164,7 +212,13 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
   const pathname = usePathname() ?? "";
   const router = useRouter();
   const { t, locale } = useLocale();
-  const { playing, effectiveSrc, loading } = useMusicShellPlayback();
+  const { playing, effectiveSrc, loading, pausePlayback } = useMusicShellPlayback();
+  const [{ isEmbedHost, bottomOffset: embedBottomOffset }, setEmbedHost] = useState<{
+    isEmbedHost: boolean;
+    bottomOffset: number;
+  }>(() => resolveEmbedHostState());
+  const pausePlaybackRef = useRef(pausePlayback);
+  pausePlaybackRef.current = pausePlayback;
   const readChapterRoute = useMemo(() => parseReadChapterRoute(pathname), [pathname]);
   const isPlanPlay = isReadPlanPlayPath(pathname);
   const readChapterAudioAvailable = useReadChapterPageAudioAvailable();
@@ -210,6 +264,63 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
   useEffect(() => {
     if (readChapterRoute === null) setReadCatalogOpen(false);
   }, [readChapterRoute]);
+
+  useLayoutEffect(() => {
+    setEmbedHost(resolveEmbedHostState());
+  }, [pathname]);
+
+  useLayoutEffect(() => {
+    if (placement !== "fixedShell" || !isEmbedHost) return;
+    const root = document.documentElement;
+    root.setAttribute("data-embed-host", "1");
+    root.style.setProperty("--askbible-embed-bottom", `${embedBottomOffset}px`);
+    return () => {
+      root.removeAttribute("data-embed-host");
+      root.style.removeProperty("--askbible-embed-bottom");
+    };
+  }, [placement, isEmbedHost, embedBottomOffset]);
+
+  useEffect(() => {
+    if (placement !== "fixedShell" || !isEmbedHost || typeof window === "undefined") return;
+    const onMessage = (ev: MessageEvent) => {
+      if (!isAllowedEmbedParentOrigin(ev.origin)) return;
+      const data = ev.data as {
+        type?: string;
+        bookId?: string;
+        chapter?: number;
+        playing?: boolean;
+        theme?: string;
+      } | null;
+      if (!data || typeof data !== "object") return;
+      if (data.type === "kandao:embed-navigate" && typeof data.bookId === "string") {
+        const book = data.bookId.trim().toUpperCase();
+        const ch =
+          typeof data.chapter === "number" && Number.isFinite(data.chapter) && data.chapter >= 1
+            ? Math.floor(data.chapter)
+            : 1;
+        if (book) {
+          router.push(`/read/${encodeURIComponent(book)}/${ch}`);
+        }
+        return;
+      }
+      if (data.type === "kandao:narration" && data.playing) {
+        pausePlaybackRef.current();
+        return;
+      }
+      if (data.type === "kandao:theme-sync" && (data.theme === "dark" || data.theme === "light")) {
+        document.documentElement.classList.toggle("dark", data.theme === "dark");
+      }
+    };
+    window.addEventListener("message", onMessage);
+    try {
+      if (window.parent !== window) {
+        window.parent.postMessage({ type: "askbible:embed-ready" }, "*");
+      }
+    } catch {
+      // ignore cross-origin postMessage errors
+    }
+    return () => window.removeEventListener("message", onMessage);
+  }, [placement, isEmbedHost, router]);
 
   useEffect(() => {
     if (placement !== "fixedShell") return;
@@ -391,7 +502,15 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
     ) : null;
 
   return (
-    <div ref={outerRef} className={outer}>
+    <div
+      ref={outerRef}
+      className={outer}
+      style={
+        isEmbedHost && placement === "fixedShell"
+          ? { paddingBottom: `max(${embedBottomOffset}px, env(safe-area-inset-bottom, 0px))` }
+          : undefined
+      }
+    >
       {placement === "fixedShell" ? (
         <div id="askbible-shell-dock-slot" className="flex w-full justify-center empty:hidden" />
       ) : null}
@@ -399,12 +518,14 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
         <ReadScriptureAudioDockStrip placement={placement} />
       ) : null}
       <ReadChapterActionChrome />
-      <nav
-        className="home-bottom-nav__bar home-bottom-nav__bar--parchment pointer-events-auto"
-        aria-label={t("nav.mainLabel")}
-      >
-        {navItems.map(renderIconLink)}
-      </nav>
+      {!isEmbedHost ? (
+        <nav
+          className="home-bottom-nav__bar home-bottom-nav__bar--parchment pointer-events-auto"
+          aria-label={t("nav.mainLabel")}
+        >
+          {navItems.map(renderIconLink)}
+        </nav>
+      ) : null}
       {readCatalogSheet}
     </div>
   );

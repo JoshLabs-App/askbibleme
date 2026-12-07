@@ -10,3 +10,12 @@ html[data-native-shell="1"] .scripture-audio-dock-strip {
 html[data-native-shell="1"] {
   --ab-native-chrome-clear: var(--askbible-chrome-bottom, calc(var(--askbible-bottom-inset, 0px) + 2.5rem));
 }
+
+/* 嵌在「看到 · 圣经世界」读经页（?embed=1）时隐藏重复底栏，底部槽位对齐宿主胶囊底栏 */
+html[data-embed-host="1"] .home-bottom-nav__bar {
+  display: none !important;
+}
+
+html[data-embed-host="1"] {
+  --home-bottom-nav-slot: var(--askbible-embed-bottom, 84px);
+}

@@ -13,6 +13,7 @@ import type {
 import { createBibleRepo } from "./bible-repo";
 import { isWebOpfsReady } from "./opfs-sqlite-client";
 import { SCRIPTURE_BOOKS } from "../data/books";
+import { advanceAlbumShuffleBag } from "@/lib/music/music-shuffle-bag";
 
 const THEME_STORAGE_KEY = "askbible-theme-mode";
 const SESSION_STORAGE_KEY = "askbible-web-session";
@@ -142,11 +143,30 @@ export function createWebFallbackBridge(
   const repo = createBibleRepo(() => false);
   let pendingBundleId: string | null = null;
   let lastCheckedAt: string | null = null;
-  let quietTrackIndex = 0;
+  let quietTrackIndex = (() => {
+    const nextId = advanceAlbumShuffleBag(
+      "安静",
+      QUIET_ALBUM_TRACKS.map((t) => t.id),
+      { wrap: true },
+    );
+    const idx = nextId ? QUIET_ALBUM_TRACKS.findIndex((t) => t.id === nextId) : -1;
+    return idx >= 0 ? idx : 0;
+  })();
+
+  function advanceQuietTrackIndex(): number {
+    const nextId = advanceAlbumShuffleBag(
+      "安静",
+      QUIET_ALBUM_TRACKS.map((t) => t.id),
+      { wrap: true },
+    );
+    const idx = nextId ? QUIET_ALBUM_TRACKS.findIndex((t) => t.id === nextId) : -1;
+    quietTrackIndex = idx >= 0 ? idx : (quietTrackIndex + 1) % QUIET_ALBUM_TRACKS.length;
+    return quietTrackIndex;
+  }
 
   const audioState: AudioStateSnapshot = {
     audibleStreams: [],
-    music: createEmptyStream(QUIET_ALBUM_TRACKS[0].title),
+    music: createEmptyStream(QUIET_ALBUM_TRACKS[quietTrackIndex].title),
     scripture: createEmptyStream("圣经朗读"),
     verse: createEmptyStream("每日金句"),
     updatedAt: Date.now(),
@@ -188,8 +208,7 @@ export function createWebFallbackBridge(
     });
     el.addEventListener("ended", () => {
       if (stream === "music" && audioState.music.wantPlaying) {
-        quietTrackIndex = (quietTrackIndex + 1) % QUIET_ALBUM_TRACKS.length;
-        const nextTrack = QUIET_ALBUM_TRACKS[quietTrackIndex];
+        const nextTrack = QUIET_ALBUM_TRACKS[advanceQuietTrackIndex()];
         audioState.music.title = nextTrack.title;
         el.src = resolveR2MediaUrl(nextTrack.key, false);
         void el.play().catch(() => {});
@@ -292,8 +311,7 @@ export function createWebFallbackBridge(
         target.positionSec = req.payload.positionSec;
         if (player) player.currentTime = req.payload.positionSec;
       } else if (req.action === "next" && req.stream === "music") {
-        quietTrackIndex = (quietTrackIndex + 1) % QUIET_ALBUM_TRACKS.length;
-        const track = QUIET_ALBUM_TRACKS[quietTrackIndex];
+        const track = QUIET_ALBUM_TRACKS[advanceQuietTrackIndex()];
         target.title = track.title;
         target.url = resolveR2MediaUrl(track.key);
         target.wantPlaying = true;

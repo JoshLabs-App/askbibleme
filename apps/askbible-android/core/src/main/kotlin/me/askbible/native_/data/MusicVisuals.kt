@@ -92,15 +92,10 @@ object MusicVisuals {
     val GRADIENTS: Map<String, List<Long>> = mapOf(
         "安静" to listOf(0x10C0DF, 0x0e8ca3, 0x0a2a33),
         "下午茶" to listOf(0xf3e6d8, 0xdcc4ab, 0xb69173),
-        "专注工作" to listOf(0x22324e, 0x18243a, 0x0b1222),
-        "睡眠" to listOf(0x0d1d46, 0x081233, 0x030816),
-        "钢琴" to listOf(0xe8dcc8, 0xc4b39a, 0x8a7359),
-        "赞美诗" to listOf(0xd7c4b0, 0xb89a7a, 0x6e5340),
     )
     fun gradient(album: String): List<Long> = GRADIENTS[album] ?: GRADIENTS.getValue("安静")
 
     data class Scene(
-        /** 只画平铺竖向渐变（睡眠 / 钢琴 / 赞美诗） */
         val flatGradient: Boolean,
         val showCenterOrb: Boolean,
         val centerOrbSway: Boolean,
@@ -113,15 +108,15 @@ object MusicVisuals {
     )
 
     fun scene(album: String) = Scene(
-        flatGradient = album == "睡眠" || album == "钢琴" || album == "赞美诗",
-        showCenterOrb = album != "安静" && album != "睡眠" && album != "专注工作",
+        flatGradient = false,
+        showCenterOrb = album != "安静",
         centerOrbSway = album == "下午茶",
-        showSideOrbs = album != "安静" && album != "专注工作",
+        showSideOrbs = album != "安静",
         fish = album == "安静",
         breathRing = album == "安静",
         coffee = album == "下午茶",
-        sleepSky = album == "睡眠",
-        planets = album == "专注工作",
+        sleepSky = false,
+        planets = false,
     )
 
     /** 上半舞台视觉的中心 Y（FOCUS_ORB_CENTER_Y_RATIO） */

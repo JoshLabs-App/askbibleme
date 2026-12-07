@@ -12,9 +12,9 @@ import { isCuvChapterAudioEffectiveSrc } from "@/lib/bible/parse-cuv-chapter-aud
 import {
   defaultRepeatModeForAlbum,
   inferTrackAlbumFromCompanionTrack,
-  pickRandomNextTrackIndexInAlbum,
   type MusicAlbumRepeatMode,
 } from "@/lib/music/album-playback";
+import { peekNextInAlbumShuffleBag } from "@/lib/music/music-shuffle-bag";
 import { prefetchMusicTrackBundle } from "@/lib/music/prefetch-music-track";
 import { shellPlaybackUrlsEqual } from "@/lib/music-companion/shell-playback-storage";
 import type { MusicCompanionStore } from "@/lib/music-companion/types";
@@ -154,8 +154,12 @@ export function useMusicShellAudioEvents({
     const repeatMode =
       musicAlbumRepeatModeOverrideRef.current ?? defaultRepeatModeForAlbum(album) ?? "all";
     if (repeatMode !== "all") return;
-    const nextIdx = pickRandomNextTrackIndexInAlbum(tracks, idx, album);
-    const next = tracks[nextIdx];
+    const albumTracks = tracks.filter((tr) => inferTrackAlbumFromCompanionTrack(tr) === album);
+    const nextId = peekNextInAlbumShuffleBag(
+      album,
+      albumTracks.map((tr) => tr.id),
+    );
+    const next = nextId ? albumTracks.find((tr) => tr.id === nextId) : undefined;
     if (!next || next.id === tracks[idx]!.id) return;
     prefetchMusicTrackBundle({ src: next.src, analysisSrc: next.analysisSrc });
   }, [playing, store, effectiveSrc, musicAlbumRepeatModeOverrideRef]);

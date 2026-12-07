@@ -19,7 +19,7 @@
 | **双端极薄原生壳 & 离线包热更（D-44 / D-46）** | Android：`apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`<br>iOS：`apps/askbible-ios/AskBible/AskBibleApp.swift` | 离线包构建：`tools/build-web-pack.mjs`<br>多域名选线：`tools/endpoints-sync.mjs`（`data/endpoints.json`）<br>CF 直发：`scripts/deploy-direct.sh` | `npm run check:native`<br>`npm run check:web-pack` |
 
 - **`components/*` 模块分布**：`components/about/`(2) · `components/achievements/`(6) · `components/app-shell/`(10) · `components/auth/`(4) · `components/bible/`(61) · `components/calm/`(1) · `components/content-correction/`(1) · `components/explore/`(26) · `components/feedback/`(1) · `components/figures/`(0) · `components/home/`(12) · `components/i18n/`(1) · `components/install/`(3) · `components/legacy/`(3) · `components/legal/`(1) · `components/media/`(1) · `components/member/`(2) · `components/music/`(18) · `components/nature/`(17) · `components/onboarding/`(1) · `components/panorama/`(3) · `components/pwa/`(1) · `components/relax/`(1) · `components/scripture/`(2) · `components/shell/`(16) · `components/site/`(5) · `components/tvscreen/`(2) · `components/ui/`(2) · `components/verse/`(7)
-- **`lib/*` 模块分布**：`lib/__tests__/`(1) · `lib/achievements/`(4) · `lib/admin/`(6) · `lib/ai/`(11) · `lib/auth/`(7) · `lib/bible/`(153) · `lib/content-corrections/`(2) · `lib/daily-verse/`(2) · `lib/devotional/`(2) · `lib/dom/`(4) · `lib/endpoints/`(3) · `lib/explore/`(93) · `lib/feedback/`(1) · `lib/figures/`(3) · `lib/generated/`(0) · `lib/golden-verses/`(2) · `lib/home/`(13) · `lib/home-listening/`(3) · `lib/home-prayer-pools/`(16) · `lib/http/`(1) · `lib/i18n/`(9) · `lib/media/`(3) · `lib/member-reading-sync/`(17) · `lib/music/`(14) · `lib/music-companion/`(10) · `lib/nature/`(24) · `lib/onboarding/`(2) · `lib/prayer/`(1) · `lib/pwa/`(5) · `lib/read/`(84) · `lib/relax/`(3) · `lib/scripture/`(7) · `lib/shell/`(15) · `lib/ui/`(2) · `lib/verse/`(3)
+- **`lib/*` 模块分布**：`lib/__tests__/`(1) · `lib/achievements/`(4) · `lib/admin/`(6) · `lib/ai/`(11) · `lib/auth/`(7) · `lib/bible/`(153) · `lib/content-corrections/`(2) · `lib/daily-verse/`(2) · `lib/devotional/`(2) · `lib/dom/`(4) · `lib/endpoints/`(3) · `lib/explore/`(93) · `lib/feedback/`(1) · `lib/figures/`(3) · `lib/generated/`(0) · `lib/golden-verses/`(2) · `lib/home/`(13) · `lib/home-listening/`(3) · `lib/home-prayer-pools/`(16) · `lib/http/`(1) · `lib/i18n/`(9) · `lib/media/`(3) · `lib/member-reading-sync/`(17) · `lib/music/`(16) · `lib/music-companion/`(10) · `lib/nature/`(24) · `lib/onboarding/`(2) · `lib/prayer/`(1) · `lib/pwa/`(5) · `lib/read/`(84) · `lib/relax/`(3) · `lib/scripture/`(7) · `lib/shell/`(15) · `lib/ui/`(2) · `lib/verse/`(3)
 
 ---
 
@@ -294,7 +294,7 @@
 | `tools/gen-language-order.mjs` | 78 | 译本面板语言行的排序表 → 两端静态表。 |
 | `tools/gen-locale-tables.mts` | 108 | 语言展示用的静态表 → 两端（Swift / Kotlin）： |
 | `tools/gen-medals.mjs` | 239 | 成就系统的勋章 / 等级 / XP 表（DECISIONS「成就系统：复用 MY CLASS 勋章图」「XP 要一直在涨」）。 |
-| `tools/gen-music-catalog.mjs` | 137 | 从 RN 的 assets/content/music-companion.json 生成两端的音乐曲库（MusicCatalog.swift  |
+| `tools/gen-music-catalog.mjs` | 134 | 从 RN 的 assets/content/music-companion.json 生成两端的音乐曲库（MusicCatalog.swift  |
 | `tools/gen-nature-scenes.mjs` | 95 | 首页自然场景素材 + 场景表： |
 | `tools/gen-reading-plans.mjs` | 182 | 读经计划目录 + 文案 → 两端静态表；日课表 JSON 原样拷进两端包。 |
 | `tools/gen-site-copy.mjs` | 159 | 原生两端共用的界面文案表 SiteCopy（简 / 英；繁体运行时由 ZhTw 转）。 |

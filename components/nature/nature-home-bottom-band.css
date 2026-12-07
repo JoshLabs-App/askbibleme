@@ -331,7 +331,7 @@
 .nature-home-album-popup, .nature-home-adjustment { background: var(--ab-c-cream-100); color: var(--ab-c-bark-700); border-radius: 22px; box-shadow: 0 4px 24px rgb(var(--ab-c-black-rgb) / 0.2); pointer-events: auto; }
 .nature-home-album-popup { position: absolute; bottom: calc(100% + 14px); left: 50%; transform: translateX(-50%); width: min(340px, 90vw); padding: 14px; text-align: center; }
 .nature-home-album-popup > button { min-height: 40px; background: none; border: 0; color: inherit; }
-.nature-home-album-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.nature-home-album-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 .nature-home-album-options button { min-height: 72px; border: 0; border-radius: 12px; background: transparent; color: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 12px; }
 .nature-home-album-options button[aria-pressed=true] { background: #bc842b20; }
 .nature-home-adjustment { width: min(100%, 520px); max-height: 64dvh; display: flex; flex-direction: column; overflow: hidden; }

@@ -8,19 +8,17 @@ import {
   type SetStateAction,
 } from "react";
 import { isIosLikeUserAgent } from "@/lib/dom/ios";
-import { getDeviceTrackBlob } from "@/lib/music/device-library-db";
 import {
   clearDevicePlaybackPersisted,
-  readDevicePlaybackPersisted,
   writeDevicePlaybackPersisted,
 } from "@/lib/music/device-playback-storage";
 import {
   clearShellPlaybackPersisted,
-  readShellPlaybackPersisted,
   shellPlaybackUrlsEqual,
-  shouldRestoreShellPlaybackSrc,
   writeShellPlaybackPersisted,
 } from "@/lib/music-companion/shell-playback-storage";
+import { DEFAULT_MUSIC_ALBUM, inferTrackAlbumFromCompanionTrack } from "@/lib/music/album-playback";
+import { advanceAlbumShuffleBag } from "@/lib/music/music-shuffle-bag";
 import type { MusicCompanionStore } from "@/lib/music-companion/types";
 import {
   audioUrlEquals,
@@ -140,77 +138,56 @@ export function useMusicShellPersistence({
     }
   }, [defaultSrc, playbackOverride, setPlaybackOverride]);
 
-  /** Restore once on every route, including /music. Navigation must never reset a listening session. */
+  /** Cold start: always draw next track from the default Quiet shuffle bag without resuming prior playback. */
   useEffect(() => {
     if (loading || shellPlaybackHydratedRef.current) return;
-    if (!store && typeof navigator !== "undefined" && navigator.onLine) return;
-
-    let cancelled = false;
-
-    void (async () => {
-      try {
-        const dp = readDevicePlaybackPersisted();
-        if (dp && dp.trackId && !dp.trackId.startsWith("session:")) {
-          const blob = await getDeviceTrackBlob(dp.trackId);
-          if (cancelled) return;
-          if (blob) {
-            const objectUrl = URL.createObjectURL(blob);
-            setDevicePlaybackState((prev) => {
-              if (prev?.objectUrl) URL.revokeObjectURL(prev.objectUrl);
-              return { trackId: dp.trackId, objectUrl, persistResume: true };
-            });
-            setShellAudioHomePrimed(true);
-            shellPlaybackRestoreRef.current = {
-              targetSrc: objectUrl,
-              timeSec: dp.timeSec,
-              tryPlay: dp.wasPlaying,
-            };
-            shellPlaybackPersistEnabledRef.current = false;
-            shellPlaybackHydratedRef.current = true;
-            return;
-          }
-          clearDevicePlaybackPersisted();
-        }
-      } catch {
-        if (!cancelled) clearDevicePlaybackPersisted();
-      }
-
-      if (cancelled) return;
-
-      const persisted = readShellPlaybackPersisted();
-      if (!persisted) {
-        shellPlaybackPersistEnabledRef.current = true;
-        shellPlaybackHydratedRef.current = true;
-        return;
-      }
-      if (!shouldRestoreShellPlaybackSrc(store, persisted.src)) {
+    if (!store) {
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        clearDevicePlaybackPersisted();
         clearShellPlaybackPersisted();
         shellPlaybackPersistEnabledRef.current = true;
         shellPlaybackHydratedRef.current = true;
-        return;
       }
+      return;
+    }
 
-      setShellAudioHomePrimed(true);
-      shellPlaybackPersistEnabledRef.current = false;
-      shellPlaybackRestoreRef.current = {
-        targetSrc: persisted.src.trim(),
-        timeSec: persisted.timeSec,
-        tryPlay: persisted.wasPlaying,
-      };
-      setPlaybackOverride(persisted.src.trim());
-      shellPlaybackHydratedRef.current = true;
-    })();
+    clearDevicePlaybackPersisted();
+    clearShellPlaybackPersisted();
+    setDevicePlaybackState((prev) => {
+      if (prev?.objectUrl) URL.revokeObjectURL(prev.objectUrl);
+      return null;
+    });
 
-    return () => {
-      cancelled = true;
-    };
+    const quietTracks = store.audioTracks.filter(
+      (t) => Boolean(t.src?.trim()) && inferTrackAlbumFromCompanionTrack(t) === DEFAULT_MUSIC_ALBUM,
+    );
+    const nextId = advanceAlbumShuffleBag(
+      DEFAULT_MUSIC_ALBUM,
+      quietTracks.map((t) => t.id),
+      { wrap: true },
+    );
+    const picked = quietTracks.find((t) => t.id === nextId) ?? quietTracks[0];
+    const pickedSrc = picked?.src?.trim() ?? "";
+
+    shellPlaybackRestoreRef.current = null;
+    shellPlaybackPersistEnabledRef.current = true;
+    shellPlaybackHydratedRef.current = true;
+    setCurrentSec(0);
+
+    if (pickedSrc) {
+      if (defaultSrc && shellPlaybackUrlsEqual(pickedSrc, defaultSrc)) {
+        setPlaybackOverride(null);
+      } else {
+        setPlaybackOverride(pickedSrc);
+      }
+    }
   }, [
     store,
     loading,
-    pathname,
+    defaultSrc,
+    setCurrentSec,
     setDevicePlaybackState,
     setPlaybackOverride,
-    setShellAudioHomePrimed,
     shellPlaybackPersistEnabledRef,
     shellPlaybackRestoreRef,
   ]);

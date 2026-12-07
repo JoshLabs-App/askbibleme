@@ -9,8 +9,9 @@ import type { AppLocale } from "@/lib/i18n/config";
 import { resolveLocalized } from "@/lib/i18n/localized-text";
 import type { MusicAlbumRepeatMode } from "@/lib/music/album-playback";
 import {
-  pickRandomShellAudioTrackSrcInAlbum,
+  advanceShellMusicTrackSrcInAlbum,
   resolveShellMusicEndedAction,
+  retreatShellMusicTrackSrcInAlbum,
 } from "@/lib/music/shell-music-advance";
 import {
   clearShellMediaSessionWeb,
@@ -95,21 +96,14 @@ export function useMusicShellMediaSession({
         }
         const st = storeRef.current;
         if (!st || !cur) return;
-        const ended = resolveShellMusicEndedAction({
-          store: st,
-          currentSrc: cur,
-          repeatModeOverride: musicAlbumRepeatModeOverrideRef.current,
-        });
-        if (ended.kind === "advance") {
+        const next = advanceShellMusicTrackSrcInAlbum(st, cur);
+        if (next) {
           playAfterNextBindRef.current = true;
-          mediaSessionBridgeRef.current.setPlaybackSrc(ended.src);
-          return;
-        }
-        if (ended.kind === "loop_same") {
-          const a = audioRef.current;
-          if (a) {
-            a.currentTime = 0;
-            void mediaSessionBridgeRef.current.attemptShellPlay(a);
+          const def = getShellDefaultAudioSrc(st)?.trim() ?? "";
+          if (def && shellPlaybackUrlsEqual(next, def)) {
+            mediaSessionBridgeRef.current.setPlaybackSrc(null);
+          } else {
+            mediaSessionBridgeRef.current.setPlaybackSrc(next);
           }
         }
       },
@@ -130,7 +124,7 @@ export function useMusicShellMediaSession({
           a.currentTime = 0;
           return;
         }
-        const prev = pickRandomShellAudioTrackSrcInAlbum(st, cur);
+        const prev = retreatShellMusicTrackSrcInAlbum(st, cur);
         if (prev && !shellPlaybackUrlsEqual(prev, cur)) {
           playAfterNextBindRef.current = true;
           const def = getShellDefaultAudioSrc(st)?.trim() ?? "";

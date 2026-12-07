@@ -544,7 +544,7 @@ type Props = {
   decorActive?: boolean;
 };
 
-/** 对齐 iOS upper 区：安静=鱼+呼吸环；下午茶=咖啡豆+杯；睡眠=月 */
+/** 对齐 iOS upper 区：安静=鱼+呼吸环；下午茶=咖啡豆+杯 */
 export function MusicHomeVisuals({
   album,
   centered = false,
@@ -559,9 +559,6 @@ export function MusicHomeVisuals({
   }
   if (album === "下午茶") {
     return <CoffeeVisual centered={centered} rhythmPulse={rhythmPulse} active={decorActive} />;
-  }
-  if (album === "睡眠") {
-    return <SleepVisual centered={centered} active={decorActive} />;
   }
   return null;
 }

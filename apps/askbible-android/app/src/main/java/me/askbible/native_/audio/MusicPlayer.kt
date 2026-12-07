@@ -24,6 +24,8 @@ import me.askbible.native_.data.MusicAlbumRules
 import me.askbible.native_.data.MusicAudioSource
 import me.askbible.native_.data.MusicCatalog
 import me.askbible.native_.data.MusicRepeatMode
+import me.askbible.native_.data.MusicShuffleBag
+import me.askbible.native_.data.MusicShuffleBagState
 import me.askbible.native_.data.MusicTrack
 import me.askbible.native_.data.MusicResumeState
 
@@ -86,19 +88,19 @@ class MusicPlayer(context: Context, private val scope: CoroutineScope) {
         .also { PlaybackSessions.register(it) { wantsPlayback } }
 
     init {
-        val saved = MusicResumeState.decode(prefs.getString(MusicResumeState.STORAGE_KEY, null))
-        val savedIndex = saved?.trackIndex(MusicCatalog.tracks)
-        val a = savedIndex?.let { MusicCatalog.tracks[it].album } ?: MusicCatalog.DEFAULT_ALBUM
-        album = a
-        trackIndex = savedIndex ?: MusicAlbumRules.startIndex(MusicCatalog.tracks, a, -1) ?: 0
-        repeatMode = if (savedIndex != null) MusicRepeatMode.entries.find { it.raw == saved?.repeatMode } ?: MusicRepeatMode.ALL
-            else MusicAlbumRules.defaultRepeatMode(a) ?: MusicRepeatMode.ALL
-        gain = MusicAlbumRules.defaultGain(a)
-        if (saved != null && savedIndex != null) {
-            currentTime = MusicResumeState.position(saved.timeSec, 0.0)
-            restoreOnOpen = saved.shouldResume(System.currentTimeMillis() / 1000.0)
-            saved.sleepDeadline?.let { if (it * 1000 > System.currentTimeMillis()) scheduleSleepTimer((it * 1000).toLong()) }
-        }
+        val defaultAlbum = MusicCatalog.DEFAULT_ALBUM
+        val quietIds = albumTrackIds(defaultAlbum)
+        val pickedId = advanceShuffleBag(defaultAlbum, quietIds, wrap = true)
+        val pickedIndex = indexForTrackId(pickedId)
+            ?: MusicCatalog.tracks.indexOfFirst { it.album == defaultAlbum }.takeIf { it >= 0 }
+            ?: 0
+        album = defaultAlbum
+        trackIndex = pickedIndex
+        repeatMode = MusicAlbumRules.defaultRepeatMode(defaultAlbum) ?: MusicRepeatMode.ALL
+        gain = MusicAlbumRules.defaultGain(defaultAlbum)
+        currentTime = 0.0
+        restoreOnOpen = false
+        prefs.edit().remove(MusicResumeState.STORAGE_KEY).apply()
         player.setAudioAttributes(
             AudioAttributes.Builder()
                 .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
@@ -144,19 +146,54 @@ class MusicPlayer(context: Context, private val scope: CoroutineScope) {
     /** 当前专辑的全部曲目（全曲库下标） */
     val queue: List<Int> get() = MusicCatalog.tracks.indices.filter { MusicCatalog.tracks[it].album == album }
 
-    val track: MusicTrack? get() = MusicCatalog.tracks.getOrNull(trackIndex)
+    private fun albumTrackIds(targetAlbum: String): List<String> =
+        MusicCatalog.tracks.filter { it.album == targetAlbum }.map { it.id }
 
-    /** 队列里的邻居，首尾相接；队列不足两首返回 null */
-    private fun neighbor(step: Int): Int? {
-        val q = queue
-        if (q.size < 2) return null
-        val pos = q.indexOf(trackIndex)
-        if (pos < 0) return null
-        return q[((pos + step) % q.size + q.size) % q.size]
+    private fun indexForTrackId(id: String?): Int? =
+        id?.let { want -> MusicCatalog.tracks.indexOfFirst { it.id == want }.takeIf { it >= 0 } }
+
+    private fun readShuffleState(): MusicShuffleBagState =
+        MusicShuffleBagState.decode(prefs.getString(MusicShuffleBagState.STORAGE_KEY, null))
+
+    private fun writeShuffleState(state: MusicShuffleBagState) {
+        prefs.edit().putString(MusicShuffleBagState.STORAGE_KEY, state.encode()).apply()
     }
 
-    val previousTrack: MusicTrack? get() = neighbor(-1)?.let { MusicCatalog.tracks[it] }
-    val nextTrack: MusicTrack? get() = neighbor(1)?.let { MusicCatalog.tracks[it] }
+    private fun advanceShuffleBag(targetAlbum: String, trackIds: List<String>, wrap: Boolean): String? {
+        val key = MusicAlbumRules.normalize(targetAlbum)
+        val state = readShuffleState()
+        val result = MusicShuffleBag.advance(trackIds, state.albums[key], wrap = wrap)
+        state.albums[key] = result.entry
+        writeShuffleState(state)
+        return result.trackId
+    }
+
+    private fun retreatShuffleBag(targetAlbum: String, trackIds: List<String>): String? {
+        val key = MusicAlbumRules.normalize(targetAlbum)
+        val state = readShuffleState()
+        val result = MusicShuffleBag.retreat(trackIds, state.albums[key])
+        state.albums[key] = result.entry
+        writeShuffleState(state)
+        return result.trackId
+    }
+
+    private fun syncSelectedInShuffleBag(targetAlbum: String, trackIds: List<String>, selectedId: String) {
+        val key = MusicAlbumRules.normalize(targetAlbum)
+        val state = readShuffleState()
+        state.albums[key] = MusicShuffleBag.syncSelected(trackIds, state.albums[key], selectedId)
+        writeShuffleState(state)
+    }
+
+    private fun peekNextInShuffleBag(targetAlbum: String, trackIds: List<String>): String? {
+        val key = MusicAlbumRules.normalize(targetAlbum)
+        val state = readShuffleState()
+        return MusicShuffleBag.peekNext(trackIds, state.albums[key])
+    }
+
+    val track: MusicTrack? get() = MusicCatalog.tracks.getOrNull(trackIndex)
+
+    val nextTrack: MusicTrack?
+        get() = indexForTrackId(peekNextInShuffleBag(album, albumTrackIds(album)))?.let { MusicCatalog.tracks[it] }
 
     /** 还没探到真实时长前先用曲库元数据，进度条右侧不闪「—:—」 */
     val displayDuration: Double get() = if (duration > 0) duration else (track?.durationSec ?: 0).toDouble()
@@ -177,10 +214,13 @@ class MusicPlayer(context: Context, private val scope: CoroutineScope) {
         if (next == album) return
         album = next
         MusicAlbumRules.defaultRepeatMode(next)?.let { repeatMode = it }
-        MusicAlbumRules.sleepTimerOnSwitch(next, sleepMinutes)?.let { setSleepTimer(if (it == 0) null else it) }
         gain = MusicAlbumRules.defaultGain(next)
         player.volume = effectiveGain
-        MusicAlbumRules.startIndex(MusicCatalog.tracks, next, trackIndex)?.let { play(it, isPlaying || wantsPlayback) }
+        if (track?.album == next) return
+        val ids = albumTrackIds(next)
+        val pickedId = advanceShuffleBag(next, ids, wrap = true)
+        val idx = indexForTrackId(pickedId) ?: queue.firstOrNull()
+        if (idx != null) play(idx, isPlaying || wantsPlayback)
     }
 
     // ---- 传输 ----
@@ -196,23 +236,34 @@ class MusicPlayer(context: Context, private val scope: CoroutineScope) {
             if (loadedId == t.id) resume() else play(trackIndex, true)
             return
         }
-        MusicAlbumRules.startIndex(MusicCatalog.tracks, album, trackIndex)?.let { play(it, true) }
+        val ids = albumTrackIds(album)
+        val pickedId = advanceShuffleBag(album, ids, wrap = true)
+        val idx = indexForTrackId(pickedId) ?: queue.firstOrNull()
+        if (idx != null) play(idx, true)
     }
 
     fun next() {
-        val n = neighbor(1) ?: run { seekTo(0.0); return }
+        val ids = albumTrackIds(album)
+        if (ids.size <= 1) { seekTo(0.0); return }
+        val nextId = advanceShuffleBag(album, ids, wrap = true)
+        val n = indexForTrackId(nextId) ?: run { seekTo(0.0); return }
         play(n, isPlaying || wantsPlayback)
     }
 
     fun previous() {
         // 与常见播放器一致：播过 3 秒先回本曲开头
         if (currentTime > 3) { seekTo(0.0); return }
-        val p = neighbor(-1) ?: run { seekTo(0.0); return }
+        val ids = albumTrackIds(album)
+        if (ids.size <= 1) { seekTo(0.0); return }
+        val prevId = retreatShuffleBag(album, ids)
+        val p = indexForTrackId(prevId) ?: run { seekTo(0.0); return }
         play(p, isPlaying || wantsPlayback)
     }
 
     fun select(index: Int) {
-        if (index !in MusicCatalog.tracks.indices) return
+        val target = MusicCatalog.tracks.getOrNull(index) ?: return
+        album = MusicAlbumRules.normalize(target.album)
+        syncSelectedInShuffleBag(album, albumTrackIds(album), target.id)
         play(index, true)
     }
 
@@ -260,15 +311,19 @@ class MusicPlayer(context: Context, private val scope: CoroutineScope) {
         }
     }
 
-    /** 播完一首：单曲循环回头；整专辑循环顺延（首尾相接）；不循环则顺延到队尾停下 */
+    /** 播完一首：单曲循环回头；整专辑循环洗牌推进（跨轮不连重）；不循环则洗牌到袋尾停下 */
     private fun onEnded() {
         when (repeatMode) {
             MusicRepeatMode.ONE -> { seekTo(0.0); resume() }
-            MusicRepeatMode.ALL -> { val n = neighbor(1); if (n != null) play(n, true) else { seekTo(0.0); resume() } }
+            MusicRepeatMode.ALL -> {
+                val nextId = advanceShuffleBag(album, albumTrackIds(album), wrap = true)
+                val n = indexForTrackId(nextId)
+                if (n != null) play(n, true) else { seekTo(0.0); resume() }
+            }
             MusicRepeatMode.OFF -> {
-                val q = queue
-                val pos = q.indexOf(trackIndex)
-                if (pos >= 0 && pos + 1 < q.size) play(q[pos + 1], true)
+                val nextId = advanceShuffleBag(album, albumTrackIds(album), wrap = false)
+                val n = indexForTrackId(nextId)
+                if (n != null) play(n, true)
                 else { wantsPlayback = false; currentTime = duration; saveResume() }
             }
         }

@@ -124,10 +124,6 @@ object MusicAlbumGlyph {
     fun glyph(album: String): Pair<String, Boolean> = when (album) {
         "安静" -> Pair(MCI.MUSIC_NOTE_OUTLINE, true)
         "下午茶" -> Pair(MCI.COFFEE_OUTLINE, true)
-        "赞美诗" -> Pair(MCI.CHURCH_OUTLINE, true)
-        "专注工作" -> Pair(MI.WORK_OUTLINE, false)
-        "睡眠" -> Pair(MI.DARK_MODE, false)
-        "钢琴" -> Pair(MI.PIANO, false)
         else -> Pair(MI.ALBUM, false)
     }
 }

@@ -40,11 +40,15 @@ import {
 } from "@/lib/devotional/solid-joys";
 import { isCompanionSermonAudio } from "@/lib/read/companion-modules-prefs";
 import type { AppLocale } from "@/lib/i18n/config";
-import type { MusicAlbumRepeatMode } from "@/lib/music/album-playback";
+import {
+  DEFAULT_MUSIC_ALBUM,
+  inferTrackAlbumFromCompanionTrack,
+  type MusicAlbumRepeatMode,
+} from "@/lib/music/album-playback";
+import { advanceAlbumShuffleBag } from "@/lib/music/music-shuffle-bag";
 import { resolveShellMusicEndedAction } from "@/lib/music/shell-music-advance";
 import {
   getShellDefaultAudioSrc,
-  pickRandomShellAudioTrackSrc,
 } from "@/lib/music-companion/shell-default-audio-src";
 import {
   shellPlaybackUrlsEqual,
@@ -628,9 +632,18 @@ export function useMusicShellScriptureAndEnded({
       }
       setScriptureAudioRepeatMode("off", { persist: false });
       if (st) {
-        const avoid = eff;
+        const quietTracks = st.audioTracks.filter(
+          (t) => Boolean(t.src?.trim()) && inferTrackAlbumFromCompanionTrack(t) === DEFAULT_MUSIC_ALBUM,
+        );
+        const nextId = advanceAlbumShuffleBag(
+          DEFAULT_MUSIC_ALBUM,
+          quietTracks.map((t) => t.id),
+          { wrap: true },
+        );
         const pick =
-          pickRandomShellAudioTrackSrc(st, avoid)?.trim() || getShellDefaultAudioSrc(st)?.trim() || "";
+          (nextId ? quietTracks.find((t) => t.id === nextId)?.src?.trim() : "") ||
+          getShellDefaultAudioSrc(st)?.trim() ||
+          "";
         if (pick) {
           playAfterNextBindRef.current = true;
           const def = getShellDefaultAudioSrc(st)?.trim() ?? "";

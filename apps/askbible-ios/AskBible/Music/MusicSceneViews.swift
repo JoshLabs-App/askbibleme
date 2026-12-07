@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 音乐页专辑舞台（RN MusicHomeBackdrop + MusicHomeUpperDecor）：整屏「渐变 + 光球」底，再叠该专辑自己的动画层：
-/// 安静 = 鱼群漩涡 + 呼吸环；下午茶 = 咖啡杯 + 咖啡豆环；睡眠 = 星 + 流星 + 月亮；专注工作 = 行星；钢琴 / 赞美诗 = 只有渐变。
+/// 安静 = 鱼群漩涡 + 呼吸环；下午茶 = 咖啡杯 + 咖啡豆环。
 /// `active` = 音乐在播（RN albumDecorMotionActive）；停下时画面定格，不空转。
 struct MusicAlbumStage: View {
     let album: String
@@ -18,8 +18,6 @@ struct MusicAlbumStage: View {
                     if scene.fish { FishSwarmLayer(tMs: tMs, size: geo.size) }
                     if scene.breathRing { BreathingRingLayer(tMs: tMs, size: geo.size) }
                     if scene.coffee { CoffeeSceneLayer(tMs: tMs, size: geo.size) }
-                    if scene.sleepSky { SleepSkyLayer(tMs: tMs, size: geo.size) }
-                    if scene.planets { WorkPlanetsLayer(tMs: tMs, size: geo.size) }
                 }
                 .frame(width: geo.size.width, height: geo.size.height)
                 .clipped()

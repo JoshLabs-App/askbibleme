@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { shellPlaybackUrlsEqual } from "@/lib/music-companion/shell-playback-storage";
-import { inferTrackAlbumFromCompanionTrack } from "@/lib/music/album-playback";
+import { inferTrackAlbumFromCompanionTrack, normalizeMusicAlbumLabel } from "@/lib/music/album-playback";
+import { advanceAlbumShuffleBag } from "@/lib/music/music-shuffle-bag";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { MusicAlbumGlyph } from "@/components/music/MusicAlbumGlyph";
 import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
@@ -12,7 +12,7 @@ import { isShellMusicOnWeb, resolveCurrentMusicAlbumWeb, startHomeAlbumPlaybackW
 import { musicAlbumShortLabelEn } from "@/lib/music/music-album-catalog-ui";
 import { toZhTwText } from "@/lib/i18n/zh-tw-text";
 
-const ALBUMS = ["安静", "下午茶", "专注工作", "睡眠", "钢琴", "赞美诗"];
+const ALBUMS = ["安静", "下午茶"];
 type Props = {
   goldenVersePlaying: boolean;
   goldenVerseAudible?: boolean;
@@ -33,9 +33,6 @@ export function NatureHomeAlbumStrip({ goldenVersePlaying, goldenVersePreparing,
   const [selected, setSelected] = useState("安静");
   const priorAlbum = useRef(currentAlbum);
   useEffect(() => {
-    try { const saved = localStorage.getItem("askbible-home-music-album"); if (saved && ALBUMS.includes(saved)) setSelected(saved); } catch {}
-  }, []);
-  useEffect(() => {
     if (currentAlbum && (playing || currentAlbum !== priorAlbum.current)) setSelected(currentAlbum);
     priorAlbum.current = currentAlbum;
   }, [currentAlbum, playing]);
@@ -49,7 +46,6 @@ export function NatureHomeAlbumStrip({ goldenVersePlaying, goldenVersePreparing,
   const text = (zh: string, en: string) => locale === "en" ? en : locale === "zh-TW" ? toZhTwText(zh) : zh;
   const choose = (album: string) => {
     setSelected(album);
-    try { localStorage.setItem("askbible-home-music-album", album); } catch {}
     startHomeAlbumPlaybackWeb(playback, album, { duckForVerse: goldenVersePlaying, autoPlay: playing });
     if (goldenVersePlaying) onResumeVerseTransport?.();
     setOpen(false);
@@ -83,10 +79,17 @@ export function NatureHomeAlbumStrip({ goldenVersePlaying, goldenVersePreparing,
     <div className="flex items-center justify-center gap-6 text-[13px] text-white/85">
       <button type="button" className="inline-flex min-h-11 items-center gap-1.5"
         onClick={() => {
-          const queue = (playback.musicStore?.audioTracks ?? []).filter(track => track.src?.trim() && inferTrackAlbumFromCompanionTrack(track) === (currentAlbum || selected));
-          const index = queue.findIndex(track => shellPlaybackUrlsEqual(track.src ?? "", playback.effectiveSrc));
-          const next = queue[(index + 1) % queue.length];
-          if (next?.src) playback.setPlaybackSrc(next.src, {autoPlay: playing});
+          const activeAlbum = normalizeMusicAlbumLabel(currentAlbum || selected);
+          const queue = (playback.musicStore?.audioTracks ?? []).filter(
+            (track) => track.src?.trim() && inferTrackAlbumFromCompanionTrack(track) === activeAlbum,
+          );
+          const nextId = advanceAlbumShuffleBag(
+            activeAlbum,
+            queue.map((track) => track.id),
+            { wrap: true },
+          );
+          const next = nextId ? queue.find((track) => track.id === nextId) : queue[0];
+          if (next?.src) playback.setPlaybackSrc(next.src, { autoPlay: playing });
         }}>
         <ShellMaterialIcon name="skip-next" size={20} color="white" legibilityShadow />
         {text("下一首", "Next track")}

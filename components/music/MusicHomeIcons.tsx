@@ -17,18 +17,6 @@ export function MusicHomeAlbumIconGlyph({ kind, color, className = "h-5 w-5" }: 
           <path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.89 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3zM4 19h16v2H4z" />
         </svg>
       );
-    case "work":
-      return (
-        <svg viewBox="0 0 24 24" fill={fill} className={className} aria-hidden>
-          <path d="M14 6V4h-4v2h4zM4 8v11h16V8H4zm16-2c1.11 0 2 .89 2 2v11c0 1.11-.89 2-2 2H4c-1.11 0-2-.89-2-2l.01-11c0-1.11.88-2 1.99-2h4V4c0-1.11.89-2 2-2h4c1.11 0 2 .89 2 2v2h4z" fillRule="evenodd" />
-        </svg>
-      );
-    case "sleep":
-      return (
-        <svg viewBox="0 0 24 24" fill={fill} className={className} aria-hidden>
-          <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z" />
-        </svg>
-      );
     default:
       return (
         <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>

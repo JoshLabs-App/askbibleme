@@ -1,7 +1,7 @@
 import type { LocalizedField } from "@/lib/i18n/localized-text";
 import type { AudioTrack } from "@/lib/music-companion/types";
 
-export const MUSIC_ALBUMS = ["安静", "下午茶", "赞美诗", "钢琴", "睡眠", "专注工作"] as const;
+export const MUSIC_ALBUMS = ["安静", "下午茶"] as const;
 type MusicAlbumLabel = (typeof MUSIC_ALBUMS)[number] | string;
 export const DEFAULT_MUSIC_ALBUM: MusicAlbumLabel = "安静";
 
@@ -13,33 +13,12 @@ function remarkText(remark?: LocalizedField): string {
   return remark["zh-CN"] ?? remark.en ?? "";
 }
 
-function firstTag(tags: string[]): string | null {
-  for (const raw of tags) {
-    const t = raw.trim();
-    if (t) return t;
-  }
-  return null;
-}
-
-function albumFromRemark(remark: string): string | null {
-  const trimmed = remark.trim();
-  if (!trimmed) return null;
-  const m = trimmed.match(/专辑[:：]\s*([^\n;；。]+)/);
-  if (m?.[1]) {
-    const fromPrefix = m[1].trim();
-    if (fromPrefix) return fromPrefix;
-  }
-  return null;
-}
-
-/** 与 App `normalizeMusicAlbumLabel` 对齐 */
+/** 与 App `normalizeMusicAlbumLabel` 对齐：仅保留「安静」「下午茶」，其余回落「安静」 */
 export function normalizeMusicAlbumLabel(rawAlbum: string | null | undefined): string {
   const input = (rawAlbum || "").trim();
-  if (!input) return DEFAULT_MUSIC_ALBUM;
-  if (input === "工作" || input === "专注") return "专注工作";
-  if (input === "放松") return "安静";
-  if (input === "圣诗" || input === "赞美诗") return "赞美诗";
-  return input;
+  if (!input || input === "安静" || input === "放松") return "安静";
+  if (input === "下午茶" || input === "快乐" || input === "休闲") return "下午茶";
+  return DEFAULT_MUSIC_ALBUM;
 }
 
 /** 从曲库条目推断专辑（Web / 壳层共用） */
@@ -48,30 +27,22 @@ export function inferTrackAlbumFromCompanionTrack(track: AudioTrack): string {
   for (const album of MUSIC_ALBUMS) {
     if (tags.includes(album)) return album;
   }
-  if (tags.includes("工作")) return "专注工作";
-  const customFromTag = firstTag(tags);
-  if (customFromTag) return normalizeMusicAlbumLabel(customFromTag);
+  if (tags.includes("放松")) return "安静";
+  if (tags.includes("快乐") || tags.includes("休闲")) return "下午茶";
   const remarkRaw = remarkText(track.remark);
-  if (remarkRaw.includes("专注工作") || remarkRaw.includes("工作")) return "专注工作";
   for (const album of MUSIC_ALBUMS) {
     if (remarkRaw.includes(album)) return album;
   }
-  const customFromRemark = albumFromRemark(remarkRaw);
-  if (customFromRemark) return normalizeMusicAlbumLabel(customFromRemark);
   return DEFAULT_MUSIC_ALBUM;
 }
 
-/** 安静 / 下午茶 / 钢琴 / 赞美诗：专辑内轮播；睡眠 / 专注：单曲循环 */
-export function defaultRepeatModeForAlbum(album: string): MusicAlbumRepeatMode | null {
-  const normalized = normalizeMusicAlbumLabel(album);
-  if (normalized === "睡眠" || normalized === "专注工作") return "one";
-  if (normalized === "安静" || normalized === "下午茶" || normalized === "钢琴" || normalized === "赞美诗")
-    return "all";
-  return null;
+/** 安静 / 下午茶：统一专辑内洗牌轮播 */
+export function defaultRepeatModeForAlbum(_album: string): MusicAlbumRepeatMode | null {
+  return "all";
 }
 
-export function defaultMusicGainForAlbum(album: string): number {
-  return normalizeMusicAlbumLabel(album) === "睡眠" ? 0.3 : 1;
+export function defaultMusicGainForAlbum(_album: string): number {
+  return 1;
 }
 
 export function pickRandomNextTrackIndexInAlbum(

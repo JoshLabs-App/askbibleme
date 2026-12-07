@@ -33,14 +33,13 @@ import kotlin.math.sin
 
 /**
  * 音乐页专辑舞台（RN MusicHomeBackdrop + MusicHomeUpperDecor）：整屏「渐变 + 光球」底，再叠该专辑自己的动画层：
- * 安静 = 鱼群漩涡 + 呼吸环；下午茶 = 咖啡杯 + 咖啡豆环；睡眠 = 星 + 流星 + 月亮；专注工作 = 行星；钢琴 / 赞美诗 = 只有渐变。
+ * 安静 = 鱼群漩涡 + 呼吸环；下午茶 = 咖啡杯 + 咖啡豆环。
  * `active` = 音乐在播（RN albumDecorMotionActive）；停下时画面定格，不空转。与 iOS MusicSceneViews 同构，全部在一个 Canvas 里画。
  */
 @Composable
 fun MusicAlbumStage(album: String, active: Boolean, modifier: Modifier = Modifier) {
     val fish = rememberAssetImage("fish.png")
     val bean = rememberAssetImage("coffee-bean-shape.png")
-    val moon = rememberAssetImage("sleep-crescent-moon.png")
     val cupGlyph = rememberMaterialGlyphBitmap(MI.LOCAL_CAFE, MusicVisuals.COFFEE_CUP_ICON_SIZE.toFloat(), Color(0xFFFFF7EF))
     // 舞台时钟：只在播放时走帧；停播定格
     var tMs by remember { mutableDoubleStateOf(0.0) }
@@ -62,8 +61,6 @@ fun MusicAlbumStage(album: String, active: Boolean, modifier: Modifier = Modifie
         if (scene.fish) drawFishSwarm(fish, tMs, d)
         if (scene.breathRing) drawBreathingRing(tMs, d)
         if (scene.coffee) drawCoffeeScene(bean, cupGlyph, tMs, d)
-        if (scene.sleepSky) drawSleepSky(moon, tMs, d)
-        if (scene.planets) drawWorkPlanets(tMs, d)
     }
 }
 

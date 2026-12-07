@@ -369,12 +369,12 @@ private fun HomeCircleControl(
 @Composable
 private fun HomeAlbumOptions(active: String, ink: Color, onChoose: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        MusicCatalog.albums.chunked(3).forEach { albums ->
+        MusicCatalog.albums.chunked(2).forEach { albums ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 albums.forEach { album ->
                     val glyph = MusicAlbumGlyph.glyph(album)
                     HomeOption(glyph.first, glyph.second, AppLocale.pick(album, when(album) {
-                        "安静" -> "Quiet"; "下午茶" -> "Afternoon tea"; "赞美诗" -> "Hymns"; "钢琴" -> "Piano"; "睡眠" -> "Sleep"; else -> "Focus"
+                        "安静" -> "Quiet"; "下午茶" -> "Afternoon tea"; else -> album
                     }), active == album, ink, Modifier.weight(1f)) { onChoose(album) }
                 }
             }

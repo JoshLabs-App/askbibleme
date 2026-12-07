@@ -55,40 +55,26 @@ enum MusicRepeatMode: String {
     case off, one, all
 }
 
-/// 专辑规则。对应 RN 版 `musicAlbumPlayback.ts` + `musicAlbumCatalog.ts` 里原生用到的部分。
+/// 专辑规则。仅保留「安静」「下午茶」，统一整专辑洗牌轮播。
 enum MusicAlbumRules {
-    /// 睡眠 / 专注工作单曲循环；四个常规专辑整专辑循环；未知专辑不动
     static func defaultRepeatMode(_ album: String) -> MusicRepeatMode? {
-        switch album {
-        case "睡眠", "专注工作": return .one
-        case "安静", "下午茶", "钢琴", "赞美诗": return .all
-        default: return nil
-        }
+        .all
     }
 
-    /// 睡眠专辑压到 0.3 音量
     static func defaultGain(_ album: String) -> Float {
-        album == "睡眠" ? 0.3 : 1
+        1
     }
 
-    /// 切专辑对睡眠定时的影响：切到睡眠且没设 → 30 分钟；离开睡眠且设了 → 0（关掉）；否则 nil（不动）。
-    /// `currentMinutes` 0 表示未设。
     static func sleepTimerOnSwitch(to album: String, currentMinutes: Int) -> Int? {
-        if album == "睡眠" { return currentMinutes == 0 ? 30 : nil }
-        return currentMinutes > 0 ? 0 : nil
+        nil
     }
 
-    /// 别名归一：工作/专注 → 专注工作，放松 → 安静，快乐/休闲 → 下午茶，圣诗 → 赞美诗；空 → 默认
+    /// 别名归一：安静/放松 → 安静，下午茶/快乐/休闲 → 下午茶；其余回落默认「安静」
     static func normalize(_ raw: String) -> String {
         let s = raw.trimmingCharacters(in: .whitespaces)
-        if s.isEmpty { return MusicCatalog.defaultAlbum }
-        switch s {
-        case "工作", "专注": return "专注工作"
-        case "放松": return "安静"
-        case "快乐", "休闲": return "下午茶"
-        case "圣诗", "赞美诗": return "赞美诗"
-        default: return s
-        }
+        if s.isEmpty || s == "安静" || s == "放松" { return "安静" }
+        if s == "下午茶" || s == "快乐" || s == "休闲" { return "下午茶" }
+        return MusicCatalog.defaultAlbum
     }
 
     /// 心境条短名（用户可见）
@@ -96,20 +82,222 @@ enum MusicAlbumRules {
         switch album {
         case "安静": return SiteCopy.t("native.albumCalm", locale)
         case "下午茶": return SiteCopy.t("native.albumAfternoon", locale)
-        case "专注工作": return SiteCopy.t("native.albumWork", locale)
-        case "赞美诗": return SiteCopy.t("native.albumHymns", locale)
-        case "钢琴": return SiteCopy.t("native.albumPiano", locale)
-        case "睡眠": return SiteCopy.t("native.albumSleep", locale)
         default: return album
         }
     }
 
-    /// 切专辑的起播曲（pickAlbumStartTrackIndex）：当前曲已在该专辑 → nil（不动）；
-    /// 否则优先内置曲，再退到专辑首曲。原生所有曲都可播（内置或 R2），playable 即全部。
+    /// 切专辑的起播曲（当前曲已在该专辑 → nil；否则优先内置曲再退到首曲）
     static func startIndex(_ tracks: [MusicTrack], album: String, current: Int) -> Int? {
         let inAlbum = tracks.indices.filter { tracks[$0].album == album }
         guard !inAlbum.isEmpty else { return nil }
         if tracks.indices.contains(current), tracks[current].album == album, inAlbum.contains(current) { return nil }
         return inAlbum.first(where: { tracks[$0].bundled }) ?? inAlbum.first
+    }
+}
+
+/// 三端同构专辑洗牌袋（与 Web / Android 同键同结构）
+struct MusicShuffleAlbumBag: Codable, Equatable {
+    var order: [String]
+    var cursor: Int
+    var lastPlayedId: String?
+}
+
+struct MusicShuffleBagStoreV1: Codable, Equatable {
+    var v: Int = 1
+    var albums: [String: MusicShuffleAlbumBag] = [:]
+}
+
+enum MusicShuffleBag {
+    static let storageKey = "askbible.music.shuffle-bag.v1"
+
+    private static func cleanIds(_ trackIds: [String]) -> [String] {
+        var seen = Set<String>()
+        var out: [String] = []
+        for raw in trackIds {
+            let id = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            if id.isEmpty || seen.contains(id) { continue }
+            seen.insert(id)
+            out.append(id)
+        }
+        return out
+    }
+
+    private static func fisherYates(_ items: [String], rng: () -> Double) -> [String] {
+        var arr = items
+        if arr.count <= 1 { return arr }
+        for i in stride(from: arr.count - 1, through: 1, by: -1) {
+            let r = min(max(0, rng()), 0.999999999)
+            let j = Int(floor(r * Double(i + 1)))
+            arr.swapAt(i, j)
+        }
+        return arr
+    }
+
+    private static func shuffleAvoidingFirst(_ items: [String], avoidFirstId: String?, rng: () -> Double) -> [String] {
+        var arr = fisherYates(items, rng: rng)
+        if arr.count >= 2, let avoidFirstId, arr[0] == avoidFirstId {
+            let r = min(max(0, rng()), 0.999999999)
+            let swapIdx = 1 + Int(floor(r * Double(arr.count - 1)))
+            arr.swapAt(0, swapIdx)
+        }
+        return arr
+    }
+
+    static func reconcile(
+        trackIds: [String],
+        entry: MusicShuffleAlbumBag?,
+        rng: () -> Double = { Double.random(in: 0..<1) }
+    ) -> MusicShuffleAlbumBag {
+        let validIds = cleanIds(trackIds)
+        guard !validIds.isEmpty else {
+            return MusicShuffleAlbumBag(order: [], cursor: -1, lastPlayedId: entry?.lastPlayedId)
+        }
+        let validSet = Set(validIds)
+        let rawOrder = entry?.order ?? []
+        let origCursor = entry?.cursor ?? -1
+        var seenInOrder = Set<String>()
+        var keptOrder: [String] = []
+        var nextCursor = origCursor
+
+        for (i, raw) in rawOrder.enumerated() {
+            let id = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            if id.isEmpty || !validSet.contains(id) || seenInOrder.contains(id) {
+                if i <= origCursor { nextCursor -= 1 }
+                continue
+            }
+            seenInOrder.insert(id)
+            keptOrder.append(id)
+        }
+
+        if keptOrder.isEmpty {
+            let order = shuffleAvoidingFirst(validIds, avoidFirstId: entry?.lastPlayedId, rng: rng)
+            return MusicShuffleAlbumBag(order: order, cursor: -1, lastPlayedId: entry?.lastPlayedId)
+        }
+
+        let clampedCursor = max(-1, min(nextCursor, keptOrder.count - 1))
+        for id in validIds where !seenInOrder.contains(id) {
+            let minInsert = min(max(clampedCursor + 1, 0), keptOrder.count)
+            let span = keptOrder.count - minInsert + 1
+            let r = min(max(0, rng()), 0.999999999)
+            let insertAt = minInsert + Int(floor(r * Double(span)))
+            keptOrder.insert(id, at: insertAt)
+        }
+
+        return MusicShuffleAlbumBag(order: keptOrder, cursor: clampedCursor, lastPlayedId: entry?.lastPlayedId)
+    }
+
+    static func advance(
+        trackIds: [String],
+        entry: MusicShuffleAlbumBag?,
+        wrap: Bool,
+        rng: () -> Double = { Double.random(in: 0..<1) }
+    ) -> (trackId: String?, entry: MusicShuffleAlbumBag) {
+        let bag = reconcile(trackIds: trackIds, entry: entry, rng: rng)
+        guard !bag.order.isEmpty else { return (nil, bag) }
+        let nextCursor = bag.cursor + 1
+        if nextCursor < bag.order.count {
+            let id = bag.order[nextCursor]
+            return (id, MusicShuffleAlbumBag(order: bag.order, cursor: nextCursor, lastPlayedId: id))
+        }
+        guard wrap else { return (nil, bag) }
+        if bag.order.count == 1 {
+            let id = bag.order[0]
+            return (id, MusicShuffleAlbumBag(order: bag.order, cursor: 0, lastPlayedId: id))
+        }
+        let avoidFirst = bag.lastPlayedId ?? bag.order.last
+        let newOrder = shuffleAvoidingFirst(bag.order, avoidFirstId: avoidFirst, rng: rng)
+        let id = newOrder[0]
+        return (id, MusicShuffleAlbumBag(order: newOrder, cursor: 0, lastPlayedId: id))
+    }
+
+    static func retreat(
+        trackIds: [String],
+        entry: MusicShuffleAlbumBag?,
+        rng: () -> Double = { Double.random(in: 0..<1) }
+    ) -> (trackId: String?, entry: MusicShuffleAlbumBag) {
+        let bag = reconcile(trackIds: trackIds, entry: entry, rng: rng)
+        guard !bag.order.isEmpty else { return (nil, bag) }
+        let prevCursor = bag.cursor > 0 ? bag.cursor - 1 : bag.order.count - 1
+        let id = bag.order[prevCursor]
+        return (id, MusicShuffleAlbumBag(order: bag.order, cursor: prevCursor, lastPlayedId: id))
+    }
+
+    static func syncSelected(
+        trackIds: [String],
+        entry: MusicShuffleAlbumBag?,
+        selectedId: String,
+        rng: () -> Double = { Double.random(in: 0..<1) }
+    ) -> MusicShuffleAlbumBag {
+        let bag = reconcile(trackIds: trackIds, entry: entry, rng: rng)
+        let cleanSelected = selectedId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanSelected.isEmpty, let pos = bag.order.firstIndex(of: cleanSelected) else { return bag }
+        return MusicShuffleAlbumBag(order: bag.order, cursor: pos, lastPlayedId: cleanSelected)
+    }
+
+    static func peekNext(trackIds: [String], entry: MusicShuffleAlbumBag?) -> String? {
+        guard let entry else { return nil }
+        let validSet = Set(cleanIds(trackIds))
+        let nextCursor = entry.cursor + 1
+        guard nextCursor >= 0, nextCursor < entry.order.count else { return nil }
+        let nextId = entry.order[nextCursor].trimmingCharacters(in: .whitespacesAndNewlines)
+        return validSet.contains(nextId) ? nextId : nil
+    }
+}
+
+final class MusicShuffleBagStore {
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults) {
+        self.defaults = defaults
+    }
+
+    private func readStore() -> MusicShuffleBagStoreV1 {
+        guard let data = defaults.data(forKey: MusicShuffleBag.storageKey),
+              let decoded = try? JSONDecoder().decode(MusicShuffleBagStoreV1.self, from: data),
+              decoded.v == 1 else {
+            return MusicShuffleBagStoreV1()
+        }
+        return decoded
+    }
+
+    private func writeStore(_ store: MusicShuffleBagStoreV1) {
+        if let data = try? JSONEncoder().encode(store) {
+            defaults.set(data, forKey: MusicShuffleBag.storageKey)
+        }
+    }
+
+    func advance(album: String, trackIds: [String], wrap: Bool) -> String? {
+        let key = MusicAlbumRules.normalize(album)
+        var store = readStore()
+        let result = MusicShuffleBag.advance(trackIds: trackIds, entry: store.albums[key], wrap: wrap)
+        store.albums[key] = result.entry
+        writeStore(store)
+        return result.trackId
+    }
+
+    func retreat(album: String, trackIds: [String]) -> String? {
+        let key = MusicAlbumRules.normalize(album)
+        var store = readStore()
+        let result = MusicShuffleBag.retreat(trackIds: trackIds, entry: store.albums[key])
+        store.albums[key] = result.entry
+        writeStore(store)
+        return result.trackId
+    }
+
+    func syncSelected(album: String, trackIds: [String], selectedId: String) {
+        let key = MusicAlbumRules.normalize(album)
+        var store = readStore()
+        store.albums[key] = MusicShuffleBag.syncSelected(
+            trackIds: trackIds,
+            entry: store.albums[key],
+            selectedId: selectedId
+        )
+        writeStore(store)
+    }
+
+    func peekNext(album: String, trackIds: [String]) -> String? {
+        let key = MusicAlbumRules.normalize(album)
+        let store = readStore()
+        return MusicShuffleBag.peekNext(trackIds: trackIds, entry: store.albums[key])
     }
 }

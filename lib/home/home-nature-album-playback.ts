@@ -1,6 +1,5 @@
 import type { MusicShellPlaybackValue } from "@/lib/music/shell-playback-types";
 import { isCuvChapterAudioEffectiveSrc } from "@/lib/bible/parse-cuv-chapter-audio-src";
-import { resolveHomeAlbumPlayIndex } from "@/lib/home/home-nature-album-press";
 import {
   defaultMusicGainForAlbum,
   defaultRepeatModeForAlbum,
@@ -8,6 +7,7 @@ import {
   inferTrackAlbumFromCompanionTrack,
   normalizeMusicAlbumLabel,
 } from "@/lib/music/album-playback";
+import { advanceAlbumShuffleBag } from "@/lib/music/music-shuffle-bag";
 import { getShellDefaultAudioSrc } from "@/lib/music-companion/shell-default-audio-src";
 import { shellPlaybackUrlsEqual } from "@/lib/music-companion/shell-playback-storage";
 
@@ -20,31 +20,36 @@ export function startHomeAlbumPlaybackWeb(
   const store = playback.musicStore;
   if (!store) return false;
 
+  const targetAlbum = normalizeMusicAlbumLabel(album);
   const rawTracks = store.audioTracks.filter((t) => Boolean(t.src?.trim()));
-  const pickTracks = rawTracks.map((t) => ({
-    album: inferTrackAlbumFromCompanionTrack(t),
-    localReady: true,
-    src: t.src,
-  }));
+  const albumTracks = rawTracks.filter(
+    (t) => normalizeMusicAlbumLabel(inferTrackAlbumFromCompanionTrack(t)) === targetAlbum,
+  );
+  if (albumTracks.length === 0) return false;
 
   const currentIdx = findCompanionTrackIndexBySrc(rawTracks, playback.effectiveSrc, shellPlaybackUrlsEqual);
+  const currentTrack = currentIdx >= 0 ? rawTracks[currentIdx] : undefined;
+  const currentAlbum = currentTrack
+    ? normalizeMusicAlbumLabel(inferTrackAlbumFromCompanionTrack(currentTrack))
+    : "";
 
-  const startIndex = resolveHomeAlbumPlayIndex(pickTracks, album, currentIdx, (track) =>
-    Boolean(track.localReady),
-  );
-  if (startIndex == null) return false;
-
-  const picked = rawTracks[startIndex];
-  if (!picked?.src || normalizeMusicAlbumLabel(inferTrackAlbumFromCompanionTrack(picked)) !== normalizeMusicAlbumLabel(album)) {
-    return false;
+  let picked = currentAlbum === targetAlbum ? currentTrack : undefined;
+  if (!picked) {
+    const nextId = advanceAlbumShuffleBag(
+      targetAlbum,
+      albumTracks.map((t) => t.id),
+      { wrap: true },
+    );
+    picked = (nextId ? albumTracks.find((t) => t.id === nextId) : undefined) ?? albumTracks[0];
   }
+  if (!picked?.src) return false;
 
-  const repeatMode = defaultRepeatModeForAlbum(album);
+  const repeatMode = defaultRepeatModeForAlbum(targetAlbum);
   if (repeatMode) playback.setMusicAlbumRepeatModeOverride(repeatMode);
 
   const shellAudio = playback.getAudioElement();
   if (shellAudio) {
-    const albumGain = defaultMusicGainForAlbum(album);
+    const albumGain = defaultMusicGainForAlbum(targetAlbum);
     shellAudio.volume = opts.duckForVerse ? Math.min(0.3, albumGain) : albumGain;
   }
 

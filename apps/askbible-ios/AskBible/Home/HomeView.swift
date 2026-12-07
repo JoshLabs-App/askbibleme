@@ -349,7 +349,7 @@ struct HomeView: View {
         .accessibilityIdentifier(id)
     }
     private func albumOptions(onSelect: @escaping (String) -> Void) -> some View {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 2), spacing: 10) {
                         ForEach(MusicCatalog.albums, id: \.self) { album in
                             let selected = music.album == album
                             Button { onSelect(album) } label: {
@@ -488,14 +488,10 @@ struct HomeView: View {
         switch album {
         case "安静": return "leaf"
         case "下午茶": return "cup.and.saucer"
-        case "赞美诗": return "music.note.list"
-        case "钢琴": return "pianokeys"
-        case "睡眠": return "moon.stars"
-        case "专注工作": return "deskclock"
         default: return "music.note"
         }
     }
     private func albumEnglish(_ album: String) -> String {
-        switch album { case "安静": return "Quiet"; case "下午茶": return "Afternoon tea"; case "专注工作": return "Focus"; case "睡眠": return "Sleep"; case "赞美诗": return "Hymns"; case "钢琴": return "Piano"; default: return album }
+        switch album { case "安静": return "Quiet"; case "下午茶": return "Afternoon tea"; default: return album }
     }
 }

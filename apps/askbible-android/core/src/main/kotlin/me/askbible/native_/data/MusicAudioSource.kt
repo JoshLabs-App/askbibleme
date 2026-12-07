@@ -61,54 +61,31 @@ object MusicAudioSource {
 /** 循环模式。与 iOS / RN 的 MusicRepeatMode 一致：off / one / all */
 enum class MusicRepeatMode(val raw: String) { OFF("off"), ONE("one"), ALL("all") }
 
-/** 专辑规则。对应 RN 版 musicAlbumPlayback.ts + musicAlbumCatalog.ts 里原生用到的部分，与 iOS 的 MusicAlbumRules 对等。 */
+/** 专辑规则。仅保留「安静」「下午茶」，统一整专辑洗牌轮播，与 iOS MusicAlbumRules 对等。 */
 object MusicAlbumRules {
-    /** 睡眠 / 专注工作单曲循环；四个常规专辑整专辑循环；未知专辑不动 */
-    fun defaultRepeatMode(album: String): MusicRepeatMode? = when (album) {
-        "睡眠", "专注工作" -> MusicRepeatMode.ONE
-        "安静", "下午茶", "钢琴", "赞美诗" -> MusicRepeatMode.ALL
-        else -> null
-    }
+    fun defaultRepeatMode(album: String): MusicRepeatMode? = MusicRepeatMode.ALL
 
-    /** 睡眠专辑压到 0.3 音量 */
-    fun defaultGain(album: String): Float = if (album == "睡眠") 0.3f else 1f
+    fun defaultGain(album: String): Float = 1f
 
-    /**
-     * 切专辑对睡眠定时的影响：切到睡眠且没设 → 30 分钟；离开睡眠且设了 → 0（关掉）；否则 null（不动）。
-     * currentMinutes 0 表示未设。
-     */
-    fun sleepTimerOnSwitch(album: String, currentMinutes: Int): Int? {
-        if (album == "睡眠") return if (currentMinutes == 0) 30 else null
-        return if (currentMinutes > 0) 0 else null
-    }
+    fun sleepTimerOnSwitch(album: String, currentMinutes: Int): Int? = null
 
-    /** 别名归一：工作/专注 → 专注工作，放松 → 安静，快乐/休闲 → 下午茶，圣诗 → 赞美诗；空 → 默认 */
+    /** 别名归一：安静/放松 → 安静，下午茶/快乐/休闲 → 下午茶；其余回落默认「安静」 */
     fun normalize(raw: String): String {
         val s = raw.trim()
-        if (s.isEmpty()) return MusicCatalog.DEFAULT_ALBUM
-        return when (s) {
-            "工作", "专注" -> "专注工作"
-            "放松" -> "安静"
-            "快乐", "休闲" -> "下午茶"
-            "圣诗", "赞美诗" -> "赞美诗"
-            else -> s
-        }
+        if (s.isEmpty() || s == "安静" || s == "放松") return "安静"
+        if (s == "下午茶" || s == "快乐" || s == "休闲") return "下午茶"
+        return MusicCatalog.DEFAULT_ALBUM
     }
 
     /** 心境条短名（用户可见） */
     fun shortLabel(album: String, locale: AppLocale = AppLocale.current): String = when (album) {
         "安静" -> SiteCopy.t("native.albumCalm", locale)
         "下午茶" -> SiteCopy.t("native.albumAfternoon", locale)
-        "专注工作" -> SiteCopy.t("native.albumWork", locale)
-        "赞美诗" -> SiteCopy.t("native.albumHymns", locale)
-        "钢琴" -> SiteCopy.t("native.albumPiano", locale)
-        "睡眠" -> SiteCopy.t("native.albumSleep", locale)
         else -> album
     }
 
     /**
-     * 切专辑的起播曲（pickAlbumStartTrackIndex）：当前曲已在该专辑 → null（不动）；
-     * 否则优先内置曲，再退到专辑首曲。原生所有曲都可播（内置或 R2），playable 即全部。
+     * 切专辑的起播曲（当前曲已在该专辑 → null；否则优先内置曲再退到首曲）
      */
     fun startIndex(tracks: List<MusicTrack>, album: String, current: Int): Int? {
         val inAlbum = tracks.indices.filter { tracks[it].album == album }

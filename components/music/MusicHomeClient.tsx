@@ -43,8 +43,6 @@ import { MusicHomeTrackFromQuery } from "@/components/music/MusicHomeTrackFromQu
 import { MusicHomeAlbumRow } from "@/components/music/MusicHomeAlbumRow";
 import { MusicHomeControls } from "@/components/music/MusicHomeControls";
 import {
-  computeRandomTrackPoolIdx,
-  countTracksWithSrc,
   formatNowClock,
   formatTime,
   initialSceneIndex,
@@ -52,6 +50,12 @@ import {
   urlsEqual,
   type MusicRepeatMode,
 } from "@/components/music/music-home-helpers";
+import {
+  advanceAlbumShuffleBag,
+  peekNextInAlbumShuffleBag,
+  retreatAlbumShuffleBag,
+  syncSelectedInAlbumShuffleBag,
+} from "@/lib/music/music-shuffle-bag";
 
 type Props = {
   initialStore: MusicCompanionStore;
@@ -200,18 +204,7 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
     return i >= 0 ? i : 0;
   }, [scene?.audioTrackId, tracksWithSrc]);
 
-  const initialTrackCount = countTracksWithSrc(initialStore);
-  const initialTrackCountRef = useRef(initialTrackCount);
   const prevSceneIdForPoolRef = useRef<string | null | undefined>(undefined);
-
-  useEffect(() => {
-    const n = tracksWithSrc.length;
-    const wasN = initialTrackCountRef.current;
-    if (wasN <= 1 && n > 1) {
-      initialTrackCountRef.current = n;
-      setTrackPoolIdx(computeRandomTrackPoolIdx(store));
-    }
-  }, [tracksWithSrc.length, store, sceneIndex]);
 
   useEffect(() => {
     const sid = scene?.id ?? null;
@@ -275,48 +268,56 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
     return Math.max(0, Math.min(1, (e - 0.12) * 1.2));
   }, [album, analysis, currentSec, musicActive, playing]);
 
-  const sleepAutoHideEnabled = album === "睡眠";
-  const sleepUiAutoHideEnabled = sleepAutoHideEnabled && musicActive && playing;
+  const sleepAutoHideEnabled = false;
+  const sleepUiAutoHideEnabled = false;
   const chromeVisible = landscapeNarrow ? landscapeMenuVisible : uiVisible;
   const nowClockText = useMemo(() => formatNowClock(new Date(nowMs)), [nowMs]);
 
-  const selectTrack = useCallback(
-    (idx: number, autoPlay = true) => {
+  const applyTrackAtIdx = useCallback(
+    (idx: number, autoPlay = true, syncBag = true) => {
       const selected = tracksWithSrc[idx];
       if (!selected?.src) return;
       clearDeviceLibraryPlayback();
       bumpUserSkip();
+      if (syncBag) {
+        syncSelectedInAlbumShuffleBag(
+          album,
+          tracksWithSrc.map((tr) => tr.id),
+          selected.id,
+        );
+      }
       setTrackPoolIdx(idx);
       setPlaybackSrc(selected.src, { autoPlay });
     },
-    [tracksWithSrc, clearDeviceLibraryPlayback, bumpUserSkip, setPlaybackSrc],
+    [album, tracksWithSrc, clearDeviceLibraryPlayback, bumpUserSkip, setPlaybackSrc],
+  );
+
+  const selectTrack = useCallback(
+    (idx: number, autoPlay = true) => {
+      applyTrackAtIdx(idx, autoPlay, true);
+    },
+    [applyTrackAtIdx],
   );
 
   const selectAlbum = useCallback(
     (nextAlbum: string) => {
       if (nextAlbum === album) return;
-      if (nextAlbum === "睡眠" || nextAlbum === "专注工作") {
-        setMusicRepeatMode("one");
-      } else if (nextAlbum === "安静" || nextAlbum === "下午茶") {
-        setMusicRepeatMode("all");
-      }
-      if (nextAlbum === "睡眠") {
-        if (sleepTimerMinutes === 0) setSleepTimerMinutes(30);
-      } else if (sleepTimerMinutes > 0) {
-        setSleepTimerMinutes(0);
-      }
+      setMusicRepeatMode("all");
       setAlbum(nextAlbum);
       if (track && inferTrackAlbumFromCompanionTrack(track) === nextAlbum) return;
       const nextTracks = allTracksWithSrc.filter((tr) => inferTrackAlbumFromCompanionTrack(tr) === nextAlbum);
       if (nextTracks.length === 0) return;
-      const pickIndex = 0;
+      const nextIds = nextTracks.map((tr) => tr.id);
+      const pickedId = advanceAlbumShuffleBag(nextAlbum, nextIds, { wrap: true });
+      const pickIndex = Math.max(0, pickedId ? nextTracks.findIndex((tr) => tr.id === pickedId) : 0);
       const pick = nextTracks[pickIndex]!;
       clearDeviceLibraryPlayback();
       bumpUserSkip();
       const src = (pick.src ?? "").trim();
       if (src) {
         prefetchMusicTrackBundle({ src: pick.src, analysisSrc: pick.analysisSrc });
-        const nextPick = nextTracks[(pickIndex + 1) % nextTracks.length];
+        const upcomingId = peekNextInAlbumShuffleBag(nextAlbum, nextIds);
+        const nextPick = upcomingId ? nextTracks.find((tr) => tr.id === upcomingId) : undefined;
         if (nextPick && nextPick.id !== pick.id) {
           prefetchMusicTrackBundle({ src: nextPick.src, analysisSrc: nextPick.analysisSrc });
         }
@@ -331,8 +332,6 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
       clearDeviceLibraryPlayback,
       playing,
       setPlaybackSrc,
-      setSleepTimerMinutes,
-      sleepTimerMinutes,
       track,
     ],
   );
@@ -341,18 +340,6 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
     setSeekDragging(false);
     setSeekPreview(0);
   }, [resolvedTrackIdx, effectiveSrc]);
-
-  useEffect(() => {
-    if ((album === "安静" || album === "下午茶") && musicRepeatMode !== "all") {
-      setMusicRepeatMode("all");
-    }
-  }, [album, musicRepeatMode]);
-
-  useEffect(() => {
-    if ((album === "睡眠" || album === "专注工作") && musicRepeatMode !== "one") {
-      setMusicRepeatMode("one");
-    }
-  }, [album, musicRepeatMode]);
 
   useEffect(() => {
     setMusicAlbumRepeatModeOverride(musicRepeatMode);
@@ -368,8 +355,8 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
   useEffect(() => {
     const audio = getAudioElement();
     if (!audio) return;
-    audio.volume = album === "睡眠" ? 0.3 : 1;
-  }, [album, getAudioElement, effectiveSrc]);
+    audio.volume = 1;
+  }, [getAudioElement, effectiveSrc]);
 
   const resetUiAutoHide = useCallback(() => {
     if (uiHideTimeoutRef.current) {
@@ -480,15 +467,24 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
       return;
     }
     if (tracksWithSrc.length <= 1) return;
-    const prevIdx = resolvedTrackIdx <= 0 ? tracksWithSrc.length - 1 : resolvedTrackIdx - 1;
-    selectTrack(prevIdx, playing);
-  }, [getPlaybackProgress, musicActive, resolvedTrackIdx, seekRatio, selectTrack, tracksWithSrc.length, playing]);
+    const prevId = retreatAlbumShuffleBag(
+      album,
+      tracksWithSrc.map((tr) => tr.id),
+    );
+    const prevIdx = prevId ? tracksWithSrc.findIndex((tr) => tr.id === prevId) : -1;
+    if (prevIdx >= 0) applyTrackAtIdx(prevIdx, playing, false);
+  }, [album, applyTrackAtIdx, getPlaybackProgress, musicActive, playing, seekRatio, tracksWithSrc]);
 
   const onNext = useCallback(() => {
     if (tracksWithSrc.length <= 1) return;
-    const nextIdx = (resolvedTrackIdx + 1) % tracksWithSrc.length;
-    selectTrack(nextIdx, playing);
-  }, [resolvedTrackIdx, selectTrack, tracksWithSrc.length, playing]);
+    const nextId = advanceAlbumShuffleBag(
+      album,
+      tracksWithSrc.map((tr) => tr.id),
+      { wrap: true },
+    );
+    const nextIdx = nextId ? tracksWithSrc.findIndex((tr) => tr.id === nextId) : -1;
+    if (nextIdx >= 0) applyTrackAtIdx(nextIdx, playing, false);
+  }, [album, applyTrackAtIdx, playing, tracksWithSrc]);
 
   const onMusicSwipe = useCallback(
     (direction: "left" | "right") => {
@@ -558,13 +554,11 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
     : "music-home-root relative mx-auto flex h-dvh max-h-dvh w-full flex-col overflow-hidden lg:h-full lg:max-h-none lg:min-h-0 lg:flex-1";
 
   const backdropOrbClass =
-    album === "安静" || album === "专注工作"
+    album === "安静"
       ? "music-home-backdrop--no-side-orbs"
-      : album === "睡眠"
-        ? "music-home-backdrop--flat"
-        : album === "下午茶"
-          ? "music-home-backdrop--sway-center"
-          : "";
+      : album === "下午茶"
+        ? "music-home-backdrop--sway-center"
+        : "";
 
   return (
     <div
@@ -592,14 +586,12 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
           .join(" ")}
         aria-hidden
       >
-        {album !== "安静" && album !== "专注工作" ? (
+        {album !== "安静" ? (
           <>
             <span className="music-home-side-orb music-home-side-orb--left" />
             <span className="music-home-side-orb music-home-side-orb--right" />
+            <span className="music-home-center-orb" />
           </>
-        ) : null}
-        {album !== "安静" && album !== "睡眠" && album !== "专注工作" ? (
-          <span className="music-home-center-orb" />
         ) : null}
         <MusicHomeBackdropScene
           album={album}
@@ -610,14 +602,7 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
 
       {musicWide && !landscapeNarrow && audioSrc ? (
         <div className="music-home-wide-clock" aria-hidden>
-          <time
-            className={[
-              "music-home-wide-clock-text",
-              album === "睡眠" ? "music-home-wide-clock-text--sleep" : "",
-            ]
-              .filter(Boolean)
-              .join(" ")}
-          >
+          <time className="music-home-wide-clock-text">
             {nowClockText}
           </time>
         </div>
@@ -625,14 +610,7 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
 
       {landscapeNarrow && !chromeVisible && audioSrc ? (
         <div className="music-home-landscape-clock" aria-hidden>
-          <time
-            className={[
-              "music-home-landscape-clock-text",
-              album === "睡眠" ? "music-home-landscape-clock-text--sleep" : "",
-            ]
-              .filter(Boolean)
-              .join(" ")}
-          >
+          <time className="music-home-landscape-clock-text">
             {nowClockText}
           </time>
         </div>

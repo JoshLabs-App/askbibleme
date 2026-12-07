@@ -33,33 +33,34 @@ final class MusicPlayer: ObservableObject {
     private var statusObserver: NSKeyValueObservation?
     private var loadedId: String?
     private var wantsPlayback = false
+    private var shuffleBagStore: MusicShuffleBagStore!
     private let defaults: UserDefaults
     private var restoreOnOpen = false
     private var pendingSeek: Double?
     private var seekGeneration = 0
     private var lastSaveAt = Date.distantPast
-    private var gain: Float
+    private var gain: Float = 1
     /// 读经朗读在放时音乐压到 30%（Josh 2026-09-11「读圣经时音乐降到主线程的 30%」）
     private(set) var ducked = false
     private var effectiveGain: Float { ducked ? gain * 0.3 : gain }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        let saved = defaults.data(forKey: MusicResumeState.storageKey)
-            .flatMap { try? JSONDecoder().decode(MusicResumeState.self, from: $0) }
-        let savedIndex = saved?.trackIndex(in: MusicCatalog.tracks)
-        let a = savedIndex.map { MusicCatalog.tracks[$0].album } ?? MusicCatalog.defaultAlbum
-        album = a
-        trackIndex = savedIndex ?? MusicAlbumRules.startIndex(MusicCatalog.tracks, album: a, current: -1) ?? 0
-        repeatMode = savedIndex != nil ? (saved.flatMap { MusicRepeatMode(rawValue: $0.repeatMode) } ?? .all) : (MusicAlbumRules.defaultRepeatMode(a) ?? .all)
-        gain = MusicAlbumRules.defaultGain(a)
-        if let saved, savedIndex != nil {
-            currentTime = MusicResumeState.position(saved.timeSec, duration: 0)
-            restoreOnOpen = saved.shouldResume(now: Date().timeIntervalSince1970)
-            if let deadline = saved.sleepDeadline, deadline > Date().timeIntervalSince1970 {
-                scheduleSleepTimer(deadline: Date(timeIntervalSince1970: deadline))
-            }
-        }
+        let bagStore = MusicShuffleBagStore(defaults: defaults)
+        self.shuffleBagStore = bagStore
+        let defaultAlbum = MusicCatalog.defaultAlbum
+        let quietIds = MusicCatalog.tracks.filter { $0.album == defaultAlbum }.map(\.id)
+        let pickedId = bagStore.advance(album: defaultAlbum, trackIds: quietIds, wrap: true)
+        let pickedIndex = pickedId.flatMap { id in MusicCatalog.tracks.firstIndex { $0.id == id } }
+            ?? MusicCatalog.tracks.firstIndex { $0.album == defaultAlbum }
+            ?? 0
+        album = defaultAlbum
+        trackIndex = pickedIndex
+        repeatMode = MusicAlbumRules.defaultRepeatMode(defaultAlbum) ?? .all
+        gain = MusicAlbumRules.defaultGain(defaultAlbum)
+        currentTime = 0
+        restoreOnOpen = false
+        defaults.removeObject(forKey: MusicResumeState.storageKey)
         observeInterruptions()
         AudioSessionPolicy.register { [weak self] in self?.isPlaying ?? false }
     }
@@ -76,19 +77,23 @@ final class MusicPlayer: ObservableObject {
         MusicCatalog.tracks.indices.filter { MusicCatalog.tracks[$0].album == album }
     }
 
+    private func albumTrackIds(_ targetAlbum: String) -> [String] {
+        MusicCatalog.tracks.filter { $0.album == targetAlbum }.map(\.id)
+    }
+
+    private func index(forTrackId id: String?) -> Int? {
+        guard let id else { return nil }
+        return MusicCatalog.tracks.firstIndex { $0.id == id }
+    }
+
     var track: MusicTrack? {
         MusicCatalog.tracks.indices.contains(trackIndex) ? MusicCatalog.tracks[trackIndex] : nil
     }
 
-    /// 队列里的邻居，首尾相接；队列不足两首返回 nil
-    private func neighbor(_ step: Int) -> Int? {
-        let q = queue
-        guard q.count > 1, let pos = q.firstIndex(of: trackIndex) else { return nil }
-        return q[(pos + step + q.count) % q.count]
+    var nextTrack: MusicTrack? {
+        let nextId = shuffleBagStore.peekNext(album: album, trackIds: albumTrackIds(album))
+        return index(forTrackId: nextId).map { MusicCatalog.tracks[$0] }
     }
-
-    var previousTrack: MusicTrack? { neighbor(-1).map { MusicCatalog.tracks[$0] } }
-    var nextTrack: MusicTrack? { neighbor(1).map { MusicCatalog.tracks[$0] } }
 
     /// 还没探到真实时长前先用曲库元数据，进度条右侧不闪「—:—」
     var displayDuration: Double {
@@ -116,12 +121,12 @@ final class MusicPlayer: ObservableObject {
         guard next != album else { return }
         album = next
         if let mode = MusicAlbumRules.defaultRepeatMode(next) { repeatMode = mode }
-        if let mins = MusicAlbumRules.sleepTimerOnSwitch(to: next, currentMinutes: sleepMinutes) {
-            setSleepTimer(minutes: mins == 0 ? nil : mins)
-        }
         gain = MusicAlbumRules.defaultGain(next)
         player?.volume = effectiveGain
-        if let idx = MusicAlbumRules.startIndex(MusicCatalog.tracks, album: next, current: trackIndex) {
+        if track?.album == next { return }
+        let ids = albumTrackIds(next)
+        let pickedId = shuffleBagStore.advance(album: next, trackIds: ids, wrap: true)
+        if let idx = index(forTrackId: pickedId) ?? queue.first {
             play(index: idx, autoPlay: isPlaying || wantsPlayback)
         }
     }
@@ -136,25 +141,42 @@ final class MusicPlayer: ObservableObject {
             if loadedId == t.id { resume() } else { play(index: trackIndex, autoPlay: true) }
             return
         }
-        if let idx = MusicAlbumRules.startIndex(MusicCatalog.tracks, album: album, current: trackIndex) {
+        let ids = albumTrackIds(album)
+        let pickedId = shuffleBagStore.advance(album: album, trackIds: ids, wrap: true)
+        if let idx = index(forTrackId: pickedId) ?? queue.first {
             play(index: idx, autoPlay: true)
         }
     }
 
     func next() {
-        guard let n = neighbor(1) else { seek(to: 0); return }
+        let ids = albumTrackIds(album)
+        guard ids.count > 1,
+              let nextId = shuffleBagStore.advance(album: album, trackIds: ids, wrap: true),
+              let n = index(forTrackId: nextId) else {
+            seek(to: 0)
+            return
+        }
         play(index: n, autoPlay: isPlaying || wantsPlayback)
     }
 
     func previous() {
         // 与常见播放器一致：播过 3 秒先回本曲开头
         if currentTime > 3 { seek(to: 0); return }
-        guard let p = neighbor(-1) else { seek(to: 0); return }
+        let ids = albumTrackIds(album)
+        guard ids.count > 1,
+              let prevId = shuffleBagStore.retreat(album: album, trackIds: ids),
+              let p = index(forTrackId: prevId) else {
+            seek(to: 0)
+            return
+        }
         play(index: p, autoPlay: isPlaying || wantsPlayback)
     }
 
     func select(index: Int) {
         guard MusicCatalog.tracks.indices.contains(index) else { return }
+        let target = MusicCatalog.tracks[index]
+        album = MusicAlbumRules.normalize(target.album)
+        shuffleBagStore.syncSelected(album: album, trackIds: albumTrackIds(album), selectedId: target.id)
         play(index: index, autoPlay: true)
     }
 
@@ -242,18 +264,24 @@ final class MusicPlayer: ObservableObject {
         }
     }
 
-    /// 播完一首：单曲循环回头；整专辑循环顺延（首尾相接）；不循环则顺延到队尾停下
+    /// 播完一首：单曲循环回头；整专辑循环洗牌推进（跨轮不连重）；不循环则洗牌到袋尾停下
     private func handleEnded() {
         switch repeatMode {
         case .one:
             seek(to: 0)
             resume()
         case .all:
-            if let n = neighbor(1) { play(index: n, autoPlay: true) } else { seek(to: 0); resume() }
+            let nextId = shuffleBagStore.advance(album: album, trackIds: albumTrackIds(album), wrap: true)
+            if let n = index(forTrackId: nextId) {
+                play(index: n, autoPlay: true)
+            } else {
+                seek(to: 0)
+                resume()
+            }
         case .off:
-            let q = queue
-            if let pos = q.firstIndex(of: trackIndex), pos + 1 < q.count {
-                play(index: q[pos + 1], autoPlay: true)
+            let nextId = shuffleBagStore.advance(album: album, trackIds: albumTrackIds(album), wrap: false)
+            if let n = index(forTrackId: nextId) {
+                play(index: n, autoPlay: true)
             } else {
                 isPlaying = false
                 wantsPlayback = false

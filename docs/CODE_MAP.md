@@ -300,11 +300,13 @@
 | `tools/gen-site-copy.mjs` | 159 | 原生两端共用的界面文案表 SiteCopy（简 / 英；繁体运行时由 ZhTw 转）。 |
 | `tools/gen-solid-joys.py` | 208 | 纯全喜乐（约翰·派博每日灵修，忠信福音事工中文版）：58 个 Word 稿 → 365 天的 JSON。 |
 | `tools/gen-translation-catalog.mts` | 148 | 译本目录 → 两端静态表。真源就是 RN 生产环境实际用的那份： |
+| `tools/optimize-ios-nature-posters.mjs` | 81 | 压缩 iOS Resources/nature/ 下的 4K 自然海报至移动高清尺寸（<= 1080px / 柔焦 <= 720px）， |
 | `tools/prerender-snapshots.mjs` | 105 | D-305 首屏快照：发布时用本机 Chrome 打开刚构建好的 dist-edge-assets，把首页 / 人物页 / 章页（模板）的真实  |
 | `tools/reading-plan-check.mjs` | 97 | 读经计划三方对拍（TS 共享库 ↔ Swift ↔ Kotlin）。 |
 | `tools/reading-plan-expect.mts` | 101 | TS 侧期望值：直接调共享库 lib/bible/reading-plans/* 与 lib/read/*（tsx + tsconfig pat |
 | `tools/reading-plan-usability-check.mjs` | 85 | 读经计划可用性：12 个计划的每一天、每一段，逐章对着四个内置译本库核对—— |
 | `tools/rebuild-post-reading-editions.mjs` | 304 | 重构 AskBible 读后两版（陪你探索 + 查找资料）全库 4,756 篇数据： |
 | `tools/scripture-data-check.mjs` | 60 | 原生数据层自检：四个内置译本 + xref 库能否打开、内容是否确实不同、章数是否正确。 |
+| `tools/subset-native-icon-fonts.mjs` | 193 | 无损子集化双端原生图标字体（MaterialIcons.ttf / MaterialCommunityIcons.ttf）： |
 | `tools/upload-app-pack-r2.mjs` | 116 | 将 kernel/dist-pack/ 极速增量原子上传至 Cloudflare R2 (askbible-media/v3/app-pack/ |
 | `tools/verse-timing-check.mjs` | 105 | 跟读时间轴自检：SQLite 查询 + 由播放位置定位当前节的算法。 |

@@ -16,8 +16,10 @@ import android.util.Base64
 import android.util.Log
 import android.view.HapticFeedbackConstants
 import android.view.View
+import android.view.ViewGroup
 import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -95,6 +97,7 @@ class NativeMediaBridge(
     var onPackReadyToSwap: ((String) -> Unit)? = null,
     var onPageStartedCallback: ((WebView) -> Unit)? = null,
     var onPageCommitVisibleCallback: ((WebView) -> Unit)? = null,
+    var onRenderProcessGoneCallback: (() -> Unit)? = null,
 ) {
     companion object {
         const val HOST = "pack.askbible.local"
@@ -298,6 +301,20 @@ class NativeMediaBridge(
                     "onReceivedHttpError url=${request?.url} status=${errorResponse?.statusCode}",
                 )
                 super.onReceivedHttpError(view, request, errorResponse)
+            }
+
+            override fun onRenderProcessGone(
+                view: WebView?,
+                detail: RenderProcessGoneDetail?,
+            ): Boolean {
+                Log.w(TAG_PACK, "AppPack WebView render process gone (didCrash=${detail?.didCrash()})")
+                cancelWatchdog()
+                runCatching {
+                    (view?.parent as? ViewGroup)?.removeView(view)
+                    view?.destroy()
+                }
+                mainHandler.post { onRenderProcessGoneCallback?.invoke() }
+                return true
             }
         }
     }

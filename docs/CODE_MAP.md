@@ -25,7 +25,7 @@
 
 ## 2. >800 行源码文件精确行号目录（严禁整读，按 `L<N>` 直达）
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1436 行）
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1437 行）
 - `L141` — `object VerseDeepLinkBus`
 - `L143` — `fun deliver`
 - `L151` — `class MainActivity`
@@ -43,33 +43,33 @@
 - `L837` — `fun planTogglePlay`
 - `L842` — `fun planNext`
 - `L845` — `fun planPrev`
-- `L1433` — `fun copyText`
+- `L1434` — `fun copyText`
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1358 行）
-- `L76` — `class NativeMediaBridge`
-- `L199` — `fun configureWebView`
-- `L306` — `fun loadInlinePack`
-- `L334` — `fun loadLocalPack`
-- `L343` — `fun beginWatchdogIfHotPack`
-- `L367` — `fun cancelWatchdog`
-- `L372` — `fun release`
-- `L381` — `fun emit`
-- `L390` — `fun emitKeyboardHeight`
-- `L406` — `fun emitAudioState`
-- `L412` — `fun emitTabSelected`
-- `L418` — `fun emitBackPressed`
-- `L422` — `fun emitPackReadyToSwap`
-- `L429` — `fun callBridge`
-- `L636` — `fun resolveBridgeOk`
-- `L647` — `fun resolveBridgeErr`
-- `L660` — `fun postMessage`
-- `L700` — `fun markBootHealthy`
-- `L708` — `fun handleAudioIntent`
-- `L782` — `fun buildAudioStateJson`
-- `L831` — `fun triggerHaptic`
-- `L864` — `fun readSessionJson`
-- `L887` — `fun userToJson`
-- `L896` — `fun shareImageOrText`
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1375 行）
+- `L78` — `class NativeMediaBridge`
+- `L202` — `fun configureWebView`
+- `L323` — `fun loadInlinePack`
+- `L351` — `fun loadLocalPack`
+- `L360` — `fun beginWatchdogIfHotPack`
+- `L384` — `fun cancelWatchdog`
+- `L389` — `fun release`
+- `L398` — `fun emit`
+- `L407` — `fun emitKeyboardHeight`
+- `L423` — `fun emitAudioState`
+- `L429` — `fun emitTabSelected`
+- `L435` — `fun emitBackPressed`
+- `L439` — `fun emitPackReadyToSwap`
+- `L446` — `fun callBridge`
+- `L653` — `fun resolveBridgeOk`
+- `L664` — `fun resolveBridgeErr`
+- `L677` — `fun postMessage`
+- `L717` — `fun markBootHealthy`
+- `L725` — `fun handleAudioIntent`
+- `L799` — `fun buildAudioStateJson`
+- `L848` — `fun triggerHaptic`
+- `L881` — `fun readSessionJson`
+- `L904` — `fun userToJson`
+- `L913` — `fun shareImageOrText`
 
 ### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1058 行）
 - `L4` — `struct AskBibleApp`

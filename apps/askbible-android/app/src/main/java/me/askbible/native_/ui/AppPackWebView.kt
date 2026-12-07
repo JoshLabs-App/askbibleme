@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -162,6 +163,7 @@ fun AppPackWebView(
     var pageFinished by remember { mutableStateOf(false) }
     var pageVisible by remember { mutableStateOf(false) }
     var canGoBack by remember { mutableStateOf(false) }
+    var renderRecoverNonce by remember { mutableIntStateOf(0) }
 
     var latestStateRef by remember { mutableStateOf(stateJson) }
     var latestDarkRef by remember { mutableStateOf(theme.isDark) }
@@ -204,6 +206,13 @@ fun AppPackWebView(
             latestOnPackReadyToSwap?.invoke(pendingId)
         }
     }
+    bridge.onRenderProcessGoneCallback = {
+        webViewRef = null
+        pageFinished = false
+        pageVisible = false
+        canGoBack = false
+        renderRecoverNonce += 1
+    }
 
     LaunchedEffect(stateJson, theme.isDark, locale.tag, pageFinished) {
         if (pageFinished) {
@@ -242,8 +251,11 @@ fun AppPackWebView(
         onDispose {
             bridge.release()
             webViewRef?.let { wv ->
-                wv.stopLoading()
-                wv.destroy()
+                runCatching {
+                    (wv.parent as? ViewGroup)?.removeView(wv)
+                    wv.stopLoading()
+                    wv.destroy()
+                }
             }
             webViewRef = null
         }
@@ -261,6 +273,7 @@ fun AppPackWebView(
 
         // 严禁对 AndroidView(WebView) 本体设置 .alpha(0f)，三星 One UI 硬件图层会导致黑屏/透明图层丢失；
         // 改为让 WebView 恒定全不透明，首帧由上方羊皮纸遮罩平稳淡出。
+        androidx.compose.runtime.key(renderRecoverNonce) {
         AndroidView(
             modifier = Modifier
                 .fillMaxSize()
@@ -293,6 +306,7 @@ fun AppPackWebView(
                 }
             },
         )
+        }
 
         if (coverAlpha > 0.01f) {
             Box(

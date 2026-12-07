@@ -15,10 +15,10 @@
   "min_android": "Android 8.0+",
   "gradle_task": "assembleWeb",
   "apk_rel_path": "app/build/outputs/apk/web/app-web.apk",
-  "notes": "底部按实际悬浮栏高度自动避让，地图卡片不再被底栏压住。",
+  "notes": "统一地图页为圣经读经页样式，修复高分屏机型打开地图页偶发闪退与黑屏。",
   "changelog": [
-    "App 实测底部悬浮栏高度并告诉页面，所有底部弹层和地图卡片自动避开",
-    "地图页经文卡片与底栏间距统一"
+    "地图页对齐统一圣经读经播放栏与顶部经文字幕，首次默认展示圣地山河全貌",
+    "修复安卓高分屏 WebView 渲染进程回收导致的闪退及非单点章节黑屏"
   ],
   "intro": "安静地读经、听读，在圣经全景中认识书卷与经文脉络。",
   "icon_image": "apps/askbible-ios/AskBible/Assets.xcassets/AppIcon.appiconset/App-Icon-1024x1024@1x.png"

@@ -932,6 +932,7 @@ private fun RootScreen() {
                         bookId = mapBookId,
                         chapter = mapChap,
                         shellPlaying = audio.isPlaying && dockAudioPos != null,
+                        chromeBottomDp = chromeBottomDp,
                         locale = appLocale,
                         authStore = auth,
                         onNarrationStateChanged = { playing ->

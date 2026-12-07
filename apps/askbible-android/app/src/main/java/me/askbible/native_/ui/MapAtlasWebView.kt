@@ -95,18 +95,6 @@ private val KANDAO_ID_TO_USFM = buildMap {
     put("luk", "LUK"); put("jhn", "JHN"); put("act", "ACT")
 }
 
-private val CHAPTER_SCENES = mapOf(
-    "GEN" to mapOf(1 to "creation", 22 to "moriah", 32 to "ch33", 33 to "ch33"),
-    "EXO" to mapOf(14 to "exodus", 19 to "exodus", 20 to "exodus", 40 to "exodus"),
-    "1KI" to mapOf(6 to "kingdom", 7 to "kingdom", 8 to "kingdom", 18 to "carmel"),
-    "MAT" to mapOf(4 to "galilee", 5 to "galilee", 8 to "galilee"),
-    "MRK" to mapOf(4 to "galilee"),
-    "LUK" to mapOf(23 to "calvary", 24 to "calvary"),
-    "JHN" to mapOf(19 to "calvary", 20 to "calvary"),
-    "ACT" to mapOf(17 to "athens"),
-    "REV" to mapOf(1 to "patmos", 2 to "patmos", 3 to "patmos", 21 to "patmos"),
-)
-
 internal fun buildKandaoSeamlessUrl(
     bookUsfm: String,
     chapter: Int,
@@ -118,14 +106,12 @@ internal fun buildKandaoSeamlessUrl(
     val normBook = bookUsfm.trim().uppercase().ifEmpty { "GEN" }
     val safeCh = maxOf(1, chapter)
     val targetBook = USFM_TO_KANDAO_ID[normBook] ?: normBook
-    val sceneId = if (normBook == "GEN" && safeCh == 1) null else CHAPTER_SCENES[normBook]?.get(safeCh)
     return Uri.Builder()
         .scheme("https")
         .authority(KANDAO_HOST)
         .appendPath("")
         .appendQueryParameter("book", targetBook)
         .appendQueryParameter("ch", safeCh.toString())
-        .apply { if (!sceneId.isNullOrEmpty()) appendQueryParameter("scene", sceneId) }
         .appendQueryParameter("embed", "1")
         .appendQueryParameter("hud", "0")
         .appendQueryParameter("seamless", "1")
@@ -252,6 +238,7 @@ fun MapAtlasWebView(
     chapter: Int,
     /** App 的统一播放坞正在播这一章：地图藏起自带经文卡片 / 朗读，让位给坞（D-320） */
     shellPlaying: Boolean = false,
+    chromeBottomDp: Int = 0,
     locale: AppLocale = AppLocale.current,
     theme: Parchment = LocalParchment.current,
     authStore: MemberAuthStore? = null,
@@ -276,7 +263,8 @@ fun MapAtlasWebView(
         cutoutInsets.calculateTopPadding().value.roundToInt(),
         28,
     ) + 6
-    val bottomClearanceDp = (ShellMetrics.tabRowHeight.dp + shellTabBarBottomInset()).value.roundToInt() + 8
+    val baseBottomDp = (ShellMetrics.tabRowHeight.dp + shellTabBarBottomInset()).value.roundToInt() + 8
+    val bottomClearanceDp = maxOf(baseBottomDp, chromeBottomDp + 8)
 
     val initialUrl = remember(locale.tag) {
         buildKandaoSeamlessUrl(
@@ -284,7 +272,7 @@ fun MapAtlasWebView(
             chapter = chapter,
             locale = locale,
             topOffsetDp = topSafeDp,
-            bottomOffsetDp = bottomClearanceDp,
+            bottomOffsetDp = baseBottomDp,
             initialTab = "read",
         )
     }
@@ -294,6 +282,7 @@ fun MapAtlasWebView(
     var pageFinished by remember { mutableStateOf(false) }
     var loadFailed by remember { mutableStateOf(false) }
     var reloadNonce by remember { mutableIntStateOf(0) }
+    var autoRecoverCount by remember { mutableIntStateOf(0) }
     val initialNavBook = remember(initialUrl) {
         USFM_TO_KANDAO_ID[bookId.trim().uppercase()] ?: bookId.trim().uppercase()
     }
@@ -411,7 +400,7 @@ fun MapAtlasWebView(
         wv.evaluateJavascript(script, null)
     }
 
-    LaunchedEffect(authSessionJson) {
+    LaunchedEffect(authSessionJson, bottomClearanceDp, topSafeDp) {
         webViewRef?.let { injectBridgeAndSafeArea(it) }
     }
 
@@ -491,6 +480,7 @@ fun MapAtlasWebView(
                         "document.querySelectorAll('audio').forEach(function(a){try{a.pause();}catch(e){}});",
                         null,
                     )
+                    (wv.parent as? ViewGroup)?.removeView(wv)
                     wv.stopLoading()
                     wv.destroy()
                 }
@@ -596,10 +586,21 @@ fun MapAtlasWebView(
                                 detail: RenderProcessGoneDetail?,
                             ): Boolean {
                                 Log.w(TAG_MAP, "Map WebView render process gone (didCrash=${detail?.didCrash()})")
-                                loadFailed = true
-                                pageVisible = true
-                                pageFinished = false
+                                runCatching {
+                                    (view?.parent as? ViewGroup)?.removeView(view)
+                                    view?.destroy()
+                                }
                                 webViewRef = null
+                                pageFinished = false
+                                if (autoRecoverCount < 1) {
+                                    autoRecoverCount += 1
+                                    loadFailed = false
+                                    pageVisible = false
+                                    reloadNonce += 1
+                                } else {
+                                    loadFailed = true
+                                    pageVisible = true
+                                }
                                 return true
                             }
                         }

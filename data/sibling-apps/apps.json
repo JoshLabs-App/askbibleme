@@ -37,9 +37,9 @@
       "id": "askbible",
       "icon": "https://media.askbible.me/sibling-apps/askbible.png",
       "name": {
-        "zh-CN": "寻到",
-        "zh-TW": "尋到",
-        "en": "AskBible"
+        "zh-CN": "寻到 · 安静读圣经",
+        "zh-TW": "尋到 · 安靜讀聖經",
+        "en": "AskBible · Quiet Scripture"
       },
       "tagline": {
         "zh-CN": "安静地，回到经文。读经、听经、每日金句与读经计划。",
@@ -56,9 +56,9 @@
       "id": "tingdao",
       "icon": "https://media.askbible.me/sibling-apps/tingdao.png",
       "name": {
-        "zh-CN": "听到",
-        "zh-TW": "聽到",
-        "en": "听到 · Sermons"
+        "zh-CN": "听到 · 中文讲道",
+        "zh-TW": "聽到 · 中文講道",
+        "en": "Tingdao · Chinese Sermons"
       },
       "tagline": {
         "zh-CN": "世界各地的查经与主日讲道，用中文听；按圣经书卷编排，可边听边读。",
@@ -75,9 +75,9 @@
       "id": "chadao",
       "icon": "https://media.askbible.me/sibling-apps/chadao.png",
       "name": {
-        "zh-CN": "查到",
-        "zh-TW": "查到",
-        "en": "查到 · Group Bible Study"
+        "zh-CN": "查到 · 小组查经",
+        "zh-TW": "查到 · 小組查經",
+        "en": "Chadao · Group Bible Study"
       },
       "tagline": {
         "zh-CN": "给小组长用的归纳法查经工具：读经、备课、带组、排期，一套做完。",
@@ -93,8 +93,8 @@
       "id": "kandao",
       "icon": "https://media.askbible.me/sibling-apps/kandao.png",
       "name": {
-        "zh-CN": "看到 · 圣经世界",
-        "zh-TW": "看到 · 聖經世界",
+        "zh-CN": "看到 · 3D 圣经地图",
+        "zh-TW": "看到 · 3D 聖經地圖",
         "en": "SeeBible · 3D Bible Atlas"
       },
       "tagline": {

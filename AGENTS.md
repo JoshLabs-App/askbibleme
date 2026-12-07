@@ -14,7 +14,8 @@
 
 ## 对外名称（用户可见）
 
-- 中文产品 / App 显示名：**寻到**（繁体：**尋到**），与同系列「看到 / 查到 / 听到 / 诗歌」一致；英文名与域名：**AskBible** / **AskBible.me**（`askbible.me`）。真源：`lib/askbible-product-name.ts`。
+- 中文产品 / App 桌面图标名：**寻到**（繁体：**尋到**），与同系列「看到 / 查到 / 听到 / 诗歌」一致；英文名与域名：**AskBible** / **AskBible.me**（`askbible.me`）。真源：`lib/askbible-product-name.ts`。
+- 商店全称（统一 `·` 分隔符，见 `docs/store-naming-spec.md`）：简体 **寻到 · 安静读圣经**、繁体 **尋到 · 安靜讀聖經**、英文 **AskBible · Quiet Scripture**（中文副标题附 `AskBible` 承接老用户搜索）。
 - 仓库目录、`selah-*` 存储键、原生包名 `me.askbible`（域名 `askbible.me`）等为内部工程名，**不要**出现在用户界面。
 
 ## 产品边界（必读）

@@ -97,8 +97,8 @@ export const SITE_HOME_COPY: Record<"zh-CN" | "en", SiteHomeCopy> = {
     heroKandao: {
       tab: "看到",
       title: "跟着经文，走进 3D 圣地现场。",
-      sub: "看到 · 圣经世界（SeeBible · 3D Bible Atlas）：真实 3D 圣地高程、全圣经 32 条历史路线与 7 大时代微缩实景。",
-      phoneAlt: "看到（圣经世界）里的 3D 圣地画面",
+      sub: "看到 · 3D 圣经地图（SeeBible · 3D Bible Atlas）：真实 3D 圣地高程、全圣经 32 条历史路线与 7 大时代微缩实景。",
+      phoneAlt: "看到 · 3D 圣经地图里的 3D 圣地画面",
       entries: [{ name: "打开看到", sub: "可添加到桌面当 App 用" }],
       note: "手机浏览器打开后，点分享 / 菜单 →「添加到主屏幕」，即可像原生 App 一样从桌面直开。",
     },
@@ -150,17 +150,17 @@ export const SITE_HOME_COPY: Record<"zh-CN" | "en", SiteHomeCopy> = {
     siblingsHeading: "同系列工具",
     siblingsIntro: "我们做的另外几样，也都围着圣经。",
     siblingTingdao: {
-      title: "听到",
+      title: "听到 · 中文讲道",
       body: "世界各地的查经与主日讲道，用中文听；按圣经书卷编排，可边听边读。",
       action: "打开网页版",
     },
     siblingChadao: {
-      title: "查到",
+      title: "查到 · 小组查经",
       body: "给小组长用的归纳法查经工具：读经、备课、带组、排期，一套做完。工具只做参考，理念与方法全部公开。iPhone 和安卓都有。",
       action: "下载",
     },
     siblingKandao: {
-      title: "看到 · 圣经世界",
+      title: "看到 · 3D 圣经地图",
       body: "真实 3D 圣地高程、全圣经 32 条历史路线与 7 大时代微缩实景，打开后点「添加到主屏幕」即可当手机 App 使用。",
       action: "打开网页版",
     },
@@ -176,10 +176,10 @@ export const SITE_HOME_COPY: Record<"zh-CN" | "en", SiteHomeCopy> = {
     appsLabel: "Choose an app",
     appTabAskbible: "AskBible",
     heroTingdao: {
-      tab: "听到",
+      tab: "Tingdao",
       title: "Sermons from around the world, in Chinese.",
       sub: "Bible studies and Sunday sermons, arranged by book of the Bible, with text to read along.",
-      phoneAlt: "Inside the 听到 app",
+      phoneAlt: "Inside the Tingdao app",
       entries: [
         { name: "App Store", sub: "iPhone & iPad" },
         { name: "Open the web app", sub: "Nothing to install" },
@@ -187,10 +187,10 @@ export const SITE_HOME_COPY: Record<"zh-CN" | "en", SiteHomeCopy> = {
       ],
     },
     heroChadao: {
-      tab: "查到",
+      tab: "Chadao",
       title: "Group Bible study, all in one place.",
       sub: "An inductive Bible study tool for small-group leaders: read, prepare, lead and schedule. Tools are for reference only — our convictions and method are open to all.",
-      phoneAlt: "Inside the 查到 app",
+      phoneAlt: "Inside the Chadao app",
       entries: [
         { name: "App Store", sub: "iPhone & iPad" },
         { name: "Android APK", sub: "Android" },
@@ -252,12 +252,12 @@ export const SITE_HOME_COPY: Record<"zh-CN" | "en", SiteHomeCopy> = {
     siblingsHeading: "More from us",
     siblingsIntro: "A few other things we make, all around Scripture.",
     siblingTingdao: {
-      title: "听到 · Sermons",
+      title: "Tingdao · Chinese Sermons",
       body: "Bible studies and Sunday sermons from around the world, in Chinese. Arranged by book of the Bible, with text to read along.",
       action: "Open the web app",
     },
     siblingChadao: {
-      title: "查到 · Group Bible Study",
+      title: "Chadao · Group Bible Study",
       body: "An inductive Bible study tool for small-group leaders: read, prepare, lead and schedule in one place. Tools are for reference only; our convictions and method are open to all. On iPhone and Android.",
       action: "Download",
     },

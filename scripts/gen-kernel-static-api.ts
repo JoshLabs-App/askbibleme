@@ -218,8 +218,29 @@ async function main() {
 
   const exploreHomePayload = {
     exploreModulesBundle,
-    featuredByLocale,
-    legacyFiguresBookRows,
+    featuredByLocale: {
+      "zh-CN": featuredByLocale["zh-CN"].map(({ slug, title, exploreLabel }) => ({
+        slug,
+        title,
+        exploreLabel,
+        body: "",
+        sections: [],
+      })),
+      "zh-TW": featuredByLocale["zh-TW"].map(({ slug, title, exploreLabel }) => ({
+        slug,
+        title,
+        exploreLabel,
+        body: "",
+        sections: [],
+      })),
+      en: featuredByLocale.en.map(({ slug, title, exploreLabel }) => ({
+        slug,
+        title,
+        exploreLabel,
+        body: "",
+        sections: [],
+      })),
+    },
   };
 
   // 1. Write synchronous shell bootstrap for kernel
@@ -235,20 +256,29 @@ async function main() {
     "bible-translations-catalog.json": translationsCatalogPayload,
     "golden-verse-backgrounds.json": { backgrounds: goldenSettings.backgrounds ?? [] },
     "explore-home.json": exploreHomePayload,
+    "explore-figures.json": { legacyFiguresBookRows },
+    "explore-articles.zh-CN.json": { articles: featuredByLocale["zh-CN"] },
+    "explore-articles.zh-TW.json": { articles: featuredByLocale["zh-TW"] },
+    "explore-articles.en.json": { articles: featuredByLocale.en },
     "explore-modules.json": exploreModulesBundle,
-    "explore-subpages.json": exploreSubpagesPayload,
+    "explore-subpage-narrow-gate.json": exploreSubpagesPayload.narrowGate,
+    "explore-subpage-praise-worship.json": exploreSubpagesPayload.praiseWorship,
+    "explore-subpage-prayer.json": exploreSubpagesPayload.prayer,
+    "explore-subpage-year-day-count.json": exploreSubpagesPayload.yearDayCount,
   };
 
   for (const [name, payload] of Object.entries(apiStaticFiles)) {
     writeJsonIfChanged(path.join(cwd, "public", "api-static", name), payload);
     writeJsonIfChanged(path.join(cwd, "kernel", "public", "api-static", name), payload);
   }
+  fs.rmSync(path.join(cwd, "public", "api-static", "explore-subpages.json"), { force: true });
+  fs.rmSync(path.join(cwd, "kernel", "public", "api-static", "explore-subpages.json"), { force: true });
 
   // 3. Mirror lightweight visual textures & icons (< 300 KB per file) into kernel/public/ for 0ms offline native WebView rendering
   copyDirShallow(path.join(cwd, "public", "branding"), path.join(cwd, "kernel", "public", "branding"));
   copyDirShallow(path.join(cwd, "public", "images"), path.join(cwd, "kernel", "public", "images"));
   copyDirShallow(path.join(cwd, "public", "auth"), path.join(cwd, "kernel", "public", "auth"));
-  copyDirShallow(path.join(cwd, "public", "read", "post-reading"), path.join(cwd, "kernel", "public", "read", "post-reading"));
+  fs.rmSync(path.join(cwd, "kernel", "public", "read", "post-reading"), { recursive: true, force: true });
   for (const bgName of [
     "parchment-scroll-bg.webp",
     "parchment-scroll-bg-wide.webp",

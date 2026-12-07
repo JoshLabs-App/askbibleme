@@ -1,16 +1,7 @@
-import { lazy, Suspense, useEffect, useMemo } from "react";
-import { AchievementFeedbackLayer } from "@/components/achievements/AchievementFeedbackLayer";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { AppImmersiveProvider } from "@/components/app-shell/AppImmersiveProvider";
-import { AskBibleAgentBridge } from "@/components/app-shell/AskBibleAgentBridge";
-import { TvAutoMode } from "@/components/app-shell/TvAutoMode";
 import { AskbibleUserProvider } from "@/components/auth/AskbibleUserProvider";
-import { CuvChapterAudioVoiceProvider } from "@/components/bible/CuvChapterAudioVoiceContext";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
-import { MediaPlaybackCoordinatorProvider } from "@/components/media/MediaPlaybackCoordinatorProvider";
-import { MemberReadingSyncBridge } from "@/components/member/MemberReadingSyncBridge";
-import { MusicShellPlaybackProvider } from "@/components/music/MusicShellPlaybackContext";
-import { EndpointsBoot } from "@/components/shell/EndpointsBoot";
-import { ParchmentShellRouteEffect } from "@/components/shell/ParchmentShellRouteEffect";
 import { PARCHMENT_SHELL_BOOT_SCRIPT } from "@/lib/read/parchment-shell-boot";
 import { SYNC_HTML_DARK_CLASS_BOOT_SCRIPT } from "@/lib/read/sync-html-dark-class";
 import { brandColorsToCssVars, logoBackgroundToCssVars } from "@/lib/site-branding-colors";
@@ -23,8 +14,15 @@ import {
   useKernelLocationSnapshot,
 } from "./shims/next-navigation";
 import { setCurrentViewSnapshotProvider, startSilentUpdater } from "./updater/silent-updater";
+import { runWhenIdle } from "./utils/view-transition";
 
 const AppShellFrame = lazy(() => import("./routes/AppShellFrame"));
+const EndpointsBoot = lazy(() =>
+  import("@/components/shell/EndpointsBoot").then((m) => ({ default: m.EndpointsBoot })),
+);
+const TvAutoMode = lazy(() =>
+  import("@/components/app-shell/TvAutoMode").then((m) => ({ default: m.TvAutoMode })),
+);
 
 const SiteHomeRoute = lazy(() =>
   import("./routes/SiteRoutes").then((m) => ({ default: m.SiteHomeRoute })),
@@ -299,6 +297,9 @@ applyRootBrandCssVars();
 export function App() {
   const snap = useKernelLocationSnapshot();
   const resolved = useMemo(() => resolveKernelRoute(snap.pathname), [snap.pathname]);
+  const [idleBootReady, setIdleBootReady] = useState(false);
+
+  useEffect(() => runWhenIdle(() => setIdleBootReady(true), 600), []);
 
   useEffect(() => {
     setCurrentViewSnapshotProvider(() => ({
@@ -322,25 +323,19 @@ export function App() {
       <AppImmersiveProvider>
         <LocaleProvider>
           <AskbibleUserProvider>
-            <MemberReadingSyncBridge />
-            <AchievementFeedbackLayer />
-            <CuvChapterAudioVoiceProvider>
-              <MusicShellPlaybackProvider>
-                <MediaPlaybackCoordinatorProvider>
-                  <ParchmentShellRouteEffect />
-                  <Suspense fallback={null}>
-                    {resolved.shell ? (
-                      <AppShellFrame>{resolved.node}</AppShellFrame>
-                    ) : (
-                      resolved.node
-                    )}
-                  </Suspense>
-                  <EndpointsBoot />
-                  <AskBibleAgentBridge />
-                  {!isNativeShell() && <TvAutoMode />}
-                </MediaPlaybackCoordinatorProvider>
-              </MusicShellPlaybackProvider>
-            </CuvChapterAudioVoiceProvider>
+            <Suspense fallback={null}>
+              {resolved.shell ? (
+                <AppShellFrame>{resolved.node}</AppShellFrame>
+              ) : (
+                resolved.node
+              )}
+            </Suspense>
+            {idleBootReady ? (
+              <Suspense fallback={null}>
+                <EndpointsBoot />
+                {!isNativeShell() && <TvAutoMode />}
+              </Suspense>
+            ) : null}
           </AskbibleUserProvider>
         </LocaleProvider>
       </AppImmersiveProvider>

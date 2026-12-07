@@ -79,7 +79,11 @@
           var m = /^\/read\/([a-z0-9]{3})\/\d+/i.exec(p);
           if (m && !localStorage.getItem("selah_read_bible_translation_v1")) {
             url = "/scripture/cuv-simp/" + m[1].toUpperCase() + ".json"; opt = { cache: "force-cache" };
-          } else if (/^\/explore/.test(p)) url = "/api-static/explore-home.json";
+          } else if (/^\/(?:explore\/figures|figures)(?:\/|$)/.test(p)) {
+            url = "/api-static/explore-figures.json";
+          } else if (/^\/explore\/?$/.test(p)) {
+            url = "/api-static/explore-home.json";
+          }
           if (/^\/(panorama|journey)$/.test(p)) {
             // 地图是内嵌的 kd.askbible.me：先建好连接，省掉 iframe 起步时的 DNS/TLS 往返（D-304）
             var pc = document.createElement("link");
@@ -88,12 +92,24 @@
             var pc2 = document.createElement("link");
             pc2.rel = "preconnect"; pc2.href = "https://kd.askbible.me";
             document.head.appendChild(pc2);
-            // 首次来访直接在 HTML 里起地图 iframe，不等外壳代码；KandaoMapStage 挂载后接管这同一个 iframe（D-304）
-            var lc = localStorage.getItem("selah-locale-v1");
-            if (p === "/panorama" && !location.search && !localStorage.getItem("askbible-read-last-v1") && (!lc || /zh-CN/.test(lc))) {
+            // 直接在 HTML 里起地图 iframe（覆盖新老用户与三语），不等外壳代码；KandaoMapStage 挂载后接管这同一个 iframe（D-304）
+            if (p === "/panorama" && !location.search) {
+              var rawLc = localStorage.getItem("selah-locale-v1") || "";
+              var lang = /zh-TW|zh-Hant/i.test(rawLc) ? "zh-TW" : /^en/i.test(rawLc) ? "en" : (!rawLc && !/^zh/i.test(navigator.language || "zh") ? "en" : "zh-CN");
+              var KD_MAP = {EXO:"EXOD",DEU:"DEUT",JOS:"JOSH",JDG:"JUDG",RUT:"RUTH","1SA":"1SAM","2SA":"2SAM","1KI":"1KGS","2KI":"2KGS","1CH":"1CHR","2CH":"2CHR",EZR:"EZRA",EST:"ESTH",PSA:"PS",PRO:"PROV",ECC:"ECCL",SNG:"SONG",EZK:"EZEK",JOL:"JOEL",AMO:"AMOS",OBA:"OBAD",JON:"JONAH",NAM:"NAH",ZEP:"ZEPH",ZEC:"ZECH",MAT:"MATT",MRK:"MARK",LUK:"LUKE",JHN:"JOHN",ACT:"ACTS","1CO":"1COR","2CO":"2COR",PHP:"PHIL","1TH":"1THESS","2TH":"2THESS","1TI":"1TIM","2TI":"2TIM",TIT:"TITUS",PHM:"PHLM","1PE":"1PET","2PE":"2PET","1JN":"1JOHN","2JN":"2JOHN","3JN":"3JOHN",JUD:"JUDE"};
+              var kdBook = "gen", kdCh = 1;
+              try {
+                var last = JSON.parse(localStorage.getItem("askbible-read-last-v1") || "null");
+                if (last && last.bookId) {
+                  var upper = String(last.bookId).trim().toUpperCase();
+                  kdBook = KD_MAP[upper] || upper;
+                  var c = Number(last.chapter);
+                  if (c >= 1) kdCh = Math.floor(c);
+                }
+              } catch (e) {}
               var f = document.createElement("iframe");
               f.id = "ab-kd-early"; f.title = "看到 · 3D 圣经地图"; f.allow = "fullscreen; autoplay";
-              f.src = "https://kd.askbible.me/?book=gen&ch=1&embed=1&ref=askbible-panorama&lang=zh-CN&hud=0&seamless=1&tab=read&bottomOffset=68";
+              f.src = "https://kd.askbible.me/?book=" + encodeURIComponent(kdBook) + "&ch=" + kdCh + "&embed=1&ref=askbible-panorama&lang=" + encodeURIComponent(lang) + "&hud=0&seamless=1&tab=read&bottomOffset=68";
               f.setAttribute("style", "position:fixed;inset:0;width:100%;height:100dvh;border:0;z-index:10;background:#1C1410");
               f.onload = function () { f.setAttribute("data-frame-loaded", "1"); };
               // 地图舞台挂上后「看到」会发 kandao:stage-tone：以它为就绪信号，外壳再开始下载 / 执行（D-304）

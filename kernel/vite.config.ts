@@ -131,7 +131,8 @@ function routePreloadPlugin(): Plugin {
     ["^/explore/figures(/|$)", ["routes/ShellExploreRoutes.tsx", "components/explore/ExploreFiguresPageClient.tsx", "components/explore/ExploreFigureDetailClient.tsx"]],
     ["^/explore/?$", ["routes/ShellExploreRoutes.tsx", "components/explore/ExploreHomeContent.tsx"]],
     ["^/(panorama|journey)$", ["routes/ShellExploreRoutes.tsx", "components/panorama/BiblePanoramaClient.tsx"]],
-    ["", ["routes/AppShellFrame.tsx"]],
+    ["^/($|app/?$|tv/?$|login/?$|register/?$)", ["routes/SiteRoutes.tsx"]],
+    ["^/(?!($|app/?$|tv/?$|login/?$|register/?$))", ["routes/AppShellFrame.tsx"]],
   ];
   return {
     name: "askbible-route-preload",

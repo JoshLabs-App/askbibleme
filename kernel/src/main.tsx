@@ -7,11 +7,18 @@ import "@/app/(app-shell)/read/read-parchment-shell-chrome.css";
 import "./tokens/page-titles.css";
 import "./tokens/native-shell-overrides.css";
 import { installKernelRuntimePatches } from "./shims/native-api-shim";
+import { isNativeShell } from "./bridge/platform-adapter";
 import { App } from "./App";
 import { ensureEnMessages } from "@/lib/i18n/messages";
 import { LOCALE_STORAGE_KEY } from "@/lib/i18n/config";
 
 installKernelRuntimePatches();
+
+function isStandalonePath(pathname: string): boolean {
+  if (isNativeShell()) return false;
+  const clean = pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/";
+  return clean === "/" || clean === "/app" || clean === "/tv" || clean === "/login" || clean === "/register";
+}
 
 // 地图页首次冷开：index.html 已先起「看到」地图 iframe（#ab-kd-early）。它与外壳同一个主线程，
 // 先让地图跑起来、外壳晚一点再执行（代码已由 modulepreload 并行下载），最多等 3 秒（D-304）
@@ -26,13 +33,15 @@ function bootKernel() {
     } catch {
       /* ignore */
     }
-    void import("./routes/AppShellFrame").catch(() => {});
-    if (path.startsWith("/read")) {
-      void import("./routes/ShellReadRoutes").catch(() => {});
-    }
-    else if (path.startsWith("/explore") || path === "/panorama" || path === "/journey" || path === "/figures")
-    {
-      void import("./routes/ShellExploreRoutes").catch(() => {});
+    if (isStandalonePath(path)) {
+      void import("./routes/SiteRoutes").catch(() => {});
+    } else {
+      void import("./routes/AppShellFrame").catch(() => {});
+      if (path.startsWith("/read")) {
+        void import("./routes/ShellReadRoutes").catch(() => {});
+      } else if (path.startsWith("/explore") || path === "/panorama" || path === "/journey" || path === "/figures") {
+        void import("./routes/ShellExploreRoutes").catch(() => {});
+      }
     }
   }
 

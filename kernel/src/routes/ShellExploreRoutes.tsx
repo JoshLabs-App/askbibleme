@@ -54,31 +54,80 @@ type LegacyFiguresTimelineBookRow = ReturnType<typeof readLegacyFiguresTimelineB
 type ExploreHomePayload = {
   exploreModulesBundle: ExploreModulesBundle;
   featuredByLocale: Record<AppLocale, ExploreFeaturedArticle[]>;
+};
+
+type ExploreFiguresPayload = {
   legacyFiguresBookRows: LegacyFiguresTimelineBookRow[];
+};
+
+type ExploreArticlesLocalePayload = {
+  articles: ExploreFeaturedArticle[];
 };
 
 let cachedExploreHome: ExploreHomePayload | null = null;
 let exploreHomePromise: Promise<ExploreHomePayload | null> | null = null;
 
+function fetchWithEarlySlot<T>(url: string): Promise<T | null> {
+  const early = (window as unknown as { __abEarlyFetch?: Record<string, Promise<Response>> }).__abEarlyFetch;
+  const pending = early?.[url];
+  if (pending) delete early![url];
+  return (pending ?? fetch(url))
+    .then((res) => (res.ok ? (res.json() as Promise<T>) : null))
+    .catch(() => null);
+}
+
 function loadExploreHomeStatic(): Promise<ExploreHomePayload | null> {
   if (cachedExploreHome) return Promise.resolve(cachedExploreHome);
   if (!exploreHomePromise) {
-    const early = (window as unknown as { __abEarlyFetch?: Record<string, Promise<Response>> }).__abEarlyFetch;
-    const pending = early?.["/api-static/explore-home.json"];
-    if (pending) delete early!["/api-static/explore-home.json"];
-    exploreHomePromise = (pending ?? fetch("/api-static/explore-home.json"))
-      .then((res) => (res.ok ? (res.json() as Promise<ExploreHomePayload>) : null))
-      .then((v) => {
-        if (v) cachedExploreHome = v;
-        else exploreHomePromise = null;
-        return v;
-      })
-      .catch(() => {
-        exploreHomePromise = null;
-        return null;
-      });
+    exploreHomePromise = fetchWithEarlySlot<ExploreHomePayload>("/api-static/explore-home.json").then((v) => {
+      if (v) cachedExploreHome = v;
+      else exploreHomePromise = null;
+      return v;
+    });
   }
   return exploreHomePromise;
+}
+
+let cachedExploreFigures: LegacyFiguresTimelineBookRow[] | null = null;
+let exploreFiguresPromise: Promise<LegacyFiguresTimelineBookRow[] | null> | null = null;
+
+function loadExploreFiguresStatic(): Promise<LegacyFiguresTimelineBookRow[] | null> {
+  if (cachedExploreFigures) return Promise.resolve(cachedExploreFigures);
+  if (!exploreFiguresPromise) {
+    exploreFiguresPromise = fetchWithEarlySlot<ExploreFiguresPayload>("/api-static/explore-figures.json").then((v) => {
+      const rows = v?.legacyFiguresBookRows ?? null;
+      if (rows) cachedExploreFigures = rows;
+      else exploreFiguresPromise = null;
+      return rows;
+    });
+  }
+  return exploreFiguresPromise;
+}
+
+const cachedArticlesByLocale = new Map<AppLocale, ExploreFeaturedArticle[]>();
+const articlesPromiseByLocale = new Map<AppLocale, Promise<ExploreFeaturedArticle[] | null>>();
+
+function loadExploreArticlesByLocale(locale: AppLocale): Promise<ExploreFeaturedArticle[] | null> {
+  const hit = cachedArticlesByLocale.get(locale);
+  if (hit) return Promise.resolve(hit);
+  let p = articlesPromiseByLocale.get(locale);
+  if (!p) {
+    const safeLocale: AppLocale = locale === "zh-TW" || locale === "en" ? locale : "zh-CN";
+    p = fetch(`/api-static/explore-articles.${safeLocale}.json`)
+      .then((res) => (res.ok ? (res.json() as Promise<ExploreArticlesLocalePayload>) : null))
+      .then((v) => {
+        const list = v?.articles ?? null;
+        if (list) cachedArticlesByLocale.set(locale, list);
+        else articlesPromiseByLocale.delete(locale);
+        return list;
+      })
+      .catch(() => {
+        articlesPromiseByLocale.delete(locale);
+        return null;
+      });
+    articlesPromiseByLocale.set(locale, p);
+  }
+  return p;
 }
 
 export function NatureHomeRoute() {
@@ -196,15 +245,15 @@ export function AchievementsRoute() {
 
 export function ExploreFiguresRoute() {
   const [rows, setRows] = useState<LegacyFiguresTimelineBookRow[]>(
-    () => cachedExploreHome?.legacyFiguresBookRows ?? [],
+    () => cachedExploreFigures ?? [],
   );
 
   useEffect(() => {
     if (rows.length > 0) return;
     let cancelled = false;
-    loadExploreHomeStatic().then((loaded) => {
-      if (!cancelled && loaded?.legacyFiguresBookRows) {
-        setRows(loaded.legacyFiguresBookRows);
+    loadExploreFiguresStatic().then((loaded) => {
+      if (!cancelled && loaded) {
+        setRows(loaded);
       }
     });
     return () => {
@@ -256,13 +305,15 @@ export function ExploreFigureDetailRoute({ slug }: { slug: string }) {
 
 export function ExploreArticleRoute({ slug }: { slug: string }) {
   const { locale } = useLocale();
-  const [article, setArticle] = useState<ExploreFeaturedArticle | null>(null);
+  const [article, setArticle] = useState<ExploreFeaturedArticle | null>(() => {
+    const cached = cachedArticlesByLocale.get(locale);
+    return cached?.find((a) => a.slug === slug) ?? null;
+  });
 
   useEffect(() => {
     let cancelled = false;
-    loadExploreHomeStatic().then((loaded) => {
-      if (cancelled || !loaded) return;
-      const list = loaded.featuredByLocale[locale] ?? loaded.featuredByLocale["zh-CN"] ?? [];
+    loadExploreArticlesByLocale(locale).then((list) => {
+      if (cancelled || !list) return;
       setArticle(list.find((a) => a.slug === slug) ?? null);
     });
     return () => {
@@ -297,73 +348,67 @@ export function ExploreReadingPlannerRoute() {
   );
 }
 
-type SubpagesBundle = {
-  narrowGate: {
-    categories: Array<{ title: string; titleEn?: string; refs: string[] }>;
-    bookAbbrMap: Record<string, string>;
-    verseTextsByLocale: Record<AppLocale, Record<string, string>>;
-  };
-  praiseWorship: {
-    categories: Array<{ title: string; titleEn?: string; refs: string[] }>;
-    bookAbbrMap: Record<string, string>;
-    verseTextsByLocale: Record<AppLocale, Record<string, string>>;
-  };
-  prayer: {
-    categories: Array<{ title: string; titleTw?: string; titleEn?: string; refs: string[] }>;
-    bookAbbrMap: Record<string, string>;
-    verseTextsByLocale: Record<AppLocale, Record<string, string>>;
-  };
-  yearDayCount: {
-    textsByLocale: Record<AppLocale, Record<string, string>>;
-    enOverrides: { enScriptureBodyByRef: Record<string, string>; enRefLabelByRaw: Record<string, string> };
-  };
+type SubpagePoolData = {
+  categories: Array<{ title: string; titleTw?: string; titleEn?: string; refs: string[] }>;
+  bookAbbrMap: Record<string, string>;
+  verseTextsByLocale: Record<AppLocale, Record<string, string>>;
 };
 
-let cachedSubpages: SubpagesBundle | null = null;
-function loadSubpagesBundle(): Promise<SubpagesBundle | null> {
-  if (cachedSubpages) return Promise.resolve(cachedSubpages);
-  return fetch("/api-static/explore-subpages.json")
-    .then((r) => (r.ok ? (r.json() as Promise<SubpagesBundle>) : null))
+type SubpageYearDayCountData = {
+  textsByLocale: Record<AppLocale, Record<string, string>>;
+  enOverrides: { enScriptureBodyByRef: Record<string, string>; enRefLabelByRaw: Record<string, string> };
+};
+
+type SubpageKind = "narrow-gate" | "praise-worship" | "prayer" | "year-day-count";
+
+const cachedSubpageByKind = new Map<SubpageKind, unknown>();
+
+function loadSubpageKind<T>(kind: SubpageKind): Promise<T | null> {
+  if (cachedSubpageByKind.has(kind)) {
+    return Promise.resolve(cachedSubpageByKind.get(kind) as T);
+  }
+  return fetch(`/api-static/explore-subpage-${kind}.json`)
+    .then((r) => (r.ok ? (r.json() as Promise<T>) : null))
     .then((v) => {
-      if (v) cachedSubpages = v;
+      if (v) cachedSubpageByKind.set(kind, v);
       return v;
     })
     .catch(() => null);
 }
 
 export function ExplorePoolSubpageRoute({ kind }: { kind: "narrow-gate" | "praise-worship" | "prayer" }) {
-  const [bundle, setBundle] = useState<SubpagesBundle | null>(() => cachedSubpages);
+  const [data, setData] = useState<SubpagePoolData | null>(
+    () => (cachedSubpageByKind.get(kind) as SubpagePoolData | undefined) ?? null,
+  );
 
   useEffect(() => {
-    if (bundle) return;
+    setData((cachedSubpageByKind.get(kind) as SubpagePoolData | undefined) ?? null);
+    if (cachedSubpageByKind.has(kind)) return;
     let cancelled = false;
-    loadSubpagesBundle().then((v) => {
-      if (!cancelled && v) setBundle(v);
+    loadSubpageKind<SubpagePoolData>(kind).then((v) => {
+      if (!cancelled && v) setData(v);
     });
     return () => {
       cancelled = true;
     };
-  }, [bundle]);
+  }, [kind]);
 
-  if (!bundle) return <ExploreParchmentChrome>{null}</ExploreParchmentChrome>;
+  if (!data) return <ExploreParchmentChrome>{null}</ExploreParchmentChrome>;
 
   const cfg =
     kind === "narrow-gate"
       ? {
-          data: bundle.narrowGate,
           backKey: "pages.explore.narrowGateBack" as const,
           titleKey: "pages.explore.narrowGateTitle" as const,
           subKey: "pages.explore.narrowGateSubtitle" as const,
         }
       : kind === "praise-worship"
         ? {
-            data: bundle.praiseWorship,
             backKey: "pages.explore.praiseWorshipBack" as const,
             titleKey: "pages.explore.praiseWorshipTitle" as const,
             subKey: "pages.explore.praiseWorshipSubtitle" as const,
           }
         : {
-            data: bundle.prayer,
             backKey: "pages.explore.prayerBack" as const,
             titleKey: "pages.explore.prayerTitle" as const,
             subKey: "pages.explore.prayerSubtitle" as const,
@@ -375,9 +420,9 @@ export function ExplorePoolSubpageRoute({ kind }: { kind: "narrow-gate" | "prais
         backLabelKey={cfg.backKey}
         titleKey={cfg.titleKey}
         subtitleKey={cfg.subKey}
-        categories={cfg.data.categories}
-        bookAbbrMap={cfg.data.bookAbbrMap}
-        verseTextsByLocale={cfg.data.verseTextsByLocale}
+        categories={data.categories}
+        bookAbbrMap={data.bookAbbrMap}
+        verseTextsByLocale={data.verseTextsByLocale}
       />
     </ExploreParchmentChrome>
   );
@@ -385,28 +430,30 @@ export function ExplorePoolSubpageRoute({ kind }: { kind: "narrow-gate" | "prais
 
 export function ExploreYearDayCountRoute() {
   const { locale } = useLocale();
-  const [bundle, setBundle] = useState<SubpagesBundle | null>(() => cachedSubpages);
+  const [data, setData] = useState<SubpageYearDayCountData | null>(
+    () => (cachedSubpageByKind.get("year-day-count") as SubpageYearDayCountData | undefined) ?? null,
+  );
 
   useEffect(() => {
-    if (bundle) return;
+    if (data) return;
     let cancelled = false;
-    loadSubpagesBundle().then((v) => {
-      if (!cancelled && v) setBundle(v);
+    loadSubpageKind<SubpageYearDayCountData>("year-day-count").then((v) => {
+      if (!cancelled && v) setData(v);
     });
     return () => {
       cancelled = true;
     };
-  }, [bundle]);
+  }, [data]);
 
-  if (!bundle) return <ExploreParchmentChrome>{null}</ExploreParchmentChrome>;
+  if (!data) return <ExploreParchmentChrome>{null}</ExploreParchmentChrome>;
 
-  const texts = bundle.yearDayCount.textsByLocale[locale] ?? bundle.yearDayCount.textsByLocale["zh-CN"] ?? {};
+  const texts = data.textsByLocale[locale] ?? data.textsByLocale["zh-CN"] ?? {};
   return (
     <ExploreParchmentChrome>
       <ExploreYearDayCountContent
         initialScriptureTexts={texts}
-        enScriptureBodyByRef={bundle.yearDayCount.enOverrides.enScriptureBodyByRef}
-        enRefLabelByRaw={bundle.yearDayCount.enOverrides.enRefLabelByRaw}
+        enScriptureBodyByRef={data.enOverrides.enScriptureBodyByRef}
+        enRefLabelByRaw={data.enOverrides.enRefLabelByRaw}
       />
     </ExploreParchmentChrome>
   );

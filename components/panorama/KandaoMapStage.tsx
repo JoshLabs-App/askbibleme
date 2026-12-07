@@ -431,7 +431,7 @@ export const KandaoMapStage = memo(function KandaoMapStage({
         data-kandao-early-stage={adoptEarly ? "" : undefined}
         className="fixed inset-0 z-10 h-[100dvh] w-full overflow-hidden bg-[var(--ab-c-ink-900)]"
       >
-        {onMapPath ? <ScriptureMapCaption topPx={hideTopControls ? 12 : 60} /> : null}
+        {onMapPath && !seamlessRead ? <ScriptureMapCaption topPx={hideTopControls ? 50 : 60} /> : null}
         {!hideTopControls ? (
           <div className="pointer-events-none fixed right-3 top-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+12px)] z-30 flex max-w-[calc(100vw-88px)] items-center gap-2">
             <div className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-full border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.94] py-1.5 pl-3 pr-1.5 shadow-sm dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.94]">

@@ -16,6 +16,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -68,6 +69,7 @@ import me.askbible.native_.data.Parchment
 import me.askbible.native_.data.ShellMetrics
 import org.json.JSONObject
 import java.lang.ref.WeakReference
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.roundToInt
 
 private const val TAG_MAP = "AskBibleMap"
@@ -286,8 +288,15 @@ fun MapAtlasWebView(
 
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     var pageVisible by remember { mutableStateOf(false) }
+    var pageFinished by remember { mutableStateOf(false) }
     var loadFailed by remember { mutableStateOf(false) }
     var reloadNonce by remember { mutableIntStateOf(0) }
+    val initialNavBook = remember(initialUrl) {
+        USFM_TO_KANDAO_ID[bookId.trim().uppercase()] ?: bookId.trim().uppercase()
+    }
+    var lastNavigatedKey by remember(reloadNonce, initialUrl) {
+        mutableStateOf("$initialNavBook|${maxOf(1, chapter)}")
+    }
 
     val authToken = authStore?.sessionToken ?: ""
     val authUser = authStore?.user
@@ -369,11 +378,21 @@ fun MapAtlasWebView(
                       } catch (e) {}
                     }
                   };
+                  var lastTone = '';
+                  var toneTimer = 0;
                   var syncTone = function() {
-                    var hdr = document.querySelector('.seamless-topbar');
-                    if (hdr && window.SeeBibleNative && window.SeeBibleNative.onMapStageTone) {
-                      window.SeeBibleNative.onMapStageTone(hdr.classList.contains('is-cosmic-stage') ? 'cosmic' : 'parchment');
-                    }
+                    if (toneTimer) return;
+                    toneTimer = setTimeout(function() {
+                      toneTimer = 0;
+                      var hdr = document.querySelector('.seamless-topbar');
+                      if (hdr && window.SeeBibleNative && window.SeeBibleNative.onMapStageTone) {
+                        var nextTone = hdr.classList.contains('is-cosmic-stage') ? 'cosmic' : 'parchment';
+                        if (nextTone !== lastTone) {
+                          lastTone = nextTone;
+                          window.SeeBibleNative.onMapStageTone(nextTone);
+                        }
+                      }
+                    }, 120);
                   };
                   var mo = new MutationObserver(syncTone);
                   mo.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
@@ -394,16 +413,20 @@ fun MapAtlasWebView(
     }
 
     // 地图常驻时跟随播放坞换章（与网页 KandaoMapStage 同一条 askbible:navigate 消息，D-320）
+    // 首帧 URL 已携带初始章，同章不重发，避免打断 3D 场景初始化
     val navBook = USFM_TO_KANDAO_ID[bookId.trim().uppercase()] ?: bookId.trim().uppercase()
-    LaunchedEffect(navBook, chapter, pageVisible) {
+    LaunchedEffect(navBook, chapter, pageFinished) {
         val wv = webViewRef ?: return@LaunchedEffect
-        if (!pageVisible || navBook.isEmpty()) return@LaunchedEffect
+        if (!pageFinished || navBook.isEmpty()) return@LaunchedEffect
+        val targetKey = "$navBook|${maxOf(1, chapter)}"
+        if (lastNavigatedKey == targetKey) return@LaunchedEffect
+        lastNavigatedKey = targetKey
         val js = "window.dispatchEvent(new MessageEvent('message',{origin:'https://askbible.me',data:{type:'askbible:navigate',bookId:'$navBook',chapter:${maxOf(1, chapter)}}}));"
         wv.evaluateJavascript(js, null)
     }
-    LaunchedEffect(navBook, chapter, pageVisible, shellPlaying) {
+    LaunchedEffect(navBook, chapter, pageFinished, shellPlaying) {
         val wv = webViewRef ?: return@LaunchedEffect
-        if (!pageVisible) return@LaunchedEffect
+        if (!pageFinished) return@LaunchedEffect
         val data = if (shellPlaying) "{type:'askbible:shell-player',active:true,bookId:'$navBook',chapter:${maxOf(1, chapter)},verse:null}"
             else "{type:'askbible:shell-player',active:false}"
         wv.evaluateJavascript("window.dispatchEvent(new MessageEvent('message',{origin:'https://askbible.me',data:$data}));", null)
@@ -418,7 +441,7 @@ fun MapAtlasWebView(
 
     BackHandler(enabled = true) {
         val wv = webViewRef
-        if (wv == null || loadFailed) {
+        if (wv == null || loadFailed || !pageFinished) {
             latestOnBack()
             return@BackHandler
         }
@@ -439,8 +462,17 @@ fun MapAtlasWebView(
               return false;
             })();
         """.trimIndent()
+        val done = AtomicBoolean(false)
+        val fallbackHandler = Handler(Looper.getMainLooper())
+        val fallbackRunnable = Runnable {
+            if (done.compareAndSet(false, true)) {
+                latestOnBack()
+            }
+        }
+        fallbackHandler.postDelayed(fallbackRunnable, 280L)
         wv.evaluateJavascript(closeOverlayJs) { handled ->
-            if (handled != "true") {
+            fallbackHandler.removeCallbacks(fallbackRunnable)
+            if (done.compareAndSet(false, true) && handled != "true") {
                 latestOnBack()
             }
         }
@@ -530,7 +562,7 @@ fun MapAtlasWebView(
                             }
 
                             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
-                                view?.let { injectBridgeAndSafeArea(it) }
+                                pageFinished = false
                             }
 
                             override fun onPageCommitVisible(view: WebView?, url: String?) {
@@ -539,6 +571,7 @@ fun MapAtlasWebView(
 
                             override fun onPageFinished(view: WebView?, url: String?) {
                                 pageVisible = true
+                                pageFinished = true
                                 view?.let { injectBridgeAndSafeArea(it) }
                             }
 
@@ -551,7 +584,20 @@ fun MapAtlasWebView(
                                     Log.w(TAG_MAP, "Main frame load error: ${error?.description}")
                                     loadFailed = true
                                     pageVisible = true
+                                    pageFinished = false
                                 }
+                            }
+
+                            override fun onRenderProcessGone(
+                                view: WebView?,
+                                detail: RenderProcessGoneDetail?,
+                            ): Boolean {
+                                Log.w(TAG_MAP, "Map WebView render process gone (didCrash=${detail?.didCrash()})")
+                                loadFailed = true
+                                pageVisible = true
+                                pageFinished = false
+                                webViewRef = null
+                                return true
                             }
                         }
                         webViewRef = this
@@ -601,6 +647,7 @@ fun MapAtlasWebView(
                             .clickableNoRipple {
                                 loadFailed = false
                                 pageVisible = false
+                                pageFinished = false
                                 reloadNonce += 1
                             }
                             .padding(horizontal = 18.dp, vertical = 10.dp),

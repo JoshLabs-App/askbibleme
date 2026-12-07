@@ -25,25 +25,26 @@ const SKIP_PUBLIC_SUBPATHS = new Set([
   "sw.js",
 ]);
 
-function shouldSkipRel(relPath) {
+function shouldSkipRel(relPath, skipSubpaths) {
   const norm = relPath.split(path.sep).join("/");
   if (norm.endsWith(".DS_Store") || norm.endsWith(".part")) return true;
-  for (const skip of SKIP_PUBLIC_SUBPATHS) {
+  if (!skipSubpaths) return false;
+  for (const skip of skipSubpaths) {
     if (norm === skip || norm.startsWith(`${skip}/`)) return true;
   }
   return false;
 }
 
-function copyTreeFiltered(srcRoot, dstRoot, curDir = srcRoot) {
+function copyTreeFiltered(srcRoot, dstRoot, skipSubpaths = null, curDir = srcRoot) {
   if (!fs.existsSync(curDir)) return 0;
   let count = 0;
   for (const entry of fs.readdirSync(curDir, { withFileTypes: true })) {
     const absSrc = path.join(curDir, entry.name);
     const rel = path.relative(srcRoot, absSrc);
-    if (shouldSkipRel(rel)) continue;
+    if (shouldSkipRel(rel, skipSubpaths)) continue;
     const absDst = path.join(dstRoot, rel);
     if (entry.isDirectory()) {
-      count += copyTreeFiltered(srcRoot, dstRoot, absSrc);
+      count += copyTreeFiltered(srcRoot, dstRoot, skipSubpaths, absSrc);
     } else if (entry.isFile()) {
       fs.mkdirSync(path.dirname(absDst), { recursive: true });
       fs.copyFileSync(absSrc, absDst);
@@ -61,9 +62,9 @@ if (!fs.existsSync(path.join(KERNEL_DIST, "pack-manifest.json"))) {
 fs.rmSync(OUT_DIR, { recursive: true, force: true });
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
-const publicCount = copyTreeFiltered(PUBLIC_DIR, OUT_DIR);
-const kernelRootCount = copyTreeFiltered(KERNEL_DIST, OUT_DIR);
-const kernelV3Count = copyTreeFiltered(KERNEL_DIST, path.join(OUT_DIR, "v3", "app-pack"));
+const publicCount = copyTreeFiltered(PUBLIC_DIR, OUT_DIR, SKIP_PUBLIC_SUBPATHS);
+const kernelRootCount = copyTreeFiltered(KERNEL_DIST, OUT_DIR, null);
+const kernelV3Count = copyTreeFiltered(KERNEL_DIST, path.join(OUT_DIR, "v3", "app-pack"), null);
 
 const manifest = JSON.parse(fs.readFileSync(path.join(KERNEL_DIST, "pack-manifest.json"), "utf8"));
 const buildId = process.env.NEXT_PUBLIC_APP_BUILD_ID || manifest.bundleId;

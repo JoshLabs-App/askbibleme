@@ -38,7 +38,7 @@ html.dark .site-home {
   --sh-bg-deep: var(--ab-c-ink-900);
   --sh-ink: var(--ab-c-cream-100);
   --sh-muted: var(--ab-c-tan-200);
-  --sh-faint: rgb(var(--ab-c-tan-200-rgb) / 0.62);
+  --sh-faint: rgb(var(--ab-c-tan-200-rgb) / 0.78);
   --sh-line: rgb(var(--ab-c-tan-200-rgb) / 0.16);
   --sh-accent: var(--ab-c-amber-300);
   --sh-card: rgb(var(--ab-c-bark-850-rgb) / 0.6);

@@ -126,8 +126,8 @@ html.dark {
   --ab-ink: #F4EBE1;
   --ab-ink-secondary: #D8C8B4;
   --ab-ink-tertiary: #9E8E78;
-  --ab-ink-muted: rgba(216, 200, 180, 0.72);
-  --ab-ink-faint: rgba(216, 200, 180, 0.44);
+  --ab-ink-muted: rgba(216, 200, 180, 0.78);
+  --ab-ink-faint: rgba(216, 200, 180, 0.56);
   --ab-border: rgba(236, 217, 185, 0.18);
   --ab-border-strong: rgba(236, 217, 185, 0.34);
   --ab-hairline: rgba(216, 200, 180, 0.16);

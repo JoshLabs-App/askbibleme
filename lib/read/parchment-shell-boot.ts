@@ -32,7 +32,14 @@ export const PARCHMENT_SHELL_BOOT_SCRIPT = `
   var narrowPaths = ${NARROW_PARCHMENT_PATHS_JSON};
 
   var html = document.documentElement;
-  var dark = false; /* D-289 全端锁浅色 */
+  var savedMode = "";
+  try {
+    savedMode = localStorage.getItem("askbible-theme-mode") || "";
+  } catch (e) {}
+  var dark =
+    html.classList.contains("dark") ||
+    savedMode === "dark" ||
+    (savedMode !== "light" && !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches));
   var canvas = dark ? "#1C1410" : "#ecd9b9";
   var ua = navigator.userAgent || "";
   var samsung =

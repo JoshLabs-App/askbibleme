@@ -177,7 +177,7 @@ export function ReadScripturePlaybackDock({
     <div
       data-shell-swipe-nav-exclude
       className={[
-        "read-scripture-dock pointer-events-auto relative w-[min(100%,25rem)] min-w-0 rounded-[26px] border border-[rgb(var(--ab-c-umber-500-rgb)/0.24)] bg-[var(--ab-c-cream-200)] px-3.5 pt-2 pb-2 text-[var(--ab-c-bark-800)] shadow-[0_8px_26px_rgb(var(--ab-c-ink-900-rgb)/0.16)]",
+        "read-scripture-dock pointer-events-auto relative w-[min(100%,25rem)] min-w-0 rounded-[26px] border border-[rgb(var(--ab-c-umber-500-rgb)/0.24)] bg-[var(--ab-c-cream-200)] px-3.5 pt-2 pb-2 text-[var(--ab-ink)] shadow-[0_8px_26px_rgb(var(--ab-c-ink-900-rgb)/0.16)] dark:border-[var(--ab-border-strong)] dark:bg-[var(--ab-surface-elevated)] dark:shadow-[0_8px_26px_rgb(var(--ab-c-black-rgb)/0.45)]",
         className,
       ]
         .filter(Boolean)

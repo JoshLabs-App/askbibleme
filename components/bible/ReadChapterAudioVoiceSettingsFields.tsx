@@ -70,7 +70,7 @@ export function ReadChapterAudioVoiceSettingsFields({ open, onOpenChange }: Prop
           />
         </>
       ) : null}
-      <p className="mt-2 text-[11px] leading-snug text-amber-900/55 dark:text-stone-400">
+      <p className="mt-2 text-[11px] leading-snug text-[var(--ab-ink-secondary)]">
         {webAudioOnly
           ? t(
               kjvAudioOnly

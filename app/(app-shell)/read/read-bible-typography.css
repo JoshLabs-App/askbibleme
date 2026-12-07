@@ -264,5 +264,5 @@
 }
 
 .dark .read-bible-settings-sheet .read-bible-settings-field-label {
-  color: color-mix(in srgb, var(--ab-c-cream-100) 72%, transparent);
+  color: var(--ab-ink-secondary);
 }

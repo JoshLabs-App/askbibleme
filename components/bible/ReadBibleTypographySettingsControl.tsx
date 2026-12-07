@@ -81,6 +81,7 @@ export function ReadBibleTypographySettingsControl({
   } = useReadBibleTranslationSettings();
   const [open, setOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<SettingsMenu>(null);
+  const [themeMode, setThemeMode] = useState<"system" | "light" | "dark">("system");
   const [translationPickerMode, setTranslationPickerMode] = useState<"multi" | "primary" | null>(null);
   const [dragState, setDragState] = useState<{
     fromIndex: number;
@@ -98,6 +99,42 @@ export function ReadBibleTypographySettingsControl({
   useEffect(() => {
     if (!open) setOpenMenu(null);
   }, [open]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const readSavedThemeMode = (): "system" | "light" | "dark" => {
+      try {
+        const raw = window.localStorage.getItem("askbible-theme-mode");
+        if (raw === "dark" || raw === "light" || raw === "system") return raw;
+      } catch {
+        // Ignore storage error
+      }
+      return "system";
+    };
+    setThemeMode(readSavedThemeMode());
+    const onThemeChange = () => setThemeMode(readSavedThemeMode());
+    window.addEventListener("ab-theme-mode-change", onThemeChange);
+    return () => window.removeEventListener("ab-theme-mode-change", onThemeChange);
+  }, []);
+
+  const selectThemeMode = (next: "system" | "light" | "dark") => {
+    setThemeMode(next);
+    try {
+      window.localStorage.setItem("askbible-theme-mode", next);
+    } catch {
+      // Ignore storage error
+    }
+    const syncFn = (window as Window & { __abSyncThemeMode?: (mode?: string) => void }).__abSyncThemeMode;
+    if (typeof syncFn === "function") {
+      syncFn(next);
+    } else {
+      const dark =
+        next === "dark" ||
+        (next !== "light" && Boolean(window.matchMedia?.("(prefers-color-scheme: dark)").matches));
+      document.documentElement.classList.toggle("dark", dark);
+      document.documentElement.style.colorScheme = dark ? "dark" : "light";
+    }
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -199,7 +236,7 @@ export function ReadBibleTypographySettingsControl({
           aria-expanded={open}
           aria-haspopup="dialog"
           aria-controls={open ? titleId : undefined}
-          className="inline-flex h-9 items-center justify-center rounded-full border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.92] px-3 font-serif text-[14px] font-bold tracking-tight text-[var(--ab-c-bark-800)] shadow-sm backdrop-blur-sm transition hover:bg-[var(--ab-c-cream-200)] active:scale-[0.97] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92] dark:text-[var(--ab-c-cream-200)]"
+          className="inline-flex h-9 items-center justify-center rounded-full border border-[var(--ab-read-control-border)] bg-[var(--ab-read-control-fill)] px-3 font-serif text-[14px] font-bold tracking-tight text-[var(--ab-ink)] shadow-sm backdrop-blur-sm transition hover:bg-[var(--ab-accent-soft)] active:scale-[0.97]"
         >
           Aa
         </button>
@@ -211,7 +248,7 @@ export function ReadBibleTypographySettingsControl({
           aria-expanded={open}
           aria-haspopup="dialog"
           aria-controls={open ? titleId : undefined}
-          className="inline-flex h-9 max-w-[11rem] items-center gap-1.5 rounded-full border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.92] px-3 text-[12.5px] font-semibold text-ab-bark-700 shadow-sm transition hover:bg-[var(--ab-c-cream-200)] active:scale-[0.97] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92] dark:text-[var(--ab-c-cream-200)]"
+          className="inline-flex h-9 max-w-[11rem] items-center gap-1.5 rounded-full border border-[var(--ab-read-control-border)] bg-[var(--ab-read-control-fill)] px-3 text-[12.5px] font-semibold text-[var(--ab-ink)] shadow-sm transition hover:bg-[var(--ab-accent-soft)] active:scale-[0.97]"
         >
           <span className="truncate">{shortPrimaryLabel}</span>
           <span className="text-[10px] opacity-70">▾</span>
@@ -235,11 +272,11 @@ export function ReadBibleTypographySettingsControl({
           id={titleId}
           role="dialog"
           aria-label={t("pages.read.typography.dialogTitle")}
-          className="read-bible-settings-sheet parchment-control-sheet absolute right-0 top-[calc(100%-0.25rem)] z-[60] max-h-[min(34rem,72vh)] overflow-y-auto overscroll-y-contain text-left text-amber-950 [-webkit-overflow-scrolling:touch] dark:text-stone-50"
+          className="read-bible-settings-sheet parchment-control-sheet absolute right-0 top-[calc(100%-0.25rem)] z-[60] max-h-[min(34rem,72vh)] overflow-y-auto overscroll-y-contain text-left text-[var(--ab-ink)] [-webkit-overflow-scrolling:touch]"
         >
           {showTranslation ? (
             <div className="read-bible-settings-row">
-              <ShellMaterialIcon name="menu_book" size={18} color="var(--ab-c-umber-500)" className="mt-[26px] shrink-0" />
+              <ShellMaterialIcon name="menu_book" size={18} color="var(--ab-ink-secondary)" className="mt-[26px] shrink-0" />
               <div className="min-w-0 flex-1">
                 <div className="mb-1.5 flex items-center justify-between gap-2">
                   <p className="read-bible-settings-field-label !m-0 min-w-0">
@@ -258,8 +295,8 @@ export function ReadBibleTypographySettingsControl({
                         className={[
                           "inline-flex h-6 shrink-0 items-center rounded-full border px-2.5 text-[11px] font-medium transition",
                           contrastPaused
-                            ? "border-[var(--ab-c-amber-600)] bg-ab-amber-600/[0.14] text-ab-amber-800"
-                            : "border-ab-amber-800/[0.22] bg-ab-paper-50/[0.7] text-[var(--ab-c-umber-700)] hover:bg-ab-amber-600/[0.08]",
+                            ? "border-[var(--ab-accent)] bg-[var(--ab-accent-soft)] text-[var(--ab-accent-ink)]"
+                            : "border-[var(--ab-read-control-border)] bg-[var(--ab-read-control-fill)] text-[var(--ab-ink-secondary)] hover:bg-[var(--ab-accent-soft)]",
                         ].join(" ")}
                       >
                         {locale === "en"
@@ -279,7 +316,7 @@ export function ReadBibleTypographySettingsControl({
                       type="button"
                       disabled={!translationCatalogReady || primaryOptions.length === 0}
                       onClick={() => setTranslationPickerMode("multi")}
-                      className="inline-flex h-6 shrink-0 items-center rounded-full border border-ab-amber-800/[0.22] bg-ab-paper-50/[0.7] px-2.5 text-[11px] font-medium text-[var(--ab-c-umber-700)] transition hover:bg-ab-amber-600/[0.08] disabled:opacity-45"
+                      className="inline-flex h-6 shrink-0 items-center rounded-full border border-[var(--ab-read-control-border)] bg-[var(--ab-read-control-fill)] px-2.5 text-[11px] font-medium text-[var(--ab-ink-secondary)] transition hover:bg-[var(--ab-accent-soft)] disabled:opacity-45"
                     >
                       {locale === "en" ? "+ Add" : "+ 添加"}
                     </button>
@@ -317,7 +354,7 @@ export function ReadBibleTypographySettingsControl({
                         }}
                         className={[
                           "relative flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2 py-1 text-[13px]",
-                          "border-ab-amber-800/[0.22] bg-ab-paper-50/[0.72] text-[var(--ab-c-ink-900)]",
+                          "border-[var(--ab-read-control-border)] bg-[var(--ab-read-control-fill)] text-[var(--ab-ink)]",
                           isDragging ? "shadow-md" : "",
                           isPausedSecondary ? "opacity-45" : "",
                         ].join(" ")}
@@ -327,7 +364,7 @@ export function ReadBibleTypographySettingsControl({
                             type="button"
                             onPointerDown={(e) => startDragReorder(idx, e)}
                             aria-label={locale === "en" ? "Drag to reorder" : locale === "zh-TW" ? "按住拖動排序" : "按住拖动排序"}
-                            className="flex h-6 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded text-[var(--ab-c-umber-500)] active:cursor-grabbing"
+                            className="flex h-6 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded text-[var(--ab-ink-secondary)] active:cursor-grabbing"
                           >
                             <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden>
                               <circle cx="9" cy="6" r="1.5" />
@@ -349,13 +386,13 @@ export function ReadBibleTypographySettingsControl({
                             className="flex min-w-0 flex-1 items-center gap-1 text-left font-semibold"
                           >
                             <span className="min-w-0 flex-1 truncate">{label}</span>
-                            <ShellMaterialIcon name="expand_more" size={18} color="var(--ab-c-umber-500)" />
+                            <ShellMaterialIcon name="expand_more" size={18} color="var(--ab-ink-secondary)" />
                           </button>
                         ) : (
                           <span className="min-w-0 flex-1 truncate">{label}</span>
                         )}
                         {isPrimary && selectedTranslationIds.length > 1 ? (
-                          <span className="shrink-0 rounded bg-ab-amber-600/[0.14] px-1.5 py-0.5 text-[10px] font-semibold text-ab-amber-800">
+                          <span className="shrink-0 rounded bg-[var(--ab-accent-soft)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--ab-accent-ink)]">
                             {locale === "en" ? "Main" : "主"}
                           </span>
                         ) : null}
@@ -368,7 +405,7 @@ export function ReadBibleTypographySettingsControl({
                               refreshChapterIfNeeded();
                             }}
                             aria-label={locale === "en" ? "Remove version" : "移除版本"}
-                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-[var(--ab-c-umber-500)] hover:text-[var(--ab-c-ink-900)]"
+                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-[var(--ab-ink-secondary)] hover:text-[var(--ab-ink)]"
                           >
                             <ShellMaterialIcon name="close" size={14} color="currentColor" />
                           </button>
@@ -379,7 +416,7 @@ export function ReadBibleTypographySettingsControl({
                 </div>
 
                 {selectedTranslationIds.length > 1 ? (
-                  <p className="mt-1.5 text-[11px] leading-snug text-[var(--ab-c-umber-500)]">
+                  <p className="mt-1.5 text-[11px] leading-snug text-[var(--ab-ink-secondary)]">
                     {locale === "en"
                       ? "Drag handle to reorder · First is main"
                       : locale === "zh-TW"
@@ -392,8 +429,8 @@ export function ReadBibleTypographySettingsControl({
           ) : null}
 
           {showTranslation ? (
-            <div className="read-bible-settings-row border-t border-ab-amber-800/[0.12] pt-2.5 read-bible-settings-audio-row">
-              <ShellMaterialIcon name="record_voice_over" size={18} color="var(--ab-c-umber-500)" className="mt-[24px] shrink-0" />
+            <div className="read-bible-settings-row border-t border-[var(--ab-hairline)] pt-2.5 read-bible-settings-audio-row">
+              <ShellMaterialIcon name="record_voice_over" size={18} color="var(--ab-ink-secondary)" className="mt-[24px] shrink-0" />
               <div className="min-w-0 flex-1">
                 <ReadChapterAudioVoiceSettingsFields
                   open={openMenu === "audioVoice"}
@@ -403,8 +440,8 @@ export function ReadBibleTypographySettingsControl({
             </div>
           ) : null}
 
-          <div className="read-bible-settings-row border-t border-ab-amber-800/[0.12] pt-2.5">
-            <ShellMaterialIcon name="format_size" size={18} color="var(--ab-c-umber-500)" className="mt-[22px] shrink-0" />
+          <div className="read-bible-settings-row border-t border-[var(--ab-hairline)] pt-2.5">
+            <ShellMaterialIcon name="format_size" size={18} color="var(--ab-ink-secondary)" className="mt-[22px] shrink-0" />
             <div className="min-w-0 flex-1 space-y-2.5">
               <div>
                 <p className="read-bible-settings-field-label !mt-0">
@@ -424,8 +461,8 @@ export function ReadBibleTypographySettingsControl({
                     className={[
                       "flex h-8 items-center justify-center gap-1 rounded-lg border px-2 text-[12.5px] font-medium transition",
                       typography.chapterSegmentMode === "t1"
-                        ? "border-[var(--ab-c-amber-600)] bg-ab-amber-600/[0.14] text-ab-amber-800"
-                        : "border-ab-amber-800/[0.22] bg-ab-paper-50/[0.72] text-[var(--ab-c-ink-900)] hover:bg-ab-amber-600/[0.06]",
+                        ? "border-[var(--ab-accent)] bg-[var(--ab-accent-soft)] text-[var(--ab-accent-ink)]"
+                        : "border-[var(--ab-read-control-border)] bg-[var(--ab-read-control-fill)] text-[var(--ab-ink)] hover:bg-[var(--ab-accent-soft)]",
                     ].join(" ")}
                     onClick={() =>
                       setChapterSegmentMode(typography.chapterSegmentMode === "t1" ? "default" : "t1")
@@ -442,8 +479,8 @@ export function ReadBibleTypographySettingsControl({
                     className={[
                       "flex h-8 items-center justify-center gap-1 rounded-lg border px-2 text-[12.5px] font-medium transition disabled:opacity-45",
                       typography.verseParagraphFlow && contrastTranslationIds.length === 0
-                        ? "border-[var(--ab-c-amber-600)] bg-ab-amber-600/[0.14] text-ab-amber-800"
-                        : "border-ab-amber-800/[0.22] bg-ab-paper-50/[0.72] text-[var(--ab-c-ink-900)] hover:bg-ab-amber-600/[0.06]",
+                        ? "border-[var(--ab-accent)] bg-[var(--ab-accent-soft)] text-[var(--ab-accent-ink)]"
+                        : "border-[var(--ab-read-control-border)] bg-[var(--ab-read-control-fill)] text-[var(--ab-ink)] hover:bg-[var(--ab-accent-soft)]",
                     ].join(" ")}
                     onClick={() => setVerseParagraphFlow(!typography.verseParagraphFlow)}
                   >
@@ -453,7 +490,7 @@ export function ReadBibleTypographySettingsControl({
                   <button
                     type="button"
                     aria-label={locale === "en" ? "Scripture font" : locale === "zh-TW" ? "經文字體" : "经文字体"}
-                    className="flex h-8 items-center justify-center gap-1 rounded-lg border border-ab-amber-800/[0.22] bg-ab-paper-50/[0.72] px-2 text-[12.5px] font-medium text-[var(--ab-c-ink-900)] transition hover:bg-ab-amber-600/[0.06]"
+                    className="flex h-8 items-center justify-center gap-1 rounded-lg border border-[var(--ab-read-control-border)] bg-[var(--ab-read-control-fill)] px-2 text-[12.5px] font-medium text-[var(--ab-ink)] transition hover:bg-[var(--ab-accent-soft)]"
                     style={{ fontFamily: "var(--read-scripture-font-family, var(--ab-font-serif))" }}
                     onClick={() => setScriptureFont(typography.scriptureFont === "sans" ? "serif" : "sans")}
                   >
@@ -473,7 +510,7 @@ export function ReadBibleTypographySettingsControl({
                     type="button"
                     disabled={sizeAtMin}
                     aria-label={t("pages.read.typography.sizeSmallerAria")}
-                    className="flex h-8 items-center justify-center rounded-lg border border-ab-amber-800/[0.22] bg-ab-paper-50/[0.72] text-[13px] font-medium text-[var(--ab-c-ink-900)] transition hover:bg-ab-amber-600/[0.06] disabled:opacity-40"
+                    className="flex h-8 items-center justify-center rounded-lg border border-[var(--ab-read-control-border)] bg-[var(--ab-read-control-fill)] text-[13px] font-medium text-[var(--ab-ink)] transition hover:bg-[var(--ab-accent-soft)] disabled:opacity-40"
                     onClick={() => bumpSize(-1)}
                   >
                     A−
@@ -484,8 +521,8 @@ export function ReadBibleTypographySettingsControl({
                     className={[
                       "flex h-8 items-center justify-center rounded-lg border text-[12.5px] font-medium transition",
                       sizeAtDefault
-                        ? "border-[var(--ab-c-amber-600)] bg-ab-amber-600/[0.14] text-ab-amber-800"
-                        : "border-ab-amber-800/[0.22] bg-ab-paper-50/[0.72] text-[var(--ab-c-ink-900)] hover:bg-ab-amber-600/[0.06]",
+                        ? "border-[var(--ab-accent)] bg-[var(--ab-accent-soft)] text-[var(--ab-accent-ink)]"
+                        : "border-[var(--ab-read-control-border)] bg-[var(--ab-read-control-fill)] text-[var(--ab-ink)] hover:bg-[var(--ab-accent-soft)]",
                     ].join(" ")}
                     onClick={resetSizeToDefault}
                   >
@@ -497,8 +534,8 @@ export function ReadBibleTypographySettingsControl({
                     className={[
                       "flex h-8 items-center justify-center rounded-lg border text-[12.5px] font-medium transition",
                       sizeAtLargePreset
-                        ? "border-[var(--ab-c-amber-600)] bg-ab-amber-600/[0.14] text-ab-amber-800"
-                        : "border-ab-amber-800/[0.22] bg-ab-paper-50/[0.72] text-[var(--ab-c-ink-900)] hover:bg-ab-amber-600/[0.06]",
+                        ? "border-[var(--ab-accent)] bg-[var(--ab-accent-soft)] text-[var(--ab-accent-ink)]"
+                        : "border-[var(--ab-read-control-border)] bg-[var(--ab-read-control-fill)] text-[var(--ab-ink)] hover:bg-[var(--ab-accent-soft)]",
                     ].join(" ")}
                     onClick={setSizeToLargePreset}
                   >
@@ -508,11 +545,50 @@ export function ReadBibleTypographySettingsControl({
                     type="button"
                     disabled={sizeAtMax}
                     aria-label={t("pages.read.typography.sizeLargerAria")}
-                    className="flex h-8 items-center justify-center rounded-lg border border-ab-amber-800/[0.22] bg-ab-paper-50/[0.72] text-[13px] font-medium text-[var(--ab-c-ink-900)] transition hover:bg-ab-amber-600/[0.06] disabled:opacity-40"
+                    className="flex h-8 items-center justify-center rounded-lg border border-[var(--ab-read-control-border)] bg-[var(--ab-read-control-fill)] text-[13px] font-medium text-[var(--ab-ink)] transition hover:bg-[var(--ab-accent-soft)] disabled:opacity-40"
                     onClick={() => bumpSize(1)}
                   >
                     A+
                   </button>
+                </div>
+              </div>
+
+              <div>
+                <p className="read-bible-settings-field-label !mt-0">
+                  {locale === "en" ? "Appearance" : locale === "zh-TW" ? "外觀" : "外观"}
+                </p>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(
+                    [
+                      {
+                        id: "system",
+                        label: locale === "en" ? "System" : locale === "zh-TW" ? "跟隨系統" : "跟随系统",
+                      },
+                      {
+                        id: "light",
+                        label: locale === "en" ? "Light" : locale === "zh-TW" ? "淺色" : "浅色",
+                      },
+                      {
+                        id: "dark",
+                        label: locale === "en" ? "Dark" : locale === "zh-TW" ? "深色" : "深色",
+                      },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      aria-pressed={themeMode === opt.id}
+                      onClick={() => selectThemeMode(opt.id)}
+                      className={[
+                        "flex h-8 items-center justify-center rounded-lg border px-2 text-[12.5px] font-medium transition",
+                        themeMode === opt.id
+                          ? "border-[var(--ab-accent)] bg-[var(--ab-accent-soft)] text-[var(--ab-accent-ink)]"
+                          : "border-[var(--ab-read-control-border)] bg-[var(--ab-read-control-fill)] text-[var(--ab-ink)] hover:bg-[var(--ab-accent-soft)]",
+                      ].join(" ")}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>

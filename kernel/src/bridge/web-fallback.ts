@@ -90,15 +90,28 @@ function createEmptyStream(title: string) {
   };
 }
 
-/** D-289 全端锁浅色：任何模式都解析成浅色。 */
-export function resolveThemeMode(_mode: ThemeMode): "light" | "dark" {
+/** 明暗主题解析：支持 "light" / "dark" / "system"（跟随 prefers-color-scheme）。 */
+export function resolveThemeMode(mode: ThemeMode): "light" | "dark" {
+  if (mode === "dark") return "dark";
+  if (mode === "light") return "light";
+  if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
   return "light";
 }
 
 export function applyThemeToDocument(mode: ThemeMode): "light" | "dark" {
   const resolved = resolveThemeMode(mode);
   if (typeof document !== "undefined") {
-    document.documentElement.classList.toggle("dark", resolved === "dark");
+    const isDark = resolved === "dark";
+    document.documentElement.classList.toggle("dark", isDark);
+    document.documentElement.style.colorScheme = resolved;
+    const metas = document.querySelectorAll('meta[name="theme-color"]');
+    for (let i = 0; i < metas.length; i++) {
+      const cur = metas[i].getAttribute("content") || "";
+      if (cur === "transparent" || /00$/.test(cur)) continue;
+      metas[i].setAttribute("content", isDark ? "#1C1410" : "#ECD9B9");
+    }
   }
   return resolved;
 }
@@ -108,6 +121,24 @@ export function createWebFallbackBridge(
   bundleId: string,
   builtAt: string,
 ): AskBibleBridge {
+  if (typeof window !== "undefined") {
+    const readSavedMode = (): ThemeMode => {
+      try {
+        const raw = localStorage.getItem(THEME_STORAGE_KEY);
+        if (raw === "dark" || raw === "light" || raw === "system") return raw;
+      } catch {
+        // Ignore storage errors
+      }
+      return "system";
+    };
+    applyThemeToDocument(readSavedMode());
+    if (typeof window.matchMedia === "function") {
+      const mq = window.matchMedia("(prefers-color-scheme: dark)");
+      mq.addEventListener("change", () => {
+        if (readSavedMode() === "system") applyThemeToDocument("system");
+      });
+    }
+  }
   const repo = createBibleRepo(() => false);
   let pendingBundleId: string | null = null;
   let lastCheckedAt: string | null = null;

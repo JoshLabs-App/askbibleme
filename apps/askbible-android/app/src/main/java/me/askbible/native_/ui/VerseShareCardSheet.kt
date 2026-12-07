@@ -70,6 +70,12 @@ data class VerseSharePayload(
     val text: String,
 )
 
+private fun verseShareBrandLabel(locale: AppLocale): String = when (locale) {
+    AppLocale.EN -> "AskBible.me"
+    AppLocale.ZH_TW -> "尋到 · AskBible.me"
+    AppLocale.ZH_CN -> "寻到 · AskBible.me"
+}
+
 /**
  * 羊皮卷金句书签分享卡弹层（对齐 iOS VerseShareCardSheet）：
  * 支持「浅色羊皮 / 夜读沉香」双底色切换、3x 高清书签图分享与纯文本复制。
@@ -137,7 +143,7 @@ fun VerseShareCardSheet(
                         modifier = Modifier.weight(1f),
                     )
                     Text(
-                        "AskBible.me",
+                        verseShareBrandLabel(locale),
                         color = accent.copy(alpha = 0.85f),
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.Bold,
@@ -177,7 +183,7 @@ fun VerseShareCardSheet(
                     .background(theme.accentOt.toColor())
                     .clickableNoRipple {
                         scope.launch {
-                            val uri = withContext(Dispatchers.IO) { renderBookmarkPng(context, payload, darkCard) }
+                            val uri = withContext(Dispatchers.IO) { renderBookmarkPng(context, payload, darkCard, verseShareBrandLabel(locale)) }
                             if (uri != null) {
                                 val intent = Intent(Intent.ACTION_SEND).apply {
                                     type = "image/png"
@@ -215,7 +221,7 @@ fun VerseShareCardSheet(
     }
 }
 
-private fun renderBookmarkPng(context: Context, payload: VerseSharePayload, dark: Boolean): android.net.Uri? = runCatching {
+private fun renderBookmarkPng(context: Context, payload: VerseSharePayload, dark: Boolean, brandLabel: String): android.net.Uri? = runCatching {
     val width = 1080
     val padH = 96f
     val textWidth = (width - padH * 2).toInt()
@@ -266,7 +272,7 @@ private fun renderBookmarkPng(context: Context, payload: VerseSharePayload, dark
         textAlign = Paint.Align.RIGHT
         typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
     }
-    canvas.drawText("AskBible.me", width - padH, footerY, brandPaint)
+    canvas.drawText(brandLabel, width - padH, footerY, brandPaint)
 
     val dir = File(context.cacheDir, "share").also { if (!it.exists()) it.mkdirs() }
     val outFile = File(dir, "askbible-verse-card.png")

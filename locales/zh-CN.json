@@ -55,7 +55,7 @@
     "errorSubmit": "提交失败，请稍后重试。"
   },
   "install": {
-    "menuAction": "安装 AskBible App",
+    "menuAction": "安装寻到 App",
     "guideLink": "查看安装说明"
   },
   "auth": {
@@ -271,7 +271,7 @@
     "playbackVisual": "播放视觉",
     "updateAvailable": "有新版本。点一下刷新即可载入最新界面（无需重新安装到桌面）。",
     "updateForced": "发现新版本，页面将在片刻后自动刷新以载入最新界面。",
-    "pwaInstallTitle": "安装 AskBible App",
+    "pwaInstallTitle": "安装寻到 App",
     "pwaInstallBody": "iOS 可直接从 App Store 下载；Android 已上架 Google Play。",
     "pwaInstallActionAndroid": "前往 Google Play",
     "pwaInstallActionIos": "App Store 下载",
@@ -285,7 +285,7 @@
   },
   "onboarding": {
     "firstOpenHint": {
-      "title": "欢迎来到 AskBible.me",
+      "title": "欢迎来到寻到",
       "subtitle": "两条路，都是回到神的话语。",
       "body": "这里有两条路，都是回到神的话语：你可以先借着灵修、音乐、放松与休整，让心安静，在神的话语里被安慰、被鼓励；也可以随时进入圣经学习版本，持续学习神的话语，建立每天读经的节奏。",
       "helper": "无论你从哪一步开始，都在回到神的话语。",
@@ -1119,8 +1119,8 @@
       },
       "catalogOutlineCta": "按十段总览打开目录 →",
       "plansTitle": "读经计划",
-      "plansLeadIntro": "AskBible 的读经计划，不是一年通读的打卡表。我们希望帮你建立一种长期、低压力、可持续回到神话语的节奏——不补读、不展示「落后」，停了再回来也可以。",
-      "plansMethodTitle": "AskBible 读经方法",
+      "plansLeadIntro": "寻到的读经计划，不是一年通读的打卡表。我们希望帮你建立一种长期、低压力、可持续回到神话语的节奏——不补读、不展示「落后」，停了再回来也可以。",
+      "plansMethodTitle": "寻到读经方法",
       "plansMethodLead": "我们整理两条主要路线，供不同季节选用；都不是「必读毕」的 KPI，而是可以长期并行、随时切换节奏的陪伴。",
       "plansMethodPath1Badge": "轻松读经",
       "plansMethodPath1Title": "三循环通读",
@@ -1265,7 +1265,7 @@
       "ntDeepRepeatStageBookRange": "{{name}} 第 {{start}}–{{end}} 章",
       "ntDeepRepeatStageCurrent": "进行中 · 第 {{day}}/{{total}} 天",
       "ntDeepRepeatStageDone": "已完成本阶",
-      "ntDeepRepeatPrinciplesTitle": "AskBible 深读方法",
+      "ntDeepRepeatPrinciplesTitle": "寻到深读方法",
       "ntDeepRepeatPrinciple1": "方法二 · 有效深读：新约 52 阶（每阶通常 4–6 章），参考麦克阿瑟「同段反复读进心里」；「N 遍」= 每阶连读 N 天；旧约每日一章通读。",
       "ntDeepRepeatPrinciple2": "不按中断补读，不展示「落后」；停了再回来即可。",
       "ntDeepRepeatPrinciple3": "从 7 天/阶起步，可选 14 / 28 天加深；走完 52 阶为一轮，约 12 个月 / 2 年 / 4 年。",
@@ -1341,12 +1341,12 @@
       "plansCatalog": {
         "triple-loop": {
           "title": "轻松循环读经计划",
-          "subtitle": "AskBible 方法一 · 无压力通读",
+          "subtitle": "寻到方法一 · 无压力通读",
           "blurb": "旧约、新约、智慧书三条独立循环，每日各一小段；不补读、不展示落后。适合第一次建立习惯，或希望低压、可持续回到神话语的人。"
         },
         "nt-deep-repeat": {
           "title": "正式研经",
-          "subtitle": "AskBible 方法二 · 有效深读",
+          "subtitle": "寻到方法二 · 有效深读",
           "blurb": "参考麦克阿瑟新约研读法，我们整理为 52 阶（4–6 章/阶）。从每阶 7 天起，可选 14 / 28 天深度；约 12 个月 / 2 年 / 4 年一轮，旧约每日一章并行。若刚开始，建议先用方法一。"
         },
         "mcheyne": {

@@ -38,14 +38,14 @@ object ReadingPlanCatalog {
     /** 已按 listPriority / planId 排好（RN sortPlans） */
     val plans: List<ReadingPlanEntry> = listOf(
         ReadingPlanEntry("triple-loop", "轻松循环读经计划", "旧约、新约、智慧书三条独立循环；不按日历补读。",
-            "轻松循环读经计划", "Easy cycle reading plan", "AskBible 方法一 · 无压力通读", "AskBible Path 1 · Easy read-through", "旧约、新约、智慧书三条独立循环，每日各一小段；不补读、不展示落后。适合第一次建立习惯，或希望低压、可持续回到神话语的人。", "Three independent loops—one short segment per track daily. No catch-up, no “behind.” For first habits or a low-pressure return to Scripture.",
+            "轻松循环读经计划", "Easy cycle reading plan", "寻到方法一 · 无压力通读", "AskBible Path 1 · Easy read-through", "旧约、新约、智慧书三条独立循环，每日各一小段；不补读、不展示落后。适合第一次建立习惯，或希望低压、可持续回到神话语的人。", "Three independent loops—one short segment per track daily. No catch-up, no “behind.” For first habits or a low-pressure return to Scripture.",
             1, 3, -20,
             "方法一 · 轻松读经", "Path 1 · Easy reading", "旧约、新约、智慧书，每天各读一小段", "One short reading a day from the Old Testament, New Testament and Wisdom books",
             listOf(PlanFact("today", "每日 3 段", "3 readings a day"), PlanFact("loop", "随时跟上", "Never fall behind"), PlanFact("swap", "三条进度各走各的", "Three tracks, each at its own pace")),
             listOf(PlanFact("sync", "读哪条就推哪条，三条互不绑定", "Only the track you read advances; the three are independent"), PlanFact("spa", "停了再回来，别担心漏读", "Come back whenever you stop; never worry about missing a day"), PlanFact("replay", "读完一环末章，回到该环起点", "When a track reaches its last chapter, it loops back to its start")),
             "适合第一次建立习惯，或希望低压、可持续地回到神话语的人。三轨默认每日各进一章，你可随时在章节页推进，也可以恢复默认进度。", "For building a first habit, or returning to God's Word in a low-pressure, sustainable way. Each track advances one chapter a day by default; you can move ahead from any chapter page, or reset to the default progress at any time."),
-        ReadingPlanEntry("nt-deep-repeat", "新约深读 · 旧约通读", "AskBible 方法二 · 有效深读：参考麦克阿瑟研经法，52 阶，7 / 14 / 28 天深度。",
-            "正式研经", "Formal Scripture Study", "AskBible 方法二 · 有效深读", "AskBible Path 2 · Effective deep study", "参考麦克阿瑟新约研读法，我们整理为 52 阶（4–6 章/阶）。从每阶 7 天起，可选 14 / 28 天深度；约 12 个月 / 2 年 / 4 年一轮，旧约每日一章并行。若刚开始，建议先用方法一。", "MacArthur-inspired NT study, shaped into 52 stages (4–6 chapters each). From 7 days/stage—optional 14 / 28-day depth (~12 mo / 2 yr / 4 yr per round); one OT chapter daily. New? Start with Path 1.",
+        ReadingPlanEntry("nt-deep-repeat", "新约深读 · 旧约通读", "寻到方法二 · 有效深读：参考麦克阿瑟研经法，52 阶，7 / 14 / 28 天深度。",
+            "正式研经", "Formal Scripture Study", "寻到方法二 · 有效深读", "AskBible Path 2 · Effective deep study", "参考麦克阿瑟新约研读法，我们整理为 52 阶（4–6 章/阶）。从每阶 7 天起，可选 14 / 28 天深度；约 12 个月 / 2 年 / 4 年一轮，旧约每日一章并行。若刚开始，建议先用方法一。", "MacArthur-inspired NT study, shaped into 52 stages (4–6 chapters each). From 7 days/stage—optional 14 / 28-day depth (~12 mo / 2 yr / 4 yr per round); one OT chapter daily. New? Start with Path 1.",
             1, 2, -15,
             "方法二 · 正式研读", "Path 2 · Formal study", "同一段新约反复读，直到读进心里", "Read the same New Testament passage again and again until it sinks in",
             listOf(PlanFact("stairs", "新约 52 阶", "52 NT stages"), PlanFact("repeat", "每阶 7 / 14 / 28 天", "7 / 14 / 28 days per stage"), PlanFact("book", "旧约每日 1 章", "1 OT chapter a day")),

@@ -11,7 +11,7 @@ import { SitePhoneLiveScreen } from "@/components/site/SitePhoneLiveScreen";
 import { SitePhoneSlides } from "@/components/site/SitePhoneShowcase";
 import { ShellMaterialCommunityIcon } from "@/components/shell/ShellMaterialCommunityIcon";
 import { APP_INSTALL_ANDROID_URL, APP_INSTALL_IOS_URL } from "@/lib/app-install-urls";
-import { ASKBIBLE_PRODUCT_NAME } from "@/lib/askbible-product-name";
+import { getAskBibleBrandName } from "@/lib/askbible-product-name";
 import type { AppLocale } from "@/lib/i18n/config";
 import { toZhTwText } from "@/lib/i18n/zh-tw-text";
 import { isDisplayStandalone } from "@/lib/pwa/display-mode";
@@ -268,7 +268,7 @@ export function SiteHome() {
           <span className="site-home__brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={SITE_APP_ICON.askbible} alt="" width={30} height={30} />
-            {ASKBIBLE_PRODUCT_NAME}
+            {getAskBibleBrandName(locale)}
           </span>
           <div className="site-home__langs" role="group" aria-label={copy.languageLabel}>
             {LANGS.map((item) => (
@@ -521,7 +521,7 @@ export function SiteHome() {
             <Link href="/feedback">{about.footerFeedback}</Link>
             <Link href="/privacy">{about.footerPrivacy}</Link>
           </nav>
-          <span>© {ASKBIBLE_PRODUCT_NAME}</span>
+          <span>© {getAskBibleBrandName(locale)}</span>
         </footer>
       </div>
     </div>

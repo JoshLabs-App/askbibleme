@@ -444,7 +444,7 @@ final class MusicPlayer: ObservableObject {
         guard let t = track else { return }
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: t.localizedTitle,
-            MPMediaItemPropertyArtist: t.artist.isEmpty ? "AskBible" : t.artist,
+            MPMediaItemPropertyArtist: t.artist.isEmpty ? AppLocale.current.pick((zh: "寻到", zhTw: "尋到", en: "AskBible")) : t.artist,
             MPMediaItemPropertyAlbumTitle: t.album,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: currentTime,
             MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? 1.0 : 0.0,

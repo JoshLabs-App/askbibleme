@@ -13,7 +13,8 @@ import {
   APP_INSTALL_ANDROID_URL,
   APP_INSTALL_IOS_URL,
 } from "@/lib/app-install-urls";
-import { ASKBIBLE_PRODUCT_NAME } from "@/lib/askbible-product-name";
+import { getAskBibleBrandName } from "@/lib/askbible-product-name";
+import { toZhTwText } from "@/lib/i18n/zh-tw-text";
 
 const LOGO_GOLD = "#ffb101";
 
@@ -87,7 +88,10 @@ function PlatformCard({ guide }: { guide: PlatformGuide }) {
 
 export function AppInstallGuidePage() {
   const { locale } = useLocale();
-  const isZh = locale === "zh-CN";
+  const isEn = locale === "en";
+  const isZh = !isEn;
+  const zhText = (text: string) => (locale === "zh-TW" ? toZhTwText(text) : text);
+  const brandName = getAskBibleBrandName(locale);
   const [platform, setPlatform] = useState<Platform>("other");
   // 防封换线：APK 直链跟着当前通的 media 线路走
   const mediaBase = useEndpointBase("media");
@@ -100,22 +104,22 @@ export function AppInstallGuidePage() {
     const ios: PlatformGuide = {
       id: "ios",
       eyebrow: isZh ? "iPhone / iPad" : "iPhone / iPad",
-      title: isZh ? "从 App Store 安装" : "Install from the App Store",
+      title: isZh ? zhText("从 App Store 安装") : "Install from the App Store",
       intro: isZh
-        ? "AskBible.me 已在 App Store 上架。可直接下载正式版，并在 App Store 中接收更新。"
+        ? zhText("寻到（AskBible）已在 App Store 上架。可直接下载正式版，并在 App Store 中接收更新。")
         : "AskBible.me is live on the App Store. Download the release build and receive updates there.",
       steps: isZh
         ? [
-            "点击下方按钮打开 App Store 页面。",
-            "点击「获取」或「下载」完成安装。",
-            "安装后打开 App，即可安静回到经文。",
+            zhText("点击下方按钮打开 App Store 页面。"),
+            zhText("点击「获取」或「下载」完成安装。"),
+            zhText("安装后打开 App，即可安静回到经文。"),
           ]
         : [
             "Tap the button below to open the App Store listing.",
             "Tap Get or Download to install.",
             "Open the app when installation finishes.",
           ],
-      actionLabel: isZh ? "前往 App Store" : "Open App Store",
+      actionLabel: isZh ? zhText("前往 App Store") : "Open App Store",
       href: APP_INSTALL_IOS_URL,
       actionIcon: "apple",
       external: true,
@@ -124,33 +128,33 @@ export function AppInstallGuidePage() {
     const android: PlatformGuide = {
       id: "android",
       eyebrow: isZh ? "Android" : "Android",
-      title: isZh ? "从 Google Play 安装" : "Install from Google Play",
+      title: isZh ? zhText("从 Google Play 安装") : "Install from Google Play",
       intro: isZh
-        ? "AskBible.me 已在 Google Play 上架。可直接下载正式版；如所在地区无法访问 Google Play，也可在下方直接下载安装包（APK）手动安装。"
+        ? zhText("寻到（AskBible）已在 Google Play 上架。可直接下载正式版；如所在地区无法访问 Google Play，也可在下方直接下载安装包（APK）手动安装。")
         : "AskBible.me is live on Google Play. Download the release build there, or install the APK directly below if Google Play isn't available where you are.",
       steps: isZh
         ? [
-            "点击下方按钮打开 Google Play 页面。",
-            "点击「安装」完成下载。",
-            "安装后打开 App，即可安静回到经文。",
+            zhText("点击下方按钮打开 Google Play 页面。"),
+            zhText("点击「安装」完成下载。"),
+            zhText("安装后打开 App，即可安静回到经文。"),
           ]
         : [
             "Tap the button below to open the Google Play listing.",
             "Tap Install to download.",
             "Open the app when installation finishes.",
           ],
-      actionLabel: isZh ? "前往 Google Play" : "Open Google Play",
+      actionLabel: isZh ? zhText("前往 Google Play") : "Open Google Play",
       href: APP_INSTALL_ANDROID_URL,
       actionIcon: "google-play",
       external: true,
-      secondaryLabel: isZh ? "下载最新版安装包（与商店版二选一）" : "Download the latest APK (instead of the store version)",
+      secondaryLabel: isZh ? zhText("下载最新版安装包（与商店版二选一）") : "Download the latest APK (instead of the store version)",
       secondaryHref: rebaseMediaUrl(APP_INSTALL_ANDROID_APK_URL, mediaBase),
       secondaryIcon: "android",
     };
 
     if (platform === "android") return [android, ios];
     return [ios, android];
-  }, [isZh, mediaBase, platform]);
+  }, [isZh, locale, mediaBase, platform]);
 
   return (
     <div className="narrow-parchment-root select-text">
@@ -161,7 +165,7 @@ export function AppInstallGuidePage() {
         >
           <Image
             src="/branding/app-icon.png"
-            alt={ASKBIBLE_PRODUCT_NAME}
+            alt={brandName}
             width={72}
             height={72}
             className="h-full w-full object-cover"
@@ -169,15 +173,15 @@ export function AppInstallGuidePage() {
           />
         </div>
         <p className="mt-5 text-[12px] font-semibold uppercase tracking-[0.14em] text-ab-umber-700/[0.62]">
-          {isZh ? "安装 App" : "Install the app"}
+          {isZh ? zhText("安装 App") : "Install the app"}
         </p>
         <h1 className="mt-3 text-[18px] font-semibold tracking-[0.04em] text-ab-umber-700">
-          {ASKBIBLE_PRODUCT_NAME}
+          {brandName}
         </h1>
         <div className="mx-auto mt-2 h-px w-[86px]" style={{ backgroundColor: "rgb(var(--ab-c-gold-rgb) / 0.62)" }} />
         <p className="mx-auto mt-4 max-w-md text-[15px] leading-[1.75] text-ab-bark-850/[0.76]">
           {isZh
-            ? "安静回到经文的入口。请选择你的设备，按步骤安装 App。"
+            ? zhText("安静回到经文的入口。请选择你的设备，按步骤安装 App。")
             : "A quiet entry back into Scripture. Choose your device and follow the steps below."}
         </p>
       </header>
@@ -190,7 +194,7 @@ export function AppInstallGuidePage() {
 
       <p className="mt-8 text-center text-[14px] leading-relaxed text-ab-bark-850/[0.68]">
         {isZh
-          ? "如有安装或使用问题，欢迎通过反馈页告诉我们。"
+          ? zhText("如有安装或使用问题，欢迎通过反馈页告诉我们。")
           : "If you run into install or usage issues, we welcome your feedback."}
       </p>
 
@@ -200,7 +204,7 @@ export function AppInstallGuidePage() {
           className="inline-flex min-h-[50px] items-center justify-center rounded-full px-5 text-[15px] font-bold tracking-[0.02em] text-ab-paper-50 transition hover:brightness-[0.98] active:scale-[0.99]"
           style={{ backgroundColor: LOGO_GOLD }}
         >
-          {isZh ? "了解 AskBible.me" : "About AskBible.me"}
+          {isZh ? zhText("了解寻到") : "About AskBible.me"}
         </Link>
       </div>
 

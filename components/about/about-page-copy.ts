@@ -33,7 +33,7 @@ type AboutPageCopy = {
 
 export const ABOUT_PAGE_COPY: Record<"zh-CN" | "en", AboutPageCopy> = {
   "zh-CN": {
-    eyebrow: "关于 AskBible.me",
+    eyebrow: "关于寻到",
     tagline: "一个让人重新进入圣经的安静入口",
     lead:
       "不靠压力，不靠打卡。我们用音乐灵修与经文陪伴，帮助你在留白里温和地回到神话语——不是功能堆叠的 Bible App，也不是厚重的查经工具。",
@@ -87,7 +87,7 @@ export const ABOUT_PAGE_COPY: Record<"zh-CN" | "en", AboutPageCopy> = {
       "不是讲章平台或信息轰炸",
     ],
     closing: "你若喜欢这样的安静，就继续走。首页的自然与经文、圣经里的阅读与计划，都在这儿等你回来。",
-    ctaEnter: "进入 AskBible.me",
+    ctaEnter: "进入寻到",
     ctaInstall: "安装 App 测试版",
     footerFeedback: "意见反馈",
     footerPrivacy: "隐私政策",

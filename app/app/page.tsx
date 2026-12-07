@@ -3,7 +3,7 @@ import { APP_INSTALL_ANDROID_VERSION_PATH, DEFAULT_APP_INSTALL_ANDROID_APK_URL }
 import { endpointCandidates } from "@/lib/endpoints";
 import type { Metadata } from "next";
 import { sitePageTitle } from "@/lib/site-metadata-defaults";
-import { ASKBIBLE_PRODUCT_NAME } from "@/lib/askbible-product-name";
+import { ASKBIBLE_PRODUCT_NAME, getAskBibleBrandName } from "@/lib/askbible-product-name";
 
 /**
  * 下载页：`askbible.me/app`。
@@ -17,7 +17,7 @@ import { ASKBIBLE_PRODUCT_NAME } from "@/lib/askbible-product-name";
  */
 export const metadata: Metadata = {
   title: sitePageTitle("下载"),
-  description: `${ASKBIBLE_PRODUCT_NAME} 安卓版下载。iPhone / iPad 请到 App Store。`,
+  description: `寻到（${ASKBIBLE_PRODUCT_NAME}）安卓版下载。iPhone / iPad 请到 App Store。`,
 };
 
 export const dynamic = "force-dynamic";
@@ -70,7 +70,7 @@ export default async function AppDownloadPage() {
         style={{ borderRadius: 24, boxShadow: "0 8px 28px rgb(var(--ab-c-umber-700-rgb) / 0.22)" }}
       />
 
-      <h1 style={{ fontSize: 30, fontWeight: 700, margin: 0 }}>{ASKBIBLE_PRODUCT_NAME}</h1>
+      <h1 style={{ fontSize: 30, fontWeight: 700, margin: 0 }}>{getAskBibleBrandName("zh-CN")}</h1>
       <p style={{ margin: 0, fontSize: 15, color: "var(--ab-c-umber-700)", maxWidth: 420, lineHeight: 1.7 }}>
         读经、听读，在安静中重新进入圣经。
       </p>
@@ -124,7 +124,7 @@ export default async function AppDownloadPage() {
         <br />
         这里是最新版，和 Google Play 商店版二选一；已经装了商店版的，请继续在商店里更新。
         <br />
-        iPhone / iPad 请到 App Store 搜「AskBible」。
+        iPhone / iPad 请到 App Store 搜「寻到」或「AskBible」。
       </p>
 
       <a href="https://askbible.me" style={{ marginTop: 6, fontSize: 13, color: "var(--ab-c-amber-600)" }}>

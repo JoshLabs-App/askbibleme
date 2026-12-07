@@ -19,6 +19,10 @@ struct VerseShareCardSheet: View {
     @State private var darkCard = false
     @Environment(\.parchment) private var theme
 
+    private var brandLabel: String {
+        locale.pick((zh: "寻到 · AskBible.me", zhTw: "尋到 · AskBible.me", en: "AskBible.me"))
+    }
+
     var body: some View {
         ZStack {
             Color.black.opacity(0.68)
@@ -31,7 +35,7 @@ struct VerseShareCardSheet: View {
                     .frame(width: 38, height: 4)
                     .padding(.top, 8)
 
-                BookmarkCardCanvas(payload: payload, darkCard: darkCard)
+                BookmarkCardCanvas(payload: payload, darkCard: darkCard, brandLabel: brandLabel)
                     .frame(maxWidth: 318)
                     .shadow(color: .black.opacity(0.42), radius: 22, y: 10)
 
@@ -94,7 +98,7 @@ struct VerseShareCardSheet: View {
 
     @MainActor
     private func shareRenderedCard() {
-        let exportView = BookmarkCardCanvas(payload: payload, darkCard: darkCard)
+        let exportView = BookmarkCardCanvas(payload: payload, darkCard: darkCard, brandLabel: brandLabel)
             .frame(width: 340)
             .padding(20)
             .background(darkCard ? Color(rgb: 0x120E0C) : Color(rgb: 0xE2CEAC))
@@ -104,7 +108,7 @@ struct VerseShareCardSheet: View {
         if let img = renderer.uiImage {
             items = [img]
         } else {
-            items = ["\(payload.reference)\n\(payload.text)\n— AskBible.me"]
+            items = ["\(payload.reference)\n\(payload.text)\n— \(brandLabel)"]
         }
         let vc = UIActivityViewController(activityItems: items, applicationActivities: nil)
         let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
@@ -119,6 +123,7 @@ struct VerseShareCardSheet: View {
 private struct BookmarkCardCanvas: View {
     let payload: VerseSharePayload
     let darkCard: Bool
+    let brandLabel: String
 
     private var bg: Color { darkCard ? Color(rgb: 0x1E1815) : Color(rgb: 0xEFE0C4) }
     private var ink: Color { darkCard ? Color(rgb: 0xF4EBE1) : Color(rgb: 0x1C1410) }
@@ -154,7 +159,7 @@ private struct BookmarkCardCanvas: View {
                     .foregroundStyle(muted)
                     .lineLimit(1)
                 Spacer(minLength: 8)
-                Text("AskBible.me")
+                Text(brandLabel)
                     .font(.system(size: 11.5, weight: .medium))
                     .foregroundStyle(muted.opacity(0.68))
             }

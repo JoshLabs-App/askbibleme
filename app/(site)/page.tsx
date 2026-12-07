@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SiteHome } from "@/components/site/SiteHome";
-import { ASKBIBLE_PRODUCT_NAME, ASKBIBLE_PRODUCT_URL } from "@/lib/askbible-product-name";
+import { ASKBIBLE_PRODUCT_NAME, ASKBIBLE_PRODUCT_URL, getAskBibleBrandName } from "@/lib/askbible-product-name";
 import { TV_BROWSER_UA_RE } from "@/lib/dom/is-tv-browser";
 import { WEB_APP_HOME_PATH } from "@/lib/web-app-home-path";
 
@@ -11,7 +11,8 @@ import { WEB_APP_HOME_PATH } from "@/lib/web-app-home-path";
  * 网页版首页在 `/web`（`app/(app-shell)/web/page.tsx`），其余路由没动。
  * 这一页不进 `(app-shell)`：不要底栏、播放条那套壳。
  */
-const TITLE = `${ASKBIBLE_PRODUCT_NAME} · 安静地，回到经文`;
+const SITE_TITLE_BRAND = getAskBibleBrandName("zh-CN");
+const TITLE = `${SITE_TITLE_BRAND} · 安静地，回到经文`;
 const DESCRIPTION =
   "一个让人重新进入圣经的安静入口。网页、iPhone、iPad、Android 都可以用。";
 
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: `${ASKBIBLE_PRODUCT_URL}/`,
-    siteName: ASKBIBLE_PRODUCT_NAME,
+    siteName: SITE_TITLE_BRAND,
     title: TITLE,
     description: DESCRIPTION,
     images: [{ url: `${ASKBIBLE_PRODUCT_URL}/branding/icon-512.png`, width: 512, height: 512 }],

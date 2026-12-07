@@ -92,9 +92,9 @@ describe("askbible-edge worker", () => {
     const botHtml = await botRes.text();
     assert.equal(humanHtml, botHtml);
 
-    assert.match(humanHtml, /<title>AskBible\.me · 安静地，回到经文<\/title>/);
+    assert.match(humanHtml, /<title>寻到 · AskBible\.me · 安静地，回到经文<\/title>/);
     assert.match(humanHtml, /<meta name="description" content="一个让人重新进入圣经的安静入口/);
-    assert.match(humanHtml, /<meta property="og:title" content="AskBible\.me · 安静地，回到经文">/);
+    assert.match(humanHtml, /<meta property="og:title" content="寻到 · AskBible\.me · 安静地，回到经文">/);
     assert.match(humanHtml, /<meta property="og:url" content="https:\/\/askbible\.me\/">/);
     assert.match(humanHtml, /<noscript data-edge-seo="1"><main><h1>/);
   });
@@ -107,32 +107,32 @@ describe("askbible-edge worker", () => {
     assert.equal(res.status, 200);
     const html = await res.text();
 
-    assert.match(html, /<title>约翰福音 10 \| AskBible\.me<\/title>/);
-    assert.match(html, /<meta property="og:title" content="约翰福音 10 \| AskBible\.me">/);
+    assert.match(html, /<title>约翰福音 10 \| 寻到 · AskBible\.me<\/title>/);
+    assert.match(html, /<meta property="og:title" content="约翰福音 10 \| 寻到 · AskBible\.me">/);
     assert.match(html, /<meta property="og:url" content="https:\/\/askbible\.me\/read\/JHN\/10">/);
     assert.match(html, /约翰福音第 10 章/);
 
     // Out-of-range chapter falls back gracefully
     const fallbackRes = await worker.fetch(new Request("https://askbible.me/read/JHN/99"), env);
     const fallbackHtml = await fallbackRes.text();
-    assert.match(fallbackHtml, /<title>经文 \| AskBible\.me<\/title>/);
+    assert.match(fallbackHtml, /<title>经文 \| 寻到 · AskBible\.me<\/title>/);
   });
 
   it("injects metadata for /explore, /panorama, /plans, /figures", async () => {
     const env = createMockEnv();
 
     const exploreHtml = await (await worker.fetch(new Request("https://askbible.me/explore"), env)).text();
-    assert.match(exploreHtml, /<title>探索 \| AskBible\.me<\/title>/);
+    assert.match(exploreHtml, /<title>探索 \| 寻到 · AskBible\.me<\/title>/);
     assert.match(exploreHtml, /<meta property="og:url" content="https:\/\/askbible\.me\/explore">/);
 
     const panoramaHtml = await (await worker.fetch(new Request("https://askbible.me/panorama"), env)).text();
-    assert.match(panoramaHtml, /<title>救赎全景 \| AskBible\.me<\/title>/);
+    assert.match(panoramaHtml, /<title>救赎全景 \| 寻到 · AskBible\.me<\/title>/);
 
     const plansHtml = await (await worker.fetch(new Request("https://askbible.me/plans"), env)).text();
-    assert.match(plansHtml, /<title>读经计划 \| AskBible\.me<\/title>/);
+    assert.match(plansHtml, /<title>读经计划 \| 寻到 · AskBible\.me<\/title>/);
 
     const figuresHtml = await (await worker.fetch(new Request("https://askbible.me/figures"), env)).text();
-    assert.match(figuresHtml, /<title>圣经人物库 \| AskBible\.me<\/title>/);
+    assert.match(figuresHtml, /<title>圣经人物库 \| 寻到 · AskBible\.me<\/title>/);
   });
 
   it("returns bundleId and builtAt on /api/app-build and /app-build.json", async () => {

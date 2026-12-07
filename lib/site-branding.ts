@@ -2,7 +2,7 @@ import path from "node:path";
 import type { MetadataRoute } from "next";
 import staticBrandingData from "@/data/branding.json";
 import generatedBrandingAssets from "@/lib/generated/branding-assets.json";
-import { SITE_METADATA_DEFAULT_TITLE } from "@/lib/site-metadata-defaults";
+import { getAskBibleBrandName, getAskBibleShortName } from "@/lib/askbible-product-name";
 import type { BrandColors, BrandPresetId, SiteBrandingState } from "@/lib/site-branding-colors";
 import {
   BRAND_PRESET_ORDER,
@@ -109,8 +109,8 @@ export async function buildManifestBody(): Promise<MetadataRoute.Manifest> {
   return {
     id: "/",
     scope: "/",
-    name: SITE_METADATA_DEFAULT_TITLE,
-    short_name: SITE_METADATA_DEFAULT_TITLE,
+    name: getAskBibleBrandName("zh-CN"),
+    short_name: getAskBibleShortName("zh-CN"),
     description: "安静回到经文的入口 — 正在成型。",
     /** 根路径是官网；装到主屏的应用直接开网页版。`id` / `scope` 不能动，否则已装的会被当成另一个应用。 */
     start_url: WEB_APP_HOME_PATH,

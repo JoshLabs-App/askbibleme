@@ -20,6 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import me.askbible.native_.data.AppLocale
 import me.askbible.native_.data.SiteCopy
 import me.askbible.native_.data.VerseTiming
 import me.askbible.native_.data.VerseTimingLookup
@@ -232,7 +233,7 @@ class ChapterAudioPlayer(context: Context, private val scope: CoroutineScope) {
             MediaItem.Builder()
                 .setUri(url)
                 .setMediaMetadata(
-                    MediaMetadata.Builder().setTitle(title).setArtist("AskBible").build()
+                    MediaMetadata.Builder().setTitle(title).setArtist(when (AppLocale.current) { AppLocale.EN -> "AskBible"; AppLocale.ZH_TW -> "尋到"; AppLocale.ZH_CN -> "寻到" }).build()
                 )
                 .build()
         )

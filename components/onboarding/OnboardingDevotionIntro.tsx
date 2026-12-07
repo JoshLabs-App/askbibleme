@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { ShellMaterialCommunityIcon } from "@/components/shell/ShellMaterialCommunityIcon";
 import { DevotionOptionIcon } from "@/components/shell/devotion-option-icon";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { getAskBibleBrandName } from "@/lib/askbible-product-name";
 import type { AppLocale } from "@/lib/i18n/config";
 import { getLocalePickerLabel } from "@/lib/i18n/locale-display-labels";
 import { toZhTwText } from "@/lib/i18n/zh-tw-text";
@@ -208,7 +209,7 @@ export function OnboardingDevotionIntro({ onComplete }: OnboardingDevotionIntroP
               {locale === "en" ? "Skip" : zhText("跳过")}
             </button>
           </div>
-          <p className="text-center text-[18px] font-semibold tracking-[0.04em] text-ab-umber-700 dark:text-[var(--ab-ink)]">AskBible.me</p>
+          <p className="text-center text-[18px] font-semibold tracking-[0.04em] text-ab-umber-700 dark:text-[var(--ab-ink)]">{getAskBibleBrandName(locale)}</p>
           <div className="mx-auto mt-2 h-px w-[86px] bg-ab-gold/[0.62]" />
           <p className="mt-3 text-center text-[13px] text-ab-umber-700/[0.76] dark:text-[var(--ab-ink-secondary)]">{progressText}</p>
           <div className="mt-2 flex justify-center gap-2">

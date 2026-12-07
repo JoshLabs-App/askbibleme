@@ -85,6 +85,17 @@ struct DailyVerseWidgetView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    private var brandLabel: String {
+        let lang = (Locale.preferredLanguages.first ?? "").lowercased()
+        if lang == "zh-tw" || lang == "zh-hk" || lang == "zh-mo" || lang.contains("hant") {
+            return "尋到 · AskBible.me"
+        }
+        if lang.hasPrefix("zh") {
+            return "寻到 · AskBible.me"
+        }
+        return "AskBible.me"
+    }
+
     /// 桌面小组件（日夜双色羊皮自适应，深夜看桌面不再刺眼）
     private var homeScreenCard: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -92,7 +103,7 @@ struct DailyVerseWidgetView: View {
                 RoundedRectangle(cornerRadius: 2)
                     .fill(amberAccent)
                     .frame(width: 12, height: 3)
-                Text("AskBible.me")
+                Text(brandLabel)
                     .font(.system(size: 10.5, weight: .semibold))
                     .foregroundStyle(ink.opacity(0.48))
                 Spacer()
@@ -139,7 +150,7 @@ struct DailyVerseWidget: Widget {
                     AdaptiveWidgetBackground()
                 }
         }
-        .configurationDisplayName("每日金句 · AskBible.me")
+        .configurationDisplayName("每日金句 · 寻到")
         .description("桌面与锁屏安静经文陪伴，轻点直达所在章节")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
     }

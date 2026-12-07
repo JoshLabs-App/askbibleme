@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { getAskBibleBrandName } from "@/lib/askbible-product-name";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { ReadingPlannerDirectionStep } from "@/components/explore/reading-planner/ReadingPlannerDirectionStep";
@@ -69,7 +70,7 @@ export function UnifiedReadingWelcomeFlow({ entry, onComplete, registryPlans }: 
 
   const brandLabel =
     entry === "welcome"
-      ? "AskBible.me"
+      ? getAskBibleBrandName(locale)
       : locale === "en"
         ? "Easy reading"
         : zhText("轻松读经");

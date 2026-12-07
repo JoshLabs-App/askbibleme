@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { getAskBibleBrandName } from "@/lib/askbible-product-name";
 import { toZhTwText } from "@/lib/i18n/zh-tw-text";
 import { VERSE_TEXT_HIGHLIGHT_PALETTE } from "@/lib/read/read-verse-text-highlights";
 import { getAppShellPortalRoot } from "@/lib/shell/app-shell-portal-root";
@@ -46,6 +47,7 @@ function wrapCanvasLines(
 async function renderShareCardBlob(
   payload: VerseShareCardPayload,
   dark: boolean,
+  brandLabel: string,
 ): Promise<Blob | null> {
   const width = 1080;
   const padX = 96;
@@ -94,7 +96,7 @@ async function renderShareCardBlob(
   ctx.font = '700 30px -apple-system, BlinkMacSystemFont, sans-serif';
   ctx.fillStyle = "#D97707";
   ctx.textAlign = "right";
-  ctx.fillText("AskBible.me", width - padX, footerY);
+  ctx.fillText(brandLabel, width - padX, footerY);
 
   return await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
 }
@@ -114,12 +116,13 @@ export function VerseShareCardModal({
 }) {
   const { locale } = useLocale();
   const [darkCard, setDarkCard] = useState(false);
+  const brandLabel = getAskBibleBrandName(locale);
 
   const portalTarget = typeof document !== "undefined" ? getAppShellPortalRoot() ?? document.body : null;
   if (!payload || !portalTarget) return null;
 
   const shareImage = async () => {
-    const blob = await renderShareCardBlob(payload, darkCard);
+    const blob = await renderShareCardBlob(payload, darkCard, brandLabel);
     if (blob) {
       const file = new File([blob], "askbible-verse-card.png", { type: "image/png" });
       if (typeof navigator !== "undefined" && navigator.canShare?.({ files: [file] })) {
@@ -166,7 +169,7 @@ export function VerseShareCardModal({
             <span style={{ color: darkCard ? "#A99A84" : "#7B6751" }}>
               {payload.reference} · {payload.translationName}
             </span>
-            <span className="font-bold text-[var(--ab-c-amber-600)]">AskBible.me</span>
+            <span className="font-bold text-[var(--ab-c-amber-600)]">{brandLabel}</span>
           </div>
         </div>
 

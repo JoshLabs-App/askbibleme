@@ -1,34 +1,129 @@
 {
+  "version": 1,
+  "page": {
+    "title": {
+      "zh-CN": "更多 App",
+      "zh-TW": "更多 App",
+      "en": "More from us"
+    },
+    "intro": {
+      "zh-CN": "我们做的另外几样，也都围着圣经。",
+      "zh-TW": "我們做的另外幾樣，也都圍著聖經。",
+      "en": "A few other things we make, all around Scripture."
+    },
+    "appStore": {
+      "zh-CN": "App Store",
+      "zh-TW": "App Store",
+      "en": "App Store"
+    },
+    "googlePlay": {
+      "zh-CN": "Google Play",
+      "zh-TW": "Google Play",
+      "en": "Google Play"
+    },
+    "android": {
+      "zh-CN": "安卓下载",
+      "zh-TW": "安卓下載",
+      "en": "Android"
+    },
+    "web": {
+      "zh-CN": "网页版",
+      "zh-TW": "網頁版",
+      "en": "Web"
+    }
+  },
   "apps": [
     {
+      "id": "askbible",
+      "icon": "https://media.askbible.me/sibling-apps/askbible.png",
+      "name": {
+        "zh-CN": "寻到",
+        "zh-TW": "尋到",
+        "en": "AskBible"
+      },
+      "tagline": {
+        "zh-CN": "安静地，回到经文。读经、听经、每日金句与读经计划。",
+        "zh-TW": "安靜地，回到經文。讀經、聽經、每日金句與讀經計畫。",
+        "en": "Quietly, back to Scripture. Read, listen, daily verses and reading plans."
+      },
+      "ios": "https://apps.apple.com/app/id6771996188",
+      "googlePlay": "https://play.google.com/store/apps/details?id=me.askbible",
+      "androidPackage": "me.askbible",
+      "androidVersionUrl": "https://media.askbible.me/version.json",
+      "web": "https://askbible.me/"
+    },
+    {
       "id": "tingdao",
-      "name": "听到",
-      "nameEn": "听到 · Sermons",
-      "tagline": "世界各地的查经与主日讲道，用中文听；按圣经书卷编排，可边听边读。",
-      "taglineEn": "Bible studies and Sunday sermons from around the world, in Chinese. Arranged by book, with text to read along.",
-      "url": "https://td.askbible.me/",
-      "iosUrl": "https://apps.apple.com/app/id6812104595",
-      "androidUrl": "https://td-media.askbible.me/download.html"
+      "icon": "https://media.askbible.me/sibling-apps/tingdao.png",
+      "name": {
+        "zh-CN": "听到",
+        "zh-TW": "聽到",
+        "en": "听到 · Sermons"
+      },
+      "tagline": {
+        "zh-CN": "世界各地的查经与主日讲道，用中文听；按圣经书卷编排，可边听边读。",
+        "zh-TW": "世界各地的查經與主日講道，用中文聽；按聖經書卷編排，可邊聽邊讀。",
+        "en": "Bible studies and Sunday sermons from around the world, in Chinese. Arranged by book, with text to read along."
+      },
+      "ios": "https://apps.apple.com/app/id6812104595",
+      "android": "https://td-media.askbible.me/download.html",
+      "androidPackage": "app.joshlabs.tingdao",
+      "androidVersionUrl": "https://td-media.askbible.me/version.json",
+      "web": "https://td.askbible.me/"
     },
     {
       "id": "chadao",
-      "name": "查到",
-      "nameEn": "查到 · Group Bible Study",
-      "tagline": "给小组长用的归纳法查经工具：读经、备课、带组、排期，一套做完。",
-      "taglineEn": "An inductive Bible study tool for small-group leaders: read, prepare, lead and schedule in one place.",
-      "url": "https://cd.askbible.me/",
-      "iosUrl": "https://apps.apple.com/app/id6815240486",
-      "androidUrl": "https://cd.askbible.me/"
+      "icon": "https://media.askbible.me/sibling-apps/chadao.png",
+      "name": {
+        "zh-CN": "查到",
+        "zh-TW": "查到",
+        "en": "查到 · Group Bible Study"
+      },
+      "tagline": {
+        "zh-CN": "给小组长用的归纳法查经工具：读经、备课、带组、排期，一套做完。",
+        "zh-TW": "給小組長用的歸納法查經工具：讀經、備課、帶組、排期，一套做完。",
+        "en": "An inductive Bible study tool for small-group leaders: read, prepare, lead and schedule in one place."
+      },
+      "ios": "https://apps.apple.com/app/id6815240486",
+      "android": "https://cd.askbible.me/",
+      "androidPackage": "app.joshlabs.chadao",
+      "androidVersionUrl": "https://chadao-media.askbible.me/version.json"
+    },
+    {
+      "id": "kandao",
+      "icon": "https://media.askbible.me/sibling-apps/kandao.png",
+      "name": {
+        "zh-CN": "看到 · 圣经世界",
+        "zh-TW": "看到 · 聖經世界",
+        "en": "SeeBible · 3D Bible Atlas"
+      },
+      "tagline": {
+        "zh-CN": "真实 3D 圣地高程、全圣经 32 条历史路线与 7 大时代微缩实景，跟着经文走进现场。",
+        "zh-TW": "真實 3D 聖地高程、全聖經 32 條歷史路線與 7 大時代微縮實景，跟著經文走進現場。",
+        "en": "Real 3D biblical terrain, 32 historical routes, and miniature dioramas — step into the world of Scripture."
+      },
+      "android": "https://kd.askbible.me/downloads/seebible-android.apk",
+      "androidPackage": "me.askbible.seebible",
+      "androidApkUrl": "https://kd.askbible.me/downloads/seebible-android.apk",
+      "web": "https://kd.askbible.me/"
     },
     {
       "id": "tovcore",
-      "name": "诗歌",
-      "nameEn": "TovCore",
-      "tagline": "像电影评级一样，看一首诗歌的神学。因苹果商店限制，苹果用户推荐用 Safari 打开网页版并「添加到主屏幕」当作完整版 App 使用。",
-      "taglineEn": "Worship songs rated like films — for their theology. Due to App Store restrictions, Apple users are recommended to open the web version in Safari and Add to Home Screen as a full app.",
-      "url": "https://tovcore.com/",
-      "iosUrl": "",
-      "androidUrl": ""
+      "icon": "https://media.askbible.me/sibling-apps/tovcore.png",
+      "name": {
+        "zh-CN": "诗歌",
+        "zh-TW": "詩歌",
+        "en": "TovCore"
+      },
+      "tagline": {
+        "zh-CN": "像电影评级一样，看一首诗歌的神学。苹果推荐用 Safari「添加到主屏幕」。",
+        "zh-TW": "像電影評級一樣，看一首詩歌的神學。蘋果推薦用 Safari「添加到主螢幕」。",
+        "en": "Worship songs rated like films — for their theology. Add to Home Screen in Safari."
+      },
+      "android": "https://tovcore.com/install/",
+      "androidPackage": "com.tovcore.app",
+      "androidVersionUrl": "https://dl.tovcore.com/version.json",
+      "web": "https://tovcore.com/"
     }
   ]
 }

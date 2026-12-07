@@ -3,6 +3,7 @@ import { StaticParchmentPageFooter } from "@/components/shell/StaticParchmentPag
 import {
   ASKBIBLE_PRODUCT_NAME,
   ASKBIBLE_PRODUCT_URL,
+  getAskBibleBrandName,
 } from "@/lib/askbible-product-name";
 
 const CONTACT_EMAIL = "hello@askbible.me";
@@ -14,7 +15,7 @@ const SECTIONS_ZH: Section[] = [
   {
     title: "概述",
     paragraphs: [
-      `${ASKBIBLE_PRODUCT_NAME} 是一个让人安静回到经文的入口 — 读经、灵修计划、自然场景与音乐。我们尽量只收集必要信息，不出售你的数据，也不接入第三方广告追踪。`,
+      `寻到（${ASKBIBLE_PRODUCT_NAME}）是一个让人安静回到经文的入口 — 读经、灵修计划、自然场景与音乐。我们尽量只收集必要信息，不出售你的数据，也不接入第三方广告追踪。`,
     ],
   },
   {
@@ -46,7 +47,7 @@ const SECTIONS_ZH: Section[] = [
   {
     title: "存储与保留",
     paragraphs: [
-      "服务器端的匿名统计按日聚合，在 AskBible.me 基础设施上保留约 90 天。",
+      "服务器端的匿名统计按日聚合，在寻到（AskBible.me）基础设施上保留约 90 天。",
       "账号与反馈记录在运营服务或回复你需要期间保留。",
       "大部分读经与媒体内容可离线使用；已下载文件留在你的设备上，直至你删除或卸载 App。",
     ],
@@ -64,7 +65,7 @@ const SECTIONS_ZH: Section[] = [
   {
     title: "儿童",
     paragraphs: [
-      `${ASKBIBLE_PRODUCT_NAME} 并非面向 13 岁以下儿童，我们也不会故意收集儿童的个人信息。`,
+      `寻到（${ASKBIBLE_PRODUCT_NAME}）并非面向 13 岁以下儿童，我们也不会故意收集儿童的个人信息。`,
     ],
   },
   {

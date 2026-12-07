@@ -26,7 +26,7 @@ const flat = {}; const flatEn = {};
 // 与 triple-loop-plan.ts / nt-deep-repeat-plan.ts 的 registry entry 同
 const NATIVE = [
   { planId: "triple-loop", name: "轻松循环读经计划", abbreviation: "3-track", description: "旧约、新约、智慧书三条独立循环；不按日历补读。", dayCount: 1, maxReadingsPerDay: 3, listPriority: -20 },
-  { planId: "nt-deep-repeat", name: "新约深读 · 旧约通读", abbreviation: "nt30", description: "AskBible 方法二 · 有效深读：参考麦克阿瑟研经法，52 阶，7 / 14 / 28 天深度。", dayCount: 1, maxReadingsPerDay: 2, listPriority: -15 },
+  { planId: "nt-deep-repeat", name: "新约深读 · 旧约通读", abbreviation: "nt30", description: "寻到方法二 · 有效深读：参考麦克阿瑟研经法，52 阶，7 / 14 / 28 天深度。", dayCount: 1, maxReadingsPerDay: 2, listPriority: -15 },
 ];
 const merged = [...NATIVE, ...registry.plans.filter((p) => p.planId !== "triple-loop" && p.planId !== "nt-deep-repeat")];
 // sortPlans：过滤 listHidden，按 listPriority（默认 100）再 planId

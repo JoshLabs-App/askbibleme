@@ -1,5 +1,5 @@
 import { useEffect, useRef, type MutableRefObject, type RefObject } from "react";
-import { ASKBIBLE_PRODUCT_NAME } from "@/lib/askbible-product-name";
+import { ASKBIBLE_PRODUCT_NAME, getAskBibleShortName } from "@/lib/askbible-product-name";
 import {
   isCuvChapterAudioEffectiveSrc,
   tryParseCuvChapterAudioEffectiveSrc,
@@ -152,8 +152,9 @@ export function useMusicShellMediaSession({
 
     const parsed = tryParseCuvChapterAudioEffectiveSrc(src);
     const companionSermon = !parsed ? getCompanionSermonMeta(src) : null;
-    let title: string = ASKBIBLE_PRODUCT_NAME;
-    let artist: string = ASKBIBLE_PRODUCT_NAME;
+    const shortBrand = getAskBibleShortName(locale);
+    let title: string = shortBrand;
+    let artist: string = shortBrand;
     let album: string | undefined;
     let kind: "music" | "scripture" = "music";
     let playbackRate = 1;
@@ -167,8 +168,8 @@ export function useMusicShellMediaSession({
     } else if (companionSermon) {
       kind = "scripture";
       playbackRate = scripturePlaybackRate;
-      title = companionSermon.title || ASKBIBLE_PRODUCT_NAME;
-      artist = companionSermon.speaker || ASKBIBLE_PRODUCT_NAME;
+      title = companionSermon.title || shortBrand;
+      artist = companionSermon.speaker || shortBrand;
       album = locale === "en" ? "Tingdao Sermon" : "听到 · 讲道伴听";
     } else if (store) {
       const tracks = store.audioTracks.filter((track) => Boolean(track.src?.trim()));

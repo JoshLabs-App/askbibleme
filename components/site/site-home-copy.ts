@@ -72,7 +72,7 @@ type SiteHomeCopy = {
 export const SITE_HOME_COPY: Record<"zh-CN" | "en", SiteHomeCopy> = {
   "zh-CN": {
     appsLabel: "选择软件",
-    appTabAskbible: "AskBible",
+    appTabAskbible: "寻到",
     heroTingdao: {
       tab: "听到",
       title: "世界各地的讲道，用中文听。",
@@ -114,7 +114,7 @@ export const SITE_HOME_COPY: Record<"zh-CN" | "en", SiteHomeCopy> = {
     heroSub: "安静地读经，在圣经全景中认识每卷书的位置；字号可按需要调大。",
     ctaWeb: "进入网页版",
     storeWebSub: "无需安装",
-    phoneAlt: "AskBible.me App 打开后的画面",
+    phoneAlt: "寻到 App 打开后的画面",
     storeIosSub: "iPhone / iPad",
     storePlaySub: "Android 商店版",
     storeApkName: "安卓下载",
@@ -124,7 +124,7 @@ export const SITE_HOME_COPY: Record<"zh-CN" | "en", SiteHomeCopy> = {
     quoteNote: "而不是「我要开始学习」。",
     beliefsHeading: "我们的理念",
     beliefsIntro:
-      "很多人不是不想读经，而是怕读不完、读不懂，怕中断之后的那种失败感。AskBible.me 不堆功能，只想把进入经文的门槛放低一点。",
+      "很多人不是不想读经，而是怕读不完、读不懂，怕中断之后的那种失败感。寻到（AskBible.me）不堆功能，只想把进入经文的门槛放低一点。",
     versionsHeading: "选择你的版本",
     versionsIntro: "网页、iPhone、iPad、Android 都可以用。",
     versionWeb: {

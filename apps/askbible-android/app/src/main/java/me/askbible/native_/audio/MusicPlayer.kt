@@ -1,5 +1,6 @@
 package me.askbible.native_.audio
 
+import me.askbible.native_.data.AppLocale
 import me.askbible.native_.data.SiteCopy
 import android.content.Context
 import androidx.compose.runtime.getValue
@@ -297,7 +298,7 @@ class MusicPlayer(context: Context, private val scope: CoroutineScope) {
                 .setMediaMetadata(
                     MediaMetadata.Builder()
                         .setTitle(t.localizedTitle)
-                        .setArtist(t.artist.ifEmpty { "AskBible" })
+                        .setArtist(t.artist.ifEmpty { when (AppLocale.current) { AppLocale.EN -> "AskBible"; AppLocale.ZH_TW -> "尋到"; AppLocale.ZH_CN -> "寻到" } })
                         .setAlbumTitle(t.album)
                         .build())
                 .build(),

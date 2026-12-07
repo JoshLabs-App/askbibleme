@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { MediaLinkRebaser } from "@/components/install/MediaLinkRebaser";
 import { ShellMaterialCommunityIcon } from "@/components/shell/ShellMaterialCommunityIcon";
 import { APP_INSTALL_ANDROID_VERSION_PATH, DEFAULT_APP_INSTALL_ANDROID_APK_URL } from "@/lib/app-install-urls";
-import { ASKBIBLE_PRODUCT_NAME } from "@/lib/askbible-product-name";
+import { ASKBIBLE_PRODUCT_NAME, getAskBibleBrandName } from "@/lib/askbible-product-name";
 import { endpointCandidates } from "@/lib/endpoints";
 
 type VersionInfo = {
@@ -50,7 +50,7 @@ export function AppDownloadClient() {
         className="rounded-[24px]"
       />
 
-      <h1 className="m-0 text-[30px] font-bold">{ASKBIBLE_PRODUCT_NAME}</h1>
+      <h1 className="m-0 text-[30px] font-bold">{getAskBibleBrandName("zh-CN")}</h1>
       <p className="m-0 max-w-[420px] text-[15px] leading-[1.7] text-muted">
         读经、听读，在安静中重新进入圣经。
       </p>
@@ -77,7 +77,7 @@ export function AppDownloadClient() {
       <p className="mt-3.5 text-[13px] leading-[1.8] text-muted">
         已装旧版可直接下载覆盖安装，阅读进度与登录自动保留；安装后日常更新将在后台静默完成。
         <br />
-        iPhone / iPad 请到 App Store 搜索「AskBible」。
+        iPhone / iPad 请到 App Store 搜索「寻到」或「AskBible」。
       </p>
 
       <a href="https://askbible.me" className="mt-1.5 text-[13px] text-muted underline">

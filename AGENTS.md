@@ -14,7 +14,7 @@
 
 ## 对外名称（用户可见）
 
-- 产品 / 站点 / App 显示名：**AskBible.me**（域名 `askbible.me`）。真源：`lib/askbible-product-name.ts`。
+- 中文产品 / App 显示名：**寻到**（繁体：**尋到**），与同系列「看到 / 查到 / 听到 / 诗歌」一致；英文名与域名：**AskBible** / **AskBible.me**（`askbible.me`）。真源：`lib/askbible-product-name.ts`。
 - 仓库目录、`selah-*` 存储键、原生包名 `me.askbible`（域名 `askbible.me`）等为内部工程名，**不要**出现在用户界面。
 
 ## 产品边界（必读）

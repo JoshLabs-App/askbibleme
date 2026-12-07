@@ -41,7 +41,7 @@
     "en": "Focus"
   },
   "native.ambientNowPlaying": {
-    "zh": "AskBible · 环境音",
+    "zh": "寻到 · 环境音",
     "en": "AskBible · Ambience"
   },
   "native.appVersion": {
@@ -213,7 +213,7 @@
     "en": "System"
   },
   "native.goldenVerseNowPlaying": {
-    "zh": "AskBible · 金句",
+    "zh": "寻到 · 金句",
     "en": "AskBible · Verse"
   },
   "native.highlight": {
@@ -509,7 +509,7 @@
     "en": "Daily devotion · Daily reading"
   },
   "native.welcomeTitle": {
-    "zh": "欢迎使用 AskBible",
+    "zh": "欢迎使用寻到",
     "en": "Welcome to AskBible"
   },
   "native.streakDays": {
@@ -565,11 +565,11 @@
     "en": "Not unlocked yet"
   },
   "native.medalShareText": {
-    "zh": "{{who}}在 AskBible 拿到了「{{name}}」{{tier}}",
+    "zh": "{{who}}在寻到拿到了「{{name}}」{{tier}}",
     "en": "{{who}}earned “{{name}}”{{tier}} on AskBible"
   },
   "native.medalCardBrand": {
-    "zh": "AskBible · 读经",
+    "zh": "寻到 · 读经",
     "en": "AskBible · Daily Reading"
   },
   "native.updateTitle": {
@@ -641,7 +641,7 @@
     "en": "Could not check for updates. Check your connection."
   },
   "native.rateTitle": {
-    "zh": "喜欢 AskBible 吗？",
+    "zh": "喜欢寻到吗？",
     "en": "Enjoying AskBible?"
   },
   "native.rateBody": {

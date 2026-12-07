@@ -16,7 +16,7 @@ import {
   getSolutionCards,
   type SolutionCard,
 } from "@/lib/onboarding/onboarding-devotion-data";
-import { ASKBIBLE_PRODUCT_NAME } from "@/lib/askbible-product-name";
+import { getAskBibleBrandName } from "@/lib/askbible-product-name";
 import { WEB_APP_HOME_PATH } from "@/lib/web-app-home-path";
 
 const LOGO_GOLD = "#ffb101";
@@ -113,7 +113,7 @@ export function AboutPage() {
           >
             <Image
               src="/branding/app-icon.png"
-              alt={ASKBIBLE_PRODUCT_NAME}
+              alt={getAskBibleBrandName(locale)}
               width={72}
               height={72}
               className="h-full w-full object-cover"
@@ -124,7 +124,7 @@ export function AboutPage() {
             {copy.eyebrow}
           </p>
           <p className="mt-3 text-[18px] font-semibold tracking-[0.04em] text-ink/[0.82]">
-            {ASKBIBLE_PRODUCT_NAME}
+            {getAskBibleBrandName(locale)}
           </p>
           <div className="mx-auto mt-2 h-px w-[86px]" style={{ backgroundColor: "rgb(var(--ab-c-gold-rgb) / 0.62)" }} />
           <h1 className="ab-doc-title mt-4">

@@ -48,6 +48,8 @@
       },
       "ios": "https://apps.apple.com/app/id6771996188",
       "googlePlay": "https://play.google.com/store/apps/details?id=me.askbible",
+      "androidPackage": "me.askbible",
+      "androidVersionUrl": "https://media.askbible.me/version.json",
       "web": "https://askbible.me/"
     },
     {
@@ -65,6 +67,8 @@
       },
       "ios": "https://apps.apple.com/app/id6812104595",
       "android": "https://td-media.askbible.me/download.html",
+      "androidPackage": "app.joshlabs.tingdao",
+      "androidVersionUrl": "https://td-media.askbible.me/version.json",
       "web": "https://td.askbible.me/"
     },
     {
@@ -81,7 +85,9 @@
         "en": "An inductive Bible study tool for small-group leaders: read, prepare, lead and schedule in one place."
       },
       "ios": "https://apps.apple.com/app/id6815240486",
-      "android": "https://cd.askbible.me/"
+      "android": "https://cd.askbible.me/",
+      "androidPackage": "app.joshlabs.chadao",
+      "androidVersionUrl": "https://chadao-media.askbible.me/version.json"
     },
     {
       "id": "kandao",
@@ -97,6 +103,8 @@
         "en": "Real 3D biblical terrain, 32 historical routes, and miniature dioramas — step into the world of Scripture."
       },
       "android": "https://kd.askbible.me/downloads/seebible-android.apk",
+      "androidPackage": "me.askbible.seebible",
+      "androidApkUrl": "https://kd.askbible.me/downloads/seebible-android.apk",
       "web": "https://kd.askbible.me/"
     },
     {
@@ -113,6 +121,8 @@
         "en": "Worship songs rated like films — for their theology. Add to Home Screen in Safari."
       },
       "android": "https://tovcore.com/install/",
+      "androidPackage": "com.tovcore.app",
+      "androidVersionUrl": "https://dl.tovcore.com/version.json",
       "web": "https://tovcore.com/"
     }
   ]

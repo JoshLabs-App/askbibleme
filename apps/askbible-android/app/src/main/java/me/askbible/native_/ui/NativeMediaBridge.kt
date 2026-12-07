@@ -646,6 +646,33 @@ class NativeMediaBridge(
                     resolveBridgeErr(callId, "share_failed")
                 }
             }
+            "sys.siblingStatus" -> bridgeScope.launch {
+                val items = params.optJSONArray("apps") ?: org.json.JSONArray()
+                val forceRefresh = params.optBoolean("forceRefresh", false)
+                runCatching {
+                    me.askbible.native_.update.SiblingAppManager.queryStatuses(appContext, items, forceRefresh)
+                }.onSuccess { res ->
+                    resolveBridgeOk(callId, res)
+                }.onFailure { err ->
+                    resolveBridgeErr(callId, err.message ?: "sibling_status_failed")
+                }
+            }
+            "sys.siblingOpen" -> mainHandler.post {
+                val pkg = params.optString("packageName", "").trim()
+                val res = me.askbible.native_.update.SiblingAppManager.openApp(appContext, pkg)
+                resolveBridgeOk(callId, res)
+            }
+            "sys.siblingInstall" -> bridgeScope.launch {
+                runCatching {
+                    me.askbible.native_.update.SiblingAppManager.installOrUpdate(appContext, params) { progressPayload ->
+                        emit("sibling.progress", progressPayload)
+                    }
+                }.onSuccess { res ->
+                    resolveBridgeOk(callId, res)
+                }.onFailure { err ->
+                    resolveBridgeErr(callId, err.message ?: "sibling_install_failed")
+                }
+            }
             else -> resolveBridgeErr(callId, "unknown_method:$method")
         }
     }

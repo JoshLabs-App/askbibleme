@@ -87,6 +87,7 @@ fun AppPackWebView(
     val context = LocalContext.current
     val appContext = context.applicationContext
     val density = LocalDensity.current
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
 
     val latestOnOpenChapter by rememberUpdatedState(onOpenChapter)
     val latestOnSelectTab by rememberUpdatedState(onSelectTab)
@@ -259,6 +260,16 @@ fun AppPackWebView(
             }
             webViewRef = null
         }
+    }
+
+    DisposableEffect(lifecycleOwner, bridge) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                bridge.emit("shell.resumed", JSONObject())
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     val coverAlpha by animateFloatAsState(

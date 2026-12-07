@@ -2653,6 +2653,1254 @@
         "下午茶"
       ],
       "remark": "专辑：下午茶"
+    },
+    {
+      "id": "track-ly353cc85237ce",
+      "title": {
+        "zh-CN": "晨光弱音钢琴",
+        "en": "Stillness Before Dawn"
+      },
+      "src": "/music/uploads/3cc85237cee4237c2e7cf30d7b0a5332.mp3",
+      "durationSec": 114,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35d5061c1f80",
+      "title": {
+        "zh-CN": "静默恩典弦乐",
+        "en": "Unfolding Grace"
+      },
+      "src": "/music/uploads/d5061c1f804fdc7fffa9fb46b36850fc.mp3",
+      "durationSec": 106,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35de62414a0b",
+      "title": {
+        "zh-CN": "溪畔竖琴与木吉他",
+        "en": "Evening Sabbath Rest"
+      },
+      "src": "/music/uploads/de62414a0bdfa19f9adf4b96066ba52e.mp3",
+      "durationSec": 102,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly3521c8e78edd",
+      "title": {
+        "zh-CN": "青草地上",
+        "en": "In Green Pastures"
+      },
+      "src": "/music/uploads/21c8e78eddac7fa3d4a2cc61eabcf95b.mp3",
+      "durationSec": 110,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35df1dd8be1e",
+      "title": {
+        "zh-CN": "可安歇的水边",
+        "en": "Beside Still Waters"
+      },
+      "src": "/music/uploads/df1dd8be1e753b60c0b1e8955cac51d9.mp3",
+      "durationSec": 106,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly359c91467661",
+      "title": {
+        "zh-CN": "你们要休息",
+        "en": "Be Still and Know"
+      },
+      "src": "/music/uploads/9c9146766108b1ce8cf175e5b10a5d60.mp3",
+      "durationSec": 108,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35c58904010d",
+      "title": {
+        "zh-CN": "清晨的甘露",
+        "en": "Morning Dew of Grace"
+      },
+      "src": "/music/uploads/c58904010d9e33ddfd4ea17ae1f0e50c.mp3",
+      "durationSec": 101,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly357ed0e67ccc",
+      "title": {
+        "zh-CN": "内室的微声",
+        "en": "Gentle Whisper Within"
+      },
+      "src": "/music/uploads/7ed0e67ccc20ef5f2bbc2da824ec5620.mp3",
+      "durationSec": 106,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35272823224f",
+      "title": {
+        "zh-CN": "橄榄树下的宁静",
+        "en": "Quiet Beneath the Olives"
+      },
+      "src": "/music/uploads/272823224f02ae76e2b82ad5848cf08d.mp3",
+      "durationSec": 109,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly355dec903da3",
+      "title": {
+        "zh-CN": "圣所的微光",
+        "en": "Sanctuary Soft Light"
+      },
+      "src": "/music/uploads/5dec903da3c5278200965e15ac4bb3f2.mp3",
+      "durationSec": 108,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly354a9e1d8e1d",
+      "title": {
+        "zh-CN": "苏醒我的灵魂",
+        "en": "Restoring My Soul"
+      },
+      "src": "/music/uploads/4a9e1d8e1da312b6e1a02a5be83a58ba.mp3",
+      "durationSec": 103,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly3517316299e7",
+      "title": {
+        "zh-CN": "隐密处的平安",
+        "en": "Peace in the Secret Place"
+      },
+      "src": "/music/uploads/17316299e76642c95858c1b2dd954acd.mp3",
+      "durationSec": 106,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly350c0ea72896",
+      "title": {
+        "zh-CN": "翅膀荫下",
+        "en": "Under the Shadow of Wings"
+      },
+      "src": "/music/uploads/0c0ea728967c5eb7f79d06ac752b705e.mp3",
+      "durationSec": 104,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly358725b76d87",
+      "title": {
+        "zh-CN": "旷野的清泉",
+        "en": "Springs in the Wilderness"
+      },
+      "src": "/music/uploads/8725b76d872141acee080e338e455af7.mp3",
+      "durationSec": 109,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly357feb21da39",
+      "title": {
+        "zh-CN": "仰望晨星",
+        "en": "Looking to the Morning Star"
+      },
+      "src": "/music/uploads/7feb21da396fb7190e9b7f4513599871.mp3",
+      "durationSec": 115,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly3579e1cf8a5e",
+      "title": {
+        "zh-CN": "静水深流",
+        "en": "Deep Still Waters"
+      },
+      "src": "/music/uploads/79e1cf8a5e7726b18c1ad0c6d8b176ae.mp3",
+      "durationSec": 111,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly3563745c4a8f",
+      "title": {
+        "zh-CN": "心灵的避难所",
+        "en": "Refuge of the Heart"
+      },
+      "src": "/music/uploads/63745c4a8ff196e53f1c3b0f0e8d8d93.mp3",
+      "durationSec": 104,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35214940016e",
+      "title": {
+        "zh-CN": "破晓前的仰望",
+        "en": "Watch Before Daybreak"
+      },
+      "src": "/music/uploads/214940016e9199df5c5c4cd6e6ffb2f6.mp3",
+      "durationSec": 104,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly3596a446bec0",
+      "title": {
+        "zh-CN": "恩典如露降临",
+        "en": "Grace Falling Like Dew"
+      },
+      "src": "/music/uploads/96a446bec021afdbec66245650365e90.mp3",
+      "durationSec": 101,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35f454779e62",
+      "title": {
+        "zh-CN": "柔和谦卑的心",
+        "en": "Gentle and Lowly Heart"
+      },
+      "src": "/music/uploads/f454779e62eb93850ff131340039af6f.mp3",
+      "durationSec": 108,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly3585c244f781",
+      "title": {
+        "zh-CN": "加利利湖的清晨",
+        "en": "Dawn on Lake Galilee"
+      },
+      "src": "/music/uploads/85c244f7818ef0c2f72dce9f3eee608c.mp3",
+      "durationSec": 102,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35cfe0943de3",
+      "title": {
+        "zh-CN": "安静等候祢",
+        "en": "Waiting Quietly for You"
+      },
+      "src": "/music/uploads/cfe0943de3e464d53382b5be00d20ee7.mp3",
+      "durationSec": 109,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly3500c0421a53",
+      "title": {
+        "zh-CN": "灯火微明",
+        "en": "Soft Lamp at Twilight"
+      },
+      "src": "/music/uploads/00c0421a5389d4fc16f15baf5b7b2d58.mp3",
+      "durationSec": 107,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly3539641c3464",
+      "title": {
+        "zh-CN": "山谷中的百合",
+        "en": "Lily of the Valley"
+      },
+      "src": "/music/uploads/39641c34640130aae4c411431d5cb456.mp3",
+      "durationSec": 105,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35e507119e22",
+      "title": {
+        "zh-CN": "不住的思念",
+        "en": "Abiding Meditation"
+      },
+      "src": "/music/uploads/e507119e22736c4ab7bd9453cd54a5ba.mp3",
+      "durationSec": 108,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly357b78404dae",
+      "title": {
+        "zh-CN": "平静的港湾",
+        "en": "Haven of Stillness"
+      },
+      "src": "/music/uploads/7b78404dae1010606ca4c606fc4bbd8e.mp3",
+      "durationSec": 110,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly3570493529e2",
+      "title": {
+        "zh-CN": "微风拂过麦田",
+        "en": "Breeze Across the Grain"
+      },
+      "src": "/music/uploads/70493529e2f7ee98dd3db7cbcdd9ba60.mp3",
+      "durationSec": 110,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35d5b765996a",
+      "title": {
+        "zh-CN": "帐幕里的安息",
+        "en": "Rest Within the Tent"
+      },
+      "src": "/music/uploads/d5b765996aad813ac123f98dcb60bb38.mp3",
+      "durationSec": 108,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35c18249f4a0",
+      "title": {
+        "zh-CN": "清心的人",
+        "en": "Pure in Heart"
+      },
+      "src": "/music/uploads/c18249f4a0c313dd096d00c7bf73ded8.mp3",
+      "durationSec": 107,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly358f06318bf6",
+      "title": {
+        "zh-CN": "牧人的看顾",
+        "en": "Shepherd's Tender Watch"
+      },
+      "src": "/music/uploads/8f06318bf6c522d497a7acc2fe551853.mp3",
+      "durationSec": 101,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly354810ff1891",
+      "title": {
+        "zh-CN": "晨祷的呼吸",
+        "en": "Breath of Morning Prayer"
+      },
+      "src": "/music/uploads/4810ff18913e6e57c80e62c93f1b3453.mp3",
+      "durationSec": 107,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35afc7f62dc3",
+      "title": {
+        "zh-CN": "恩慈的日光",
+        "en": "Sunlight of Lovingkindness"
+      },
+      "src": "/music/uploads/afc7f62dc350530457a4e2f458b5fd74.mp3",
+      "durationSec": 106,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35191acc9d2f",
+      "title": {
+        "zh-CN": "静夜默想",
+        "en": "Meditation in the Watch"
+      },
+      "src": "/music/uploads/191acc9d2fdef5575b1ab3ad2ad3b3d0.mp3",
+      "durationSec": 108,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly3500048f41b2",
+      "title": {
+        "zh-CN": "生命河畔",
+        "en": "By the River of Life"
+      },
+      "src": "/music/uploads/00048f41b20f052ba3509f02bbe2c83a.mp3",
+      "durationSec": 109,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly350b2495e659",
+      "title": {
+        "zh-CN": "古道微风",
+        "en": "Wind Along the Ancient Path"
+      },
+      "src": "/music/uploads/0b2495e6598a7f394a6f6136d3609c51.mp3",
+      "durationSec": 108,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly3563d051b933",
+      "title": {
+        "zh-CN": "蒙福的清晨",
+        "en": "Blessed Morning Hour"
+      },
+      "src": "/music/uploads/63d051b9336f94d9480724cee4b82c3a.mp3",
+      "durationSec": 107,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35f5a9c9a9ad",
+      "title": {
+        "zh-CN": "信实的脚踪",
+        "en": "Footsteps of Faithfulness"
+      },
+      "src": "/music/uploads/f5a9c9a9ad50ada9b76417e18faef418.mp3",
+      "durationSec": 110,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35988b68d6fa",
+      "title": {
+        "zh-CN": "恩言如蜜",
+        "en": "Words Sweeter Than Honey"
+      },
+      "src": "/music/uploads/988b68d6fa90cf2ea812b606faef6095.mp3",
+      "durationSec": 105,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35732d95f64c",
+      "title": {
+        "zh-CN": "静听主声",
+        "en": "Listening in the Quiet"
+      },
+      "src": "/music/uploads/732d95f64ccfd9f9417c2094650d587d.mp3",
+      "durationSec": 107,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35ccfe06c8bb",
+      "title": {
+        "zh-CN": "禾场上的晚风",
+        "en": "Evening Breeze on the Threshing Floor"
+      },
+      "src": "/music/uploads/ccfe06c8bbf49ce04ff019e9a7420817.mp3",
+      "durationSec": 107,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly358ce240f36d",
+      "title": {
+        "zh-CN": "柔和的安慰",
+        "en": "Tender Consolation"
+      },
+      "src": "/music/uploads/8ce240f36d493aeff0ed04991013a778.mp3",
+      "durationSec": 108,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35c71970f26a",
+      "title": {
+        "zh-CN": "云柱的引领",
+        "en": "Guided by the Cloud"
+      },
+      "src": "/music/uploads/c71970f26a20e39257bb495fba6f3658.mp3",
+      "durationSec": 104,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly3589dc59b3ab",
+      "title": {
+        "zh-CN": "心中安静",
+        "en": "Quietness of Spirit"
+      },
+      "src": "/music/uploads/89dc59b3ab385b747f352229ceb947b6.mp3",
+      "durationSec": 103,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35210c725699",
+      "title": {
+        "zh-CN": "旷野开道路",
+        "en": "Way in the Quiet Desert"
+      },
+      "src": "/music/uploads/210c7256990c9ff982ba4e99ad92297c.mp3",
+      "durationSec": 102,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35844851f993",
+      "title": {
+        "zh-CN": "伯大尼的黄昏",
+        "en": "Dusk Over Bethany"
+      },
+      "src": "/music/uploads/844851f9934f455e04d852955620aafd.mp3",
+      "durationSec": 108,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly351f551c0e8a",
+      "title": {
+        "zh-CN": "怜悯每早晨都是新的",
+        "en": "Mercies New Every Morning"
+      },
+      "src": "/music/uploads/1f551c0e8a77890b4f622b1634663104.mp3",
+      "durationSec": 111,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35d1bf6b5d25",
+      "title": {
+        "zh-CN": "得力在乎平静",
+        "en": "Strength in Quietness"
+      },
+      "src": "/music/uploads/d1bf6b5d250d56c7eae1c5b412446fa4.mp3",
+      "durationSec": 117,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly359aeb2800ee",
+      "title": {
+        "zh-CN": "归回安息",
+        "en": "Returning to Rest"
+      },
+      "src": "/music/uploads/9aeb2800eedfbdba4f23f1b155debdd3.mp3",
+      "durationSec": 109,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly3520ece43f2f",
+      "title": {
+        "zh-CN": "溪水潺潺",
+        "en": "Murmur of the Brook"
+      },
+      "src": "/music/uploads/20ece43f2f399ad18dd8cb2e79abbe8d.mp3",
+      "durationSec": 107,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly3550b94b6679",
+      "title": {
+        "zh-CN": "圣山朝露",
+        "en": "Morning Dew on the Hill"
+      },
+      "src": "/music/uploads/50b94b667937e92772b45c815de52faa.mp3",
+      "durationSec": 107,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly358e39a97e0e",
+      "title": {
+        "zh-CN": "灯台微光",
+        "en": "Glow of the Lampstand"
+      },
+      "src": "/music/uploads/8e39a97e0eb64fba7255626ac371c3cc.mp3",
+      "durationSec": 108,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35566b5389c2",
+      "title": {
+        "zh-CN": "藏在主里面",
+        "en": "Hidden in Your Presence"
+      },
+      "src": "/music/uploads/566b5389c24c4a8b59eee05cea221996.mp3",
+      "durationSec": 107,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly350f1d2ae058",
+      "title": {
+        "zh-CN": "温柔的医治",
+        "en": "Gentle Healing Touch"
+      },
+      "src": "/music/uploads/0f1d2ae058816c23ebc922005567e123.mp3",
+      "durationSec": 112,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly359908dbe62d",
+      "title": {
+        "zh-CN": "平安如江河",
+        "en": "Peace Like a Quiet River"
+      },
+      "src": "/music/uploads/9908dbe62da3fdcd7239b77e4da8c5f6.mp3",
+      "durationSec": 104,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35d840ef51fe",
+      "title": {
+        "zh-CN": "秋雨之福",
+        "en": "Blessing of Autumn Rain"
+      },
+      "src": "/music/uploads/d840ef51fe5dc7fdc9e3be4d339e219e.mp3",
+      "durationSec": 112,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly3554747c4192",
+      "title": {
+        "zh-CN": "迦密山海风",
+        "en": "Sea Breeze on Carmel"
+      },
+      "src": "/music/uploads/54747c4192c956d99000cd076ad976cf.mp3",
+      "durationSec": 105,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35313affaad4",
+      "title": {
+        "zh-CN": "守望者的黎明",
+        "en": "Watchman's Quiet Dawn"
+      },
+      "src": "/music/uploads/313affaad489f3753f19d38ac9d7e425.mp3",
+      "durationSec": 108,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly3514815c138c",
+      "title": {
+        "zh-CN": "恩典的留白",
+        "en": "Spacious Grace"
+      },
+      "src": "/music/uploads/14815c138c70e3e60287353dd504896c.mp3",
+      "durationSec": 109,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly3588b4f76cc0",
+      "title": {
+        "zh-CN": "静谧书卷",
+        "en": "Unrolled Scroll in Silence"
+      },
+      "src": "/music/uploads/88b4f76cc060300ff7889da8c60dab0a.mp3",
+      "durationSec": 105,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly354b76382782",
+      "title": {
+        "zh-CN": "以马忤斯的暮色",
+        "en": "Twilight Road to Emmaus"
+      },
+      "src": "/music/uploads/4b763827823367222603e20be9f4cebe.mp3",
+      "durationSec": 108,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35f813d0dfa9",
+      "title": {
+        "zh-CN": "不住的平安",
+        "en": "Unceasing Shalom"
+      },
+      "src": "/music/uploads/f813d0dfa911f7cd093d9945f2df5ba5.mp3",
+      "durationSec": 101,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35566b1c6f94",
+      "title": {
+        "zh-CN": "清澈的眼目",
+        "en": "Clear Quiet Gaze"
+      },
+      "src": "/music/uploads/566b1c6f943acb544eccb9946da006d3.mp3",
+      "durationSec": 110,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly3532c00cd5dc",
+      "title": {
+        "zh-CN": "约旦河畔的芦苇",
+        "en": "Reeds Along the Jordan"
+      },
+      "src": "/music/uploads/32c00cd5dca6f8ee88613d51e0bf5528.mp3",
+      "durationSec": 105,
+      "tags": [
+        "安静"
+      ],
+      "remark": "专辑：安静"
+    },
+    {
+      "id": "track-ly35ca8bcc28a5",
+      "title": {
+        "zh-CN": "星夜安息",
+        "en": "Starlight Sabbath Sleep"
+      },
+      "src": "/music/uploads/ca8bcc28a5af9be4c07ba7bf9354a2ec.mp3",
+      "durationSec": 108,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly359fda37ae7f",
+      "title": {
+        "zh-CN": "守望以色列的不打盹",
+        "en": "The Keeper Never Slumbers"
+      },
+      "src": "/music/uploads/9fda37ae7f05a38c9bd269a01f4c345f.mp3",
+      "durationSec": 113,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly35fcfa352747",
+      "title": {
+        "zh-CN": "夜露无声",
+        "en": "Silent Night Dew"
+      },
+      "src": "/music/uploads/fcfa352747160bd8ba97978a9ad451f2.mp3",
+      "durationSec": 106,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly35d59726214c",
+      "title": {
+        "zh-CN": "深宵平安",
+        "en": "Deep Midnight Shalom"
+      },
+      "src": "/music/uploads/d59726214c179b227bfd0a203747be44.mp3",
+      "durationSec": 109,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly35103330e83b",
+      "title": {
+        "zh-CN": "月光下的橄榄园",
+        "en": "Moonlit Olive Grove"
+      },
+      "src": "/music/uploads/103330e83becb52944ce9d5a1852bce2.mp3",
+      "durationSec": 117,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly35c412e2626f",
+      "title": {
+        "zh-CN": "睡梦亦香甜",
+        "en": "Sweet Sleep Granted"
+      },
+      "src": "/music/uploads/c412e2626f80a551a69aa212aef57288.mp3",
+      "durationSec": 107,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly35610fe78422",
+      "title": {
+        "zh-CN": "卸下一日重担",
+        "en": "Laying Down Today's Burden"
+      },
+      "src": "/music/uploads/610fe78422a397020e1cc1faeb0b94a0.mp3",
+      "durationSec": 108,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly351302374cf8",
+      "title": {
+        "zh-CN": "夜幕下的牧场",
+        "en": "Night Over the Pastures"
+      },
+      "src": "/music/uploads/1302374cf8ea49ddcbf6ffa4c0da61ba.mp3",
+      "durationSec": 106,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly3535f3859010",
+      "title": {
+        "zh-CN": "静夜羽翼",
+        "en": "Sheltered Through the Dark"
+      },
+      "src": "/music/uploads/35f385901044b5aaf9ea8d3ca6831291.mp3",
+      "durationSec": 105,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly35f0ebf35031",
+      "title": {
+        "zh-CN": "微光伴眠",
+        "en": "Dim Lamp Beside the Bed"
+      },
+      "src": "/music/uploads/f0ebf350312ce755ec54b8c3f9d300f0.mp3",
+      "durationSec": 110,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly353018c3b681",
+      "title": {
+        "zh-CN": "安睡在恩典里",
+        "en": "Asleep Within Grace"
+      },
+      "src": "/music/uploads/3018c3b6817cb122e67feaeb5899cf6f.mp3",
+      "durationSec": 105,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly3527de46b0d4",
+      "title": {
+        "zh-CN": "星辰低语",
+        "en": "Quiet Stars Above"
+      },
+      "src": "/music/uploads/27de46b0d4a92a72ebaa1a4e60ae7e6d.mp3",
+      "durationSec": 105,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly35de4da5a2a9",
+      "title": {
+        "zh-CN": "更深夜静",
+        "en": "Stillness of the Night Watch"
+      },
+      "src": "/music/uploads/de4da5a2a9f1cae22aaf8c5d5445c6bc.mp3",
+      "durationSec": 107,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly35ce708cf1c0",
+      "title": {
+        "zh-CN": "柔和夜风",
+        "en": "Soft Nocturnal Breeze"
+      },
+      "src": "/music/uploads/ce708cf1c09ae29b54b00b6cdda0073e.mp3",
+      "durationSec": 108,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly35a51d5375a5",
+      "title": {
+        "zh-CN": "旷野星空",
+        "en": "Starry Desert Canopy"
+      },
+      "src": "/music/uploads/a51d5375a5e62281e3c6129376ff9a9f.mp3",
+      "durationSec": 109,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly35f29c7a9159",
+      "title": {
+        "zh-CN": "心怀平安入梦",
+        "en": "Drifting into Peace"
+      },
+      "src": "/music/uploads/f29c7a915942e43854d536d9ad342ec6.mp3",
+      "durationSec": 109,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly350135c1e9ff",
+      "title": {
+        "zh-CN": "夜间歌唱的余韵",
+        "en": "Fading Song in the Night"
+      },
+      "src": "/music/uploads/0135c1e9ff06b5b048778ef7680a300f.mp3",
+      "durationSec": 107,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly35d918b06be5",
+      "title": {
+        "zh-CN": "深海般的宁静",
+        "en": "Ocean Depth Tranquility"
+      },
+      "src": "/music/uploads/d918b06be546cfe12c47dd745d5269b7.mp3",
+      "durationSec": 105,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly350785bde937",
+      "title": {
+        "zh-CN": "伯利恒的夜空",
+        "en": "Night Sky Over Bethlehem"
+      },
+      "src": "/music/uploads/0785bde9377aba1ea0b49f40770eb26b.mp3",
+      "durationSec": 105,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly35384912637e",
+      "title": {
+        "zh-CN": "安稳到天亮",
+        "en": "Safe Until Morning Light"
+      },
+      "src": "/music/uploads/384912637e6351a39e749ca6e8133988.mp3",
+      "durationSec": 109,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly352a6ee4d3c4",
+      "title": {
+        "zh-CN": "月影溪声",
+        "en": "Moonshadow by the Stream"
+      },
+      "src": "/music/uploads/2a6ee4d3c492e5dd6e0ffffe9b1f8216.mp3",
+      "durationSec": 108,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly35fa8a7091d9",
+      "title": {
+        "zh-CN": "静默到破晓",
+        "en": "Hushed Until Sunrise"
+      },
+      "src": "/music/uploads/fa8a7091d9d5b181692baed39e54e507.mp3",
+      "durationSec": 108,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly3535f63110d0",
+      "title": {
+        "zh-CN": "晚星初现",
+        "en": "First Evening Star"
+      },
+      "src": "/music/uploads/35f63110d0b44d841dd9166648c2a1da.mp3",
+      "durationSec": 110,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly35d5e85340f9",
+      "title": {
+        "zh-CN": "夜色如水",
+        "en": "Night Cool as Water"
+      },
+      "src": "/music/uploads/d5e85340f9b9098483307e79eb5415b0.mp3",
+      "durationSec": 107,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly351ee437172c",
+      "title": {
+        "zh-CN": "安息长夜",
+        "en": "Long Restful Night"
+      },
+      "src": "/music/uploads/1ee437172cf66dc63dffa0a89a57f72d.mp3",
+      "durationSec": 110,
+      "tags": [
+        "睡眠"
+      ],
+      "remark": "专辑：睡眠"
+    },
+    {
+      "id": "track-ly358f6ce606ae",
+      "title": {
+        "zh-CN": "专心仰望",
+        "en": "Steadfast Focus"
+      },
+      "src": "/music/uploads/8f6ce606aefdc0caf0888af54865481b.mp3",
+      "durationSec": 107,
+      "tags": [
+        "专注工作"
+      ],
+      "remark": "专辑：专注工作"
+    },
+    {
+      "id": "track-ly35a32d41c379",
+      "title": {
+        "zh-CN": "书案晨光",
+        "en": "Morning Light on the Desk"
+      },
+      "src": "/music/uploads/a32d41c379c9f69741662f400f494b4c.mp3",
+      "durationSec": 107,
+      "tags": [
+        "专注工作"
+      ],
+      "remark": "专辑：专注工作"
+    },
+    {
+      "id": "track-ly35f89c45848f",
+      "title": {
+        "zh-CN": "安静作工",
+        "en": "Working with Quiet Hands"
+      },
+      "src": "/music/uploads/f89c45848fd0054f0041c248bd88e83e.mp3",
+      "durationSec": 108,
+      "tags": [
+        "专注工作"
+      ],
+      "remark": "专辑：专注工作"
+    },
+    {
+      "id": "track-ly356d7d32682b",
+      "title": {
+        "zh-CN": "清澈思绪",
+        "en": "Clear Contemplative Mind"
+      },
+      "src": "/music/uploads/6d7d32682bd977d828406ebc681e6b52.mp3",
+      "durationSec": 105,
+      "tags": [
+        "专注工作"
+      ],
+      "remark": "专辑：专注工作"
+    },
+    {
+      "id": "track-ly354cf11609f1",
+      "title": {
+        "zh-CN": "研读的时刻",
+        "en": "Hour of Quiet Study"
+      },
+      "src": "/music/uploads/4cf11609f12290727aad006b5baac174.mp3",
+      "durationSec": 108,
+      "tags": [
+        "专注工作"
+      ],
+      "remark": "专辑：专注工作"
+    },
+    {
+      "id": "track-ly351b3424d918",
+      "title": {
+        "zh-CN": "殷勤与平静",
+        "en": "Diligence in Peace"
+      },
+      "src": "/music/uploads/1b3424d918281b23adbb6a3907d3c45c.mp3",
+      "durationSec": 107,
+      "tags": [
+        "专注工作"
+      ],
+      "remark": "专辑：专注工作"
+    },
+    {
+      "id": "track-ly35081c5702d5",
+      "title": {
+        "zh-CN": "立定心志",
+        "en": "Steadfast Purpose"
+      },
+      "src": "/music/uploads/081c5702d5477c39542c134e43f38000.mp3",
+      "durationSec": 105,
+      "tags": [
+        "专注工作"
+      ],
+      "remark": "专辑：专注工作"
+    },
+    {
+      "id": "track-ly355d0e72efa0",
+      "title": {
+        "zh-CN": "抄经人的书房",
+        "en": "Scribe's Quiet Study"
+      },
+      "src": "/music/uploads/5d0e72efa087a7bcedf0cf19b2fac78c.mp3",
+      "durationSec": 110,
+      "tags": [
+        "专注工作"
+      ],
+      "remark": "专辑：专注工作"
     }
   ],
   "backgroundVisuals": [

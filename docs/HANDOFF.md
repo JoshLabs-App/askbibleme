@@ -5,9 +5,11 @@
 **仓库**：`/Users/joshua/Desktop/APP/圣经项目/01AskBible`（重缓存与归档外置至 `/Users/joshua/Desktop/APP/TEMP/AskBible-TEMP/`）  
 **对外名称**：**AskBible.me**（域名 `askbible.me`）。内部名 `selah-*`、包名 `me.askbible` **不得**出现在用户界面。
 
-## 当前状态 / 下一步（2026-12-05）
+## 当前状态 / 下一步（2026-12-07）
 
-**统一播放坞 D-320（本轮）**：网页端读经页和其它页已改为同一个播放坞，顶行显示「书卷 章 · 第 N 节」，地图路由多一行字幕；旧深色条已删。本机实测：读经页播放后切到地图，声音不断，字幕跟着节号走。
+- **2026-12-07 灵修音乐曲库首批 96 首旗舰扩充已上线**：通过本机 Antigravity 订阅钥匙串（`~/.local/bin/gemini-api music -m lyria-3.5`，零 Vertex AI）批量生成 96 首原生完整纯器乐灵修曲（安静 +63 至 71 首、睡眠 +25 至 30 首、专注工作 +8 至 9 首，全站可见曲库由 164 首升至 260 首），全部完成 24-bit 环形波形连续零接缝无限循环（7s 等功率 `acrossfade`）+ `2.4kHz -2.5dB` 金句人声避让 + `-21/-22.5 LUFS` 静谧母带与 `320kbps` 压制，已全量直传 `askbible-media` R2（`r2.dev` 与 `media.askbible.me` 双域名 200 校验通过）并同步 `data/music-companion.json`、`MusicCatalog.{swift,kt}` 及四端 `app-pack` 热更。剩余 104 首待 AI Studio `monthly spending cap` 上限放宽后执行断点续跑脚本一键补齐。
+
+**统一播放坞 D-320（前轮）**：网页端读经页和其它页已改为同一个播放坞，顶行显示「书卷 章 · 第 N 节」，地图路由多一行字幕；旧深色条已删。本机实测：读经页播放后切到地图，声音不断，字幕跟着节号走。
 **下一步（按顺序）**：
 1. **已上线（2026-12-05）**：圣经世界 main 1d72916（kandao-web 版本 adc0f359，线上 `SeamlessAtlasView-*.js` 已含 `askbible:shell-player`）+ AskBible 3c7b0da8（bundle 20261205-3c7b0da）。**还没在浏览器里实际播一遍核对**（本机内存吃紧），下个会话先补：读经页播经 → 切地图 → 看自带播放条消失、地名随节点亮、暂停后播放条回来。AskBible `KandaoMapStage.tsx` 在播经时发 `askbible:shell-player {active,bookId(kandaoId),chapter,verse}`，外壳换章时同时发 `askbible:navigate`；圣经世界改动在 worktree `APP/TEMP/圣经世界-TEMP/.worktrees/shell-player`（分支 `feat/shell-player`，基于 origin/main；圣经世界主工作区落后 41 且有他人改动，别在那里改）：新增 `src/features/seamless/useShellPlayer.ts`，`SeamlessAtlasView.tsx` 收到 active 时停自带朗读、隐藏 `StagePlayBar`、`currentVerse` 跟外壳节号、导演按播放态取景（`useMapAndSoundSync` 仍只报自带朗读，否则发 `kandao:narration` 会把外壳暂停）。剩：worktree 链 node_modules → tsc/构建 → 两仓提交 → 先发圣经世界再发 AskBible → 本机实测。沉浸横屏放行播放坞未做（网页地图竖屏 D-320 已实测坞可见）。原始要求：外壳在播经时，圣经世界隐藏自带的经文卡片和朗读（新增 `askbible:shell-player` 消息，或给嵌入 URL 加 `shellPlayer=1`）；AskBible 在沉浸式地图上放行 `.home-bottom-nav` 里的播放坞（只放播放坞，底栏仍然隐藏）。外壳把 `{bookId, chapter, verse}` 推给地图，地图点亮对应地名（复用现有 postMessage 通道，见 `components/panorama/KandaoMapStage.tsx`）。
 2. **已做（D-321 → D-322，网页）**：坞左键开目录抽屉（只放目录），右侧「调节」弹小浮卡放倍速 / 重复 / 地图字幕，小金点。计划页、灵修也已换。原生第 3 步照 D-322 做。计划播放页、灵修仍旧布局。

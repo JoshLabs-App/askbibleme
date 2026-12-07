@@ -9,23 +9,22 @@
  *
  *   node tools/gen-music-catalog.mjs
  */
-import { readFileSync, writeFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const MOBILE = path.join(ROOT, "apps/askbible-mobile");
-const store = JSON.parse(readFileSync(path.join(MOBILE, "assets/content/music-companion.json"), "utf8"));
+const storePath = path.join(ROOT, "data/music-companion.json");
+const store = JSON.parse(readFileSync(storePath, "utf8"));
 
 // 与 musicAlbumCatalog.ts 的 KNOWN_MUSIC_ALBUMS 同序 —— 音乐页心境条就按这个顺序排
 const KNOWN = ["安静", "下午茶", "赞美诗", "钢琴", "睡眠", "专注工作"];
 const DEFAULT_ALBUM = "安静";
 
 // 安装包内置的曲目 = 原生 Android assets/music 目录里实际存在的文件
-// （与 RN 的 bundled-music-tracks.ts 独立——RN 捆绑策略由 sync-mobile-offline-media.mjs 管）
 const ANDROID_MUSIC = path.join(ROOT, "apps/askbible-android/app/src/main/assets/music");
 const bundledIds = new Set(
-  readdirSync(ANDROID_MUSIC)
+  (existsSync(ANDROID_MUSIC) ? readdirSync(ANDROID_MUSIC) : [])
     .filter((f) => f.endsWith(".mp3"))
     .map((f) => f.replace(/\.mp3$/, "")),
 );

@@ -40,6 +40,7 @@ import kotlin.math.sin
 fun MusicAlbumStage(album: String, active: Boolean, modifier: Modifier = Modifier) {
     val fish = rememberAssetImage("fish.png")
     val bean = rememberAssetImage("coffee-bean-shape.png")
+    val moon = rememberAssetImage("sleep-crescent-moon.png")
     val cupGlyph = rememberMaterialGlyphBitmap(MI.LOCAL_CAFE, MusicVisuals.COFFEE_CUP_ICON_SIZE.toFloat(), Color(0xFFFFF7EF))
     // 舞台时钟：只在播放时走帧；停播定格
     var tMs by remember { mutableDoubleStateOf(0.0) }
@@ -61,6 +62,8 @@ fun MusicAlbumStage(album: String, active: Boolean, modifier: Modifier = Modifie
         if (scene.fish) drawFishSwarm(fish, tMs, d)
         if (scene.breathRing) drawBreathingRing(tMs, d)
         if (scene.coffee) drawCoffeeScene(bean, cupGlyph, tMs, d)
+        if (scene.sleepSky) drawSleepSky(moon, tMs, d)
+        if (scene.planets) drawWorkPlanets(tMs, d)
     }
 }
 

@@ -29,9 +29,11 @@ type Video = { id: string; src: string; title: string; posterSrc?: string };
 const ALBUM_KEYS: Record<string, { album: string; label: string }> = {
   "1": { album: "安静", label: "轻音乐" },
   "3": { album: "下午茶", label: "下午茶轻快" },
+  "4": { album: "专注", label: "专注" },
+  "6": { album: "睡眠", label: "睡眠" },
 };
-const LEGEND = ["1 轻音乐", "2 金句朗读", "3 下午茶轻快", "7 TovCore", "8 今日读经", "9 暂停/继续", "↑↓ 换一首", "← → 换场景", "0 切换场景"];
-const LEGEND_EN = ["1 Quiet music", "2 Verse audio", "3 Afternoon tea", "7 TovCore", "8 Today’s reading", "9 Pause / resume", "↑↓ Next track", "← → Next scene", "0 Change scene"];
+const LEGEND = ["1 轻音乐", "2 金句朗读", "3 下午茶轻快", "4 专注", "6 睡眠", "7 TovCore", "8 今日读经", "9 暂停/继续", "↑↓ 换一首", "← → 换场景", "0 切换场景"];
+const LEGEND_EN = ["1 Quiet music", "2 Verse audio", "3 Afternoon tea", "4 Focus", "6 Sleep", "7 TovCore", "8 Today’s reading", "9 Pause / resume", "↑↓ Next track", "← → Next scene", "0 Change scene"];
 const LEGEND_MS = 10_000;
 
 type PlanChapter = { bookId: string; chapter: number };

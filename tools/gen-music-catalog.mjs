@@ -18,7 +18,7 @@ const storePath = path.join(ROOT, "data/music-companion.json");
 const store = JSON.parse(readFileSync(storePath, "utf8"));
 
 // 与 musicAlbumCatalog.ts 的 KNOWN_MUSIC_ALBUMS 同序 —— 音乐页心境条就按这个顺序排
-const KNOWN = ["安静", "下午茶"];
+const KNOWN = ["安静", "下午茶", "专注", "睡眠"];
 const DEFAULT_ALBUM = "安静";
 
 // 安装包内置的曲目 = 原生 Android assets/music 目录里实际存在的文件
@@ -40,7 +40,9 @@ function inferAlbum(t) {
   for (const a of KNOWN) if (tags.includes(a)) return a;
   if (tags.includes("放松")) return "安静";
   if (tags.includes("快乐") || tags.includes("休闲")) return "下午茶";
+  if (tags.includes("专注工作") || tags.includes("工作")) return "专注";
   const remark = localized(t.remark, "zh-CN");
+  if (remark.includes("专注工作") || remark.includes("专注") || remark.includes("工作")) return "专注";
   for (const a of KNOWN) if (remark.includes(a)) return a;
   return DEFAULT_ALBUM;
 }

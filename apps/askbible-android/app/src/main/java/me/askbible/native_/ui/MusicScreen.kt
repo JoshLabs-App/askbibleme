@@ -101,7 +101,7 @@ fun MusicScreen(player: MusicPlayer, onBackHome: () -> Unit,
     // RN useMusicHomeSleepAutoHide：睡眠专辑放着的时候 5 秒没碰屏幕就把按钮 / 曲名 / 定时器都藏起来，碰一下再出现并重新计时
     var uiVisible by remember { mutableStateOf(true) }
     var touchTick by remember { mutableIntStateOf(0) }
-    val sleepAutoHide = false
+    val sleepAutoHide = player.album == "睡眠" && player.isPlaying && player.track != null
     LaunchedEffect(sleepAutoHide, touchTick) {
         uiVisible = true
         if (sleepAutoHide) { delay(5_000); uiVisible = false }

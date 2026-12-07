@@ -83,6 +83,8 @@ enum MusicVisuals {
     static let gradients: [String: [UInt32]] = [
         "安静": [0x10C0DF, 0x0e8ca3, 0x0a2a33],
         "下午茶": [0xf3e6d8, 0xdcc4ab, 0xb69173],
+        "专注": [0x22324e, 0x18243a, 0x0b1222],
+        "睡眠": [0x0d1d46, 0x081233, 0x030816],
     ]
     static func gradient(_ album: String) -> [UInt32] { gradients[album] ?? gradients["安静"]! }
 
@@ -100,15 +102,15 @@ enum MusicVisuals {
 
     static func scene(_ album: String) -> Scene {
         Scene(
-            flatGradient: false,
-            showCenterOrb: album != "安静",
+            flatGradient: album == "睡眠",
+            showCenterOrb: album != "安静" && album != "睡眠" && album != "专注",
             centerOrbSway: album == "下午茶",
-            showSideOrbs: album != "安静",
+            showSideOrbs: album != "安静" && album != "专注",
             fish: album == "安静",
             breathRing: album == "安静",
             coffee: album == "下午茶",
-            sleepSky: false,
-            planets: false
+            sleepSky: album == "睡眠",
+            planets: album == "专注"
         )
     }
 

@@ -294,7 +294,7 @@
 | `tools/gen-language-order.mjs` | 78 | 译本面板语言行的排序表 → 两端静态表。 |
 | `tools/gen-locale-tables.mts` | 108 | 语言展示用的静态表 → 两端（Swift / Kotlin）： |
 | `tools/gen-medals.mjs` | 239 | 成就系统的勋章 / 等级 / XP 表（DECISIONS「成就系统：复用 MY CLASS 勋章图」「XP 要一直在涨」）。 |
-| `tools/gen-music-catalog.mjs` | 134 | 从 RN 的 assets/content/music-companion.json 生成两端的音乐曲库（MusicCatalog.swift  |
+| `tools/gen-music-catalog.mjs` | 136 | 从 RN 的 assets/content/music-companion.json 生成两端的音乐曲库（MusicCatalog.swift  |
 | `tools/gen-nature-scenes.mjs` | 95 | 首页自然场景素材 + 场景表： |
 | `tools/gen-reading-plans.mjs` | 182 | 读经计划目录 + 文案 → 两端静态表；日课表 JSON 原样拷进两端包。 |
 | `tools/gen-site-copy.mjs` | 159 | 原生两端共用的界面文案表 SiteCopy（简 / 英；繁体运行时由 ZhTw 转）。 |

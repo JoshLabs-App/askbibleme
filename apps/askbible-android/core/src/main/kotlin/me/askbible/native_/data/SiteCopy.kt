@@ -70,7 +70,7 @@ object SiteCopy {
         "native.albumHymns" to Pair("圣诗", "Hymns"),
         "native.albumPiano" to Pair("钢琴", "Piano"),
         "native.albumSleep" to Pair("睡眠", "Sleep"),
-        "native.albumWork" to Pair("工作", "Focus"),
+        "native.albumWork" to Pair("专注", "Focus"),
         "native.ambientNowPlaying" to Pair("AskBible · 环境音", "AskBible · Ambience"),
         "native.appVersion" to Pair("版本 {{version}}", "Version {{version}}"),
         "native.articleTapHint" to Pair("点按段落可展开或收起", "Tap a section to expand or collapse"),

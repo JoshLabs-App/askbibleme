@@ -268,8 +268,8 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
     return Math.max(0, Math.min(1, (e - 0.12) * 1.2));
   }, [album, analysis, currentSec, musicActive, playing]);
 
-  const sleepAutoHideEnabled = false;
-  const sleepUiAutoHideEnabled = false;
+  const sleepAutoHideEnabled = album === "睡眠";
+  const sleepUiAutoHideEnabled = sleepAutoHideEnabled && musicActive && playing;
   const chromeVisible = landscapeNarrow ? landscapeMenuVisible : uiVisible;
   const nowClockText = useMemo(() => formatNowClock(new Date(nowMs)), [nowMs]);
 
@@ -586,12 +586,14 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
           .join(" ")}
         aria-hidden
       >
-        {album !== "安静" ? (
+        {album !== "安静" && album !== "专注" ? (
           <>
             <span className="music-home-side-orb music-home-side-orb--left" />
             <span className="music-home-side-orb music-home-side-orb--right" />
-            <span className="music-home-center-orb" />
           </>
+        ) : null}
+        {album !== "安静" && album !== "睡眠" && album !== "专注" ? (
+          <span className="music-home-center-orb" />
         ) : null}
         <MusicHomeBackdropScene
           album={album}
@@ -602,7 +604,14 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
 
       {musicWide && !landscapeNarrow && audioSrc ? (
         <div className="music-home-wide-clock" aria-hidden>
-          <time className="music-home-wide-clock-text">
+          <time
+            className={[
+              "music-home-wide-clock-text",
+              album === "睡眠" ? "music-home-wide-clock-text--sleep" : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          >
             {nowClockText}
           </time>
         </div>
@@ -610,7 +619,14 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
 
       {landscapeNarrow && !chromeVisible && audioSrc ? (
         <div className="music-home-landscape-clock" aria-hidden>
-          <time className="music-home-landscape-clock-text">
+          <time
+            className={[
+              "music-home-landscape-clock-text",
+              album === "睡眠" ? "music-home-landscape-clock-text--sleep" : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          >
             {nowClockText}
           </time>
         </div>

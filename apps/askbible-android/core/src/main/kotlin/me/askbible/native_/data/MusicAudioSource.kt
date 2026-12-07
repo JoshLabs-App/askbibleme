@@ -61,7 +61,7 @@ object MusicAudioSource {
 /** 循环模式。与 iOS / RN 的 MusicRepeatMode 一致：off / one / all */
 enum class MusicRepeatMode(val raw: String) { OFF("off"), ONE("one"), ALL("all") }
 
-/** 专辑规则。仅保留「安静」「下午茶」，统一整专辑洗牌轮播，与 iOS MusicAlbumRules 对等。 */
+/** 专辑规则。保留「安静」「下午茶」「专注」「睡眠」，统一整专辑洗牌轮播（不默认单曲重复），与 iOS MusicAlbumRules 对等。 */
 object MusicAlbumRules {
     fun defaultRepeatMode(album: String): MusicRepeatMode? = MusicRepeatMode.ALL
 
@@ -69,11 +69,13 @@ object MusicAlbumRules {
 
     fun sleepTimerOnSwitch(album: String, currentMinutes: Int): Int? = null
 
-    /** 别名归一：安静/放松 → 安静，下午茶/快乐/休闲 → 下午茶；其余回落默认「安静」 */
+    /** 别名归一：安静/放松 → 安静，下午茶/快乐/休闲 → 下午茶，专注/专注工作/工作 → 专注，睡眠 → 睡眠；其余回落默认「安静」 */
     fun normalize(raw: String): String {
         val s = raw.trim()
         if (s.isEmpty() || s == "安静" || s == "放松") return "安静"
         if (s == "下午茶" || s == "快乐" || s == "休闲") return "下午茶"
+        if (s == "专注" || s == "专注工作" || s == "工作") return "专注"
+        if (s == "睡眠") return "睡眠"
         return MusicCatalog.DEFAULT_ALBUM
     }
 
@@ -81,6 +83,8 @@ object MusicAlbumRules {
     fun shortLabel(album: String, locale: AppLocale = AppLocale.current): String = when (album) {
         "安静" -> SiteCopy.t("native.albumCalm", locale)
         "下午茶" -> SiteCopy.t("native.albumAfternoon", locale)
+        "专注", "专注工作" -> SiteCopy.t("native.albumWork", locale)
+        "睡眠" -> SiteCopy.t("native.albumSleep", locale)
         else -> album
     }
 

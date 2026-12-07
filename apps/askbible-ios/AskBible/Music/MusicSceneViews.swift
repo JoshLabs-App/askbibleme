@@ -18,6 +18,8 @@ struct MusicAlbumStage: View {
                     if scene.fish { FishSwarmLayer(tMs: tMs, size: geo.size) }
                     if scene.breathRing { BreathingRingLayer(tMs: tMs, size: geo.size) }
                     if scene.coffee { CoffeeSceneLayer(tMs: tMs, size: geo.size) }
+                    if scene.sleepSky { SleepSkyLayer(tMs: tMs, size: geo.size) }
+                    if scene.planets { WorkPlanetsLayer(tMs: tMs, size: geo.size) }
                 }
                 .frame(width: geo.size.width, height: geo.size.height)
                 .clipped()

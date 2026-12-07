@@ -68,7 +68,7 @@ enum SiteCopy {
         "native.albumHymns": ("圣诗", "Hymns"),
         "native.albumPiano": ("钢琴", "Piano"),
         "native.albumSleep": ("睡眠", "Sleep"),
-        "native.albumWork": ("工作", "Focus"),
+        "native.albumWork": ("专注", "Focus"),
         "native.ambientNowPlaying": ("AskBible · 环境音", "AskBible · Ambience"),
         "native.appVersion": ("版本 {{version}}", "Version {{version}}"),
         "native.articleTapHint": ("点按段落可展开或收起", "Tap a section to expand or collapse"),

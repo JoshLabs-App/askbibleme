@@ -560,5 +560,8 @@ export function MusicHomeVisuals({
   if (album === "下午茶") {
     return <CoffeeVisual centered={centered} rhythmPulse={rhythmPulse} active={decorActive} />;
   }
+  if (album === "睡眠") {
+    return <SleepVisual centered={centered} active={decorActive} />;
+  }
   return null;
 }

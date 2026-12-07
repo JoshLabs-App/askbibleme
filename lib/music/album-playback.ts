@@ -1,7 +1,7 @@
 import type { LocalizedField } from "@/lib/i18n/localized-text";
 import type { AudioTrack } from "@/lib/music-companion/types";
 
-export const MUSIC_ALBUMS = ["安静", "下午茶"] as const;
+export const MUSIC_ALBUMS = ["安静", "下午茶", "专注", "睡眠"] as const;
 type MusicAlbumLabel = (typeof MUSIC_ALBUMS)[number] | string;
 export const DEFAULT_MUSIC_ALBUM: MusicAlbumLabel = "安静";
 
@@ -13,11 +13,13 @@ function remarkText(remark?: LocalizedField): string {
   return remark["zh-CN"] ?? remark.en ?? "";
 }
 
-/** 与 App `normalizeMusicAlbumLabel` 对齐：仅保留「安静」「下午茶」，其余回落「安静」 */
+/** 与 App `normalizeMusicAlbumLabel` 对齐：保留「安静」「下午茶」「专注」「睡眠」，其余回落「安静」 */
 export function normalizeMusicAlbumLabel(rawAlbum: string | null | undefined): string {
   const input = (rawAlbum || "").trim();
   if (!input || input === "安静" || input === "放松") return "安静";
   if (input === "下午茶" || input === "快乐" || input === "休闲") return "下午茶";
+  if (input === "专注" || input === "专注工作" || input === "工作") return "专注";
+  if (input === "睡眠") return "睡眠";
   return DEFAULT_MUSIC_ALBUM;
 }
 
@@ -29,14 +31,16 @@ export function inferTrackAlbumFromCompanionTrack(track: AudioTrack): string {
   }
   if (tags.includes("放松")) return "安静";
   if (tags.includes("快乐") || tags.includes("休闲")) return "下午茶";
+  if (tags.includes("专注工作") || tags.includes("工作")) return "专注";
   const remarkRaw = remarkText(track.remark);
+  if (remarkRaw.includes("专注工作") || remarkRaw.includes("专注") || remarkRaw.includes("工作")) return "专注";
   for (const album of MUSIC_ALBUMS) {
     if (remarkRaw.includes(album)) return album;
   }
   return DEFAULT_MUSIC_ALBUM;
 }
 
-/** 安静 / 下午茶：统一专辑内洗牌轮播 */
+/** 安静 / 下午茶 / 专注 / 睡眠：统一整专辑洗牌轮播（不默认单首重复） */
 export function defaultRepeatModeForAlbum(_album: string): MusicAlbumRepeatMode | null {
   return "all";
 }

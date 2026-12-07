@@ -113,7 +113,7 @@ enum MusicAlbumGlyph {
         case "安静": return (MCI.musicNoteOutline, true)
         case "下午茶": return (MCI.coffeeOutline, true)
         case "赞美诗": return (MCI.churchOutline, true)
-        case "专注工作": return (MI.workOutline, false)
+        case "专注", "专注工作": return (MI.workOutline, false)
         case "睡眠": return (MI.darkMode, false)
         case "钢琴": return (MI.piano, false)
         default: return (MI.album, false)

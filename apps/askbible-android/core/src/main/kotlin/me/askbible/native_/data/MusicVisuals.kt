@@ -92,6 +92,8 @@ object MusicVisuals {
     val GRADIENTS: Map<String, List<Long>> = mapOf(
         "安静" to listOf(0x10C0DF, 0x0e8ca3, 0x0a2a33),
         "下午茶" to listOf(0xf3e6d8, 0xdcc4ab, 0xb69173),
+        "专注" to listOf(0x22324e, 0x18243a, 0x0b1222),
+        "睡眠" to listOf(0x0d1d46, 0x081233, 0x030816),
     )
     fun gradient(album: String): List<Long> = GRADIENTS[album] ?: GRADIENTS.getValue("安静")
 
@@ -108,15 +110,15 @@ object MusicVisuals {
     )
 
     fun scene(album: String) = Scene(
-        flatGradient = false,
-        showCenterOrb = album != "安静",
+        flatGradient = album == "睡眠",
+        showCenterOrb = album != "安静" && album != "睡眠" && album != "专注",
         centerOrbSway = album == "下午茶",
-        showSideOrbs = album != "安静",
+        showSideOrbs = album != "安静" && album != "专注",
         fish = album == "安静",
         breathRing = album == "安静",
         coffee = album == "下午茶",
-        sleepSky = false,
-        planets = false,
+        sleepSky = album == "睡眠",
+        planets = album == "专注",
     )
 
     /** 上半舞台视觉的中心 Y（FOCUS_ORB_CENTER_Y_RATIO） */

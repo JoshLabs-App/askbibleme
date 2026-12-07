@@ -15,7 +15,7 @@ struct MusicView: View {
     @State private var hideTask: Task<Void, Never>?
     private static let autoHideMs: UInt64 = 5_000
 
-    private var sleepAutoHide: Bool { false }
+    private var sleepAutoHide: Bool { player.album == "睡眠" && player.isPlaying && player.track != nil }
 
     private func resetAutoHide() {
         hideTask?.cancel(); hideTask = nil

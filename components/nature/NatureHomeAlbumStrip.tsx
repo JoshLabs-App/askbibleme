@@ -12,7 +12,7 @@ import { isShellMusicOnWeb, resolveCurrentMusicAlbumWeb, startHomeAlbumPlaybackW
 import { musicAlbumShortLabelEn } from "@/lib/music/music-album-catalog-ui";
 import { toZhTwText } from "@/lib/i18n/zh-tw-text";
 
-const ALBUMS = ["安静", "下午茶"];
+const ALBUMS = ["安静", "下午茶", "专注", "睡眠"];
 type Props = {
   goldenVersePlaying: boolean;
   goldenVerseAudible?: boolean;

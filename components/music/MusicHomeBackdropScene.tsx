@@ -263,7 +263,17 @@ type Props = {
   decorActive?: boolean;
 };
 
-/** 安静与下午茶不需要额外全屏背景插画 */
-export function MusicHomeBackdropScene(_props: Props) {
+/** 对齐 iOS backdrop：专注行星、睡眠全屏星野 + 流星 */
+export function MusicHomeBackdropScene({
+  album,
+  decorVisible = true,
+  decorActive = false,
+}: Props) {
+  if (album === "专注" || album === "专注工作") {
+    return <WorkBackdropPlanets visible={decorVisible} active={decorActive} />;
+  }
+  if (album === "睡眠") {
+    return <SleepBackdropSky visible={decorVisible} active={decorActive} />;
+  }
   return null;
 }

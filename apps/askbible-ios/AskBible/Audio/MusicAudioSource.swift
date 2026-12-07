@@ -55,7 +55,7 @@ enum MusicRepeatMode: String {
     case off, one, all
 }
 
-/// 专辑规则。仅保留「安静」「下午茶」，统一整专辑洗牌轮播。
+/// 专辑规则。保留「安静」「下午茶」「专注」「睡眠」，全端统一整专辑洗牌轮播（不默认单曲重复）。
 enum MusicAlbumRules {
     static func defaultRepeatMode(_ album: String) -> MusicRepeatMode? {
         .all
@@ -69,11 +69,13 @@ enum MusicAlbumRules {
         nil
     }
 
-    /// 别名归一：安静/放松 → 安静，下午茶/快乐/休闲 → 下午茶；其余回落默认「安静」
+    /// 别名归一：安静/放松 → 安静，下午茶/快乐/休闲 → 下午茶，专注/专注工作/工作 → 专注，睡眠 → 睡眠；其余回落默认「安静」
     static func normalize(_ raw: String) -> String {
         let s = raw.trimmingCharacters(in: .whitespaces)
         if s.isEmpty || s == "安静" || s == "放松" { return "安静" }
         if s == "下午茶" || s == "快乐" || s == "休闲" { return "下午茶" }
+        if s == "专注" || s == "专注工作" || s == "工作" { return "专注" }
+        if s == "睡眠" { return "睡眠" }
         return MusicCatalog.defaultAlbum
     }
 
@@ -82,6 +84,8 @@ enum MusicAlbumRules {
         switch album {
         case "安静": return SiteCopy.t("native.albumCalm", locale)
         case "下午茶": return SiteCopy.t("native.albumAfternoon", locale)
+        case "专注", "专注工作": return SiteCopy.t("native.albumWork", locale)
+        case "睡眠": return SiteCopy.t("native.albumSleep", locale)
         default: return album
         }
     }

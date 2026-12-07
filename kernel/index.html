@@ -86,7 +86,7 @@
             if (p === "/panorama" && !location.search && !localStorage.getItem("askbible-read-last-v1") && (!lc || /zh-CN/.test(lc))) {
               var f = document.createElement("iframe");
               f.id = "ab-kd-early"; f.title = "看到 · 3D 圣经地图"; f.allow = "fullscreen; autoplay";
-              f.src = "https://kd.askbible.me/?book=gen&ch=1&embed=1&ref=askbible-panorama&lang=zh-CN&hud=0&seamless=1&tab=journey&bottomOffset=68";
+              f.src = "https://kd.askbible.me/?book=gen&ch=1&embed=1&ref=askbible-panorama&lang=zh-CN&hud=0&seamless=1&tab=read&bottomOffset=68";
               f.setAttribute("style", "position:fixed;inset:0;width:100%;height:100dvh;border:0;z-index:10;background:#1C1410");
               f.onload = function () { f.setAttribute("data-frame-loaded", "1"); };
               // 地图舞台挂上后「看到」会发 kandao:stage-tone：以它为就绪信号，外壳再开始下载 / 执行（D-304）

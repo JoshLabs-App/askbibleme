@@ -15,7 +15,7 @@ function resolveInitialTarget(): {
     const sp = new URLSearchParams(window.location.search);
     const view = sp.get("view");
     if (view === "story" || view === "panorama") {
-      return { bookId: "GEN", chapter: 1, defaultTab: "journey", shouldRedirectStory: true };
+      return { bookId: "GEN", chapter: 1, defaultTab: "read", shouldRedirectStory: true };
     }
     const qBook = sp.get("book");
     const qCh = Number(sp.get("ch") || "1");
@@ -30,9 +30,9 @@ function resolveInitialTarget(): {
   }
   const last = readLastReadPosition();
   if (last) {
-    return { bookId: last.bookId, chapter: last.chapter, defaultTab: "journey", shouldRedirectStory: false };
+    return { bookId: last.bookId, chapter: last.chapter, defaultTab: "read", shouldRedirectStory: false };
   }
-  return { bookId: "GEN", chapter: 1, defaultTab: "journey", shouldRedirectStory: false };
+  return { bookId: "GEN", chapter: 1, defaultTab: "read", shouldRedirectStory: false };
 }
 
 /**

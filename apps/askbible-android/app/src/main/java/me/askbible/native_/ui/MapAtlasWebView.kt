@@ -118,7 +118,7 @@ internal fun buildKandaoSeamlessUrl(
     val normBook = bookUsfm.trim().uppercase().ifEmpty { "GEN" }
     val safeCh = maxOf(1, chapter)
     val targetBook = USFM_TO_KANDAO_ID[normBook] ?: normBook
-    val sceneId = if (initialTab == "journey") null else CHAPTER_SCENES[normBook]?.get(safeCh)
+    val sceneId = if (normBook == "GEN" && safeCh == 1) null else CHAPTER_SCENES[normBook]?.get(safeCh)
     return Uri.Builder()
         .scheme("https")
         .authority(KANDAO_HOST)
@@ -285,7 +285,7 @@ fun MapAtlasWebView(
             locale = locale,
             topOffsetDp = topSafeDp,
             bottomOffsetDp = bottomClearanceDp,
-            initialTab = if (shellPlaying) "read" else "journey",
+            initialTab = "read",
         )
     }
 

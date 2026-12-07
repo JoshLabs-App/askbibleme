@@ -193,7 +193,7 @@ export const KandaoMapStage = memo(function KandaoMapStage({
     let url = resolved.embedUrl;
     if (hideTopControls) url += "&hud=0";
     if (seamlessRead) {
-      url = url.replace("&audio=muted", "") + `&seamless=1&tab=${initialMountTab}`;
+      url = url.replace("&audio=muted", "").replace("&scene=creation", "") + `&seamless=1&tab=${initialMountTab}`;
       if (embedBottomOffset > 0) {
         url += `&bottomOffset=${embedBottomOffset}`;
       }

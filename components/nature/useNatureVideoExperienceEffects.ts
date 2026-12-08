@@ -26,7 +26,6 @@ import { isPrefetchableNatureVideoSrc } from "@/lib/nature/is-prefetchable-natur
 import { isIosLikeUserAgent } from "@/lib/dom/ios";
 import type { useNatureMediaPolicy } from "@/hooks/useNatureMediaPolicy";
 import {
-  HOME_CHROME_AUTO_HIDE_MS,
   NATURE_SCENE_DWELL_MS,
   NATURE_VERSE_FIT_COMPRESS_MIN,
 } from "@/components/nature/nature-video-experience-constants";
@@ -269,33 +268,15 @@ export function useNatureHomeRootThemeLock(): void {
   }, []);
 }
 
-/** 首页闲置收起计时 + 按键算一次操作（从 NatureVideoExperience 原样搬出） */
+/** 首页点非空白按键时唤回手动收起的界面（不再自动隐藏底部栏） */
 export function useNatureHomeChromeIdle({
-  homeChromeHidden,
-  sceneToolsOpen,
-  albumOptionsOpen,
-  homeIdleEpoch,
   setHomeChromeHidden,
-  setHomeIdleEpoch,
 }: {
-  homeChromeHidden: boolean;
-  sceneToolsOpen: boolean;
-  albumOptionsOpen: boolean;
-  homeIdleEpoch: number;
   setHomeChromeHidden: Dispatch<SetStateAction<boolean>>;
-  setHomeIdleEpoch: Dispatch<SetStateAction<number>>;
 }): void {
-  /** 闲置 7 秒：先收设置簇（NatureHomeBottomBand 自己计时），再过 7 秒收起整层界面；任何一次操作都重新计时 */
-  useEffect(() => {
-    if (homeChromeHidden || sceneToolsOpen || albumOptionsOpen) return;
-    const id = window.setTimeout(() => setHomeChromeHidden(true), HOME_CHROME_AUTO_HIDE_MS);
-    return () => window.clearTimeout(id);
-  }, [homeChromeHidden, sceneToolsOpen, albumOptionsOpen, homeIdleEpoch]);
-
-  /** 点到任何按键都算一次操作：重新计时，收起状态下顺便叫回界面（空白处由 onNatureVideoBlankClick 处理） */
+  /** 收起状态下点到任何非空白按键时顺便叫回界面（空白处由 onNatureVideoBlankClick 处理） */
   useEffect(() => {
     const onPointerDown = (e: PointerEvent) => {
-      setHomeIdleEpoch((n) => n + 1);
       const el = e.target instanceof Element ? e.target : null;
       if (el?.closest("button, a, [role='button'], input") && !el.closest("[data-nature-blank]")) setHomeChromeHidden(false);
     };

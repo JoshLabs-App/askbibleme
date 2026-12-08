@@ -131,7 +131,6 @@ export function createNatureBackdropGestureHandlers({
   dragged,
   sceneToolsOpen,
   setHomeChromeHidden,
-  setHomeIdleEpoch,
   sceneEntries,
   activeVideoId,
   selectScene,
@@ -143,7 +142,6 @@ export function createNatureBackdropGestureHandlers({
   dragged: { current: boolean };
   sceneToolsOpen: boolean;
   setHomeChromeHidden: (v: boolean) => void;
-  setHomeIdleEpoch: (fn: (n: number) => number) => void;
   sceneEntries: readonly { id: string }[];
   activeVideoId: string;
   selectScene: (id: string) => void;
@@ -165,7 +163,7 @@ export function createNatureBackdropGestureHandlers({
       const dx = e.clientX - start.x, dy = e.clientY - start.y;
       if (Math.max(Math.abs(dx), Math.abs(dy)) < 50) return;
       dragged.current = true;
-      setHomeChromeHidden(false); setHomeIdleEpoch(n => n + 1);
+      setHomeChromeHidden(false);
       if (Math.abs(dx) > Math.abs(dy) * 1.5 && sceneEntries.length) {
         const index = Math.max(0, sceneEntries.findIndex(v => v.id === activeVideoId));
         selectScene(sceneEntries[(index + (dx < 0 ? 1 : -1) + sceneEntries.length) % sceneEntries.length].id);

@@ -157,18 +157,21 @@ struct HomeView: View {
             .onChange(of: landscape, initial: true) { _, isLandscape in
                 landscapeMode = isLandscape
                 onLandscape(isLandscape)
-                // 一转横屏就只留画面与经文
+                // 一转横屏就只留画面与经文；转回竖屏自动恢复底栏
                 if isLandscape && !toolsOpen && !albumsOpen {
                     withAnimation(.easeInOut(duration: 0.3)) { chromeVisible = false }
                     onChromeHidden(true)
+                } else if !isLandscape && !toolsOpen {
+                    withAnimation(.easeInOut(duration: 0.3)) { chromeVisible = true }
+                    onChromeHidden(false)
                 }
                 idleEpoch += 1
             }
         }
         .task(id: idleEpoch) {
-            guard !toolsOpen, !albumsOpen else { return }
-            try? await Task.sleep(nanoseconds: landscapeMode ? 3_000_000_000 : 7_000_000_000)
-            guard !Task.isCancelled, !toolsOpen, !albumsOpen else { return }
+            guard landscapeMode, !toolsOpen, !albumsOpen else { return }
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            guard !Task.isCancelled, landscapeMode, !toolsOpen, !albumsOpen else { return }
             withAnimation(.easeInOut(duration: 0.6)) { chromeVisible = false }
             onChromeHidden(true)
         }

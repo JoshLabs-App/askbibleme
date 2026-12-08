@@ -38,6 +38,3 @@ export function isNatureVideoFullyLoaded(v: HTMLVideoElement): boolean {
 export const SLOW_INTRO_HINT_DELAY_MS = INTRO_REVEAL_MIN_DELAY_MS + 2500;
 /** 播放中 rebuffer 稍候再提示，避免闪一下 */
 export const PLAYBACK_WAIT_HINT_DELAY_MS = 2800;
-
-/** 首页闲置收起（D-28）：设置簇收起后再等这么久，底栏藏起、常用键压淡（iOS toolsAutoCloseNs 同值） */
-export const HOME_CHROME_AUTO_HIDE_MS = 7000;

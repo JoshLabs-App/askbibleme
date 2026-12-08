@@ -64,12 +64,13 @@ fun HomeScreen(
     fun touch() { idleEpoch++; onChromeHidden(false) }
     fun openTools() { albumsOpen = false; toolsOpen = true; touch() }
     LaunchedEffect(toolsOpen, albumsOpen, idleEpoch, immersiveLandscape) {
-        if (toolsOpen || albumsOpen) return@LaunchedEffect
-        delay(if (immersiveLandscape) 3000 else 7000); onChromeHidden(true)
+        if (!immersiveLandscape || toolsOpen || albumsOpen) return@LaunchedEffect
+        delay(3000); onChromeHidden(true)
     }
-    // 一转横屏就只留画面与经文，轻点画面再叫回控件
+    // 一转横屏就只留画面与经文，轻点画面再叫回控件；转回竖屏自动恢复底栏
     LaunchedEffect(immersiveLandscape) {
         if (immersiveLandscape && !toolsOpen && !albumsOpen) onChromeHidden(true)
+        else if (!immersiveLandscape && !toolsOpen) onChromeHidden(false)
     }
     BackHandler(albumsOpen) { albumsOpen = false; touch() }
     val density = LocalDensity.current

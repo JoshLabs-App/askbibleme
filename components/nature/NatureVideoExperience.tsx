@@ -129,10 +129,8 @@ export function NatureVideoExperience({ initial, settingsRevision, shellRoot = "
   /** 当前缩放的同步副本：适配时要用它把量到的尺寸除回「没缩之前」 */
   const natureVerseFitCompressRef = useRef(1);
   const [verseTightLineClamp, setVerseTightLineClamp] = useState(false);
-  /** 闲置收起（D-28，照 iOS HomeView）：底栏藏起、齿轮和三个常用键压淡；点空白处切换 */
+  /** 手动点击空白处切换收起/唤回（不再自动隐藏底部栏） */
   const [homeChromeHidden, setHomeChromeHidden] = useState(false);
-  /** 每次操作 +1，重新计闲置的 7 秒 */
-  const [homeIdleEpoch, setHomeIdleEpoch] = useState(0);
 
   useScreenWakeLock(true);
   const activeVerseKey = verseKeys?.[activeIndex] ?? null;
@@ -555,21 +553,15 @@ export function NatureVideoExperience({ initial, settingsRevision, shellRoot = "
   }, []);
 
 
-  /** 与 iOS 一致（D-28）：点主画面空白处，收起的界面叫回来；已显示时再点就立即收起。 */
+  /** 点主画面空白处，收起的界面叫回来；已显示时再点就立即收起（不再自动隐藏）。 */
   const onNatureVideoBlankClick = useCallback(() => {
     if (dragged.current) { dragged.current = false; return; }
     setSceneToolsOpen(false);
     setHomeChromeHidden((hidden) => !hidden);
-    setHomeIdleEpoch((n) => n + 1);
   }, []);
 
   useNatureHomeChromeIdle({
-    homeChromeHidden,
-    sceneToolsOpen,
-    albumOptionsOpen,
-    homeIdleEpoch,
     setHomeChromeHidden,
-    setHomeIdleEpoch,
   });
 
   const verseTextZoom = natureHomeTextScaleAtStep(textScaleStepIndex);
@@ -635,7 +627,6 @@ export function NatureVideoExperience({ initial, settingsRevision, shellRoot = "
     dragged,
     sceneToolsOpen,
     setHomeChromeHidden,
-    setHomeIdleEpoch,
     sceneEntries,
     activeVideoId,
     selectScene,

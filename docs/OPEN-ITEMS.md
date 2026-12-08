@@ -5,6 +5,11 @@
 
 ## 待决
 
+### O-64 iPad 宽屏读经 + 伴读对照怎么排（2026-12-08）
+- 现状：iPad 已放开横竖屏（提交 4c1677f6）。工作区里有一套未提交的「电脑宽屏读经器」（`components/bible/ReadWide*.tsx`、`surfaces/04c-wide-apple-books-reader.css`，作者未记录，最后改动 2026-12-07 23:10），右侧伴读栏常驻要求宽度 ≥1280；iPad 13 寸横屏 1366 刚好够，竖屏 1024 只有抽屉。
+- 影响：iPad 竖屏和 11 寸横屏（1194）看不到常驻伴读栏，没法边读经文边对照伴读。
+- 需要 Josh 决定：A 经文 + 右侧伴读常驻、点节联动（推荐）／B 对开书本／C 三栏。选定后在那套宽屏读经器上改阈值和联动，不另写一套；先确认那套未提交代码归属，避免覆盖。
+
 ### O-63 AskBible 地图与 SeeBible App 读经页是同一个页面，要不要拆（2026-12-06）
 - 现状：AskBible 地图调用的是 kd.askbible.me 的 `SeamlessAtlasView`，与 SeeBible App 读经页同一份代码；靠网址参数 `embed=1&seamless=1&hud=0` 和 `askbible:*` 消息切换成「被 AskBible 调用」模式。本轮改的 `useShellPlayer` 只在收到 AskBible 的消息时生效，SeeBible App 自己不会发这条消息，所以不受影响。
 - 影响：以后给 AskBible 改地图，如果没走 embed 开关，会连带改到 SeeBible App 的读经页。

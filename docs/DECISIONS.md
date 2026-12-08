@@ -7,6 +7,12 @@
 
 ## 决定
 
+### D-327 宽屏读经：伴读是独立一栏，可拖宽，内容全部展开（2026-12-08）
+
+- **决定了什么**（JOSHUA 2026-12-08）：凡宽屏（≥1024，iPad 横竖屏、电脑网页通用）读经页，右侧伴读是与经文并排的独立一栏，默认打开；左边线可左右拖动调宽（300 ~ 屏宽 62%，经文栏至少留 420），松手记住，双击恢复默认。栏内各模块（发现 / 讲解 / 查到提问 / 听到讲道）直接全部展开，不先露一部分再点「展开更多」；查到完整讲义、听到讲道在栏内就地打开。作废当天上午做的「展开讲义时自动拉宽到半屏」。
+- **为什么**：大屏空间够，边读经文边对照伴读是主要用法；先折叠再点开是手机思路。栏宽由人决定，不由程序猜。
+- **日期**：2026-12-08
+
 ### D-299 五款圣经应用统一通行证、一处登录全矩阵互通与共享读经计划（2026-12-04）
 
 - **决定了什么**（JOSHUA 2026-12-04 拍板）：① **账号全量合一**：AskBible、看到（`kd.askbible.me`）、查到（`cd.askbible.me`）、听到（`td.askbible.me`）、诗歌 TovCore（`tovcore.com`）五款应用共用 `askbible-sync` 统一邮箱通行证（听到 7 人、诗歌 8 人按邮箱无损并入 `askbible-sync` 用户库至 39 人；`tingdao-sync` 与 `tovcore-sync` 通过 Service Binding 委托认证并按邮箱绑定原本地用户 ID，零历史进度丢失）。② **三层无感同登同退**：网页 `*.askbible.me` 共享根域 `Domain=.askbible.me` HttpOnly Cookie（`GET /v1/auth/sso`）秒通；跨域名 `tovcore.com` 与系列软件互跳附 60 秒单次即焚票据（`#sso=` + `/v1/auth/sso/authorize`）；五款 iOS 应用启用同团队（`AJ2998VZH6`）共享钥匙串 `$(AppIdentifierPrefix)me.askbible.shared`（随下一版 iOS 审核生效）。③ **共用同一套读经计划**：`askbible-sync` 新增权威计划摘要 `GET /v1/sync/reading/summary` 与单章打卡 `POST /v1/sync/reading/complete-chapter`；AskBible 与「看到」读完/听完双向自动打卡，查到与听到首页同步展示今日读经计划与一键跳读，不自动勾已读。

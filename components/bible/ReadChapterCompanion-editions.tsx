@@ -31,6 +31,8 @@ type Props = {
   bookId: string;
   chapter: number;
   defaultExpanded?: boolean;
+  /** 宽屏伴读栏：始终全文展开，不显示「展开 / 收起」 */
+  fullyExpanded?: boolean;
 };
 
 /** 伴读轻模块内的「发现 / 讲解」卡片：与「查到 / 听到 / 看到」统一卡片外形与展开交互 */
@@ -39,9 +41,11 @@ export function CompanionEditionCard({
   bookId,
   chapter,
   defaultExpanded = false,
+  fullyExpanded = false,
 }: Props) {
   const { t, locale } = useLocale();
-  const [expanded, setExpanded] = useState(defaultExpanded);
+  const [expandedState, setExpanded] = useState(defaultExpanded);
+  const expanded = fullyExpanded || expandedState;
 
   const isGuide = side === "guide";
   const roleId =
@@ -105,17 +109,19 @@ export function CompanionEditionCard({
           isActive
         />
       </div>
-      <div className="read-companion-card-foot">
-        <button
-          type="button"
-          className="read-companion-expand-btn"
-          aria-expanded={expanded}
-          onClick={() => setExpanded((prev) => !prev)}
-        >
-          <span>{toggleLabel}</span>
-          <SfChevronVerticalIcon up={expanded} />
-        </button>
-      </div>
+      {fullyExpanded ? null : (
+        <div className="read-companion-card-foot">
+          <button
+            type="button"
+            className="read-companion-expand-btn"
+            aria-expanded={expanded}
+            onClick={() => setExpanded((prev) => !prev)}
+          >
+            <span>{toggleLabel}</span>
+            <SfChevronVerticalIcon up={expanded} />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -197,15 +197,54 @@ html.dark .read-wide-sidebar {
 }
 
 /* 右侧伴读栏：整个宽屏区间（≥1024，含 iPad 横竖屏）都与经文并排，宽度与 ReadWideQuickPanels 的 rightSidebarWidthPx 同算法 */
+/* 伴读栏：独立一栏，左边线可拖宽（--read-wide-right-width 由 ReadWideQuickPanels / ReadWideSidebarResizer 写入） */
 .read-wide-sidebar--right {
-  width: clamp(320px, 34vw, 400px);
+  position: relative;
+  width: var(--read-wide-right-width, clamp(320px, 34vw, 400px));
   border-left: 1px solid var(--ab-hairline);
-  transition: width 200ms var(--ab-ease);
 }
 
-/* 右栏里展开查到讲义 / 听到讲道时自动拉宽到约半屏，与 rightSidebarWidthPx(expanded) 同算法 */
-.read-wide-sidebar--right.read-wide-sidebar--right-expanded {
-  width: clamp(420px, 50vw, 680px);
+.read-wide-sidebar-resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -7px;
+  z-index: 3;
+  width: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.read-wide-sidebar-resizer-grip {
+  width: 4px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--ab-hairline);
+  transition:
+    background-color var(--ab-dur-fade) var(--ab-ease),
+    height var(--ab-dur-fade) var(--ab-ease);
+}
+
+.read-wide-sidebar-resizer:hover .read-wide-sidebar-resizer-grip,
+.read-wide-sidebar-resizer:focus-visible .read-wide-sidebar-resizer-grip,
+html[data-read-wide-resizing="1"] .read-wide-sidebar-resizer-grip {
+  height: 72px;
+  background: var(--ab-ink-muted);
+}
+
+html[data-read-wide-resizing="1"],
+html[data-read-wide-resizing="1"] * {
+  cursor: col-resize;
+  user-select: none;
+}
+
+/* 拖动时讲义 iframe 不吃指针事件，避免拖过 iframe 时断手 */
+html[data-read-wide-resizing="1"] iframe {
+  pointer-events: none;
 }
 
 /* 1024px - 1279px：侧栏作为滑出抽屉浮层，不挤压正文黄金宽度 */

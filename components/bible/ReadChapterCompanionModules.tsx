@@ -18,7 +18,6 @@ import {
 } from "@/lib/read/companion-modules-prefs";
 import { CompanionEditionCard } from "@/components/bible/ReadChapterCompanion-editions";
 import { CompanionSheetPanel } from "@/components/bible/ReadChapterCompanionSheet";
-import { useReadWideShellOptional } from "@/components/bible/ReadWideQuickPanels";
 import {
   type Props,
   getCompanionModuleItems,
@@ -290,6 +289,8 @@ export function ReadChapterCompanionModules({ bookId, chapter, mode = "inline" }
     });
   };
 
+  /** 宽屏伴读栏：所有模块内容直接全部展开，不先只露一部分 */
+  const fullView = mode === "sidebar";
   const cd = prefs.chadao ? entry?.cd : undefined;
   const td = prefs.tingdao ? entry?.td : undefined;
 
@@ -313,14 +314,6 @@ export function ReadChapterCompanionModules({ bookId, chapter, mode = "inline" }
       }}
     />
   ) : null;
-
-  // 栏内展开讲义 / 讲道时，宽屏右栏自动拉宽；收起或离开时恢复
-  const setRightPanelExpanded = useReadWideShellOptional()?.setRightPanelExpanded;
-  useEffect(() => {
-    if (!setRightPanelExpanded) return;
-    setRightPanelExpanded(sheetInline);
-    return () => setRightPanelExpanded(false);
-  }, [sheetInline, setRightPanelExpanded]);
 
   // 栏内展开讲义时回到栏顶，讲义从头看
   useEffect(() => {
@@ -419,7 +412,7 @@ export function ReadChapterCompanionModules({ bookId, chapter, mode = "inline" }
           side="guide"
           bookId={bookId}
           chapter={chapter}
-          defaultExpanded={mode === "sidebar"}
+          fullyExpanded={fullView}
         />
       ) : null}
 
@@ -428,7 +421,7 @@ export function ReadChapterCompanionModules({ bookId, chapter, mode = "inline" }
           side="info"
           bookId={bookId}
           chapter={chapter}
-          defaultExpanded={mode === "sidebar"}
+          fullyExpanded={fullView}
         />
       ) : null}
 
@@ -442,11 +435,11 @@ export function ReadChapterCompanionModules({ bookId, chapter, mode = "inline" }
           />
           {cd.t ? <p className="read-companion-card-theme">{zhText(cd.t)}</p> : null}
           <ol className="read-companion-questions">
-            {(chadaoExpanded ? cd.qs : cd.qs.slice(0, CHADAO_PREVIEW)).map((q, idx) => (
+            {(chadaoExpanded || fullView ? cd.qs : cd.qs.slice(0, CHADAO_PREVIEW)).map((q, idx) => (
               <li key={idx}>{zhText(q)}</li>
             ))}
           </ol>
-          {cd.qs.length > CHADAO_PREVIEW ? (
+          {!fullView && cd.qs.length > CHADAO_PREVIEW ? (
             <div className="read-companion-card-foot">
               <button
                 type="button"
@@ -495,7 +488,7 @@ export function ReadChapterCompanionModules({ bookId, chapter, mode = "inline" }
           {td && td.ls.length > 0 ? (
             <>
               <div className="read-companion-sermon-list">
-                {(sermonsExpanded ? td.ls : td.ls.slice(0, SERMON_PREVIEW)).map((lesson) => {
+                {(sermonsExpanded || fullView ? td.ls : td.ls.slice(0, SERMON_PREVIEW)).map((lesson) => {
                   const isCurrent = Boolean(effectiveSrc && shellPlaybackUrlsEqual(effectiveSrc, lesson.u));
                   const isPlayingNow = isCurrent && playing;
                   const enQuery = lesson.b === "英文原声" ? "&en=1" : "";
@@ -576,6 +569,7 @@ export function ReadChapterCompanionModules({ bookId, chapter, mode = "inline" }
               </div>
               {td.ls.length > SERMON_PREVIEW ? (
                 <div className="read-companion-card-foot">
+                  {fullView ? null : (
                   <button
                     type="button"
                     className="read-companion-expand-btn"
@@ -593,7 +587,8 @@ export function ReadChapterCompanionModules({ bookId, chapter, mode = "inline" }
                     </span>
                     <SfChevronVerticalIcon up={sermonsExpanded} />
                   </button>
-                  {sermonsExpanded && td.total > td.ls.length && td.bk ? (
+                  )}
+                  {(sermonsExpanded || fullView) && td.total > td.ls.length && td.bk ? (
                     <button
                       type="button"
                       className="read-companion-foot-link read-companion-foot-btn"

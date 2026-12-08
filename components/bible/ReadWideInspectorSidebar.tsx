@@ -5,6 +5,7 @@ import { ReadChapterXrefContent } from "@/components/bible/ReadChapterVerseXrefS
 import { ReadFavoritesClient } from "@/components/bible/ReadFavoritesClient";
 import { ReadScriptureSearchClient } from "@/components/bible/ReadScriptureSearchClient";
 import { useReadWideShell } from "@/components/bible/ReadWideQuickPanels";
+import { ReadWideSidebarResizer } from "@/components/bible/ReadWideSidebarResizer";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import type { ScriptureVerseXrefs } from "@/lib/bible/scripture-xref-types";
 
@@ -45,7 +46,6 @@ export function ReadWideInspectorSidebar({
     xrefVerse,
     openRightPanel,
     closeRightPanel,
-    rightPanelExpanded,
   } = useReadWideShell();
 
   if (!rightPanel) return null;
@@ -83,13 +83,18 @@ export function ReadWideInspectorSidebar({
       />
       <aside
         id="read-wide-inspector-sidebar"
-        className={
-          rightPanel === "companion" && rightPanelExpanded
-            ? "read-wide-sidebar read-wide-sidebar--right read-wide-sidebar--right-expanded"
-            : "read-wide-sidebar read-wide-sidebar--right"
-        }
+        className="read-wide-sidebar read-wide-sidebar--right"
         aria-label={panelTitle}
       >
+        <ReadWideSidebarResizer
+          label={
+            locale === "en"
+              ? "Drag to resize the companion column"
+              : locale === "zh-TW"
+                ? "左右拖動調整伴讀欄寬度"
+                : "左右拖动调整伴读栏宽度"
+          }
+        />
         <header className="read-wide-sidebar-header">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             {rightPanel !== "companion" ? (

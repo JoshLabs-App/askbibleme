@@ -244,6 +244,10 @@ async function main() {
   };
 
   // 1. Write synchronous shell bootstrap for kernel
+  writeJsonIfChanged(path.join(cwd, "kernel", "src", "generated", "bootstrap-brand.json"), {
+    brandColors,
+    logoBackground,
+  });
   writeJsonIfChanged(path.join(cwd, "kernel", "src", "generated", "bootstrap-shell.json"), bootstrapShell);
   // 曲库只有音乐页用，单独成文件，不进开场外壳代码（D-304）
   writeJsonIfChanged(path.join(cwd, "kernel", "src", "generated", "bootstrap-music.json"), { musicStore });

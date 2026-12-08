@@ -21,10 +21,10 @@ import {
   type AskbibleWebUser,
 } from "@/lib/askbible-web-auth-client";
 import { callNativeBridgeMethod, isNativeAppShellRuntime } from "@/lib/auth/native-shell-auth";
-import {
-  discardMemberReadingOwnerArchiveWeb,
-  handleMemberReadingAuthChangeWeb,
-} from "@/lib/member-reading-sync/client/run-member-reading-sync-web";
+
+async function loadSyncClient() {
+  return import("@/lib/member-reading-sync/client/run-member-reading-sync-web");
+}
 
 type AskbibleAppUser = {
   id: string;
@@ -136,12 +136,36 @@ export function AskbibleUserProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let mounted = true;
     const initial = readStoredAskbibleWebSession();
-    handleMemberReadingAuthChangeWeb(initial?.user.id ?? null, true);
+    const runAuthInit = (userId: string | null) => {
+      void loadSyncClient()
+        .then((mod) => mod.handleMemberReadingAuthChangeWeb(userId, true))
+        .catch(() => {});
+    };
+    if (initial?.user.id) {
+      runAuthInit(initial.user.id);
+    } else if (typeof window !== "undefined") {
+      // 未登录访客不在首屏同步拉入整套会员同步引擎，待浏览器空闲再校验本地游客档
+      const win = window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      };
+      if (typeof win.requestIdleCallback === "function") {
+        win.requestIdleCallback(() => {
+          if (mounted) runAuthInit(null);
+        }, { timeout: 1500 });
+      } else {
+        window.setTimeout(() => {
+          if (mounted) runAuthInit(null);
+        }, 800);
+      }
+    }
 
     const unsubscribe = subscribeAskbibleWebAuth((event, session) => {
       refreshGeneration.current += 1;
       authGeneration.current += 1;
-      handleMemberReadingAuthChangeWeb(session?.user.id ?? null, false);
+      void loadSyncClient()
+        .then((mod) => mod.handleMemberReadingAuthChangeWeb(session?.user.id ?? null, false))
+        .catch(() => {});
       if (event === "SIGNED_OUT") {
         setUser(null);
         setIsAdmin(false);
@@ -207,7 +231,10 @@ export function AskbibleUserProvider({ children }: { children: ReactNode }) {
     const targetUserId = user?.id;
     const result = await deleteAskbibleWebAccount();
     if (result.ok) {
-      if (targetUserId) discardMemberReadingOwnerArchiveWeb(targetUserId);
+      if (targetUserId) {
+        const mod = await loadSyncClient().catch(() => null);
+        mod?.discardMemberReadingOwnerArchiveWeb(targetUserId);
+      }
       if (isNativeAppShellRuntime()) {
         await callNativeBridgeMethod("auth.signOut");
       }

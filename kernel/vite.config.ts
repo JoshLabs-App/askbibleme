@@ -176,6 +176,41 @@ function routePreloadPlugin(): Plugin {
   };
 }
 
+/**
+ * 构建期裁剪线上内核永不使用的后台/模板文案（admin / shellTemplatePage），
+ * 以及 app/globals.css 中的管理后台独立样式块，不修改仓库源文件。
+ */
+function stripKernelUnusedAssetsPlugin(): Plugin {
+  return {
+    name: "askbible-strip-kernel-unused",
+    apply: "build",
+    enforce: "pre",
+    transform(code, id) {
+      const cleanId = id.split("?")[0].replaceAll("\\", "/");
+      if (cleanId.endsWith("/locales/zh-CN.json") || cleanId.endsWith("/locales/en.json")) {
+        try {
+          const obj = JSON.parse(code) as Record<string, unknown>;
+          if ("admin" in obj || "shellTemplatePage" in obj) {
+            delete obj.admin;
+            delete obj.shellTemplatePage;
+            return { code: JSON.stringify(obj), map: null };
+          }
+        } catch {
+          // Non-JSON or already transformed module: leave untouched
+        }
+      }
+      if (cleanId.endsWith("/app/globals.css")) {
+        const stripped = code
+          .replace(/\[data-admin-shell="light"\]\s*\{[^}]*\}/g, "")
+          .replace(/\s*--brand-admin-[a-z-]+:\s*[^;]+;/g, "")
+          .replace(/\[data-admin-shell\]\s+pre,\s*/g, "");
+        if (stripped !== code) return { code: stripped, map: null };
+      }
+      return null;
+    },
+  };
+}
+
 export default defineConfig({
   base: "/",
   define: {
@@ -184,7 +219,7 @@ export default defineConfig({
     "process.env.NODE_ENV": JSON.stringify(process.env.NODE_ENV || "production"),
     "process.env.NEXT_PUBLIC_APP_BUILD_ID": JSON.stringify(process.env.NEXT_PUBLIC_APP_BUILD_ID || shortVersion),
   },
-  plugins: [react(), repoPublicFallbackPlugin(), routePreloadPlugin(), packManifestPlugin("dist-pack", buildHash)],
+  plugins: [react(), repoPublicFallbackPlugin(), stripKernelUnusedAssetsPlugin(), routePreloadPlugin(), packManifestPlugin("dist-pack", buildHash)],
   resolve: {
     dedupe: ["react", "react-dom"],
     alias: [

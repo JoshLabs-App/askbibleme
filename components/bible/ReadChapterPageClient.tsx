@@ -26,6 +26,7 @@ import {
 import {
   loadReadChapterClient,
   loadReadChapterXrefsClient,
+  peekReadChapterClientSync,
   type ReadChapterClientData,
 } from "@/lib/read/read-chapter-client";
 import { resolveReadChapterPrimaryTranslationId } from "@/lib/read/read-bible-translation-prefs";
@@ -72,8 +73,20 @@ function ReadChapterPageBody({ bookId, chapter }: Props) {
   const loadKey = `${primaryTranslationId ?? ""}|${contrastKey}|${bookId}|${chapter}|${locale}`;
   const xrefKey = `${bookId}|${chapter}`;
 
+  const syncHit = useMemo(() => {
+    if (!primaryTranslationId) return null;
+    const data = peekReadChapterClientSync({
+      index,
+      primaryTranslationId,
+      contrastTranslationIds: contrastKey ? contrastKey.split(",") : [],
+      bookId,
+      chapter,
+    });
+    return data ? { status: "ready" as const, key: loadKey, data } : null;
+  }, [primaryTranslationId, contrastKey, index, bookId, chapter, loadKey]);
+
   useEffect(() => {
-    if (!primaryTranslationId) return;
+    if (!primaryTranslationId || syncHit) return;
     let cancelled = false;
     void (async () => {
       const data = await loadReadChapterClient({
@@ -90,7 +103,7 @@ function ReadChapterPageBody({ bookId, chapter }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [primaryTranslationId, contrastKey, index, bookId, chapter, locale, loadKey]);
+  }, [primaryTranslationId, contrastKey, index, bookId, chapter, locale, loadKey, syncHit]);
 
   /** 交叉引用是辅助内容，不能让慢响应阻塞经文正文。 */
   useEffect(() => {
@@ -113,9 +126,9 @@ function ReadChapterPageBody({ bookId, chapter }: Props) {
   const initialSearchQuery = parseScriptureSearchQueryParam(searchParams.get("q") ?? undefined);
   const { prev, next } = resolveReadChapterNeighbors(bookId, chapter);
 
-  /** 切章 / 切译本后，旧数据（key 对不上）不当作新章渲染，避免闪一下上一章的经文。 */
-  const loaded = state.status === "ready" && state.key === loadKey ? state : null;
-  const missing = state.status === "missing" && state.key === loadKey;
+  /** 切章 / 切译本后，优先用同步缓存命中，否则旧数据不当作新章渲染。 */
+  const loaded = syncHit ?? (state.status === "ready" && state.key === loadKey ? state : null);
+  const missing = !loaded && state.status === "missing" && state.key === loadKey;
 
   return (
     <ScriptureChrome parchmentColumnClassName="read-bible-parchment-column--read-chapter">

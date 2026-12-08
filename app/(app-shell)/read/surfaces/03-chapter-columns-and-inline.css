@@ -326,6 +326,8 @@
   font-weight: 500;
   line-height: 1.8;
   letter-spacing: 0.012em;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 260px;
 }
 
 /* 2026-12-05 美化：经文正文用书卷宋体（系统自带，零下载）；节号见 .read-chapter-verse-inline-num */

@@ -107,11 +107,12 @@ export function applyThemeToDocument(mode: ThemeMode): "light" | "dark" {
     const isDark = resolved === "dark";
     document.documentElement.classList.toggle("dark", isDark);
     document.documentElement.style.colorScheme = resolved;
+    const themeBg = getComputedStyle(document.documentElement).getPropertyValue("--ab-bg").trim();
     const metas = document.querySelectorAll('meta[name="theme-color"]');
     for (let i = 0; i < metas.length; i++) {
       const cur = metas[i].getAttribute("content") || "";
       if (cur === "transparent" || /00$/.test(cur)) continue;
-      metas[i].setAttribute("content", isDark ? "#1C1410" : "#ECD9B9");
+      if (themeBg) metas[i].setAttribute("content", themeBg);
     }
   }
   return resolved;

@@ -2,8 +2,7 @@
 
 import type { CSSProperties } from "react";
 import { SHELL_ICON_TEXT_SHADOW } from "@/lib/shell/shell-chrome-icons";
-import { MATERIAL_ORIGINAL_GLYPH_PATHS, MDI_ORIGINAL_GLYPH_PATHS } from "./original-icon-glyphs";
-import { renderSfVectorGlyph } from "./sf-vector-glyphs";
+import { useResolvedGlyph } from "./use-lazy-extra-glyph";
 
 type ShellMaterialIconName = string;
 
@@ -26,9 +25,7 @@ export function ShellMaterialIcon({
   style,
   legibilityShadow = false,
 }: Props) {
-  const key = name.trim();
-  const materialPath =
-    MATERIAL_ORIGINAL_GLYPH_PATHS[key.replace(/-/g, "_")] ?? MDI_ORIGINAL_GLYPH_PATHS[key.replace(/_/g, "-")];
+  const { path: materialPath, sfFallback } = useResolvedGlyph(name, "mat");
   return (
     <span
       className={`shell-material-icon inline-flex select-none items-center justify-center ${className}`}
@@ -45,8 +42,10 @@ export function ShellMaterialIcon({
         <svg width={size} height={size} viewBox="0 0 24 24" className="block" aria-hidden="true">
           <path d={materialPath} fill="currentColor" />
         </svg>
+      ) : sfFallback ? (
+        sfFallback(name, size, "currentColor")
       ) : (
-        renderSfVectorGlyph(name, size, "currentColor")
+        <svg width={size} height={size} viewBox="0 0 24 24" className="block" aria-hidden="true" />
       )}
     </span>
   );

@@ -77,8 +77,27 @@
           if ("AskBibleBridge" in window || location.hostname === "pack.askbible.local") return;
           var p = location.pathname, url = null, opt = undefined;
           var m = /^\/read\/([a-z0-9]{3})\/\d+/i.exec(p);
-          if (m && !localStorage.getItem("selah_read_bible_translation_v1")) {
-            url = "/scripture/cuv-simp/" + m[1].toUpperCase() + ".json"; opt = { cache: "force-cache" };
+          if (m) {
+            var lcRaw = "";
+            try { lcRaw = localStorage.getItem("selah-locale-v1") || ""; } catch (e) {}
+            var fam = /zh-TW|zh-Hant/i.test(lcRaw) ? "zh-hant" : /^en/i.test(lcRaw) ? "en" : (!lcRaw && !/^zh/i.test(navigator.language || "zh") ? "en" : "zh-hans");
+            var defTid = fam === "zh-hant" ? "cuv-trad" : fam === "en" ? "web-en" : "cuv-simp";
+            var tid = defTid;
+            try {
+              var trRaw = localStorage.getItem("selah_read_bible_translation_v1");
+              if (trRaw) {
+                var parsedTr = JSON.parse(trRaw);
+                var pt = parsedTr && typeof parsedTr.primaryTranslationId === "string" ? parsedTr.primaryTranslationId : "";
+                var staticFam = {
+                  "cuv-simp": "zh-hans", "cbs-zh": "zh-hans", "otb-zh-hans": "zh-hans", "swcb-zh": "zh-hans",
+                  "cuv-trad": "zh-hant", "otb-zh-hant": "zh-hant",
+                  "web-en": "en", "ust-en": "en", "kjv": "en", "asv": "en", "bbe-en": "en", "dby-en": "en", "gnv-en": "en", "otb-en-gb": "en", "ylt-en": "en"
+                };
+                if (pt && staticFam[pt] === fam) tid = pt;
+                else if (pt === "esv" && fam === "en") tid = "web-en";
+              }
+            } catch (e) {}
+            url = "/scripture/" + tid + "/" + m[1].toUpperCase() + ".json"; opt = { cache: "force-cache" };
           } else if (/^\/(?:explore\/figures|figures)(?:\/|$)/.test(p)) {
             url = "/api-static/explore-figures.json";
           } else if (/^\/explore\/?$/.test(p)) {

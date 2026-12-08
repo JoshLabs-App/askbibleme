@@ -1,8 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { MATERIAL_ORIGINAL_GLYPH_PATHS, MDI_ORIGINAL_GLYPH_PATHS } from "./original-icon-glyphs";
-import { renderSfVectorGlyph } from "./sf-vector-glyphs";
+import { useResolvedGlyph } from "./use-lazy-extra-glyph";
 
 type ShellMaterialCommunityIconName = string;
 
@@ -22,9 +21,7 @@ export function ShellMaterialCommunityIcon({
   className = "",
   style,
 }: Props) {
-  const key = name.trim();
-  const mdiPath =
-    MDI_ORIGINAL_GLYPH_PATHS[key.replace(/_/g, "-")] ?? MATERIAL_ORIGINAL_GLYPH_PATHS[key.replace(/-/g, "_")];
+  const { path: mdiPath, sfFallback } = useResolvedGlyph(name, "mdi");
   if (mdiPath) {
     return (
       <svg
@@ -39,5 +36,17 @@ export function ShellMaterialCommunityIcon({
       </svg>
     );
   }
-  return renderSfVectorGlyph(name, size, color, className, style);
+  if (sfFallback) {
+    return sfFallback(name, size, color, className, style);
+  }
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      className={`inline-block shrink-0 select-none ${className}`}
+      style={{ color, ...style }}
+      aria-hidden="true"
+    />
+  );
 }

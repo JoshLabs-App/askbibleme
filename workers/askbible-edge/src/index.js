@@ -25,6 +25,23 @@ import {
 } from "./legacy-mobile-api.js";
 
 const R2_MEDIA_ORIGIN = "https://media.askbible.me";
+const isolateHtmlCache = new WeakMap();
+
+async function getCachedShellHtmlAndBuild(env, origin) {
+  let state = isolateHtmlCache.get(env);
+  if (state) return state;
+  const [indexRes, buildRes] = await Promise.all([
+    env.ASSETS.fetch(new Request(`${origin}/index.html`, { method: "GET" })),
+    env.ASSETS.fetch(new Request(`${origin}/app-build.json`, { method: "GET" })).catch(() => null),
+  ]);
+  if (!indexRes.ok) return null;
+  const rawHtml = await indexRes.text();
+  const buildMeta = buildRes && buildRes.ok ? await buildRes.json().catch(() => null) : null;
+  const bundleId = String(buildMeta?.bundleId || buildMeta?.id || "");
+  state = { rawHtml, bundleId };
+  isolateHtmlCache.set(env, state);
+  return state;
+}
 
 const NO_STORE_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
@@ -454,13 +471,8 @@ export default {
        * 用 caches.default + 分级 Cache-Control 让经文分片、紧凑搜索索引、串珠与伴读数据在边缘命中仅需 ~20ms、浏览器二次访问 0ms。
        */
       if (CORS_PUBLIC_READ_PREFIXES.some((p) => pathname.startsWith(p))) {
-        const isUnversionedApiStatic =
-          pathname.startsWith("/api-static/") && !url.searchParams.has("v");
         const edgeCache =
-          !isUnversionedApiStatic &&
-          request.method === "GET" &&
-          typeof caches !== "undefined" &&
-          caches?.default
+          request.method === "GET" && typeof caches !== "undefined" && caches?.default
             ? caches.default
             : null;
         const cacheKey = edgeCache ? new Request(url.toString(), { method: "GET" }) : null;
@@ -476,9 +488,7 @@ export default {
         headers.set("Access-Control-Allow-Origin", "*");
         headers.set(
           "Cache-Control",
-          isUnversionedApiStatic
-            ? "public, max-age=60, stale-while-revalidate=600"
-            : "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+          "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
         );
         const corsRes = new Response(assetRes.body, {
           status: assetRes.status,
@@ -518,21 +528,40 @@ export default {
     }
 
     // 6. 所有页面路由统一注入人机一致的 SEO 元数据与 JSON-LD（严禁区分 User-Agent）
-    const indexRes = await env.ASSETS.fetch(new Request(`${url.origin}/index.html`, { method: "GET" }));
-    if (!indexRes.ok) {
+    const edgeCache =
+      request.method === "GET" && !url.search && typeof caches !== "undefined" && caches?.default
+        ? caches.default
+        : null;
+    const shellMeta = await getCachedShellHtmlAndBuild(env, url.origin);
+    if (!shellMeta) {
       return new Response("Not Found", { status: 404 });
     }
+    const htmlCacheKey =
+      edgeCache && shellMeta.bundleId
+        ? new Request(`${url.origin}${pathname}?__b=${encodeURIComponent(shellMeta.bundleId)}`, { method: "GET" })
+        : null;
+    if (edgeCache && htmlCacheKey) {
+      const hit = await edgeCache.match(htmlCacheKey);
+      if (hit) return hit;
+    }
 
-    const rawHtml = await indexRes.text();
-    let html = injectPageMeta(rawHtml, resolveRouteMeta(pathname), pathname, publicOrigin);
+    let html = injectPageMeta(shellMeta.rawHtml, resolveRouteMeta(pathname), pathname, publicOrigin);
     if (request.method === "GET") html = await injectFirstPaintSnapshot(html, pathname, env, url.origin);
     html = deferShellForEarlyMap(html, pathname);
-    return new Response(request.method === "HEAD" ? null : html, {
+    const htmlRes = new Response(request.method === "HEAD" ? null : html, {
       status: 200,
       headers: {
         "Content-Type": "text/html; charset=utf-8",
         "Cache-Control": "public, max-age=0, must-revalidate",
       },
     });
+    if (edgeCache && htmlCacheKey) {
+      const toCache = htmlRes.clone();
+      toCache.headers.set("Cache-Control", "public, max-age=3600");
+      const putPromise = edgeCache.put(htmlCacheKey, toCache);
+      if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(putPromise);
+      else await putPromise;
+    }
+    return htmlRes;
   },
 };

@@ -36,12 +36,14 @@ export async function injectFirstPaintSnapshot(html, pathname, env, origin) {
   try {
     const pick = pickSnapshot(pathname);
     if (!pick || !html.includes('<div id="root"></div>')) return html;
-    const snap = await loadJson(env, origin, `/_snap/${pick.key}.json`);
+    const [snap, doc] = await Promise.all([
+      loadJson(env, origin, `/_snap/${pick.key}.json`),
+      pick.key === "read" ? loadJson(env, origin, `/scripture/cuv-simp/${pick.book.id}.json`) : Promise.resolve(null),
+    ]);
     if (!snap?.html) return html;
     let body = snap.html;
     let guard = "";
     if (pick.key === "read") {
-      const doc = await loadJson(env, origin, `/scripture/cuv-simp/${pick.book.id}.json`);
       const raw = doc?.c?.[String(pick.ch)];
       if (!Array.isArray(raw) || !raw.length) return html;
       body = body

@@ -7,7 +7,7 @@ import { SYNC_HTML_DARK_CLASS_BOOT_SCRIPT } from "@/lib/read/sync-html-dark-clas
 import { brandColorsToCssVars, logoBackgroundToCssVars } from "@/lib/site-branding-colors";
 import { registerKernelAgentBridge } from "./bridge/agent-bridge";
 import { isNativeShell } from "./bridge/platform-adapter";
-import bootstrapShell from "./generated/bootstrap-shell.json";
+import bootstrapBrand from "./generated/bootstrap-brand.json";
 import {
   KernelNavigationProvider,
   navigateSpa,
@@ -277,8 +277,8 @@ function resolveKernelRoute(pathname: string): ResolvedRoute {
 function applyRootBrandCssVars() {
   if (typeof document === "undefined") return;
   const html = document.documentElement;
-  const colorVars = brandColorsToCssVars(bootstrapShell.brandColors);
-  const logoVars = logoBackgroundToCssVars(bootstrapShell.logoBackground as Parameters<typeof logoBackgroundToCssVars>[0]);
+  const colorVars = brandColorsToCssVars(bootstrapBrand.brandColors);
+  const logoVars = logoBackgroundToCssVars(bootstrapBrand.logoBackground as Parameters<typeof logoBackgroundToCssVars>[0]);
   for (const [k, v] of Object.entries({ ...colorVars, ...logoVars })) {
     if (typeof v === "string") {
       html.style.setProperty(k, v);

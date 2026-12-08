@@ -76,6 +76,22 @@ fs.writeFileSync(
   "utf8",
 );
 
+fs.writeFileSync(
+  path.join(OUT_DIR, "_headers"),
+  [
+    "/assets/*",
+    "  Cache-Control: public, max-age=31536000, immutable",
+    "",
+    "/icons/*",
+    "  Cache-Control: public, max-age=86400, stale-while-revalidate=604800",
+    "",
+    "/fonts/*",
+    "  Cache-Control: public, max-age=31536000, immutable",
+    "",
+  ].join("\n"),
+  "utf8",
+);
+
 console.log(
   `✅ dist-edge-assets 组装完成 (public=${publicCount}, kernelRoot=${kernelRootCount}, v3AppPack=${kernelV3Count}, id=${buildId}, bundleId=${manifest.bundleId})`,
 );

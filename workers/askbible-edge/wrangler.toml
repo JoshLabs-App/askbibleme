@@ -15,7 +15,8 @@ directory = "../../dist-edge-assets"
 binding = "ASSETS"
 html_handling = "none"
 not_found_handling = "none"
-run_worker_first = true
+# 静态带 hash 资源 (/assets/*) 与图标字体直接由 Cloudflare Assets 边缘直出，不进 Worker 调度
+run_worker_first = ["/*", "!/assets/*", "!/icons/*", "!/fonts/*"]
 
 [[services]]
 binding = "ASKBIBLE_SYNC"

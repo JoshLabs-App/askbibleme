@@ -3,37 +3,16 @@
  */
 
 :root {
-  --ab-bg: #ECD9B9;
-  --ab-bg-site: #FAF5EC;
-  --ab-bg-glow: #FAF5EC;
-  --ab-bg-deep: #F4EBE1;
-  --ab-surface: #F4EBE1;
-  --ab-surface-elevated: #FAF5EC;
   --ab-surface-translucent: rgba(244, 235, 225, 0.97);
   --ab-surface-scrim: rgba(28, 20, 16, 0.46);
-  --ab-ink: #1C1410;
-  --ab-ink-secondary: #5C4030;
   --ab-ink-tertiary: #75614B;
   --ab-ink-muted: rgba(92, 64, 48, 0.72);
   --ab-ink-faint: rgba(92, 64, 48, 0.46);
-  --ab-border: rgba(117, 97, 75, 0.24);
-  --ab-border-strong: rgba(154, 82, 6, 0.42);
-  --ab-hairline: rgba(92, 64, 48, 0.16);
 
-  --ab-accent: #D97707;
-  --ab-accent-ink: #9A5206;
-  --ab-accent-soft: rgba(217, 119, 7, 0.14);
   --ab-brand-yellow: #FFB101;
   --ab-logo-gold: #FFB101;
-  --ab-agarwood: #3E3328;
-  --ab-agarwood-panel: #3E3328;
-  --ab-agarwood-ink: #F4EBE1;
 
-  --ab-status-ok: #65775C;
   --ab-status-ok-soft: rgba(101, 119, 92, 0.14);
-  --ab-status-warn: #D97707;
-  --ab-status-danger: #A63D2F;
-  --ab-status-disabled: rgba(28, 20, 16, 0.30);
 
   /* D-48 整节点选（冷蓝底 + 2px 底线）与暖色荧光笔严格区分 */
   --ab-verse-select-fill: rgba(56, 112, 168, 0.14);
@@ -46,8 +25,6 @@
   /* 四色经文荧光笔 */
   --ab-pigment-gold: #FFB101;
   --ab-pigment-olive: #65775C;
-  --ab-pigment-slate: #4E86A0;
-  --ab-pigment-garnet: #C0625F;
   --ab-hl-gold: rgba(255, 177, 1, 0.26);
   --ab-hl-olive: rgba(101, 119, 92, 0.22);
   --ab-hl-slate: rgba(78, 134, 160, 0.22);
@@ -65,11 +42,7 @@
   --ab-tab-pill-active: rgba(255, 177, 1, 0.22);
   --ab-tab-pill-ink: #9A5206;
 
-  --ab-read-ot-speech: #38486C;
-  --ab-read-oracle-speech: #994812;
-  --ab-read-open-book-paper: #F4EBE1;
   --ab-read-control-fill: #FAF5EC;
-  --ab-read-control-border: rgba(154, 82, 6, 0.28);
 
   --ab-shadow-card: 0 2px 10px rgba(62, 51, 40, 0.08);
   --ab-shadow-sheet: 0 -6px 24px rgba(28, 20, 16, 0.18);
@@ -115,32 +88,13 @@
 }
 
 html.dark {
-  --ab-bg: #1C1410;
-  --ab-bg-site: #1C1410;
-  --ab-bg-glow: #241E18;
-  --ab-bg-deep: #1C1410;
-  --ab-surface: #241E18;
-  --ab-surface-elevated: #2C241D;
   --ab-surface-translucent: rgba(36, 30, 24, 0.97);
   --ab-surface-scrim: rgba(0, 0, 0, 0.66);
-  --ab-ink: #F4EBE1;
-  --ab-ink-secondary: #D8C8B4;
   --ab-ink-tertiary: #9E8E78;
-  --ab-ink-muted: rgba(216, 200, 180, 0.78);
-  --ab-ink-faint: rgba(216, 200, 180, 0.56);
-  --ab-border: rgba(236, 217, 185, 0.18);
   --ab-border-strong: rgba(236, 217, 185, 0.34);
-  --ab-hairline: rgba(216, 200, 180, 0.16);
 
-  --ab-accent: #D97707;
-  --ab-accent-ink: #E2A84B;
-  --ab-accent-soft: rgba(217, 119, 7, 0.18);
   --ab-brand-yellow: #FFB101;
-  --ab-status-ok: #A8BC72;
   --ab-status-ok-soft: rgba(168, 188, 114, 0.16);
-  --ab-status-warn: #E8952C;
-  --ab-status-danger: #D9705E;
-  --ab-status-disabled: rgba(244, 235, 225, 0.28);
 
   --ab-verse-select-fill: rgba(96, 162, 224, 0.22);
   --ab-verse-select-line: #6BAEE8;
@@ -157,11 +111,7 @@ html.dark {
   --ab-tab-pill-active: rgba(255, 177, 1, 0.20);
   --ab-tab-pill-ink: #FFB101;
 
-  --ab-read-ot-speech: #9DB2DE;
-  --ab-read-oracle-speech: #FFDCB9;
-  --ab-read-open-book-paper: #241E18;
   --ab-read-control-fill: #2C241D;
-  --ab-read-control-border: rgba(244, 235, 225, 0.16);
 
   --ab-shadow-card: 0 2px 12px rgba(0, 0, 0, 0.34);
   --ab-shadow-sheet: 0 -6px 28px rgba(0, 0, 0, 0.52);

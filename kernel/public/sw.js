@@ -80,6 +80,9 @@ self.addEventListener("activate", (event) => {
           return Promise.resolve();
         }),
       );
+      if (self.registration?.navigationPreload) {
+        await self.registration.navigationPreload.enable().catch(() => {});
+      }
       await self.clients.claim();
     })(),
   );
@@ -104,8 +107,14 @@ self.addEventListener("fetch", (event) => {
       (async () => {
         const cache = await caches.open(DEFAULT_BUCKET);
         try {
-          const network = await fetch(req);
-          if (network.ok && network.status === 200) return network;
+          const preloaded = event.preloadResponse ? await event.preloadResponse.catch(() => null) : null;
+          const network = preloaded || (await fetch(req));
+          if (network && network.ok && network.status === 200) {
+            if (url.pathname === "/" || url.pathname === "/index.html") {
+              void cache.put("/index.html", network.clone());
+            }
+            return network;
+          }
         } catch {
           // Offline fallback to cached shell HTML
         }

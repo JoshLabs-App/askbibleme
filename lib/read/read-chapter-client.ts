@@ -36,6 +36,7 @@ type TranslationMeta = BibleTranslationsIndex["translations"][number];
 
 const MAX_CACHED_BOOKS = 8;
 const bookCache = new Map<string, Promise<StaticScriptureBookFile | null>>();
+const resolvedBookCache = new Map<string, StaticScriptureBookFile>();
 const xrefCache = new Map<string, Promise<StaticXrefsBookFile | null>>();
 
 function remember<T>(cache: Map<string, Promise<T | null>>, key: string, make: () => Promise<T | null>) {
@@ -52,6 +53,16 @@ function remember<T>(cache: Map<string, Promise<T | null>>, key: string, make: (
   });
   cache.set(key, p);
   return p;
+}
+
+function rememberResolvedBook(key: string, file: StaticScriptureBookFile) {
+  if (resolvedBookCache.has(key)) resolvedBookCache.delete(key);
+  while (resolvedBookCache.size >= MAX_CACHED_BOOKS) {
+    const oldest = resolvedBookCache.keys().next().value;
+    if (oldest === undefined) break;
+    resolvedBookCache.delete(oldest);
+  }
+  resolvedBookCache.set(key, file);
 }
 
 async function fetchJson(url: string): Promise<unknown | null> {
@@ -71,13 +82,16 @@ async function fetchJson(url: string): Promise<unknown | null> {
 }
 
 function fetchBookFile(translationId: string, bookId: string): Promise<StaticScriptureBookFile | null> {
-  return remember(bookCache, `${translationId}/${bookId}`, async () => {
+  const cacheKey = `${translationId}/${bookId}`;
+  return remember(bookCache, cacheKey, async () => {
     const raw = (await fetchJson(staticScriptureBookUrlPath(translationId, bookId))) as
       | Partial<StaticScriptureBookFile>
       | null;
     /** 版本不认识就当没有，交给 API 回落，好过按旧形状静默错读。 */
     if (raw?.v !== 1 || !raw.c || typeof raw.c !== "object") return null;
-    return { v: 1, c: raw.c as StaticScriptureBookFile["c"] };
+    const parsed: StaticScriptureBookFile = { v: 1, c: raw.c as StaticScriptureBookFile["c"] };
+    rememberResolvedBook(cacheKey, parsed);
+    return parsed;
   });
 }
 
@@ -250,6 +264,51 @@ export type ReadChapterClientData = {
   fallbackFrom: ReadChapterFallbackInfo | null;
   contrasts: { translationId: string; chapter: LoadedChapter }[];
 };
+
+/** 同步读取已缓存的静态书卷（同卷翻章时 0ms 出数、避免组件树卸载重建）。 */
+export function peekReadChapterClientSync(args: {
+  index: BibleTranslationsIndex;
+  primaryTranslationId: string;
+  contrastTranslationIds: string[];
+  bookId: string;
+  chapter: number;
+}): ReadChapterClientData | null {
+  if (isNativePackRuntime()) return null;
+  const { index, primaryTranslationId, contrastTranslationIds, bookId, chapter } = args;
+  const bookMeta = scriptureBooks.find((b) => b.bookId === bookId);
+  if (!bookMeta) return null;
+
+  const readSync = (tid: string): LoadedChapter | null => {
+    const meta = index.translations.find((t) => t.id === tid);
+    if (!meta || meta.enabled === false) return null;
+    const dataId = LOCAL_SUBSTITUTE_TRANSLATION_IDS[meta.id] ?? meta.id;
+    if (!isSafeStaticScriptureIds(dataId, bookId)) return null;
+    const file = resolvedBookCache.get(`${dataId}/${bookId}`);
+    const entries = file?.c[String(chapter)];
+    if (!entries || entries.length === 0) return null;
+    const verses = staticScriptureEntriesToLoadedVerses(entries);
+    if (verses.length === 0) return null;
+    return {
+      translationId: meta.id,
+      labelZh: meta.labelZh,
+      labelEn: meta.labelEn,
+      bookId,
+      bookName: bookMeta.bookName,
+      chapter,
+      verses,
+    };
+  };
+
+  const primary = readSync(primaryTranslationId);
+  if (!primary) return null;
+  const contrasts: { translationId: string; chapter: LoadedChapter }[] = [];
+  for (const cid of contrastTranslationIds) {
+    const c = readSync(cid);
+    if (!c) return null;
+    contrasts.push({ translationId: cid, chapter: c });
+  }
+  return { primary, fallbackFrom: null, contrasts };
+}
 
 /** 主译本 + 缺本章回退 + 对照译本。取不到任何一份主经文时返回 null。 */
 export async function loadReadChapterClient(args: {

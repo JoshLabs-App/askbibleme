@@ -59,7 +59,12 @@ function packManifestPlugin(outDir: string, bundleId: string): Plugin {
   };
 }
 
-const buildHash = process.env.ASKBIBLE_BUNDLE_ID || "";
+const rawAppBuildId = (process.env.NEXT_PUBLIC_APP_BUILD_ID || "").trim();
+const derivedBuildHash =
+  rawAppBuildId && rawAppBuildId !== "development" && rawAppBuildId !== "unknown"
+    ? `${formatUtcStamp(new Date())}-${rawAppBuildId.slice(0, 7)}`
+    : "";
+const buildHash = (process.env.ASKBIBLE_BUNDLE_ID || "").trim() || derivedBuildHash;
 const shortVersion = buildHash || `${formatUtcStamp(new Date())}-dev`;
 const repoRoot = resolve(__dirname, "..");
 

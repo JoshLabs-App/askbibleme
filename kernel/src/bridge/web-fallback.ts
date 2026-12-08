@@ -118,6 +118,11 @@ export function applyThemeToDocument(mode: ThemeMode): "light" | "dark" {
   return resolved;
 }
 
+export function isDevBundleId(id: string | null | undefined): boolean {
+  const v = (id ?? "").trim();
+  return !v || v === "dev-local" || v === "development" || v === "unknown" || v.endsWith("-dev");
+}
+
 export function createWebFallbackBridge(
   emit: <E extends BridgeEventName>(event: E, payload: AskBibleBridgeEventMap[E]) => void,
   bundleId: string,
@@ -239,13 +244,17 @@ export function createWebFallbackBridge(
     pendingBundleId: string | null;
   }> {
     lastCheckedAt = new Date().toISOString();
+    if (isDevBundleId(bundleId)) {
+      return { hasUpdate: false, bundleId, pendingBundleId: null };
+    }
     try {
       const res = await fetch("/pack-manifest.json", { cache: "no-store" });
       if (res.ok) {
         const data = (await res.json()) as { bundleId?: string };
-        if (data.bundleId && data.bundleId !== bundleId) {
-          pendingBundleId = data.bundleId;
-          emit("pack.readyToSwap", { bundleId: data.bundleId });
+        const remoteId = (data.bundleId ?? "").trim();
+        if (remoteId && !isDevBundleId(remoteId) && remoteId !== bundleId) {
+          pendingBundleId = remoteId;
+          emit("pack.readyToSwap", { bundleId: remoteId });
           return { hasUpdate: true, bundleId, pendingBundleId };
         }
       }

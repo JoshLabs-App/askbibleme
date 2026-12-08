@@ -57,6 +57,7 @@ fi
 
 echo "1/4 本机构建静态数据与唯一静态内核 $REF @ $SHA …"
 STAMP="$(date -u +%Y%m%d)-${SHA:0:7}"
+export ASKBIBLE_BUNDLE_ID="$STAMP"
 # 若本地已生成过未变动的经文静态分片，APFS 0ms 瞬时克隆复用，免去每次重拆 69MB 经文与 22MB SQLite
 if [ -d "$ROOT/public/scripture" ] && [ -d "$ROOT/public/scripture/_search" ] && [ -d "$ROOT/public/xrefs" ] && [ -d "$ROOT/public/read/info-edition" ] && [ "$(uname -s)" = Darwin ]; then
   mkdir -p public/read public/data
@@ -78,6 +79,10 @@ fi
 (cd kernel && npm run build)
 node tools/build-app-pack.mjs --bundle-id "$STAMP"
 node tools/build-app-pack.mjs --check
+if ! grep -Fq "$STAMP" kernel/dist-pack/assets/index-*.js; then
+  echo "❌ 产物强校验失败：kernel/dist-pack/assets/index-*.js 未包含预期 bundleId ($STAMP)" >&2
+  exit 1
+fi
 node tools/build-edge-assets.mjs
 # O-44：带上线上上一版 assets/，发版传播期间旧页面不白屏
 node tools/carry-previous-edge-assets.mjs

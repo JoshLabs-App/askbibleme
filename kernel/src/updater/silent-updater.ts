@@ -10,7 +10,9 @@
 import { isNativeShell, platformBridge } from "../bridge/platform-adapter";
 
 const RESTORE_STATE_KEY = "askbible:restore-state:v1";
-const DESKTOP_IDLE_SWAP_MS = 15_000;
+const LAST_SWAP_TARGET_KEY = "askbible:last-swap-target:v1";
+const SWAP_DEDUP_WINDOW_MS = 30 * 60 * 1000;
+const DESKTOP_IDLE_SWAP_MS = 5 * 60 * 1000;
 const POLL_INTERVAL_MS = 30 * 60 * 1000;
 
 export interface RestorableViewState {
@@ -45,6 +47,7 @@ let state: UpdaterSnapshot = {
 
 let blurIdleTimer: number | null = null;
 let started = false;
+let hasAudibleBridgeAudio = false;
 let currentViewGetter: () => Omit<RestorableViewState, "scrollY" | "savedAt"> = () => ({
   route: typeof window !== "undefined" ? window.location.pathname + window.location.search : "/",
 });
@@ -81,11 +84,64 @@ function hasOpenModal(): boolean {
   );
 }
 
+function hasActiveAudio(): boolean {
+  if (hasAudibleBridgeAudio) return true;
+  if (typeof document === "undefined") return false;
+  const audios = Array.from(document.querySelectorAll("audio"));
+  return audios.some((a) => !a.paused && !a.ended);
+}
+
 function canSwapSafely(): boolean {
   if (!state.readyToSwap) return false;
   if (isUserTyping()) return false;
   if (hasOpenModal()) return false;
+  if (hasActiveAudio()) return false;
   return true;
+}
+
+export function hasAlreadyAttemptedSwap(
+  fromBundleId: string,
+  targetBundleId: string,
+  now = Date.now(),
+): boolean {
+  if (typeof window === "undefined" || !targetBundleId) return false;
+  try {
+    const raw = sessionStorage.getItem(LAST_SWAP_TARGET_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as { from?: string; target?: string; at?: number };
+    if (typeof parsed.at !== "number" || now - parsed.at > SWAP_DEDUP_WINDOW_MS) {
+      sessionStorage.removeItem(LAST_SWAP_TARGET_KEY);
+      return false;
+    }
+    return parsed.from === fromBundleId && parsed.target === targetBundleId;
+  } catch {
+    return false;
+  }
+}
+
+export function recordSwapAttempt(
+  fromBundleId: string,
+  targetBundleId: string,
+  now = Date.now(),
+): void {
+  if (typeof window === "undefined" || !targetBundleId) return;
+  try {
+    sessionStorage.setItem(
+      LAST_SWAP_TARGET_KEY,
+      JSON.stringify({ from: fromBundleId, target: targetBundleId, at: now }),
+    );
+  } catch {
+    // Ignore storage quota failure
+  }
+}
+
+export function clearSwapAttempt(): void {
+  if (typeof window === "undefined") return;
+  try {
+    sessionStorage.removeItem(LAST_SWAP_TARGET_KEY);
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 export function saveViewStateForSwap(): void {
@@ -117,12 +173,22 @@ export function consumeRestoredViewState(): RestorableViewState | null {
   }
 }
 
-async function executeSilentSwap(): Promise<void> {
-  if (!canSwapSafely()) return;
+async function executeSilentSwap(force = false): Promise<void> {
+  if (!force && !canSwapSafely()) return;
   const pending = state.pendingBundleId ?? undefined;
+  if (!force && pending && hasAlreadyAttemptedSwap(state.bundleId, pending)) {
+    state = { ...state, readyToSwap: false };
+    notifyListeners();
+    return;
+  }
   state = { ...state, readyToSwap: false };
   notifyListeners();
 
+  if (force) {
+    clearSwapAttempt();
+  } else if (pending) {
+    recordSwapAttempt(state.bundleId, pending);
+  }
   saveViewStateForSwap();
   await platformBridge.call("pack.commitSwap", pending ? { bundleId: pending } : undefined);
   if (!isNativeShell() && "serviceWorker" in navigator) {
@@ -178,7 +244,7 @@ export async function manualCheckForUpdate(forceImmediateReload = false): Promis
         .catch(() => {});
       if (forceImmediateReload || (document.hidden && canSwapSafely())) {
         notifyListeners();
-        void executeSilentSwap();
+        void executeSilentSwap(forceImmediateReload);
         return { ...state };
       }
       if (!document.hasFocus()) {
@@ -209,6 +275,10 @@ export function startSilentUpdater(): () => void {
     return () => {};
   }
   started = true;
+
+  const offAudio = platformBridge.on("audio.state", (snap) => {
+    hasAudibleBridgeAudio = snap.audibleStreams.length > 0;
+  });
 
   const offReady = platformBridge.on("pack.readyToSwap", ({ bundleId }) => {
     state = {
@@ -286,6 +356,8 @@ export function startSilentUpdater(): () => void {
 
   return () => {
     started = false;
+    hasAudibleBridgeAudio = false;
+    offAudio();
     offReady();
     clearBlurTimer();
     window.clearTimeout(bootTimer);

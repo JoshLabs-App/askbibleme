@@ -46,16 +46,16 @@ export function ReadBibleHomeVerseRotator({ verses }: Props) {
   if (!active?.text) return null;
 
   return (
-    <div className="read-bible-read-home-verse mx-auto mt-[6.25rem] mb-2 w-full max-w-[380px] px-[22px] text-center">
+    <div className="read-bible-read-home-verse mt-[6.25rem] mb-2 px-[22px] text-center">
       <div
-        className="min-h-[70px] max-h-[70px] transition-opacity duration-[2000ms] ease-in-out"
+        className="min-h-[5em] max-h-[5em] transition-opacity duration-[2000ms] ease-in-out"
         style={{ opacity: visible ? 1 : 0 }}
       >
-        <p className="line-clamp-3 text-[14px] leading-[21px]" style={{ color: READ_PARCHMENT_MUTED }}>
+        <p className="line-clamp-3 text-[1em] leading-[1.5]" style={{ color: READ_PARCHMENT_MUTED }}>
           {active.text}
         </p>
         <p
-          className="mt-0.5 text-[12px] leading-[18px] tracking-[0.02em]"
+          className="mt-0.5 text-[0.857em] leading-[1.5] tracking-[0.02em]"
           style={{ color: READ_PARCHMENT_FAINT }}
         >
           ——{active.reference}

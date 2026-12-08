@@ -49,8 +49,22 @@ html[data-native-shell="1"] .read-home-search-float {
   padding-bottom: 0.25rem;
 }
 
+/* App 首屏金句（JOSHUA 2026-12-08）：手机保持原 14px / 380px；宽屏按屏幕短边放大字号，
+   并撑出 460px 目录列、居中，最宽不超过屏幕 80%。 */
 .read-bible-read-home-verse {
   position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max(min(100%, 380px), min(80vw, 64rem));
+  max-width: 80vw;
+  font-size: clamp(14px, 1.6vmin + 0.4rem, 30px);
+}
+
+@media (max-width: 520px) {
+  .read-bible-read-home-verse {
+    width: min(100%, 380px);
+    max-width: none;
+  }
 }
 
 .dark .read-bible-home-root {

@@ -87,11 +87,7 @@ export function ReadWideHeader({ bookId, bookName, chapter, onScrollTop }: Props
     };
   }, [navMenuOpen]);
 
-  const studyOpen =
-    rightPanel === "guide" ||
-    rightPanel === "info" ||
-    rightPanel === "companion" ||
-    rightPanel === "xref";
+  const studyOpen = rightPanel === "companion" || rightPanel === "xref";
   const searchOpen = rightPanel === "search";
   const favoritesOpen = rightPanel === "favorites";
 

@@ -295,11 +295,6 @@ html.dark .read-wide-sidebar {
   background: var(--ab-read-control-fill-muted);
 }
 
-.read-wide-seg--inspector {
-  flex: 1;
-  min-width: 0;
-}
-
 .read-wide-seg-btn {
   display: inline-flex;
   flex: 1;
@@ -618,94 +613,24 @@ html.dark .read-wide-seg-btn.is-active {
   }
 }
 
-/* 章末三联轻入口卡（在右侧展开发现 / 讲解 / 伴读） */
+/* 章末统一伴读轻模块胶囊条 */
 .read-wide-end-cards {
-  margin-top: 2.5rem;
-  padding-top: 1.75rem;
+  margin-top: 2.25rem;
+  padding-top: 1.5rem;
   border-top: 1px solid var(--ab-hairline);
 }
 
-.read-wide-end-cards-heading {
-  margin: 0 0 1rem;
-  font-family: var(--ab-font-serif);
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-align: center;
-  color: var(--ab-ink-secondary);
-}
-
-.read-wide-end-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-.read-wide-end-card {
-  display: flex;
+.read-wide-end-companion-bar {
   flex-direction: column;
-  align-items: flex-start;
-  gap: 0.45rem;
-  padding: 0.95rem 1rem;
-  border-radius: 0.875rem;
-  border: 1px solid var(--ab-border);
-  background: var(--ab-read-control-fill);
-  color: var(--ab-ink);
-  text-align: left;
-  cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    transform 140ms ease;
-}
-
-.read-wide-end-card:hover {
-  background: var(--ab-read-control-fill-strong);
-  border-color: var(--ab-border-strong);
-  transform: translateY(-1px);
-}
-
-.read-wide-end-card.is-active {
-  border-color: var(--ab-border-strong);
-  background: var(--ab-accent-soft);
-}
-
-.read-wide-end-card-head {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  color: var(--ab-accent-ink);
-}
-
-.read-wide-end-card-icon {
-  display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.65rem;
+  padding: 0.9rem 1rem;
+  text-align: center;
 }
 
-.read-wide-end-card-title {
-  font-family: var(--ab-font-serif);
-  font-size: 0.9375rem;
-  font-weight: 700;
-  color: var(--ab-ink);
-}
-
-.read-wide-end-card-blurb {
-  margin: 0;
-  flex: 1;
-  font-size: 0.76rem;
-  line-height: 1.5;
-  color: var(--ab-ink-secondary);
-}
-
-.read-wide-end-card-foot {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  margin-top: 0.15rem;
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--ab-accent-ink);
+.read-wide-end-companion-bar .read-companion-pill-group {
+  justify-content: center;
 }
 
 /* 宽屏底栏过渡：5 栏底栏隐藏，仅居中轻量听经胶囊，随左右侧栏对齐正文视觉中心 */

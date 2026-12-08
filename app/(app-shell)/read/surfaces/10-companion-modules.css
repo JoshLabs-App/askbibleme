@@ -652,4 +652,48 @@
   text-decoration: underline;
 }
 
+/* 发现 / 讲解并入伴读轻模块：去掉旧外边距，在侧栏与内联卡片内都保持紧凑呼吸感 */
+.read-companion-wrap .read-chapter-edition-card {
+  margin-top: 0;
+}
+
+.read-companion-wrap .read-chapter-edition-card .read-chapter-info-edition-invite {
+  margin-top: 0;
+}
+
+.read-companion-wrap .read-chapter-edition-card .read-chapter-info-edition-header {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding-bottom: 0.45rem;
+  margin-bottom: 0.55rem;
+}
+
+.read-companion-wrap .read-chapter-edition-card .read-chapter-info-edition-disclaimer {
+  margin: 0;
+  max-width: none;
+  text-align: left;
+}
+
+.read-companion-wrap .read-chapter-edition-card .read-chapter-content-correction-link {
+  width: auto;
+  margin-top: 0;
+  flex-shrink: 0;
+}
+
+.read-companion-wrap[data-companion-mode="sidebar"] .read-companion-toolbar {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.read-companion-wrap[data-companion-mode="sidebar"] .read-companion-quiet-optin {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+
 

@@ -8,7 +8,6 @@ import { ReadChapterCompanionModules } from "@/components/bible/ReadChapterCompa
 import { ReadChapterEndNav } from "@/components/bible/ReadChapterEndNav";
 import { ReadChapterLastPositionSync } from "@/components/bible/ReadChapterLastPositionSync";
 import { ReadChapterPlanFlowSync } from "@/components/bible/ReadChapterPlanFlowSync";
-import { ReadChapterPostReadingEditions } from "@/components/bible/ReadChapterPostReadingEditions";
 import { ReadChapterTodayPlanBlock } from "@/components/bible/ReadChapterTodayPlanBlock";
 import { ReadChapterTopActions } from "@/components/bible/ReadChapterTopActions";
 import { ReadChapterVersesClient } from "@/components/bible/ReadChapterVersesClient";
@@ -399,15 +398,6 @@ function ReadChapterPageBody({ bookId, chapter }: Props) {
                 <ReadChapterCompanionModules bookId={bookId} chapter={chapter} />
               </div>
             </div>
-            <div className="read-chapter-open-book-spine" aria-hidden="true" />
-            <aside className="read-chapter-spread-editions read-chapter-open-book-page read-chapter-open-book-page--right">
-              <ReadChapterPostReadingEditions
-                bookId={bookId}
-                chapter={chapter}
-                prevChapterHref={prev ? `/read/${prev.bookId}/${prev.chapter}` : null}
-                nextChapterHref={next ? `/read/${next.bookId}/${next.chapter}` : null}
-              />
-            </aside>
           </div>
         </div>
         <div className="read-chapter-spread-after read-chapter-spread-after--web-extras">

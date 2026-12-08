@@ -16,11 +16,14 @@ import { ReadFavoritesClient } from "@/components/bible/ReadFavoritesClient";
 import { ReadScriptureSearchClient } from "@/components/bible/ReadScriptureSearchClient";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useReadChapterSpreadLayout } from "@/hooks/useReadChapterSpreadLayout";
+import {
+  writeCompanionModulesPrefs,
+  type CompanionModuleKey,
+} from "@/lib/read/companion-modules-prefs";
 import { parseReadChapterPathname } from "@/lib/read/resolve-chapter-page-scripture-play-target";
 
 export type ReadWideQuickPanel = "search" | "favorites" | null;
-export type ReadWideStudyTab = "guide" | "info" | "companion";
-export type ReadWideRightPanel = ReadWideStudyTab | "xref" | "search" | "favorites" | null;
+export type ReadWideRightPanel = "companion" | "xref" | "search" | "favorites" | null;
 
 const WIDE_INLINE_SIDEBAR_MIN_PX = 1280;
 const WIDE_DUAL_SIDEBAR_MIN_PX = 1440;
@@ -37,11 +40,11 @@ type ReadWideQuickPanelsContextValue = {
   setLeftCatalogOpen: (open: boolean) => void;
   toggleLeftCatalog: () => void;
   rightPanel: ReadWideRightPanel;
-  lastStudyTab: ReadWideStudyTab;
   xrefVerse: number | null;
   chapterScrolled: boolean;
   setChapterScrolled: (scrolled: boolean) => void;
   openRightPanel: (tab: Exclude<ReadWideRightPanel, null>) => void;
+  openCompanionModule: (mod: CompanionModuleKey) => void;
   toggleStudyInspector: () => void;
   openXrefVerse: (verse: number) => void;
   closeRightPanel: () => void;
@@ -94,9 +97,6 @@ function PanelCard({
   );
 }
 
-function isStudyTab(tab: ReadWideRightPanel): tab is ReadWideStudyTab {
-  return tab === "guide" || tab === "info" || tab === "companion";
-}
 
 export function ReadWideQuickPanelsProvider({ children }: { children: ReactNode }) {
   const { t } = useLocale();
@@ -108,7 +108,6 @@ export function ReadWideQuickPanelsProvider({ children }: { children: ReactNode 
   const [panel, setPanel] = useState<ReadWideQuickPanel>(null);
   const [leftCatalogOpen, setLeftCatalogOpenState] = useState(false);
   const [rightPanel, setRightPanel] = useState<ReadWideRightPanel>(null);
-  const [lastStudyTab, setLastStudyTab] = useState<ReadWideStudyTab>("guide");
   const [xrefVerse, setXrefVerse] = useState<number | null>(null);
   const [chapterScrolled, setChapterScrolled] = useState(false);
 
@@ -134,9 +133,6 @@ export function ReadWideQuickPanelsProvider({ children }: { children: ReactNode 
 
   const openRightPanel = useCallback((tab: Exclude<ReadWideRightPanel, null>) => {
     setRightPanel(tab);
-    if (isStudyTab(tab)) {
-      setLastStudyTab(tab);
-    }
     if (tab !== "xref") {
       setXrefVerse(null);
     }
@@ -145,16 +141,25 @@ export function ReadWideQuickPanelsProvider({ children }: { children: ReactNode 
     }
   }, []);
 
+  const openCompanionModule = useCallback((mod: CompanionModuleKey) => {
+    writeCompanionModulesPrefs({ [mod]: true });
+    setRightPanel("companion");
+    setXrefVerse(null);
+    if (!canKeepDualSidebars()) {
+      setLeftCatalogOpenState(false);
+    }
+  }, []);
+
   const toggleStudyInspector = useCallback(() => {
     setRightPanel((prev) => {
-      if (isStudyTab(prev)) return null;
+      if (prev === "companion" || prev === "xref") return null;
       if (!canKeepDualSidebars()) {
         setLeftCatalogOpenState(false);
       }
       setXrefVerse(null);
-      return lastStudyTab;
+      return "companion";
     });
-  }, [lastStudyTab]);
+  }, []);
 
   const openXrefVerse = useCallback((verse: number) => {
     setXrefVerse(verse);
@@ -267,11 +272,11 @@ export function ReadWideQuickPanelsProvider({ children }: { children: ReactNode 
       setLeftCatalogOpen,
       toggleLeftCatalog,
       rightPanel,
-      lastStudyTab,
       xrefVerse,
       chapterScrolled,
       setChapterScrolled,
       openRightPanel,
+      openCompanionModule,
       toggleStudyInspector,
       openXrefVerse,
       closeRightPanel,
@@ -287,10 +292,10 @@ export function ReadWideQuickPanelsProvider({ children }: { children: ReactNode 
       setLeftCatalogOpen,
       toggleLeftCatalog,
       rightPanel,
-      lastStudyTab,
       xrefVerse,
       chapterScrolled,
       openRightPanel,
+      openCompanionModule,
       toggleStudyInspector,
       openXrefVerse,
       closeRightPanel,

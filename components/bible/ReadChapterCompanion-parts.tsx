@@ -2,11 +2,53 @@
 
 import { useRef, useState } from "react";
 import { useMusicShellPlaybackProgress } from "@/components/music/MusicShellPlaybackContext";
+import type { CompanionModuleKey } from "@/lib/read/companion-modules-prefs";
 
 export type Props = {
   bookId: string;
   chapter: number;
+  mode?: "inline" | "sidebar";
 };
+
+export type CompanionModuleToggleItem = {
+  key: CompanionModuleKey;
+  optInLabel: string;
+  toolbarLabel: string;
+};
+
+export function getCompanionModuleItems(
+  locale: string,
+  zhText: (text: string) => string,
+): CompanionModuleToggleItem[] {
+  const en = locale === "en";
+  return [
+    {
+      key: "guide",
+      optInLabel: en ? "Discover" : zhText("发现 · 探索"),
+      toolbarLabel: en ? "Discover" : zhText("发现"),
+    },
+    {
+      key: "info",
+      optInLabel: en ? "Notes" : zhText("讲解 · 资料"),
+      toolbarLabel: en ? "Notes" : zhText("讲解"),
+    },
+    {
+      key: "chadao",
+      optInLabel: en ? "Chadao Questions" : zhText("查到 · 查经提问"),
+      toolbarLabel: en ? "Chadao" : zhText("查到 · 提问"),
+    },
+    {
+      key: "tingdao",
+      optInLabel: en ? "Tingdao Sermons" : zhText("听到 · 讲道伴听"),
+      toolbarLabel: en ? "Tingdao" : zhText("听到 · 讲道"),
+    },
+    {
+      key: "kandao",
+      optInLabel: en ? "SeeBible 3D Atlas" : zhText("看到 · 圣地地图"),
+      toolbarLabel: en ? "SeeBible" : zhText("看到 · 地图"),
+    },
+  ];
+}
 
 export function SfPlusIcon() {
   return (

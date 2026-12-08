@@ -8,9 +8,39 @@ import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackCont
 import { toZhTwText } from "@/lib/i18n/zh-tw-text";
 import { shellPlaybackUrlsEqual } from "@/lib/music-companion/shell-playback-storage";
 import { isKandaoMessageOrigin, parseKandaoOpenScriptureMessage, resolveKandaoTarget } from "@/lib/read/kandao-index";
-import { loadBookCompanionChapter, registerCompanionSermonAudio, useCompanionModulesPrefs, writeCompanionModulesPrefs, type CompanionChapterEntry, type CompanionTingdaoLesson } from "@/lib/read/companion-modules-prefs";
-import { type Props, SfPlusIcon, SfCheckIcon, SfPlayIcon, SfPauseIcon, SfDocIcon, SERMON_RATES, CHADAO_PREVIEW, SERMON_PREVIEW, SermonPlaybackBar, SfArrowUpRightIcon, SfExpandIcon, SfChevronLeftIcon, SfChevronVerticalIcon, CHADAO_DOWNLOAD_URL, isIosUa, buildTingdaoAppOrDownloadHref, buildChadaoAppOrDownloadHref, type CompanionSheetSpec, AppIdentityHead } from "@/components/bible/ReadChapterCompanion-parts";
-export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
+import {
+  loadBookCompanionChapter,
+  registerCompanionSermonAudio,
+  toggleCompanionModule,
+  useCompanionModulesPrefs,
+  type CompanionChapterEntry,
+  type CompanionTingdaoLesson,
+} from "@/lib/read/companion-modules-prefs";
+import { CompanionEditionCard } from "@/components/bible/ReadChapterCompanion-editions";
+import {
+  type Props,
+  getCompanionModuleItems,
+  SfPlusIcon,
+  SfCheckIcon,
+  SfPlayIcon,
+  SfPauseIcon,
+  SfDocIcon,
+  SERMON_RATES,
+  CHADAO_PREVIEW,
+  SERMON_PREVIEW,
+  SermonPlaybackBar,
+  SfArrowUpRightIcon,
+  SfExpandIcon,
+  SfChevronLeftIcon,
+  SfChevronVerticalIcon,
+  CHADAO_DOWNLOAD_URL,
+  isIosUa,
+  buildTingdaoAppOrDownloadHref,
+  buildChadaoAppOrDownloadHref,
+  type CompanionSheetSpec,
+  AppIdentityHead,
+} from "@/components/bible/ReadChapterCompanion-parts";
+export function ReadChapterCompanionModules({ bookId, chapter, mode = "inline" }: Props) {
   const { locale } = useLocale();
   const router = useRouter();
   const prefs = useCompanionModulesPrefs();
@@ -47,13 +77,15 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
   const [activeSheet, setActiveSheet] = useState<CompanionSheetSpec | null>(null);
   const [sheetFrameState, setSheetFrameState] = useState<"loading" | "ready" | "offline">("loading");
   const [sheetReloadKey, setSheetReloadKey] = useState(0);
-  const anyEnabled = prefs.chadao || prefs.tingdao || prefs.kandao;
+  const anyEnabled =
+    prefs.guide || prefs.info || prefs.chadao || prefs.tingdao || prefs.kandao;
   const needRemoteCompanion = prefs.chadao || prefs.tingdao;
 
   const zhText = useCallback(
     (text: string) => (locale === "zh-TW" ? toZhTwText(text) : text),
     [locale],
   );
+  const moduleItems = getCompanionModuleItems(locale, zhText);
 
   useEffect(() => {
     setSermonsExpanded(false);
@@ -133,10 +165,6 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
       cancelled = true;
     };
   }, [needRemoteCompanion, bookId, chapter]);
-
-  const toggleChadao = () => writeCompanionModulesPrefs({ chadao: !prefs.chadao });
-  const toggleTingdao = () => writeCompanionModulesPrefs({ tingdao: !prefs.tingdao });
-  const toggleKandao = () => writeCompanionModulesPrefs({ kandao: !prefs.kandao });
 
   const handleToggleSermonPlay = (lesson: CompanionTingdaoLesson) => {
     const src = lesson.u.trim();
@@ -269,6 +297,7 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
   return (
     <section
       className="read-companion-wrap"
+      data-companion-mode={mode}
       aria-label={
         anyEnabled
           ? locale === "en"
@@ -299,33 +328,18 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
             {locale === "en" ? "Companion modules (optional)" : zhText("自由组合伴读轻模块")}
           </span>
           <div className="read-companion-pill-group">
-            <button
-              type="button"
-              className="read-companion-toggle-pill"
-              aria-pressed={false}
-              onClick={toggleChadao}
-            >
-              <SfPlusIcon />
-              <span>{locale === "en" ? "Chadao Questions" : zhText("查到 · 查经提问")}</span>
-            </button>
-            <button
-              type="button"
-              className="read-companion-toggle-pill"
-              aria-pressed={false}
-              onClick={toggleTingdao}
-            >
-              <SfPlusIcon />
-              <span>{locale === "en" ? "Tingdao Sermons" : zhText("听到 · 讲道伴听")}</span>
-            </button>
-            <button
-              type="button"
-              className="read-companion-toggle-pill"
-              aria-pressed={false}
-              onClick={toggleKandao}
-            >
-              <SfPlusIcon />
-              <span>{locale === "en" ? "SeeBible 3D Atlas" : zhText("看到 · 圣地地图")}</span>
-            </button>
+            {moduleItems.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                className="read-companion-toggle-pill"
+                aria-pressed={false}
+                onClick={() => toggleCompanionModule(item.key)}
+              >
+                <SfPlusIcon />
+                <span>{item.optInLabel}</span>
+              </button>
+            ))}
           </div>
         </div>
       ) : (
@@ -335,33 +349,21 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
               {locale === "en" ? "Companion modules" : zhText("伴读轻模块")}
             </span>
             <div className="read-companion-pill-group">
-              <button
-                type="button"
-                className="read-companion-toggle-pill"
-                aria-pressed={prefs.chadao}
-                onClick={toggleChadao}
-              >
-                {prefs.chadao ? <SfCheckIcon /> : <SfPlusIcon />}
-                <span>{locale === "en" ? "Chadao" : zhText("查到 · 提问")}</span>
-              </button>
-              <button
-                type="button"
-                className="read-companion-toggle-pill"
-                aria-pressed={prefs.tingdao}
-                onClick={toggleTingdao}
-              >
-                {prefs.tingdao ? <SfCheckIcon /> : <SfPlusIcon />}
-                <span>{locale === "en" ? "Tingdao" : zhText("听到 · 讲道")}</span>
-              </button>
-              <button
-                type="button"
-                className="read-companion-toggle-pill"
-                aria-pressed={prefs.kandao}
-                onClick={toggleKandao}
-              >
-                {prefs.kandao ? <SfCheckIcon /> : <SfPlusIcon />}
-                <span>{locale === "en" ? "SeeBible" : zhText("看到 · 地图")}</span>
-              </button>
+              {moduleItems.map((item) => {
+                const pressed = prefs[item.key];
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    className="read-companion-toggle-pill"
+                    aria-pressed={pressed}
+                    onClick={() => toggleCompanionModule(item.key)}
+                  >
+                    {pressed ? <SfCheckIcon /> : <SfPlusIcon />}
+                    <span>{item.toolbarLabel}</span>
+                  </button>
+                );
+              })}
               {!prefs.kandao && kandaoScene ? (
                 <button
                   type="button"
@@ -375,55 +377,22 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
             </div>
           </div>
 
-      {prefs.kandao && kandaoBook ? (
-        <div className="read-companion-card" data-companion-module="kandao">
-          <AppIdentityHead
-            icon="/site/sibling-kandao.png"
-            name={locale === "en" ? "SeeBible" : zhText("看到")}
-            sub={
-              locale === "en"
-                ? "3D Bible Atlas · this chapter"
-                : zhText(kandaoScene ? "圣经世界 · 本章含 3D 历史实景" : "圣经世界 · 3D 圣地高程与路线")
-            }
-            appLabel={locale === "en" ? "3D Atlas" : zhText("圣经世界")}
-          />
-          <p className="read-companion-card-theme">
-            {kandaoScene
-              ? locale === "en"
-                ? kandaoScene.titleEn
-                : zhText(kandaoScene.title)
-              : locale === "en"
-                ? `${kandaoBook.place} · ${kandaoBook.year}`
-                : zhText(`${kandaoBook.place}（${kandaoBook.year}）`)}
-          </p>
-          {kandaoBook.world ? (
-            <p className="read-companion-sermon-meta">
-              {locale === "en"
-                ? `${kandaoBook.routes} historical route${kandaoBook.routes === 1 ? "" : "s"} · ${kandaoBook.world}`
-                : zhText(
-                    `${kandaoBook.routes > 0 ? `关联 ${kandaoBook.routes} 条历史路线 · ` : ""}同期世界：${kandaoBook.world}`,
-                  )}
-            </p>
-          ) : null}
-          <div className="read-companion-card-foot">
-            <button
-              type="button"
-              className="read-companion-foot-link read-companion-foot-btn"
-              onClick={openKandaoSheet}
-            >
-              <span>
-                {kandaoScene
-                  ? locale === "en"
-                    ? "Explore 3D scene here"
-                    : zhText("展开本章 3D 历史实景")
-                  : locale === "en"
-                    ? "Explore 3D map & routes"
-                    : zhText("展开本卷 3D 地形与路线")}
-              </span>
-              <SfExpandIcon />
-            </button>
-          </div>
-        </div>
+      {prefs.guide ? (
+        <CompanionEditionCard
+          side="guide"
+          bookId={bookId}
+          chapter={chapter}
+          defaultExpanded={mode === "sidebar"}
+        />
+      ) : null}
+
+      {prefs.info ? (
+        <CompanionEditionCard
+          side="info"
+          bookId={bookId}
+          chapter={chapter}
+          defaultExpanded={mode === "sidebar"}
+        />
       ) : null}
 
       {prefs.chadao && cd && cd.qs.length > 0 ? (
@@ -635,6 +604,57 @@ export function ReadChapterCompanionModules({ bookId, chapter }: Props) {
               </button>
             </div>
           )}
+        </div>
+      ) : null}
+
+      {prefs.kandao && kandaoBook ? (
+        <div className="read-companion-card" data-companion-module="kandao">
+          <AppIdentityHead
+            icon="/site/sibling-kandao.png"
+            name={locale === "en" ? "SeeBible" : zhText("看到")}
+            sub={
+              locale === "en"
+                ? "3D Bible Atlas · this chapter"
+                : zhText(kandaoScene ? "圣经世界 · 本章含 3D 历史实景" : "圣经世界 · 3D 圣地高程与路线")
+            }
+            appLabel={locale === "en" ? "3D Atlas" : zhText("圣经世界")}
+          />
+          <p className="read-companion-card-theme">
+            {kandaoScene
+              ? locale === "en"
+                ? kandaoScene.titleEn
+                : zhText(kandaoScene.title)
+              : locale === "en"
+                ? `${kandaoBook.place} · ${kandaoBook.year}`
+                : zhText(`${kandaoBook.place}（${kandaoBook.year}）`)}
+          </p>
+          {kandaoBook.world ? (
+            <p className="read-companion-sermon-meta">
+              {locale === "en"
+                ? `${kandaoBook.routes} historical route${kandaoBook.routes === 1 ? "" : "s"} · ${kandaoBook.world}`
+                : zhText(
+                    `${kandaoBook.routes > 0 ? `关联 ${kandaoBook.routes} 条历史路线 · ` : ""}同期世界：${kandaoBook.world}`,
+                  )}
+            </p>
+          ) : null}
+          <div className="read-companion-card-foot">
+            <button
+              type="button"
+              className="read-companion-foot-link read-companion-foot-btn"
+              onClick={openKandaoSheet}
+            >
+              <span>
+                {kandaoScene
+                  ? locale === "en"
+                    ? "Explore 3D scene here"
+                    : zhText("展开本章 3D 历史实景")
+                  : locale === "en"
+                    ? "Explore 3D map & routes"
+                    : zhText("展开本卷 3D 地形与路线")}
+              </span>
+              <SfExpandIcon />
+            </button>
+          </div>
         </div>
       ) : null}
         </>

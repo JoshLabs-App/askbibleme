@@ -1,7 +1,11 @@
 import { useSyncExternalStore } from "react";
 import { shellPlaybackUrlsEqual } from "@/lib/music-companion/shell-playback-storage";
 
-type CompanionModulesPrefs = {
+export type CompanionModuleKey = "guide" | "info" | "chadao" | "tingdao" | "kandao";
+
+export type CompanionModulesPrefs = {
+  guide: boolean;
+  info: boolean;
   chadao: boolean;
   tingdao: boolean;
   kandao: boolean;
@@ -37,6 +41,8 @@ const STORAGE_KEY = "selah-companion-modules-v1";
 const CHANGE_EVENT = "askbible:companion-modules-prefs-changed";
 
 const DEFAULT_PREFS: CompanionModulesPrefs = {
+  guide: false,
+  info: false,
   chadao: false,
   tingdao: false,
   kandao: false,
@@ -46,7 +52,7 @@ const DEFAULT_PREFS: CompanionModulesPrefs = {
 let cachedRaw: string | null | undefined;
 let cachedSnapshot: CompanionModulesPrefs = DEFAULT_PREFS;
 
-function getCompanionModulesPrefsSnapshot(): CompanionModulesPrefs {
+export function getCompanionModulesPrefsSnapshot(): CompanionModulesPrefs {
   if (typeof window === "undefined") return DEFAULT_PREFS;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -58,6 +64,8 @@ function getCompanionModulesPrefsSnapshot(): CompanionModulesPrefs {
     }
     const parsed = JSON.parse(raw) as Partial<CompanionModulesPrefs>;
     cachedSnapshot = {
+      guide: Boolean(parsed.guide),
+      info: Boolean(parsed.info),
       chadao: Boolean(parsed.chadao),
       tingdao: Boolean(parsed.tingdao),
       kandao: Boolean(parsed.kandao),
@@ -77,6 +85,8 @@ export function writeCompanionModulesPrefs(patch: Partial<CompanionModulesPrefs>
   if (typeof window === "undefined") return;
   const cur = getCompanionModulesPrefsSnapshot();
   const next: CompanionModulesPrefs = {
+    guide: patch.guide ?? cur.guide,
+    info: patch.info ?? cur.info,
     chadao: patch.chadao ?? cur.chadao,
     tingdao: patch.tingdao ?? cur.tingdao,
     kandao: patch.kandao ?? cur.kandao,
@@ -91,6 +101,13 @@ export function writeCompanionModulesPrefs(patch: Partial<CompanionModulesPrefs>
     cachedSnapshot = next;
   }
   window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
+export function toggleCompanionModule(key: CompanionModuleKey): boolean {
+  const cur = getCompanionModulesPrefsSnapshot();
+  const nextVal = !cur[key];
+  writeCompanionModulesPrefs({ [key]: nextVal });
+  return nextVal;
 }
 
 function subscribeCompanionModulesPrefs(onStoreChange: () => void): () => void {

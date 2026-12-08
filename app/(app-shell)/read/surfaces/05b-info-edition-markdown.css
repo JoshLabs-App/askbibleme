@@ -1,6 +1,7 @@
 
+/* 伴读内文字号乘 --read-bible-scale，跟读经字号一起缩放；读经页外无此变量即为 1（JOSHUA 2026-12-08） */
 .read-chapter-info-edition-md {
-  font-size: 0.9375rem;
+  font-size: calc(0.9375rem * var(--read-bible-scale, 1));
   line-height: 1.75;
 }
 
@@ -13,7 +14,7 @@
   padding-bottom: 0.3rem;
   border-bottom: 0;
   font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", ui-serif, Georgia, serif;
-  font-size: clamp(1.05rem, 4.2vw, 1.125rem);
+  font-size: calc(clamp(1.05rem, 4.2vw, 1.125rem) * var(--read-bible-scale, 1));
   font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1.45;
@@ -25,7 +26,7 @@
   margin: 1.85rem 0 0.65rem;
   padding-bottom: 0.2rem;
   border-bottom: 0;
-  font-size: 0.9375rem;
+  font-size: calc(0.9375rem * var(--read-bible-scale, 1));
   font-weight: 600;
   letter-spacing: 0.03em;
   line-height: 1.4;
@@ -38,7 +39,7 @@
 
 .read-chapter-info-edition-md .read-info-edition-h3 {
   margin: 1.35rem 0 0.45rem;
-  font-size: 0.875rem;
+  font-size: calc(0.875rem * var(--read-bible-scale, 1));
   font-weight: 600;
   line-height: 1.4;
   text-align: left;
@@ -46,7 +47,7 @@
 
 .read-chapter-info-edition-md .read-info-edition-p {
   margin: 0 0 0.9rem;
-  font-size: 0.9375rem;
+  font-size: calc(0.9375rem * var(--read-bible-scale, 1));
   line-height: 1.75;
   text-align: justify;
   text-justify: inter-ideograph;

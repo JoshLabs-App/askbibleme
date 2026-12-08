@@ -8,7 +8,7 @@
   margin: 0.75rem auto 0;
   max-width: 18rem;
   text-align: center;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--read-bible-scale, 1));
   line-height: 1.55;
   white-space: pre-line;
   color: color-mix(in srgb, var(--ab-c-amber-800) 55%, transparent);
@@ -20,7 +20,7 @@
 
 .read-chapter-info-edition-error-text {
   margin: 0 0 0.75rem;
-  font-size: 0.8125rem;
+  font-size: calc(0.8125rem * var(--read-bible-scale, 1));
   line-height: 1.5;
   color: color-mix(in srgb, var(--ab-c-amber-800) 85%, transparent);
 }
@@ -30,7 +30,7 @@
   border: 1px solid color-mix(in srgb, var(--ab-c-amber-800) 25%, transparent);
   background: transparent;
   padding: 0.35rem 0.9rem;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--read-bible-scale, 1));
   color: color-mix(in srgb, var(--ab-c-umber-700) 88%, transparent);
 }
 
@@ -151,7 +151,7 @@
   max-width: 22rem;
   text-align: center;
   font-family: ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
-  font-size: 0.6875rem;
+  font-size: calc(0.6875rem * var(--read-bible-scale, 1));
   line-height: 1.55;
   letter-spacing: 0.02em;
   color: color-mix(in srgb, var(--ab-c-amber-800) 52%, transparent);
@@ -170,7 +170,7 @@
   background: transparent;
   text-align: center;
   font-family: ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
-  font-size: 0.6875rem;
+  font-size: calc(0.6875rem * var(--read-bible-scale, 1));
   line-height: 1.5;
   color: color-mix(in srgb, var(--ab-c-amber-800) 48%, transparent);
   text-decoration: underline;
@@ -207,7 +207,7 @@
   padding: 0.35rem 0.5rem;
   border: 0;
   background: transparent;
-  font-size: 0.875rem;
+  font-size: calc(0.875rem * var(--read-bible-scale, 1));
   font-weight: 600;
   line-height: 1.2;
   color: color-mix(in srgb, var(--ab-c-amber-800) 92%, transparent);

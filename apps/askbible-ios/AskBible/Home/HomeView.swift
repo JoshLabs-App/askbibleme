@@ -141,11 +141,16 @@ struct HomeView: View {
                     .opacity(chromeVisible ? 1 : 0.52)
                 }
                 if toolsOpen {
+                    // 「境况」面板：iPhone 竖屏贴底通栏；iPad 与横屏不再铺满宽屏，改成手机尺寸的浮动卡片、高度随内容
+                    let floating = UIDevice.current.userInterfaceIdiom == .pad || landscape
                     VStack(spacing: 0) {
                         Spacer(minLength: 0)
-                        adjustmentPanel(maxHeight: fullHeight * (landscape ? 0.9 : 0.64))
-                            .frame(maxWidth: landscape ? 560 : .infinity)
+                        adjustmentPanel(maxHeight: fullHeight * (floating ? 0.72 : 0.64), floating: floating)
+                            .frame(width: floating ? min(fullWidth - 32, 420) : nil)
+                            .frame(maxWidth: floating ? nil : .infinity)
+                            .padding(.bottom, floating ? max(lockedBottomInset, 16) + 16 : 0)
                     }
+                    .frame(width: fullWidth, height: fullHeight)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
@@ -351,8 +356,8 @@ struct HomeView: View {
         .accessibilityValue(active ? copy("开启", "On") : copy("关闭", "Off"))
         .accessibilityIdentifier(id)
     }
-    private func albumOptions(onSelect: @escaping (String) -> Void) -> some View {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 2), spacing: 10) {
+    private func albumOptions(columns: Int = 2, onSelect: @escaping (String) -> Void) -> some View {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns), spacing: 8) {
                         ForEach(MusicCatalog.albums, id: \.self) { album in
                             let selected = music.album == album
                             Button { onSelect(album) } label: {
@@ -361,8 +366,8 @@ struct HomeView: View {
                                     Text(copy(album, albumEnglish(album)))
                                         .askFont(size: 12).multilineTextAlignment(.center)
                                 }
-                                .frame(maxWidth: .infinity, minHeight: 68)
-                                .padding(.vertical, 6)
+                                .frame(maxWidth: .infinity, minHeight: columns > 2 ? 56 : 68)
+                                .padding(.vertical, columns > 2 ? 4 : 6)
                                 .background(selected ? Brand.logo.opacity(0.22) : ink.opacity(0.05), in: RoundedRectangle(cornerRadius: 14))
                                 .overlay(RoundedRectangle(cornerRadius: 14).stroke(selected ? Color(rgb: 0xb88a35) : .clear, lineWidth: 1))
                             }
@@ -386,21 +391,35 @@ struct HomeView: View {
         .accessibilityValue(on ? copy("开启", "On") : copy("关闭", "Off"))
         .accessibilityIdentifier(id)
     }
-    private func adjustmentPanel(maxHeight: CGFloat) -> some View {
+    private func adjustmentPanel(maxHeight: CGFloat, floating: Bool) -> some View {
         VStack(spacing: 0) {
             Button { setTools(false) } label: {
-                VStack(spacing: 10) {
-                    Capsule().fill(ink.opacity(0.35)).frame(width: 42, height: 4)
-                    Text(copy("调整", "Adjust")).askFont(size: 17, weight: .semibold)
-                }.frame(maxWidth: .infinity).padding(.vertical, 14).contentShape(Rectangle())
+                VStack(spacing: 8) {
+                    Capsule().fill(ink.opacity(0.35)).frame(width: 38, height: 4)
+                    Text(copy("境况", "Ambience")).askFont(size: 16, weight: .semibold)
+                }.frame(maxWidth: .infinity).padding(.top, 10).padding(.bottom, 8).contentShape(Rectangle())
             }
             .buttonStyle(.plain).accessibilityLabel(copy("收起调整", "Close adjustments"))
             .accessibilityIdentifier("home.adjust.close")
             .gesture(DragGesture(minimumDistance: 15).onEnded { g in
                 if g.translation.height > 35 && g.translation.height > abs(g.translation.width) { setTools(false) }
             })
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+            // 内容不高时不留空白：放得下就直接显示，放不下才滚动
+            ViewThatFits(in: .vertical) {
+                adjustmentContent
+                ScrollView { adjustmentContent }
+            }
+        }
+        .padding(.bottom, floating ? 0 : 12)
+        .askFont(size: 15).foregroundStyle(ink).tint(Color(rgb: 0xb88a35))
+        .frame(maxHeight: maxHeight)
+        .background(colorScheme == .dark ? Color(rgb: 0x28251f) : Color(rgb: 0xf7f0e4),
+                    in: UnevenRoundedRectangle(topLeadingRadius: 28, bottomLeadingRadius: floating ? 28 : 0,
+                                               bottomTrailingRadius: floating ? 28 : 0, topTrailingRadius: 28))
+        .shadow(color: .black.opacity(floating ? 0.22 : 0), radius: 18, y: 6)
+    }
+    private var adjustmentContent: some View {
+                VStack(alignment: .leading, spacing: 14) {
                     sectionTitle(copy("声音", "Sound"))
                     Toggle(copy("环境音", "Ambient sound"), isOn: Binding(get: { ambient.isOn }, set: { on in
                         if on { ambient.start(slotId: NatureScenes.scene(id: prefs.sceneId)?.defaultAmbient ?? AmbientScenes.defaultSlotId) }
@@ -430,7 +449,7 @@ struct HomeView: View {
                             .accessibilityLabel(copy("环境音音量", "Ambient volume"))
                     }.disabled(!ambient.isOn).opacity(ambient.isOn ? 1 : 0.4)
                     sectionTitle(copy("音乐专辑", "Music albums"))
-                    albumOptions { music.selectAlbum($0) }
+                    albumOptions(columns: min(max(MusicCatalog.albums.count, 2), 4)) { music.selectAlbum($0) }
                     sectionTitle(copy("画面", "Picture"))
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 12) {
@@ -464,12 +483,7 @@ struct HomeView: View {
                             Image(systemName: "chevron.right").font(.caption)
                         }.frame(minHeight: 44)
                     }.buttonStyle(.plain)
-                }.padding(.horizontal, 24).padding(.bottom, 36)
-            }
-        }
-        .askFont(size: 15).foregroundStyle(ink).tint(Color(rgb: 0xb88a35))
-        .frame(maxHeight: maxHeight)
-        .background(colorScheme == .dark ? Color(rgb: 0x28251f) : Color(rgb: 0xf7f0e4), in: UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28))
+                }.padding(.horizontal, 20).padding(.bottom, 24)
     }
     private func sectionTitle(_ title: String) -> some View {
         HStack { Text(title).askFont(size: 13, weight: .medium); Rectangle().fill(ink.opacity(0.12)).frame(height: 1) }

@@ -25,7 +25,7 @@
 才考虑扩展。
 ## iOS Liquid Glass 视觉优化（2026-09-15 新增，待 Josh 决定）
 
-方案与概念图：`docs/ios-liquid-glass-redesign.md`、`docs/design-concepts/2026-09-15-{home,read}-3directions.png`
+方案与概念图：`docs/ios-liquid-glass-redesign.md`、`docs/design-concepts/2026-09-15-{home,read}-3directions.webp`
 
 1. **选哪条方向** —— 现状：三条方向（Glass as Instrument / Living Scripture / Native Quiet）已出文字方案 + 首页与阅读页并排概念图，未选。影响：不选就没法动代码，选错要返工整个壳层。需要 Josh 决定：挑一条（推荐 D1 主架构 + D2 的羊皮材质处理）。
 2. **底栏是否降级** —— 现状：5 位 + 中央 60pt FAB + 36pt 图标。影响：改小/改成普通 tab 会动用户肌肉记忆，且与安卓/网页底栏分叉。需要 Josh 决定：是否接受改动。

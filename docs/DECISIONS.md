@@ -395,3 +395,9 @@
 - **决定了什么**：① 新建 `docs/README.md` 作文档地图（读取顺序、一类事一个家、多 AI 五条硬规矩），`CLAUDE.md` 只做指路；② `DECISIONS.md` 只留 D-44~52 与 D-240 以后，其余和已作废原样挪进 `docs/archive/DECISIONS-ARCHIVE.md`；`OPEN-ITEMS.md` 标题注明已关闭 / 已作废的挪进 `docs/archive/OPEN-ITEMS-ARCHIVE.md`（逐行核对零丢失，257K→71K、115K→66K）；③ 新增 `.rgignore` 屏蔽构建产物、经文数据、媒体、归档，日常搜索 4382→1902 个文件；④ `check:boundaries` 加入口文档体积上限（棘轮，只准往下调）；⑤ `AA/` 凭据收进 `00/`，修复断掉的 iOS 上架密钥软链；根目录 `tmp-*` 挪出（素材去 `~/素材备份待移/01AskBible/`，其余去 TEMP）。
 - **为什么**：JOSHUA「从 AI 省积分的角度……各放各的……多 AI 不会乱」。每个 AI 开工都要读入口文档，大文档每轮重读最费积分；搜索命中构建产物会把大段噪音带进上下文。
 - **日期**：2026-12-08
+
+## D-328 外链巡检结果不进库；设计样稿 PNG 转 WebP、原图进素材备份（2026-12-08）
+
+- **决定了什么**（JOSHUA「你决定」，按 O-67 推荐）：① `~/bin/links-nightly.mjs` 不再往各项目写 `docs/links/<日期>.json`、不再自动提交，每站结果改存 `TEMP/nightly/links-sites/<站名>/<日期>.json`；本仓 `docs/links/` 移出版本库并加进 `.gitignore`。② `docs/design-concepts/` 11 张 PNG（28MB）转 1400px WebP（合计约 1MB，每张 ≤170KB）留库，原图挪 `~/素材备份待移/01AskBible/design-concepts-原图/`，文档引用同步改 `.webp`。
+- **为什么**：夜间产物进库每天一个无意义提交、仓库越积越大，且违反 OWNERSHIP「夜间产物不进库」；图片必须压缩后才能进项目（准则 AM）。上一轮失效链接比对读的是 TEMP 里的 `links-flags.json`，不依赖项目里的文件。
+- **日期**：2026-12-08

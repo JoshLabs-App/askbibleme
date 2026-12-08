@@ -176,3 +176,6 @@ apps/askbible-android/.gradle
 # 每晚测速产物只留本机（~/bin/speed-nightly.mjs 读盘，不进版本库，保持工作区干净）
 /docs/perf/nightly
 /docs/perf/runs
+
+# 外链巡检结果只留本机 TEMP（D-328），不进库
+/docs/links/

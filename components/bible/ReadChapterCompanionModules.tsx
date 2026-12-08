@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createPortal, flushSync } from "react-dom";
 import { useLocale } from "@/components/i18n/LocaleProvider";
@@ -39,6 +39,8 @@ import {
   buildChadaoAppOrDownloadHref,
   type CompanionSheetSpec,
   AppIdentityHead,
+  CompanionGroupDivider,
+  isCompanionGroupStart,
 } from "@/components/bible/ReadChapterCompanion-parts";
 export function ReadChapterCompanionModules({ bookId, chapter, mode = "inline" }: Props) {
   const { locale } = useLocale();
@@ -374,8 +376,9 @@ export function ReadChapterCompanionModules({ bookId, chapter, mode = "inline" }
           </span>
           <div className="read-companion-pill-group">
             {moduleItems.map((item) => (
+              <Fragment key={item.key}>
+                {isCompanionGroupStart(item.key) ? <CompanionGroupDivider /> : null}
               <button
-                key={item.key}
                 type="button"
                 className="read-companion-toggle-pill"
                 aria-pressed={false}
@@ -384,6 +387,7 @@ export function ReadChapterCompanionModules({ bookId, chapter, mode = "inline" }
                 <SfPlusIcon />
                 <span>{item.optInLabel}</span>
               </button>
+              </Fragment>
             ))}
           </div>
         </div>
@@ -398,8 +402,9 @@ export function ReadChapterCompanionModules({ bookId, chapter, mode = "inline" }
                 ? moduleItems.map((item) => {
                     const selected = sidebarTab === item.key;
                     return (
+                      <Fragment key={item.key}>
+                        {isCompanionGroupStart(item.key) ? <CompanionGroupDivider /> : null}
                       <button
-                        key={item.key}
                         type="button"
                         role="tab"
                         aria-selected={selected}
@@ -412,13 +417,15 @@ export function ReadChapterCompanionModules({ bookId, chapter, mode = "inline" }
                       >
                         <span>{item.toolbarLabel}</span>
                       </button>
+                      </Fragment>
                     );
                   })
                 : moduleItems.map((item) => {
                 const pressed = prefs[item.key];
                 return (
+                  <Fragment key={item.key}>
+                    {isCompanionGroupStart(item.key) ? <CompanionGroupDivider /> : null}
                   <button
-                    key={item.key}
                     type="button"
                     className="read-companion-toggle-pill"
                     aria-pressed={pressed}
@@ -427,6 +434,7 @@ export function ReadChapterCompanionModules({ bookId, chapter, mode = "inline" }
                     {pressed ? <SfCheckIcon /> : <SfPlusIcon />}
                     <span>{item.toolbarLabel}</span>
                   </button>
+                  </Fragment>
                 );
               })}
               {mode !== "sidebar" && !prefs.kandao && kandaoScene ? (

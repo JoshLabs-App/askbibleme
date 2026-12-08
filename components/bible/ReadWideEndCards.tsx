@@ -1,10 +1,12 @@
 "use client";
 
-import { useCallback } from "react";
+import { Fragment, useCallback } from "react";
 import {
   getCompanionModuleItems,
   SfCheckIcon,
   SfPlusIcon,
+  CompanionGroupDivider,
+  isCompanionGroupStart,
 } from "@/components/bible/ReadChapterCompanion-parts";
 import { useReadWideShell } from "@/components/bible/ReadWideQuickPanels";
 import { useLocale } from "@/components/i18n/LocaleProvider";
@@ -46,8 +48,9 @@ export function ReadWideEndCards() {
           {items.map((item) => {
             const pressed = prefs[item.key];
             return (
+              <Fragment key={item.key}>
+                {isCompanionGroupStart(item.key) ? <CompanionGroupDivider /> : null}
               <button
-                key={item.key}
                 type="button"
                 className="read-companion-toggle-pill"
                 aria-pressed={pressed}
@@ -56,6 +59,7 @@ export function ReadWideEndCards() {
                 {pressed ? <SfCheckIcon /> : <SfPlusIcon />}
                 <span>{item.optInLabel}</span>
               </button>
+              </Fragment>
             );
           })}
         </div>

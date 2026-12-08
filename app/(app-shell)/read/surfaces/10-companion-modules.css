@@ -32,6 +32,13 @@
   gap: 0.4rem;
 }
 
+.read-companion-pill-divider {
+  align-self: stretch;
+  width: 1px;
+  margin: 0.2rem 0.15rem;
+  background: var(--ab-border);
+}
+
 .read-companion-toggle-pill {
   display: inline-flex;
   align-items: center;

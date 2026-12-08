@@ -24,30 +24,39 @@ export function getCompanionModuleItems(
   return [
     {
       key: "guide",
-      optInLabel: en ? "Discover" : zhText("发现 · 探索"),
+      optInLabel: en ? "Discover" : zhText("发现"),
       toolbarLabel: en ? "Discover" : zhText("发现"),
     },
     {
       key: "info",
-      optInLabel: en ? "Notes" : zhText("讲解 · 资料"),
-      toolbarLabel: en ? "Notes" : zhText("讲解"),
+      optInLabel: en ? "Notes" : zhText("资料"),
+      toolbarLabel: en ? "Notes" : zhText("资料"),
     },
     {
       key: "chadao",
-      optInLabel: en ? "Chadao Questions" : zhText("查到 · 查经提问"),
-      toolbarLabel: en ? "Chadao" : zhText("查到 · 提问"),
+      optInLabel: en ? "Chadao Questions" : zhText("查到查经"),
+      toolbarLabel: en ? "Chadao" : zhText("查到查经"),
     },
     {
       key: "tingdao",
-      optInLabel: en ? "Tingdao Sermons" : zhText("听到 · 讲道伴听"),
-      toolbarLabel: en ? "Tingdao" : zhText("听到 · 讲道"),
+      optInLabel: en ? "Tingdao Sermons" : zhText("听到讲道"),
+      toolbarLabel: en ? "Tingdao" : zhText("听到讲道"),
     },
     {
       key: "kandao",
-      optInLabel: en ? "SeeBible 3D Atlas" : zhText("看到 · 圣地地图"),
-      toolbarLabel: en ? "SeeBible" : zhText("看到 · 地图"),
+      optInLabel: en ? "SeeBible 3D Atlas" : zhText("看到地图"),
+      toolbarLabel: en ? "SeeBible" : zhText("看到地图"),
     },
   ];
+}
+
+/** 「发现 资料 | 查到查经 听到讲道 看到地图」：本应用内容与兄弟 App 之间的分组竖线，画在这一项前面 */
+export function isCompanionGroupStart(key: CompanionModuleKey) {
+  return key === "chadao";
+}
+
+export function CompanionGroupDivider() {
+  return <span className="read-companion-pill-divider" aria-hidden="true" />;
 }
 
 export function SfPlusIcon() {

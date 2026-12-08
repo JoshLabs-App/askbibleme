@@ -412,3 +412,9 @@
 - **决定了什么**：`kernel/src/kd-map-warm.ts` 在非地图页加载完 5 秒后、浏览器空闲时开一个隐藏 iframe 打开 `https://kd.askbible.me/warm`，由圣经世界逐个低优先级下载内嵌地图冷开要的文件（约 650KB），完成后 24 小时内不再跑；省流量 / 2G 不跑。O-69 的 A/B 不再需要选。
 - **为什么**：JOSHUA「这一次直接就打开在上一次的地方，不就不需要这么久吗」。实测第二次打开地图真实地图 0.5–0.7 秒，只有第一次（没缓存）4G 下约 7 秒；提前在空闲时下好，第一次也走缓存。文件清单由圣经世界 D-352 维护，本站不写死文件名。
 - **日期**：2026-12-08
+
+## D-331 还查重旧账：按准则 A+ 合并已有重复，基线 114 对 / 2555 行 → 71 对 / 1007 行（2026-12-08，接 D-325）
+- **决定了什么**：重复最多的几十处抽成共用件，行为不变（数据类改动都和 origin/main 跑快照逐字节对比过）。新增的共用件：`lib/home-prayer-pools/pool-writer-shared.ts`（两种祷告池生成）、`lib/resource-pack/manifest-server.ts`（音乐 / 自然 / 读经音频资源包接口）、`lib/http/studio-upload.ts`（后台上传写盘接口）、`lib/explore/article-scripture-ref-core.ts`（中英文章经文引用收集 + 链接化）、`lib/media/run-ffmpeg.ts`、`lib/read/read-chapter-back.ts`、`hooks/useSlideSheet.ts`（读经目录 / 跳章滑出面板）、`components/bible/ReadPlanDetailHeading.tsx`、`components/app-shell/FullPageNotice.tsx`（404 / 出错页）、`components/verse/IconTextScale.tsx`；安卓 `PlayPauseButton`、`fileSha256Hex`、`Modifier.bottomSheetCard`。话语之光经文、ESV / KJV 英文书名改引同一份数据（雅歌两处各保留原拼法）。查重扫描排除 iOS 打包产物 `app-pack.bundle`（构建复制件，不算重复）。
+- **没合并的（留在基线里，仍然只准减不准增）**：安卓 / Swift 文件开头的 `import` 清单（jscpd 把整段 import 当重复，这不能合并）；地图 `KandaoMapStage.tsx`（另一个会话在改地图，避开）；`workers/askbible-sync`、iOS Swift、测试文件里的小段重复——下次碰到那个文件时顺手合并。没有用 `--allow` 登记任何一对：留在基线比登记豁免更安全，变多照样会被拦。
+- **为什么**：D-325 上线查重门禁时以当天重复为基线，JOSHUA 要求把旧账还掉、基线往下压。
+- **日期**：2026-12-08

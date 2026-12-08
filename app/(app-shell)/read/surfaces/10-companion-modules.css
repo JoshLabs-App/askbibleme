@@ -697,3 +697,20 @@
 
 
 
+
+/* 宽屏右侧伴读栏：查到讲义 / 听到讲道在栏内就地展开，占满本栏，其他模块暂时收起 */
+.read-companion-wrap[data-sheet-inline="1"] > :not(.read-kandao-sheet--inline) {
+  display: none;
+}
+
+.read-kandao-sheet.read-kandao-sheet--inline {
+  width: 100%;
+  height: calc(100dvh - 9rem);
+  min-height: 26rem;
+  border-radius: 0.85rem;
+}
+
+.read-kandao-sheet--inline .read-kandao-sheet-head {
+  flex-wrap: wrap;
+  row-gap: 0.35rem;
+}

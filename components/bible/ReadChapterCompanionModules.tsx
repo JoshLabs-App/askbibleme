@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createPortal, flushSync } from "react-dom";
 import { useLocale } from "@/components/i18n/LocaleProvider";
@@ -17,6 +17,7 @@ import {
   type CompanionTingdaoLesson,
 } from "@/lib/read/companion-modules-prefs";
 import { CompanionEditionCard } from "@/components/bible/ReadChapterCompanion-editions";
+import { CompanionSheetPanel } from "@/components/bible/ReadChapterCompanionSheet";
 import {
   type Props,
   getCompanionModuleItems,
@@ -29,12 +30,9 @@ import {
   CHADAO_PREVIEW,
   SERMON_PREVIEW,
   SermonPlaybackBar,
-  SfArrowUpRightIcon,
   SfExpandIcon,
-  SfChevronLeftIcon,
   SfChevronVerticalIcon,
   CHADAO_DOWNLOAD_URL,
-  isIosUa,
   buildTingdaoAppOrDownloadHref,
   buildChadaoAppOrDownloadHref,
   type CompanionSheetSpec,
@@ -294,10 +292,40 @@ export function ReadChapterCompanionModules({ bookId, chapter, mode = "inline" }
   const cd = prefs.chadao ? entry?.cd : undefined;
   const td = prefs.tingdao ? entry?.td : undefined;
 
+  const wrapRef = useRef<HTMLElement>(null);
+  /** 宽屏右侧伴读栏里：查到讲义 / 听到讲道就地在栏内展开，不另盖一整页；地图仍用大浮层（栏太窄） */
+  const sheetInline = mode === "sidebar" && activeSheet !== null && activeSheet.module !== "kandao";
+  const sheetPanel = activeSheet ? (
+    <CompanionSheetPanel
+      sheet={activeSheet}
+      inline={sheetInline}
+      frameState={sheetFrameState}
+      reloadKey={sheetReloadKey}
+      onClose={() => setActiveSheet(null)}
+      onFrameLoad={() => setSheetFrameState("ready")}
+      onRetry={() => {
+        setSheetFrameState("loading");
+        setSheetReloadKey((k) => k + 1);
+      }}
+      onBeforeOpenApp={() => {
+        if (playing) pausePlayback();
+      }}
+    />
+  ) : null;
+
+  // 栏内展开讲义时回到栏顶，讲义从头看
+  useEffect(() => {
+    if (!sheetInline) return;
+    const scroller = wrapRef.current?.closest(".read-wide-sidebar-scroll");
+    if (scroller) scroller.scrollTop = 0;
+  }, [sheetInline, activeSheet?.key]);
+
   return (
     <section
+      ref={wrapRef}
       className="read-companion-wrap"
       data-companion-mode={mode}
+      data-sheet-inline={sheetInline ? "1" : undefined}
       aria-label={
         anyEnabled
           ? locale === "en"
@@ -659,7 +687,8 @@ export function ReadChapterCompanionModules({ bookId, chapter, mode = "inline" }
       ) : null}
         </>
       )}
-      {activeSheet && typeof document !== "undefined"
+      {sheetInline ? sheetPanel : null}
+      {sheetPanel && !sheetInline && typeof document !== "undefined"
         ? createPortal(
             <div
               className="read-kandao-sheet-scrim"
@@ -668,107 +697,7 @@ export function ReadChapterCompanionModules({ bookId, chapter, mode = "inline" }
                 if (ev.target === ev.currentTarget) setActiveSheet(null);
               }}
             >
-              <div
-                className="read-kandao-sheet"
-                role="dialog"
-                aria-modal="true"
-                aria-label={activeSheet.iframeTitle}
-                data-kandao-sheet="open"
-                data-companion-sheet={activeSheet.module}
-              >
-                <div className="read-kandao-sheet-head">
-                  <button
-                    type="button"
-                    className="read-kandao-sheet-back"
-                    onClick={() => setActiveSheet(null)}
-                  >
-                    <SfChevronLeftIcon />
-                    <span>{locale === "en" ? "Back to Scripture" : zhText("收起回到经文")}</span>
-                  </button>
-                  <div className="read-kandao-sheet-titles">
-                    <span className="read-kandao-sheet-brand">{activeSheet.brand}</span>
-                    <span className="read-kandao-sheet-sub">{activeSheet.subtitle}</span>
-                  </div>
-                </div>
-                <div className="read-kandao-sheet-stage">
-                  {sheetFrameState !== "offline" ? (
-                    <iframe
-                      key={`${activeSheet.key}-${sheetReloadKey}`}
-                      src={activeSheet.iframeUrl}
-                      title={activeSheet.iframeTitle}
-                      className="read-kandao-sheet-iframe"
-                      allow="fullscreen; autoplay"
-                      onLoad={() => setSheetFrameState("ready")}
-                    />
-                  ) : null}
-                  {sheetFrameState === "loading" ? (
-                    <div className="read-kandao-sheet-state" role="status">
-                      <p className="read-kandao-sheet-state-title">{activeSheet.loadingText}</p>
-                    </div>
-                  ) : null}
-                  {sheetFrameState === "offline" ? (
-                    <div className="read-kandao-sheet-state" role="status">
-                      <p className="read-kandao-sheet-state-title">{activeSheet.offlineTitle}</p>
-                      <p className="read-kandao-sheet-state-desc">{activeSheet.offlineDesc}</p>
-                      <button
-                        type="button"
-                        className="read-companion-foot-link read-companion-foot-btn"
-                        onClick={() => {
-                          setSheetFrameState("loading");
-                          setSheetReloadKey((k) => k + 1);
-                        }}
-                      >
-                        <span>{locale === "en" ? "Retry" : zhText("重试加载")}</span>
-                      </button>
-                    </div>
-                  ) : null}
-                </div>
-                {activeSheet.appBar ? (
-                  <div className="read-kandao-sheet-foot">
-                    <div className="read-kandao-sheet-foot-meta">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={activeSheet.appBar.icon}
-                        alt=""
-                        width={28}
-                        height={28}
-                        className="read-kandao-sheet-foot-icon"
-                      />
-                      <div className="read-kandao-sheet-foot-text">
-                        <span className="read-kandao-sheet-foot-title">{activeSheet.appBar.title}</span>
-                        <span className="read-kandao-sheet-foot-hint">{activeSheet.appBar.hint}</span>
-                      </div>
-                    </div>
-                    <a
-                      href={activeSheet.appBar.href}
-                      className="read-companion-foot-link read-kandao-sheet-foot-cta"
-                      onClick={(ev) => {
-                        const bar = activeSheet.appBar;
-                        if (!bar) return;
-                        if (bar.pauseAudioBeforeOpen && playing) {
-                          pausePlayback();
-                        }
-                        const targetHref = bar.resolveClickHref();
-                        const isNativeShell =
-                          typeof document !== "undefined" &&
-                          document.documentElement.dataset.nativeShell === "1";
-                        if (isNativeShell || targetHref.startsWith("intent://") || isIosUa()) {
-                          if (targetHref !== bar.href) {
-                            ev.preventDefault();
-                            window.location.href = targetHref;
-                          }
-                          return;
-                        }
-                        ev.preventDefault();
-                        window.open(targetHref, "_blank", "noopener,noreferrer");
-                      }}
-                    >
-                      <span>{activeSheet.appBar.ctaLabel}</span>
-                      <SfArrowUpRightIcon />
-                    </a>
-                  </div>
-                ) : null}
-              </div>
+              {sheetPanel}
             </div>,
             document.body,
           )

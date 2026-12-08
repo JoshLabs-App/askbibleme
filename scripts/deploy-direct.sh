@@ -2,7 +2,7 @@
 # 本机构建唯一纯静态内核（kernel/）与边缘薄 SEO Worker（workers/askbible-edge），直发正式站 askbible-web（askbible.me）。
 # 禁止云端自动构建；同步上传 R2 v3/app-pack/ 供已装 iOS/Android 客户端静默无感热更。
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="${ASKBIBLE_DEPLOY_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 cd "$ROOT"
 
 if [ "${1:-}" = --remote ]; then
@@ -16,6 +16,13 @@ node scripts/check-boundaries.mjs
 REF="${1:-main}"
 git fetch -q origin "$REF"
 SHA="$(git rev-parse "origin/$REF")"
+# 本机这份发布脚本可能落后：一律改用本次发布提交里的那一版重新执行，保证门禁与发布流程跟代码同版
+if [ -z "${ASKBIBLE_DEPLOY_REEXEC:-}" ] && ! git show "$SHA:scripts/deploy-direct.sh" | cmp -s - "$0"; then
+  SELF="$(mktemp "${TMPDIR:-/tmp}/askbible-deploy-direct.XXXXXX")"
+  git show "$SHA:scripts/deploy-direct.sh" > "$SELF"
+  echo "本机发布脚本与 $REF@${SHA:0:7} 不同，改用发布提交里的版本执行。"
+  ASKBIBLE_DEPLOY_REEXEC=1 ASKBIBLE_DEPLOY_ROOT="$ROOT" exec bash "$SELF" "$@"
+fi
 # 门禁：速度 / 体积 / 版面标准（docs/perf/budgets.json）不许未经 JOSHUA 同意放宽
 git show "$SHA:docs/perf/budgets.json" > /dev/null 2>&1 && node scripts/release-gate.mjs --repo "$ROOT" --only ratchet
 

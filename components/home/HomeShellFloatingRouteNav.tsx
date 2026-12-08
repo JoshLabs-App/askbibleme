@@ -26,6 +26,7 @@ import {
 import {
   computeShellBottomDockClearancePx,
   SHELL_BOTTOM_DOCK_CLEARANCE_VAR,
+  SHELL_BOTTOM_TABBAR_CLEARANCE_VAR,
 } from "@/lib/shell/shell-bottom-dock-clearance";
 import { WEB_APP_HOME_PATH, isWebAppHomePath } from "@/lib/web-app-home-path";
 
@@ -296,8 +297,27 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
         chapter?: number;
         playing?: boolean;
         theme?: string;
+        bottomOffset?: number;
       } | null;
       if (!data || typeof data !== "object") return;
+      if (
+        data.type === "kandao:embed-bottom-offset" &&
+        typeof data.bottomOffset === "number" &&
+        Number.isFinite(data.bottomOffset)
+      ) {
+        const nextOffset = clampEmbedBottom(data.bottomOffset);
+        try {
+          window.sessionStorage.setItem(EMBED_BOTTOM_SESSION_KEY, String(nextOffset));
+        } catch {
+          // ignore storage error
+        }
+        setEmbedHost((prev) =>
+          prev.isEmbedHost && prev.bottomOffset === nextOffset
+            ? prev
+            : { isEmbedHost: true, bottomOffset: nextOffset },
+        );
+        return;
+      }
       if (data.type === "kandao:embed-navigate" && typeof data.bookId === "string") {
         const book = data.bookId.trim().toUpperCase();
         const ch =
@@ -366,6 +386,31 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
       } else {
         root.style.removeProperty(SHELL_BOTTOM_DOCK_CLEARANCE_VAR);
       }
+
+      let tabbarCoveredPx = 0;
+      if (isEmbedHost) {
+        tabbarCoveredPx = Math.max(0, embedBottomOffset - 6);
+      } else if (!hideBottomBarForWideChapter) {
+        const barEl = navEl.querySelector<HTMLElement>(".home-bottom-nav__bar");
+        if (barEl) {
+          const barRect = barEl.getBoundingClientRect();
+          if (barRect.height > 0) {
+            tabbarCoveredPx = computeShellBottomDockClearancePx({
+              viewportHeight: window.innerHeight || 0,
+              scrollBottom: scrollEl ? scrollEl.getBoundingClientRect().bottom : 0,
+              navTop: barRect.top,
+              navBottom: barRect.bottom,
+              navHeight: barRect.height,
+            });
+          }
+        }
+      }
+      if (tabbarCoveredPx > 0) {
+        root.style.setProperty(SHELL_BOTTOM_TABBAR_CLEARANCE_VAR, `${tabbarCoveredPx}px`);
+      } else {
+        root.style.setProperty(SHELL_BOTTOM_TABBAR_CLEARANCE_VAR, "0px");
+      }
+
       if (coveredPx !== lastClearedPx) {
         lastClearedPx = coveredPx;
         window.dispatchEvent(new Event("askbible:shell.stateChanged"));
@@ -391,8 +436,9 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
       window.visualViewport?.removeEventListener("resize", syncClearance);
       window.visualViewport?.removeEventListener("scroll", syncClearance);
       root.style.removeProperty(SHELL_BOTTOM_DOCK_CLEARANCE_VAR);
+      root.style.removeProperty(SHELL_BOTTOM_TABBAR_CLEARANCE_VAR);
     };
-  }, [placement, pathname, anyFullDock, scriptureActive]);
+  }, [placement, pathname, anyFullDock, scriptureActive, isEmbedHost, embedBottomOffset, hideBottomBarForWideChapter]);
 
   const outer =
     placement === "fixedShell"

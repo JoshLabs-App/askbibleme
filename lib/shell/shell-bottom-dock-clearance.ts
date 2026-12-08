@@ -1,4 +1,5 @@
 export const SHELL_BOTTOM_DOCK_CLEARANCE_VAR = "--shell-bottom-dock-clearance";
+export const SHELL_BOTTOM_TABBAR_CLEARANCE_VAR = "--shell-bottom-tabbar-clearance";
 
 type ShellBottomClearanceInput = {
   /** `window.innerHeight`（可视窗口高度） */

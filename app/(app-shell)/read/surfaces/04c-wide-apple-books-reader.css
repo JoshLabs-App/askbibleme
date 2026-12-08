@@ -525,8 +525,8 @@ html.dark .read-wide-seg-btn.is-active {
   min-height: 0;
   width: 100%;
   --read-parchment-edge-fade-top: 18px;
-  --read-parchment-edge-fade-bottom: 52px;
-  --read-parchment-edge-clear-bottom: calc(var(--shell-bottom-dock-clearance, 0px) + 6px);
+  --read-parchment-edge-fade-bottom: 24px;
+  --read-parchment-edge-clear-bottom: env(safe-area-inset-bottom, 0px);
   padding-inline: clamp(3rem, 5.5vw, 5rem);
   padding-top: 0;
   padding-bottom: max(

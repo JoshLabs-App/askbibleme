@@ -21,10 +21,11 @@
 }
 
 .read-companion-quiet-optin-label {
-  font-size: 0.8125rem;
+  font-size: calc(0.8125rem * var(--read-bible-scale, 1));
   color: var(--ab-ink-muted);
 }
 
+/* 伴读文字字号统一乘 --read-bible-scale，跟读经字号一起放大缩小（JOSHUA 2026-12-08） */
 .read-companion-pill-group {
   display: flex;
   flex-wrap: wrap;
@@ -48,7 +49,7 @@
   border: 1px solid var(--ab-border);
   background: var(--ab-surface-elevated);
   color: var(--ab-ink-secondary);
-  font-size: 0.78rem;
+  font-size: calc(0.78rem * var(--read-bible-scale, 1));
   line-height: 1.25;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
@@ -89,7 +90,7 @@
 }
 
 .read-companion-toolbar-title {
-  font-size: 0.78rem;
+  font-size: calc(0.78rem * var(--read-bible-scale, 1));
   letter-spacing: 0.03em;
   color: var(--ab-ink-muted);
 }
@@ -136,7 +137,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 1rem;
+  font-size: calc(1rem * var(--read-bible-scale, 1));
   font-weight: 700;
   color: var(--ab-ink);
 }
@@ -148,25 +149,25 @@
   border: 1px solid var(--ab-border-strong);
   background: var(--ab-accent-soft);
   color: var(--ab-accent-ink);
-  font-size: 0.66rem;
+  font-size: calc(0.66rem * var(--read-bible-scale, 1));
   font-weight: 600;
   letter-spacing: 0.04em;
 }
 
 .read-companion-app-sub {
-  font-size: 0.76rem;
+  font-size: calc(0.76rem * var(--read-bible-scale, 1));
   color: var(--ab-ink-muted);
 }
 
 .read-companion-card-kicker {
-  font-size: 0.78rem;
+  font-size: calc(0.78rem * var(--read-bible-scale, 1));
   font-weight: 600;
   color: var(--ab-accent-ink);
 }
 
 .read-companion-card-theme {
   margin: 0 0 0.65rem;
-  font-size: 0.95rem;
+  font-size: calc(0.95rem * var(--read-bible-scale, 1));
   font-weight: 600;
   line-height: 1.45;
   color: var(--ab-ink);
@@ -178,7 +179,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.42rem;
-  font-size: 0.875rem;
+  font-size: calc(0.875rem * var(--read-bible-scale, 1));
   line-height: 1.58;
   color: var(--ab-ink-secondary);
 }
@@ -244,7 +245,7 @@
 .read-companion-sermon-title {
   display: block;
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: calc(0.9375rem * var(--read-bible-scale, 1));
   font-weight: 600;
   line-height: 1.38;
   color: var(--ab-ink);
@@ -254,7 +255,7 @@
 .read-companion-sermon-meta {
   display: block;
   margin: 0.15rem 0 0;
-  font-size: 0.76rem;
+  font-size: calc(0.76rem * var(--read-bible-scale, 1));
   line-height: 1.35;
   color: var(--ab-ink-muted);
 }
@@ -292,7 +293,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 12px;
+  font-size: calc(12px * var(--read-bible-scale, 1));
   font-variant-numeric: tabular-nums;
   color: var(--ab-ink-muted);
 }
@@ -369,7 +370,7 @@
 .read-companion-sermon-bar__spacer {
   width: 2.75rem;
   height: 2.75rem;
-  font-size: 15px;
+  font-size: calc(15px * var(--read-bible-scale, 1));
   font-weight: 700;
 }
 
@@ -428,7 +429,7 @@
   border-radius: 999px;
   border: 1px solid var(--ab-border-strong);
   background: var(--ab-accent-soft);
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--read-bible-scale, 1));
   font-weight: 600;
   color: var(--ab-accent-ink);
   text-decoration: none;
@@ -488,7 +489,7 @@
   background: var(--ab-accent-soft);
   color: var(--ab-accent-ink);
   font-family: inherit;
-  font-size: 0.82rem;
+  font-size: calc(0.82rem * var(--read-bible-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -502,7 +503,7 @@
 }
 
 .read-kandao-sheet-brand {
-  font-size: 0.82rem;
+  font-size: calc(0.82rem * var(--read-bible-scale, 1));
   font-weight: 700;
   color: var(--ab-ink);
 }
@@ -512,7 +513,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 0.74rem;
+  font-size: calc(0.74rem * var(--read-bible-scale, 1));
   color: var(--ab-ink-muted);
 }
 
@@ -546,7 +547,7 @@
 
 .read-kandao-sheet-state-title {
   margin: 0;
-  font-size: 0.94rem;
+  font-size: calc(0.94rem * var(--read-bible-scale, 1));
   font-weight: 600;
   color: var(--ab-ink);
 }
@@ -554,7 +555,7 @@
 .read-kandao-sheet-state-desc {
   margin: 0;
   max-width: 24rem;
-  font-size: 0.82rem;
+  font-size: calc(0.82rem * var(--read-bible-scale, 1));
   line-height: 1.55;
   color: var(--ab-ink-muted);
 }
@@ -593,7 +594,7 @@
 }
 
 .read-kandao-sheet-foot-title {
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--read-bible-scale, 1));
   font-weight: 600;
   color: var(--ab-ink);
   overflow: hidden;
@@ -602,7 +603,7 @@
 }
 
 .read-kandao-sheet-foot-hint {
-  font-size: 0.72rem;
+  font-size: calc(0.72rem * var(--read-bible-scale, 1));
   color: var(--ab-ink-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -650,7 +651,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--read-bible-scale, 1));
   font-weight: 500;
   color: var(--ab-accent-ink);
   cursor: pointer;

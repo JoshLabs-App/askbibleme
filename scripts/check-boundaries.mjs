@@ -55,6 +55,18 @@ for (const f of files) {
   }
 }
 
+// AI 每次开工必读的文档有体积上限（棘轮：只准往下调，见 docs/README.md「体积上限」）
+const DOC_LIMITS = { 'CLAUDE.md': 3, 'AGENTS.md': 26, 'docs/HANDOFF.md': 24, 'docs/OWNERSHIP.md': 8, 'docs/README.md': 8, 'docs/DECISIONS.md': 90, 'docs/OPEN-ITEMS.md': 80, 'docs/CODE_MAP.md': 30 };
+const docOver = Object.entries(DOC_LIMITS).flatMap(([f, kb]) => {
+  const p = join(root, f);
+  const size = existsSync(p) ? readFileSync(p).length / 1024 : 0;
+  return size > kb ? [`${f} ${size.toFixed(1)}KB > ${kb}KB：把旧内容挪进 docs/archive/ 再提交`] : [];
+});
+if (docOver.length) {
+  console.error('check-boundaries: 文档超体积上限\n  ' + docOver.join('\n  '));
+  process.exit(1);
+}
+
 const uniq = [...new Set(violations)].sort();
 if (process.argv.includes('--update')) {
   writeFileSync(baselinePath, JSON.stringify(uniq, null, 2) + '\n');

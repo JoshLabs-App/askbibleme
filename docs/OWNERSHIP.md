@@ -33,3 +33,4 @@
 3. 构建产物不手改、不顺手提交：`apps/*/app-pack*`、`docs/CODE_MAP.md`（`npm run map` 生成）、`public/app-build.json`。
 4. 每晚产物只留本机不进库：`docs/perf/nightly/`、`docs/perf/runs/`（已 gitignore）。
 5. 生成文件不写易变的数字（如行数），免得每次编辑都出现无意义的改动和冲突。
+6. 文档放哪、读取顺序、体积上限、编号规则见 `docs/README.md`（2026-12-08，D-326）。

@@ -1,0 +1,21 @@
+# AI 搜索屏蔽（rg / Claude Grep / Cursor 都认）：构建产物、大数据、归档，搜代码时不进上下文。
+# 真要搜这些目录时显式写路径：rg -n "xx" data/bible  或  rg -uu
+apps/askbible-android/app/src/main/assets/app-pack/
+apps/askbible-ios/AskBible/Resources/app-pack.bundle/
+public/data/
+data/bible/
+docs/archive/
+docs/design-concepts/
+docs/perf/
+package-lock.json
+*.sqlite
+*.min.js
+*.map
+public/scripture/
+public/read/
+public/verse-timings/
+public/golden-verses/
+public/music/
+public/nature/
+public/xrefs/
+data/figure-visual-profiles/

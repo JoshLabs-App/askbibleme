@@ -49,6 +49,9 @@ else
   cp -a "$REAL_KERNEL_NM" kernel/node_modules
 fi
 
+# 门禁：多端一致 + 查重（在本次发布的同一份代码上查，先于构建，快速失败）
+node scripts/release-gate.mjs --repo "$TMP" --only parity,dupes
+
 export NEXT_PUBLIC_APP_BUILD_ID="$SHA"
 export NODE_ENV=production
 export CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-652050e08d4a384c7cbe975ea02fb52c}"

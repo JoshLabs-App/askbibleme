@@ -80,12 +80,12 @@ checked++;
 if (swGroups.length !== 10 || swGroups.join("|") !== ktGroups.join("|")) {
   problems.push(`分组划分不一致：\n      iOS    : ${swGroups.join(", ")}\n      Android: ${ktGroups.join(", ")}`);
 }
-// sectionId 必须是 RN canon-section-theme 里真实存在的 id（读经页分组标题按它查多语言表）
-const canonIds = new Set([...read("lib/read/canon-section-theme.ts").matchAll(/"(canon-[a-z-]+)"\s*:/g)].map((m) => m[1]));
+// sectionId 必须是网页正典目录真源里真实存在的 id（D-286 后 canon-section-theme.ts 不再列 id，真源是 scripture_canon_catalog.json）
+const canonIds = new Set(JSON.parse(read("data/bible/scripture_canon_catalog.json")).sections.map((x) => x.sectionId));
 checked++;
 const badIds = swGroups.map((g) => g.split("=")[0]).filter((id) => !canonIds.has(id));
 if (badIds.length || canonIds.size !== 10) {
-  problems.push(`分组 id 与 RN canon 不符：${badIds.join(", ") || "(RN 侧 id 数 " + canonIds.size + ")"}`);
+  problems.push(`分组 id 与网页正典目录不符：${badIds.join(", ") || "(网页侧 id 数 " + canonIds.size + ")"}`);
 }
 for (const [impl, rows] of [["iOS", swift], ["Android", kotlin]]) {
   const ids = new Set(rows.map((r) => r.id));

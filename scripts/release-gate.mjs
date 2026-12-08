@@ -44,8 +44,8 @@ if (argv[0] === '--relax') {
 const BASE = (arg('--base', '') || '').replace(/\/$/, '');
 const REPO = arg('--repo', join(HERE, '..'));
 const RUNS = arg('--runs', '3');
-const ONLY = new Set((arg('--only', 'ratchet,weight,overflow,speed')).split(','));
-if (!BASE && [...ONLY].some((x) => x !== 'ratchet')) { console.error('缺 --base'); process.exit(2); }
+const ONLY = new Set((arg('--only', 'ratchet,parity,dupes,weight,overflow,speed')).split(','));
+if (!BASE && [...ONLY].some((x) => !['ratchet', 'parity', 'dupes'].includes(x))) { console.error('缺 --base'); process.exit(2); }
 
 const fails = [];   // { kind, item, got, limit, hint }
 const lines = [];
@@ -81,7 +81,31 @@ if (ONLY.has('ratchet')) {
       if (!ok) fails.push({ kind: '标准', item: k, got: JSON.stringify(now), limit: JSON.stringify(old), hint: '标准被放宽但没有 JOSHUA 的同意记录：改回原值，或请 JOSHUA 同意后用 --relax 记录' });
     }
   }
-  log(`[1/4 标准] ${fails.length ? '有未经同意的放宽' : '未放宽（或只收紧）'}`);
+  log(`[标准] ${fails.length ? '有未经同意的放宽' : '未放宽（或只收紧）'}`);
+}
+
+// ---------- 多端一致：网页 / iOS / 安卓同一份真源 ----------
+if (ONLY.has('parity')) {
+  const CHECKS = [
+    ['check:contracts', '三端桥接接口与热更协议'],
+    ['check:book-catalog', '66 卷目录与分组'],
+    ['check:endpoints', '接口地址清单'],
+    ['check:web-pack', '离线胶囊三端同版'],
+  ];
+  for (const [script, label] of CHECKS) {
+    const r = spawnSync('npm', ['run', '-s', script], { cwd: REPO, encoding: 'utf8' });
+    const ok = r.status === 0;
+    if (!ok) fails.push({ kind: '多端', item: label, got: '不一致', limit: '一致', hint: `跑 npm run ${script} 看详情：${((r.stdout || '') + (r.stderr || '')).trim().split('\n').slice(-2).join(' ')}` });
+    log(`[多端] ${label}  ${ok ? '一致' : '不一致'}`);
+  }
+}
+
+// ---------- 查重：不许另造轮子 ----------
+if (ONLY.has('dupes')) {
+  const r = spawnSync(process.execPath, [join(HERE, 'check-dupes.mjs')], { cwd: REPO, encoding: 'utf8' });
+  const out = (r.stdout || '').trim();
+  if (r.status !== 0) fails.push({ kind: '查重', item: '新增重复代码', got: '见下', limit: '不新增', hint: '\n' + out.split('\n').filter((l) => l.startsWith('  ')).join('\n') });
+  log(out.split('\n')[0] || '[查重] 没有输出');
 }
 
 // ---------- 2. 首屏体积 ----------
@@ -105,7 +129,7 @@ if (ONLY.has('weight')) {
     }
     const bad = ['html', 'js', 'css'].filter((t) => kb[t] > W[t]);
     for (const t of bad) fails.push({ kind: '体积', item: `${route} ${t}`, got: `${kb[t].toFixed(1)}KB`, limit: `${W[t]}KB`, hint: '首屏多带了东西：改成按需 import()、拆分大依赖、图片转 WebP' });
-    log(`[2/4 体积] ${route}  html ${kb.html.toFixed(1)} / js ${kb.js.toFixed(1)} / css ${kb.css.toFixed(1)} KB  ${bad.length ? '超标' : '达标'}`);
+    log(`[体积] ${route}  html ${kb.html.toFixed(1)} / js ${kb.js.toFixed(1)} / css ${kb.css.toFixed(1)} KB  ${bad.length ? '超标' : '达标'}`);
   }
 }
 
@@ -149,7 +173,7 @@ if (ONLY.has('overflow')) {
         }, O.tolerancePx);
         const ok = r.scroll <= O.tolerancePx && r.bad.length === 0;
         if (!ok) fails.push({ kind: '溢出', item: `${width}px ${route}`, got: r.scroll > O.tolerancePx ? `横向多出 ${r.scroll}px` : '元素伸出屏幕', limit: '0', hint: r.bad.join('；') || '找最宽的固定宽度元素，改 max-width:100% / min-width:0 / 换行' });
-        log(`[3/4 溢出] ${width}px ${route}  ${ok ? '达标' : `不过：${r.bad.join('；') || `横向多出 ${r.scroll}px`}`}`);
+        log(`[溢出] ${width}px ${route}  ${ok ? '达标' : `不过：${r.bad.join('；') || `横向多出 ${r.scroll}px`}`}`);
       }
       await ctx.close();
     }
@@ -163,7 +187,7 @@ if (ONLY.has('speed')) {
   let items = null; try { items = JSON.parse(last).items; } catch { /* 下面报错 */ }
   if (sc.status !== 0 || !items) {
     fails.push({ kind: '速度', item: '测速脚本', got: '没跑完', limit: '-', hint: (sc.stderr || '').trim().split('\n').slice(-3).join(' ') || '测速中途出错，多半是页面元素没出现' });
-    log('[4/4 速度] 测速没跑完');
+    log('[速度] 测速没跑完');
   } else {
     for (const it of items) {
       const key = it.key ?? it.name;
@@ -173,7 +197,7 @@ if (ONLY.has('speed')) {
       if (!ok) fails.push({ kind: '速度', item: `${it.name}（${key}）`, got: `${it.ms}ms`, limit: `${limit}ms${debt ? '（欠账上限）' : ''}`, hint: '先查这一步多做了什么（首包、数据请求、同步计算），优化后重跑' });
       const tag = !ok ? '超时' : it.ms <= it.limit ? '达标' : `仍欠账（标准 ${it.limit}ms，暂按 ${limit}ms 放行）`;
       if (debt && it.ms <= it.limit) log(`  提示：${key} 已回到标准内，可删掉 budgets.json 里这条欠账`);
-      log(`[4/4 速度] ${it.name}  中位 ${it.ms}ms / 上限 ${it.limit}ms  ${tag}`);
+      log(`[速度] ${it.name}  中位 ${it.ms}ms / 上限 ${it.limit}ms  ${tag}`);
     }
   }
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ReadBibleTypographySettingsControl } from "@/components/bible/ReadBibleTypographySettingsControl";
 import { ReadChapterCatalogQuickPicker } from "@/components/bible/ReadChapterCatalogQuickPicker";
 import { useReadWideQuickPanels } from "@/components/bible/ReadWideQuickPanels";
@@ -48,10 +48,14 @@ export function ReadChapterTopActions() {
   const pathname = usePathname() ?? "";
   const { isWideScreen, openPanel } = useReadWideQuickPanels();
   const [catalogOpen, setCatalogOpen] = useState(false);
+  const leftGroupRef = useRef<HTMLDivElement>(null);
 
   /** 顶部按钮跟着正文滚，停在最顶时关掉滚动区顶部渐隐，免得这排按钮被淡掉；一滚动渐隐就回来 */
   useEffect(() => {
-    const scroller = document.querySelector<HTMLElement>(".read-bible-parchment-scroll");
+    const scroller =
+      leftGroupRef.current?.closest<HTMLElement>(".read-bible-parchment-scroll") ??
+      document.querySelector<HTMLElement>("#root .read-bible-parchment-scroll") ??
+      document.querySelector<HTMLElement>(".read-bible-parchment-scroll");
     if (!scroller) return;
     const sync = () => {
       if (scroller.scrollTop < 48) scroller.setAttribute("data-at-top", "");
@@ -77,6 +81,7 @@ export function ReadChapterTopActions() {
   return (
     <>
       <div
+        ref={leftGroupRef}
         className="read-chapter-top-actions read-chapter-top-actions--left pointer-events-none absolute left-[max(0.75rem,env(safe-area-inset-left))] top-[calc(var(--askbible-safe-top,env(safe-area-inset-top,0px))+0.55rem)] z-50 flex items-center gap-1.5"
       >
         <button

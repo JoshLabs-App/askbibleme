@@ -348,11 +348,12 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
     if (!navEl) return;
 
     let lastClearedPx = -1;
+    const queryRoot: ParentNode = navEl.closest("#root") ?? document;
     const syncClearance = () => {
       const navRect = navEl.getBoundingClientRect();
       const scrollEl =
-        document.querySelector<HTMLElement>(".read-bible-parchment-scroll") ??
-        document.querySelector<HTMLElement>("[data-app-shell-scroll]");
+        queryRoot.querySelector<HTMLElement>(".read-bible-parchment-scroll") ??
+        queryRoot.querySelector<HTMLElement>("[data-app-shell-scroll]");
       const coveredPx = computeShellBottomDockClearancePx({
         viewportHeight: window.innerHeight || 0,
         scrollBottom: scrollEl ? scrollEl.getBoundingClientRect().bottom : 0,
@@ -376,8 +377,8 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncClearance) : null;
     ro?.observe(navEl);
     const scrollEl =
-      document.querySelector<HTMLElement>(".read-bible-parchment-scroll") ??
-      document.querySelector<HTMLElement>("[data-app-shell-scroll]");
+      queryRoot.querySelector<HTMLElement>(".read-bible-parchment-scroll") ??
+      queryRoot.querySelector<HTMLElement>("[data-app-shell-scroll]");
     if (scrollEl) ro?.observe(scrollEl);
     window.addEventListener("resize", syncClearance);
     window.visualViewport?.addEventListener("resize", syncClearance);

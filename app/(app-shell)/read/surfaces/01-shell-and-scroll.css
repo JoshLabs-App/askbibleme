@@ -321,6 +321,7 @@ html[data-plan-play-dock="1"] .read-bible-parchment-scroll,
 }
 
 /* 章页停在最顶时不做顶部渐隐：顶部按钮排在这一带，渐隐会把它们淡掉（2026-12-05 JOSHUA） */
-.read-bible-parchment-scroll[data-at-top] {
+.read-bible-parchment-scroll[data-at-top],
+.read-bible-parchment-scroll[data-at-top]:has(.read-chapter-header) {
   --read-parchment-edge-fade-top: 0px;
 }

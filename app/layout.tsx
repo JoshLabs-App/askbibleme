@@ -31,6 +31,7 @@ import {
   brandColorsToCssVars,
   logoBackgroundToCssVars,
 } from "@/lib/site-branding-colors";
+import { ASKBIBLE_HOME_ICON_NAME_ZH } from "@/lib/askbible-product-name";
 import { SITE_METADATA_DEFAULT_TITLE } from "@/lib/site-metadata-defaults";
 import { buildRouteJsonLd } from "@/lib/ai/askbible-ai-docs.mjs";
 import { PRODUCT_ORIGIN } from "@/lib/ai/askbible-ai-catalog.mjs";
@@ -43,13 +44,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     manifest: "/manifest.webmanifest",
     /** 安卓 Chrome「添加到主屏幕」等 */
-    applicationName: appTitle,
+    applicationName: ASKBIBLE_HOME_ICON_NAME_ZH,
     // Page metadata already uses sitePageTitle; a parent template repeats the brand.
     title: appTitle,
     description: "一个安静回到经文的入口。",
     appleWebApp: {
       capable: true,
-      title: appTitle,
+      title: ASKBIBLE_HOME_ICON_NAME_ZH,
       statusBarStyle: "black-translucent",
     },
     icons: brandingReady
@@ -69,7 +70,7 @@ export async function generateMetadata(): Promise<Metadata> {
         },
     other: {
       "apple-mobile-web-app-capable": "yes",
-      "apple-mobile-web-app-title": appTitle,
+      "apple-mobile-web-app-title": ASKBIBLE_HOME_ICON_NAME_ZH,
     },
   };
 }

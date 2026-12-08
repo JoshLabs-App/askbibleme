@@ -7,6 +7,10 @@ export const ASKBIBLE_PRODUCT_NAME = "AskBible.me" as const;
 export const ASKBIBLE_PRODUCT_NAME_ZH = "寻到" as const;
 export const ASKBIBLE_PRODUCT_NAME_ZH_TW = "尋到" as const;
 export const ASKBIBLE_PRODUCT_NAME_EN = "AskBible" as const;
+/** 安装后手机桌面（主屏）图标显示名：中文显示「圣经 / 聖經」，英文为 AskBible；商店与品牌名仍为「寻到」。 */
+export const ASKBIBLE_HOME_ICON_NAME_ZH = "圣经" as const;
+export const ASKBIBLE_HOME_ICON_NAME_ZH_TW = "聖經" as const;
+export const ASKBIBLE_HOME_ICON_NAME_EN = "AskBible" as const;
 const ASKBIBLE_PRODUCT_DOMAIN = "askbible.me" as const;
 export const ASKBIBLE_PRODUCT_URL = `https://${ASKBIBLE_PRODUCT_DOMAIN}` as const;
 

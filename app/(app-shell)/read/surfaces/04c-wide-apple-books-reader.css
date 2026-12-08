@@ -200,6 +200,12 @@ html.dark .read-wide-sidebar {
 .read-wide-sidebar--right {
   width: clamp(320px, 34vw, 400px);
   border-left: 1px solid var(--ab-hairline);
+  transition: width 200ms var(--ab-ease);
+}
+
+/* 右栏里展开查到讲义 / 听到讲道时自动拉宽到约半屏，与 rightSidebarWidthPx(expanded) 同算法 */
+.read-wide-sidebar--right.read-wide-sidebar--right-expanded {
+  width: clamp(420px, 50vw, 680px);
 }
 
 /* 1024px - 1279px：侧栏作为滑出抽屉浮层，不挤压正文黄金宽度 */

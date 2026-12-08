@@ -18,6 +18,7 @@ import {
 } from "@/lib/read/companion-modules-prefs";
 import { CompanionEditionCard } from "@/components/bible/ReadChapterCompanion-editions";
 import { CompanionSheetPanel } from "@/components/bible/ReadChapterCompanionSheet";
+import { useReadWideShellOptional } from "@/components/bible/ReadWideQuickPanels";
 import {
   type Props,
   getCompanionModuleItems,
@@ -312,6 +313,14 @@ export function ReadChapterCompanionModules({ bookId, chapter, mode = "inline" }
       }}
     />
   ) : null;
+
+  // 栏内展开讲义 / 讲道时，宽屏右栏自动拉宽；收起或离开时恢复
+  const setRightPanelExpanded = useReadWideShellOptional()?.setRightPanelExpanded;
+  useEffect(() => {
+    if (!setRightPanelExpanded) return;
+    setRightPanelExpanded(sheetInline);
+    return () => setRightPanelExpanded(false);
+  }, [sheetInline, setRightPanelExpanded]);
 
   // 栏内展开讲义时回到栏顶，讲义从头看
   useEffect(() => {

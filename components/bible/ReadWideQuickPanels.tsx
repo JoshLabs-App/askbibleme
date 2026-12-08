@@ -30,7 +30,8 @@ const WIDE_INLINE_SIDEBAR_MIN_PX = 1280;
 const WIDE_DUAL_SIDEBAR_MIN_PX = 1440;
 const LEFT_SIDEBAR_WIDTH_PX = 280;
 /** 右侧伴读栏在整个宽屏区间（≥1024，含 iPad 横竖屏）都与经文并排常驻；宽度随屏幕在 320–400 之间，与 CSS 同算法 */
-function rightSidebarWidthPx(viewportWidth: number): number {
+function rightSidebarWidthPx(viewportWidth: number, expanded = false): number {
+  if (expanded) return Math.round(Math.min(680, Math.max(420, viewportWidth * 0.5)));
   return Math.round(Math.min(400, Math.max(320, viewportWidth * 0.34)));
 }
 /** 伴读栏默认打开；用户手动关掉后记住，下次不再自动打开 */
@@ -69,6 +70,9 @@ type ReadWideQuickPanelsContextValue = {
   openXrefVerse: (verse: number) => void;
   closeRightPanel: () => void;
   closeAllWideDrawers: () => void;
+  /** 右栏里展开讲义 / 讲道时自动拉宽到约半屏（420–680），收起后恢复 */
+  rightPanelExpanded: boolean;
+  setRightPanelExpanded: (expanded: boolean) => void;
 };
 
 const ReadWideQuickPanelsContext = createContext<ReadWideQuickPanelsContextValue | null>(null);
@@ -130,6 +134,7 @@ export function ReadWideQuickPanelsProvider({ children }: { children: ReactNode 
   const [rightPanel, setRightPanel] = useState<ReadWideRightPanel>(null);
   const [xrefVerse, setXrefVerse] = useState<number | null>(null);
   const [chapterScrolled, setChapterScrolled] = useState(false);
+  const [rightPanelExpanded, setRightPanelExpanded] = useState(false);
 
   /** 左栏是浮层（<1280）或屏幕够宽（≥1440）时，两侧可同时开；1280–1439 两栏并排会把经文挤太窄 */
   const canKeepDualSidebars = () =>
@@ -280,7 +285,7 @@ export function ReadWideQuickPanelsProvider({ children }: { children: ReactNode 
       );
       root.style.setProperty(
         "--read-wide-right-inset",
-        rightPanel !== null ? `${rightSidebarWidthPx(window.innerWidth)}px` : "0px",
+        rightPanel !== null ? `${rightSidebarWidthPx(window.innerWidth, rightPanelExpanded)}px` : "0px",
       );
     };
 
@@ -292,7 +297,7 @@ export function ReadWideQuickPanelsProvider({ children }: { children: ReactNode 
       root.style.removeProperty("--read-wide-left-inset");
       root.style.removeProperty("--read-wide-right-inset");
     };
-  }, [isWideChapter, leftCatalogOpen, rightPanel]);
+  }, [isWideChapter, leftCatalogOpen, rightPanel, rightPanelExpanded]);
 
   const value = useMemo<ReadWideQuickPanelsContextValue>(
     () => ({
@@ -314,6 +319,8 @@ export function ReadWideQuickPanelsProvider({ children }: { children: ReactNode 
       openXrefVerse,
       closeRightPanel,
       closeAllWideDrawers,
+      rightPanelExpanded,
+      setRightPanelExpanded,
     }),
     [
       isWideScreen,
@@ -333,6 +340,7 @@ export function ReadWideQuickPanelsProvider({ children }: { children: ReactNode 
       openXrefVerse,
       closeRightPanel,
       closeAllWideDrawers,
+      rightPanelExpanded,
     ],
   );
 

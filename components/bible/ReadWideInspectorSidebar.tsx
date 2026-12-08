@@ -45,6 +45,7 @@ export function ReadWideInspectorSidebar({
     xrefVerse,
     openRightPanel,
     closeRightPanel,
+    rightPanelExpanded,
   } = useReadWideShell();
 
   if (!rightPanel) return null;
@@ -82,7 +83,11 @@ export function ReadWideInspectorSidebar({
       />
       <aside
         id="read-wide-inspector-sidebar"
-        className="read-wide-sidebar read-wide-sidebar--right"
+        className={
+          rightPanel === "companion" && rightPanelExpanded
+            ? "read-wide-sidebar read-wide-sidebar--right read-wide-sidebar--right-expanded"
+            : "read-wide-sidebar read-wide-sidebar--right"
+        }
         aria-label={panelTitle}
       >
         <header className="read-wide-sidebar-header">

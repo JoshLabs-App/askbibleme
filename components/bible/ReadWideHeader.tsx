@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { ReadBibleTypographySettingsControl } from "@/components/bible/ReadBibleTypographySettingsControl";
 import { useReadWideShell } from "@/components/bible/ReadWideQuickPanels";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { goBackFromReadChapter } from "@/lib/read/read-chapter-back";
 import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
 import { formatReadChapterTitleChapterSuffix } from "@/lib/read/read-chapter-format";
 import { readPlanPlayHref } from "@/lib/read/read-plan-play-route";
@@ -53,19 +54,6 @@ function IconSidebarRight() {
       <path d="M15 4.5v15" stroke="currentColor" strokeWidth="1.75" />
     </svg>
   );
-}
-
-function isAskBibleEmbedHost(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    if (document.documentElement.getAttribute("data-embed-host") === "1") return true;
-    const embed = new URLSearchParams(window.location.search).get("embed")?.trim().toLowerCase() ?? "";
-    if (embed === "1" || embed === "true") return true;
-    if (window.sessionStorage.getItem("askbible_embed_host") === "1") return true;
-  } catch {
-    // 忽略 storage 受限时的异常
-  }
-  return false;
 }
 
 export function ReadWideHeader({ bookId, bookName, chapter, onScrollTop }: Props) {
@@ -133,22 +121,7 @@ export function ReadWideHeader({ bookId, bookName, chapter, onScrollTop }: Props
           type="button"
           className="read-wide-icon-btn"
           aria-label={t("pages.read.chapterChromeBack")}
-          onClick={() => {
-            if (isAskBibleEmbedHost()) {
-              try {
-                if (window.parent !== window) {
-                  window.parent.postMessage({ type: "askbible:embed-back" }, "*");
-                  return;
-                }
-              } catch {
-                // ignore cross-origin postMessage errors
-              }
-              router.replace("/read");
-              return;
-            }
-            if (typeof window !== "undefined" && window.history.length > 1) router.back();
-            else router.push("/read");
-          }}
+          onClick={() => goBackFromReadChapter(router)}
         >
           <IconBack />
         </button>

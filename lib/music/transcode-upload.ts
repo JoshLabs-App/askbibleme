@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { runFfmpeg } from "@/lib/media/run-ffmpeg";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -22,12 +22,8 @@ export async function transcodeToStreamingM4a(
   const outDir = path.dirname(outputPath);
   await fs.mkdir(outDir, { recursive: true });
 
-  return new Promise((resolve) => {
-    const args = [
-      "-hide_banner",
-      "-loglevel",
-      "error",
-      "-y",
+  return runFfmpeg(
+    [
       "-i",
       inputPath,
       "-vn",
@@ -42,29 +38,9 @@ export async function transcodeToStreamingM4a(
       "-movflags",
       "+faststart",
       outputPath,
-    ];
-
-    const ff = spawn("ffmpeg", args, { stdio: ["ignore", "ignore", "pipe"] });
-    let err = "";
-    ff.stderr?.on("data", (d: Buffer) => {
-      err += d.toString();
-    });
-    ff.on("error", (e: NodeJS.ErrnoException) => {
-      if (e.code === "ENOENT") {
-        resolve({
-          ok: false,
-          message:
-            "未找到 ffmpeg 可执行文件。请安装 ffmpeg（例如 macOS: brew install ffmpeg），或设置 MUSIC_UPLOAD_SKIP_TRANSCODE=1 跳过转码。",
-        });
-        return;
-      }
-      resolve({ ok: false, message: e.message });
-    });
-    ff.on("close", (code) => {
-      if (code === 0) resolve({ ok: true });
-      else resolve({ ok: false, message: err.trim() || `ffmpeg 退出码 ${code}` });
-    });
-  });
+    ],
+    "未找到 ffmpeg 可执行文件。请安装 ffmpeg（例如 macOS: brew install ffmpeg），或设置 MUSIC_UPLOAD_SKIP_TRANSCODE=1 跳过转码。",
+  );
 }
 
 export function shouldSkipTranscode(): boolean {

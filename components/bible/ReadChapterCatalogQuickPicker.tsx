@@ -2,11 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { BibleChapterPickerPanel } from "@/components/bible/BibleChapterPickerPanel";
 import { JumpCatalogTwoPane } from "@/components/bible/JumpCatalogTwoPane";
 import { JumpCatalogWideGrid } from "@/components/bible/JumpCatalogWideGrid";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { useSlideSheet } from "@/hooks/useSlideSheet";
 import { getScriptureCanonCatalogSectionsClient } from "@/lib/bible/scripture-canon-catalog-client";
 import type { ScriptureCanonCatalogBook } from "@/lib/bible/read-scripture-canon-catalog";
 import {
@@ -72,8 +73,8 @@ export function ReadChapterCatalogQuickPicker({
   const sections = useMemo(() => getScriptureCanonCatalogSectionsClient(locale), [locale]);
   const isWideLayout = useJumpCatalogWideLayout();
   const [portalReady, setPortalReady] = useState(false);
-  const [visible, setVisible] = useState(false);
-  const [entered, setEntered] = useState(false);
+  const handleSheetClosed = useCallback(() => onOpenChange(false), [onOpenChange]);
+  const { visible, entered, finishClose, onPanelTransitionEnd } = useSlideSheet(open, handleSheetClosed);
   const [pickerBookId, setPickerBookId] = useState<string | null>(null);
   const [pickerBookName, setPickerBookName] = useState("");
 
@@ -91,52 +92,6 @@ export function ReadChapterCatalogQuickPicker({
     setPickerBookId(bookId);
     setPickerBookName(bookNameFromSections(sections, bookId) ?? "");
   }, [open, bookId, sections]);
-
-  useLayoutEffect(() => {
-    if (!open) {
-      setEntered(false);
-      return;
-    }
-    setVisible(true);
-    const id = requestAnimationFrame(() => {
-      requestAnimationFrame(() => setEntered(true));
-    });
-    return () => cancelAnimationFrame(id);
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setEntered(false);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [open]);
-
-  const finishClose = useCallback(() => {
-    setEntered(false);
-  }, []);
-
-  const onPanelTransitionEnd = useCallback(
-    (e: React.TransitionEvent<HTMLDivElement>) => {
-      if (e.propertyName !== "transform") return;
-      if (!entered) {
-        setVisible(false);
-        onOpenChange(false);
-      }
-    },
-    [entered, onOpenChange],
-  );
 
   const navigateChapter = useCallback(
     (nextBookId: string, nextChapter: number) => {

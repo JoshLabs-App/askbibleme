@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { IconTextScale } from "@/components/verse/IconTextScale";
 import { HOME_BIBLE_TRANSLATIONS_CATALOG_URL } from "@/lib/home-prayer-pools/constants";
 import { resolveDefaultHomeVersePoolMenuLabel } from "@/lib/explore/explore-home-verse-pool-scopes";
 import { hydrateHomeVersePoolScope } from "@/lib/home/home-verse-pool-scope-prefs";
@@ -80,38 +81,6 @@ function IosSettingsSwitch({
         ].join(" ")}
       />
     </button>
-  );
-}
-
-function IconTextScaleSmallerDock(props: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={props.className} aria-hidden>
-      <path
-        d="M7.5 15.5 12 6l4.5 9.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path d="M9.4 12h5.2" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
-      <path d="M8 18.25h8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function IconTextScaleLargerDock(props: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={props.className} aria-hidden>
-      <path
-        d="M7.5 15.5 12 6l4.5 9.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path d="M9.4 12h5.2" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
-      <path d="M12 17v4M10 19h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
   );
 }
 
@@ -307,7 +276,7 @@ export function HomePrayerVerseDockSettings({
           className={buttonClass}
           onClick={natureVerseTextScale.onSmaller}
         >
-          <IconTextScaleSmallerDock className={iconClass} />
+          <IconTextScale className={iconClass} />
         </button>
         <button
           type="button"
@@ -316,7 +285,7 @@ export function HomePrayerVerseDockSettings({
           className={buttonClass}
           onClick={natureVerseTextScale.onLarger}
         >
-          <IconTextScaleLargerDock className={iconClass} />
+          <IconTextScale larger className={iconClass} />
         </button>
       </>
     ) : null;

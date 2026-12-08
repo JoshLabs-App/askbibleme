@@ -1,39 +1,8 @@
 "use client";
 
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { IconTextScale } from "@/components/verse/IconTextScale";
 import { useGoldenVerseTextScale } from "@/hooks/useGoldenVerseTextScale";
-
-function IconTextScaleSmaller(props: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={props.className} aria-hidden>
-      <path
-        d="M7.5 15.5 12 6l4.5 9.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path d="M9.4 12h5.2" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
-      <path d="M8 18.25h8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function IconTextScaleLarger(props: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={props.className} aria-hidden>
-      <path
-        d="M7.5 15.5 12 6l4.5 9.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path d="M9.4 12h5.2" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
-      <path d="M12 17v4M10 19h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 type Props = {
   variant?: "light" | "dark";
@@ -59,7 +28,7 @@ export function GoldenVerseTextScaleControls({ variant = "light", layout = "inli
           className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/[0.08] text-canvas/95 transition hover:bg-white/[0.14] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35"
           onClick={onSmaller}
         >
-          <IconTextScaleSmaller className="h-[1.3rem] w-[1.3rem] opacity-90" />
+          <IconTextScale className="h-[1.3rem] w-[1.3rem] opacity-90" />
         </button>
         <button
           type="button"
@@ -68,7 +37,7 @@ export function GoldenVerseTextScaleControls({ variant = "light", layout = "inli
           className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/[0.08] text-canvas/95 transition hover:bg-white/[0.14] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35"
           onClick={onLarger}
         >
-          <IconTextScaleLarger className="h-[1.3rem] w-[1.3rem] opacity-90" />
+          <IconTextScale larger className="h-[1.3rem] w-[1.3rem] opacity-90" />
         </button>
       </div>
     );
@@ -81,10 +50,10 @@ export function GoldenVerseTextScaleControls({ variant = "light", layout = "inli
   return (
     <div className="pointer-events-auto flex items-center gap-0.5">
       <button type="button" disabled={atMin} aria-label={t("nature.textScaleSmallerAria")} className={btnClass} onClick={onSmaller}>
-        <IconTextScaleSmaller className="h-[15px] w-[15px] opacity-88" />
+        <IconTextScale className="h-[15px] w-[15px] opacity-88" />
       </button>
       <button type="button" disabled={atMax} aria-label={t("nature.textScaleLargerAria")} className={btnClass} onClick={onLarger}>
-        <IconTextScaleLarger className="h-[15px] w-[15px] opacity-88" />
+        <IconTextScale larger className="h-[15px] w-[15px] opacity-88" />
       </button>
     </div>
   );

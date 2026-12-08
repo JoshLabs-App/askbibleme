@@ -7,6 +7,7 @@ import { ReadBibleTypographySettingsControl } from "@/components/bible/ReadBible
 import { ReadChapterCatalogQuickPicker } from "@/components/bible/ReadChapterCatalogQuickPicker";
 import { useReadWideQuickPanels } from "@/components/bible/ReadWideQuickPanels";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { goBackFromReadChapter } from "@/lib/read/read-chapter-back";
 import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
 import { getScriptureBookDisplayName } from "@/lib/bible/scripture-book-display-name";
 import { parseReadChapterPathname } from "@/lib/read/resolve-chapter-page-scripture-play-target";
@@ -27,19 +28,6 @@ function IconBack() {
 
 const pillIconBtn =
   "inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.92] text-[var(--ab-c-bark-800)] shadow-sm backdrop-blur-sm transition hover:bg-[var(--ab-c-cream-200)] active:scale-[0.97] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92] dark:text-[var(--ab-c-cream-200)]";
-
-function isAskBibleEmbedHost(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    if (document.documentElement.getAttribute("data-embed-host") === "1") return true;
-    const embed = new URLSearchParams(window.location.search).get("embed")?.trim().toLowerCase() ?? "";
-    if (embed === "1" || embed === "true") return true;
-    if (window.sessionStorage.getItem("askbible_embed_host") === "1") return true;
-  } catch {
-    // 忽略 storage 受限时的异常
-  }
-  return false;
-}
 
 /** 读经章零遮挡顶栏 — 取消右侧竖排 5 球遮字浮条，收纳为顶部温润羊皮纸胶囊（对齐 iOS/Android ChapterView）。 */
 export function ReadChapterTopActions() {
@@ -88,22 +76,7 @@ export function ReadChapterTopActions() {
           type="button"
           className={`${pillIconBtn} pointer-events-auto`}
           aria-label={t("pages.read.chapterChromeBack")}
-          onClick={() => {
-            if (isAskBibleEmbedHost()) {
-              try {
-                if (window.parent !== window) {
-                  window.parent.postMessage({ type: "askbible:embed-back" }, "*");
-                  return;
-                }
-              } catch {
-                // ignore cross-origin postMessage errors
-              }
-              router.replace("/read");
-              return;
-            }
-            if (typeof window !== "undefined" && window.history.length > 1) router.back();
-            else router.push("/read");
-          }}
+          onClick={() => goBackFromReadChapter(router)}
         >
           <IconBack />
         </button>

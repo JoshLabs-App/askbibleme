@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { runFfmpeg } from "@/lib/media/run-ffmpeg";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -33,12 +33,8 @@ export async function extractVideoFirstFrameJpeg(
   const maxWidth = options?.maxWidth ?? NATURE_PREVIEW_FRAME_MAX_WIDTH;
   const quality = options?.quality ?? 2;
 
-  return new Promise((resolve) => {
-    const args = [
-      "-hide_banner",
-      "-loglevel",
-      "error",
-      "-y",
+  return runFfmpeg(
+    [
       "-i",
       videoPath,
       "-vf",
@@ -48,29 +44,9 @@ export async function extractVideoFirstFrameJpeg(
       "-q:v",
       String(quality),
       outputJpegPath,
-    ];
-
-    const ff = spawn("ffmpeg", args, { stdio: ["ignore", "ignore", "pipe"] });
-    let err = "";
-    ff.stderr?.on("data", (d: Buffer) => {
-      err += d.toString();
-    });
-    ff.on("error", (e: NodeJS.ErrnoException) => {
-      if (e.code === "ENOENT") {
-        resolve({
-          ok: false,
-          message:
-            "未找到 ffmpeg。请安装 ffmpeg（如 macOS: brew install ffmpeg）；边缘环境无 ffmpeg 时预览帧将跳过。",
-        });
-        return;
-      }
-      resolve({ ok: false, message: e.message });
-    });
-    ff.on("close", (code) => {
-      if (code === 0) resolve({ ok: true });
-      else resolve({ ok: false, message: err.trim() || `ffmpeg 退出码 ${code}` });
-    });
-  });
+    ],
+    "未找到 ffmpeg。请安装 ffmpeg（如 macOS: brew install ffmpeg）；边缘环境无 ffmpeg 时预览帧将跳过。",
+  );
 }
 
 /**
@@ -86,12 +62,8 @@ export async function extractVideoSquareThumbJpeg(
   const size = Math.max(256, Math.round(options?.size ?? 768));
   const quality = options?.quality ?? 3;
 
-  return new Promise((resolve) => {
-    const args = [
-      "-hide_banner",
-      "-loglevel",
-      "error",
-      "-y",
+  return runFfmpeg(
+    [
       "-i",
       videoPath,
       "-vf",
@@ -101,27 +73,7 @@ export async function extractVideoSquareThumbJpeg(
       "-q:v",
       String(quality),
       outputJpegPath,
-    ];
-
-    const ff = spawn("ffmpeg", args, { stdio: ["ignore", "ignore", "pipe"] });
-    let err = "";
-    ff.stderr?.on("data", (d: Buffer) => {
-      err += d.toString();
-    });
-    ff.on("error", (e: NodeJS.ErrnoException) => {
-      if (e.code === "ENOENT") {
-        resolve({
-          ok: false,
-          message:
-            "未找到 ffmpeg。请安装 ffmpeg（如 macOS: brew install ffmpeg）；无 ffmpeg 时 1:1 小图将跳过。",
-        });
-        return;
-      }
-      resolve({ ok: false, message: e.message });
-    });
-    ff.on("close", (code) => {
-      if (code === 0) resolve({ ok: true });
-      else resolve({ ok: false, message: err.trim() || `ffmpeg 退出码 ${code}` });
-    });
-  });
+    ],
+    "未找到 ffmpeg。请安装 ffmpeg（如 macOS: brew install ffmpeg）；无 ffmpeg 时 1:1 小图将跳过。",
+  );
 }

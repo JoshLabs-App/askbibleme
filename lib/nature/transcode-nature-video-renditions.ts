@@ -1,29 +1,7 @@
-import { spawn } from "node:child_process";
+import { runFfmpeg } from "@/lib/media/run-ffmpeg";
 
-function runFfmpeg(args: string[]): Promise<{ ok: true } | { ok: false; message: string }> {
-  return new Promise((resolve) => {
-    const ff = spawn("ffmpeg", args, { stdio: ["ignore", "ignore", "pipe"] });
-    let err = "";
-    ff.stderr?.on("data", (d: Buffer) => {
-      err += d.toString();
-    });
-    ff.on("error", (e: NodeJS.ErrnoException) => {
-      if (e.code === "ENOENT") {
-        resolve({
-          ok: false,
-          message:
-            "未找到 ffmpeg。请安装 ffmpeg（如 macOS: brew install ffmpeg）后再上传；或临时设置 NATURE_UPLOAD_SKIP_TRANSCODE=1 仅保存原文件。",
-        });
-        return;
-      }
-      resolve({ ok: false, message: e.message });
-    });
-    ff.on("close", (code) => {
-      if (code === 0) resolve({ ok: true });
-      else resolve({ ok: false, message: err.trim() || `ffmpeg 退出码 ${code}` });
-    });
-  });
-}
+const FFMPEG_MISSING_HINT =
+  "未找到 ffmpeg。请安装 ffmpeg（如 macOS: brew install ffmpeg）后再上传；或临时设置 NATURE_UPLOAD_SKIP_TRANSCODE=1 仅保存原文件。";
 
 /** 首页背景短片：统一 30fps、固定 GOP，利于硬解与循环 */
 const NATURE_VIDEO_FPS = 30;
@@ -75,18 +53,10 @@ async function transcodeOneRendition(
   maxHeight: number,
   outputPath: string,
 ): Promise<{ ok: true } | { ok: false; message: string }> {
-  return runFfmpeg([
-    "-hide_banner",
-    "-loglevel",
-    "error",
-    "-y",
-    "-i",
-    inputPath,
-    "-vf",
-    scaleFpsFilter(maxHeight),
-    ...NATURE_VIDEO_ENCODE_TAIL,
-    outputPath,
-  ]);
+  return runFfmpeg(
+    ["-i", inputPath, "-vf", scaleFpsFilter(maxHeight), ...NATURE_VIDEO_ENCODE_TAIL, outputPath],
+    FFMPEG_MISSING_HINT,
+  );
 }
 
 /**

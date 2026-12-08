@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { createPortal } from "react-dom";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { useSlideSheet } from "@/hooks/useSlideSheet";
 import { useReadChapterHref } from "@/hooks/useReadChapterHref";
 import {
   scriptureBooks,
@@ -42,8 +43,7 @@ export function ReadChapterJumpSheet({
 }: Props) {
   const { t } = useLocale();
   const chapterHref = useReadChapterHref();
-  const [visible, setVisible] = useState(false);
-  const [entered, setEntered] = useState(false);
+  const { visible, entered, finishClose, onPanelTransitionEnd } = useSlideSheet(open, onClose);
   const [portalReady, setPortalReady] = useState(false);
   const [draftBookId, setDraftBookId] = useState(bookId);
   const booksRef = useRef<HTMLDivElement>(null);
@@ -62,55 +62,10 @@ export function ReadChapterJumpSheet({
   }, [open, bookId]);
 
   useLayoutEffect(() => {
-    if (!open) {
-      setEntered(false);
-      return;
-    }
-    setVisible(true);
-    const id = requestAnimationFrame(() => {
-      requestAnimationFrame(() => setEntered(true));
-    });
-    return () => cancelAnimationFrame(id);
-  }, [open]);
-
-  useLayoutEffect(() => {
     if (!open || !entered) return;
     const target = focusSection === "book" ? booksRef.current : chaptersRef.current;
     target?.scrollIntoView({ block: "nearest" });
   }, [open, entered, focusSection, draftBookId]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setEntered(false);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [open]);
-
-  const finishClose = useCallback(() => {
-    setEntered(false);
-  }, []);
-
-  const onPanelTransitionEnd = useCallback(
-    (e: React.TransitionEvent<HTMLDivElement>) => {
-      if (e.propertyName !== "transform") return;
-      if (!entered) {
-        setVisible(false);
-        onClose();
-      }
-    },
-    [entered, onClose],
-  );
 
   const portalTarget = portalReady ? getAppShellPortalRoot() ?? document.body : null;
   if (!portalTarget || !visible || !draftBook) return null;

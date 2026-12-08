@@ -348,21 +348,22 @@ export function HomeVerseRotator({
         ? `m-0 font-serif text-[clamp(1.12rem,2.85vw+0.22rem,1.82rem)] font-medium ${L(1.22, "leading-[1.11]")} tracking-[0.028em] text-white/[0.92] drop-shadow-sm transition-colors duration-200 group-hover:text-white/[0.96]`
         : `m-0 font-serif text-[clamp(1.12rem,2.85vw+0.22rem,1.82rem)] font-medium ${L(1.22, "leading-[1.11]")} tracking-[0.028em] text-ink/88 transition-colors duration-200 group-hover:text-ink/92`;
     }
+    /** 首页金句（JOSHUA 2026-12-08「宽屏主页让文字自动放在合适的大小」）：按屏幕短边 vmin 自动放大，手机约 18px、1440×900 约 26px、上限 2.2rem；原先 vw 写法大屏封顶 21px 显小 */
     if (isNature) {
       if (nhLegacyDefault) {
         return isDark
-          ? `m-0 font-sans text-[clamp(1.04rem,3.85vw+0.16rem,1.34rem)] font-bold ${L(1.46, "leading-[1.23]")} tracking-[0.018em] text-white/[0.96] [text-shadow:0_1px_2px_rgb(var(--ab-c-black-rgb)/0.38),0_2px_14px_rgb(var(--ab-c-black-rgb)/0.22)] [@media(max-height:500px)_and_(orientation:portrait)]:text-[clamp(0.95rem,3.2vw+0.12rem,1.12rem)] [@media(max-height:500px)_and_(orientation:portrait)]:${L(1.4, "leading-[1.2]")}`
-          : `m-0 font-sans text-[clamp(1.02rem,3.6vw+0.14rem,1.28rem)] font-bold ${L(1.46, "leading-[1.23]")} tracking-[0.02em] text-ink/90`;
+          ? `m-0 font-sans text-[clamp(1.04rem,1.6vmin+0.75rem,2.2rem)] font-bold ${L(1.46, "leading-[1.23]")} tracking-[0.018em] text-white/[0.96] [text-shadow:0_1px_2px_rgb(var(--ab-c-black-rgb)/0.38),0_2px_14px_rgb(var(--ab-c-black-rgb)/0.22)] [@media(max-height:500px)_and_(orientation:portrait)]:text-[clamp(0.95rem,3.2vw+0.12rem,1.12rem)] [@media(max-height:500px)_and_(orientation:portrait)]:${L(1.4, "leading-[1.2]")}`
+          : `m-0 font-sans text-[clamp(1.02rem,1.6vmin+0.75rem,2.2rem)] font-bold ${L(1.46, "leading-[1.23]")} tracking-[0.02em] text-ink/90`;
       }
       if (natureHomeTypography) {
         const fx = natureHomePrimaryOnVideo(nhEffect, isDark);
         return isDark
-          ? `m-0 ${nhFace} text-[clamp(1.04rem,3.85vw+0.16rem,1.34rem)] ${nhPrimaryWt} ${L(1.46, "leading-[1.23]")} tracking-[0.018em] text-white/[0.96] ${fx} [@media(max-height:500px)_and_(orientation:portrait)]:text-[clamp(0.95rem,3.2vw+0.12rem,1.12rem)] [@media(max-height:500px)_and_(orientation:portrait)]:${L(1.4, "leading-[1.2]")}`
-          : `m-0 ${nhFace} text-[clamp(1.02rem,3.6vw+0.14rem,1.28rem)] ${nhPrimaryWt} ${L(1.46, "leading-[1.23]")} tracking-[0.02em] text-ink/90 ${fx}`;
+          ? `m-0 ${nhFace} text-[clamp(1.04rem,1.6vmin+0.75rem,2.2rem)] ${nhPrimaryWt} ${L(1.46, "leading-[1.23]")} tracking-[0.018em] text-white/[0.96] ${fx} [@media(max-height:500px)_and_(orientation:portrait)]:text-[clamp(0.95rem,3.2vw+0.12rem,1.12rem)] [@media(max-height:500px)_and_(orientation:portrait)]:${L(1.4, "leading-[1.2]")}`
+          : `m-0 ${nhFace} text-[clamp(1.02rem,1.6vmin+0.75rem,2.2rem)] ${nhPrimaryWt} ${L(1.46, "leading-[1.23]")} tracking-[0.02em] text-ink/90 ${fx}`;
       }
       return isDark
-        ? `m-0 font-sans text-[clamp(1.04rem,3.85vw+0.16rem,1.34rem)] font-bold ${L(1.46, "leading-[1.23]")} tracking-[0.018em] text-white/[0.96] [text-shadow:0_1px_2px_rgb(var(--ab-c-black-rgb)/0.38),0_2px_14px_rgb(var(--ab-c-black-rgb)/0.22)] [@media(max-height:500px)_and_(orientation:portrait)]:text-[clamp(0.95rem,3.2vw+0.12rem,1.12rem)] [@media(max-height:500px)_and_(orientation:portrait)]:${L(1.4, "leading-[1.2]")}`
-        : `m-0 font-sans text-[clamp(1.02rem,3.6vw+0.14rem,1.28rem)] font-bold ${L(1.46, "leading-[1.23]")} tracking-[0.02em] text-ink/90`;
+        ? `m-0 font-sans text-[clamp(1.04rem,1.6vmin+0.75rem,2.2rem)] font-bold ${L(1.46, "leading-[1.23]")} tracking-[0.018em] text-white/[0.96] [text-shadow:0_1px_2px_rgb(var(--ab-c-black-rgb)/0.38),0_2px_14px_rgb(var(--ab-c-black-rgb)/0.22)] [@media(max-height:500px)_and_(orientation:portrait)]:text-[clamp(0.95rem,3.2vw+0.12rem,1.12rem)] [@media(max-height:500px)_and_(orientation:portrait)]:${L(1.4, "leading-[1.2]")}`
+        : `m-0 font-sans text-[clamp(1.02rem,1.6vmin+0.75rem,2.2rem)] font-bold ${L(1.46, "leading-[1.23]")} tracking-[0.02em] text-ink/90`;
     }
     if (isRelax) {
       return isDark
@@ -388,18 +389,18 @@ export function HomeVerseRotator({
     if (isNature) {
       if (nhLegacyDefault) {
         return isDark
-          ? `m-0 font-sans text-[clamp(0.88rem,3.1vw+0.1rem,1.05rem)] font-bold ${S("leading-[1.26]", "leading-[1.42]")} tracking-[0.015em] text-white/[0.88] [text-shadow:0_1px_2px_rgb(var(--ab-c-black-rgb)/0.42),0_1px_10px_rgb(var(--ab-c-black-rgb)/0.22)]`
-          : `m-0 font-sans text-[clamp(0.88rem,3vw+0.1rem,1.04rem)] font-bold ${S("leading-[1.26]", "leading-[1.42]")} text-ink/80`;
+          ? `m-0 font-sans text-[clamp(0.88rem,1.2vmin+0.6rem,1.75rem)] font-bold ${S("leading-[1.26]", "leading-[1.42]")} tracking-[0.015em] text-white/[0.88] [text-shadow:0_1px_2px_rgb(var(--ab-c-black-rgb)/0.42),0_1px_10px_rgb(var(--ab-c-black-rgb)/0.22)]`
+          : `m-0 font-sans text-[clamp(0.88rem,1.2vmin+0.6rem,1.75rem)] font-bold ${S("leading-[1.26]", "leading-[1.42]")} text-ink/80`;
       }
       if (natureHomeTypography) {
         const fx = natureHomeSecondaryOnVideo(nhEffect, isDark);
         return isDark
-          ? `m-0 ${nhFace} text-[clamp(0.88rem,3.1vw+0.1rem,1.05rem)] ${nhSecondaryWt} ${S("leading-[1.26]", "leading-[1.42]")} tracking-[0.015em] text-white/[0.88] ${fx}`
-          : `m-0 ${nhFace} text-[clamp(0.88rem,3vw+0.1rem,1.04rem)] ${nhSecondaryWt} ${S("leading-[1.26]", "leading-[1.42]")} text-ink/80 ${fx}`;
+          ? `m-0 ${nhFace} text-[clamp(0.88rem,1.2vmin+0.6rem,1.75rem)] ${nhSecondaryWt} ${S("leading-[1.26]", "leading-[1.42]")} tracking-[0.015em] text-white/[0.88] ${fx}`
+          : `m-0 ${nhFace} text-[clamp(0.88rem,1.2vmin+0.6rem,1.75rem)] ${nhSecondaryWt} ${S("leading-[1.26]", "leading-[1.42]")} text-ink/80 ${fx}`;
       }
       return isDark
-        ? `m-0 font-sans text-[clamp(0.88rem,3.1vw+0.1rem,1.05rem)] font-bold ${S("leading-[1.26]", "leading-[1.42]")} tracking-[0.015em] text-white/[0.88] [text-shadow:0_1px_2px_rgb(var(--ab-c-black-rgb)/0.42),0_1px_10px_rgb(var(--ab-c-black-rgb)/0.22)]`
-        : `m-0 font-sans text-[clamp(0.88rem,3vw+0.1rem,1.04rem)] font-bold ${S("leading-[1.26]", "leading-[1.42]")} text-ink/80`;
+        ? `m-0 font-sans text-[clamp(0.88rem,1.2vmin+0.6rem,1.75rem)] font-bold ${S("leading-[1.26]", "leading-[1.42]")} tracking-[0.015em] text-white/[0.88] [text-shadow:0_1px_2px_rgb(var(--ab-c-black-rgb)/0.42),0_1px_10px_rgb(var(--ab-c-black-rgb)/0.22)]`
+        : `m-0 font-sans text-[clamp(0.88rem,1.2vmin+0.6rem,1.75rem)] font-bold ${S("leading-[1.26]", "leading-[1.42]")} text-ink/80`;
     }
     if (isRelax) {
       return isDark

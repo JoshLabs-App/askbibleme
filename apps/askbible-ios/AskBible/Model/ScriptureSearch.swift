@@ -249,19 +249,18 @@ extension ScriptureDatabase {
             return stmt
         }
         var total = 0
-        if let stmt = prepare("SELECT COUNT(*) FROM verse WHERE \(whereSQL)") {
-            if sqlite3_step(stmt) == SQLITE_ROW { total = Int(sqlite3_column_int(stmt, 0)) }
-            sqlite3_finalize(stmt)
-        }
         var hits: [ScriptureSearchHit] = []
-        if total > 0, let stmt = prepare("SELECT book_id, chapter, verse, text FROM verse WHERE \(whereSQL) ORDER BY \(Self.bookOrderSQL), chapter, verse LIMIT \(ScriptureSearchRules.limit)") {
+        if let stmt = prepare("SELECT book_id, chapter, verse, text FROM verse WHERE \(whereSQL) ORDER BY \(Self.bookOrderSQL), chapter, verse") {
             while sqlite3_step(stmt) == SQLITE_ROW {
-                guard let b = sqlite3_column_text(stmt, 0), let t = sqlite3_column_text(stmt, 3) else { continue }
-                let bookId = String(cString: b)
-                let text = String(cString: t).trimmingCharacters(in: .whitespacesAndNewlines)
-                guard !bookId.isEmpty, !text.isEmpty else { continue }
-                hits.append(ScriptureSearchHit(bookId: bookId, bookName: BibleCatalog.book(id: bookId)?.nameZh ?? bookId,
-                                               chapter: Int(sqlite3_column_int(stmt, 1)), verse: Int(sqlite3_column_int(stmt, 2)), text: text))
+                total += 1
+                if hits.count < ScriptureSearchRules.limit {
+                    guard let b = sqlite3_column_text(stmt, 0), let t = sqlite3_column_text(stmt, 3) else { continue }
+                    let bookId = String(cString: b)
+                    let text = String(cString: t).trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !bookId.isEmpty, !text.isEmpty else { continue }
+                    hits.append(ScriptureSearchHit(bookId: bookId, bookName: BibleCatalog.book(id: bookId)?.nameZh ?? bookId,
+                                                   chapter: Int(sqlite3_column_int(stmt, 1)), verse: Int(sqlite3_column_int(stmt, 2)), text: text))
+                }
             }
             sqlite3_finalize(stmt)
         }

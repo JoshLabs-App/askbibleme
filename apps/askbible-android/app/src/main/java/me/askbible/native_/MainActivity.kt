@@ -54,6 +54,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.pointer.pointerInput
@@ -846,13 +847,92 @@ private fun RootScreen() {
         if (planFlowActive) skipPrev() else planCursor = (planCursor - 1).coerceIn(0, maxOf(0, planPageQueue.size - 1))
     }
 
+    val isWebTab = tab == ShellTab.PLAN || tab == ShellTab.READ || tab == ShellTab.EXPLORE
+    val activeBookId = openedBook?.id ?: activity.lastPosition?.bookId ?: "JHN"
+    val activeChap = if (openedBook != null) chapter else (activity.lastPosition?.chapter ?: 1)
+    var lastWebRoute by remember { mutableStateOf("/read/$activeBookId/$activeChap") }
+    val computedWebRoute = when (tab) {
+        ShellTab.PLAN -> "/plan"
+        // 与 iOS 一致：圣经 Tab 直接进当前章（没开过就进上次读到的那章），不落 /read 目录页
+        ShellTab.READ -> "/read/$activeBookId/$activeChap"
+        ShellTab.EXPLORE -> exploreArticle?.slug?.takeIf { it.isNotEmpty() }?.let { "/explore/$it" } ?: "/explore"
+        else -> lastWebRoute
+    }
+    if (isWebTab && lastWebRoute != computedWebRoute) {
+        LaunchedEffect(computedWebRoute) { lastWebRoute = computedWebRoute }
+    }
+    var webViewWarmed by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(1200)
+        webViewWarmed = true
+    }
+    LaunchedEffect(isWebTab) {
+        if (isWebTab) webViewWarmed = true
+    }
+
     Box(Modifier.fillMaxSize()) {
-        val stateKey = when (tab) {
-            ShellTab.HOME, ShellTab.MUSIC, ShellTab.MAP -> tab.name
-            else -> "KERNEL_HOST"
+        // 跨 Tab 常驻保活 + 首页空闲静默预热：严禁使用 .alpha(0f)（三星 One UI 黑屏规则），改用 zIndex(-1f) 置于不透明原生屏后
+        if (webViewWarmed || isWebTab) {
+            val dockExtraDp = if (showDock || showPlanDock || showDevotionalDock) ShellMetrics.dockContentHeight.toInt() else 0
+            val bottomPadDp = (ShellMetrics.tabRowHeight.dp + shellTabBarBottomInset()).value.toInt() + dockExtraDp + 20
+            Box(Modifier.fillMaxSize().zIndex(if (isWebTab) 0f else -1f)) {
+                androidx.compose.runtime.key(reloadToken) {
+                    AppPackWebView(
+                        initialRoute = computedWebRoute,
+                        locale = appLocale,
+                        currentBook = activeBookId,
+                        currentChapter = activeChap,
+                        locateRequest = panoramaLocate,
+                        bottomInsetDp = bottomPadDp,
+                        chromeBottomDp = chromeBottomDp,
+                        isActiveTab = isWebTab,
+                        chapterAudio = audio,
+                        musicPlayer = music,
+                        homeController = home,
+                        ambientPlayer = ambient,
+                        authStore = auth,
+                        translationDownloader = downloader,
+                        onSetSleepTimer = { mins -> setSleepTimerAll(mins) },
+                        onPlayChapter = { bId, ch, _ ->
+                            BibleCatalog.book(bId)?.let { b ->
+                                openedBook = b
+                                chapter = ch
+                                loadChapterAudioNow(b, ch, autoPlay = true)
+                            }
+                        },
+                        onAuthSignIn = { authRoute = "login" },
+                        onAuthSignOut = { scope.launch { syncEngine.prepareSignOut(); auth.signOut() } },
+                        onSetTheme = { mode ->
+                            context.getSharedPreferences("askbible.appearance", android.content.Context.MODE_PRIVATE)
+                                .edit().putString("mode", mode).apply()
+                        },
+                        onOpenChapter = { bId, ch ->
+                            BibleCatalog.book(bId)?.let { b ->
+                                openedBook = b
+                                chapter = ch
+                                activity.recordOpened(b.id, ch, b.name(displayLocale))
+                                achievements.noteChapterOpened(b.id, ch)
+                            }
+                            if (tab != ShellTab.READ) tab = ShellTab.READ
+                        },
+                        onSelectTab = { tabId ->
+                            when (tabId) {
+                                "home" -> tab = ShellTab.HOME
+                                "panorama" -> tab = ShellTab.MAP
+                                "plan" -> tab = ShellTab.PLAN
+                                "read" -> tab = ShellTab.READ
+                                "explore" -> tab = ShellTab.EXPLORE
+                            }
+                        },
+                        onBack = { tab = ShellTab.HOME },
+                    )
+                }
+            }
         }
-        tabState.SaveableStateProvider(stateKey) {
-            when (tab) {
+        if (!isWebTab) {
+            Box(Modifier.fillMaxSize().zIndex(0f)) {
+                tabState.SaveableStateProvider(tab.name) {
+                    when (tab) {
                 ShellTab.HOME -> HomeScreen(
                     verse = home.verse,
                     textScale = naturePrefs.textScale,
@@ -960,69 +1040,9 @@ private fun RootScreen() {
                         onBack = { tab = if (openedBook != null) ShellTab.READ else ShellTab.HOME },
                     )
                 }
-                ShellTab.PLAN, ShellTab.READ, ShellTab.EXPLORE -> {
-                    val activeBookId = openedBook?.id ?: activity.lastPosition?.bookId ?: "JHN"
-                    val activeChap = if (openedBook != null) chapter else (activity.lastPosition?.chapter ?: 1)
-                    val kernelRoute = when (tab) {
-                        ShellTab.PLAN -> "/plan"
-                        // 与 iOS 一致：圣经 Tab 直接进当前章（没开过就进上次读到的那章），不落 /read 目录页
-                        ShellTab.READ -> "/read/$activeBookId/$activeChap"
-                        ShellTab.EXPLORE -> exploreArticle?.slug?.takeIf { it.isNotEmpty() }?.let { "/explore/$it" } ?: "/explore"
-                        else -> "/"
-                    }
-                    val dockExtraDp = if (showDock || showPlanDock || showDevotionalDock) ShellMetrics.dockContentHeight.toInt() else 0
-                    val bottomPadDp = (ShellMetrics.tabRowHeight.dp + shellTabBarBottomInset()).value.toInt() + dockExtraDp + 20
-                    androidx.compose.runtime.key(reloadToken) {
-                    AppPackWebView(
-                        initialRoute = kernelRoute,
-                        locale = appLocale,
-                        currentBook = activeBookId,
-                        currentChapter = activeChap,
-                        locateRequest = panoramaLocate,
-                        bottomInsetDp = bottomPadDp,
-                        chromeBottomDp = chromeBottomDp,
-                        chapterAudio = audio,
-                        musicPlayer = music,
-                        homeController = home,
-                        ambientPlayer = ambient,
-                        authStore = auth,
-                        translationDownloader = downloader,
-                        onSetSleepTimer = { mins -> setSleepTimerAll(mins) },
-                        onPlayChapter = { bId, ch, _ ->
-                            BibleCatalog.book(bId)?.let { b ->
-                                openedBook = b
-                                chapter = ch
-                                loadChapterAudioNow(b, ch, autoPlay = true)
-                            }
-                        },
-                        onAuthSignIn = { authRoute = "login" },
-                        onAuthSignOut = { scope.launch { syncEngine.prepareSignOut(); auth.signOut() } },
-                        onSetTheme = { mode ->
-                            context.getSharedPreferences("askbible.appearance", android.content.Context.MODE_PRIVATE)
-                                .edit().putString("mode", mode).apply()
-                        },
-                        onOpenChapter = { bId, ch ->
-                            BibleCatalog.book(bId)?.let { b ->
-                                openedBook = b
-                                chapter = ch
-                                activity.recordOpened(b.id, ch, b.name(displayLocale))
-                                achievements.noteChapterOpened(b.id, ch)
-                            }
-                            if (tab != ShellTab.READ) tab = ShellTab.READ
-                        },
-                        onSelectTab = { tabId ->
-                            when (tabId) {
-                                "home" -> tab = ShellTab.HOME
-                                "panorama" -> tab = ShellTab.MAP
-                                "plan" -> tab = ShellTab.PLAN
-                                "read" -> tab = ShellTab.READ
-                                "explore" -> tab = ShellTab.EXPLORE
-                            }
-                        },
-                        onBack = { tab = ShellTab.HOME },
-                    )
-                    }
-                }
+                else -> Unit
+            }
+        }
             }
         }
 

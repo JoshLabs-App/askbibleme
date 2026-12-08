@@ -66,6 +66,7 @@ fun AppPackWebView(
     bottomInsetDp: Int? = null,
     /** 实测：屏幕最底到最上面那条悬浮栏（播放坞 / 底栏）顶边的距离，含导航条；0 = 未测到 */
     chromeBottomDp: Int = 0,
+    isActiveTab: Boolean = true,
     handleSystemBack: Boolean = true,
     chapterAudio: ChapterAudioPlayer? = null,
     musicPlayer: MusicPlayer? = null,
@@ -238,7 +239,7 @@ fun AppPackWebView(
         }
     }
 
-    BackHandler(enabled = canGoBack || handleSystemBack) {
+    BackHandler(enabled = isActiveTab && (canGoBack || handleSystemBack)) {
         val wv = webViewRef
         if (wv != null && wv.canGoBack()) {
             wv.goBack()

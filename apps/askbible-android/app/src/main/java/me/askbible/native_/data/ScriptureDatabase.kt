@@ -139,16 +139,19 @@ class ScriptureDatabase private constructor(
             ScriptureSearchScope.NEW -> where += " AND ($bookOrderSql) BETWEEN $ot AND ${BibleCatalog.all.size - 1}"
             ScriptureSearchScope.ALL -> {}
         }
-        val total = db.rawQuery("SELECT COUNT(*) FROM verse WHERE $where", args.toTypedArray()).use { c -> if (c.moveToFirst()) c.getInt(0) else 0 }
-        if (total == 0) return ScriptureSearchResult.EMPTY
+        var total = 0
         val hits = ArrayList<ScriptureSearchHit>()
-        db.rawQuery("SELECT book_id, chapter, verse, text FROM verse WHERE $where ORDER BY $bookOrderSql, chapter, verse LIMIT ${ScriptureSearchRules.LIMIT}", args.toTypedArray()).use { c ->
+        db.rawQuery("SELECT book_id, chapter, verse, text FROM verse WHERE $where ORDER BY $bookOrderSql, chapter, verse", args.toTypedArray()).use { c ->
             while (c.moveToNext()) {
-                val bookId = c.getString(0) ?: ""; val text = (c.getString(3) ?: "").trim()
-                if (bookId.isEmpty() || text.isEmpty()) continue
-                hits += ScriptureSearchHit(bookId, BibleCatalog.book(bookId)?.nameZh ?: bookId, c.getInt(1), c.getInt(2), text)
+                total++
+                if (hits.size < ScriptureSearchRules.LIMIT) {
+                    val bookId = c.getString(0) ?: ""; val text = (c.getString(3) ?: "").trim()
+                    if (bookId.isEmpty() || text.isEmpty()) continue
+                    hits += ScriptureSearchHit(bookId, BibleCatalog.book(bookId)?.nameZh ?: bookId, c.getInt(1), c.getInt(2), text)
+                }
             }
         }
+        if (total == 0) return ScriptureSearchResult.EMPTY
         return ScriptureSearchResult(hits, total)
     }
 

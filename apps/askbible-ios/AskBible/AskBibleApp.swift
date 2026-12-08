@@ -169,6 +169,8 @@ struct RootView: View {
     @State private var showSleepSheet = false
     /// 睡眠定时四路（读经 / 音乐 / 金句 / 环境音）同一份分钟数；0 = 未设
     @State private var sleepTimerMinutes = 0
+    @State private var webViewWarmed = false
+    @State private var lastKernelRoute = "/read/JHN/1"
 
     /// 音源目标：章页开着就是那一章；否则是播放页在听的章
     private var audioTarget: (book: BookRef, chapter: Int)? { openedChapter ?? listenChapter }
@@ -518,6 +520,21 @@ struct RootView: View {
                 }
             }
             .modifier(ReaderPureObserver(hidden: $readerPureHidden, tabKey: "\(tab)"))
+            .task {
+                if (!webViewWarmed) {
+                    try? await Task.sleep(nanoseconds: 1_000_000_000)
+                    webViewWarmed = true
+                }
+            }
+            .onChange(of: tab) { old, next in
+                if (old == .panorama || old == .plan || old == .read || old == .explore) {
+                    lastKernelRoute = resolvedKernelRoute(for: old)
+                }
+                if (next == .panorama || next == .plan || next == .read || next == .explore) {
+                    webViewWarmed = true
+                    lastKernelRoute = resolvedKernelRoute(for: next)
+                }
+            }
             .onReceive(NotificationCenter.default.publisher(for: NSLocale.currentLocaleDidChangeNotification)) { _ in
                 deviceLocale = .device
                 if localeOverride == nil { AppLocale.current = deviceLocale }
@@ -892,10 +909,94 @@ struct RootView: View {
         }
     }
 
+    private func resolvedKernelRoute(for which: ShellTab) -> String {
+        let activeBookId = openedChapter?.book.id ?? activity.lastPosition?.bookId ?? "JHN"
+        let activeChap = openedChapter?.chapter ?? activity.lastPosition?.chapter ?? 1
+        switch which {
+        case .panorama: return "/panorama"
+        case .plan: return "/plan"
+        case .read: return "/read/\(activeBookId)/\(activeChap)"
+        case .explore:
+            if let slug = exploreArticle?.slug, !slug.isEmpty {
+                return "/explore/\(slug)"
+            }
+            return "/explore"
+        default:
+            return lastKernelRoute
+        }
+    }
+
     @ViewBuilder
     private func screen(for which: ShellTab) -> some View {
-        switch which {
-        case .home:
+        let isWebTab = which == .panorama || which == .plan || which == .read || which == .explore
+        let activeBookId = openedChapter?.book.id ?? activity.lastPosition?.bookId ?? "JHN"
+        let activeChap = openedChapter?.chapter ?? activity.lastPosition?.chapter ?? 1
+        let kernelRoute = isWebTab ? resolvedKernelRoute(for: which) : lastKernelRoute
+        let bottomPad = Double(ShellMetrics.tabRowHeight + (readDockActive ? ShellMetrics.dockContentHeight : 0) + 20)
+
+        ZStack {
+            // 跨 Tab 常驻保活 + 首页 1 秒空闲静默预热，消除反复销毁/重建 WKWebView 白屏
+            if webViewWarmed || isWebTab {
+                AppPackWebView(
+                    initialRoute: kernelRoute,
+                    locale: appLocale,
+                    topInset: Double(nativeSafeTopInset),
+                    bottomInset: bottomPad,
+                    extraState: [
+                        "book": activeBookId,
+                        "ch": activeChap,
+                        "locateRequest": panoramaLocate,
+                        "userId": auth.user?.id ?? "",
+                        "userName": auth.user?.name ?? "",
+                        "chromeBottom": Int(shellChromeBottom),
+                    ],
+                    chapterAudio: audio,
+                    musicPlayer: music,
+                    homeController: home,
+                    ambientPlayer: ambient,
+                    authStore: auth,
+                    scriptureStore: store,
+                    onLoadChapterAudio: { bookId, ch, autoPlay in
+                        if let b = BibleCatalog.book(id: bookId) {
+                            openedChapter = (b, ch)
+                            loadChapterAudioNow(book: b, chapter: ch, autoPlay: autoPlay)
+                        }
+                    },
+                    onSetSleepTimer: { mins in setSleepTimerAll(mins) },
+                    onSetTheme: { mode in
+                        UserDefaults.standard.set(mode, forKey: "askbible.appearance")
+                    },
+                    onOpenAuth: { authRoute = .login },
+                    onSignOut: {
+                        if await sync.prepareSignOut() { auth.signOut() }
+                    },
+                    onOpenChapter: { bookId, ch in
+                        if let b = BibleCatalog.book(id: bookId) {
+                            openedChapter = (b, ch)
+                            activity.recordOpened(bookId: b.id, chapter: ch, bookName: b.name(displayLocale))
+                            achievements.noteChapterOpened(bookId: b.id, chapter: ch)
+                        }
+                        if tab != .read { tab = .read }
+                    },
+                    onSelectTab: { tabId in
+                        switch tabId {
+                        case "home": tab = .home
+                        case "panorama": tab = .panorama
+                        case "plan": tab = .plan
+                        case "read": tab = .read
+                        case "explore": tab = .explore
+                        default: break
+                        }
+                    },
+                    onBack: { tab = .home },
+                    onResumeReading: { tab = .read }
+                )
+                .opacity(isWebTab ? 1 : 0)
+                .allowsHitTesting(isWebTab)
+                .accessibilityHidden(!isWebTab)
+            }
+
+            if which == .home {
             if showHomeMusic {
                 MusicView(player: music, sleepActive: audio.sleepDeadline != nil || music.sleepDeadline != nil || home.sleepDeadline != nil || ambient.sleepDeadline != nil, onSleepTimer: { showSleepSheet = true })
                     .overlay(alignment: .topLeading) {
@@ -961,82 +1062,12 @@ struct RootView: View {
                     onLandscape: { homeLandscape = $0 }
                 )
             }
-        case .music:
-            MusicView(player: music,
-                      sleepActive: audio.sleepDeadline != nil || music.sleepDeadline != nil || home.sleepDeadline != nil || ambient.sleepDeadline != nil,
-                      onSleepTimer: { showSleepSheet = true },
-                      onChromeHidden: { hidden in withAnimation(.easeInOut(duration: 0.3)) { musicChromeHidden = hidden } })
-        case .panorama, .plan, .read, .explore:
-            let activeBookId = openedChapter?.book.id ?? activity.lastPosition?.bookId ?? "JHN"
-            let activeChap = openedChapter?.chapter ?? activity.lastPosition?.chapter ?? 1
-            let kernelRoute: String = {
-                switch which {
-                case .panorama: return "/panorama"
-                case .plan: return "/plan"
-                case .read: return "/read/\(activeBookId)/\(activeChap)"
-                case .explore:
-                    if let slug = exploreArticle?.slug, !slug.isEmpty {
-                        return "/explore/\(slug)"
-                    }
-                    return "/explore"
-                default: return "/"
-                }
-            }()
-            let bottomPad = Double(ShellMetrics.tabRowHeight + (readDockActive ? ShellMetrics.dockContentHeight : 0) + 20)
-            AppPackWebView(
-                initialRoute: kernelRoute,
-                locale: appLocale,
-                topInset: Double(nativeSafeTopInset),
-                bottomInset: bottomPad,
-                extraState: [
-                    "book": activeBookId,
-                    "ch": activeChap,
-                    "locateRequest": panoramaLocate,
-                    "userId": auth.user?.id ?? "",
-                    "userName": auth.user?.name ?? "",
-                    "chromeBottom": Int(shellChromeBottom),
-                ],
-                chapterAudio: audio,
-                musicPlayer: music,
-                homeController: home,
-                ambientPlayer: ambient,
-                authStore: auth,
-                scriptureStore: store,
-                onLoadChapterAudio: { bookId, ch, autoPlay in
-                    if let b = BibleCatalog.book(id: bookId) {
-                        openedChapter = (b, ch)
-                        loadChapterAudioNow(book: b, chapter: ch, autoPlay: autoPlay)
-                    }
-                },
-                onSetSleepTimer: { mins in setSleepTimerAll(mins) },
-                onSetTheme: { mode in
-                    UserDefaults.standard.set(mode, forKey: "askbible.appearance")
-                },
-                onOpenAuth: { authRoute = .login },
-                onSignOut: {
-                    if await sync.prepareSignOut() { auth.signOut() }
-                },
-                onOpenChapter: { bookId, ch in
-                    if let b = BibleCatalog.book(id: bookId) {
-                        openedChapter = (b, ch)
-                        activity.recordOpened(bookId: b.id, chapter: ch, bookName: b.name(displayLocale))
-                        achievements.noteChapterOpened(bookId: b.id, chapter: ch)
-                    }
-                    if tab != .read { tab = .read }
-                },
-                onSelectTab: { tabId in
-                    switch tabId {
-                    case "home": tab = .home
-                    case "panorama": tab = .panorama
-                    case "plan": tab = .plan
-                    case "read": tab = .read
-                    case "explore": tab = .explore
-                    default: break
-                    }
-                },
-                onBack: { tab = .home },
-                onResumeReading: { tab = .read }
-            )
+            } else if which == .music {
+                MusicView(player: music,
+                          sleepActive: audio.sleepDeadline != nil || music.sleepDeadline != nil || home.sleepDeadline != nil || ambient.sleepDeadline != nil,
+                          onSleepTimer: { showSleepSheet = true },
+                          onChromeHidden: { hidden in withAnimation(.easeInOut(duration: 0.3)) { musicChromeHidden = hidden } })
+            }
         }
     }
 }

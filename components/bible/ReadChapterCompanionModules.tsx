@@ -13,6 +13,8 @@ import {
   registerCompanionSermonAudio,
   toggleCompanionModule,
   useCompanionModulesPrefs,
+  useCompanionSidebarTab,
+  writeCompanionSidebarTab,
   type CompanionChapterEntry,
   type CompanionTingdaoLesson,
 } from "@/lib/read/companion-modules-prefs";
@@ -41,7 +43,20 @@ import {
 export function ReadChapterCompanionModules({ bookId, chapter, mode = "inline" }: Props) {
   const { locale } = useLocale();
   const router = useRouter();
-  const prefs = useCompanionModulesPrefs();
+  const storedPrefs = useCompanionModulesPrefs();
+  const sidebarTab = useCompanionSidebarTab();
+  /** 宽屏伴读栏：一次只显示当前标签那一个模块；手机 / 窄屏仍按叠加开关 */
+  const prefs =
+    mode === "sidebar"
+      ? {
+          ...storedPrefs,
+          guide: sidebarTab === "guide",
+          info: sidebarTab === "info",
+          chadao: sidebarTab === "chadao",
+          tingdao: sidebarTab === "tingdao",
+          kandao: sidebarTab === "kandao",
+        }
+      : storedPrefs;
   const {
     effectiveSrc,
     playing,
@@ -378,8 +393,28 @@ export function ReadChapterCompanionModules({ bookId, chapter, mode = "inline" }
             <span className="read-companion-toolbar-title">
               {locale === "en" ? "Companion modules" : zhText("伴读轻模块")}
             </span>
-            <div className="read-companion-pill-group">
-              {moduleItems.map((item) => {
+            <div className="read-companion-pill-group" role={mode === "sidebar" ? "tablist" : undefined}>
+              {mode === "sidebar"
+                ? moduleItems.map((item) => {
+                    const selected = sidebarTab === item.key;
+                    return (
+                      <button
+                        key={item.key}
+                        type="button"
+                        role="tab"
+                        aria-selected={selected}
+                        className="read-companion-toggle-pill read-companion-tab-pill"
+                        data-selected={selected ? "1" : undefined}
+                        onClick={() => {
+                          setActiveSheet(null);
+                          writeCompanionSidebarTab(item.key);
+                        }}
+                      >
+                        <span>{item.toolbarLabel}</span>
+                      </button>
+                    );
+                  })
+                : moduleItems.map((item) => {
                 const pressed = prefs[item.key];
                 return (
                   <button
@@ -394,7 +429,7 @@ export function ReadChapterCompanionModules({ bookId, chapter, mode = "inline" }
                   </button>
                 );
               })}
-              {!prefs.kandao && kandaoScene ? (
+              {mode !== "sidebar" && !prefs.kandao && kandaoScene ? (
                 <button
                   type="button"
                   className="read-companion-toggle-pill"

@@ -18,6 +18,7 @@ import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useReadChapterSpreadLayout } from "@/hooks/useReadChapterSpreadLayout";
 import {
   writeCompanionModulesPrefs,
+  writeCompanionSidebarTab,
   type CompanionModuleKey,
 } from "@/lib/read/companion-modules-prefs";
 import { parseReadChapterPathname } from "@/lib/read/resolve-chapter-page-scripture-play-target";
@@ -198,6 +199,7 @@ export function ReadWideQuickPanelsProvider({ children }: { children: ReactNode 
 
   const openCompanionModule = useCallback((mod: CompanionModuleKey) => {
     writeCompanionModulesPrefs({ [mod]: true });
+    writeCompanionSidebarTab(mod);
     writeCompanionPinned(true);
     setRightPanel("companion");
     setXrefVerse(null);

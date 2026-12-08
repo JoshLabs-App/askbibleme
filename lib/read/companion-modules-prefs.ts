@@ -129,6 +129,47 @@ export function useCompanionModulesPrefs(): CompanionModulesPrefs {
   );
 }
 
+/**
+ * 宽屏伴读栏：模块是「切换标签」不是「叠加开关」——一次只看一个，点哪个切到哪个（JOSHUA 2026-12-08，D-329）。
+ * 记住上次看的标签；与手机端的叠加开关（上面的 prefs）互不影响。
+ */
+const SIDEBAR_TAB_KEY = "askbible.read.wide.companionTab";
+const SIDEBAR_TAB_EVENT = "askbible:companion-sidebar-tab";
+const SIDEBAR_TABS: readonly CompanionModuleKey[] = ["guide", "info", "chadao", "tingdao", "kandao"];
+
+function getCompanionSidebarTabSnapshot(): CompanionModuleKey {
+  try {
+    const v = window.localStorage.getItem(SIDEBAR_TAB_KEY) as CompanionModuleKey | null;
+    return v && SIDEBAR_TABS.includes(v) ? v : "guide";
+  } catch {
+    return "guide";
+  }
+}
+
+export function writeCompanionSidebarTab(tab: CompanionModuleKey): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(SIDEBAR_TAB_KEY, tab);
+  } catch {
+    /* 写不进就只改本次 */
+  }
+  window.dispatchEvent(new Event(SIDEBAR_TAB_EVENT));
+}
+
+function subscribeCompanionSidebarTab(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener(SIDEBAR_TAB_EVENT, onStoreChange);
+  window.addEventListener("storage", onStoreChange);
+  return () => {
+    window.removeEventListener(SIDEBAR_TAB_EVENT, onStoreChange);
+    window.removeEventListener("storage", onStoreChange);
+  };
+}
+
+export function useCompanionSidebarTab(): CompanionModuleKey {
+  return useSyncExternalStore(subscribeCompanionSidebarTab, getCompanionSidebarTabSnapshot, () => "guide");
+}
+
 const bookCompanionCache = new Map<string, Promise<Record<string, CompanionChapterEntry> | null>>();
 
 export async function loadBookCompanionChapter(

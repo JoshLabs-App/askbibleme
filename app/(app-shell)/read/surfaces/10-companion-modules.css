@@ -47,7 +47,8 @@
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.read-companion-toggle-pill[aria-pressed="true"] {
+.read-companion-toggle-pill[aria-pressed="true"],
+.read-companion-tab-pill[aria-selected="true"] {
   border-color: var(--ab-border-strong);
   background: var(--ab-accent-soft);
   color: var(--ab-ink);

@@ -133,6 +133,8 @@ export function readBibleTypographyCssVars(prefs: ReadBibleTypographyPrefsV1): R
     "--read-scripture-font-family":
       prefs.scriptureFont === "sans" ? READ_BIBLE_FONT_STACK_SYSTEM : "var(--ab-font-serif)",
     "--read-bible-verse-font-size": sz.verseRem,
+    /** 当前档经文字号 ÷ 默认档（l），伴读等附属文字乘这个比例跟着一起放大缩小 */
+    "--read-bible-scale": String(Math.round((parseFloat(sz.verseRem) / parseFloat(READ_BIBLE_SIZE_TOKENS.l.verseRem)) * 1000) / 1000),
     "--read-bible-contrast-verse-font-size": sz.contrastVerseRem,
     "--read-bible-chapter-title-font-size": sz.chapterTitleRem,
     "--read-bible-home-title-he": sz.homeTitleHe,

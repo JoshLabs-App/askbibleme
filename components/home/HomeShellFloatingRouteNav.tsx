@@ -305,7 +305,7 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
             ? Math.floor(data.chapter)
             : 1;
         if (book) {
-          router.push(`/read/${encodeURIComponent(book)}/${ch}`);
+          router.replace(`/read/${encodeURIComponent(book)}/${ch}`);
         }
         return;
       }

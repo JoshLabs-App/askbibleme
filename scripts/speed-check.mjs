@@ -14,16 +14,9 @@ const today = new Date().toLocaleDateString('sv-SE');
 // 只有 --save 或 --out 才落盘（每晚测速由 ~/bin/speed-nightly.mjs 自己存 docs/perf/nightly/）
 const OUT = arg('--out', process.argv.includes('--save') ? `docs/perf/runs/${today}${SLOW ? '' : '-fast'}.json` : null);
 
-// 体感上限（ms）
-export const BUDGET = SLOW ? {
-  // 中档安卓 + 4G 上限（D-304）
-  'audio.start': 500, 'chapter.next': 300, 'open.home': 2500, 'open.read': 2500, 'open.figures': 2500,
-  'search.result': 300, 'map.open': 3000, 'map.frame.p95': 20,
-} : {
-  // Mac 参考档（D-301 原上限）
-  'audio.start': 300, 'chapter.next': 150, 'open.home': 2000, 'open.read': 2000, 'open.figures': 2000,
-  'search.result': 300, 'map.open': 3000, 'map.frame.p95': 20,
-};
+// 体感上限（ms）：唯一真源 docs/perf/budgets.json（D-304 中档安卓 / D-301 Mac 参考档）
+const BUDGETS = JSON.parse(readFileSync(new URL('../docs/perf/budgets.json', import.meta.url), 'utf8'));
+export const BUDGET = BUDGETS.speed[SLOW ? 'mid-android-4g' : 'mac'];
 
 function findPlaywright() {
   const root = join(homedir(), '.npm/_npx');
@@ -76,6 +69,8 @@ try {
       const ch = 1 + i;
       await p.goto(`${BASE}/read/gen/${ch}`, { waitUntil: 'networkidle' });
       await p.locator('.read-chapter-verse-inline-num').first().waitFor();
+      // 章末「下一章」在限速下渲染较晚，先等它挂上再计时（否则偶发点空）
+      await p.locator(`a[href="/read/GEN/${ch + 1}"]`).first().waitFor({ state: 'attached', timeout: 20000 });
       const dt = await p.evaluate(async (next) => {
         const btn = document.querySelector(`a[href="/read/GEN/${next}"]`);
         const t0 = performance.now();
@@ -160,4 +155,4 @@ if (OUT) writeFileSync(OUT, JSON.stringify(result, null, 2));
 console.log(result.report);
 // 给 ~/bin/speed-nightly.mjs：最后一行打印 {"items":[...]}（中位数）
 const NAMES = { 'audio.start': '音频起播', 'chapter.next': '翻章', 'open.home': '首页打开', 'open.read': '读经页打开', 'open.figures': '人物页打开', 'search.result': '搜索出结果', 'map.open': '地图打开', 'map.frame.p95': '地图每帧p95' };
-console.log(JSON.stringify({ items: Object.entries(result.metrics).map(([k, m]) => ({ name: NAMES[k] ?? k, ms: m.median, limit: BUDGET[k] })) }));
+console.log(JSON.stringify({ items: Object.entries(result.metrics).map(([k, m]) => ({ key: k, name: NAMES[k] ?? k, ms: m.median, limit: BUDGET[k] })) }));

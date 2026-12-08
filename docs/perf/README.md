@@ -1,3 +1,20 @@
+# 发布前门禁（D-324，每次上传前自动跑，不过就拦）
+
+标准唯一真源：`docs/perf/budgets.json`（每晚体检 `speed-check.mjs` 也读它，不再各写一份）。
+`npm run ship` 在本机构建完、**上传任何东西之前**，用 `wrangler dev` 起一份和线上同一套 Worker + 产物，跑 `scripts/release-gate.mjs`：
+
+| 关 | 查什么 | 标准 |
+|---|---|---|
+| 1 标准 | `budgets.json` 比 `origin/main` 放宽了（数值变大、路由/宽度变少、新增欠账） | 必须有 `relaxLog` 里 JOSHUA 的原话，否则拦 |
+| 2 体积 | 首页 / 读经 / 人物 / 地图：HTML、首屏 JS、首屏 CSS，各自 gzip | HTML ≤30KB、JS ≤150KB、CSS ≤35KB（2026-12-08 线上 20 / 122 / 24） |
+| 3 溢出 | 390 和 1280 宽下 5 条主路由：页面不得横向滚动，可见元素不得伸出屏幕（横滑/裁切容器内除外） | 0px（容差 1px），报出最外层越界元素 |
+| 4 速度 | 中档安卓 4G 档冷开、翻章、起播、搜索、地图，3 轮取中位 | 上表 D-304 上限；`debt` 里的项按 cap（只许变好） |
+
+不过时只有两条路：
+- **A 修（默认）**：按门禁给的提示改，`npm run gate -- --base http://localhost:4173` 本机反复跑到通过，再 `npm run ship`。AI 自己修，不问。
+- **B 放宽**：修不动 / 不值得修时，AI 把「哪项、实测多少、想放宽到多少、为什么」报给 JOSHUA；他同意后才跑 `node scripts/release-gate.mjs --relax <项> <新值> --quote "JOSHUA 原话"`，再记一条 DECISIONS。**AI 不得自行放宽、不得加跳过开关。**
+- 收紧随时可以直接改 `budgets.json`；`debt` 项回到标准内时门禁会提示删掉。
+
 # AskBible 每周速度体检
 
 - 脚本：`node scripts/speed-check.mjs [--runs 5] [--base https://askbible.me]`（系统 Chrome + npx 缓存 playwright-core，单实例），结果写 `docs/perf/runs/<日期>.json`，自动对比上一份。

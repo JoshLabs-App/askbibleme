@@ -279,6 +279,7 @@ html.dark .site-home__phone {
   display: flex;
   justify-content: center;
   gap: 6px;
+  max-width: 100%;
   margin-bottom: 34px;
 }
 
@@ -288,7 +289,10 @@ html.dark .site-home__phone {
   flex-direction: column;
   align-items: center;
   gap: 7px;
+  /* 最宽 76px，手机窄屏按比例收，不伸出屏幕（发布前门禁溢出项） */
   width: 76px;
+  flex-shrink: 1;
+  min-width: 0;
   padding: 10px 2px 8px;
   border: 1px solid transparent;
   border-radius: 16px;

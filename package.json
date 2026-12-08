@@ -30,6 +30,7 @@
     "build": "npm run prebuild && npm run build:kernel && node tools/build-edge-assets.mjs && node scripts/clean-temp.mjs",
     "lint": "next lint",
     "ship": "bash scripts/deploy-direct.sh",
+    "gate": "node scripts/release-gate.mjs",
     "ship:sync": "cd workers/askbible-sync && npx wrangler deploy",
     "pr:auto-merge": "bash scripts/pr-enable-auto-merge.sh",
     "gen:endpoints": "node tools/endpoints-sync.mjs",

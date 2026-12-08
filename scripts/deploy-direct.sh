@@ -16,6 +16,8 @@ node scripts/check-boundaries.mjs
 REF="${1:-main}"
 git fetch -q origin "$REF"
 SHA="$(git rev-parse "origin/$REF")"
+# 门禁：速度 / 体积 / 版面标准（docs/perf/budgets.json）不许未经 JOSHUA 同意放宽
+git show "$SHA:docs/perf/budgets.json" > /dev/null 2>&1 && node scripts/release-gate.mjs --repo "$ROOT" --only ratchet
 
 if [ ! -d node_modules ] || ! git show "$SHA:package-lock.json" | cmp -s - package-lock.json; then
   echo '本地依赖与发布提交不一致；请先补齐依赖。不会回退云端构建。' >&2
@@ -87,6 +89,24 @@ node tools/build-edge-assets.mjs
 # O-44：带上线上上一版 assets/，发版传播期间旧页面不白屏
 node tools/carry-previous-edge-assets.mjs
 node tools/prerender-snapshots.mjs dist-edge-assets
+
+# 发布前硬门禁（docs/perf/README.md「发布前门禁」）：在本机起一份和线上同一套 Worker + 产物，
+# 按中档安卓 4G 测首屏体积、390/1280 版面溢出、体感速度；任一不过就停在这里，不上传。
+GATE_PORT=8799
+node "$ROOT/scripts/free-port.mjs" "$GATE_PORT" > /dev/null 2>&1 || true
+WRANGLER_SEND_METRICS=false "$TMP/node_modules/.bin/wrangler" dev -c workers/askbible-edge/wrangler.toml --local --ip 127.0.0.1 --port "$GATE_PORT" > "$TMP/gate-wrangler.log" 2>&1 &
+GATE_PID=$!
+for _ in $(seq 1 90); do curl -fsS -o /dev/null "http://127.0.0.1:$GATE_PORT/" 2>/dev/null && break; sleep 1; done
+set +e
+node scripts/release-gate.mjs --base "http://127.0.0.1:$GATE_PORT" --only weight,overflow,speed
+GATE_STATUS=$?
+set -e
+kill "$GATE_PID" 2>/dev/null || true
+node "$ROOT/scripts/free-port.mjs" "$GATE_PORT" > /dev/null 2>&1 || true
+if [ "$GATE_STATUS" != "0" ]; then
+  echo '发布前门禁未通过：已停止，未上传任何东西。按上面的提示修，或请 JOSHUA 同意放宽。' >&2
+  exit 1
+fi
 
 BASE_NODE_OPTS="${NODE_OPTIONS:-}"
 CF_PATCH_FLAG=""

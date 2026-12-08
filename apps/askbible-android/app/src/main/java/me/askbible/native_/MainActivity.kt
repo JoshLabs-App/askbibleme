@@ -506,6 +506,14 @@ private fun RootScreen() {
         listenBook = b; listenChapter = p.chapter
         loadChapterAudioNow(b, p.chapter, autoPlay = autoPlay)
     }
+    val book = openedBook
+    // 音源目标：章页开着就是那一章；否则是播放页在听的章；地图页尚未开章时回退上次阅读章或创世记 1 章
+    val mapFallbackBook = if (tab == ShellTab.MAP && book == null && listenBook == null) {
+        BibleCatalog.book(activity.lastPosition?.bookId ?: "GEN") ?: BibleCatalog.book("GEN")
+    } else null
+    val targetBook = book ?: listenBook ?: mapFallbackBook
+    val targetChapter = if (book != null) chapter else if (listenBook != null) listenChapter else (activity.lastPosition?.chapter ?: 1)
+
     // 下一章：计划流里顺队列并记已读（播放页听着就只换音源，章页开着就开下一章页），否则本卷下一章
     val skipNext: () -> Unit = {
         val b = openedBook
@@ -524,8 +532,8 @@ private fun RootScreen() {
             } else planFlowActive = false
         } else {
             // 本书循环：读到末章回本书第 1 章；继续往前：到末章就停
-            val cur = b ?: listenBook
-            val at = if (b != null) chapter else listenChapter
+            val cur = b ?: listenBook ?: targetBook
+            val at = if (b != null) chapter else if (listenBook != null) listenChapter else targetChapter
             if (cur != null) {
                 val nextChapter = when {
                     at < cur.chapterCount -> at + 1
@@ -540,6 +548,7 @@ private fun RootScreen() {
                     if (b != null) {
                         chapter = nextChapter
                     } else {
+                        listenBook = cur
                         listenChapter = nextChapter
                     }
                     loadChapterAudioNow(cur, nextChapter, autoPlay = true)
@@ -559,8 +568,8 @@ private fun RootScreen() {
             }
             return@skipPrev
         }
-        val cur = b ?: listenBook
-        val at = if (b != null) chapter else listenChapter
+        val cur = b ?: listenBook ?: targetBook
+        val at = if (b != null) chapter else if (listenBook != null) listenChapter else targetChapter
         if (cur != null) {
             var book: BookRef = cur
             var prevChapter = at - 1
@@ -684,10 +693,6 @@ private fun RootScreen() {
     // 人声（整章 / 金句）或音乐在放时环境音压到 30%（AMBIENT_WHILE_VOICE_GAIN / AMBIENT_WHILE_MUSIC_GAIN）
     LaunchedEffect(audio.isPlaying, music.isPlaying, home.voiceOn, devotional.isPlaying) { ambient.setDucked(audio.isPlaying || music.isPlaying || home.voiceOn || devotional.isPlaying) }
 
-    val book = openedBook
-    // 音源目标：章页开着就是那一章；否则是播放页在听的章
-    val targetBook = book ?: listenBook
-    val targetChapter = if (book != null) chapter else listenChapter
     // 听读 XP 的「每章封顶」要知道现在听的是哪一章
     LaunchedEffect(targetBook?.id, targetChapter) {
         listenTarget.value = targetBook?.let { it.id to targetChapter }
@@ -783,12 +788,13 @@ private fun RootScreen() {
     }
 
     val onReadTab = tab == ShellTab.READ
+    val onMapTab = tab == ShellTab.MAP
     // 搜索 / 收藏页盖在上面时藏坞（RN 非章页只在播放中才出坞）
-    // 章页照常；目录页只在播放中才出坞（计划页点播后切到圣经页也能控制）
-    // 正在播经时，首页 / 地图 / 探索也出同一个坞（与网页一致，D-320）
+    // 章页与地图页常驻同一个播放坞不拆（无论播没播，位置不变）；首页 / 探索在播经时出同一个坞
     val scripturePlayingElsewhere = audio.isPlaying && targetBook != null &&
-        (tab == ShellTab.HOME || tab == ShellTab.MAP || tab == ShellTab.EXPLORE) && !showSearch
+        (tab == ShellTab.HOME || tab == ShellTab.EXPLORE) && !showSearch
     val showDock = scripturePlayingElsewhere ||
+        (onMapTab && !showSearch && targetBook != null) ||
         (onReadTab && (!(showSearch || showFavorites) || audio.isPlaying) && (book != null || (audio.isPlaying && targetBook != null)))
 
     // 播放页（RN ReadPlanPlayScreen：本页队列 vs 全局播放池，谁在播就跟谁的游标）
@@ -1012,6 +1018,7 @@ private fun RootScreen() {
                         bookId = mapBookId,
                         chapter = mapChap,
                         shellPlaying = audio.isPlaying && dockAudioPos != null,
+                        shellVerse = audio.activeVerse,
                         chromeBottomDp = chromeBottomDp,
                         locale = appLocale,
                         authStore = auth,
@@ -1073,12 +1080,13 @@ private fun RootScreen() {
                 PlaybackDock(
                     audio = audio,
                     available = if (planMode) planActiveAudioAvailable else audioUrl != null || audio.isPlaying,
+                    theme = if (tab == ShellTab.MAP && mapCosmicStage) Parchment.dark else me.askbible.native_.ui.LocalParchment.current,
                     onSkipNext = { if (planMode) planNext() else skipNext() },
                     onSkipPrev = { if (planMode) planPrev() else skipPrev() },
                     onToggle = if (planMode) ({ planTogglePlay() }) else null,
-                    // D-322：左键开目录（与点底栏「读经」同一个书卷 / 章选择）
+                    // D-322：左键开目录（读经页/地图页直接弹出选章，不强跳走）
                     onOpenCatalog = {
-                        if (tab != ShellTab.READ) tab = ShellTab.READ
+                        if (tab != ShellTab.READ && tab != ShellTab.MAP) tab = ShellTab.READ
                         (openedBook ?: targetBook)?.let { pickingBook = it; pickerShowBooks = true }
                     },
                 )

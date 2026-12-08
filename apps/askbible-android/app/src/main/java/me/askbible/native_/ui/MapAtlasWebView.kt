@@ -119,7 +119,7 @@ internal fun buildKandaoSeamlessUrl(
         .appendQueryParameter("ref", "askbible-panorama")
         .appendQueryParameter("lang", locale.tag)
         .appendQueryParameter("topOffset", topOffsetDp.coerceIn(24, 120).toString())
-        .appendQueryParameter("bottomOffset", bottomOffsetDp.coerceIn(72, 140).toString())
+        .appendQueryParameter("bottomOffset", bottomOffsetDp.coerceIn(72, 320).toString())
         .build()
         .toString()
 }
@@ -236,8 +236,9 @@ class MapAtlasBridge(
 fun MapAtlasWebView(
     bookId: String,
     chapter: Int,
-    /** App 的统一播放坞正在播这一章：地图藏起自带经文卡片 / 朗读，让位给坞（D-320） */
+    /** App 的统一播放坞正在播这一章：地图同步节号与导演取景（无论播停均由外壳接管底部播放坞） */
     shellPlaying: Boolean = false,
+    shellVerse: Int? = null,
     chromeBottomDp: Int = 0,
     locale: AppLocale = AppLocale.current,
     theme: Parchment = LocalParchment.current,
@@ -266,13 +267,14 @@ fun MapAtlasWebView(
     val baseBottomDp = (ShellMetrics.tabRowHeight.dp + shellTabBarBottomInset()).value.roundToInt() + 8
     val bottomClearanceDp = maxOf(baseBottomDp, chromeBottomDp + 8)
 
+    val initialBottomDp = maxOf(baseBottomDp, chromeBottomDp).coerceIn(72, 320)
     val initialUrl = remember(locale.tag) {
         buildKandaoSeamlessUrl(
             bookUsfm = bookId,
             chapter = chapter,
             locale = locale,
             topOffsetDp = topSafeDp,
-            bottomOffsetDp = baseBottomDp,
+            bottomOffsetDp = initialBottomDp,
             initialTab = "read",
         )
     }
@@ -331,7 +333,12 @@ fun MapAtlasWebView(
                   r.style.setProperty('--native-safe-top', '${topSafeDp}px');
                   r.style.setProperty('--native-safe-bottom', '${safeBottomSheetPx}px');
                   r.style.setProperty('--embed-top-offset', '${topSafeDp}px');
+                  r.style.setProperty('--embed-bottom-offset', '${bottomClearanceDp}px');
                 }
+                window.dispatchEvent(new MessageEvent('message', {
+                  origin: 'https://askbible.me',
+                  data: { type: 'askbible:bottom-offset', bottomOffset: $bottomClearanceDp }
+                }));
                 if (!window.__askbibleMapHooked) {
                   window.__askbibleMapHooked = true;
                   var origPlay = HTMLMediaElement.prototype.play;
@@ -416,12 +423,15 @@ fun MapAtlasWebView(
         val js = "window.dispatchEvent(new MessageEvent('message',{origin:'https://askbible.me',data:{type:'askbible:navigate',bookId:'$navBook',chapter:${maxOf(1, chapter)}}}));"
         wv.evaluateJavascript(js, null)
     }
-    LaunchedEffect(navBook, chapter, pageFinished, shellPlaying) {
+    LaunchedEffect(navBook, chapter, pageFinished, shellPlaying, shellVerse, bottomClearanceDp) {
         val wv = webViewRef ?: return@LaunchedEffect
         if (!pageFinished) return@LaunchedEffect
-        val data = if (shellPlaying) "{type:'askbible:shell-player',active:true,bookId:'$navBook',chapter:${maxOf(1, chapter)},verse:null}"
-            else "{type:'askbible:shell-player',active:false}"
-        wv.evaluateJavascript("window.dispatchEvent(new MessageEvent('message',{origin:'https://askbible.me',data:$data}));", null)
+        val verseLiteral = shellVerse?.takeIf { it >= 1 }?.toString() ?: "null"
+        val data = "{type:'askbible:shell-player',active:true,playing:$shellPlaying,bookId:'$navBook',chapter:${maxOf(1, chapter)},verse:$verseLiteral,bottomOffset:$bottomClearanceDp}"
+        val js = "window.dispatchEvent(new MessageEvent('message',{origin:'https://askbible.me',data:$data}));"
+        wv.evaluateJavascript(js, null)
+        delay(500L)
+        wv.evaluateJavascript(js, null)
     }
 
     LaunchedEffect(webViewRef, reloadNonce) {

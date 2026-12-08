@@ -51,6 +51,9 @@ describe("KandaoMapStage embed safe-area & bottom-dock offsets", () => {
     // 新版 App 传入实测悬浮栏高度：直接用，减 6 后卡片底边距悬浮栏顶约 8
     styleProps.set("--askbible-chrome-bottom", "110px");
     expect(resolveKandaoEmbedBottomOffsetPx(true)).toBe(104);
+    // 常驻播放坞 + 底栏在三星等设备上总高约 210px：不得被旧 140/160 上限截断
+    styleProps.set("--askbible-chrome-bottom", "210px");
+    expect(resolveKandaoEmbedBottomOffsetPx(true)).toBe(204);
     styleProps.delete("--askbible-chrome-bottom");
     expect(resolveKandaoEmbedBottomOffsetPx(false)).toBe(0);
   });

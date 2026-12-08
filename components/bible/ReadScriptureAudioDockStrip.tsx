@@ -1,12 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useCuvChapterAudioVoice } from "@/components/bible/CuvChapterAudioVoiceContext";
 import { ReadScripturePlaybackDock } from "@/components/bible/ReadScripturePlaybackDock";
-import { ScriptureDockNowPlaying } from "@/components/bible/ScriptureDockNowPlaying";
 import { ReadChapterCatalogQuickPicker } from "@/components/bible/ReadChapterCatalogQuickPicker";
-import { ScriptureDockSettingsButton, useDockSettingsDirty } from "@/components/bible/ScriptureDockSettingsPanel";
+import { ScriptureDockSettingsButton } from "@/components/bible/ScriptureDockSettingsPanel";
 import { useShellScriptureNowPlaying } from "@/hooks/useShellScriptureNowPlaying";
 import { useReadBibleTranslationSettings } from "@/components/bible/ReadBibleTypographyProvider";
 import {
@@ -15,9 +14,11 @@ import {
 } from "@/components/music/MusicShellPlaybackContext";
 import { fetchDefaultTranslationIdCached } from "@/lib/music/shell-playback-types";
 import { useReadChapterPageAudioAvailable } from "@/hooks/useReadChapterPageAudioAvailable";
+import { getNextScriptureChapter, getPrevScriptureChapter } from "@/lib/bible/next-scripture-chapter";
 import { isCuvChapterAudioEffectiveSrc } from "@/lib/bible/parse-cuv-chapter-audio-src";
 import { resolveChapterAudioPlayableSrcSync } from "@/lib/bible/read-chapter-audio";
 import { warmAudioMetadata } from "@/lib/media/web-audio-fast-start";
+import { readLastReadPosition } from "@/lib/read/read-last-position";
 import {
   parseReadChapterPathname,
   resolveChapterPageScripturePlayTarget,
@@ -37,6 +38,7 @@ export function ReadScriptureAudioDockStrip({ placement }: Props) {
   const readChapterAudioAvailable = useReadChapterPageAudioAvailable();
   const chapterRoute = parseReadChapterPathname(pathname);
   const onChapterPage = chapterRoute !== null;
+  const onMapPage = /^\/(?:(?:zh-TW|en)\/)?(panorama|journey)(\/|$)/.test(pathname);
   const routeBookId = chapterRoute?.bookId ?? "";
   const routeChapter = chapterRoute?.chapter ?? 0;
 
@@ -82,9 +84,15 @@ export function ReadScriptureAudioDockStrip({ placement }: Props) {
   const show = shouldShowReadScriptureAudioDock({
     readChapterAudioAvailable,
     onChapterPage,
+    onMapPage,
     playing: playing && scriptureActive,
     scripturePreparing: preparing,
   });
+
+  const getMapFallbackPos = useCallback(() => {
+    const last = readLastReadPosition();
+    return last ? { bookId: last.bookId, chapter: last.chapter } : { bookId: "GEN", chapter: 1 };
+  }, []);
 
   const onTogglePlay = useCallback(() => {
     if (playing && scriptureActive) {
@@ -104,10 +112,24 @@ export function ReadScriptureAudioDockStrip({ placement }: Props) {
         return;
       }
     }
+    if (onMapPage && !scriptureActive) {
+      const fb = getMapFallbackPos();
+      const target = resolveChapterPageScripturePlayTarget("", {
+        bookId: fb.bookId,
+        chapter: fb.chapter,
+        translationId: chapterAudioTranslationId,
+      });
+      if (target) {
+        void playScriptureChapter(target);
+        return;
+      }
+    }
     void togglePlayScripture();
   }, [
     chapterAudioTranslationId,
+    getMapFallbackPos,
     onChapterPage,
+    onMapPage,
     pathname,
     pauseScripturePlayback,
     playScriptureChapter,
@@ -117,18 +139,64 @@ export function ReadScriptureAudioDockStrip({ placement }: Props) {
   ]);
 
   const onNext = useCallback(() => {
+    if (!scriptureActive && !onChapterPage && onMapPage) {
+      const fb = getMapFallbackPos();
+      const next = getNextScriptureChapter(fb.bookId, fb.chapter);
+      if (next) {
+        const target = resolveChapterPageScripturePlayTarget("", {
+          bookId: next.bookId,
+          chapter: next.chapter,
+          translationId: chapterAudioTranslationId,
+        });
+        if (target) {
+          void playScriptureChapter(target);
+          return;
+        }
+      }
+    }
     void skipScriptureNext();
-  }, [skipScriptureNext]);
+  }, [
+    chapterAudioTranslationId,
+    getMapFallbackPos,
+    onChapterPage,
+    onMapPage,
+    playScriptureChapter,
+    scriptureActive,
+    skipScriptureNext,
+  ]);
 
   const onPrev = useCallback(() => {
+    if (!scriptureActive && !onChapterPage && onMapPage) {
+      const fb = getMapFallbackPos();
+      const prev = getPrevScriptureChapter(fb.bookId, fb.chapter);
+      if (prev) {
+        const target = resolveChapterPageScripturePlayTarget("", {
+          bookId: prev.bookId,
+          chapter: prev.chapter,
+          translationId: chapterAudioTranslationId,
+        });
+        if (target) {
+          void playScriptureChapter(target);
+          return;
+        }
+      }
+    }
     void skipScripturePrev();
-  }, [skipScripturePrev]);
+  }, [
+    chapterAudioTranslationId,
+    getMapFallbackPos,
+    onChapterPage,
+    onMapPage,
+    playScriptureChapter,
+    scriptureActive,
+    skipScripturePrev,
+  ]);
 
   const [catalogOpen, setCatalogOpen] = useState(false);
-  const dirty = useDockSettingsDirty();
   const now = useShellScriptureNowPlaying({ translationId: chapterAudioTranslationId, needText: false });
-  const catalogBookId = (scriptureActive && now?.bookId) || routeBookId || "GEN";
-  const catalogChapter = (scriptureActive && now?.chapter) || routeChapter || 1;
+  const mapFallbackPos = !scriptureActive && !routeBookId && onMapPage ? getMapFallbackPos() : null;
+  const catalogBookId = (scriptureActive && now?.bookId) || routeBookId || mapFallbackPos?.bookId || "GEN";
+  const catalogChapter = (scriptureActive && now?.chapter) || routeChapter || mapFallbackPos?.chapter || 1;
 
   /** 地图等非章页：选章就地播，不离开当前页 */
   const onPickOnMap = useCallback(
@@ -164,16 +232,13 @@ export function ReadScriptureAudioDockStrip({ placement }: Props) {
       onPrev={override ? override.onPrev : onPrev}
       onOpenCatalog={() => setCatalogOpen(true)}
       header={
-        <>
-          {scriptureActive ? <ScriptureDockNowPlaying dirty={dirty} /> : null}
-          <ReadChapterCatalogQuickPicker
-            bookId={pickBookId}
-            chapter={pickChapter}
-            open={catalogOpen}
-            onOpenChange={setCatalogOpen}
-            onSelectChapter={pickSelect}
-          />
-        </>
+        <ReadChapterCatalogQuickPicker
+          bookId={pickBookId}
+          chapter={pickChapter}
+          open={catalogOpen}
+          onOpenChange={setCatalogOpen}
+          onSelectChapter={pickSelect}
+        />
       }
       trailing={<ScriptureDockSettingsButton />}
     />

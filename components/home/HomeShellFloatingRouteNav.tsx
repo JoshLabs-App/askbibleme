@@ -230,17 +230,19 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
   const [readCatalogOpen, setReadCatalogOpen] = useState(false);
   const navItems = buildAllNavItems(shellRoot);
   const onReadTab = navItems.find((item) => item.key === "read")?.match(pathname) ?? false;
+  const onMapPage = navItems.find((item) => item.key === "panorama")?.match(pathname) ?? false;
   const scriptureActive = playing && isCuvChapterAudioEffectiveSrc(effectiveSrc);
 
-  /** 全 App 一个播放坞（D-309/D-320）：读经页常驻，其它页（含地图）在播经时同一个坞 */
+  /** 全 App 一个播放坞（D-309/D-320）：读经页与地图页常驻不拆，其它页在播经时共用同一个坞 */
   const planDockOverride = useScriptureDockOverride();
   const showFullScriptureDock =
     (isPlanPlay && planDockOverride !== null) ||
     (!isPlanPlay &&
-    (onReadTab || scriptureActive || (loading && isCuvChapterAudioEffectiveSrc(effectiveSrc))) &&
+    (onReadTab || onMapPage || scriptureActive || (loading && isCuvChapterAudioEffectiveSrc(effectiveSrc))) &&
     shouldShowReadScriptureAudioDock({
       readChapterAudioAvailable,
       onChapterPage,
+      onMapPage,
       playing: scriptureActive,
       scripturePreparing: loading && (scriptureActive || onChapterPage),
     }));
@@ -345,6 +347,7 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
     const navEl = outerRef.current;
     if (!navEl) return;
 
+    let lastClearedPx = -1;
     const syncClearance = () => {
       const navRect = navEl.getBoundingClientRect();
       const scrollEl =
@@ -361,6 +364,10 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
         root.style.setProperty(SHELL_BOTTOM_DOCK_CLEARANCE_VAR, `${coveredPx}px`);
       } else {
         root.style.removeProperty(SHELL_BOTTOM_DOCK_CLEARANCE_VAR);
+      }
+      if (coveredPx !== lastClearedPx) {
+        lastClearedPx = coveredPx;
+        window.dispatchEvent(new Event("askbible:shell.stateChanged"));
       }
     };
 

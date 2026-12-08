@@ -78,12 +78,12 @@ export function resolveKandaoEmbedBottomOffsetPx(seamlessRead: boolean): number 
   const clearancePx = Math.round(Number.parseFloat(rawClearance) || 0);
   // 原生壳优先按原生底栏算：网页的 --shell-bottom-dock-clearance 在 App 里不代表原生悬浮底栏高度
   const isNative = root.getAttribute("data-native-shell") === "1";
-  if (!isNative && clearancePx > 0) return Math.min(140, clearancePx);
+  if (!isNative && clearancePx > 0) return Math.min(320, clearancePx);
 
   if (isNative) {
     // 新版 App 实测悬浮栏顶边到屏幕最底的距离（含安全区）：卡片外层自带抬高 6 + 内边距 8，减 6 后卡片底边距悬浮栏顶约 8
     const chromeBottom = Number.parseFloat(root.style.getPropertyValue("--askbible-chrome-bottom").trim());
-    if (Number.isFinite(chromeBottom) && chromeBottom > 0) return Math.min(160, Math.max(0, Math.round(chromeBottom) - 6));
+    if (Number.isFinite(chromeBottom) && chromeBottom > 0) return Math.min(320, Math.max(0, Math.round(chromeBottom) - 6));
     // 旧版 App：只有估算的 bottomInset，按估算拼
     const winAny = window as unknown as {
       __ASKBIBLE_INIT__?: { bottomInset?: unknown };
@@ -107,9 +107,9 @@ export function resolveKandaoEmbedBottomOffsetPx(seamlessRead: boolean): number 
     const safeBottom = readSafeAreaBottomPx();
     if (rawNative > 0) {
       // bottomInset = 底栏 60 + 20 余量；卡片自身再抬 6：减 18 后卡片底边距底栏顶约 8
-      return Math.min(160, Math.max(76, rawNative + safeBottom - 18));
+      return Math.min(320, Math.max(76, rawNative + safeBottom - 18));
     }
-    return Math.min(160, 86 + safeBottom);
+    return Math.min(320, 86 + safeBottom);
   }
   return 72;
 }
@@ -168,6 +168,7 @@ export const KandaoMapStage = memo(function KandaoMapStage({
   const [embedBottomOffset, setEmbedBottomOffset] = useState(() =>
     resolveKandaoEmbedBottomOffsetPx(seamlessRead),
   );
+  const initialBottomOffsetRef = useRef<number>(embedBottomOffset);
   const [embedTopOffset, setEmbedTopOffset] = useState(() => resolveKandaoEmbedTopOffsetPx());
 
   useEffect(() => {
@@ -194,8 +195,8 @@ export const KandaoMapStage = memo(function KandaoMapStage({
     if (hideTopControls) url += "&hud=0";
     if (seamlessRead) {
       url = url.replace("&audio=muted", "").replace("&scene=creation", "") + `&seamless=1&tab=${initialMountTab}`;
-      if (embedBottomOffset > 0) {
-        url += `&bottomOffset=${embedBottomOffset}`;
+      if (initialBottomOffsetRef.current > 0) {
+        url += `&bottomOffset=${initialBottomOffsetRef.current}`;
       }
     }
     if ((fullScreen || seamlessRead) && embedTopOffset > 0) {
@@ -205,9 +206,9 @@ export const KandaoMapStage = memo(function KandaoMapStage({
       ...resolved,
       embedUrl: url,
     };
-  }, [embedBottomOffset, embedTopOffset, fallbackPos.bookId, fallbackPos.chapter, fullScreen, hideTopControls, initialMountTab, locale, refSource, seamlessRead]);
+  }, [embedTopOffset, fallbackPos.bookId, fallbackPos.chapter, fullScreen, hideTopControls, initialMountTab, locale, refSource, seamlessRead]);
 
-  const baseMountKey = `${locale}|${hideTopControls ? "1" : "0"}|${seamlessRead ? "1" : "0"}|${embedBottomOffset}|${embedTopOffset}|${refSource}|${reloadKey}`;
+  const baseMountKey = `${locale}|${hideTopControls ? "1" : "0"}|${seamlessRead ? "1" : "0"}|${embedTopOffset}|${refSource}|${reloadKey}`;
   if (mountedKeyRef.current !== baseMountKey) {
     mountedKeyRef.current = baseMountKey;
     mountedSrcRef.current = target.embedUrl;
@@ -289,13 +290,10 @@ export const KandaoMapStage = memo(function KandaoMapStage({
   const shellNowRef = useRef(shellNow);
   shellNowRef.current = shellNow;
   const shellActive = shell.playing && shellNow !== null;
-  /** 跳章跟随播放坞里的经文（播放或暂停都跟）；隐藏地图自带播放条只在真正播放时 */
+  /** 跳章跟随播放坞里的经文（播放或暂停都跟）；外壳接管底部播放坞（active 恒为 true，playing 区分播/停） */
   const navBook = shellNow ? resolveKandaoTarget(shellNow.bookId, shellNow.chapter, locale, refSource).book : null;
   const navKandaoId = shellNow ? navBook?.kandaoId || shellNow.bookId : null;
   const navChapter = shellNow ? shellNow.chapter : null;
-  const shellKandaoId = shellActive ? navKandaoId : null;
-  const shellChapter = shellActive ? navChapter : null;
-  const shellVerse = shellActive ? shellNow.verse : null;
   useEffect(() => {
     if (!onMapPath) return;
     lastNavigatedRef.current = "";
@@ -303,6 +301,14 @@ export const KandaoMapStage = memo(function KandaoMapStage({
     const last = readLastReadPosition();
     if (last) setFallbackPos({ bookId: last.bookId, chapter: last.chapter });
   }, [onMapPath, bookId]);
+  useEffect(() => {
+    if (frameState !== "ready") return;
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    const domain = target.embedUrl.startsWith("https://") ? new URL(target.embedUrl).origin : "https://kd.askbible.me";
+    win.postMessage({ type: "askbible:bottom-offset", bottomOffset: embedBottomOffset }, domain);
+  }, [embedBottomOffset, frameState, target.embedUrl]);
+
   useEffect(() => {
     if (frameState !== "ready" || !onMapPath) return;
     const win = iframeRef.current?.contentWindow;
@@ -324,18 +330,24 @@ export const KandaoMapStage = memo(function KandaoMapStage({
         retryTimer = window.setTimeout(() => win.postMessage(msg, domain), 1200);
       }
     }
-    win.postMessage(
-      {
-        type: "askbible:shell-player",
-        active: Boolean(shellKandaoId),
-        bookId: shellKandaoId,
-        chapter: shellChapter,
-        verse: shellVerse,
-      },
-      domain,
-    );
-    return () => window.clearTimeout(retryTimer);
-  }, [defaultTab, frameState, onMapPath, navKandaoId, navChapter, shellActive, shellKandaoId, shellChapter, shellVerse, target.embedUrl]);
+    const effectiveKandaoId = navKandaoId || target.book?.kandaoId || target.bookId;
+    const effectiveChapter = navChapter || target.chapter;
+    const playerMsg = {
+      type: "askbible:shell-player",
+      active: true,
+      playing: shellActive,
+      bookId: effectiveKandaoId,
+      chapter: effectiveChapter,
+      verse: shellActive ? shellNow.verse : null,
+      bottomOffset: embedBottomOffset,
+    };
+    win.postMessage(playerMsg, domain);
+    const syncRetryTimer = window.setTimeout(() => win.postMessage(playerMsg, domain), 600);
+    return () => {
+      window.clearTimeout(retryTimer);
+      window.clearTimeout(syncRetryTimer);
+    };
+  }, [defaultTab, embedBottomOffset, frameState, onMapPath, navKandaoId, navChapter, shellActive, shellNow?.verse, target.book?.kandaoId, target.bookId, target.chapter, target.embedUrl]);
 
   useEffect(() => {
     const onMessage = (ev: MessageEvent) => {

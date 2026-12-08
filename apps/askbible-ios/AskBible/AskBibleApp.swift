@@ -172,8 +172,17 @@ struct RootView: View {
     @State private var webViewWarmed = false
     @State private var lastKernelRoute = "/read/JHN/1"
 
-    /// 音源目标：章页开着就是那一章；否则是播放页在听的章
-    private var audioTarget: (book: BookRef, chapter: Int)? { openedChapter ?? listenChapter }
+    /// 音源目标：章页开着就是那一章；否则是播放页在听的章；地图页尚未开章时回退上次阅读章或创世记 1 章
+    private var audioTarget: (book: BookRef, chapter: Int)? {
+        if let target = openedChapter ?? listenChapter { return target }
+        if tab == .panorama {
+            let pos = activity.lastPosition
+            if let book = BibleCatalog.book(id: pos?.bookId ?? "GEN") ?? BibleCatalog.book(id: "GEN") {
+                return (book, max(1, pos?.chapter ?? 1))
+            }
+        }
+        return nil
+    }
 
     /// 当前章的可播音源；译本不支持时为 nil，播放键置灰
     private var audioURL: URL? {
@@ -425,6 +434,9 @@ struct RootView: View {
         return ChapterAudioSource.resolve(translationId: store.translation.id, bookId: b.id, bookNumber: b.number, bookName: b.name, chapter: q[planActiveIndex].chapter) != nil
     }
     private var readDockActive: Bool {
+        if tab == .panorama {
+            return !showSearch && audioTarget != nil
+        }
         guard tab == .read, !(showSearch || showFavorites) || audio.isPlaying else { return false }
         return openedChapter != nil || (audio.isPlaying && audioTarget != nil)
     }
@@ -723,7 +735,7 @@ struct RootView: View {
                         // D-322：左键开目录（与再点底栏「读经」同一个书卷 / 章选择）
                         onOpenCatalog: {
                             if tab != .read { tab = .read }
-                            if let opened = openedChapter { pickerStartInBooks = true; openedBook = opened.book }
+                            if let target = audioTarget { pickerStartInBooks = true; openedBook = target.book }
                         }
                     )
                 }

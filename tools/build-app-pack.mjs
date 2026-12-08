@@ -316,6 +316,20 @@ function runCheck(targetDir, filesMap) {
     );
   }
 
+  for (const relPath of [...filesMap.keys()].sort()) {
+    if (!/^assets\/index-[^/]+\.css$/.test(relPath)) continue;
+    const cssText = readFileSync(path.join(targetDir, relPath), "utf8");
+    if (!cssText.includes("--ab-c-")) continue;
+    const missingTokens = ["--ab-c-cream-200:", "--ab-c-umber-500-rgb:", "--ab-c-white:"].filter(
+      (tokenDef) => !cssText.includes(tokenDef),
+    );
+    if (missingTokens.length > 0) {
+      errors.push(
+        `主样式表 ${relPath} 引用了 --ab-c-* 但缺少基础色板定义 (${missingTokens.join(", ")})；请检查 kernel/src/main.tsx 是否遗漏 import "@/app/tokens.css";`,
+      );
+    }
+  }
+
   if (errors.length > 0) {
     console.error(`❌ pack-manifest 校验失败 (${displayDir}):\n` + errors.map((e) => `  - ${e}`).join("\n"));
     process.exit(1);

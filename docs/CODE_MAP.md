@@ -274,7 +274,7 @@
 | :--- | :--- | :--- |
 | `tools/askbible-mcp-stdio.mjs` | 104 | AskBible.me · Local Stdio MCP Server（供 Claude Desktop / Cursor / Codex / |
 | `tools/book-catalog-parity.mjs` | 102 | 圣经目录三端对拍：书卷号 / id / 中文名 / 章数。 |
-| `tools/build-app-pack.mjs` | 427 | D-47 同源纯静态内核热更包清单生成器与校验门禁（pack-manifest.json） |
+| `tools/build-app-pack.mjs` | 441 | D-47 同源纯静态内核热更包清单生成器与校验门禁（pack-manifest.json） |
 | `tools/build-edge-assets.mjs` | 81 | 组装 Cloudflare Workers Static Assets 发布目录（dist-edge-assets/）： |
 | `tools/build-verse-timings-db.mjs` | 78 | 从真源 `public/verse-timings/`（cuv-v20 / cuv-simp 根级 / web-en）直接生成原生侧 SQLit |
 | `tools/build-web-pack.mjs` | 766 | D-44 同源离线 UI 胶囊生成器（web-pack.json） |

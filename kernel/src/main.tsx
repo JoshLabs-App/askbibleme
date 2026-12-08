@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./tokens/tokens.css";
+import "@/app/tokens.css";
 import "@/app/globals.css";
 import "@/app/(app-shell)/read/read-parchment-background.css";
 import "@/app/(app-shell)/read/read-parchment-shell-chrome.css";

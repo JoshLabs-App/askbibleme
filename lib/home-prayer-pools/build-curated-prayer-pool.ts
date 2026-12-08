@@ -3,6 +3,8 @@ import path from "node:path";
 import type { AppLocale } from "@/lib/i18n/config";
 import type { HomeVerseEntry } from "@/lib/i18n/home-verses";
 import type { VerseRef } from "@/lib/bible/verse-ref";
+import { loadChapterFromTranslation } from "@/lib/bible/load-chapter-from-default-translation";
+import { expandMergedVerseEnd } from "@/lib/bible/resolve-same-as-previous-verse";
 import { resolveVerseRefToHomeEntry } from "@/lib/bible/resolve-verse-range-for-display";
 import { readTranslationsIndexSync } from "@/lib/bible/translations-store";
 import { HOME_PRAYER_POOL_CHUNK_SIZE } from "@/lib/home-prayer-pools/constants";
@@ -91,13 +93,20 @@ export async function writeCuratedPrayerPool(
       continue;
     }
     const normalizedKey = verseKeyFromVerseRef(ref);
+    const cuvChapter = await loadChapterFromTranslation(cwd, ref.bookId, ref.chapter, defaultZhTid);
+    const baseEnd = ref.verseEnd ?? ref.verseStart;
+    const effectiveEnd = cuvChapter
+      ? expandMergedVerseEnd(cuvChapter.verses, ref.verseStart, baseEnd)
+      : baseEnd;
+    const effectiveRef: VerseRef =
+      effectiveEnd > baseEnd ? { ...ref, verseEnd: effectiveEnd } : ref;
     const byTranslationId: Record<string, HomeVerseEntry> = {};
     for (const tid of zhTids) {
-      const entry = await resolveVerseRefToHomeEntry(cwd, { ...ref, translationId: tid }, "zh-CN");
+      const entry = await resolveVerseRefToHomeEntry(cwd, { ...effectiveRef, translationId: tid }, "zh-CN");
       if (entry?.lines?.length) byTranslationId[tid] = entry;
     }
     for (const tid of enTids) {
-      const entry = await resolveVerseRefToHomeEntry(cwd, { ...ref, translationId: tid }, "en");
+      const entry = await resolveVerseRefToHomeEntry(cwd, { ...effectiveRef, translationId: tid }, "en");
       if (entry?.lines?.length) byTranslationId[tid] = entry;
     }
     const zhDefault = byTranslationId[defaultZhTid];

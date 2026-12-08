@@ -3,7 +3,12 @@
 import { useEffect } from "react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 
-export type VerseActionMenuState = { verse: number; text: string } | null;
+export type VerseActionMenuState = {
+  verse: number;
+  verseEnd?: number;
+  verseLabel?: string;
+  text: string;
+} | null;
 
 type Props = {
   menu: VerseActionMenuState;
@@ -41,10 +46,11 @@ export function ReadChapterVerseActionSheet({
 
   if (!menu) return null;
 
+  const label = menu.verseLabel ?? String(menu.verse);
   const title =
     locale === "en"
-      ? `Verse ${menu.verse}`
-      : t("pages.read.verseActionVerseTitle", { verse: String(menu.verse) });
+      ? `Verse ${label}`
+      : t("pages.read.verseActionVerseTitle", { verse: label });
 
   return (
     <div className="read-chapter-verse-action-root" role="presentation">

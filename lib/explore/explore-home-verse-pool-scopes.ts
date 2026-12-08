@@ -20,7 +20,10 @@ import {
   DEFAULT_HOME_VERSE_POOL_MENU_SCOPE,
   resolveHomeVersePoolMenuLabel,
 } from "@/lib/home-prayer-pools/home-verse-pool-menu-scopes";
-import { EXPLORE_CURATED_700_EXTRA_VERSE_KEY } from "@/lib/scripture/explore-curated-pool-scope-id";
+import {
+  EXPLORE_CURATED_700_EXTRA_VERSE_KEY,
+  EXPLORE_CURATED_700_REPLACEMENT_VERSE_KEY,
+} from "@/lib/scripture/explore-curated-pool-scope-id";
 import { YEARS_DAYS_ETERNITY_ZH } from "@/lib/explore/years-days-eternity-content";
 import type { YearsDaysEternityBlock } from "@/lib/explore/years-days-eternity-types";
 
@@ -181,22 +184,43 @@ function unionSets(...sets: Set<string>[]): Set<string> {
   return out;
 }
 
-const praiseWorshipKeys = collectByCategories(PRAISE_WORSHIP_CATEGORIES, PRAISE_WORSHIP_BOOK_ABBR_TO_ID);
-const wordOfGodKeys = collectByCategories(WORD_OF_GOD_CATEGORIES, WORD_OF_GOD_BOOK_ABBR_TO_ID);
-const yearsDaysEternityKeys = collectYearsDaysEternityVerseKeys();
-const narrowGateKeys = collectByCategories(NARROW_GATE_CATEGORIES, NARROW_GATE_BOOK_ABBR_TO_ID);
+const CUV_MERGED_PLACEHOLDER_VERSE_KEYS = new Set<string>(["EPH.6.3"]);
+
+function filterOutMergedPlaceholders(keys: Set<string>): Set<string> {
+  for (const key of CUV_MERGED_PLACEHOLDER_VERSE_KEYS) {
+    keys.delete(key);
+  }
+  return keys;
+}
+
+const praiseWorshipKeys = filterOutMergedPlaceholders(
+  collectByCategories(PRAISE_WORSHIP_CATEGORIES, PRAISE_WORSHIP_BOOK_ABBR_TO_ID),
+);
+const wordOfGodKeys = filterOutMergedPlaceholders(
+  collectByCategories(WORD_OF_GOD_CATEGORIES, WORD_OF_GOD_BOOK_ABBR_TO_ID),
+);
+const yearsDaysEternityKeys = filterOutMergedPlaceholders(collectYearsDaysEternityVerseKeys());
+const narrowGateKeys = filterOutMergedPlaceholders(
+  collectByCategories(NARROW_GATE_CATEGORIES, NARROW_GATE_BOOK_ABBR_TO_ID),
+);
 const prayerScriptureWeights = collectPrayerScriptureVerseWeights();
+for (const key of CUV_MERGED_PLACEHOLDER_VERSE_KEYS) {
+  prayerScriptureWeights.delete(key);
+}
 const prayerScriptureKeys = new Set(prayerScriptureWeights.keys());
-const comprehensiveKeys = new Set(EXPLORE_HOME_VERSE_POOL_VERSE_KEYS);
-const allKeys = unionSets(
-  comprehensiveKeys,
-  praiseWorshipKeys,
-  wordOfGodKeys,
-  yearsDaysEternityKeys,
-  narrowGateKeys,
-  prayerScriptureKeys,
+const comprehensiveKeys = filterOutMergedPlaceholders(new Set(EXPLORE_HOME_VERSE_POOL_VERSE_KEYS));
+const allKeys = filterOutMergedPlaceholders(
+  unionSets(
+    comprehensiveKeys,
+    praiseWorshipKeys,
+    wordOfGodKeys,
+    yearsDaysEternityKeys,
+    narrowGateKeys,
+    prayerScriptureKeys,
+  ),
 );
 allKeys.add(EXPLORE_CURATED_700_EXTRA_VERSE_KEY);
+allKeys.add(EXPLORE_CURATED_700_REPLACEMENT_VERSE_KEY);
 
 const allScopePriorityOrder: HomeVersePoolScopeId[] = [
   "comprehensive",

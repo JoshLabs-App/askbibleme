@@ -230,6 +230,7 @@ export function VerseShareCardModal({
 export function InstantVerseHighlightPopover({
   open,
   verseNumber,
+  verseLabel,
   bookmarked,
   currentColor,
   onPickColor,
@@ -242,6 +243,7 @@ export function InstantVerseHighlightPopover({
 }: {
   open: boolean;
   verseNumber: number;
+  verseLabel?: string;
   bookmarked: boolean;
   currentColor: string | null;
   onPickColor: (hex: string | null) => void;
@@ -269,7 +271,7 @@ export function InstantVerseHighlightPopover({
       >
         <div className="flex items-center justify-between gap-2">
           <span className="text-[12px] font-semibold text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-500)]">
-            {pickCopy(`第 ${verseNumber} 节`, `v.${verseNumber}`, locale)}
+            {pickCopy(`第 ${verseLabel ?? verseNumber} 节`, `v.${verseLabel ?? verseNumber}`, locale)}
           </span>
           <div className="flex items-center gap-3">
             {VERSE_TEXT_HIGHLIGHT_PALETTE.map((hex) => {

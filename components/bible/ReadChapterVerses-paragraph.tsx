@@ -2,8 +2,13 @@
 
 import { Fragment, memo, useCallback, useRef } from "react";
 import type { LoadedChapterVerse } from "@/lib/bible/loaded-chapter-verse";
+import {
+  isSameAsPreviousVerseMarker,
+  type DisplayChapterVerse,
+} from "@/lib/bible/resolve-same-as-previous-verse";
 import { resolveVerseSpeechParts } from "@/lib/bible/resolve-verse-speech-parts";
 import type { ScriptureVerseXrefsSerialized } from "@/lib/bible/load-chapter-xrefs";
+import type { ScriptureXrefTarget } from "@/lib/bible/scripture-xref-types";
 import { ReadChapterVerseText } from "@/components/bible/ReadChapterVerseText";
 import { type VerseHighlightMap } from "@/lib/read/read-verse-highlight-utils";
 import type { ChapterSegment } from "@/lib/bible/load-chapter-segments";
@@ -78,7 +83,7 @@ export type Props = {
 };
 
 export type ReadChapterInlineVerseChunkProps = {
-  verse: LoadedChapterVerse;
+  verse: DisplayChapterVerse<LoadedChapterVerse>;
   index: number;
   onVerseRef?: (index: number, node: HTMLElement | null) => void;
   translationId: string;
@@ -105,8 +110,8 @@ export type ReadChapterInlineVerseChunkProps = {
     mode: "add" | "remove",
     color: string,
   ) => void;
-  onDoubleClick: (verse: LoadedChapterVerse) => void;
-  onOpenActionMenu: (verse: LoadedChapterVerse) => void;
+  onDoubleClick: (verse: DisplayChapterVerse<LoadedChapterVerse>) => void;
+  onOpenActionMenu: (verse: DisplayChapterVerse<LoadedChapterVerse>) => void;
   onOpenXref: (verse: number) => void;
   t: (path: string, vars?: Record<string, string>) => string;
   enableLongPress: boolean;
@@ -168,6 +173,7 @@ export const ReadChapterInlineVerseChunk = memo(function ReadChapterInlineVerseC
     <span
       ref={bindVerseRef}
       data-verse={v.verse}
+      data-verse-end={v.verseEnd > v.verse ? v.verseEnd : undefined}
       className={[
         "read-chapter-verse-inline-chunk",
         searchFocus ? "read-chapter-verse-inline-chunk--search-focus" : "",
@@ -192,7 +198,7 @@ export const ReadChapterInlineVerseChunk = memo(function ReadChapterInlineVerseC
         <button
           type="button"
           className={`read-chapter-verse-inline-num read-chapter-verse-inline-num--xref${selected ? " read-chapter-verse-num--selected" : ""}`}
-          aria-label={`${v.verse}. ${t("pages.read.verseXrefMarkerA11y")}`}
+          aria-label={`${v.verseLabel}. ${t("pages.read.verseXrefMarkerA11y")}`}
           onPointerDown={(e) => e.stopPropagation()}
           onTouchStart={(e) => e.stopPropagation()}
           onClick={(e) => {
@@ -204,10 +210,10 @@ export const ReadChapterInlineVerseChunk = memo(function ReadChapterInlineVerseC
             }
           }}
         >
-          {v.verse}
+          {v.verseLabel}
         </button>
       ) : (
-        <sup className="read-chapter-verse-inline-num">{v.verse}</sup>
+        <sup className="read-chapter-verse-inline-num">{v.verseLabel}</sup>
       )}
       <ReadChapterVerseText
         audioFollowRange={audioFollowRange}
@@ -226,7 +232,7 @@ export const ReadChapterInlineVerseChunk = memo(function ReadChapterInlineVerseC
 });
 
 export type VerseParagraphProps = {
-  verse: LoadedChapterVerse;
+  verse: DisplayChapterVerse<LoadedChapterVerse>;
   index: number;
   bookId: string;
   chapter: number;
@@ -255,8 +261,8 @@ export type VerseParagraphProps = {
     mode: "add" | "remove",
     color: string,
   ) => void;
-  onDoubleClick: (verse: LoadedChapterVerse) => void;
-  onOpenActionMenu: (verse: LoadedChapterVerse) => void;
+  onDoubleClick: (verse: DisplayChapterVerse<LoadedChapterVerse>) => void;
+  onOpenActionMenu: (verse: DisplayChapterVerse<LoadedChapterVerse>) => void;
   onOpenXref: (verse: number) => void;
   onVerseRef: (index: number, node: HTMLElement | null) => void;
   t: (path: string, vars?: Record<string, string>) => string;
@@ -333,6 +339,7 @@ export const ReadChapterVerseParagraph = memo(function ReadChapterVerseParagraph
       <p
         ref={bindVerseRef}
         data-verse={v.verse}
+        data-verse-end={v.verseEnd > v.verse ? v.verseEnd : undefined}
         onDoubleClick={handleDoubleClick}
         {...(highlightModeActive || !enableLongPress ? {} : longPressHandlers)}
         onContextMenu={
@@ -359,7 +366,7 @@ export const ReadChapterVerseParagraph = memo(function ReadChapterVerseParagraph
           <button
             type="button"
             className={`read-chapter-verse-num read-chapter-verse-num--xref${selected ? " read-chapter-verse-num--selected" : ""}`}
-            aria-label={`${v.verse}. ${t("pages.read.verseXrefMarkerA11y")}`}
+            aria-label={`${v.verseLabel}. ${t("pages.read.verseXrefMarkerA11y")}`}
             onPointerDown={(e) => e.stopPropagation()}
             onTouchStart={(e) => e.stopPropagation()}
             onClick={(e) => {
@@ -371,10 +378,10 @@ export const ReadChapterVerseParagraph = memo(function ReadChapterVerseParagraph
               }
             }}
           >
-            {v.verse}
+            {v.verseLabel}
           </button>
         ) : (
-          <span className={`read-chapter-verse-num${selected ? " read-chapter-verse-num--selected" : ""}`}>{v.verse}</span>
+          <span className={`read-chapter-verse-num${selected ? " read-chapter-verse-num--selected" : ""}`}>{v.verseLabel}</span>
         )}
         <span className="read-chapter-verse-primary">
           <ReadChapterVerseText
@@ -416,6 +423,7 @@ export function verseHasSearchKeyword(text: string, query: string | null | undef
 export function buildContrastByVerse(
   contrasts: Props["contrasts"],
   contrastVerses: Props["contrastVerses"],
+  displayVerses?: readonly Pick<DisplayChapterVerse<LoadedChapterVerse>, "verse" | "coveredVerses">[],
 ): Map<number, ContrastVerseLine[]> | null {
   const rows =
     contrasts && contrasts.length > 0
@@ -425,10 +433,27 @@ export function buildContrastByVerse(
         : [];
   if (!rows.length) return null;
   const m = new Map<number, ContrastVerseLine[]>();
+  if (displayVerses?.length) {
+    for (const row of rows) {
+      const byVerse = new Map<number, string>();
+      for (const v of row.verses) byVerse.set(v.verse, v.text);
+      for (const dv of displayVerses) {
+        const parts = dv.coveredVerses
+          .map((cv) => byVerse.get(cv)?.trim() ?? "")
+          .filter((t) => Boolean(t) && !isSameAsPreviousVerseMarker(t));
+        if (!parts.length) continue;
+        const hasHan = parts.some((t) => /[\u3400-\u9FFF]/.test(t));
+        const bucket = m.get(dv.verse) ?? [];
+        bucket.push({ translationId: row.translationId, text: parts.join(hasHan ? "" : " ") });
+        m.set(dv.verse, bucket);
+      }
+    }
+    return m.size ? m : null;
+  }
   for (const row of rows) {
     for (const v of row.verses) {
       const text = v.text.trim();
-      if (!text) continue;
+      if (!text || isSameAsPreviousVerseMarker(text)) continue;
       const bucket = m.get(v.verse) ?? [];
       bucket.push({ translationId: row.translationId, text });
       m.set(v.verse, bucket);
@@ -437,13 +462,52 @@ export function buildContrastByVerse(
   return m.size ? m : null;
 }
 
+function dedupeXrefTargets(targets: readonly ScriptureXrefTarget[]): ScriptureXrefTarget[] {
+  const seen = new Set<string>();
+  const out: ScriptureXrefTarget[] = [];
+  for (const item of targets) {
+    const key = `${item.bookId}:${item.chapter}:${item.verseStart}:${item.verseEnd ?? item.verseStart}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(item);
+  }
+  return out;
+}
+
 export function buildXrefsByVerse(
   chapterXrefs: Props["chapterXrefs"],
+  displayVerses?: readonly Pick<DisplayChapterVerse<LoadedChapterVerse>, "verse" | "coveredVerses">[],
 ): Map<number, ScriptureVerseXrefsSerialized> | null {
   if (!chapterXrefs?.length) return null;
-  const m = new Map<number, ScriptureVerseXrefsSerialized>();
+  const rawByVerse = new Map<number, ScriptureVerseXrefsSerialized>();
   for (const row of chapterXrefs) {
-    if (row.incoming.length || row.outgoing.length) m.set(row.verse, row);
+    if (row.incoming.length || row.outgoing.length) rawByVerse.set(row.verse, row);
+  }
+  if (!rawByVerse.size) return null;
+  if (!displayVerses?.length) return rawByVerse;
+
+  const m = new Map<number, ScriptureVerseXrefsSerialized>();
+  for (const dv of displayVerses) {
+    if (dv.coveredVerses.length === 1) {
+      const hit = rawByVerse.get(dv.verse);
+      if (hit) m.set(dv.verse, hit);
+      continue;
+    }
+    const incoming: ScriptureXrefTarget[] = [];
+    const outgoing: ScriptureXrefTarget[] = [];
+    for (const cv of dv.coveredVerses) {
+      const hit = rawByVerse.get(cv);
+      if (!hit) continue;
+      incoming.push(...hit.incoming);
+      outgoing.push(...hit.outgoing);
+    }
+    if (incoming.length || outgoing.length) {
+      m.set(dv.verse, {
+        verse: dv.verse,
+        incoming: dedupeXrefTargets(incoming),
+        outgoing: dedupeXrefTargets(outgoing),
+      });
+    }
   }
   return m.size ? m : null;
 }

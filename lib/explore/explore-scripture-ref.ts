@@ -1,6 +1,7 @@
 import "server-only";
 
 import { loadChapterFromTranslation } from "@/lib/bible/load-chapter-from-default-translation";
+import { extractResolvedVerseRangeTexts } from "@/lib/bible/resolve-same-as-previous-verse";
 import { DEFAULT_SCRIPTURE_TRANSLATION_ID } from "@/lib/bible/translations-types";
 import type { AppLocale } from "@/lib/i18n/config";
 import {
@@ -21,9 +22,7 @@ function verseTextForParsedRef(
   chapterText: { verse: number; text: string }[],
   ref: ParsedExploreRef,
 ): string | null {
-  const byVerse = new Map<number, string>();
-  for (const row of chapterText) byVerse.set(row.verse, row.text);
-  const parts = ref.verseList.map((v) => byVerse.get(v)?.trim() ?? "").filter(Boolean);
+  const parts = extractResolvedVerseRangeTexts(chapterText, ref.verseList);
   if (!parts.length) return null;
   const hasHan = parts.some((line) => /[\p{Script=Han}]/u.test(line));
   return parts.join(hasHan ? "" : " ");

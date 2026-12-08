@@ -373,6 +373,7 @@
   font-weight: 500;
   vertical-align: 0.5em;
   line-height: 0;
+  white-space: nowrap;
   color: color-mix(in srgb, var(--ab-c-umber-700) 55%, transparent);
   transition: opacity var(--ab-dur-fade) var(--ab-ease);
 }

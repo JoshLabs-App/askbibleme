@@ -10,6 +10,8 @@ export { formatVerseRefFootnote } from "@/lib/bible/format-verse-ref-footnote";
 import { stripZhVerseDisplayNotes } from "@/lib/bible/strip-zh-verse-display-notes";
 import { normalizeVerseTextForHomeDisplay } from "@/lib/bible/normalize-verse-text-for-home-display";
 import {
+  expandMergedVerseEnd,
+  extractResolvedVerseRangeTexts,
   resolveSameAsPreviousVerseText,
 } from "@/lib/bible/resolve-same-as-previous-verse";
 
@@ -116,7 +118,8 @@ export async function resolveVerseRefToHomeEntry(
     return null;
   }
 
-  const picked = loaded.verses.filter((x) => x.verse >= vs && x.verse <= ve);
+  const effectiveVe = expandMergedVerseEnd(loaded.verses, vs, ve);
+  const picked = loaded.verses.filter((x) => x.verse >= vs && x.verse <= effectiveVe);
   if (picked.length === 0) {
     if (whenIncomplete === "ref-only" && footRequested) {
       return { lines: [footRequested], ref: footRequested };
@@ -124,7 +127,7 @@ export async function resolveVerseRefToHomeEntry(
     return null;
   }
 
-  const expectedCount = ve - vs + 1;
+  const expectedCount = effectiveVe - vs + 1;
   const hasGap = picked.length < expectedCount;
 
   if (hasGap && whenIncomplete === "skip") {
@@ -146,15 +149,14 @@ export async function resolveVerseRefToHomeEntry(
     return normalizeVerseTextForHomeDisplay(pass);
   };
 
+  const resolvedTexts = extractResolvedVerseRangeTexts(
+    loaded.verses,
+    picked.map((row) => row.verse),
+  );
   const lines: string[] = [];
-  if (picked.length === 1) {
-    const body = verseBodyForSplit(resolveDisplaySourceText(picked[0].verse, picked[0].text));
+  for (const resolved of resolvedTexts) {
+    const body = verseBodyForSplit(resolved);
     if (body) lines.push(...splitVerseTextToDisplayLines(body, locale));
-  } else {
-    for (const row of picked) {
-      const one = verseBodyForSplit(resolveDisplaySourceText(row.verse, row.text));
-      if (one) lines.push(...splitVerseTextToDisplayLines(one, locale));
-    }
   }
 
   const foot =
@@ -169,7 +171,7 @@ export async function resolveVerseRefToHomeEntry(
           locale,
         )
       : formatVerseRefFootnote(
-          { bookId: loaded.bookId, chapter: loaded.chapter, verseStart: vs, verseEnd: ve },
+          { bookId: loaded.bookId, chapter: loaded.chapter, verseStart: vs, verseEnd: effectiveVe },
           locale,
         );
 

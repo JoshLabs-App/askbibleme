@@ -1,6 +1,7 @@
 import "server-only";
 
 import { loadChapterFromTranslation } from "@/lib/bible/load-chapter-from-default-translation";
+import { extractResolvedVerseRangeTexts } from "@/lib/bible/resolve-same-as-previous-verse";
 import { DEFAULT_SCRIPTURE_TRANSLATION_ID } from "@/lib/bible/translations-types";
 import type { AppLocale } from "@/lib/i18n/config";
 import {
@@ -32,10 +33,10 @@ async function loadYearDayCountScriptureText(
   );
   if (!chapter) return null;
   const end = ref.verseEnd ?? ref.verseStart;
-  const parts = chapter.verses
+  const targetVerses = chapter.verses
     .filter((v) => v.verse >= ref.verseStart && v.verse <= end)
-    .map((v) => v.text.trim())
-    .filter(Boolean);
+    .map((v) => v.verse);
+  const parts = extractResolvedVerseRangeTexts(chapter.verses, targetVerses);
   if (parts.length === 0) return null;
   const hasHan = parts.some((line) => /[\p{Script=Han}]/u.test(line));
   return parts.join(hasHan ? "" : " ");

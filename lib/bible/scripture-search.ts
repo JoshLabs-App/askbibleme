@@ -3,6 +3,7 @@ import {
   testamentForBookNumber,
   type ScriptureTestament,
 } from "@/lib/bible/scripture-books";
+import { isSameAsPreviousVerseMarker } from "@/lib/bible/resolve-same-as-previous-verse";
 
 export type ScriptureSearchHit = {
   bookId: string;
@@ -100,11 +101,13 @@ function bookNameForId(bookId: string): string {
 export function hitsFromRows(
   rows: { book_id: string; chapter: number; verse: number; text: string }[],
 ): ScriptureSearchHit[] {
-  return rows.map((row) => ({
-    bookId: String(row.book_id),
-    bookName: bookNameForId(String(row.book_id)),
-    chapter: Number(row.chapter),
-    verse: Number(row.verse),
-    text: String(row.text ?? "").trim(),
-  }));
+  return rows
+    .filter((row) => !isSameAsPreviousVerseMarker(String(row.text ?? "")))
+    .map((row) => ({
+      bookId: String(row.book_id),
+      bookName: bookNameForId(String(row.book_id)),
+      chapter: Number(row.chapter),
+      verse: Number(row.verse),
+      text: String(row.text ?? "").trim(),
+    }));
 }

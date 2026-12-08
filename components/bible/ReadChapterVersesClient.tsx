@@ -9,6 +9,11 @@ import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackCont
 import { useReadChapterFollowSentence } from "@/hooks/useReadChapterFollowSentence";
 import { useReadPureTap } from "@/hooks/useReadPureTap";
 import type { LoadedChapterVerse } from "@/lib/bible/loaded-chapter-verse";
+import {
+  buildVerseToPrimaryMap,
+  collapseMergedChapterVerses,
+  type DisplayChapterVerse,
+} from "@/lib/bible/resolve-same-as-previous-verse";
 import { resolveChapterAudioPlayableSrc, translationSupportsChapterAudio } from "@/lib/bible/read-chapter-audio";
 import { shellPlaybackUrlsEqual } from "@/lib/music-companion/shell-playback-storage";
 import { tryParseCuvChapterAudioEffectiveSrc } from "@/lib/bible/parse-cuv-chapter-audio-src";
@@ -209,12 +214,18 @@ export function ReadChapterVersesClient({
     };
   }, [supported, chapterAudioTranslationId, bookName, bookId, chapter, playVoice]);
 
+  const displayVerses = useMemo(() => collapseMergedChapterVerses(verses), [verses]);
+  const verseToPrimary = useMemo(() => buildVerseToPrimaryMap(displayVerses), [displayVerses]);
+
   const contrastByVerse = useMemo(
-    () => buildContrastByVerse(contrasts, contrastVerses),
-    [contrasts, contrastVerses],
+    () => buildContrastByVerse(contrasts, contrastVerses, displayVerses),
+    [contrasts, contrastVerses, displayVerses],
   );
 
-  const xrefsByVerse = useMemo(() => buildXrefsByVerse(chapterXrefs), [chapterXrefs]);
+  const xrefsByVerse = useMemo(
+    () => buildXrefsByVerse(chapterXrefs, displayVerses),
+    [chapterXrefs, displayVerses],
+  );
 
   const xrefSheetBundle =
     xrefSheetVerse != null ? (xrefsByVerse?.get(xrefSheetVerse) ?? null) : null;
@@ -248,14 +259,15 @@ export function ReadChapterVersesClient({
 
   const paragraphGroups = useMemo(() => {
     if (!useParagraphFlowLayout) return [];
-    const groups: Array<{ verses: LoadedChapterVerse[] }> = [];
-    let current: LoadedChapterVerse[] = [];
-    for (let i = 0; i < verses.length; i += 1) {
-      const verse = verses[i]!;
+    const groups: Array<{ verses: DisplayChapterVerse<LoadedChapterVerse>[] }> = [];
+    let current: DisplayChapterVerse<LoadedChapterVerse>[] = [];
+    for (let i = 0; i < displayVerses.length; i += 1) {
+      const verse = displayVerses[i]!;
       const isStart =
         i === 0 ||
-        segmentMeta.paragraphStarts.has(verse.verse) ||
-        (segmentMeta.headingByVerse.get(verse.verse)?.length ?? 0) > 0;
+        verse.coveredVerses.some(
+          (cv) => segmentMeta.paragraphStarts.has(cv) || (segmentMeta.headingByVerse.get(cv)?.length ?? 0) > 0,
+        );
       if (isStart && current.length > 0) {
         groups.push({ verses: current });
         current = [];
@@ -264,7 +276,7 @@ export function ReadChapterVersesClient({
     }
     if (current.length > 0) groups.push({ verses: current });
     return groups;
-  }, [useParagraphFlowLayout, verses, segmentMeta.headingByVerse, segmentMeta.paragraphStarts]);
+  }, [useParagraphFlowLayout, displayVerses, segmentMeta.headingByVerse, segmentMeta.paragraphStarts]);
 
   const audioMatchesThisChapter = (() => {
     if (!supported || !playing || !effectiveSrc.trim()) return false;
@@ -284,15 +296,16 @@ export function ReadChapterVersesClient({
     voiceId: playVoice,
     bookId,
     chapter,
-    verses,
+    verses: displayVerses,
     getPlaybackProgress,
     subscribePlaybackProgress,
   });
   const activeIndex = useMemo(() => {
     if (follow.verse == null) return null;
-    const i = verses.findIndex((v) => v.verse === follow.verse);
+    const targetVerse = verseToPrimary.get(follow.verse) ?? follow.verse;
+    const i = displayVerses.findIndex((v) => v.verse === targetVerse);
     return i >= 0 ? i : null;
-  }, [follow.verse, verses]);
+  }, [follow.verse, displayVerses, verseToPrimary]);
 
   useEffect(() => {
     void recordTodayReadingChapterFraction(bookId, chapter, 0.1);
@@ -310,17 +323,20 @@ export function ReadChapterVersesClient({
     [audioMatchesThisChapter, playing],
   );
 
+  const canonicalSearchFocusVerse =
+    searchFocusVerse != null ? (verseToPrimary.get(searchFocusVerse) ?? searchFocusVerse) : null;
+
   useLayoutEffect(() => {
-    if (searchFocusVerse == null || searchFocusScrolledRef.current) return;
-    const idx = verses.findIndex((v) => v.verse === searchFocusVerse);
+    if (canonicalSearchFocusVerse == null || searchFocusScrolledRef.current) return;
+    const idx = displayVerses.findIndex((v) => v.verse === canonicalSearchFocusVerse);
     if (idx < 0) return;
     const el = verseElRefs.current[idx];
     if (!el) return;
     searchFocusScrolledRef.current = true;
     scrollVerseIntoReadableCenter(el);
-  }, [searchFocusVerse, scrollVerseIntoReadableCenter, verses]);
+  }, [canonicalSearchFocusVerse, scrollVerseIntoReadableCenter, displayVerses]);
 
-  const onVerseDoubleClick = useCallback((v: LoadedChapterVerse) => {
+  const onVerseDoubleClick = useCallback((v: DisplayChapterVerse<LoadedChapterVerse>) => {
     if (highlightModeActive || verseSelectionMode) return;
     void (async () => {
       const ref = {
@@ -328,6 +344,7 @@ export function ReadChapterVersesClient({
         bookName,
         chapter,
         verse: v.verse,
+        verseEnd: v.verseEnd,
         translationId,
         text: v.text,
       };
@@ -345,9 +362,9 @@ export function ReadChapterVersesClient({
     })();
   }, [bookId, bookName, chapter, highlightModeActive, t, toggleVerseBookmark, translationId, verseSelectionMode]);
 
-  const openVerseActionMenu = useCallback((v: LoadedChapterVerse) => {
+  const openVerseActionMenu = useCallback((v: DisplayChapterVerse<LoadedChapterVerse>) => {
     if (highlightModeActive || verseSelectionMode) return;
-    setVerseActionMenu({ verse: v.verse, text: v.text });
+    setVerseActionMenu({ verse: v.verse, verseEnd: v.verseEnd, verseLabel: v.verseLabel, text: v.text });
   }, [highlightModeActive, verseSelectionMode]);
 
   const verseActionMenuBookmarked = useMemo(() => {
@@ -368,6 +385,7 @@ export function ReadChapterVersesClient({
         bookName,
         chapter,
         verse: verseActionMenu.verse,
+        verseEnd: verseActionMenu.verseEnd,
         translationId,
         text: verseActionMenu.text,
       };
@@ -429,8 +447,9 @@ export function ReadChapterVersesClient({
           ? toZhTwText(trRow.labelZh)
           : trRow.labelZh
       : translationId.toUpperCase();
+    const label = verseActionMenu.verseLabel ?? String(verseActionMenu.verse);
     setShareCardPayload({
-      reference: `${bookName} ${chapter}:${verseActionMenu.verse}`,
+      reference: `${bookName} ${chapter}:${label}`,
       text: verseActionMenu.text,
       translationName: trLabel,
     });
@@ -444,6 +463,7 @@ export function ReadChapterVersesClient({
       bookName,
       chapter,
       verse: verseActionMenu.verse,
+      verseEnd: verseActionMenu.verseEnd,
       translationId,
       text: verseActionMenu.text,
     };
@@ -479,11 +499,12 @@ export function ReadChapterVersesClient({
     }
     const selectedText = selectedVerses
       .map((verse) => {
-        const row = verses.find((v) => v.verse === verse);
+        const row = displayVerses.find((v) => v.verse === verse);
         return row ? formatScriptureVerseClipboard({
           bookName,
           chapter,
           verse,
+          verseEnd: row.verseEnd,
           text: row.text,
         }) : null;
       })
@@ -494,7 +515,7 @@ export function ReadChapterVersesClient({
       .then(() => setBookmarkFeedback(t("pages.read.verseSelectionCopied", { count: String(selectedVerses.length) })))
       .catch(() => setBookmarkFeedback(t("pages.read.verseCopyFailed")));
     cancelVerseSelectionMode();
-  }, [bookName, cancelVerseSelectionMode, chapter, selectedVerses, t, verses]);
+  }, [bookName, cancelVerseSelectionMode, chapter, selectedVerses, t, displayVerses]);
 
 
   const runOpenHighlightEditor = () => {
@@ -594,7 +615,7 @@ export function ReadChapterVersesClient({
         ? paragraphGroups.map((group, groupIndex) => {
             const firstVerse = group.verses[0];
             if (!firstVerse) return null;
-            const headings = segmentMeta.headingByVerse.get(firstVerse.verse) ?? [];
+            const headings = firstVerse.coveredVerses.flatMap((cv) => segmentMeta.headingByVerse.get(cv) ?? []);
             const showParagraphBreak = groupIndex > 0;
             const showParagraphRule = showParagraphBreak && headings.length > 0;
             return (
@@ -619,9 +640,9 @@ export function ReadChapterVersesClient({
                 ))}
                 <p className="read-chapter-verse-paragraph-flow">
                   {group.verses.map((v) => {
-                    const i = verses.findIndex((row) => row.verse === v.verse);
+                    const i = displayVerses.findIndex((row) => row.verse === v.verse);
                       const bm = isBookmarked({ translationId, bookId, chapter, verse: v.verse });
-                      const isActive = searchFocusVerse !== v.verse && !bm && activeIndex !== null && i === activeIndex;
+                      const isActive = canonicalSearchFocusVerse !== v.verse && !bm && activeIndex !== null && i === activeIndex;
                       return (
                       <ReadChapterInlineVerseChunk
                         key={`pv:${v.verse}`}
@@ -631,15 +652,15 @@ export function ReadChapterVersesClient({
                         translationId={translationId}
                         bookId={bookId}
                         chapter={chapter}
-                        searchFocus={searchFocusVerse === v.verse && !verseHasSearchKeyword(v.text, searchQueryFromUrl)}
+                        searchFocus={canonicalSearchFocusVerse === v.verse && !verseHasSearchKeyword(v.text, searchQueryFromUrl)}
                         searchKeyword={
-                          searchFocusVerse === v.verse && searchQueryFromUrl
+                          canonicalSearchFocusVerse === v.verse && searchQueryFromUrl
                             ? searchQueryFromUrl
                             : null
                         }
                         bookmarked={bm}
                         active={isActive}
-                        audioFollowRange={isActive ? follow.sentence : null}
+                        audioFollowRange={isActive && follow.verse === v.verse ? follow.sentence : null}
                         highlightModeActive={highlightModeActive}
                         highlightedIndexes={activeHighlightMap.get(v.verse) ?? null}
                         activeHighlightColor={activeHighlightColor}
@@ -661,9 +682,9 @@ export function ReadChapterVersesClient({
               </Fragment>
             );
           })
-        : verses.map((v, i) => {
+        : displayVerses.map((v, i) => {
           const bm = isBookmarked({ translationId, bookId, chapter, verse: v.verse });
-          const isActive = searchFocusVerse !== v.verse && !bm && activeIndex !== null && i === activeIndex;
+          const isActive = canonicalSearchFocusVerse !== v.verse && !bm && activeIndex !== null && i === activeIndex;
           return (
             <ReadChapterVerseParagraph
               key={`${bookId}:${chapter}:${v.verse}`}
@@ -672,15 +693,15 @@ export function ReadChapterVersesClient({
               bookId={bookId}
               chapter={chapter}
               translationId={translationId}
-              headings={segmentMeta.headingByVerse.get(v.verse) ?? []}
-              showParagraphBreak={i > 0 && segmentMeta.paragraphStarts.has(v.verse)}
-              searchFocus={searchFocusVerse === v.verse && !verseHasSearchKeyword(v.text, searchQueryFromUrl)}
+              headings={v.coveredVerses.flatMap((cv) => segmentMeta.headingByVerse.get(cv) ?? [])}
+              showParagraphBreak={i > 0 && v.coveredVerses.some((cv) => segmentMeta.paragraphStarts.has(cv))}
+              searchFocus={canonicalSearchFocusVerse === v.verse && !verseHasSearchKeyword(v.text, searchQueryFromUrl)}
               searchKeyword={
-                searchFocusVerse === v.verse && searchQueryFromUrl ? searchQueryFromUrl : null
+                canonicalSearchFocusVerse === v.verse && searchQueryFromUrl ? searchQueryFromUrl : null
               }
               bookmarked={bm}
               active={isActive}
-              audioFollowRange={isActive ? follow.sentence : null}
+              audioFollowRange={isActive && follow.verse === v.verse ? follow.sentence : null}
               contrastLines={contrastByVerse?.get(v.verse) ?? null}
               xrefBundle={xrefsByVerse?.get(v.verse)}
               highlightModeActive={highlightModeActive}
@@ -703,6 +724,7 @@ export function ReadChapterVersesClient({
       <InstantVerseHighlightPopover
         open={verseActionMenu !== null && !highlightModeActive}
         verseNumber={verseActionMenu?.verse ?? 1}
+        verseLabel={verseActionMenu?.verseLabel}
         bookmarked={verseActionMenuBookmarked}
         currentColor={verseActionMenuCurrentColor}
         onPickColor={runInstantPickColor}

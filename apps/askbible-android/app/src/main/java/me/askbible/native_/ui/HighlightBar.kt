@@ -46,8 +46,7 @@ fun HighlightBar(
 ) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         Column(
-            Modifier.fillMaxWidth().navigationBarsPadding().parchmentCard(16.dp)
-                .padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 28.dp).clickableNoRipple {},
+            Modifier.bottomSheetCard(),
         ) {
             Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f)) {

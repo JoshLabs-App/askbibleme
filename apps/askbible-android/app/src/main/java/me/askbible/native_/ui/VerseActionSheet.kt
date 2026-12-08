@@ -50,8 +50,7 @@ fun VerseActionSheet(
     val labelSize = maxOf(13f, Math.round(fs * 0.78f).toFloat())
     Box(Modifier.fillMaxSize().background(Color(0x591C1410)).clickableNoRipple(onClose), contentAlignment = Alignment.BottomCenter) {
         Column(
-            Modifier.fillMaxWidth().navigationBarsPadding().parchmentCard(16.dp)
-                .padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 28.dp).clickableNoRipple {},
+            Modifier.bottomSheetCard(),
         ) {
             Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("第 $verse 节", Modifier.weight(1f), color = theme.ink.toColor(), fontSize = maxOf(17f, Math.round(fs * 0.95f).toFloat()).sp, fontWeight = FontWeight.SemiBold)
@@ -109,8 +108,7 @@ fun VerseSelectionSheet(
 ) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         Column(
-            Modifier.fillMaxWidth().navigationBarsPadding().parchmentCard(16.dp)
-                .padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 28.dp).clickableNoRipple {},
+            Modifier.bottomSheetCard(),
         ) {
             Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.Top,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {

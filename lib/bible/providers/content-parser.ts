@@ -91,3 +91,26 @@ export function parseRemoteChapterContent(rawContent: string): RemoteChapterVers
 
   return rows.sort((a, b) => a.verse - b.verse);
 }
+
+/** 远端接口 JSON 里找第一段正文字符串（先看 content / text / passage 等常用键，最多下钻 3 层）。 */
+export function findFirstStringValue(value: unknown, depth = 0): string | null {
+  if (depth > 3 || value == null) return null;
+  if (typeof value === "string" && value.trim()) return value;
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const hit = findFirstStringValue(item, depth + 1);
+      if (hit) return hit;
+    }
+    return null;
+  }
+  if (typeof value !== "object") return null;
+  for (const key of ["content", "text", "passage", "body", "reference"]) {
+    const candidate = findFirstStringValue((value as Record<string, unknown>)[key], depth + 1);
+    if (candidate) return candidate;
+  }
+  for (const nested of Object.values(value as Record<string, unknown>)) {
+    const hit = findFirstStringValue(nested, depth + 1);
+    if (hit) return hit;
+  }
+  return null;
+}

@@ -23,7 +23,6 @@ import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
-import java.security.MessageDigest
 
 /**
  * 站外分发（从下载页装的包）的自助更新。
@@ -246,17 +245,7 @@ object AppUpdater {
         if (len <= 0L || len > MAX_APK_BYTES) return false
         if (info.apkSize > 0L && len != info.apkSize) return false
         if (info.apkSha256.isNotBlank()) {
-            val md = MessageDigest.getInstance("SHA-256")
-            file.inputStream().use { input ->
-                val buf = ByteArray(64 * 1024)
-                while (true) {
-                    val n = input.read(buf)
-                    if (n <= 0) break
-                    md.update(buf, 0, n)
-                }
-            }
-            val hex = md.digest().joinToString("") { "%02x".format(it) }
-            if (!hex.equals(info.apkSha256, ignoreCase = true)) return false
+            if (!fileSha256Hex(file).equals(info.apkSha256, ignoreCase = true)) return false
         }
         return true
     }

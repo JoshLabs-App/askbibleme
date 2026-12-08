@@ -9,6 +9,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
@@ -69,3 +72,11 @@ fun Modifier.parchmentCard(cornerRadius: androidx.compose.ui.unit.Dp, theme: Par
         }
         .border(0.5.dp, resolvedTheme.border.toColor(), shape)
 }
+
+/**
+ * 底部操作单卡片：撑满宽、避开导航条、羊皮圆角底、吞掉卡片内空白处的点击（不穿透到遮罩关闭）。
+ * 长按操作单 / 高亮条 / 确认单 / 定时器同一份；[top] 是顶部内边距。
+ */
+fun Modifier.bottomSheetCard(top: androidx.compose.ui.unit.Dp = 14.dp): Modifier =
+    this.fillMaxWidth().navigationBarsPadding().parchmentCard(16.dp)
+        .padding(start = 18.dp, end = 18.dp, top = top, bottom = 28.dp).clickableNoRipple {}

@@ -1,4 +1,4 @@
-import { parseRemoteChapterContent, type RemoteChapterVerseRow } from "@/lib/bible/providers/content-parser";
+import { findFirstStringValue, parseRemoteChapterContent, type RemoteChapterVerseRow } from "@/lib/bible/providers/content-parser";
 import { loadYouVersionChapterRowsFromPage } from "@/lib/bible/youversion-chapter-page";
 import type { BibleTranslationMeta } from "@/lib/bible/translations-types";
 
@@ -138,28 +138,6 @@ async function youVersionFetchJson(url: string): Promise<unknown | null> {
 }
 
 function extractRemoteContent(raw: unknown): string | null {
-  const findFirstStringValue = (value: unknown, depth = 0): string | null => {
-    if (depth > 3 || value == null) return null;
-    if (typeof value === "string" && value.trim()) return value;
-    if (Array.isArray(value)) {
-      for (const item of value) {
-        const hit = findFirstStringValue(item, depth + 1);
-        if (hit) return hit;
-      }
-      return null;
-    }
-    if (typeof value !== "object") return null;
-    for (const key of ["content", "text", "passage", "body", "reference"]) {
-      const candidate = findFirstStringValue((value as Record<string, unknown>)[key], depth + 1);
-      if (candidate) return candidate;
-    }
-    for (const nested of Object.values(value as Record<string, unknown>)) {
-      const hit = findFirstStringValue(nested, depth + 1);
-      if (hit) return hit;
-    }
-    return null;
-  };
-
   return findFirstStringValue(raw);
 }
 

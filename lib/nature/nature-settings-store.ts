@@ -45,17 +45,54 @@ function normalizeScenesPageVideoId(raw: unknown, videos: { id: string }[]): str
   return "";
 }
 
+/** 列表项共有的 id / src / title（校验长度）；不合格返回 null。 */
+function readIdSrcTitle(
+  item: unknown,
+): { o: Record<string, unknown>; id: string; src: string; title: string | undefined } | null {
+  if (!item || typeof item !== "object") return null;
+  const o = item as Record<string, unknown>;
+  const id = typeof o.id === "string" ? o.id.trim() : "";
+  const src = typeof o.src === "string" ? o.src.trim() : "";
+  if (!id || !src || id.length > 128 || src.length > MAX_SRC_LEN) return null;
+  const titleRaw = typeof o.title === "string" ? o.title.trim() : "";
+  const title = titleRaw && titleRaw.length <= MAX_TITLE_LEN ? titleRaw : undefined;
+  return { o, id, src, title };
+}
+
+/** 视频 / 环境声已整理好之后，补上自然页其余字段组成 v2 设置。 */
+function finishNatureSettingsV2(
+  o: Record<string, unknown>,
+  videos: NatureVideoEntry[],
+  ambientClips: NatureAmbientClipEntry[],
+  activeVideoId: string,
+): NatureSettingsV2 {
+  const scenesPageVideoId = normalizeScenesPageVideoId(o.scenesPageVideoId, videos);
+  const playbackRate =
+    typeof o.playbackRate === "number" && Number.isFinite(o.playbackRate)
+      ? clampRate(o.playbackRate)
+      : 1;
+  const posterSrc =
+    typeof o.posterSrc === "string" && o.posterSrc.trim()
+      ? o.posterSrc.trim().slice(0, MAX_SRC_LEN)
+      : undefined;
+  return {
+    version: 2,
+    videos,
+    ambientClips,
+    activeVideoId,
+    ...(scenesPageVideoId ? { scenesPageVideoId } : {}),
+    playbackRate,
+    ...(posterSrc ? { posterSrc } : {}),
+  };
+}
+
 function collectAmbientClipEntries(raw: unknown): NatureAmbientClipEntry[] {
   if (!Array.isArray(raw)) return [];
   const out: NatureAmbientClipEntry[] = [];
   for (const item of raw) {
-    if (!item || typeof item !== "object") continue;
-    const o = item as Record<string, unknown>;
-    const id = typeof o.id === "string" ? o.id.trim() : "";
-    const src = typeof o.src === "string" ? o.src.trim() : "";
-    if (!id || !src || id.length > 128 || src.length > MAX_SRC_LEN) continue;
-    const titleRaw = typeof o.title === "string" ? o.title.trim() : "";
-    const title = titleRaw && titleRaw.length <= MAX_TITLE_LEN ? titleRaw : undefined;
+    const base = readIdSrcTitle(item);
+    if (!base) continue;
+    const { o, id, src, title } = base;
     out.push({ id, src, ...(title ? { title } : {}) });
   }
   return out;
@@ -97,13 +134,9 @@ function collectVideoEntries(
   if (!Array.isArray(raw)) return [];
   const out: NatureVideoEntry[] = [];
   for (const item of raw) {
-    if (!item || typeof item !== "object") continue;
-    const o = item as Record<string, unknown>;
-    const id = typeof o.id === "string" ? o.id.trim() : "";
-    const src = typeof o.src === "string" ? o.src.trim() : "";
-    if (!id || !src || id.length > 128 || src.length > MAX_SRC_LEN) continue;
-    const titleRaw = typeof o.title === "string" ? o.title.trim() : "";
-    const title = titleRaw && titleRaw.length <= MAX_TITLE_LEN ? titleRaw : undefined;
+    const base = readIdSrcTitle(item);
+    if (!base) continue;
+    const { o, id, src, title } = base;
     const thumbRaw = typeof o.thumbSrc === "string" ? o.thumbSrc.trim() : "";
     const thumbSrc =
       thumbRaw.startsWith("/nature/thumbs/") && thumbRaw.length <= MAX_SRC_LEN ? thumbRaw : undefined;
@@ -187,24 +220,7 @@ function normalizeV2(o: Record<string, unknown>): NatureSettingsV2 {
   if (!activeVideoId && videos.length > 0) {
     activeVideoId = videos[0]?.id ?? "";
   }
-  const scenesPageVideoId = normalizeScenesPageVideoId(o.scenesPageVideoId, videos);
-  const playbackRate =
-    typeof o.playbackRate === "number" && Number.isFinite(o.playbackRate)
-      ? clampRate(o.playbackRate)
-      : 1;
-  const posterSrc =
-    typeof o.posterSrc === "string" && o.posterSrc.trim()
-      ? o.posterSrc.trim().slice(0, MAX_SRC_LEN)
-      : undefined;
-  return {
-    version: 2,
-    videos,
-    ambientClips,
-    activeVideoId,
-    ...(scenesPageVideoId ? { scenesPageVideoId } : {}),
-    playbackRate,
-    ...(posterSrc ? { posterSrc } : {}),
-  };
+  return finishNatureSettingsV2(o, videos, ambientClips, activeVideoId);
 }
 
 /** 解析磁盘或请求体；任意非法形态回退默认 v2 */
@@ -245,24 +261,7 @@ export function assertValidNatureSettingsForWrite(raw: unknown): NatureSettingsV
     activeVideoId = videos[0]?.id ?? "";
   }
   if (!activeVideoId && videos.length > 0) activeVideoId = videos[0]?.id ?? "";
-  const scenesPageVideoId = normalizeScenesPageVideoId(o.scenesPageVideoId, videos);
-  const playbackRate =
-    typeof o.playbackRate === "number" && Number.isFinite(o.playbackRate)
-      ? clampRate(o.playbackRate)
-      : 1;
-  const posterSrc =
-    typeof o.posterSrc === "string" && o.posterSrc.trim()
-      ? o.posterSrc.trim().slice(0, MAX_SRC_LEN)
-      : undefined;
-  return {
-    version: 2,
-    videos,
-    ambientClips,
-    activeVideoId,
-    ...(scenesPageVideoId ? { scenesPageVideoId } : {}),
-    playbackRate,
-    ...(posterSrc ? { posterSrc } : {}),
-  };
+  return finishNatureSettingsV2(o, videos, ambientClips, activeVideoId);
 }
 
 export async function readNatureSettings(cwd: string): Promise<NatureSettingsV2> {

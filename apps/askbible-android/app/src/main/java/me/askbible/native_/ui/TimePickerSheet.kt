@@ -49,8 +49,7 @@ fun TimePickerSheet(
     Box(Modifier.fillMaxSize().background(Color(0x591C1410)).clickableNoRipple(onCancel),
         contentAlignment = Alignment.BottomCenter) {
         Column(
-            Modifier.fillMaxWidth().navigationBarsPadding().parchmentCard(16.dp)
-                .padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 28.dp).clickableNoRipple {},
+            Modifier.bottomSheetCard(top = 16.dp),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(title, Modifier.weight(1f), color = theme.ink.toColor(), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)

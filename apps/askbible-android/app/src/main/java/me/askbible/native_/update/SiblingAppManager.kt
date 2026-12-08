@@ -19,7 +19,6 @@ import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
-import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -350,17 +349,7 @@ object SiblingAppManager {
             return false
         }
         if (expectedSha256.isNotBlank()) {
-            val md = MessageDigest.getInstance("SHA-256")
-            file.inputStream().use { input ->
-                val buf = ByteArray(64 * 1024)
-                while (true) {
-                    val n = input.read(buf)
-                    if (n <= 0) break
-                    md.update(buf, 0, n)
-                }
-            }
-            val hex = md.digest().joinToString("") { "%02x".format(it) }
-            if (!hex.equals(expectedSha256, ignoreCase = true)) return false
+            if (!fileSha256Hex(file).equals(expectedSha256, ignoreCase = true)) return false
         }
         return true
     }

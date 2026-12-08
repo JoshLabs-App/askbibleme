@@ -166,13 +166,19 @@ class AchievementStore(context: Context) {
         return snap
     }
 
-    private fun snapshotJson(): JSONObject {
+    /** 读完章节 / 勋章 / 印章三张表的 JSON（本机快照与云同步共用）。 */
+    private fun progressMapsJson(): Triple<JSONObject, JSONObject, JSONObject> {
         val chapters = JSONObject()
         for ((k, v) in s.chaptersRead) chapters.put(k, v.toLong())
         val earnedJson = JSONObject()
         for ((k, e) in s.earned) earnedJson.put(k, JSONObject().put("tier", e.tier).put("at", e.at.toLong()))
         val sealsJson = JSONObject()
         for ((k, v) in s.seals) sealsJson.put(k, v.toLong())
+        return Triple(chapters, earnedJson, sealsJson)
+    }
+
+    private fun snapshotJson(): JSONObject {
+        val (chapters, earnedJson, sealsJson) = progressMapsJson()
         return JSONObject()
             .put("version", 1)
             .put("chaptersRead", chapters)
@@ -483,12 +489,7 @@ class AchievementStore(context: Context) {
             s.morningDates.isNotEmpty() || s.nightDates.isNotEmpty()
 
     fun syncJson(): JSONObject {
-        val chapters = JSONObject()
-        for ((k, v) in s.chaptersRead) chapters.put(k, v.toLong())
-        val earnedJson = JSONObject()
-        for ((k, e) in s.earned) earnedJson.put(k, JSONObject().put("tier", e.tier).put("at", e.at.toLong()))
-        val sealsJson = JSONObject()
-        for ((k, v) in s.seals) sealsJson.put(k, v.toLong())
+        val (chapters, earnedJson, sealsJson) = progressMapsJson()
         return JSONObject()
             .put("version", 1)
             .put("chaptersRead", chapters)

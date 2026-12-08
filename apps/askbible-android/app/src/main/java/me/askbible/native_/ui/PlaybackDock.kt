@@ -255,24 +255,7 @@ fun PlaybackDock(
 
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
 
-                    Box(
-                        Modifier.size(ShellMetrics.playButtonSize.dp).clip(CircleShape)
-                            .background(if (audio.isPlaying) Brand.logo.toColor() else ink)
-                            .alpha(if (available) 1f else 0.35f)
-                            .clickableNoRipple { if (available) { if (onToggle != null) onToggle() else audio.toggle() } },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        val fg = if (audio.isPlaying) ink else theme.surfaceSolid.toColor()
-                        if (audio.isLoading && audio.wantsPlayback) {
-                            CircularProgressIndicator(color = fg, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
-                        } else {
-                            MaterialIcon(
-                                if (audio.isPlaying) MI.PAUSE else MI.PLAY_ARROW,
-                                ShellMetrics.playIconSize, fg,
-                                modifier = Modifier.offset(x = if (audio.isPlaying) 0.dp else ShellMetrics.playIconNudge.dp),
-                            )
-                        }
-                    }
+                    PlayPauseButton(audio, available, theme, ink, onToggle)
 
                     }
 
@@ -336,24 +319,7 @@ private fun DockRowB(
             }
         }
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            Box(
-                Modifier.size(ShellMetrics.playButtonSize.dp).clip(CircleShape)
-                    .background(if (audio.isPlaying) Brand.logo.toColor() else ink)
-                    .alpha(if (available) 1f else 0.35f)
-                    .clickableNoRipple { if (available) { if (onToggle != null) onToggle() else audio.toggle() } },
-                contentAlignment = Alignment.Center,
-            ) {
-                val fg = if (audio.isPlaying) ink else theme.surfaceSolid.toColor()
-                if (audio.isLoading && audio.wantsPlayback) {
-                    CircularProgressIndicator(color = fg, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
-                } else {
-                    MaterialIcon(
-                        if (audio.isPlaying) MI.PAUSE else MI.PLAY_ARROW,
-                        ShellMetrics.playIconSize, fg,
-                        modifier = Modifier.offset(x = if (audio.isPlaying) 0.dp else ShellMetrics.playIconNudge.dp),
-                    )
-                }
-            }
+            PlayPauseButton(audio, available, theme, ink, onToggle)
         }
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
             GlyphBox(ShellMetrics.transportButtonSize, ShellMetrics.skipIconSize, MI.SKIP_NEXT, dim) {
@@ -403,6 +369,29 @@ private fun SettingRow(label: String, value: String, on: Boolean, ink: Color, go
     ) {
         Text(label, color = ink, fontSize = 15.sp, modifier = Modifier.weight(1f))
         Text(value, color = if (on) gold else ink.copy(alpha = 0.6f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+/** 播放 / 暂停圆键（两种坞排布共用）：播放中金底，加载中转圈。 */
+@Composable
+private fun PlayPauseButton(audio: DockAudio, available: Boolean, theme: Parchment, ink: Color, onToggle: (() -> Unit)?) {
+    Box(
+        Modifier.size(ShellMetrics.playButtonSize.dp).clip(CircleShape)
+            .background(if (audio.isPlaying) Brand.logo.toColor() else ink)
+            .alpha(if (available) 1f else 0.35f)
+            .clickableNoRipple { if (available) { if (onToggle != null) onToggle() else audio.toggle() } },
+        contentAlignment = Alignment.Center,
+    ) {
+        val fg = if (audio.isPlaying) ink else theme.surfaceSolid.toColor()
+        if (audio.isLoading && audio.wantsPlayback) {
+            CircularProgressIndicator(color = fg, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
+        } else {
+            MaterialIcon(
+                if (audio.isPlaying) MI.PAUSE else MI.PLAY_ARROW,
+                ShellMetrics.playIconSize, fg,
+                modifier = Modifier.offset(x = if (audio.isPlaying) 0.dp else ShellMetrics.playIconNudge.dp),
+            )
+        }
     }
 }
 

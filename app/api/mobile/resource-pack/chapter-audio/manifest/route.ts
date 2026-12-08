@@ -1,9 +1,7 @@
-import { createHash } from "node:crypto";
-import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
-import { readPublicAssetJson } from "@/lib/read-public-asset";
+import { md5ForFile, readResourcePackAssetStats, resourcePackVersion } from "@/lib/resource-pack/manifest-server";
 
 type ManifestAsset = {
   scope: string;
@@ -20,16 +18,6 @@ function normalizeRelUrl(scope: string, fileName: string): string | null {
   if (!s || !f || f.includes("..") || f.includes("/")) return null;
   if (!(SCOPES as readonly string[]).includes(s)) return null;
   return `/audio/${s}/${f}`;
-}
-
-async function md5ForFile(absPath: string): Promise<string> {
-  return await new Promise<string>((resolve, reject) => {
-    const hash = createHash("md5");
-    const stream = fs.createReadStream(absPath);
-    stream.on("data", (chunk) => hash.update(chunk));
-    stream.on("end", () => resolve(hash.digest("hex")));
-    stream.on("error", reject);
-  });
 }
 
 async function collectAssets(cwd: string): Promise<ManifestAsset[]> {
@@ -61,10 +49,7 @@ async function collectAssets(cwd: string): Promise<ManifestAsset[]> {
     }
   }
   if (assets.length === 0) {
-    const precomputed = await readPublicAssetJson<{ assets?: Record<string, { path: string; size: number; md5: string }> }>(
-      "/data/resource-packs/asset-stats.json",
-      cwd,
-    );
+    const precomputed = await readResourcePackAssetStats(cwd);
     for (const entry of Object.values(precomputed?.assets ?? {})) {
       const m = entry.path.match(/^\/audio\/([^/]+)\/[^/]+\.mp3$/);
       if (m && (SCOPES as readonly string[]).includes(m[1])) {
@@ -79,16 +64,7 @@ export async function GET() {
   try {
     const cwd = process.cwd();
     const assets = await collectAssets(cwd);
-    const hash = createHash("md5");
-    for (const asset of assets) {
-      hash.update(asset.path);
-      hash.update("|");
-      hash.update(String(asset.size));
-      hash.update("|");
-      hash.update(asset.md5);
-      hash.update("\n");
-    }
-    const packVersion = `chapter-audio-v1-${hash.digest("hex").slice(0, 16)}`;
+    const packVersion = resourcePackVersion("chapter-audio-v1", assets);
 
     return NextResponse.json(
       {

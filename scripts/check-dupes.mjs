@@ -27,7 +27,7 @@ function scan() {
   try {
     const bin = join(ROOT, 'node_modules/.bin/jscpd');
     execFileSync(bin, [...DIRS.filter((d) => existsSync(join(ROOT, d))), '--format', FORMATS, '--min-tokens', String(MIN_TOKENS),
-      '--ignore', '**/node_modules/**,**/dist*/**,**/build/**,**/app-pack/**,**/*.d.ts,**/generated/**,**/*.generated.*',
+      '--ignore', '**/node_modules/**,**/dist*/**,**/build/**,**/app-pack/**,**/app-pack.bundle/**,**/*.d.ts,**/generated/**,**/*.generated.*',
       '--reporters', 'json', '--output', out, '--silent', '--exitCode', '0'], { cwd: ROOT, stdio: ['ignore', 'ignore', 'pipe'] });
     const r = JSON.parse(readFileSync(join(out, 'jscpd-report.json'), 'utf8'));
     const pairs = {};

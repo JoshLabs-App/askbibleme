@@ -7,20 +7,17 @@ import {
   extractVideoSquareThumbJpeg,
 } from "@/lib/nature/extract-video-preview-frame";
 import { transcodeNatureVideoRenditions } from "@/lib/nature/transcode-nature-video-renditions";
-import { isStudioDiskSaveAllowed } from "@/lib/studio-disk-save";
-import { readMultipartForm, type MultipartForm } from "@/lib/http/multipart-form";
+import {
+  readStudioUploadFile,
+  studioDiskSaveDenied,
+  unsupportedExtResponse,
+  uploadExtFromName,
+} from "@/lib/http/studio-upload";
 
 /** 允许上传 4K 母片；转码后为两路 H.264 */
 const MAX_BYTES = 450 * 1024 * 1024;
 
 const ALLOWED_EXT = new Set([".mp4", ".webm", ".mov", ".m4v"]);
-
-function extFromName(name: string): string {
-  const n = name.toLowerCase();
-  const i = n.lastIndexOf(".");
-  if (i < 0) return "";
-  return n.slice(i);
-}
 
 function skipNatureTranscode(): boolean {
   return process.env.NATURE_UPLOAD_SKIP_TRANSCODE === "1";
@@ -28,56 +25,15 @@ function skipNatureTranscode(): boolean {
 
 /** 自然页背景视频 → `public/nature/uploads/`；默认 ffmpeg 生成 720 / 1080 并保留母片 */
 export async function POST(req: Request) {
-  if (!isStudioDiskSaveAllowed(req)) {
-    return NextResponse.json(
-      {
-        error:
-          "未允许写磁盘：开发环境默认可写；生产请设置 STUDIO_ALLOW_DISK_SAVE=1、STUDIO_WRITE_SECRET，并携带 Authorization: Bearer …",
-      },
-      { status: 403 },
-    );
-  }
-
-  const rawCt = req.headers.get("content-type")?.trim().toLowerCase() ?? "";
-  if (!rawCt.startsWith("multipart/form-data")) {
-    return NextResponse.json(
-      { error: "请求体须为 multipart/form-data（请选择文件后直接上传，不要手动改 Content-Type）。" },
-      { status: 400 },
-    );
-  }
-
-  let form: MultipartForm;
-  try {
-    form = await readMultipartForm(req);
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    return NextResponse.json(
-      { error: `multipart 解析失败：${msg}。若为大文件，请确认代理层/部署平台的请求体上限已放宽。` },
-      { status: 400 },
-    );
-  }
-
-  const file = form.get("file");
-  if (!file || !(file instanceof File)) {
-    return NextResponse.json({ error: "缺少 file 字段。" }, { status: 400 });
-  }
-
-  if (file.size > MAX_BYTES) {
-    return NextResponse.json(
-      { error: `文件过大（上限 ${Math.round(MAX_BYTES / 1024 / 1024)} MB）。` },
-      { status: 400 },
-    );
-  }
+  const denied = studioDiskSaveDenied(req);
+  if (denied) return denied;
+  const file = await readStudioUploadFile(req, { maxBytes: MAX_BYTES, largeFile: true });
+  if (file instanceof NextResponse) return file;
 
   const origName = file.name || "video";
-  const ext = extFromName(origName);
+  const ext = uploadExtFromName(origName);
   if (!ALLOWED_EXT.has(ext)) {
-    return NextResponse.json(
-      {
-        error: `不支持的扩展名 ${ext || "（无）"}。允许：${[...ALLOWED_EXT].join(" ")}`,
-      },
-      { status: 400 },
-    );
+    return unsupportedExtResponse(ext, ALLOWED_EXT);
   }
 
   const base = randomUUID().replace(/-/g, "");

@@ -1,11 +1,8 @@
-import { mkdirSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { AppLocale } from "@/lib/i18n/config";
 import type { HomeVerseEntry } from "@/lib/i18n/home-verses";
 import type { VerseRef } from "@/lib/bible/verse-ref";
-import { resolveVerseRefToHomeEntry } from "@/lib/bible/resolve-verse-range-for-display";
 import { scriptureBooks } from "@/lib/bible/scripture-books";
-import { readTranslationsIndexSync } from "@/lib/bible/translations-store";
 import {
   getReaderVerseThemesDatabase,
   readerVerseThemesSqlitePath,
@@ -15,8 +12,13 @@ import {
   type VerseRepeatRankSortBy,
 } from "@/lib/scripture/reader-verse-repeat-rank";
 import { themeRepeatPoolScopeId } from "@/lib/scripture/theme-repeat-pool-scope-id";
-import { HOME_PRAYER_POOL_CHUNK_SIZE } from "@/lib/home-prayer-pools/constants";
-import type { HomePrayerChunkV1, HomePrayerManifestV1 } from "@/lib/home-prayer-pools/types";
+import {
+  parsePoolVerseKey,
+  readPoolTranslations,
+  resolvePoolVerseTexts,
+  writePoolManifestAndChunks,
+  type ResolvedPoolVerse,
+} from "@/lib/home-prayer-pools/pool-writer-shared";
 import { verseKeyFromVerseRef } from "@/lib/home-prayer-pools/verse-key-from-ref";
 import {
   readThemeRepeatAllowlistVerseKeys,
@@ -25,8 +27,6 @@ import {
 } from "@/lib/home-prayer-pools/theme-repeat-allowlist";
 import { EXPLORE_HOME_VERSE_POOL_VERSE_KEYS } from "@/lib/explore/explore-home-verse-pool-verse-keys";
 
-const HOME_POOL_ZH_TRANSLATION_IDS = ["cuv-simp", "cuv-trad"] as const;
-const HOME_POOL_EN_TRANSLATION_IDS = ["web-en", "kjv", "bbe-en"] as const;
 const bookNumberById = new Map(scriptureBooks.map((b) => [b.bookId, b.bookNumber]));
 const CJK_CHAR_RE = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/;
 const INCOMPLETE_CJK_END_RE = /[，；：、]\s*$/;
@@ -41,17 +41,6 @@ function isLikelyIncompleteCjkSingleLine(entry: HomeVerseEntry): boolean {
   const line = stripTailQuotes(entry.lines[0] ?? "").trim();
   if (!line || !CJK_CHAR_RE.test(line)) return false;
   return INCOMPLETE_CJK_END_RE.test(line);
-}
-
-function translationIdsPresent(
-  index: ReturnType<typeof readTranslationsIndexSync>,
-  ids: readonly string[],
-): string[] {
-  return ids.filter((id) => index.translations.some((t) => t.id === id));
-}
-
-function poolOutDir(cwd: string, scopeId: string): string {
-  return path.join(cwd, "public", "data", "home-prayer-pools", scopeId);
 }
 
 type WriteThemeRepeatPrayerPoolOptions = {
@@ -72,20 +61,6 @@ type WriteThemeRepeatPrayerPoolResult = {
   skippedResolve: number;
   forcedExploreAdds: number;
 };
-
-function parseVerseKey(verseKey: string): VerseRef | null {
-  const m = /^([A-Z0-9]{3})\.(\d+)\.(\d+)$/.exec(verseKey.trim().toUpperCase());
-  if (!m) return null;
-  const chapter = Number(m[2]);
-  const verse = Number(m[3]);
-  if (!Number.isInteger(chapter) || chapter < 1 || !Number.isInteger(verse) || verse < 1) return null;
-  return {
-    bookId: m[1]!,
-    chapter,
-    verseStart: verse,
-    verseEnd: verse,
-  };
-}
 
 /**
  * 依主题库收录次数生成静态祷告池：`public/data/home-prayer-pools/theme-repeat-ge{N}/`。
@@ -163,7 +138,7 @@ export async function writeThemeRepeatPrayerPool(
         forcedExploreAdds += 1;
         continue;
       }
-      const parsed = parseVerseKey(exploreVerseKey);
+      const parsed = parsePoolVerseKey(exploreVerseKey);
       if (!parsed) continue;
       sourceRowsWithExplore.push({
         repeatCount: Math.max(1, minCount),
@@ -212,21 +187,8 @@ export async function writeThemeRepeatPrayerPool(
     "utf8",
   );
 
-  const index = readTranslationsIndexSync(cwd);
-  const zhTids = translationIdsPresent(index, HOME_POOL_ZH_TRANSLATION_IDS);
-  const enTids = translationIdsPresent(index, HOME_POOL_EN_TRANSLATION_IDS);
-  const defaultZhTid = zhTids.includes("cuv-simp") ? "cuv-simp" : zhTids[0];
-  const defaultEnTid = enTids.includes("web-en") ? "web-en" : enTids[0];
-  if (!defaultZhTid || !defaultEnTid) {
-    throw new Error("需要 cuv-simp/cuv-trad 与 WEB 等英文译本方可生成池。");
-  }
-
-  const resolved: {
-    verseKey: string;
-    weight: number;
-    locales: Record<AppLocale, HomeVerseEntry>;
-    byTranslationId: Record<string, HomeVerseEntry>;
-  }[] = [];
+  const translations = readPoolTranslations(cwd);
+  const resolved: ResolvedPoolVerse[] = [];
   const allowlistRows: ThemeRepeatAllowlistRow[] = [];
   let skippedResolve = 0;
 
@@ -238,22 +200,12 @@ export async function writeThemeRepeatPrayerPool(
       verseEnd: row.verse,
     };
     const verseKey = verseKeyFromVerseRef(ref);
-    const byTranslationId: Record<string, HomeVerseEntry> = {};
-    for (const tid of zhTids) {
-      const entry = await resolveVerseRefToHomeEntry(cwd, { ...ref, translationId: tid }, "zh-CN");
-      if (entry?.lines?.length) byTranslationId[tid] = entry;
-    }
-    for (const tid of enTids) {
-      const entry = await resolveVerseRefToHomeEntry(cwd, { ...ref, translationId: tid }, "en");
-      if (entry?.lines?.length) byTranslationId[tid] = entry;
-    }
-    const zhDefault = byTranslationId[defaultZhTid];
-    const zhTwDefault = byTranslationId["cuv-trad"] ?? zhDefault;
-    const enDefault = byTranslationId[defaultEnTid];
-    if (!zhDefault?.lines?.length || !enDefault?.lines?.length) {
+    const texts = await resolvePoolVerseTexts(cwd, ref, translations);
+    if (!texts) {
       skippedResolve += 1;
       continue;
     }
+    const zhDefault = texts.locales["zh-CN"];
     if (isLikelyIncompleteCjkSingleLine(zhDefault)) {
       skippedResolve += 1;
       continue;
@@ -267,53 +219,11 @@ export async function writeThemeRepeatPrayerPool(
     resolved.push({
       verseKey,
       weight: Math.max(1, row.repeatCount),
-      locales: { "zh-CN": zhDefault, "zh-TW": zhTwDefault, en: enDefault },
-      byTranslationId,
+      ...texts,
     });
   }
 
-  const chunkSize = HOME_PRAYER_POOL_CHUNK_SIZE;
-  const entries: HomePrayerManifestV1["entries"] = [];
-  for (let i = 0; i < resolved.length; i++) {
-    entries.push({
-      verseKey: resolved[i]!.verseKey,
-      weight: resolved[i]!.weight,
-      chunkIndex: Math.floor(i / chunkSize),
-    });
-  }
-
-  const manifest: HomePrayerManifestV1 = {
-    version: 1,
-    scopeId,
-    chunkSize,
-    entries,
-    bootstrapVerseKeys: resolved.slice(0, 40).map((r) => r.verseKey),
-  };
-
-  const out = poolOutDir(cwd, scopeId);
-  mkdirSync(out, { recursive: true });
-  writeFileSync(path.join(out, "manifest.json"), `${JSON.stringify(manifest)}\n`, "utf8");
-
-  let chunkCount = 0;
-  if (resolved.length > 0) {
-    chunkCount = Math.ceil(resolved.length / chunkSize);
-    for (let ci = 0; ci < chunkCount; ci++) {
-      const slice = resolved.slice(ci * chunkSize, ci * chunkSize + chunkSize);
-      const chunk: HomePrayerChunkV1 = {
-        version: 1,
-        scopeId,
-        chunkIndex: ci,
-        verses: slice,
-      };
-      writeFileSync(path.join(out, `chunk-${ci}.json`), `${JSON.stringify(chunk)}\n`, "utf8");
-    }
-    for (const name of readdirSync(out)) {
-      const m = /^chunk-(\d+)\.json$/.exec(name);
-      if (m && Number(m[1]) >= chunkCount) {
-        unlinkSync(path.join(out, name));
-      }
-    }
-  }
+  const chunkCount = writePoolManifestAndChunks(cwd, scopeId, resolved);
 
   if (allowlistVerseKeys == null) {
     const filePath = writeThemeRepeatAllowlist(cwd, scopeId, allowlistRows);

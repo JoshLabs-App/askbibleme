@@ -1,52 +1,10 @@
 import { loadChapterFromTranslation } from "@/lib/bible/load-chapter-from-default-translation";
 import { getScriptureBookDisplayName } from "@/lib/bible/scripture-book-display-name";
-import { scriptureBooks } from "@/lib/bible/scripture-books";
+import { parseZhRefParts, type RefVersePart } from "@/lib/explore/explore-scripture-ref-parse";
 import { filterEternityScriptures } from "@/lib/explore/years-days-eternity-blocks";
 import { YEARS_DAYS_ETERNITY_EN } from "@/lib/explore/years-days-eternity-content-en";
 import { YEARS_DAYS_ETERNITY_ZH } from "@/lib/explore/years-days-eternity-content";
 import type { AppLocale } from "@/lib/i18n/config";
-
-type RefVersePart = { chapter: number; start: number; end: number };
-
-function parseZhRefParts(ref: string): { bookId: string; parts: RefVersePart[] } | null {
-  const normalized = ref.replace(/\s+/g, " ").trim();
-  const m = normalized.match(/^(.+?)\s+(\d+):(.+)$/);
-  if (!m) return null;
-  const bookName = m[1]?.trim();
-  const baseChapter = Number(m[2]);
-  const tail = m[3]?.trim() ?? "";
-  if (!bookName || !Number.isInteger(baseChapter) || baseChapter < 1 || !tail) return null;
-  const bookId = scriptureBooks.find((b) => b.bookName === bookName)?.bookId;
-  if (!bookId) return null;
-  const parts: RefVersePart[] = [];
-  const segments = tail.split(",").map((x) => x.trim()).filter(Boolean);
-  for (const seg of segments) {
-    let chapter = baseChapter;
-    let verseSpec = seg;
-    if (seg.includes(":")) {
-      const cm = seg.match(/^(\d+):(.+)$/);
-      if (!cm) continue;
-      chapter = Number(cm[1]);
-      verseSpec = cm[2]?.trim() ?? "";
-    }
-    if (!Number.isInteger(chapter) || chapter < 1 || !verseSpec) continue;
-    const rm = verseSpec.match(/^(\d+)-(\d+)$/);
-    if (rm) {
-      const start = Number(rm[1]);
-      const end = Number(rm[2]);
-      if (Number.isInteger(start) && Number.isInteger(end) && start >= 1 && end >= start) {
-        parts.push({ chapter, start, end });
-      }
-      continue;
-    }
-    const single = Number(verseSpec);
-    if (Number.isInteger(single) && single >= 1) {
-      parts.push({ chapter, start: single, end: single });
-    }
-  }
-  if (!parts.length) return null;
-  return { bookId, parts };
-}
 
 function formatRefPart(part: RefVersePart): string {
   return part.start === part.end ? `${part.start}` : `${part.start}-${part.end}`;

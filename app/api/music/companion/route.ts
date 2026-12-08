@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { studioDiskSaveDenied } from "@/lib/http/studio-upload";
 import { mobileConfigR2RedirectForGet } from "@/lib/mobile-config-r2";
 import { isStudioDiskSaveAllowed } from "@/lib/studio-disk-save";
 import { mergeMusicCompanionTrackDisplay } from "@/lib/music-companion/merge-track-display";
@@ -46,15 +47,8 @@ export async function GET(req: Request) {
  * 权限与 Studio 写磁盘一致：开发默认可写；生产需 STUDIO_ALLOW_DISK_SAVE + Bearer。
  */
 export async function POST(req: Request) {
-  if (!isStudioDiskSaveAllowed(req)) {
-    return NextResponse.json(
-      {
-        error:
-          "未允许写磁盘：开发环境默认可写；生产请设置 STUDIO_ALLOW_DISK_SAVE=1、STUDIO_WRITE_SECRET，并携带 Authorization: Bearer …",
-      },
-      { status: 403 },
-    );
-  }
+  const denied = studioDiskSaveDenied(req);
+  if (denied) return denied;
   let body: unknown;
   try {
     body = await req.json();

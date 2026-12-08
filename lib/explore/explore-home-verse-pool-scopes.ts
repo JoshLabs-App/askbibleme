@@ -1,5 +1,8 @@
-import { scriptureBooks } from "@/lib/bible/scripture-books";
-import { EXPLORE_HOME_VERSE_POOL_VERSE_KEYS } from "@/lib/explore/explore-home-verse-pool-verse-keys";
+import {
+  collectYearsDaysEternityVerseKeys,
+  EXPLORE_HOME_VERSE_POOL_VERSE_KEYS,
+} from "@/lib/explore/explore-home-verse-pool-verse-keys";
+import { exploreVerseKey as verseKey, parseExploreRef } from "@/lib/explore/explore-scripture-ref-parse";
 import {
   NARROW_GATE_BOOK_ABBR_TO_ID,
   NARROW_GATE_CATEGORIES,
@@ -24,8 +27,6 @@ import {
   EXPLORE_CURATED_700_EXTRA_VERSE_KEY,
   EXPLORE_CURATED_700_REPLACEMENT_VERSE_KEY,
 } from "@/lib/scripture/explore-curated-pool-scope-id";
-import { YEARS_DAYS_ETERNITY_ZH } from "@/lib/explore/years-days-eternity-content";
-import type { YearsDaysEternityBlock } from "@/lib/explore/years-days-eternity-types";
 
 export type HomeVersePoolScopeId =
   | "comprehensive"
@@ -39,46 +40,6 @@ export type HomeVersePoolScopeId =
 
 export const DEFAULT_HOME_VERSE_POOL_SCOPE: HomeVersePoolScopeId = "all";
 
-type ParsedRef = { bookId: string; chapter: number; verseList: number[] };
-type RefVersePart = { chapter: number; start: number; end: number };
-
-function verseKey(bookId: string, chapter: number, verse: number): string {
-  return `${bookId}.${chapter}.${verse}`;
-}
-
-function parseVerseList(spec: string): number[] {
-  const values: number[] = [];
-  const parts = spec.split(",").map((part) => part.trim()).filter(Boolean);
-  for (const part of parts) {
-    const range = part.match(/^(\d+)-(\d+)$/);
-    if (range) {
-      const start = Number(range[1]);
-      const end = Number(range[2]);
-      if (Number.isInteger(start) && Number.isInteger(end) && start >= 1 && end >= start) {
-        for (let v = start; v <= end; v += 1) values.push(v);
-      }
-      continue;
-    }
-    const single = Number(part);
-    if (Number.isInteger(single) && single >= 1) values.push(single);
-  }
-  return Array.from(new Set(values)).sort((a, b) => a - b);
-}
-
-function parseRefWithBookMap(raw: string, bookMap: Record<string, string>): ParsedRef | null {
-  const normalized = raw.replace(/\s+/g, " ").trim();
-  const m = normalized.match(/^(.+?)\s+(\d+):([0-9,\-]+)$/);
-  if (!m) return null;
-  const abbr = m[1].trim();
-  const chapter = Number(m[2]);
-  const verseLabel = m[3].trim();
-  const bookId = bookMap[abbr];
-  if (!bookId || !Number.isInteger(chapter) || chapter < 1) return null;
-  const verseList = parseVerseList(verseLabel);
-  if (!verseList.length) return null;
-  return { bookId, chapter, verseList };
-}
-
 function collectByCategories(
   categories: { refs: string[] }[],
   bookMap: Record<string, string>,
@@ -86,75 +47,10 @@ function collectByCategories(
   const out = new Set<string>();
   for (const category of categories) {
     for (const ref of category.refs) {
-      const parsed = parseRefWithBookMap(ref, bookMap);
+      const parsed = parseExploreRef(ref, bookMap);
       if (!parsed) continue;
       for (const verse of parsed.verseList) {
         out.add(verseKey(parsed.bookId, parsed.chapter, verse));
-      }
-    }
-  }
-  return out;
-}
-
-function parseZhRefParts(ref: string): { bookId: string; parts: RefVersePart[] } | null {
-  const normalized = ref.replace(/\s+/g, " ").trim();
-  const m = normalized.match(/^(.+?)\s+(\d+):(.+)$/);
-  if (!m) return null;
-  const bookName = m[1]?.trim();
-  const baseChapter = Number(m[2]);
-  const tail = m[3]?.trim() ?? "";
-  if (!bookName || !Number.isInteger(baseChapter) || baseChapter < 1 || !tail) return null;
-  const bookId = scriptureBooks.find((b) => b.bookName === bookName)?.bookId;
-  if (!bookId) return null;
-
-  const parts: RefVersePart[] = [];
-  const segments = tail.split(",").map((x) => x.trim()).filter(Boolean);
-  for (const seg of segments) {
-    let chapter = baseChapter;
-    let verseSpec = seg;
-    if (seg.includes(":")) {
-      const cm = seg.match(/^(\d+):(.+)$/);
-      if (!cm) continue;
-      chapter = Number(cm[1]);
-      verseSpec = cm[2]?.trim() ?? "";
-    }
-    if (!Number.isInteger(chapter) || chapter < 1 || !verseSpec) continue;
-    const rm = verseSpec.match(/^(\d+)-(\d+)$/);
-    if (rm) {
-      const start = Number(rm[1]);
-      const end = Number(rm[2]);
-      if (Number.isInteger(start) && Number.isInteger(end) && start >= 1 && end >= start) {
-        parts.push({ chapter, start, end });
-      }
-      continue;
-    }
-    const single = Number(verseSpec);
-    if (Number.isInteger(single) && single >= 1) {
-      parts.push({ chapter, start: single, end: single });
-    }
-  }
-  if (!parts.length) return null;
-  return { bookId, parts };
-}
-
-function collectYearsDaysEternityVerseKeys(): Set<string> {
-  const out = new Set<string>();
-  const scriptureRefs: string[] = [];
-  const collectBlockRef = (blocks: YearsDaysEternityBlock[]) => {
-    for (const block of blocks) {
-      if (block.type === "scripture") scriptureRefs.push(block.ref);
-    }
-  };
-  collectBlockRef(YEARS_DAYS_ETERNITY_ZH.intro);
-  for (const section of YEARS_DAYS_ETERNITY_ZH.sections) collectBlockRef(section.blocks);
-  scriptureRefs.push(YEARS_DAYS_ETERNITY_ZH.finale.scripture.ref);
-
-  for (const rawRef of scriptureRefs) {
-    const parsed = parseZhRefParts(rawRef);
-    if (!parsed) continue;
-    for (const part of parsed.parts) {
-      for (let v = part.start; v <= part.end; v += 1) {
-        out.add(verseKey(parsed.bookId, part.chapter, v));
       }
     }
   }
@@ -165,7 +61,7 @@ function collectPrayerScriptureVerseWeights(): Map<string, number> {
   const weights = new Map<string, number>();
   for (const scenario of PRAYER_SCRIPTURE_SCENARIOS) {
     for (const ref of scenario.refs) {
-      const parsed = parseRefWithBookMap(ref, PRAYER_SCRIPTURE_BOOK_ABBR_TO_ID);
+      const parsed = parseExploreRef(ref, PRAYER_SCRIPTURE_BOOK_ABBR_TO_ID);
       if (!parsed) continue;
       for (const verse of parsed.verseList) {
         const key = verseKey(parsed.bookId, parsed.chapter, verse);
@@ -199,7 +95,9 @@ const praiseWorshipKeys = filterOutMergedPlaceholders(
 const wordOfGodKeys = filterOutMergedPlaceholders(
   collectByCategories(WORD_OF_GOD_CATEGORIES, WORD_OF_GOD_BOOK_ABBR_TO_ID),
 );
-const yearsDaysEternityKeys = filterOutMergedPlaceholders(collectYearsDaysEternityVerseKeys());
+const yearsDaysEternityKeys = new Set<string>();
+collectYearsDaysEternityVerseKeys(yearsDaysEternityKeys);
+filterOutMergedPlaceholders(yearsDaysEternityKeys);
 const narrowGateKeys = filterOutMergedPlaceholders(
   collectByCategories(NARROW_GATE_CATEGORIES, NARROW_GATE_BOOK_ABBR_TO_ID),
 );

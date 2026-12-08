@@ -239,6 +239,88 @@ export function HomePrayerVerseDockSettings({
   }, [zhCatalog, enCatalog, persist]);
 
 
+  const translationSelect = (lang: "zh" | "en", className: string) => {
+    const list = lang === "zh" ? zhCatalog : enCatalog;
+    const current = lang === "zh" ? prefs.verseTextZhTranslationId : prefs.verseTextEnTranslationId;
+    return (
+      <select
+        className={className}
+        value={list.some((x) => x.id === current) ? current : list[0]!.id}
+        onChange={(e) => {
+          const nextId = e.target.value;
+          persist(
+            lang === "zh"
+              ? { ...prefs, verseTextZhTranslationId: nextId }
+              : { ...prefs, verseTextEnTranslationId: nextId },
+          );
+          syncReadPrimaryTranslation(nextId, lang === "zh" ? "zh-CN" : "en");
+        }}
+      >
+        {list.map((tr) => (
+          <option key={tr.id} value={tr.id}>
+            {locale === "zh-CN" ? tr.labelZh : tr.labelEn}
+          </option>
+        ))}
+      </select>
+    );
+  };
+
+  const goldenFontSelect = (className: string) => (
+    <select
+      className={className}
+      value={prefs.goldenVerseFontFamily}
+      onChange={(e) => {
+        const p = readHomePrayerVersePrefs();
+        persist({ ...p, goldenVerseFontFamily: normalizeGoldenVerseFontFamily(e.target.value) }, { reloadFeed: false });
+      }}
+    >
+      <option value="sans">{t("pages.goldenVerses.fontSans")}</option>
+      <option value="serif">{t("pages.goldenVerses.fontSerif")}</option>
+    </select>
+  );
+
+  const goldenEffectSelect = (className: string) => (
+    <select
+      className={className}
+      value={prefs.goldenVerseTextEffect}
+      onChange={(e) => {
+        const p = readHomePrayerVersePrefs();
+        persist({ ...p, goldenVerseTextEffect: normalizeGoldenVerseTextEffect(e.target.value) }, { reloadFeed: false });
+      }}
+    >
+      <option value="engraved">{t("pages.goldenVerses.effectEngraved")}</option>
+      <option value="insetCarved">{t("pages.goldenVerses.effectInsetCarved")}</option>
+      <option value="flat">{t("pages.goldenVerses.effectFlat")}</option>
+      <option value="letterpress">{t("pages.goldenVerses.effectLetterpress")}</option>
+      <option value="softBloom">{t("pages.goldenVerses.effectSoftBloom")}</option>
+    </select>
+  );
+
+  /** 首页经文字号「小 / 大」两枚按钮（抽屉、弹层、页面三处同一份）。 */
+  const textScaleButtons = (buttonClass: string, iconClass: string) =>
+    natureVerseTextScale ? (
+      <>
+        <button
+          type="button"
+          disabled={natureVerseTextScale.atMin}
+          aria-label={t("nature.textScaleSmallerAria")}
+          className={buttonClass}
+          onClick={natureVerseTextScale.onSmaller}
+        >
+          <IconTextScaleSmallerDock className={iconClass} />
+        </button>
+        <button
+          type="button"
+          disabled={natureVerseTextScale.atMax}
+          aria-label={t("nature.textScaleLargerAria")}
+          className={buttonClass}
+          onClick={natureVerseTextScale.onLarger}
+        >
+          <IconTextScaleLargerDock className={iconClass} />
+        </button>
+      </>
+    ) : null;
+
   const formInnerDockDrawer = (
     <div
       className={
@@ -274,65 +356,15 @@ export function HomePrayerVerseDockSettings({
           </legend>
           <label className="flex flex-col gap-1">
             <span>{t("nature.homeVerse.zhTranslation")}</span>
-            <select
-              className={
-                isDock
+            {translationSelect("zh", isDock
                   ? "w-[min(100%,18rem)] rounded-lg border border-white/20 bg-black/30 px-2 py-1.5 text-[12px] text-white/90"
-                  : "w-[min(100%,18rem)] rounded-md border border-neutral-200/90 bg-white px-2 py-1.5 text-[13px] text-ab-bark-700"
-              }
-              value={
-                zhCatalog.some((x) => x.id === prefs.verseTextZhTranslationId)
-                  ? prefs.verseTextZhTranslationId
-                  : zhCatalog[0]!.id
-              }
-              onChange={(e) =>
-                {
-                  const nextId = e.target.value;
-                  persist({
-                    ...prefs,
-                    verseTextZhTranslationId: nextId,
-                  });
-                  syncReadPrimaryTranslation(nextId, "zh-CN");
-                }
-              }
-            >
-              {zhCatalog.map((tr) => (
-                <option key={tr.id} value={tr.id}>
-                  {locale === "zh-CN" ? tr.labelZh : tr.labelEn}
-                </option>
-              ))}
-            </select>
+                  : "w-[min(100%,18rem)] rounded-md border border-neutral-200/90 bg-white px-2 py-1.5 text-[13px] text-ab-bark-700")}
           </label>
           <label className="flex flex-col gap-1">
             <span>{t("nature.homeVerse.enTranslation")}</span>
-            <select
-              className={
-                isDock
+            {translationSelect("en", isDock
                   ? "w-[min(100%,18rem)] rounded-lg border border-white/20 bg-black/30 px-2 py-1.5 text-[12px] text-white/90"
-                  : "w-[min(100%,18rem)] rounded-md border border-neutral-200/90 bg-white px-2 py-1.5 text-[13px] text-ab-bark-700"
-              }
-              value={
-                enCatalog.some((x) => x.id === prefs.verseTextEnTranslationId)
-                  ? prefs.verseTextEnTranslationId
-                  : enCatalog[0]!.id
-              }
-              onChange={(e) =>
-                {
-                  const nextId = e.target.value;
-                  persist({
-                    ...prefs,
-                    verseTextEnTranslationId: nextId,
-                  });
-                  syncReadPrimaryTranslation(nextId, "en");
-                }
-              }
-            >
-              {enCatalog.map((tr) => (
-                <option key={tr.id} value={tr.id}>
-                  {locale === "zh-CN" ? tr.labelZh : tr.labelEn}
-                </option>
-              ))}
-            </select>
+                  : "w-[min(100%,18rem)] rounded-md border border-neutral-200/90 bg-white px-2 py-1.5 text-[13px] text-ab-bark-700")}
           </label>
         </fieldset>
       ) : null}
@@ -366,42 +398,13 @@ export function HomePrayerVerseDockSettings({
               <span className="shrink-0 text-[13px] leading-snug text-white/90 sm:text-[14px]">
                 {t("pages.goldenVerses.fontRowLabel")}
               </span>
-              <select
-                className="min-h-[44px] min-w-0 max-w-[58%] flex-1 cursor-pointer appearance-none truncate rounded-md border border-white/15 bg-black/35 py-2 pl-2 pr-7 text-right text-[13px] font-normal leading-snug text-sky-200 outline-none ring-0 sm:text-[14px]"
-                value={prefs.goldenVerseFontFamily}
-                onChange={(e) => {
-                  const p = readHomePrayerVersePrefs();
-                  persist(
-                    { ...p, goldenVerseFontFamily: normalizeGoldenVerseFontFamily(e.target.value) },
-                    { reloadFeed: false },
-                  );
-                }}
-              >
-                <option value="sans">{t("pages.goldenVerses.fontSans")}</option>
-                <option value="serif">{t("pages.goldenVerses.fontSerif")}</option>
-              </select>
+              {goldenFontSelect("min-h-[44px] min-w-0 max-w-[58%] flex-1 cursor-pointer appearance-none truncate rounded-md border border-white/15 bg-black/35 py-2 pl-2 pr-7 text-right text-[13px] font-normal leading-snug text-sky-200 outline-none ring-0 sm:text-[14px]")}
             </label>
             <label className="flex min-h-[44px] items-center justify-between gap-2 px-2.5 sm:px-3">
               <span className="shrink-0 text-[13px] leading-snug text-white/90 sm:text-[14px]">
                 {t("pages.goldenVerses.effectRowLabel")}
               </span>
-              <select
-                className="min-h-[44px] min-w-0 max-w-[58%] flex-1 cursor-pointer appearance-none truncate rounded-md border border-white/15 bg-black/35 py-2 pl-2 pr-7 text-right text-[13px] font-normal leading-snug text-sky-200 outline-none ring-0 sm:text-[14px]"
-                value={prefs.goldenVerseTextEffect}
-                onChange={(e) => {
-                  const p = readHomePrayerVersePrefs();
-                  persist(
-                    { ...p, goldenVerseTextEffect: normalizeGoldenVerseTextEffect(e.target.value) },
-                    { reloadFeed: false },
-                  );
-                }}
-              >
-                <option value="engraved">{t("pages.goldenVerses.effectEngraved")}</option>
-                <option value="insetCarved">{t("pages.goldenVerses.effectInsetCarved")}</option>
-                <option value="flat">{t("pages.goldenVerses.effectFlat")}</option>
-                <option value="letterpress">{t("pages.goldenVerses.effectLetterpress")}</option>
-                <option value="softBloom">{t("pages.goldenVerses.effectSoftBloom")}</option>
-              </select>
+              {goldenEffectSelect("min-h-[44px] min-w-0 max-w-[58%] flex-1 cursor-pointer appearance-none truncate rounded-md border border-white/15 bg-black/35 py-2 pl-2 pr-7 text-right text-[13px] font-normal leading-snug text-sky-200 outline-none ring-0 sm:text-[14px]")}
             </label>
           </div>
           <p className="text-[11px] leading-snug text-white/45">{t("pages.goldenVerses.effectLegend")}</p>
@@ -411,24 +414,7 @@ export function HomePrayerVerseDockSettings({
                 {t("nature.homeVerse.sizeOnHome")}
               </p>
               <div className="flex items-center justify-center gap-2 rounded-lg border border-white/12 bg-black/30 px-2 py-2">
-                <button
-                  type="button"
-                  disabled={natureVerseTextScale.atMin}
-                  aria-label={t("nature.textScaleSmallerAria")}
-                  className="touch-manipulation inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-white/18 bg-white/[0.06] text-white/90 transition hover:bg-white/12 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35"
-                  onClick={natureVerseTextScale.onSmaller}
-                >
-                  <IconTextScaleSmallerDock className="h-[1.25rem] w-[1.25rem] opacity-90" />
-                </button>
-                <button
-                  type="button"
-                  disabled={natureVerseTextScale.atMax}
-                  aria-label={t("nature.textScaleLargerAria")}
-                  className="touch-manipulation inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-white/18 bg-white/[0.06] text-white/90 transition hover:bg-white/12 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35"
-                  onClick={natureVerseTextScale.onLarger}
-                >
-                  <IconTextScaleLargerDock className="h-[1.25rem] w-[1.25rem] opacity-90" />
-                </button>
+                {textScaleButtons("touch-manipulation inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-white/18 bg-white/[0.06] text-white/90 transition hover:bg-white/12 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35", "h-[1.25rem] w-[1.25rem] opacity-90")}
               </div>
             </div>
           ) : null}
@@ -468,24 +454,7 @@ export function HomePrayerVerseDockSettings({
             {t("nature.homeVerse.sizeOnHome")}
           </p>
           <div className="mx-4 flex items-center justify-center gap-2 overflow-hidden rounded-[10px] bg-zinc-800 px-2 py-2">
-            <button
-              type="button"
-              disabled={natureVerseTextScale.atMin}
-              aria-label={t("nature.textScaleSmallerAria")}
-              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-zinc-600 bg-zinc-700 text-canvas transition hover:bg-zinc-600 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35"
-              onClick={natureVerseTextScale.onSmaller}
-            >
-              <IconTextScaleSmallerDock className="h-[1.3rem] w-[1.3rem] opacity-90" />
-            </button>
-            <button
-              type="button"
-              disabled={natureVerseTextScale.atMax}
-              aria-label={t("nature.textScaleLargerAria")}
-              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-zinc-600 bg-zinc-700 text-canvas transition hover:bg-zinc-600 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35"
-              onClick={natureVerseTextScale.onLarger}
-            >
-              <IconTextScaleLargerDock className="h-[1.3rem] w-[1.3rem] opacity-90" />
-            </button>
+            {textScaleButtons("inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-zinc-600 bg-zinc-700 text-canvas transition hover:bg-zinc-600 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35", "h-[1.3rem] w-[1.3rem] opacity-90")}
           </div>
         </>
       ) : null}
@@ -518,20 +487,7 @@ export function HomePrayerVerseDockSettings({
               >
                 {t("pages.goldenVerses.fontRowLabel")}
               </span>
-              <select
-                className={pageSelectClass}
-                value={prefs.goldenVerseFontFamily}
-                onChange={(e) => {
-                  const p = readHomePrayerVersePrefs();
-                  persist(
-                    { ...p, goldenVerseFontFamily: normalizeGoldenVerseFontFamily(e.target.value) },
-                    { reloadFeed: false },
-                  );
-                }}
-              >
-                <option value="sans">{t("pages.goldenVerses.fontSans")}</option>
-                <option value="serif">{t("pages.goldenVerses.fontSerif")}</option>
-              </select>
+              {goldenFontSelect(pageSelectClass)}
             </label>
             <label
               className={
@@ -549,23 +505,7 @@ export function HomePrayerVerseDockSettings({
               >
                 {t("pages.goldenVerses.effectRowLabel")}
               </span>
-              <select
-                className={pageSelectClass}
-                value={prefs.goldenVerseTextEffect}
-                onChange={(e) => {
-                  const p = readHomePrayerVersePrefs();
-                  persist(
-                    { ...p, goldenVerseTextEffect: normalizeGoldenVerseTextEffect(e.target.value) },
-                    { reloadFeed: false },
-                  );
-                }}
-              >
-                <option value="engraved">{t("pages.goldenVerses.effectEngraved")}</option>
-                <option value="insetCarved">{t("pages.goldenVerses.effectInsetCarved")}</option>
-                <option value="flat">{t("pages.goldenVerses.effectFlat")}</option>
-                <option value="letterpress">{t("pages.goldenVerses.effectLetterpress")}</option>
-                <option value="softBloom">{t("pages.goldenVerses.effectSoftBloom")}</option>
-              </select>
+              {goldenEffectSelect(pageSelectClass)}
             </label>
           </div>
           <p
@@ -583,24 +523,7 @@ export function HomePrayerVerseDockSettings({
                 {t("nature.homeVerse.sizeOnHome")}
               </p>
               <div className="mx-4 mt-1.5 flex items-center justify-center gap-2 overflow-hidden rounded-[10px] bg-zinc-800 px-2 py-2">
-                <button
-                  type="button"
-                  disabled={natureVerseTextScale.atMin}
-                  aria-label={t("nature.textScaleSmallerAria")}
-                  className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-zinc-600 bg-zinc-700 text-canvas transition hover:bg-zinc-600 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35"
-                  onClick={natureVerseTextScale.onSmaller}
-                >
-                  <IconTextScaleSmallerDock className="h-[1.3rem] w-[1.3rem] opacity-90" />
-                </button>
-                <button
-                  type="button"
-                  disabled={natureVerseTextScale.atMax}
-                  aria-label={t("nature.textScaleLargerAria")}
-                  className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-zinc-600 bg-zinc-700 text-canvas transition hover:bg-zinc-600 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35"
-                  onClick={natureVerseTextScale.onLarger}
-                >
-                  <IconTextScaleLargerDock className="h-[1.3rem] w-[1.3rem] opacity-90" />
-                </button>
+                {textScaleButtons("inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-zinc-600 bg-zinc-700 text-canvas transition hover:bg-zinc-600 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35", "h-[1.3rem] w-[1.3rem] opacity-90")}
               </div>
             </>
           ) : null}
@@ -651,30 +574,7 @@ export function HomePrayerVerseDockSettings({
               >
                 {t("nature.homeVerse.zhTranslation")}
               </span>
-              <select
-                className={pageSelectClass}
-                value={
-                  zhCatalog.some((x) => x.id === prefs.verseTextZhTranslationId)
-                    ? prefs.verseTextZhTranslationId
-                    : zhCatalog[0]!.id
-                }
-                onChange={(e) =>
-                  {
-                    const nextId = e.target.value;
-                    persist({
-                      ...prefs,
-                      verseTextZhTranslationId: nextId,
-                    });
-                    syncReadPrimaryTranslation(nextId, "zh-CN");
-                  }
-                }
-              >
-                {zhCatalog.map((tr) => (
-                  <option key={tr.id} value={tr.id}>
-                    {locale === "zh-CN" ? tr.labelZh : tr.labelEn}
-                  </option>
-                ))}
-              </select>
+              {translationSelect("zh", pageSelectClass)}
             </label>
             <label className="flex min-h-[44px] items-center justify-between gap-3 px-4">
               <span
@@ -686,30 +586,7 @@ export function HomePrayerVerseDockSettings({
               >
                 {t("nature.homeVerse.enTranslation")}
               </span>
-              <select
-                className={pageSelectClass}
-                value={
-                  enCatalog.some((x) => x.id === prefs.verseTextEnTranslationId)
-                    ? prefs.verseTextEnTranslationId
-                    : enCatalog[0]!.id
-                }
-                onChange={(e) =>
-                  {
-                    const nextId = e.target.value;
-                    persist({
-                      ...prefs,
-                      verseTextEnTranslationId: nextId,
-                    });
-                    syncReadPrimaryTranslation(nextId, "en");
-                  }
-                }
-              >
-                {enCatalog.map((tr) => (
-                  <option key={tr.id} value={tr.id}>
-                    {locale === "zh-CN" ? tr.labelZh : tr.labelEn}
-                  </option>
-                ))}
-              </select>
+              {translationSelect("en", pageSelectClass)}
             </label>
           </div>
         </div>

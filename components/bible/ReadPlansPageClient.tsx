@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useSyncExternalStore } from "react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { ReadPlanDetailHeading } from "@/components/bible/ReadPlanDetailHeading";
 import { formatReadingPlanRange, readingPlanChapterHref } from "@/lib/bible/reading-plans/format-reading-range";
 import { stripReadingPlanHtml } from "@/lib/bible/reading-plans/strip-html-description";
 import { partitionReadingPlanCatalog } from "@/lib/bible/reading-plans/featured-reading-plans";
@@ -217,41 +218,13 @@ export function ReadPlanDetailClient({ bundle }: DetailProps) {
   const title = trPlanField(t, bundle.planId, "title") || bundle.name;
   const subtitle = trPlanField(t, bundle.planId, "subtitle");
   const blurb = trPlanField(t, bundle.planId, "blurb");
-  const subLang = locale === "en" ? "zh-CN" : "en";
   const strippedDesc = bundle.description ? stripReadingPlanHtml(bundle.description) : "";
   const todayIndex =
     prefs.planId === bundle.planId ? resolveReadingPlanDayIndex(prefs, bundle.days.length) : null;
 
   return (
     <div className="read-plans-root mx-auto w-full max-w-lg px-3 pb-12 pt-6 sm:px-4 sm:pt-8">
-      <p className="mb-4 text-[11px] font-medium tracking-[0.12em] text-amber-900/55 dark:text-stone-400">
-        <Link
-          href="/read/plans"
-          className="text-amber-900/72 underline decoration-amber-800/25 underline-offset-[0.2em] hover:text-amber-950 dark:text-stone-400 dark:hover:text-stone-200"
-        >
-          {t("pages.read.planDetailBackPlans")}
-        </Link>
-        <span className="mx-2 text-amber-800/35 dark:text-stone-600">·</span>
-        <Link
-          href="/read"
-          className="text-amber-900/72 underline decoration-amber-800/25 underline-offset-[0.2em] hover:text-amber-950 dark:text-stone-400 dark:hover:text-stone-200"
-        >
-          {t("pages.read.catalogBack")}
-        </Link>
-      </p>
-
-      <header className="border-b border-amber-900/10 pb-5 dark:border-stone-600/25">
-        <h1 className="ab-page-title">
-          {title}
-        </h1>
-        {subtitle ? (
-          <p className="mt-1.5 text-pretty text-[0.9rem] text-amber-800/72 dark:text-stone-400" lang={subLang}>
-            {subtitle}
-          </p>
-        ) : null}
-        {blurb ? (
-          <p className="mt-4 text-pretty text-[0.875rem] leading-relaxed text-amber-900/80 dark:text-stone-300">{blurb}</p>
-        ) : null}
+      <ReadPlanDetailHeading title={title} subtitle={subtitle} blurb={blurb}>
         {strippedDesc ? (
           <p className="mt-3 text-pretty text-[11px] leading-relaxed text-amber-800/55 dark:text-stone-400" lang="en">
             {strippedDesc}
@@ -259,7 +232,7 @@ export function ReadPlanDetailClient({ bundle }: DetailProps) {
         ) : null}
         <p className="mt-3 text-[11px] leading-relaxed text-amber-800/55 dark:text-stone-400">{t("pages.read.planDetailHint")}</p>
         <ReadPlanActivateControl planId={bundle.planId} dayCount={bundle.days.length} />
-      </header>
+      </ReadPlanDetailHeading>
 
       <ol className="mt-6 flex list-none flex-col gap-5 sm:mt-8 sm:gap-6">
         {bundle.days.map((day) => {

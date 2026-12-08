@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
+import { studioDiskSaveDenied, uploadExtFromName } from "@/lib/http/studio-upload";
 import { isStudioDiskSaveAllowed } from "@/lib/studio-disk-save";
 import {
   shouldSkipTranscode,
@@ -25,13 +26,6 @@ const ALLOWED_EXT = new Set([
   ".webm",
   ".flac",
 ]);
-
-function extFromName(name: string): string {
-  const n = name.toLowerCase();
-  const i = n.lastIndexOf(".");
-  if (i < 0) return "";
-  return n.slice(i);
-}
 
 function extFromMime(contentType: string): string {
   const ct = contentType.trim().toLowerCase();
@@ -107,15 +101,8 @@ async function probeDurationSec(audioPath: string): Promise<number | null> {
  * 码率：`MUSIC_UPLOAD_BITRATE_K`（默认 96，范围建议 32–192）。
  */
 export async function POST(req: Request) {
-  if (!isStudioDiskSaveAllowed(req)) {
-    return NextResponse.json(
-      {
-        error:
-          "未允许写磁盘：开发环境默认可写；生产请设置 STUDIO_ALLOW_DISK_SAVE=1、STUDIO_WRITE_SECRET，并携带 Authorization: Bearer …",
-      },
-      { status: 403 },
-    );
-  }
+  const denied = studioDiskSaveDenied(req);
+  if (denied) return denied;
 
   let origName = "audio";
   let buf: Buffer | null = null;
@@ -170,15 +157,15 @@ export async function POST(req: Request) {
       req.headers.get("x-file-name")?.trim() ||
       req.headers.get("x-filename")?.trim() ||
       "audio";
-    const hintedExt = extFromName(hintedName) || extFromMime(ct);
-    origName = hintedExt ? `${hintedName}${extFromName(hintedName) ? "" : hintedExt}` : hintedName;
+    const hintedExt = uploadExtFromName(hintedName) || extFromMime(ct);
+    origName = hintedExt ? `${hintedName}${uploadExtFromName(hintedName) ? "" : hintedExt}` : hintedName;
   }
 
   if (!buf) {
     return NextResponse.json({ error: "缺少 file 字段。" }, { status: 400 });
   }
 
-  const ext = extFromName(origName);
+  const ext = uploadExtFromName(origName);
   if (!ALLOWED_EXT.has(ext)) {
     return NextResponse.json(
       {

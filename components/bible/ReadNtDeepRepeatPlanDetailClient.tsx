@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { ReadPlanDetailHeading } from "@/components/bible/ReadPlanDetailHeading";
 import { ReadPlanActivateControl } from "@/components/bible/ReadPlanActivateControl";
 import { formatReadingPlanRange, readingPlanChapterHref } from "@/lib/bible/reading-plans/format-reading-range";
 import {
@@ -61,7 +62,6 @@ export function ReadNtDeepRepeatPlanDetailClient() {
   const title = t(planFieldKey("title"));
   const subtitle = t(planFieldKey("subtitle"));
   const blurb = t(planFieldKey("blurb"));
-  const subLang = locale === "en" ? "zh-CN" : "en";
   const ntSegment = currentNtDeepRepeatSegment(progress);
   const stageCount = NT_DEEP_REPEAT_CURRICULUM.length;
   const segmentTotal = resolveNtDeepRepeatSegmentDayTarget(progress);
@@ -72,34 +72,7 @@ export function ReadNtDeepRepeatPlanDetailClient() {
 
   return (
     <div className="read-plans-root mx-auto w-full max-w-lg px-3 pb-12 pt-6 sm:px-4 sm:pt-8">
-      <p className="mb-4 text-[11px] font-medium tracking-[0.12em] text-amber-900/55 dark:text-stone-400">
-        <Link
-          href="/read/plans"
-          className="text-amber-900/72 underline decoration-amber-800/25 underline-offset-[0.2em] hover:text-amber-950 dark:text-stone-400 dark:hover:text-stone-200"
-        >
-          {t("pages.read.planDetailBackPlans")}
-        </Link>
-        <span className="mx-2 text-amber-800/35 dark:text-stone-600">·</span>
-        <Link
-          href="/read"
-          className="text-amber-900/72 underline decoration-amber-800/25 underline-offset-[0.2em] hover:text-amber-950 dark:text-stone-400 dark:hover:text-stone-200"
-        >
-          {t("pages.read.catalogBack")}
-        </Link>
-      </p>
-
-      <header className="border-b border-amber-900/10 pb-5 dark:border-stone-600/25">
-        <h1 className="ab-page-title">
-          {title}
-        </h1>
-        {subtitle ? (
-          <p className="mt-1.5 text-pretty text-[0.9rem] text-amber-800/72 dark:text-stone-400" lang={subLang}>
-            {subtitle}
-          </p>
-        ) : null}
-        {blurb ? (
-          <p className="mt-4 text-pretty text-[0.875rem] leading-relaxed text-amber-900/80 dark:text-stone-300">{blurb}</p>
-        ) : null}
+      <ReadPlanDetailHeading title={title} subtitle={subtitle} blurb={blurb}>
         <ReadPlanActivateControl planId={NT_DEEP_REPEAT_PLAN_ID} dayCount={NT_DEEP_REPEAT_PLAN_DAY_COUNT} />
         <p className="mt-3 text-pretty text-[11px] leading-relaxed text-amber-800/55 dark:text-stone-400">
           {t("pages.read.ntDeepRepeatStartNote")}{" "}
@@ -113,7 +86,7 @@ export function ReadNtDeepRepeatPlanDetailClient() {
             {t("pages.read.ntDeepRepeatWhyArticleLink")} →
           </Link>
         </p>
-      </header>
+      </ReadPlanDetailHeading>
 
       <section
         className="mt-6 rounded-xl border border-amber-900/10 bg-amber-50/35 px-4 py-4 dark:border-stone-600/25 dark:bg-stone-900/30"

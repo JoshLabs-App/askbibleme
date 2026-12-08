@@ -25,10 +25,30 @@ import { parseReadChapterPathname } from "@/lib/read/resolve-chapter-page-script
 export type ReadWideQuickPanel = "search" | "favorites" | null;
 export type ReadWideRightPanel = "companion" | "xref" | "search" | "favorites" | null;
 
+/** 左目录栏 ≥1280 才并排，窄一些时作浮层抽屉 */
 const WIDE_INLINE_SIDEBAR_MIN_PX = 1280;
 const WIDE_DUAL_SIDEBAR_MIN_PX = 1440;
 const LEFT_SIDEBAR_WIDTH_PX = 280;
-const RIGHT_SIDEBAR_WIDTH_PX = 400;
+/** 右侧伴读栏在整个宽屏区间（≥1024，含 iPad 横竖屏）都与经文并排常驻；宽度随屏幕在 320–400 之间，与 CSS 同算法 */
+function rightSidebarWidthPx(viewportWidth: number): number {
+  return Math.round(Math.min(400, Math.max(320, viewportWidth * 0.34)));
+}
+/** 伴读栏默认打开；用户手动关掉后记住，下次不再自动打开 */
+const COMPANION_PINNED_KEY = "askbible.read.wide.companionPinned";
+function readCompanionPinned(): boolean {
+  try {
+    return window.localStorage.getItem(COMPANION_PINNED_KEY) !== "0";
+  } catch {
+    return true;
+  }
+}
+function writeCompanionPinned(pinned: boolean): void {
+  try {
+    window.localStorage.setItem(COMPANION_PINNED_KEY, pinned ? "1" : "0");
+  } catch {
+    /* 隐私模式等写不进就算了 */
+  }
+}
 
 type ReadWideQuickPanelsContextValue = {
   isWideScreen: boolean;
@@ -111,8 +131,10 @@ export function ReadWideQuickPanelsProvider({ children }: { children: ReactNode 
   const [xrefVerse, setXrefVerse] = useState<number | null>(null);
   const [chapterScrolled, setChapterScrolled] = useState(false);
 
+  /** 左栏是浮层（<1280）或屏幕够宽（≥1440）时，两侧可同时开；1280–1439 两栏并排会把经文挤太窄 */
   const canKeepDualSidebars = () =>
-    typeof window !== "undefined" && window.innerWidth >= WIDE_DUAL_SIDEBAR_MIN_PX;
+    typeof window !== "undefined" &&
+    (window.innerWidth >= WIDE_DUAL_SIDEBAR_MIN_PX || window.innerWidth < WIDE_INLINE_SIDEBAR_MIN_PX);
 
   const setLeftCatalogOpen = useCallback((open: boolean) => {
     setLeftCatalogOpenState(open);
@@ -143,6 +165,7 @@ export function ReadWideQuickPanelsProvider({ children }: { children: ReactNode 
 
   const openCompanionModule = useCallback((mod: CompanionModuleKey) => {
     writeCompanionModulesPrefs({ [mod]: true });
+    writeCompanionPinned(true);
     setRightPanel("companion");
     setXrefVerse(null);
     if (!canKeepDualSidebars()) {
@@ -152,7 +175,11 @@ export function ReadWideQuickPanelsProvider({ children }: { children: ReactNode 
 
   const toggleStudyInspector = useCallback(() => {
     setRightPanel((prev) => {
-      if (prev === "companion" || prev === "xref") return null;
+      if (prev === "companion" || prev === "xref") {
+        writeCompanionPinned(false);
+        return null;
+      }
+      writeCompanionPinned(true);
       if (!canKeepDualSidebars()) {
         setLeftCatalogOpenState(false);
       }
@@ -170,7 +197,10 @@ export function ReadWideQuickPanelsProvider({ children }: { children: ReactNode 
   }, []);
 
   const closeRightPanel = useCallback(() => {
-    setRightPanel(null);
+    setRightPanel((prev) => {
+      if (prev === "companion" || prev === "xref") writeCompanionPinned(false);
+      return null;
+    });
     setXrefVerse(null);
   }, []);
 
@@ -211,10 +241,10 @@ export function ReadWideQuickPanelsProvider({ children }: { children: ReactNode 
     setPanel(null);
     setChapterScrolled(false);
     setXrefVerse(null);
-    setRightPanel((prev) => (prev === "xref" ? null : prev));
+    // 换章：串珠回到本章伴读；伴读栏常驻（用户没关过）就保持打开
+    setRightPanel((prev) => (prev === "xref" ? (readCompanionPinned() ? "companion" : null) : prev));
     if (typeof window !== "undefined" && window.innerWidth < WIDE_INLINE_SIDEBAR_MIN_PX) {
       setLeftCatalogOpenState(false);
-      setRightPanel(null);
     }
   }, [pathname]);
 
@@ -225,7 +255,10 @@ export function ReadWideQuickPanelsProvider({ children }: { children: ReactNode 
       setRightPanel(null);
       setXrefVerse(null);
       setChapterScrolled(false);
+      return;
     }
+    // 进入宽屏读经（含 iPad 转到横屏）：伴读栏默认与经文并排打开
+    if (readCompanionPinned()) setRightPanel((prev) => prev ?? "companion");
   }, [isWideChapter]);
 
   useLayoutEffect(() => {
@@ -247,7 +280,7 @@ export function ReadWideQuickPanelsProvider({ children }: { children: ReactNode 
       );
       root.style.setProperty(
         "--read-wide-right-inset",
-        inline && rightPanel !== null ? `${RIGHT_SIDEBAR_WIDTH_PX}px` : "0px",
+        rightPanel !== null ? `${rightSidebarWidthPx(window.innerWidth)}px` : "0px",
       );
     };
 

@@ -3,7 +3,8 @@
 import { useSyncExternalStore } from "react";
 import { isMobileModelActive, subscribeMobileModelChange } from "@/lib/shell/app-shell-portal-root";
 
-/** 读经章宽屏阅读器壳：>= 1024px 且非 1:1 手机模型、非外部嵌入宿主、非原生移动壳 */
+/** 读经章宽屏阅读器壳：>= 1024px 且非 1:1 手机模型、非外部嵌入宿主。
+ * 原生壳只有 iPad 能到 1024px（手机横屏最宽约 956），所以原生壳不再排除：iPad App 同样用宽屏对照版面。 */
 const READ_CHAPTER_SPREAD_MEDIA = "(min-width: 1024px)";
 
 function subscribe(onStoreChange: () => void): () => void {
@@ -18,7 +19,7 @@ function subscribe(onStoreChange: () => void): () => void {
     obs = new MutationObserver(onChange);
     obs.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-embed-host", "data-native-shell"],
+      attributeFilter: ["data-embed-host"],
     });
   }
   return () => {
@@ -34,7 +35,6 @@ function getSnapshot(): boolean {
   if (isMobileModelActive()) return false;
   const root = document.documentElement;
   if (root.getAttribute("data-embed-host") === "1") return false;
-  if (root.getAttribute("data-native-shell") === "1") return false;
   return window.matchMedia(READ_CHAPTER_SPREAD_MEDIA).matches;
 }
 

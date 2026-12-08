@@ -196,8 +196,9 @@ html.dark .read-wide-sidebar {
   border-right: 1px solid var(--ab-hairline);
 }
 
+/* 右侧伴读栏：整个宽屏区间（≥1024，含 iPad 横竖屏）都与经文并排，宽度与 ReadWideQuickPanels 的 rightSidebarWidthPx 同算法 */
 .read-wide-sidebar--right {
-  width: 400px;
+  width: clamp(320px, 34vw, 400px);
   border-left: 1px solid var(--ab-hairline);
 }
 
@@ -233,9 +234,24 @@ html.dark .read-wide-sidebar {
     width: min(296px, 82vw);
   }
 
-  .read-wide-sidebar--right {
-    right: 0;
-    width: min(400px, 88vw);
+  /* 右侧伴读栏不做浮层：回到并排常驻，不盖经文、不加遮罩 */
+  .read-wide-sidebar-backdrop--right {
+    display: none;
+  }
+
+  .read-wide-sidebar.read-wide-sidebar--right {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    z-index: auto;
+    background-color: color-mix(in srgb, var(--ab-bg-site) 58%, transparent);
+    background-image: none;
+    box-shadow: none;
+  }
+
+  html.dark .read-wide-sidebar.read-wide-sidebar--right {
+    background-color: color-mix(in srgb, var(--ab-surface) 82%, transparent);
+    box-shadow: none;
   }
 }
 

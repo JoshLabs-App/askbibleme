@@ -76,7 +76,7 @@ export function ReadWideInspectorSidebar({
   return (
     <>
       <div
-        className="read-wide-sidebar-backdrop"
+        className="read-wide-sidebar-backdrop read-wide-sidebar-backdrop--right"
         aria-hidden="true"
         onClick={closeRightPanel}
       />

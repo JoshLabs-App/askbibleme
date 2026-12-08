@@ -62,6 +62,7 @@ export function ReadWideSidebarResizer({ label }: { label: string }) {
   return (
     <div
       className="read-wide-sidebar-resizer"
+      data-shell-swipe-nav-exclude
       role="separator"
       aria-orientation="vertical"
       aria-label={label}

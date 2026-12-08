@@ -9,6 +9,8 @@ import { WEB_APP_HOME_PATH } from "@/lib/web-app-home-path";
 const ROUTE_SWIPE_ORDER = [WEB_APP_HOME_PATH, "/panorama", "/read", "/explore"] as const;
 
 const SWIPE_MIN_DX = 56;
+/** 宽屏（iPad 横竖屏、电脑）不做左右滑切页：读经页拖伴读栏、选字、横向拉动常被误判成切到地图（JOSHUA 2026-12-08） */
+const SWIPE_NAV_MAX_VIEWPORT_PX = 1023;
 
 export function routeSwipeIndex(pathname: string): number | null {
   const p = pathname || "";
@@ -77,6 +79,7 @@ export function AppShellScrollArea({ children }: Props) {
       const startedInExcluded = startedInExcludedRef.current;
       startedInExcludedRef.current = false;
       if (!s || e.changedTouches.length !== 1) return;
+      if (window.innerWidth > SWIPE_NAV_MAX_VIEWPORT_PX) return;
 
       if (startedInExcluded || isSwipeNavExcluded(e.target, scrollRef.current)) return;
 

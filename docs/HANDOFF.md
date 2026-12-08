@@ -9,6 +9,7 @@
 
 - **2026-12-08 iPad 宽屏读经 + 伴读对照（O-64 方案 A）**：宽屏读经器（`ReadWide*`）在原生壳里也启用（只有 iPad 能到 1024px）；右侧伴读栏在 ≥1024 全程与经文并排常驻（宽 320–400 随屏），默认打开，用户点关闭后记在 `localStorage askbible.read.wide.companionPinned=0`；左目录栏仍 ≥1280 才并排。点经文串珠时右栏切到该节串珠，换章回到本章伴读。iPad App 支持横竖四向（`OrientationGate`）。待 JOSHUA 在 iPad 真机看效果。
 - **2026-12-08 宽屏伴读栏内就地展开**：右栏里点「展开本章完整讲义」（查到）或听到讲道，内容直接在右栏内展开（`ReadChapterCompanionModules` 的 `sheetInline`，同一份弹层组件，`mode="sidebar"` 时不走 portal），顶部「返回伴读」回列表；看到·地图仍用大浮层。手机 / 非宽屏不变。
+- **2026-12-08 宽屏关掉左右滑切页**：`AppShellScrollArea` 的「首页→地图→读经→探索」滑动切页只在视口 ≤1023 生效（iPad / 电脑在读经页横拉曾误跳地图）；伴读拖动条也标了 `data-shell-swipe-nav-exclude`。
 - **2026-12-08 伴读独立栏可拖宽 + 内容全展开（D-327，取代上午的自动拉宽）**：`ReadWideSidebarResizer` 拖左边线改宽（写 `--read-wide-right-width`，松手存 `localStorage askbible.read.wide.companionWidth`，双击恢复默认，键盘左右键 ±24），夹在 `rightSidebarWidthPx(vw, userWidth)`；`ReadChapterCompanionModules` 在 `mode="sidebar"` 时 `fullView` 全部展开（`CompanionEditionCard fullyExpanded`）。
 
 - **2026-12-07 四专辑纯净曲库（安静 / 下午茶 / 专注 / 睡眠，共 112 首）与取消单首重复已上线**：将「专注工作」全端改名为 **「专注」**（`Focus`）并恢复「专注」「睡眠」两张专辑上架（专辑条顺序：`安静 71 首`、`下午茶 8 首`、`专注 8 首`、`睡眠 25 首`）；移除旧 `Deep Calls to Deep` 与旧脑波噪音曲，仅保留首批 96 首旗舰 `Lyria 3.5` `320kbps` 新曲及原有安静/下午茶曲目；全端（Web / iOS / Android）四个专辑默认统一采用不重复洗牌袋连播（`all`），取消原「专注 / 睡眠」默认单首重复（`one`）。

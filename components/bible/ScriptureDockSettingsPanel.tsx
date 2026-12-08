@@ -98,7 +98,7 @@ export function ScriptureDockSettingsButton() {
       <button
         type="button"
         data-dock-settings-toggle
-        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--ab-ink)] outline-none transition active:scale-95 focus-visible:ring-2 focus-visible:ring-amber-700/50"
+        className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--ab-ink)] outline-none transition active:scale-95 focus-visible:ring-2 focus-visible:ring-amber-700/50"
         aria-label="播放设置"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}

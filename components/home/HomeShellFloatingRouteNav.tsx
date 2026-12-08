@@ -396,12 +396,12 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
   const outer =
     placement === "fixedShell"
       ? [
-          "home-bottom-nav pointer-events-none fixed inset-x-0 bottom-0 z-30 flex flex-col items-center justify-end gap-2 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] pt-0",
+          "home-bottom-nav pointer-events-none fixed inset-x-0 bottom-0 z-30 flex flex-col items-center justify-end gap-1.5 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] pt-0",
           hideBottomBarForWideChapter ? "home-bottom-nav--wide-reader" : "",
         ]
           .filter(Boolean)
           .join(" ")
-      : "pointer-events-none absolute inset-x-0 bottom-0 z-[18] flex flex-col items-center justify-end gap-2 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] pt-0";
+      : "pointer-events-none absolute inset-x-0 bottom-0 z-[18] flex flex-col items-center justify-end gap-1.5 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] pt-0";
 
   const itemLabel = (item: NavItemDef) =>
     locale === "en" ? item.enLabel : item.zhLabel;

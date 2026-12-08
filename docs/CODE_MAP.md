@@ -18,32 +18,32 @@
 | **唯一纯静态内核 & 边缘薄 SEO（D-50）** | 静态内核：`kernel/src/App.tsx` · `kernel/src/routes/*` · `kernel/src/shims/*`<br>单色图标：`components/shell/sf-vector-glyphs.tsx` | 边缘托管：`workers/askbible-edge/src/index.js`<br>静态载荷：`scripts/gen-kernel-static-api.ts`<br>热更清单：`tools/build-app-pack.mjs` · `tools/check-contracts.mjs` | `npm run check:contracts`<br>`npm run test:edge` |
 | **双端极薄原生壳 & 离线包热更（D-44 / D-46）** | Android：`apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`<br>iOS：`apps/askbible-ios/AskBible/AskBibleApp.swift` | 离线包构建：`tools/build-web-pack.mjs`<br>多域名选线：`tools/endpoints-sync.mjs`（`data/endpoints.json`）<br>CF 直发：`scripts/deploy-direct.sh` | `npm run check:native`<br>`npm run check:web-pack` |
 
-- **`components/*` 模块分布**：`components/about/`(2) · `components/achievements/`(6) · `components/app-shell/`(10) · `components/auth/`(4) · `components/bible/`(61) · `components/calm/`(1) · `components/content-correction/`(1) · `components/explore/`(26) · `components/feedback/`(1) · `components/figures/`(0) · `components/home/`(12) · `components/i18n/`(1) · `components/install/`(3) · `components/legacy/`(3) · `components/legal/`(1) · `components/media/`(1) · `components/member/`(2) · `components/music/`(18) · `components/nature/`(17) · `components/onboarding/`(1) · `components/panorama/`(3) · `components/pwa/`(1) · `components/relax/`(1) · `components/scripture/`(2) · `components/shell/`(16) · `components/site/`(5) · `components/tvscreen/`(2) · `components/ui/`(2) · `components/verse/`(7)
+- **`components/*` 模块分布**：`components/about/`(2) · `components/achievements/`(6) · `components/app-shell/`(10) · `components/auth/`(4) · `components/bible/`(65) · `components/calm/`(1) · `components/content-correction/`(1) · `components/explore/`(26) · `components/feedback/`(1) · `components/figures/`(0) · `components/home/`(12) · `components/i18n/`(1) · `components/install/`(3) · `components/legacy/`(3) · `components/legal/`(1) · `components/media/`(1) · `components/member/`(2) · `components/music/`(18) · `components/nature/`(17) · `components/onboarding/`(1) · `components/panorama/`(3) · `components/pwa/`(1) · `components/relax/`(1) · `components/scripture/`(2) · `components/shell/`(18) · `components/site/`(5) · `components/tvscreen/`(2) · `components/ui/`(2) · `components/verse/`(7)
 - **`lib/*` 模块分布**：`lib/__tests__/`(1) · `lib/achievements/`(4) · `lib/admin/`(6) · `lib/ai/`(11) · `lib/auth/`(7) · `lib/bible/`(154) · `lib/content-corrections/`(2) · `lib/daily-verse/`(2) · `lib/devotional/`(2) · `lib/dom/`(4) · `lib/endpoints/`(3) · `lib/explore/`(95) · `lib/feedback/`(1) · `lib/figures/`(3) · `lib/generated/`(0) · `lib/golden-verses/`(2) · `lib/home/`(13) · `lib/home-listening/`(3) · `lib/home-prayer-pools/`(16) · `lib/http/`(1) · `lib/i18n/`(9) · `lib/media/`(3) · `lib/member-reading-sync/`(17) · `lib/music/`(16) · `lib/music-companion/`(10) · `lib/nature/`(24) · `lib/onboarding/`(2) · `lib/prayer/`(1) · `lib/pwa/`(5) · `lib/read/`(84) · `lib/relax/`(3) · `lib/scripture/`(7) · `lib/shell/`(15) · `lib/ui/`(2) · `lib/verse/`(3)
 
 ---
 
 ## 2. >800 行源码文件精确行号目录（严禁整读，按 `L<N>` 直达）
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1437 行）
-- `L141` — `object VerseDeepLinkBus`
-- `L143` — `fun deliver`
-- `L151` — `class MainActivity`
-- `L152` — `fun onCreate`
-- `L175` — `fun onStart`
-- `L184` — `fun onNewIntent`
-- `L191` — `fun hostActivity`
-- `L212` — `fun RootScreen`
-- `L448` — `fun loadChapterAudioNow`
-- `L486` — `fun openPlanChapter`
-- `L496` — `fun listenPlanChapter`
-- `L809` — `fun markPlanListened`
-- `L815` — `fun planPlay`
-- `L826` — `fun planRead`
-- `L837` — `fun planTogglePlay`
-- `L842` — `fun planNext`
-- `L845` — `fun planPrev`
-- `L1434` — `fun copyText`
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1457 行）
+- `L142` — `object VerseDeepLinkBus`
+- `L144` — `fun deliver`
+- `L152` — `class MainActivity`
+- `L153` — `fun onCreate`
+- `L176` — `fun onStart`
+- `L185` — `fun onNewIntent`
+- `L192` — `fun hostActivity`
+- `L213` — `fun RootScreen`
+- `L449` — `fun loadChapterAudioNow`
+- `L487` — `fun openPlanChapter`
+- `L497` — `fun listenPlanChapter`
+- `L810` — `fun markPlanListened`
+- `L816` — `fun planPlay`
+- `L827` — `fun planRead`
+- `L838` — `fun planTogglePlay`
+- `L843` — `fun planNext`
+- `L846` — `fun planPrev`
+- `L1454` — `fun copyText`
 
 ### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1402 行）
 - `L78` — `class NativeMediaBridge`
@@ -71,31 +71,31 @@
 - `L931` — `fun userToJson`
 - `L940` — `fun shareImageOrText`
 
-### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1058 行）
+### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1089 行）
 - `L4` — `struct AskBibleApp`
 - `L17` — `struct RootView`
 - `L71` — `func openSupportMail`
 - `L76` — `func applyLocaleChoice`
-- `L190` — `func loadChapterAudioNow`
-- `L239` — `func skipToPrevChapter`
-- `L266` — `func skipToNextChapter`
-- `L307` — `func setSleepTimerAll`
-- `L318` — `func toggleBookmark`
-- `L326` — `func copyVerse`
-- `L332` — `func chapterHighlights`
-- `L341` — `func shareVerse`
-- `L350` — `func openVerseByKey`
-- `L369` — `func showToast`
-- `L380` — `func openToday`
-- `L385` — `func openPlanChapter`
-- `L395` — `func listenPlanChapter`
-- `L440` — `func markPlanListened`
-- `L447` — `func planPlay`
-- `L459` — `func planRead`
-- `L471` — `func planTogglePlay`
-- `L477` — `func planPrev`
-- `L482` — `func planNext`
-- `L487` — `func startPlanFlow`
+- `L192` — `func loadChapterAudioNow`
+- `L241` — `func skipToPrevChapter`
+- `L268` — `func skipToNextChapter`
+- `L309` — `func setSleepTimerAll`
+- `L320` — `func toggleBookmark`
+- `L328` — `func copyVerse`
+- `L334` — `func chapterHighlights`
+- `L343` — `func shareVerse`
+- `L352` — `func openVerseByKey`
+- `L371` — `func showToast`
+- `L382` — `func openToday`
+- `L387` — `func openPlanChapter`
+- `L397` — `func listenPlanChapter`
+- `L442` — `func markPlanListened`
+- `L449` — `func planPlay`
+- `L461` — `func planRead`
+- `L473` — `func planTogglePlay`
+- `L479` — `func planPrev`
+- `L484` — `func planNext`
+- `L489` — `func startPlanFlow`
 
 ### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/DevotionalScreen.kt`（共 933 行）
 - `L75` — `fun zh`
@@ -275,7 +275,7 @@
 | `tools/askbible-mcp-stdio.mjs` | 104 | AskBible.me · Local Stdio MCP Server（供 Claude Desktop / Cursor / Codex / |
 | `tools/book-catalog-parity.mjs` | 102 | 圣经目录三端对拍：书卷号 / id / 中文名 / 章数。 |
 | `tools/build-app-pack.mjs` | 441 | D-47 同源纯静态内核热更包清单生成器与校验门禁（pack-manifest.json） |
-| `tools/build-edge-assets.mjs` | 81 | 组装 Cloudflare Workers Static Assets 发布目录（dist-edge-assets/）： |
+| `tools/build-edge-assets.mjs` | 97 | 组装 Cloudflare Workers Static Assets 发布目录（dist-edge-assets/）： |
 | `tools/build-verse-timings-db.mjs` | 78 | 从真源 `public/verse-timings/`（cuv-v20 / cuv-simp 根级 / web-en）直接生成原生侧 SQLit |
 | `tools/build-web-pack.mjs` | 766 | D-44 同源离线 UI 胶囊生成器（web-pack.json） |
 | `tools/carry-previous-edge-assets.mjs` | 82 | O-44：发布时把线上「上一版」的 assets/ 一并带进 dist-edge-assets/assets/。 |

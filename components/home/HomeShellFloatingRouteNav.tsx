@@ -18,6 +18,7 @@ import { isReadBibleHomeRoute } from "@/lib/read/read-route-chrome";
 import { parseReadChapterPathname } from "@/lib/read/resolve-chapter-page-scripture-play-target";
 import { shouldShowReadScriptureAudioDock } from "@/lib/read/read-scripture-dock-visibility";
 import { useReadChapterPageAudioAvailable } from "@/hooks/useReadChapterPageAudioAvailable";
+import { useReadChapterSpreadLayout } from "@/hooks/useReadChapterSpreadLayout";
 import {
   shellTabMaterialIcon,
   type ShellTabMaterialIconName,
@@ -222,7 +223,10 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
   const readChapterRoute = useMemo(() => parseReadChapterRoute(pathname), [pathname]);
   const isPlanPlay = isReadPlanPlayPath(pathname);
   const readChapterAudioAvailable = useReadChapterPageAudioAvailable();
+  const isWideChapterLayout = useReadChapterSpreadLayout();
   const onChapterPage = parseReadChapterPathname(pathname) !== null;
+  const hideBottomBarForWideChapter =
+    placement === "fixedShell" && isWideChapterLayout && onChapterPage && !isEmbedHost;
   const [readCatalogOpen, setReadCatalogOpen] = useState(false);
   const navItems = buildAllNavItems(shellRoot);
   const onReadTab = navItems.find((item) => item.key === "read")?.match(pathname) ?? false;
@@ -384,7 +388,12 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
 
   const outer =
     placement === "fixedShell"
-      ? "home-bottom-nav pointer-events-none fixed inset-x-0 bottom-0 z-30 flex flex-col items-center justify-end gap-2 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] pt-0"
+      ? [
+          "home-bottom-nav pointer-events-none fixed inset-x-0 bottom-0 z-30 flex flex-col items-center justify-end gap-2 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] pt-0",
+          hideBottomBarForWideChapter ? "home-bottom-nav--wide-reader" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")
       : "pointer-events-none absolute inset-x-0 bottom-0 z-[18] flex flex-col items-center justify-end gap-2 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] pt-0";
 
   const itemLabel = (item: NavItemDef) =>
@@ -518,7 +527,7 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
         <ReadScriptureAudioDockStrip placement={placement} />
       ) : null}
       <ReadChapterActionChrome />
-      {!isEmbedHost ? (
+      {!isEmbedHost && !hideBottomBarForWideChapter ? (
         <nav
           className="home-bottom-nav__bar home-bottom-nav__bar--parchment pointer-events-auto"
           aria-label={t("nav.mainLabel")}

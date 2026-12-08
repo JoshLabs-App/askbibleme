@@ -28,6 +28,7 @@ import { resolveChapterSegmentHeadingText } from "@/lib/bible/chapter-segment-di
 import { toZhTwText } from "@/lib/i18n/zh-tw-text";
 import { useReadChapterSpreadLayout } from "@/hooks/useReadChapterSpreadLayout";
 import { useReadChapterAudioPrefetch } from "@/hooks/useReadChapterAudioPrefetch";
+import { useReadWideShellOptional } from "@/components/bible/ReadWideQuickPanels";
 import { ReadChapterVerseXrefSheet } from "@/components/bible/ReadChapterVerseXrefSheet";
 import type { ScriptureVerseXrefsSerialized } from "@/lib/bible/load-chapter-xrefs";
 import { ReadChapterHighlightModeBar, DEFAULT_VERSE_TEXT_HIGHLIGHT_COLOR } from "@/components/bible/ReadChapterHighlightModeBar";
@@ -53,7 +54,18 @@ export function ReadChapterVersesClient({
 }: Props) {
   const { t, locale } = useLocale();
   const isWideScreen = useReadChapterSpreadLayout();
+  const wideShell = useReadWideShellOptional();
   const [xrefSheetVerse, setXrefSheetVerse] = useState<number | null>(null);
+  const handleOpenXref = useCallback(
+    (verse: number) => {
+      if (isWideScreen && wideShell?.isWideChapter) {
+        wideShell.openXrefVerse(verse);
+        return;
+      }
+      setXrefSheetVerse(verse);
+    },
+    [isWideScreen, wideShell],
+  );
   const searchParams = useSearchParams();
   const { chapterAudioTranslationId, contrastTranslationIds, translationCatalog } =
     useReadBibleTranslationSettings();
@@ -672,7 +684,7 @@ export function ReadChapterVersesClient({
                         onPaintHighlightUnit={paintVerseHighlightUnit}
                         onDoubleClick={onVerseDoubleClick}
                         onOpenActionMenu={openVerseActionMenu}
-                        onOpenXref={setXrefSheetVerse}
+                        onOpenXref={handleOpenXref}
                         t={t}
                         enableLongPress={!isWideScreen}
                       />
@@ -714,7 +726,7 @@ export function ReadChapterVersesClient({
               onPaintHighlightUnit={paintVerseHighlightUnit}
               onDoubleClick={onVerseDoubleClick}
               onOpenActionMenu={openVerseActionMenu}
-              onOpenXref={setXrefSheetVerse}
+              onOpenXref={handleOpenXref}
               onVerseRef={registerVerseEl}
               t={t}
               enableLongPress={!isWideScreen}
@@ -765,7 +777,7 @@ export function ReadChapterVersesClient({
         </div>
       ) : null}
       <ReadChapterVerseXrefSheet
-        open={xrefSheetVerse != null}
+        open={!isWideScreen && xrefSheetVerse != null}
         onClose={() => setXrefSheetVerse(null)}
         translationId={translationId}
         bookName={bookName}

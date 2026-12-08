@@ -1,0 +1,733 @@
+/* 电脑 Web 宽屏读经器（Apple Books 模式：单画布居中经文 + 按需左右独立滚动侧栏 + 居中听经胶囊） */
+
+.read-bible-parchment-shell--wide-chapter {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 顶部极简阅读栏 */
+.read-wide-header {
+  position: relative;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  height: 52px;
+  flex-shrink: 0;
+  padding-inline: clamp(0.85rem, 2vw, 1.5rem);
+  padding-top: var(--askbible-safe-top, env(safe-area-inset-top, 0px));
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  transition:
+    border-color var(--ab-dur-fade) var(--ab-ease),
+    background-color var(--ab-dur-fade) var(--ab-ease),
+    opacity var(--ab-dur-fade) var(--ab-ease);
+}
+
+.read-wide-header--scrolled {
+  border-bottom-color: var(--ab-hairline);
+  background: color-mix(in srgb, var(--ab-bg-site) 72%, transparent);
+}
+
+html.dark .read-wide-header--scrolled {
+  background: color-mix(in srgb, var(--ab-bg) 78%, transparent);
+}
+
+.read-wide-header-group {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.read-wide-header-group--left {
+  justify-content: flex-start;
+}
+
+.read-wide-header-group--right {
+  justify-content: flex-end;
+}
+
+.read-wide-header-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.read-wide-header-title-btn {
+  border: 0;
+  background: transparent;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-family: var(--read-scripture-font-family, var(--ab-font-serif));
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ab-ink);
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+  transition: opacity var(--ab-dur-fade) var(--ab-ease), background-color 150ms ease;
+}
+
+.read-wide-header--scrolled .read-wide-header-title-btn {
+  opacity: 0.88;
+  pointer-events: auto;
+}
+
+.read-wide-header--scrolled .read-wide-header-title-btn:hover {
+  opacity: 1;
+  background: var(--ab-accent-soft);
+}
+
+.read-wide-icon-btn,
+.read-wide-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--ab-read-control-border);
+  background: var(--ab-read-control-fill);
+  color: var(--ab-ink);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    transform 120ms ease;
+}
+
+.read-wide-icon-btn {
+  width: 34px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.read-wide-pill-btn {
+  gap: 0.35rem;
+  max-width: 13rem;
+  padding: 0 0.72rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.read-wide-icon-btn:hover,
+.read-wide-pill-btn:hover {
+  background: var(--ab-accent-soft);
+}
+
+.read-wide-icon-btn:active,
+.read-wide-pill-btn:active {
+  transform: scale(0.97);
+}
+
+.read-wide-icon-btn[data-active="true"],
+.read-wide-pill-btn[data-active="true"] {
+  border-color: var(--ab-border-strong);
+  background: var(--ab-accent-soft);
+  color: var(--ab-accent-ink);
+}
+
+.read-wide-nav-popover {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 0.45rem);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  width: 11.5rem;
+  padding: 0.4rem;
+  border-radius: 0.9rem;
+}
+
+.read-wide-nav-popover-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.6rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ab-ink);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.read-wide-nav-popover-item:hover {
+  background: var(--ab-accent-soft);
+  color: var(--ab-accent-ink);
+}
+
+/* 三栏主体区 */
+.read-wide-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.read-wide-sidebar-backdrop {
+  display: none;
+}
+
+.read-wide-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--ab-bg-site) 58%, transparent);
+  color: var(--ab-ink);
+}
+
+html.dark .read-wide-sidebar {
+  background: color-mix(in srgb, var(--ab-surface) 82%, transparent);
+}
+
+.read-wide-sidebar--left {
+  width: 280px;
+  border-right: 1px solid var(--ab-hairline);
+}
+
+.read-wide-sidebar--right {
+  width: 400px;
+  border-left: 1px solid var(--ab-hairline);
+}
+
+/* 1024px - 1279px：侧栏作为滑出抽屉浮层，不挤压正文黄金宽度 */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .read-wide-sidebar-backdrop {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 32;
+    background: var(--ab-surface-scrim);
+  }
+
+  .read-wide-sidebar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 35;
+    background-color: var(--read-parchment-bg-canvas, var(--ab-bg));
+    background-image: var(--read-parchment-bg-image);
+    background-size: 100% 100%;
+    box-shadow: 0 12px 36px rgb(var(--ab-c-ink-900-rgb) / 0.22);
+  }
+
+  html.dark .read-wide-sidebar {
+    background-color: var(--ab-surface);
+    background-image: none;
+    box-shadow: 0 12px 36px rgb(var(--ab-c-black-rgb) / 0.55);
+  }
+
+  .read-wide-sidebar--left {
+    left: 0;
+    width: min(296px, 82vw);
+  }
+
+  .read-wide-sidebar--right {
+    right: 0;
+    width: min(400px, 88vw);
+  }
+}
+
+.read-wide-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 46px;
+  flex-shrink: 0;
+  padding: 0.5rem 0.75rem 0.5rem 0.9rem;
+  border-bottom: 1px solid var(--ab-hairline);
+}
+
+.read-wide-sidebar-title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: var(--ab-ink);
+}
+
+.read-wide-sidebar-close,
+.read-wide-inspector-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ab-ink-secondary);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.read-wide-sidebar-close:hover,
+.read-wide-inspector-back:hover {
+  background: var(--ab-accent-soft);
+  color: var(--ab-ink);
+}
+
+.read-wide-sidebar-subbar {
+  flex-shrink: 0;
+  padding: 0.6rem 0.85rem 0.35rem;
+}
+
+.read-wide-seg {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--ab-hairline);
+  background: var(--ab-read-control-fill-muted);
+}
+
+.read-wide-seg--inspector {
+  flex: 1;
+  min-width: 0;
+}
+
+.read-wide-seg-btn {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 0.34rem 0.5rem;
+  border: 0;
+  border-radius: 0.48rem;
+  background: transparent;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ab-ink-secondary);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.read-wide-seg-btn.is-active {
+  background: var(--ab-surface-elevated);
+  color: var(--ab-ink);
+  font-weight: 650;
+  box-shadow: 0 1px 2px rgb(var(--ab-c-ink-900-rgb) / 0.08);
+}
+
+html.dark .read-wide-seg-btn.is-active {
+  box-shadow: 0 1px 3px rgb(var(--ab-c-black-rgb) / 0.35);
+}
+
+.read-wide-seg-count {
+  font-size: 0.7rem;
+  opacity: 0.65;
+}
+
+.read-wide-sidebar-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ab-border) transparent;
+}
+
+/* 左侧目录 */
+.read-wide-catalog-scroll {
+  padding: 0.45rem 0.7rem 2.5rem;
+}
+
+.read-wide-catalog-section {
+  margin-bottom: 0.9rem;
+}
+
+.read-wide-catalog-section-title {
+  margin: 0.35rem 0.35rem 0.3rem;
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+}
+
+.read-wide-catalog-books {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.read-wide-catalog-book-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.42rem 0.5rem;
+  border: 0;
+  border-radius: 0.52rem;
+  background: transparent;
+  text-align: left;
+  font-size: 0.84rem;
+  color: var(--ab-ink);
+  cursor: pointer;
+  transition: background-color 130ms ease, color 130ms ease;
+}
+
+.read-wide-catalog-book-btn:hover {
+  background: var(--ab-read-control-fill);
+}
+
+.read-wide-catalog-book-btn.is-reading {
+  background: var(--ab-accent-soft);
+  color: var(--ab-accent-ink);
+  font-weight: 650;
+}
+
+.read-wide-catalog-book-num {
+  width: 1.35rem;
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  color: var(--ab-ink-faint);
+}
+
+.read-wide-catalog-book-btn.is-reading .read-wide-catalog-book-num {
+  color: var(--ab-accent-ink);
+}
+
+.read-wide-catalog-book-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.read-wide-catalog-book-meta {
+  font-size: 0.7rem;
+  color: var(--ab-ink-faint);
+}
+
+.read-wide-catalog-book-chevron {
+  display: inline-flex;
+  color: var(--ab-ink-faint);
+  transition: transform 160ms ease;
+}
+
+.read-wide-catalog-book-btn.is-expanded .read-wide-catalog-book-chevron {
+  transform: rotate(90deg);
+}
+
+.read-wide-catalog-chapters {
+  padding: 0.35rem 0.35rem 0.55rem 1.7rem;
+}
+
+.read-wide-catalog-chapters .read-jump-chapter-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.28rem;
+  justify-content: stretch;
+}
+
+.read-wide-catalog-chapters .bible-catalog-chapter-cell {
+  width: auto;
+  min-width: 0;
+  min-height: 2rem;
+  padding: 0.2rem;
+  font-size: 0.75rem;
+  border-radius: 0.42rem;
+}
+
+.read-wide-catalog-chapters .bible-catalog-chapter-cell--current {
+  border-color: var(--ab-border-strong);
+  background: var(--ab-accent-soft);
+  color: var(--ab-accent-ink);
+  font-weight: 700;
+}
+
+/* 右侧伴读 / 研读 Inspector */
+.read-wide-inspector-scroll {
+  padding: 0.9rem 1.05rem 5.5rem;
+}
+
+.read-wide-inspector-edition-wrap .read-chapter-info-edition-invite {
+  margin-top: 0;
+}
+
+.read-wide-inspector-edition-wrap .read-chapter-info-edition {
+  margin-top: 0;
+}
+
+.read-wide-inspector-edition-wrap .read-chapter-info-edition-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.45rem;
+  margin-bottom: 0.65rem;
+}
+
+.read-wide-inspector-edition-wrap .read-chapter-info-edition-disclaimer {
+  margin: 0;
+  max-width: none;
+  text-align: left;
+}
+
+.read-wide-inspector-edition-wrap .read-chapter-content-correction-link {
+  width: auto;
+  margin-top: 0;
+  flex-shrink: 0;
+}
+
+.read-wide-inspector-edition-wrap :is(
+  .read-chapter-info-edition-panel,
+  .read-chapter-info-edition-panel--error,
+  .read-chapter-info-edition--discover .read-chapter-info-edition-panel,
+  .read-chapter-info-edition--consult .read-chapter-info-edition-panel
+) {
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.read-wide-inspector-scroll .read-companion-wrap {
+  margin-top: 0;
+}
+
+.read-wide-inspector-scroll .read-scripture-search {
+  max-width: 100%;
+}
+
+.read-wide-inspector-xref .read-chapter-xref-sheet-section {
+  margin-bottom: 1.1rem;
+}
+
+/* 中央静读舞台 */
+.read-wide-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.read-wide-main {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  --read-parchment-edge-fade-top: 18px;
+  --read-parchment-edge-fade-bottom: 52px;
+  --read-parchment-edge-clear-bottom: calc(var(--shell-bottom-dock-clearance, 0px) + 6px);
+  padding-inline: clamp(3rem, 5.5vw, 5rem);
+  padding-top: 0;
+  padding-bottom: max(
+    9.5rem,
+    calc(var(--shell-bottom-dock-clearance, 0px) + 2.5rem)
+  );
+  scrollbar-width: thin;
+  scrollbar-color: var(--ab-border) transparent;
+}
+
+.read-wide-canvas {
+  width: 100%;
+  max-width: 42.5rem;
+  margin-inline: auto;
+  padding-top: clamp(1.5rem, 4.2vh, 2.75rem);
+  padding-bottom: 2.5rem;
+  transition: max-width 180ms var(--ab-ease);
+}
+
+.read-wide-canvas[data-contrast-active="1"] {
+  max-width: 46rem;
+}
+
+.read-wide-canvas .read-chapter-header {
+  padding: 0.75rem 0 1.65rem;
+  margin-bottom: 1.35rem;
+}
+
+.read-wide-canvas .read-chapter-title {
+  font-size: var(--read-bible-chapter-title-font-size, clamp(1.6rem, 2.3vw, 1.95rem));
+}
+
+.read-wide-canvas .read-chapter-end-nav {
+  margin-top: 3.75rem;
+  margin-bottom: 2rem;
+}
+
+/* 正文左右留白翻章热区 */
+.read-wide-edge-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 64px;
+  border-radius: 999px;
+  color: var(--ab-ink-secondary);
+  opacity: 0.3;
+  transform: translateY(-50%);
+  text-decoration: none;
+  transition:
+    opacity 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.read-wide-edge-nav--prev {
+  left: clamp(0.45rem, 1.4vw, 1.25rem);
+}
+
+.read-wide-edge-nav--next {
+  right: clamp(0.45rem, 1.4vw, 1.25rem);
+}
+
+.read-wide-edge-nav:hover {
+  opacity: 0.95;
+  color: var(--ab-ink);
+  background: var(--ab-read-control-fill);
+}
+
+@media (max-width: 1120px) {
+  .read-wide-edge-nav {
+    display: none;
+  }
+}
+
+/* 双侧栏同时打开且视口不足 1560px 时隐藏边缘箭头，防止贴近正文 */
+@media (max-width: 1560px) {
+  .read-wide-sidebar--left ~ .read-wide-stage .read-wide-edge-nav {
+    display: none;
+  }
+}
+
+/* 章末三联轻入口卡（在右侧展开发现 / 讲解 / 伴读） */
+.read-wide-end-cards {
+  margin-top: 2.5rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--ab-hairline);
+}
+
+.read-wide-end-cards-heading {
+  margin: 0 0 1rem;
+  font-family: var(--ab-font-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: var(--ab-ink-secondary);
+}
+
+.read-wide-end-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.read-wide-end-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 0.95rem 1rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--ab-border);
+  background: var(--ab-read-control-fill);
+  color: var(--ab-ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 140ms ease;
+}
+
+.read-wide-end-card:hover {
+  background: var(--ab-read-control-fill-strong);
+  border-color: var(--ab-border-strong);
+  transform: translateY(-1px);
+}
+
+.read-wide-end-card.is-active {
+  border-color: var(--ab-border-strong);
+  background: var(--ab-accent-soft);
+}
+
+.read-wide-end-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--ab-accent-ink);
+}
+
+.read-wide-end-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.read-wide-end-card-title {
+  font-family: var(--ab-font-serif);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--ab-ink);
+}
+
+.read-wide-end-card-blurb {
+  margin: 0;
+  flex: 1;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--ab-ink-secondary);
+}
+
+.read-wide-end-card-foot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin-top: 0.15rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ab-accent-ink);
+}
+
+/* 宽屏底栏过渡：5 栏底栏隐藏，仅居中轻量听经胶囊，随左右侧栏对齐正文视觉中心 */
+html[data-read-wide-chapter="1"] .home-bottom-nav--wide-reader {
+  padding-left: calc(1rem + var(--read-wide-left-inset, 0px));
+  padding-right: calc(1rem + var(--read-wide-right-inset, 0px));
+  padding-bottom: max(0.85rem, env(safe-area-inset-bottom, 0px));
+  transition:
+    padding-left 180ms var(--ab-ease),
+    padding-right 180ms var(--ab-ease);
+}
+
+html[data-read-wide-chapter="1"] .home-bottom-nav--wide-reader .read-scripture-dock {
+  width: min(100%, 28.5rem);
+}
+
+/* 纯读模式联动淡出宽屏顶栏与边缘翻章热区 */
+:is(.read-wide-header, .read-wide-edge-nav) {
+  transition: opacity var(--ab-dur-fade) var(--ab-ease);
+}
+
+html[data-read-pure] :is(.read-wide-header, .read-wide-edge-nav) {
+  opacity: 0;
+  pointer-events: none;
+}

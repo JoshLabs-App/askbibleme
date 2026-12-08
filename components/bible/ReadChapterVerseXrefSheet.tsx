@@ -72,19 +72,16 @@ function XrefListSection({
   );
 }
 
-export function ReadChapterVerseXrefSheet({
-  open,
-  onClose,
+export function ReadChapterXrefContent({
   translationId,
-  bookName,
-  chapter,
-  verse,
   bundle,
-}: Props) {
+  onNavigate,
+}: {
+  translationId: string;
+  bundle: ScriptureVerseXrefs | null;
+  onNavigate?: () => void;
+}) {
   const { t, locale } = useLocale();
-  const [visible, setVisible] = useState(false);
-  const [entered, setEntered] = useState(false);
-  const [portalReady, setPortalReady] = useState(false);
   const [snippets, setSnippets] = useState<Record<string, string>>({});
   const [loadingSnippets, setLoadingSnippets] = useState(false);
 
@@ -99,6 +96,68 @@ export function ReadChapterVerseXrefSheet({
     () => allRefs.map((ref) => scriptureXrefSnippetKey(ref)).join("\n"),
     [allRefs],
   );
+
+  useEffect(() => {
+    if (allRefs.length === 0) {
+      setSnippets((prev) => (Object.keys(prev).length === 0 ? prev : {}));
+      setLoadingSnippets((prev) => (prev ? false : prev));
+      return;
+    }
+    let cancelled = false;
+    setLoadingSnippets(true);
+    void loadReadXrefSnippetsClient(translationId, allRefs, locale)
+      .then((nextSnippets) => {
+        if (!cancelled) {
+          setSnippets(nextSnippets);
+          setLoadingSnippets(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setLoadingSnippets(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [translationId, locale, refsFetchKey, allRefs]);
+
+  return (
+    <>
+      <XrefListSection
+        title={t("pages.read.verseXrefIncoming")}
+        refs={incoming}
+        snippets={snippets}
+        loading={loadingSnippets}
+        locale={locale}
+        onClose={() => onNavigate?.()}
+      />
+      <XrefListSection
+        title={t("pages.read.verseXrefOutgoing")}
+        refs={outgoing}
+        snippets={snippets}
+        loading={loadingSnippets}
+        locale={locale}
+        onClose={() => onNavigate?.()}
+      />
+      {!incoming.length && !outgoing.length ? (
+        <p className="read-chapter-xref-sheet-empty">{t("pages.read.verseXrefEmpty")}</p>
+      ) : null}
+    </>
+  );
+}
+
+export function ReadChapterVerseXrefSheet({
+  open,
+  onClose,
+  translationId,
+  bookName,
+  chapter,
+  verse,
+  bundle,
+}: Props) {
+  const { t } = useLocale();
+  const [visible, setVisible] = useState(false);
+  const [entered, setEntered] = useState(false);
+  const [portalReady, setPortalReady] = useState(false);
 
   useEffect(() => {
     setPortalReady(true);
@@ -132,29 +191,6 @@ export function ReadChapterVerseXrefSheet({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
-
-  useEffect(() => {
-    if (!open || allRefs.length === 0) {
-      setSnippets((prev) => (Object.keys(prev).length === 0 ? prev : {}));
-      setLoadingSnippets((prev) => (prev ? false : prev));
-      return;
-    }
-    let cancelled = false;
-    setLoadingSnippets(true);
-    void loadReadXrefSnippetsClient(translationId, allRefs, locale)
-      .then((nextSnippets) => {
-        if (!cancelled) {
-          setSnippets(nextSnippets);
-          setLoadingSnippets(false);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setLoadingSnippets(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [open, translationId, locale, refsFetchKey, allRefs]);
 
   const portalTarget = portalReady ? getAppShellPortalRoot() ?? document.body : null;
   if (!portalTarget || !visible) return null;
@@ -196,24 +232,12 @@ export function ReadChapterVerseXrefSheet({
         </header>
 
         <div className="read-chapter-xref-sheet-scroll">
-          <XrefListSection
-            title={t("pages.read.verseXrefIncoming")}
-            refs={incoming}
-            snippets={snippets}
-            loading={loadingSnippets}
-            locale={locale}
-            onClose={onClose}
-          />
-          <XrefListSection
-            title={t("pages.read.verseXrefOutgoing")}
-            refs={outgoing}
-            snippets={snippets}
-            loading={loadingSnippets}
-            locale={locale}
-            onClose={onClose}
-          />
-          {!incoming.length && !outgoing.length ? (
-            <p className="read-chapter-xref-sheet-empty">{t("pages.read.verseXrefEmpty")}</p>
+          {open ? (
+            <ReadChapterXrefContent
+              translationId={translationId}
+              bundle={bundle}
+              onNavigate={onClose}
+            />
           ) : null}
         </div>
       </div>

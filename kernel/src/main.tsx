@@ -12,6 +12,7 @@ import { isNativeShell } from "./bridge/platform-adapter";
 import { App } from "./App";
 import { ensureEnMessages } from "@/lib/i18n/messages";
 import { LOCALE_STORAGE_KEY } from "@/lib/i18n/config";
+import { scheduleKdMapWarm } from "./kd-map-warm";
 
 installKernelRuntimePatches();
 
@@ -81,3 +82,4 @@ if (earlyMap && !earlyMap.hasAttribute("data-loaded")) {
 } else {
   bootKernel();
 }
+scheduleKdMapWarm();

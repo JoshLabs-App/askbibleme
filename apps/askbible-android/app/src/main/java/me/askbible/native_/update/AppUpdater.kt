@@ -17,6 +17,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.askbible.native_.BuildConfig
+import me.askbible.native_.data.AppUpdatePolicy
 import me.askbible.native_.data.Endpoints
 import org.json.JSONObject
 import java.io.File
@@ -31,9 +32,10 @@ import java.security.MessageDigest
  * 商店渠道的更新由 Play 自己推。真源是 deploy_android.py 每次发版写的
  * 桶根的 `version.json`（走当前 media 线路，见 Endpoints.kt）。
  *
- * 流程（JOSHUA 2026-12-02 定，D-296）：打开 App 发现新版 → 顶部一行小提示「发现新版 x · 14.3 MB，正在后台下载」
- * → 后台静默下载（不进通知栏），严格核对大小（= version.json 的 apkSize，且 ≤ [MAX_APK_BYTES]）和 sha256
- * → 下好后顶部提示「新版 x 已下载好 · 14.3 MB　立即更新」，点了才拉起系统安装器。不弹阻塞对话框。
+ * 流程（JOSHUA 2026-12-02 定，D-296；2026-12-07 节流收口）：打开 App 发现新版 → 顶部一行小提示
+ * 「发现新版 x · 14.3 MB，正在后台下载」→ 后台静默下载（不进通知栏），严格核对大小（= version.json 的 apkSize，
+ * 且 ≤ [MAX_APK_BYTES]）和 sha256 → 下好后顶部提示「新版 x 已下载好 · 14.3 MB　立即更新」，点了才拉起系统安装器。
+ * 后台自动检查按 6 小时节流；点「以后再说」对同版本持久化静默 24 小时（出现更新版本号或手动点击「检查更新」立即解除）。
  */
 object AppUpdater {
 
@@ -59,15 +61,17 @@ object AppUpdater {
     /** 后台下载阶段；UpdateGate 据此显示「正在后台下载」/「已下载好 · 立即更新」 */
     var phase by mutableStateOf(Phase.IDLE)
         private set
-    /** 用户点了「以后再说」：本次运行不再提示，下次打开再提醒（包已下好不用重下） */
+    /** 用户点了「以后再说」：本次运行不再提示，同时持久化记住跳过时间，24 小时内同版本不重复提示 */
     var bannerDismissed by mutableStateOf(false)
     private var readyFile: File? = null
+    private var readyVersionCode: Int = 0
 
     fun formatSize(bytes: Long): String = String.format(java.util.Locale.US, "%.1f MB", bytes / 1024.0 / 1024.0)
 
     enum class CheckStatus {
         DISABLED,
         THROTTLED,
+        SNOOZED,
         UP_TO_DATE,
         AVAILABLE,
         NETWORK_FAILED,
@@ -85,8 +89,8 @@ object AppUpdater {
 
     private const val PREFS = "app_update"
     private const val KEY_LAST_CHECK = "last_check_at"
-    /** 自动轮询节流：1 分钟（「以后再说」只收起本次提示，见 skip） */
-    private const val QUIET_MS = 60 * 1000L
+    private const val KEY_SNOOZED_VERSION_CODE = "snoozed_version_code"
+    private const val KEY_SNOOZED_AT = "snoozed_at_ms"
 
     /** 启动或回前台时静默自检；若刚冷启动网络尚未就绪，6 秒后自动补检一次 */
     fun checkInBackground(context: Context) {
@@ -96,7 +100,7 @@ object AppUpdater {
             val out = checkOutcome(appContext, force = false)
             if (out.status == CheckStatus.NETWORK_FAILED) {
                 delay(6_000L)
-                checkOutcome(appContext, force = true)
+                checkOutcome(appContext, force = false)
             }
         }
     }
@@ -105,9 +109,9 @@ object AppUpdater {
     suspend fun checkOutcome(context: Context, force: Boolean = false): CheckOutcome {
         if (!BuildConfig.SELF_UPDATE) return CheckOutcome(CheckStatus.DISABLED)
         val outcome = withContext(Dispatchers.IO) {
-            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val now = System.currentTimeMillis()
-            if (!force && now - prefs.getLong(KEY_LAST_CHECK, 0L) < QUIET_MS) {
+            if (AppUpdatePolicy.shouldThrottleAutoCheck(force, now, prefs.getLong(KEY_LAST_CHECK, 0L))) {
                 return@withContext CheckOutcome(CheckStatus.THROTTLED)
             }
 
@@ -118,7 +122,29 @@ object AppUpdater {
             prefs.edit().putLong(KEY_LAST_CHECK, now).apply()
             Log.i(TAG, "checked version.json: remote=${info.version}(${info.versionCode}) local=${BuildConfig.VERSION_NAME}(${BuildConfig.VERSION_CODE})")
             if (info.versionCode <= BuildConfig.VERSION_CODE) {
+                if (prefs.contains(KEY_SNOOZED_VERSION_CODE) || prefs.contains(KEY_SNOOZED_AT)) {
+                    prefs.edit().remove(KEY_SNOOZED_VERSION_CODE).remove(KEY_SNOOZED_AT).apply()
+                }
                 return@withContext CheckOutcome(CheckStatus.UP_TO_DATE, info)
+            }
+            if (force) {
+                if (prefs.contains(KEY_SNOOZED_VERSION_CODE) || prefs.contains(KEY_SNOOZED_AT)) {
+                    prefs.edit().remove(KEY_SNOOZED_VERSION_CODE).remove(KEY_SNOOZED_AT).apply()
+                }
+            } else {
+                val snoozedVersion = prefs.getInt(KEY_SNOOZED_VERSION_CODE, 0)
+                val snoozedAt = prefs.getLong(KEY_SNOOZED_AT, 0L)
+                if (AppUpdatePolicy.isVersionSnoozed(
+                        force = false,
+                        remoteVersionCode = info.versionCode,
+                        snoozedVersionCode = snoozedVersion,
+                        snoozedAtMs = snoozedAt,
+                        nowMs = now,
+                    )
+                ) {
+                    Log.i(TAG, "version ${info.version}(${info.versionCode}) snoozed within 24h")
+                    return@withContext CheckOutcome(CheckStatus.SNOOZED, info)
+                }
             }
             CheckOutcome(CheckStatus.AVAILABLE, info)
         }
@@ -129,7 +155,12 @@ object AppUpdater {
                     pendingInfo = outcome.info
                     outcome.info?.let { startBackgroundDownload(context.applicationContext, it) }
                 }
-                CheckStatus.UP_TO_DATE -> pendingInfo = null
+                CheckStatus.UP_TO_DATE -> {
+                    pendingInfo = null
+                    readyFile = null
+                    readyVersionCode = 0
+                    phase = Phase.IDLE
+                }
                 else -> {}
             }
         }
@@ -142,9 +173,13 @@ object AppUpdater {
         return if (out.status == CheckStatus.AVAILABLE) out.info else null
     }
 
-    /** 「以后再说」：只收起本次提示，不压掉这个版本，下次打开再提醒 */
-    @Suppress("UNUSED_PARAMETER")
+    /** 「以后再说」：收起当前横幅并持久化记录版本号与时间，24 小时内不再自动提示同版本 */
     fun skip(context: Context, info: Info) {
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putInt(KEY_SNOOZED_VERSION_CODE, info.versionCode)
+            .putLong(KEY_SNOOZED_AT, System.currentTimeMillis())
+            .apply()
         bannerDismissed = true
     }
 
@@ -232,7 +267,16 @@ object AppUpdater {
      * 失败不提示，下次打开再试。
      */
     fun startBackgroundDownload(context: Context, info: Info) {
-        if (!BuildConfig.SELF_UPDATE || phase != Phase.IDLE) return
+        if (!BuildConfig.SELF_UPDATE || phase == Phase.DOWNLOADING) return
+        if (phase == Phase.READY) {
+            val existing = readyFile
+            if (readyVersionCode == info.versionCode && existing != null && isValidApk(existing, info)) {
+                return
+            }
+            readyFile = null
+            readyVersionCode = 0
+            phase = Phase.IDLE
+        }
         if (info.apkSize > MAX_APK_BYTES) return // 声明就超上限：不下
         val target = apkFile(context, info)
         phase = Phase.DOWNLOADING
@@ -297,6 +341,7 @@ object AppUpdater {
                 downloadedOk
             }
             readyFile = if (ok) target else null
+            readyVersionCode = if (ok) info.versionCode else 0
             phase = if (ok) Phase.READY else Phase.IDLE
         }
     }
@@ -307,6 +352,7 @@ object AppUpdater {
         val file = readyFile ?: return false
         if (!isValidApk(file, info)) {
             readyFile = null
+            readyVersionCode = 0
             phase = Phase.IDLE
             return false
         }

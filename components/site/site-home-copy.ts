@@ -72,7 +72,7 @@ type SiteHomeCopy = {
 export const SITE_HOME_COPY: Record<"zh-CN" | "en", SiteHomeCopy> = {
   "zh-CN": {
     appsLabel: "选择软件",
-    appTabAskbible: "寻到",
+    appTabAskbible: "圣经",
     heroTingdao: {
       tab: "听到",
       title: "世界各地的讲道，用中文听。",

@@ -62,6 +62,20 @@ final class HomeVerseController: ObservableObject {
         playCurrent()
     }
 
+    /// 供统一内核直传新金句音频 URL 与文字（未来新增金句池 / 新译本朗读无需发原生版）
+    func playDirect(url: URL, verseKey incomingKey: String? = nil, title: String? = nil) {
+        voiceOn = true
+        stopRotation()
+        gapTimer?.invalidate()
+        gapTimer = nil
+        if let rawKey = incomingKey?.trimmingCharacters(in: .whitespacesAndNewlines), !rawKey.isEmpty {
+            verseKey = rawKey
+            if let v = resolve(rawKey) { verse = v }
+        }
+        let cleanTitle = title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        player.play(url: url, title: cleanTitle.isEmpty ? verse.reference : cleanTitle)
+    }
+
     func stopVoice() {
         voiceOn = false
         gapTimer?.invalidate()

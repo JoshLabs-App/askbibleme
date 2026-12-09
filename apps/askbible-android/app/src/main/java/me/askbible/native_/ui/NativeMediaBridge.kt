@@ -38,6 +38,7 @@ import me.askbible.native_.audio.AmbientPlayer
 import me.askbible.native_.audio.ChapterAudioPlayer
 import me.askbible.native_.audio.MusicPlayer
 import me.askbible.native_.audio.VerseTimingDatabase
+import me.askbible.native_.data.AmbientScenes
 import me.askbible.native_.data.AppLocale
 import me.askbible.native_.data.AppPackManifestRules
 import me.askbible.native_.data.AppPackStore
@@ -48,6 +49,8 @@ import me.askbible.native_.data.InfoEditionDownloader
 import me.askbible.native_.data.InfoEditionVariant
 import me.askbible.native_.data.MemberAuthRules
 import me.askbible.native_.data.MemberAuthStore
+import me.askbible.native_.data.MemberUser
+import me.askbible.native_.data.MusicAudioSource
 import me.askbible.native_.data.NativeBridgeContract
 import me.askbible.native_.data.PackStore
 import me.askbible.native_.data.SQLiteDownload
@@ -599,6 +602,29 @@ class NativeMediaBridge(
                 onAuthSignIn?.invoke(provider)
                 resolveBridgeOk(callId, JSONObject().put("started", true).put("provider", provider))
             }
+            "auth.setSession" -> mainHandler.post {
+                val token = params.optString("sessionToken", "").trim()
+                val u = params.optJSONObject("user")
+                val id = u?.optString("id", "")?.trim() ?: ""
+                val email = u?.optString("email", "")?.trim() ?: ""
+                val store = authStore
+                if (store == null || token.isEmpty() || id.isEmpty() || email.isEmpty()) {
+                    resolveBridgeOk(callId, JSONObject().put("ok", false).put("signedIn", false))
+                } else {
+                    val rawName = u?.optString("name", "")?.trim() ?: ""
+                    val name = rawName.ifEmpty { email.substringBefore('@') }
+                    val localeStr = u?.optString("locale", "")?.trim()?.ifEmpty { null }
+                    val createdAtStr = u?.optString("createdAt", "")?.trim()?.ifEmpty { null }
+                    val isAdminVal = if (u != null && u.has("isAdmin") && !u.isNull("isAdmin")) u.optBoolean("isAdmin") else null
+                    val expiresAtStr = params.optString("expiresAt", "").trim().ifEmpty { null }
+                    store.adoptWebSession(
+                        token,
+                        expiresAtStr,
+                        MemberUser(id, email, name, localeStr, createdAtStr, isAdminVal),
+                    )
+                    resolveBridgeOk(callId, readSessionJson())
+                }
+            }
             "auth.getSession" -> mainHandler.post {
                 resolveBridgeOk(callId, readSessionJson())
             }
@@ -799,13 +825,26 @@ class NativeMediaBridge(
         when (stream) {
             "scripture" -> when (action) {
                 "play", "resume" -> {
-                    val bookId = payload.optString("bookId", "").trim().uppercase()
-                    val chapter = payload.optInt("chapter", 0)
-                    val translationId = payload.optString("translationId", "").trim().ifEmpty { null }
-                    if (bookId.isNotEmpty() && chapter >= 1 && onPlayChapter != null) {
-                        onPlayChapter?.invoke(bookId, chapter, translationId)
+                    val rawUrl = payload.optString("url", "").trim()
+                    val directUri = if (rawUrl.isNotEmpty()) runCatching { Uri.parse(rawUrl) }.getOrNull() else null
+                    if (directUri != null && directUri.scheme.equals("https", ignoreCase = true)) {
+                        val bookId = payload.optString("bookId", "").trim().uppercase()
+                        val chapter = payload.optInt("chapter", 0)
+                        val translationId = payload.optString("translationId", "").trim()
+                        val key = if (bookId.isNotEmpty() && chapter >= 1) "$translationId.$bookId.$chapter" else rawUrl
+                        val title = payload.optString("title", "").trim().ifEmpty {
+                            if (bookId.isNotEmpty()) "$bookId $chapter" else "AskBible"
+                        }
+                        chapterAudio?.load(rawUrl, key, title, translationId, bookId, chapter, autoPlay = true)
                     } else {
-                        chapterAudio?.resume()
+                        val bookId = payload.optString("bookId", "").trim().uppercase()
+                        val chapter = payload.optInt("chapter", 0)
+                        val translationId = payload.optString("translationId", "").trim().ifEmpty { null }
+                        if (bookId.isNotEmpty() && chapter >= 1 && onPlayChapter != null) {
+                            onPlayChapter?.invoke(bookId, chapter, translationId)
+                        } else {
+                            chapterAudio?.resume()
+                        }
                     }
                 }
                 "pause" -> chapterAudio?.pause()
@@ -818,14 +857,38 @@ class NativeMediaBridge(
             }
             "music" -> when (action) {
                 "play", "resume" -> {
-                    if (payload.has("index")) {
-                        musicPlayer?.select(payload.optInt("index", 0))
+                    val rawUrl = payload.optString("url", "").trim()
+                    val resolvedUrl = if (rawUrl.isNotEmpty()) MusicAudioSource.remoteUrl(rawUrl) else null
+                    if (resolvedUrl != null) {
+                        val albumStr = payload.optString("album", "").trim()
+                            .ifEmpty { payload.optString("albumId", "").trim() }.ifEmpty { null }
+                        musicPlayer?.playDirect(
+                            url = resolvedUrl,
+                            title = payload.optString("title", ""),
+                            artist = payload.optString("artist", ""),
+                            album = albumStr,
+                            trackId = payload.optString("trackId", "").trim().ifEmpty { null },
+                        )
                     } else {
-                        val album = payload.optString("album", "").trim()
-                        if (album.isNotEmpty()) {
-                            musicPlayer?.selectAlbum(album)
+                        val trackId = payload.optString("trackId", "").trim()
+                        val matchedIdx = if (trackId.isNotEmpty()) {
+                            musicPlayer?.catalogTracks?.indexOfFirst { it.id == trackId }?.takeIf { it >= 0 }
+                        } else {
+                            null
                         }
-                        musicPlayer?.resume()
+                        if (matchedIdx != null) {
+                            musicPlayer?.select(matchedIdx)
+                        } else if (payload.has("index") || payload.has("trackIndex")) {
+                            val idx = if (payload.has("index")) payload.optInt("index", 0) else payload.optInt("trackIndex", 0)
+                            musicPlayer?.select(idx)
+                        } else {
+                            val album = payload.optString("album", "").trim()
+                                .ifEmpty { payload.optString("albumId", "").trim() }
+                            if (album.isNotEmpty()) {
+                                musicPlayer?.selectAlbum(album)
+                            }
+                            musicPlayer?.resume()
+                        }
                     }
                 }
                 "pause" -> musicPlayer?.pause()
@@ -844,7 +907,19 @@ class NativeMediaBridge(
                 "sleeptimer" -> onSetSleepTimer?.invoke(maxOf(0, payload.optInt("minutes", 0)))
             }
             "verse" -> when (action) {
-                "play", "start", "resume" -> homeController?.startVoice()
+                "play", "start", "resume" -> {
+                    val rawUrl = payload.optString("url", "").trim()
+                    val directUri = if (rawUrl.isNotEmpty()) runCatching { Uri.parse(rawUrl) }.getOrNull() else null
+                    if (directUri != null && directUri.scheme.equals("https", ignoreCase = true)) {
+                        homeController?.playDirect(
+                            url = rawUrl,
+                            incomingKey = payload.optString("verseKey", "").trim().ifEmpty { null },
+                            title = payload.optString("title", "").trim().ifEmpty { null },
+                        )
+                    } else {
+                        homeController?.startVoice()
+                    }
+                }
                 "pause", "stop" -> homeController?.stopVoice()
                 "toggle" -> homeController?.toggleVoice()
                 "advance", "next" -> homeController?.advance(
@@ -857,7 +932,13 @@ class NativeMediaBridge(
                     ambientPlayer?.volume = payload.optDouble("volume", 1.0).toFloat().coerceIn(0f, 1f)
                 }
                 when (action) {
-                    "play", "start" -> ambientPlayer?.start(payload.optString("slotId", "rain"))
+                    "play", "start", "resume" -> {
+                        val slotId = payload.optString("slotId", "").trim().ifEmpty { AmbientScenes.DEFAULT_SLOT_ID }
+                        val urlStr = payload.optString("url", "").trim().ifEmpty { null }
+                        val titleStr = payload.optString("title", "").trim().ifEmpty { null }
+                        val gainVal = if (payload.has("gain") && !payload.isNull("gain")) payload.optDouble("gain", 0.8).toFloat() else null
+                        ambientPlayer?.start(slotId, urlStr, titleStr, gainVal)
+                    }
                     "pause", "stop" -> ambientPlayer?.stop()
                     "toggle" -> ambientPlayer?.toggle()
                     "setvolume" -> Unit

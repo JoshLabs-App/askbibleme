@@ -47,10 +47,15 @@ export function NatureHomeAmbientSlotAudio({ slotId, src, playbackRate, volume =
       .call("audio.intent", {
         stream: "ambient",
         action: "play",
-        payload: { slotId, volume: Math.min(1, Math.max(0, volume)) },
+        payload: {
+          slotId,
+          url: normalizedSrc || undefined,
+          gain: shellMusicPlaying ? AMBIENT_GAIN_WHEN_SHELL_MUSIC_PLAYING : 1,
+          volume: Math.min(1, Math.max(0, volume)),
+        },
       })
       .catch(() => {});
-  }, [useNativeAmbient, slotId, volume]);
+  }, [useNativeAmbient, slotId, normalizedSrc, shellMusicPlaying, volume]);
 
   useEffect(() => {
     if (useNativeAmbient) return;

@@ -87,6 +87,10 @@ export function openAskBibleSignIn(
   currentPath?: string | null,
 ): void {
   const fallbackHref = buildLoginHrefForCurrentPath(currentPath);
+  if (typeof document !== "undefined" && document.documentElement.dataset.pureWebShell === "1") {
+    pushRoute(fallbackHref);
+    return;
+  }
   if (isNativeAppShellRuntime()) {
     void callNativeBridgeMethod<{ ok?: boolean; started?: boolean; openedNativeAuth?: boolean }>(
       "auth.signIn",

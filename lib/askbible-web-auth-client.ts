@@ -22,7 +22,46 @@ const DEVICE_ID_KEY = "askbible.web.device-id.v1";
 const SSO_TICKET_RE = /^[a-f0-9]{64}$/i;
 
 let memorySession: AskbibleWebSession | null = null;
+let pendingNativeSessionSync: Promise<void> | null = null;
 const authListeners = new Set<(event: "SIGNED_IN" | "SIGNED_OUT", session: AskbibleWebSession | null) => void>();
+
+type BridgeWindow = Window & {
+  AskBibleBridge?: {
+    call?: (method: string, params?: Record<string, unknown>) => Promise<unknown>;
+  };
+};
+
+function syncSessionToNativeBridge(session: AskbibleWebSession): void {
+  if (typeof window === "undefined") return;
+  const bridgeCall = (window as BridgeWindow).AskBibleBridge?.call;
+  if (typeof bridgeCall !== "function") return;
+  const task = bridgeCall("auth.setSession", {
+    sessionToken: session.sessionToken,
+    expiresAt: session.expiresAt,
+    user: {
+      id: session.user.id,
+      email: session.user.email,
+      name: session.user.name,
+      locale: session.user.locale ?? null,
+      isAdmin: Boolean(session.user.isAdmin),
+      createdAt: session.user.createdAt ?? null,
+    },
+  })
+    .then(() => undefined)
+    .catch(() => undefined)
+    .finally(() => {
+      if (pendingNativeSessionSync === task) {
+        pendingNativeSessionSync = null;
+      }
+    });
+  pendingNativeSessionSync = task;
+}
+
+export async function flushPendingNativeSessionSync(): Promise<void> {
+  if (pendingNativeSessionSync) {
+    await pendingNativeSessionSync;
+  }
+}
 
 function syncApiBase(): string {
   return endpointBase("api").replace(/\/+$/, "");
@@ -149,7 +188,7 @@ export function readStoredAskbibleWebSession(): AskbibleWebSession | null {
   }
 }
 
-function writeStoredAskbibleWebSession(session: AskbibleWebSession, emit = true): void {
+function writeStoredAskbibleWebSession(session: AskbibleWebSession, emit = true, syncNative = true): void {
   memorySession = session;
   if (typeof window !== "undefined") {
     try {
@@ -157,6 +196,9 @@ function writeStoredAskbibleWebSession(session: AskbibleWebSession, emit = true)
     } catch {
       // Keep in-memory session when browser storage quota is full
     }
+  }
+  if (emit && syncNative) {
+    syncSessionToNativeBridge(session);
   }
   if (emit) {
     authListeners.forEach((fn) => fn("SIGNED_IN", session));
@@ -202,6 +244,7 @@ export function adoptNativeAskbibleSession(input: {
       },
     },
     changed,
+    false,
   );
 }
 

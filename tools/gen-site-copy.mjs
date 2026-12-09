@@ -25,7 +25,6 @@ const zh = flat(JSON.parse(read("locales/zh-CN.json")));
 const en = flat(JSON.parse(read("locales/en.json")));
 const AUTH_UI_FALLBACKS = {
   "auth.continueWithApple": { zh: "使用 Apple 登录", en: "Continue with Apple" },
-  "auth.continueWithGoogle": { zh: "使用 Google 登录", en: "Continue with Google" },
   "auth.drawerLogout": { zh: "退出登录", en: "Sign out" },
   "auth.email": { zh: "邮箱", en: "Email" },
   "auth.errorNetwork": { zh: "网络异常，请重试。", en: "Network error. Try again." },

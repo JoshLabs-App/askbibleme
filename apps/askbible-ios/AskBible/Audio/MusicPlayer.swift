@@ -9,8 +9,9 @@ import MediaPlayer
 /// 专辑规则（循环 / 音量 / 睡眠定时联动 / 起播曲）见 MusicAlbumRules，与 RN 的 useMusicHomeAlbum 一致。
 @MainActor
 final class MusicPlayer: ObservableObject {
+    @Published private(set) var catalogTracks: [MusicTrack]
     @Published private(set) var album: String
-    /// 当前曲在 MusicCatalog.tracks 里的下标
+    /// 当前曲在 `catalogTracks` 里的下标
     @Published private(set) var trackIndex: Int
     @Published private(set) var isPlaying = false
     @Published private(set) var isLoading = false
@@ -46,13 +47,15 @@ final class MusicPlayer: ObservableObject {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        let tracks = Self.loadPackTracks() ?? MusicCatalog.tracks
+        self.catalogTracks = tracks
         let bagStore = MusicShuffleBagStore(defaults: defaults)
         self.shuffleBagStore = bagStore
         let defaultAlbum = MusicCatalog.defaultAlbum
-        let quietIds = MusicCatalog.tracks.filter { $0.album == defaultAlbum }.map(\.id)
+        let quietIds = tracks.filter { $0.album == defaultAlbum }.map(\.id)
         let pickedId = bagStore.advance(album: defaultAlbum, trackIds: quietIds, wrap: true)
-        let pickedIndex = pickedId.flatMap { id in MusicCatalog.tracks.firstIndex { $0.id == id } }
-            ?? MusicCatalog.tracks.firstIndex { $0.album == defaultAlbum }
+        let pickedIndex = pickedId.flatMap { id in tracks.firstIndex { $0.id == id } }
+            ?? tracks.firstIndex { $0.album == defaultAlbum }
             ?? 0
         album = defaultAlbum
         trackIndex = pickedIndex
@@ -65,6 +68,104 @@ final class MusicPlayer: ObservableObject {
         AudioSessionPolicy.register { [weak self] in self?.isPlaying ?? false }
     }
 
+    private struct PackCompanionJSON: Decodable {
+        struct RawTrack: Decodable {
+            let id: String
+            let title: TitleValue
+            let artist: TitleValue?
+            let src: String
+            let durationSec: Int?
+            let tags: [String]?
+            let remark: String?
+            let bundled: Bool?
+        }
+        enum TitleValue: Decodable {
+            case plain(String)
+            case localized(zhCN: String?, en: String?)
+
+            init(from decoder: Decoder) throws {
+                let c = try decoder.singleValueContainer()
+                if let s = try? c.decode(String.self) {
+                    self = .plain(s)
+                    return
+                }
+                let dict = (try? c.decode([String: String].self)) ?? [:]
+                self = .localized(zhCN: dict["zh-CN"], en: dict["en"])
+            }
+
+            var zhText: String {
+                switch self {
+                case .plain(let s): return s
+                case .localized(let zh, let en): return (zh?.isEmpty == false ? zh : en) ?? ""
+                }
+            }
+            var enText: String {
+                switch self {
+                case .plain(let s): return s
+                case .localized(let zh, let en): return (en?.isEmpty == false ? en : zh) ?? ""
+                }
+            }
+        }
+        let audioTracks: [RawTrack]?
+    }
+
+    static func loadPackTracks() -> [MusicTrack]? {
+        guard let resolved = AppPackStore.shared.resolveFile(relativePath: "api-static/music-companion.json"),
+              let decoded = try? JSONDecoder().decode(PackCompanionJSON.self, from: resolved.data),
+              let rawTracks = decoded.audioTracks,
+              !rawTracks.isEmpty else {
+            return nil
+        }
+        let parsed: [MusicTrack] = rawTracks.compactMap { row in
+            let id = row.id.trimmingCharacters(in: .whitespacesAndNewlines)
+            let src = row.src.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !id.isEmpty, !src.isEmpty else { return nil }
+            let rawTag = row.tags?.first?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let rawRemark = row.remark?
+                .replacingOccurrences(of: "专辑：", with: "")
+                .replacingOccurrences(of: "专辑:", with: "")
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let albumName = MusicAlbumRules.normalize(!rawTag.isEmpty ? rawTag : rawRemark)
+            let titleZh = row.title.zhText.trimmingCharacters(in: .whitespacesAndNewlines)
+            let titleEn = row.title.enText.trimmingCharacters(in: .whitespacesAndNewlines)
+            let artistName = row.artist?.zhText.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            return MusicTrack(
+                id: id,
+                title: titleZh.isEmpty ? id : titleZh,
+                titleEn: titleEn.isEmpty ? (titleZh.isEmpty ? id : titleZh) : titleEn,
+                artist: artistName,
+                album: albumName,
+                src: src,
+                durationSec: max(0, row.durationSec ?? 0),
+                bundled: row.bundled ?? false
+            )
+        }
+        return parsed.isEmpty ? nil : parsed
+    }
+
+    /// 热更包切换后刷新原生曲库（保留正在播放中的直传曲目不中断）
+    func reloadCatalogFromPack() {
+        let currentTrack = track
+        var nextTracks = Self.loadPackTracks() ?? MusicCatalog.tracks
+        if let activeId = loadedId ?? currentTrack?.id {
+            if let existingIdx = nextTracks.firstIndex(where: { $0.id == activeId }) {
+                catalogTracks = nextTracks
+                trackIndex = existingIdx
+                return
+            }
+            if let currentTrack {
+                nextTracks.append(currentTrack)
+                catalogTracks = nextTracks
+                trackIndex = nextTracks.count - 1
+                return
+            }
+        }
+        catalogTracks = nextTracks
+        if !catalogTracks.indices.contains(trackIndex) {
+            trackIndex = catalogTracks.firstIndex { $0.album == album } ?? 0
+        }
+    }
+
     deinit {
         if let timeObserver { player?.removeTimeObserver(timeObserver) }
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
@@ -74,25 +175,25 @@ final class MusicPlayer: ObservableObject {
 
     /// 当前专辑的全部曲目（全曲库下标）
     var queue: [Int] {
-        MusicCatalog.tracks.indices.filter { MusicCatalog.tracks[$0].album == album }
+        catalogTracks.indices.filter { catalogTracks[$0].album == album }
     }
 
     private func albumTrackIds(_ targetAlbum: String) -> [String] {
-        MusicCatalog.tracks.filter { $0.album == targetAlbum }.map(\.id)
+        catalogTracks.filter { $0.album == targetAlbum }.map(\.id)
     }
 
     private func index(forTrackId id: String?) -> Int? {
         guard let id else { return nil }
-        return MusicCatalog.tracks.firstIndex { $0.id == id }
+        return catalogTracks.firstIndex { $0.id == id }
     }
 
     var track: MusicTrack? {
-        MusicCatalog.tracks.indices.contains(trackIndex) ? MusicCatalog.tracks[trackIndex] : nil
+        catalogTracks.indices.contains(trackIndex) ? catalogTracks[trackIndex] : nil
     }
 
     var nextTrack: MusicTrack? {
         let nextId = shuffleBagStore.peekNext(album: album, trackIds: albumTrackIds(album))
-        return index(forTrackId: nextId).map { MusicCatalog.tracks[$0] }
+        return index(forTrackId: nextId).map { catalogTracks[$0] }
     }
 
     /// 还没探到真实时长前先用曲库元数据，进度条右侧不闪「—:—」
@@ -173,11 +274,45 @@ final class MusicPlayer: ObservableObject {
     }
 
     func select(index: Int) {
-        guard MusicCatalog.tracks.indices.contains(index) else { return }
-        let target = MusicCatalog.tracks[index]
+        guard catalogTracks.indices.contains(index) else { return }
+        let target = catalogTracks[index]
         album = MusicAlbumRules.normalize(target.album)
         shuffleBagStore.syncSelected(album: album, trackIds: albumTrackIds(album), selectedId: target.id)
         play(index: index, autoPlay: true)
+    }
+
+    /// 供统一内核直传任意曲目 URL/元数据时直接播放（新歌/新专辑无需发原生版即可上线）
+    func playDirect(url: URL, title: String, artist: String = "", album targetAlbum: String? = nil, trackId: String? = nil) {
+        let resolvedAlbum = MusicAlbumRules.normalize(targetAlbum ?? self.album)
+        let cleanId = (trackId?.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap { $0.isEmpty ? nil : $0 }
+            ?? "direct-\(abs(url.absoluteString.hashValue))"
+        let cleanTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let finalTitle = cleanTitle.isEmpty ? (track?.localizedTitle ?? "AskBible") : cleanTitle
+
+        if let existingIdx = catalogTracks.firstIndex(where: { $0.id == cleanId }),
+           catalogTracks[existingIdx].src == url.absoluteString {
+            select(index: existingIdx)
+            return
+        }
+
+        let item = MusicTrack(
+            id: cleanId,
+            title: finalTitle,
+            titleEn: finalTitle,
+            artist: artist.trimmingCharacters(in: .whitespacesAndNewlines),
+            album: resolvedAlbum,
+            src: url.absoluteString,
+            durationSec: 0,
+            bundled: false
+        )
+        if let existingIdx = catalogTracks.firstIndex(where: { $0.id == cleanId }) {
+            catalogTracks[existingIdx] = item
+            loadedId = nil
+            select(index: existingIdx)
+        } else {
+            catalogTracks.append(item)
+            select(index: catalogTracks.count - 1)
+        }
     }
 
     func toggleRepeatOne() { repeatMode = repeatMode == .one ? .off : .one; saveResume() }
@@ -185,8 +320,8 @@ final class MusicPlayer: ObservableObject {
 
     /// 装载并（可选）起播某一首
     func play(index: Int, autoPlay: Bool) {
-        guard MusicCatalog.tracks.indices.contains(index) else { return }
-        let t = MusicCatalog.tracks[index]
+        guard catalogTracks.indices.contains(index) else { return }
+        let t = catalogTracks[index]
         let position = index == trackIndex ? currentTime : 0
         trackIndex = index
         if loadedId != t.id { load(t, position: position) }

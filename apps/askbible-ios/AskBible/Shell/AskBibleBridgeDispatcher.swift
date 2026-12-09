@@ -220,6 +220,9 @@ final class AskBibleBridgeDispatcher {
         case "auth.signIn":
             return await handleAuthSignIn(params)
 
+        case "auth.setSession":
+            return handleAuthSetSession(params)
+
         case "auth.getSession":
             return currentSessionDictionary()
 
@@ -339,6 +342,29 @@ final class AskBibleBridgeDispatcher {
             onOpenAuth?()
             return ["ok": false, "openedNativeAuth": true, "error": "provider_uses_native_sheet"]
         }
+    }
+
+    private func handleAuthSetSession(_ params: [String: Any]) -> [String: Any] {
+        guard let authStore else { return ["ok": false, "signedIn": false] }
+        let token = (params["sessionToken"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let u = params["user"] as? [String: Any]
+        let id = (u?["id"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let email = (u?["email"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !token.isEmpty, !id.isEmpty, !email.isEmpty else {
+            return ["ok": false, "signedIn": false, "error": "invalid_session_payload"]
+        }
+        let rawName = (u?["name"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let name = rawName.isEmpty ? (email.components(separatedBy: "@").first ?? email) : rawName
+        let member = MemberUser(
+            id: id,
+            email: email,
+            name: name,
+            locale: u?["locale"] as? String,
+            createdAt: u?["createdAt"] as? String,
+            isAdmin: u?["isAdmin"] as? Bool
+        )
+        authStore.adoptWebSession(sessionToken: token, expiresAt: params["expiresAt"] as? String, user: member)
+        return currentSessionDictionary(ok: true)
     }
 
     private func currentSessionDictionary(ok: Bool = true) -> [String: Any] {

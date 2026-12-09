@@ -74,7 +74,15 @@ function state(): Partial<Record<EndpointRole, string>> {
 /** 当前生效的域，不带结尾斜杠。事件回调 / effect 里用；渲染里用 `useEndpointBase()`。 */
 export function endpointBase(role: EndpointRole): string {
   const h = withSlash(state()[role]);
-  return h ? noSlash(h) : endpointDefaultBase(role);
+  if (h) return noSlash(h);
+  if (isBrowser) {
+    const initObj = (window as unknown as { __ASKBIBLE_INIT__?: Record<string, unknown> }).__ASKBIBLE_INIT__;
+    const injected = withSlash(initObj?.[`${role}Base`]);
+    if (injected && injected.startsWith("https://")) {
+      return noSlash(injected);
+    }
+  }
+  return endpointDefaultBase(role);
 }
 
 /**

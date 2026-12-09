@@ -223,6 +223,9 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
         var dict = extraState
         dict["route"] = initialRoute
         dict["pureWebShell"] = pureWebShell
+        dict["siteBase"] = Endpoints.siteBase
+        dict["mediaBase"] = Endpoints.mediaBase
+        dict["apiBase"] = Endpoints.apiBase
         dict["locale"] = locale.rawValue
         dict["theme"] = isDark ? "dark" : "light"
         dict["dark"] = isDark

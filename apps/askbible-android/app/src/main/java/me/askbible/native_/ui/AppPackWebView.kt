@@ -138,6 +138,9 @@ fun AppPackWebView(
         JSONObject().apply {
             put("route", normalizedRoute)
             put("pureWebShell", pureWebShell)
+            put("siteBase", me.askbible.native_.data.Endpoints.siteBase)
+            put("mediaBase", me.askbible.native_.data.Endpoints.mediaBase)
+            put("apiBase", me.askbible.native_.data.Endpoints.apiBase)
             if (tabId.isNotEmpty()) put("tabId", tabId)
             put("locale", locale.tag)
             put("theme", if (theme.isDark) "dark" else "light")

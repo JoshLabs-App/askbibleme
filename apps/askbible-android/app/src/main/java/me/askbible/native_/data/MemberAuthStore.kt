@@ -124,6 +124,16 @@ class MemberAuthStore(context: Context) {
         }
     }
 
+    /** 纯轻壳统一内核邮箱登录成功后，同步写入原生会话。 */
+    fun adoptWebSession(sessionToken: String, expiresAt: String?, user: MemberUser) {
+        val token = sessionToken.trim()
+        if (token.isEmpty() || token.contains(".") || user.id.isEmpty() || user.email.isEmpty()) return
+        val validExpiry = expiresAt?.trim()
+            ?.takeIf { it.isNotEmpty() && MemberAuthRules.parseIso(it) != null }
+            ?: MemberAuthRules.expiresAtIso(null)
+        persist(MemberSession(token, validExpiry, user))
+    }
+
     /** 启动后校验会话：401/403 清掉本机会话；断网或 5xx 保留本机会话 */
     suspend fun verifyRemote() {
         refreshMutex.withLock {

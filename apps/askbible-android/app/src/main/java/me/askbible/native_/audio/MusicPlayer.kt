@@ -21,6 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import me.askbible.native_.data.AppPackStore
 import me.askbible.native_.data.MusicAlbumRules
 import me.askbible.native_.data.MusicAudioSource
 import me.askbible.native_.data.MusicCatalog
@@ -29,6 +30,7 @@ import me.askbible.native_.data.MusicShuffleBag
 import me.askbible.native_.data.MusicShuffleBagState
 import me.askbible.native_.data.MusicTrack
 import me.askbible.native_.data.MusicResumeState
+import org.json.JSONObject
 
 /**
  * 音乐页播放器（ExoPlayer）。与 iOS 的 MusicPlayer 对等：曲库 MusicCatalog（内置 5 首 + R2 点播），
@@ -43,8 +45,9 @@ class MusicPlayer(context: Context, private val scope: CoroutineScope) {
     private var restoreOnOpen = false
     private var lastSaveAt = 0L
 
+    var catalogTracks: List<MusicTrack> = loadPackTracks() ?: MusicCatalog.tracks; private set
     var album by mutableStateOf(MusicCatalog.DEFAULT_ALBUM); private set
-    /** 当前曲在 MusicCatalog.tracks 里的下标 */
+    /** 当前曲在 `catalogTracks` 里的下标 */
     var trackIndex by mutableStateOf(0); private set
     var isPlaying by mutableStateOf(false); private set
     var isLoading by mutableStateOf(false); private set
@@ -93,7 +96,7 @@ class MusicPlayer(context: Context, private val scope: CoroutineScope) {
         val quietIds = albumTrackIds(defaultAlbum)
         val pickedId = advanceShuffleBag(defaultAlbum, quietIds, wrap = true)
         val pickedIndex = indexForTrackId(pickedId)
-            ?: MusicCatalog.tracks.indexOfFirst { it.album == defaultAlbum }.takeIf { it >= 0 }
+            ?: catalogTracks.indexOfFirst { it.album == defaultAlbum }.takeIf { it >= 0 }
             ?: 0
         album = defaultAlbum
         trackIndex = pickedIndex
@@ -145,13 +148,82 @@ class MusicPlayer(context: Context, private val scope: CoroutineScope) {
     // ---- 队列 ----
 
     /** 当前专辑的全部曲目（全曲库下标） */
-    val queue: List<Int> get() = MusicCatalog.tracks.indices.filter { MusicCatalog.tracks[it].album == album }
+    val queue: List<Int> get() = catalogTracks.indices.filter { catalogTracks[it].album == album }
 
     private fun albumTrackIds(targetAlbum: String): List<String> =
-        MusicCatalog.tracks.filter { it.album == targetAlbum }.map { it.id }
+        catalogTracks.filter { it.album == targetAlbum }.map { it.id }
 
     private fun indexForTrackId(id: String?): Int? =
-        id?.let { want -> MusicCatalog.tracks.indexOfFirst { it.id == want }.takeIf { it >= 0 } }
+        id?.let { want -> catalogTracks.indexOfFirst { it.id == want }.takeIf { it >= 0 } }
+
+    private fun loadPackTracks(): List<MusicTrack>? = runCatching {
+        val raw = AppPackStore.openFile(appContext, "api-static/music-companion.json")
+            ?.stream?.bufferedReader()?.use { it.readText() } ?: return null
+        val arr = JSONObject(raw).optJSONArray("audioTracks") ?: return null
+        val list = ArrayList<MusicTrack>(arr.length())
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val id = o.optString("id", "").trim()
+            val src = o.optString("src", "").trim()
+            if (id.isEmpty() || src.isEmpty()) continue
+            val (titleZh, titleEn) = when (val tVal = o.opt("title")) {
+                is JSONObject -> Pair(
+                    tVal.optString("zh-CN", "").trim().ifEmpty { tVal.optString("en", "").trim() },
+                    tVal.optString("en", "").trim().ifEmpty { tVal.optString("zh-CN", "").trim() },
+                )
+                is String -> Pair(tVal.trim(), tVal.trim())
+                else -> Pair(id, id)
+            }
+            val artistStr = when (val aVal = o.opt("artist")) {
+                is JSONObject -> aVal.optString("zh-CN", "").trim().ifEmpty { aVal.optString("en", "").trim() }
+                is String -> aVal.trim()
+                else -> ""
+            }
+            val tags = o.optJSONArray("tags")
+            val rawTag = tags?.optString(0, "")?.trim() ?: ""
+            val rawRemark = o.optString("remark", "")
+                .removePrefix("专辑：").removePrefix("专辑:").trim()
+            val albumName = MusicAlbumRules.normalize(rawTag.ifEmpty { rawRemark })
+            list.add(
+                MusicTrack(
+                    id = id,
+                    title = titleZh.ifEmpty { id },
+                    titleEn = titleEn.ifEmpty { titleZh.ifEmpty { id } },
+                    artist = artistStr,
+                    album = albumName,
+                    src = src,
+                    durationSec = maxOf(0, o.optInt("durationSec", 0)),
+                    bundled = o.optBoolean("bundled", false),
+                )
+            )
+        }
+        list.takeIf { it.isNotEmpty() }
+    }.getOrNull()
+
+    /** 热更包切换后刷新原生曲库（保留正在播放中的直传曲目不中断） */
+    fun reloadCatalogFromPack() {
+        val currentTrack = track
+        val next = (loadPackTracks() ?: MusicCatalog.tracks).toMutableList()
+        val activeId = loadedId ?: currentTrack?.id
+        if (activeId != null) {
+            val idx = next.indexOfFirst { it.id == activeId }
+            if (idx >= 0) {
+                catalogTracks = next
+                trackIndex = idx
+                return
+            }
+            if (currentTrack != null) {
+                next.add(currentTrack)
+                catalogTracks = next
+                trackIndex = next.lastIndex
+                return
+            }
+        }
+        catalogTracks = next
+        if (trackIndex !in catalogTracks.indices) {
+            trackIndex = catalogTracks.indexOfFirst { it.album == album }.takeIf { it >= 0 } ?: 0
+        }
+    }
 
     private fun readShuffleState(): MusicShuffleBagState =
         MusicShuffleBagState.decode(prefs.getString(MusicShuffleBagState.STORAGE_KEY, null))
@@ -191,10 +263,10 @@ class MusicPlayer(context: Context, private val scope: CoroutineScope) {
         return MusicShuffleBag.peekNext(trackIds, state.albums[key])
     }
 
-    val track: MusicTrack? get() = MusicCatalog.tracks.getOrNull(trackIndex)
+    val track: MusicTrack? get() = catalogTracks.getOrNull(trackIndex)
 
     val nextTrack: MusicTrack?
-        get() = indexForTrackId(peekNextInShuffleBag(album, albumTrackIds(album)))?.let { MusicCatalog.tracks[it] }
+        get() = indexForTrackId(peekNextInShuffleBag(album, albumTrackIds(album)))?.let { catalogTracks[it] }
 
     /** 还没探到真实时长前先用曲库元数据，进度条右侧不闪「—:—」 */
     val displayDuration: Double get() = if (duration > 0) duration else (track?.durationSec ?: 0).toDouble()
@@ -262,10 +334,43 @@ class MusicPlayer(context: Context, private val scope: CoroutineScope) {
     }
 
     fun select(index: Int) {
-        val target = MusicCatalog.tracks.getOrNull(index) ?: return
+        val target = catalogTracks.getOrNull(index) ?: return
         album = MusicAlbumRules.normalize(target.album)
         syncSelectedInShuffleBag(album, albumTrackIds(album), target.id)
         play(index, true)
+    }
+
+    /** 供统一内核直传任意曲目 URL/元数据时直接播放（新歌/新专辑无需发原生版即可上线） */
+    fun playDirect(url: String, title: String = "", artist: String = "", album: String? = null, trackId: String? = null) {
+        val resolvedAlbum = MusicAlbumRules.normalize(album ?: this.album)
+        val cleanId = trackId?.trim()?.takeIf { it.isNotEmpty() } ?: "direct-${kotlin.math.abs(url.hashCode())}"
+        val finalTitle = title.trim().ifEmpty { track?.localizedTitle ?: "AskBible" }
+        val existingIdx = catalogTracks.indexOfFirst { it.id == cleanId }
+        if (existingIdx >= 0 && catalogTracks[existingIdx].src == url) {
+            select(existingIdx)
+            return
+        }
+        val item = MusicTrack(
+            id = cleanId,
+            title = finalTitle,
+            titleEn = finalTitle,
+            artist = artist.trim(),
+            album = resolvedAlbum,
+            src = url,
+            durationSec = 0,
+            bundled = false,
+        )
+        val next = catalogTracks.toMutableList()
+        if (existingIdx >= 0) {
+            next[existingIdx] = item
+            catalogTracks = next
+            loadedId = null
+            select(existingIdx)
+        } else {
+            next.add(item)
+            catalogTracks = next
+            select(next.lastIndex)
+        }
     }
 
     fun toggleRepeatOne() { repeatMode = if (repeatMode == MusicRepeatMode.ONE) MusicRepeatMode.OFF else MusicRepeatMode.ONE; saveResume() }
@@ -273,7 +378,7 @@ class MusicPlayer(context: Context, private val scope: CoroutineScope) {
 
     /** 装载并（可选）起播某一首 */
     fun play(index: Int, autoPlay: Boolean) {
-        val t = MusicCatalog.tracks.getOrNull(index) ?: return
+        val t = catalogTracks.getOrNull(index) ?: return
         val position = if (index == trackIndex) currentTime else 0.0
         trackIndex = index
         if (loadedId != t.id) load(t, position)

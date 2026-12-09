@@ -76,6 +76,7 @@ const BRIDGE_GROUPS = [
     label: "5. 账号与系统 (sys)",
     items: [
       { id: "auth.signIn", kind: "symbol" },
+      { id: "auth.setSession", kind: "symbol" },
       { id: "auth.getSession", kind: "symbol" },
       { id: "auth.signOut", kind: "symbol" },
       { id: "sys.getReminder", kind: "symbol" },

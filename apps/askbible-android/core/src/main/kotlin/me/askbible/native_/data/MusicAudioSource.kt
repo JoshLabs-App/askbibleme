@@ -44,11 +44,30 @@ object MusicAudioSource {
         return cleaned.substring(at)
     }
 
-    /** 远端播放地址：赞美诗直链原样，其余对象键接 R2 公网 base */
+    private fun isAskBibleMainHost(host: String): Boolean {
+        val h = host.lowercase()
+        return h == "askbible.me" || h == "www.askbible.me" || h == "xd.askbible.me"
+    }
+
+    /** 远端播放地址：主站地址强转 R2；其余合法 https 直链原样支持，相对对象键接 R2 公网 base */
     fun remoteUrl(src: String): String? {
-        if (isHymnCommonsDirect(src)) return src.trim()
-        val key = objectKey(src) ?: return null
-        return "$R2_PUBLIC_BASE/$key"
+        val trimmed = src.trim()
+        if (trimmed.isEmpty()) return null
+        if (isHymnCommonsDirect(trimmed)) return trimmed
+        val u = parse(trimmed)
+        val scheme = u?.scheme?.lowercase()
+        val host = u?.host
+        if (!scheme.isNullOrEmpty() && !host.isNullOrEmpty()) {
+            if (isAskBibleMainHost(host)) {
+                val key = objectKey(trimmed) ?: return null
+                return "$R2_PUBLIC_BASE/$key"
+            }
+            return if (scheme == "https") trimmed else null
+        }
+        val key = objectKey(trimmed)
+        if (key != null) return "$R2_PUBLIC_BASE/$key"
+        val cleaned = trimmed.trimStart('/')
+        return if (cleaned.isEmpty()) null else "$R2_PUBLIC_BASE/$cleaned"
     }
 
     /** 安装包内置文件（app/src/main/assets/music），ExoPlayer 的 AssetDataSource 认这个 scheme */
@@ -69,14 +88,14 @@ object MusicAlbumRules {
 
     fun sleepTimerOnSwitch(album: String, currentMinutes: Int): Int? = null
 
-    /** 别名归一：安静/放松 → 安静，下午茶/快乐/休闲 → 下午茶，专注/专注工作/工作 → 专注，睡眠 → 睡眠；其余回落默认「安静」 */
+    /** 别名归一：已知四组保留兼容；任何热更扩展的新专辑名原样保留，仅空串回落默认「安静」 */
     fun normalize(raw: String): String {
         val s = raw.trim()
         if (s.isEmpty() || s == "安静" || s == "放松") return "安静"
         if (s == "下午茶" || s == "快乐" || s == "休闲") return "下午茶"
         if (s == "专注" || s == "专注工作" || s == "工作") return "专注"
         if (s == "睡眠") return "睡眠"
-        return MusicCatalog.DEFAULT_ALBUM
+        return s
     }
 
     /** 心境条短名（用户可见） */

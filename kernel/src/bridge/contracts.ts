@@ -121,15 +121,19 @@ export interface AudioIntentRequest {
   payload?: {
     trackId?: string;
     albumId?: string;
+    album?: string;
     title?: string;
+    artist?: string;
     url?: string;
     bookId?: string;
     chapter?: number;
     verse?: number;
+    verseKey?: string;
     translationId?: string;
     positionSec?: number;
     slotId?: string;
     volume?: number;
+    gain?: number;
     minutes?: number;
   };
   origin?: string;
@@ -280,6 +284,21 @@ export interface AskBibleBridgeMethodMap {
   };
   "auth.signIn": {
     args: { provider: AuthProvider; email?: string; code?: string };
+    result: AuthSession;
+  };
+  "auth.setSession": {
+    args: {
+      sessionToken: string;
+      expiresAt?: string;
+      user: {
+        id: string;
+        email: string;
+        name?: string;
+        locale?: string | null;
+        isAdmin?: boolean;
+        createdAt?: string | null;
+      };
+    };
     result: AuthSession;
   };
   "auth.getSession": {

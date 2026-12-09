@@ -85,6 +85,20 @@ class HomeVerseController(private val context: Context, private val scope: Corou
         playCurrent()
     }
 
+    /** 供统一内核直传新金句音频 URL 与文字（未来新增金句池 / 新译本朗读无需发原生版） */
+    fun playDirect(url: String, incomingKey: String? = null, title: String? = null) {
+        voiceOn = true
+        stopRotation()
+        gap?.cancel(); gap = null
+        val key = incomingKey?.trim()?.takeIf { it.isNotEmpty() }
+        if (key != null) {
+            verseKey = key
+            resolve(key)?.let { verse = it }
+        }
+        val cleanTitle = title?.trim()?.takeIf { it.isNotEmpty() }
+        player.play(url, cleanTitle ?: verse.reference)
+    }
+
     fun stopVoice() {
         voiceOn = false
         gap?.cancel(); gap = null

@@ -30,7 +30,24 @@ extension AskBibleBridgeDispatcher {
     private func applyMusicIntent(action: String, payload: [String: Any]) {
         switch action {
         case "play", "resume":
-            if let album = payload["album"] as? String { musicPlayer?.selectAlbum(album) }
+            let rawUrl = (payload["url"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            if !rawUrl.isEmpty, let resolvedURL = MusicAudioSource.remoteURL(rawUrl) {
+                let title = (payload["title"] as? String) ?? ""
+                let artist = (payload["artist"] as? String) ?? ""
+                let album = (payload["album"] as? String) ?? (payload["albumId"] as? String)
+                let trackId = payload["trackId"] as? String
+                musicPlayer?.playDirect(url: resolvedURL, title: title, artist: artist, album: album, trackId: trackId)
+                return
+            }
+            if let trackId = (payload["trackId"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
+               !trackId.isEmpty,
+               let idx = musicPlayer?.catalogTracks.firstIndex(where: { $0.id == trackId }) {
+                musicPlayer?.select(index: idx)
+                return
+            }
+            if let album = (payload["album"] as? String) ?? (payload["albumId"] as? String) {
+                musicPlayer?.selectAlbum(album)
+            }
             if let idx = (payload["trackIndex"] as? NSNumber)?.intValue {
                 musicPlayer?.select(index: idx)
             } else {
@@ -58,6 +75,27 @@ extension AskBibleBridgeDispatcher {
     private func applyScriptureIntent(action: String, payload: [String: Any]) {
         switch action {
         case "play", "resume":
+            let rawUrl = (payload["url"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            if !rawUrl.isEmpty,
+               let directURL = URL(string: rawUrl),
+               directURL.scheme?.lowercased() == "https" {
+                let bookId = ((payload["bookId"] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+                let chapter = (payload["chapter"] as? NSNumber)?.intValue ?? 0
+                let tid = (payload["translationId"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                let key = !bookId.isEmpty && chapter >= 1 ? "\(tid).\(bookId).\(chapter)" : rawUrl
+                let rawTitle = (payload["title"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                let title = rawTitle.isEmpty ? (bookId.isEmpty ? "AskBible" : "\(bookId) \(chapter)") : rawTitle
+                chapterAudio?.load(
+                    url: directURL,
+                    key: key,
+                    title: title,
+                    translationId: tid,
+                    bookId: bookId,
+                    chapter: chapter,
+                    autoPlay: true
+                )
+                return
+            }
             if let bookId = payload["bookId"] as? String, !bookId.isEmpty,
                let chapter = (payload["chapter"] as? NSNumber)?.intValue, chapter >= 1 {
                 if let onLoadChapterAudio { onLoadChapterAudio(bookId, chapter, true) }
@@ -85,7 +123,19 @@ extension AskBibleBridgeDispatcher {
 
     private func applyVerseIntent(action: String, payload: [String: Any]) {
         switch action {
-        case "play", "start", "resume": homeController?.startVoice()
+        case "play", "start", "resume":
+            let rawUrl = (payload["url"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            if !rawUrl.isEmpty,
+               let directURL = URL(string: rawUrl),
+               directURL.scheme?.lowercased() == "https" {
+                homeController?.playDirect(
+                    url: directURL,
+                    verseKey: payload["verseKey"] as? String,
+                    title: payload["title"] as? String
+                )
+            } else {
+                homeController?.startVoice()
+            }
         case "pause", "stop": homeController?.stopVoice()
         case "toggle": homeController?.toggleVoice()
         case "next": homeController?.advance(play: homeController?.voiceOn ?? false)
@@ -103,8 +153,12 @@ extension AskBibleBridgeDispatcher {
         }
         switch action {
         case "play", "start", "resume":
-            let slotId = (payload["slotId"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "rain"
-            ambientPlayer?.start(slotId: slotId.isEmpty ? "rain" : slotId)
+            let rawId = (payload["slotId"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let resolvedId = rawId.isEmpty ? AmbientScenes.defaultSlotId : rawId
+            let urlStr = payload["url"] as? String
+            let title = payload["title"] as? String
+            let gain = (payload["gain"] as? NSNumber)?.floatValue
+            ambientPlayer?.start(slotId: resolvedId, urlString: urlStr, title: title, gain: gain)
         case "pause", "stop":
             ambientPlayer?.stop()
         case "toggle":

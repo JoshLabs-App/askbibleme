@@ -13,9 +13,9 @@ struct AskBibleApp: App {
     }
 }
 
-/// D-357 A1 终极纯轻壳宿主：
-/// - 全部业务界面（自然首页、1–7 槽位底栏、音乐、播放坞、地图、读经、计划、探索、设置、欢迎）均由唯一纯静态内核 `AppPackWebView`（`v4/app-pack`）承接；
-/// - 原生层仅守护系统底层：三路音频与环境音后台引擎、锁屏线控、离线 SQLite 分包路由、热更看门狗与系统原生 Apple 登录弹层。
+/// D-358 终极纯轻壳宿主：
+/// - 全部业务界面（自然首页、1–7 槽位底栏、音乐、播放坞、地图、读经、计划、探索、设置、欢迎、邮箱登录）均由唯一纯静态内核 `AppPackWebView`（`v4/app-pack`）承接；
+/// - 原生层仅守护系统底层（0 个业务页面）：三路音频与环境音后台无状态播放器（支持 URL 透传与动态曲库）、锁屏线控、离线 SQLite 分包路由、防封域探测、热更看门狗与系统定时提醒。
 struct RootView: View {
     @Environment(\.parchment) private var parchmentTheme
     @Environment(\.scenePhase) private var scenePhase
@@ -53,11 +53,62 @@ struct RootView: View {
         ReadDisplayLocale.chrome(appLocale: appLocale, translationLanguage: store.translation.language)
     }
 
-    enum AuthRoute { case login, register }
-    @State private var authRoute: AuthRoute?
     @State private var initialKernelRoute: String = "/web"
     @State private var webReloadRevision: Int = 0
     @State private var activeAudioChapter: (book: BookRef, chapter: Int)?
+
+    private static func safeInternalRoute(_ raw: String) -> String? {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.hasPrefix("/"), !trimmed.hasPrefix("//") else { return nil }
+        return trimmed
+    }
+
+    private func handleIncomingDeepLink(_ url: URL) {
+        let scheme = url.scheme?.lowercased() ?? ""
+        let host = url.host?.lowercased() ?? ""
+        let comps = URLComponents(url: url, resolvingAgainstBaseURL: false)
+
+        if scheme == "askbible" {
+            if host == "verse",
+               let rawKey = comps?.queryItems?.first(where: { $0.name == "key" })?.value,
+               let loc = GoldenVerseAudioSource.parseVerseKey(rawKey) {
+                OnboardingPrefs.complete()
+                initialKernelRoute = "/read/\(loc.bookId)/\(loc.chapter)?verse=\(loc.verse)"
+                webReloadRevision += 1
+                return
+            }
+            if host == "open" {
+                let rawRoute = comps?.queryItems?.first(where: { $0.name == "route" })?.value
+                    ?? (url.path.isEmpty ? nil : url.path + (url.query.map { "?\($0)" } ?? ""))
+                if let rawRoute, let safeRoute = Self.safeInternalRoute(rawRoute) {
+                    OnboardingPrefs.complete()
+                    initialKernelRoute = safeRoute
+                    webReloadRevision += 1
+                }
+                return
+            }
+            if !host.isEmpty {
+                let tail = url.path == "/" ? "" : url.path
+                let query = url.query.map { "?\($0)" } ?? ""
+                if let safeRoute = Self.safeInternalRoute("/\(host)\(tail)\(query)") {
+                    OnboardingPrefs.complete()
+                    initialKernelRoute = safeRoute
+                    webReloadRevision += 1
+                }
+            }
+            return
+        }
+
+        if scheme == "https" && (host == "askbible.me" || host == "www.askbible.me" || host == "xd.askbible.me") {
+            let pathPart = url.path.isEmpty ? "/" : url.path
+            let query = url.query.map { "?\($0)" } ?? ""
+            if let safeRoute = Self.safeInternalRoute("\(pathPart)\(query)") {
+                OnboardingPrefs.complete()
+                initialKernelRoute = safeRoute
+                webReloadRevision += 1
+            }
+        }
+    }
 
     init() {
         AppLocale.current = AppLocale.storedOverride ?? AppLocale.device
@@ -199,7 +250,7 @@ struct RootView: View {
                     onSetTheme: { mode in
                         UserDefaults.standard.set(mode, forKey: "askbible.appearance")
                     },
-                    onOpenAuth: { authRoute = .login },
+                    onOpenAuth: nil,
                     onSignOut: {
                         if await sync.prepareSignOut() { auth.signOut() }
                     },
@@ -213,44 +264,17 @@ struct RootView: View {
                 )
                 .ignoresSafeArea()
             }
-
-            if let route = authRoute {
-                switch route {
-                case .login:
-                    LoginView(
-                        auth: auth,
-                        locale: appLocale,
-                        onBack: { authRoute = nil },
-                        onRegister: { authRoute = .register },
-                        onDone: { authRoute = nil }
-                    )
-                    .edgeSwipeBack { authRoute = nil }
-                case .register:
-                    RegisterView(
-                        auth: auth,
-                        locale: appLocale,
-                        onBack: { authRoute = nil },
-                        onLogin: { authRoute = .login },
-                        onDone: { authRoute = nil }
-                    )
-                    .edgeSwipeBack { authRoute = nil }
-                }
-            }
         }
-        .onChange(of: authRoute == nil, initial: true) { _, allow in
-            OrientationGate.allowLandscape(allow)
+        .onAppear {
+            OrientationGate.allowLandscape(true)
         }
         .environmentObject(store)
         .environmentObject(achievements)
         .onOpenURL { url in
-            guard url.scheme?.lowercased() == "askbible",
-                  let comps = URLComponents(url: url, resolvingAgainstBaseURL: false),
-                  url.host?.lowercased() == "verse",
-                  let rawKey = comps.queryItems?.first(where: { $0.name == "key" })?.value,
-                  let loc = GoldenVerseAudioSource.parseVerseKey(rawKey) else { return }
-            OnboardingPrefs.complete()
-            initialKernelRoute = "/read/\(loc.bookId)/\(loc.chapter)?verse=\(loc.verse)"
-            webReloadRevision += 1
+            handleIncomingDeepLink(url)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: AppPackStore.didSwapNotification)) { _ in
+            music.reloadCatalogFromPack()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSLocale.currentLocaleDidChangeNotification)) { _ in
             deviceLocale = .device

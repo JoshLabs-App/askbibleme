@@ -456,3 +456,13 @@
   3. **向后兼容零破坏**：旧版已上架壳仍不带 `data-pure-web-shell="1"`，保留原有 CSS 隐藏规则；`check:reading-webkit` 新增 `pureWebShell` `/web` 与 `/explore` 回归断言。
 - **为什么**：JOSHUA「除了底部栏，首页及设置之类有调整是否也会影响重发版？→ 选 A1（全交网页，发一次永久热更，仅新增系统级能力/安装包配置/商店年度硬要求才发原生版）」。
 - **日期**：2026-12-09
+
+## D-358 终极不朽纯轻壳 6 项深层解耦 + 彻底清零 Google 登录死代码（2026-12-09）
+- **决定了什么**：
+  1. **原生 0 登录页 + 只留邮箱登录**：在 iOS `AskBibleApp.swift` 与 Android `MainActivity.kt` 中彻底移除原生 `LoginView`/`RegisterView` 与 `LoginScreen`/`RegisterScreen` 弹窗，`openAskBibleSignIn` 在 `data-pure-web-shell="1"` 下直走唯一内核 `/login?next=...` 邮箱 OTP 流程（旧原生壳继续走 `auth.signIn` 零破坏）；新增 `auth.setSession` 桥接契约与防竞态队列 `flushPendingNativeSessionSync()`，内核完成登录后实时把 session 同步回原生 Keychain / `SharedPreferences` 供后台同步使用。同时彻底删除 Android 死文件 `core/.../MemberOAuth.kt` 与 `locales/*.json`、`tools/gen-site-copy.mjs` 中的 Google 登录遗留词条，并同步通过 `gen:site-copy`。
+  2. **原生音乐动态读取热更曲库 + 放开新专辑 + URL 直播**：iOS / Android `MusicPlayer` 启动及热更切换时动态读取 `api-static/music-companion.json`（回退 `MusicCatalog.tracks`），`MusicAlbumRules.normalize` 保留兼容 4 组常见别名并原样透传任意新专辑名称；`MusicAudioSource` 允许除主站域名外的一切合法 `https://` 直链；新增 `playDirect(...)` 与 `audio.intent(stream: "music", payload: { url, title, artist, album, trackId })`，新歌与新专辑无需发原生版即可上线播放并接入锁屏线控。
+  3. **环境音 / 整章朗读 / 金句全流 URL 透传**：`AmbientPlayer`、`ChapterAudioPlayer` 与 `HomeVerseController.playDirect(...)` 均支持网页直接透传 `url`（环境音同时透传 `title` / `gain` 并修复桥接默认 `"rain"` → `AmbientScenes.defaultSlotId`），原生旧槽位表与音源拼接规则退守向后兼容兜底。
+  4. **通用深链安全透传**：双端新增 `askbible://open?route=/xxx` 与 `https://askbible.me/<path>` 安全路径透传（严格校验以 `/` 开头且非 `//` 防开放重定向），保留 `askbible://verse?key=...` 小组件直达。
+  5. **防封动态域名全链透传**：iOS `AppPackWebView` 与 Android `AppPackWebView` 向 `window.__ASKBIBLE_INIT__` 注入原生探测后的 `siteBase` / `mediaBase` / `apiBase`，`kernel/src/shims/native-api-shim.ts` 与 `lib/endpoints/index.ts` 动态跟随生效，主域受限时无需发原生版即可热切换。
+- **为什么**：JOSHUA 要求反审并堵死除商店政策/包配置/新系统底层能力外的一切逼迫重发原生版耦合点，且全线只保留邮箱登录。
+- **日期**：2026-12-09

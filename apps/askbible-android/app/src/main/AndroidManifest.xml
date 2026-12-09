@@ -45,6 +45,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="askbible" android:host="verse" />
             </intent-filter>
+            <!-- 通用站内路由深链透传（askbible://open?route=/xxx） -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="askbible" android:host="open" />
+            </intent-filter>
         </activity>
         <!-- 前台媒体服务：Media3 MediaSessionService，任一会话开播就 startForeground，锁屏后进程不被冻结 -->
         <service

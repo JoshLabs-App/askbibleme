@@ -469,6 +469,23 @@ export function createWebFallbackBridge(
       return session;
     },
 
+    async "auth.setSession"(args): Promise<AuthSession> {
+      const session: AuthSession = {
+        signedIn: true,
+        userId: args.user.id,
+        email: args.user.email,
+        displayName: args.user.name || args.user.email.split("@")[0] || args.user.email,
+        provider: "email",
+        token: args.sessionToken,
+      };
+      try {
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+      } catch {
+        // Ignore
+      }
+      return session;
+    },
+
     async "auth.getSession"(): Promise<AuthSession> {
       try {
         const raw = localStorage.getItem(SESSION_STORAGE_KEY);

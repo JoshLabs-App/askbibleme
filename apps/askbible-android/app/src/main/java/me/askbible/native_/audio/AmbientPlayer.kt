@@ -50,6 +50,7 @@ class AmbientPlayer(context: Context, private val scope: CoroutineScope) {
 
     private var ducked = false
     private var sleepJob: Job? = null
+    private var currentGain: Float = 0.8f
 
     private val player: ExoPlayer = ExoPlayer.Builder(context)
         .setMediaSourceFactory(
@@ -75,24 +76,56 @@ class AmbientPlayer(context: Context, private val scope: CoroutineScope) {
 
     private fun cacheDir(): File = File(appContext.cacheDir, "ambient-scenes").apply { mkdirs() }
 
+    private fun resolveRemoteUrl(slotId: String, urlString: String?): String? {
+        val raw = urlString?.trim()?.takeIf { it.isNotEmpty() }
+        if (raw != null) {
+            val u = runCatching { java.net.URI(raw) }.getOrNull()
+            val scheme = u?.scheme?.lowercase()
+            val host = u?.host
+            if (!scheme.isNullOrEmpty() && !host.isNullOrEmpty()) {
+                val h = host.lowercase()
+                if (h == "askbible.me" || h == "www.askbible.me" || h == "xd.askbible.me") {
+                    val cleaned = (u.rawPath ?: "").trimStart('/')
+                    return if (cleaned.isEmpty()) null else "${me.askbible.native_.data.Endpoints.mediaBase}/$cleaned"
+                }
+                return if (scheme == "https") raw else null
+            }
+            val cleaned = raw.trimStart('/')
+            return if (cleaned.isEmpty()) null else "${me.askbible.native_.data.Endpoints.mediaBase}/$cleaned"
+        }
+        return AmbientScenes.remoteUrl(slotId)
+    }
+
+    private fun cacheFileName(slotId: String, preset: AmbientSlot?, remoteUrl: String): String {
+        if (preset != null) return preset.file
+        val safeId = slotId.replace(Regex("[^a-zA-Z0-9_-]"), "_")
+        val pathPart = remoteUrl.substringBefore('?').substringAfterLast('/')
+            .replace(Regex("[^a-zA-Z0-9._-]"), "_")
+        return if (pathPart.isNotEmpty()) "$safeId-$pathPart" else "$safeId.mp3"
+    }
+
     fun toggle() = if (isOn) stop() else start(AmbientScenes.DEFAULT_SLOT_ID)
 
-    fun start(id: String) {
-        val slot = AmbientScenes.slot(id) ?: return
+    fun start(id: String, urlString: String? = null, title: String? = null, gain: Float? = null) {
+        val preset = AmbientScenes.slot(id)
+        val remote = resolveRemoteUrl(id, urlString) ?: return
+        val resolvedGain = gain?.coerceIn(0f, 1f) ?: preset?.gain ?: 0.8f
+        val displayTitle = title?.trim()?.takeIf { it.isNotEmpty() } ?: preset?.label ?: id
         onWillPlay?.invoke()
         slotId = id
-        val local = File(cacheDir(), slot.file)
-        val uri = if (local.exists()) "file://${local.absolutePath}" else AmbientScenes.remoteUrl(id) ?: return
+        currentGain = resolvedGain
+        val local = File(cacheDir(), cacheFileName(id, preset, remote))
+        val uri = if (local.exists()) "file://${local.absolutePath}" else remote
         player.setMediaItem(
             MediaItem.Builder().setUri(uri)
-                .setMediaMetadata(MediaMetadata.Builder().setTitle(slot.label).setArtist(SiteCopy.t("native.ambientNowPlaying")).build())
+                .setMediaMetadata(MediaMetadata.Builder().setTitle(displayTitle).setArtist(SiteCopy.t("native.ambientNowPlaying")).build())
                 .build()
         )
-        player.volume = slot.gain * volume * (if (ducked) DUCK_GAIN else 1f)
+        player.volume = resolvedGain * volume * (if (ducked) DUCK_GAIN else 1f)
         player.prepare()
         player.playWhenReady = true
         PlaybackSessions.ensureStarted(appContext)
-        if (!local.exists()) cache(slot, local)
+        if (!local.exists()) cache(remote, local)
     }
 
     fun stop() {
@@ -105,8 +138,9 @@ class AmbientPlayer(context: Context, private val scope: CoroutineScope) {
     /** 整章朗读时压半，停了恢复 */
     fun setDucked(on: Boolean) {
         ducked = on
-        val slot = slotId?.let { AmbientScenes.slot(it) } ?: return
-        player.volume = slot.gain * volume * (if (on) DUCK_GAIN else 1f)
+        if (slotId != null) {
+            player.volume = currentGain * volume * (if (on) DUCK_GAIN else 1f)
+        }
     }
 
     fun setSleepTimer(minutes: Int?) {
@@ -122,8 +156,7 @@ class AmbientPlayer(context: Context, private val scope: CoroutineScope) {
     }
 
     /** 后台把文件下到本机；下次选它不用再等网络 */
-    private fun cache(slot: AmbientSlot, local: File) {
-        val url = AmbientScenes.remoteUrl(slot.id) ?: return
+    private fun cache(url: String, local: File) {
         scope.launch(Dispatchers.IO) {
             val tmp = File(local.path + ".part")
             try {

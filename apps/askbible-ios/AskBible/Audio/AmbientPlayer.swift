@@ -20,6 +20,7 @@ final class AmbientPlayer: ObservableObject {
     private var looper: AVPlayerLooper?
     private var ducked = false
     private var sleepTimer: Timer?
+    private var currentGain: Float = 0.8
     static let duckGain: Float = 0.5
 
     init() {
@@ -33,26 +34,56 @@ final class AmbientPlayer: ObservableObject {
         return dir
     }
 
+    private static func resolveRemoteURL(slotId: String, urlString: String?) -> URL? {
+        if let raw = urlString?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty {
+            if let u = URL(string: raw), let scheme = u.scheme?.lowercased(), let host = u.host, !host.isEmpty {
+                let h = host.lowercased()
+                if h == "askbible.me" || h == "www.askbible.me" || h == "xd.askbible.me" {
+                    let cleaned = String(u.path(percentEncoded: true).drop(while: { $0 == "/" }))
+                    return cleaned.isEmpty ? nil : URL(string: Endpoints.mediaBase + "/" + cleaned)
+                }
+                if scheme == "https" { return u }
+                return nil
+            }
+            let cleaned = String(raw.drop(while: { $0 == "/" }))
+            return cleaned.isEmpty ? nil : URL(string: Endpoints.mediaBase + "/" + cleaned)
+        }
+        return AmbientScenes.remoteURL(id: slotId)
+    }
+
+    private static func cacheFileName(slotId: String, preset: AmbientSlot?, remoteURL: URL) -> String {
+        if let preset { return preset.file }
+        let safeId = slotId.replacingOccurrences(of: "[^a-zA-Z0-9_-]", with: "_", options: .regularExpression)
+        let ext = remoteURL.pathExtension.isEmpty ? "mp3" : remoteURL.pathExtension
+        let leaf = remoteURL.lastPathComponent.replacingOccurrences(of: "[^a-zA-Z0-9._-]", with: "_", options: .regularExpression)
+        if !leaf.isEmpty { return "\(safeId)-\(leaf)" }
+        return "\(safeId).\(ext)"
+    }
+
     func toggle() {
         isOn ? stop() : start(slotId: AmbientScenes.defaultSlotId)
     }
 
-    func start(slotId id: String) {
-        guard let slot = AmbientScenes.slot(id: id) else { return }
+    func start(slotId id: String, urlString: String? = nil, title: String? = nil, gain: Float? = nil) {
+        let preset = AmbientScenes.slot(id: id)
+        guard let remoteURL = Self.resolveRemoteURL(slotId: id, urlString: urlString) else { return }
+        let resolvedGain = gain.map { max(0, min(1, $0)) } ?? preset?.gain ?? 0.8
+        _ = title
         onWillPlay?()
         teardown()
         slotId = id
-        let local = Self.cacheDir.appendingPathComponent(slot.file)
+        currentGain = resolvedGain
+        let local = Self.cacheDir.appendingPathComponent(Self.cacheFileName(slotId: id, preset: preset, remoteURL: remoteURL))
         let cached = FileManager.default.fileExists(atPath: local.path)
-        guard let url = cached ? local : AmbientScenes.remoteURL(id: id) else { return }
+        let url = cached ? local : remoteURL
         let item = AVPlayerItem(url: url)
         let q = AVQueuePlayer()
         looper = AVPlayerLooper(player: q, templateItem: item)
-        q.volume = slot.gain * Float(volume) * (ducked ? Self.duckGain : 1)
+        q.volume = resolvedGain * Float(volume) * (ducked ? Self.duckGain : 1)
         queue = q
         AudioSessionPolicy.playback()
         q.play()
-        if !cached { cache(slot: slot, to: local) }
+        if !cached { cache(remote: remoteURL, to: local) }
     }
 
     func stop() {
@@ -63,8 +94,8 @@ final class AmbientPlayer: ObservableObject {
     /// 整章朗读时压半，停了恢复
     func setDucked(_ on: Bool) {
         ducked = on
-        if let id = slotId, let slot = AmbientScenes.slot(id: id) {
-            queue?.volume = slot.gain * Float(volume) * (on ? Self.duckGain : 1)
+        if slotId != nil {
+            queue?.volume = currentGain * Float(volume) * (on ? Self.duckGain : 1)
         }
     }
 
@@ -84,8 +115,7 @@ final class AmbientPlayer: ObservableObject {
     }
 
     /// 后台把文件下到本机；下次选它不用再等网络
-    private func cache(slot: AmbientSlot, to local: URL) {
-        guard let remote = AmbientScenes.remoteURL(id: slot.id) else { return }
+    private func cache(remote: URL, to local: URL) {
         let task = URLSession.shared.downloadTask(with: remote) { tmp, response, _ in
             guard let tmp, let http = response as? HTTPURLResponse, http.statusCode == 200 else { return }
             try? FileManager.default.removeItem(at: local)

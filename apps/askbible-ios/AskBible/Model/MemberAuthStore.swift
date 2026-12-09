@@ -258,6 +258,15 @@ final class MemberAuthStore: ObservableObject {
         }
     }
 
+    /// 纯轻壳统一内核邮箱登录成功后，同步写入原生会话与共享 Keychain。
+    func adoptWebSession(sessionToken: String, expiresAt: String?, user: MemberUser) {
+        let token = sessionToken.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !token.isEmpty, !token.contains("."), !user.id.isEmpty, !user.email.isEmpty else { return }
+        let validExpiry = expiresAt.flatMap { ISO8601DateFormatter.flexible($0) != nil ? $0 : nil }
+            ?? MemberAuthRules.expiresAtISO(expiresAtSeconds: nil)
+        persist(MemberSession(sessionToken: token, expiresAt: validExpiry, user: user))
+    }
+
     /// 启动后校验会话：401/403 清掉本机会话；断网或 5xx 保留本机会话
     func verifyRemote() async {
         let generation = sessionGeneration

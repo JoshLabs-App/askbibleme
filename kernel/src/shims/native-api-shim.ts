@@ -16,11 +16,20 @@ const STATIC_API_MAP: Record<string, string> = {
   "/api/mobile/explore/legacy-figures": "/data/static-bundles/legacy-figures-mobile.json",
 };
 
-const REMOTE_ORIGIN = "https://askbible.me";
+const DEFAULT_REMOTE_ORIGIN = "https://askbible.me";
 declare const __ASKBIBLE_BUNDLE_ID__: string | undefined;
 const API_STATIC_REV =
   typeof __ASKBIBLE_BUNDLE_ID__ === "string" ? __ASKBIBLE_BUNDLE_ID__ : "";
 let installed = false;
+
+function getRemoteOrigin(): string {
+  if (typeof window === "undefined") return DEFAULT_REMOTE_ORIGIN;
+  const raw = (window as unknown as { __ASKBIBLE_INIT__?: { siteBase?: string } }).__ASKBIBLE_INIT__?.siteBase;
+  if (typeof raw === "string" && /^https:\/\/[^/]+/i.test(raw.trim())) {
+    return raw.trim().replace(/\/+$/, "");
+  }
+  return DEFAULT_REMOTE_ORIGIN;
+}
 
 export function installKernelRuntimePatches(): void {
   if (installed || typeof window === "undefined") return;
@@ -79,7 +88,7 @@ export function installKernelRuntimePatches(): void {
     if (mappedStatic && (!init?.method || init.method.toUpperCase() === "GET")) {
       const revQuery = API_STATIC_REV ? `?v=${encodeURIComponent(API_STATIC_REV)}` : "";
       if (native && mappedStatic.startsWith("/data/")) {
-        return rawFetch(`${REMOTE_ORIGIN}${mappedStatic}${revQuery}`, init);
+        return rawFetch(`${getRemoteOrigin()}${mappedStatic}${revQuery}`, init);
       }
       return rawFetch(native ? mappedStatic : `${mappedStatic}${revQuery}`, init);
     }
@@ -90,7 +99,7 @@ export function installKernelRuntimePatches(): void {
       const planId = decodeURIComponent(planMatch[1]);
       const dayIndex = Math.max(0, Number(parsed.searchParams.get("dayIndex") || "0") || 0);
       const planJsonUrl = native
-        ? `${REMOTE_ORIGIN}/data/bible-reading-plans/${encodeURIComponent(planId)}.json`
+        ? `${getRemoteOrigin()}/data/bible-reading-plans/${encodeURIComponent(planId)}.json`
         : `/data/bible-reading-plans/${encodeURIComponent(planId)}.json`;
       const planRes = await rawFetch(planJsonUrl);
       if (!planRes.ok) {
@@ -136,7 +145,7 @@ export function installKernelRuntimePatches(): void {
         pathname.startsWith("/xrefs/") ||
         pathname.startsWith("/verse-timings/"))
     ) {
-      return rawFetch(`${REMOTE_ORIGIN}${pathname}${parsed.search}`, init);
+      return rawFetch(`${getRemoteOrigin()}${pathname}${parsed.search}`, init);
     }
 
     return rawFetch(input, init);

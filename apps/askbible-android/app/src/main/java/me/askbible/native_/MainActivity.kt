@@ -3,7 +3,6 @@ package me.askbible.native_
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
@@ -70,10 +69,8 @@ import me.askbible.native_.ui.AppAppearance
 import me.askbible.native_.ui.AppPackWebView
 import me.askbible.native_.ui.AppTextSizingHost
 import me.askbible.native_.ui.LocalParchment
-import me.askbible.native_.ui.LoginScreen
 import me.askbible.native_.ui.OnboardingPrefs
 import me.askbible.native_.ui.ParchmentBackground
-import me.askbible.native_.ui.RegisterScreen
 import me.askbible.native_.update.AppUpdater
 import me.askbible.native_.update.MigrateGate
 import me.askbible.native_.update.PlayUpdateGate
@@ -84,10 +81,43 @@ import kotlin.math.roundToInt
 
 object VerseDeepLinkBus {
     var pendingKey by mutableStateOf<String?>(null)
+    var pendingRoute by mutableStateOf<String?>(null)
+
+    private fun safeInternalRoute(raw: String?): String? {
+        val trimmed = raw?.trim() ?: return null
+        if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return null
+        return trimmed
+    }
+
     fun deliver(rawUrl: String?) {
         val u = rawUrl?.let { runCatching { android.net.Uri.parse(it) }.getOrNull() } ?: return
-        if (u.scheme.equals("askbible", ignoreCase = true) && u.host.equals("verse", ignoreCase = true)) {
-            u.getQueryParameter("key")?.takeIf { it.isNotBlank() }?.let { pendingKey = it }
+        val scheme = u.scheme?.lowercase() ?: return
+        val host = u.host?.lowercase() ?: ""
+        if (scheme == "askbible") {
+            if (host == "verse") {
+                u.getQueryParameter("key")?.takeIf { it.isNotBlank() }?.let { pendingKey = it }
+                return
+            }
+            if (host == "open") {
+                val rawRoute = u.getQueryParameter("route")
+                    ?: u.path?.takeIf { it.isNotBlank() }?.let { p ->
+                        val q = u.encodedQuery?.takeIf { it.isNotBlank() }?.let { "?$it" } ?: ""
+                        "$p$q"
+                    }
+                safeInternalRoute(rawRoute)?.let { pendingRoute = it }
+                return
+            }
+            if (host.isNotEmpty()) {
+                val tail = if (u.path.isNullOrEmpty() || u.path == "/") "" else u.path
+                val q = u.encodedQuery?.takeIf { it.isNotBlank() }?.let { "?$it" } ?: ""
+                safeInternalRoute("/$host$tail$q")?.let { pendingRoute = it }
+            }
+            return
+        }
+        if (scheme == "https" && (host == "askbible.me" || host == "www.askbible.me" || host == "xd.askbible.me")) {
+            val pathPart = u.path?.takeIf { it.isNotBlank() } ?: "/"
+            val q = u.encodedQuery?.takeIf { it.isNotBlank() }?.let { "?$it" } ?: ""
+            safeInternalRoute("$pathPart$q")?.let { pendingRoute = it }
         }
     }
 }
@@ -139,9 +169,9 @@ private fun hostActivity(context: android.content.Context): android.app.Activity
 }
 
 /**
- * D-357 A1 终极纯轻壳宿主：
- * - 全部业务 UI（自然首页、1–7 槽位底栏、音乐、播放坞、地图、读经、计划、探索、设置、欢迎）均由唯一全屏 `AppPackWebView`（`v4/app-pack`）承接；
- * - 原生层仅守护三路音频与环境音后台引擎、锁屏线控、离线 SQLite 分包路由、热更看门狗与系统原生登录弹窗。
+ * D-358 终极纯轻壳宿主：
+ * - 全部业务 UI（自然首页、1–7 槽位底栏、音乐、播放坞、地图、读经、计划、探索、设置、欢迎、邮箱登录）均由唯一全屏 `AppPackWebView`（`v4/app-pack`）承接；
+ * - 原生层 0 业务页面：只守护四路无状态播放器（支持 URL 透传与热更动态曲库）、锁屏线控、离线 SQLite、防封探测、通用深链与热更看门狗。
  */
 @Composable
 private fun RootScreen() {
@@ -166,7 +196,6 @@ private fun RootScreen() {
     val translation by remember { mutableStateOf(translationPrefs.read().primary) }
 
     val auth = remember { MemberAuthStore(context) }
-    var authRoute by remember { mutableStateOf<String?>(null) }
 
     val bookmarks = remember { VerseBookmarkStore(context) }
     val searchPrefs = remember { SearchPrefs(context) }
@@ -403,16 +432,19 @@ private fun RootScreen() {
         reloadToken += 1
     }
 
-    val isPhone = configuration.smallestScreenWidthDp < 600
-    LaunchedEffect(authRoute, isPhone) {
-        if (!isPhone) return@LaunchedEffect
-        hostActivity(context)?.requestedOrientation =
-            if (authRoute == null) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER
-            else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    val deepLinkRoute = VerseDeepLinkBus.pendingRoute
+    LaunchedEffect(deepLinkRoute) {
+        val route = deepLinkRoute ?: return@LaunchedEffect
+        VerseDeepLinkBus.pendingRoute = null
+        OnboardingPrefs.complete(context)
+        initialKernelRoute = route
+        reloadToken += 1
     }
 
-    BackHandler(enabled = authRoute != null) {
-        authRoute = null
+    val isPhone = configuration.smallestScreenWidthDp < 600
+    LaunchedEffect(isPhone) {
+        if (!isPhone) return@LaunchedEffect
+        hostActivity(context)?.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER
     }
 
     val sysBars = WindowInsets.systemBars.asPaddingValues()
@@ -435,8 +467,8 @@ private fun RootScreen() {
                 topInsetDp = topSafeDp,
                 bottomInsetDp = navBottomDp,
                 chromeBottomDp = 0,
-                isActiveTab = (authRoute == null),
-                handleSystemBack = (authRoute == null),
+                isActiveTab = true,
+                handleSystemBack = true,
                 pureWebShell = true,
                 chapterAudio = audio,
                 musicPlayer = music,
@@ -448,19 +480,15 @@ private fun RootScreen() {
                 onPlayChapter = { bId, ch, _ ->
                     BibleCatalog.book(bId)?.let { loadChapterAudioNow(it, ch, translation, autoPlay = true) }
                 },
-                onAuthSignIn = { authRoute = "login" },
+                onAuthSignIn = null,
                 onAuthSignOut = { scope.launch { syncEngine.prepareSignOut(); auth.signOut() } },
                 onSetTheme = { mode ->
                     context.getSharedPreferences("askbible.appearance", android.content.Context.MODE_PRIVATE)
                         .edit().putString("mode", mode).apply()
                 },
+                onPackReadyToSwap = { _ -> music.reloadCatalogFromPack() },
                 onBack = { hostActivity(context)?.moveTaskToBack(true) },
             )
-        }
-
-        when (authRoute) {
-            "login" -> LoginScreen(auth, appLocale, onBack = { authRoute = null }, onRegister = { authRoute = "register" }, onDone = { authRoute = null })
-            "register" -> RegisterScreen(auth, appLocale, onBack = { authRoute = null }, onLogin = { authRoute = "login" }, onDone = { authRoute = null })
         }
     }
 }

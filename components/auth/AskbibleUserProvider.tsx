@@ -15,6 +15,7 @@ import {
   dropNativeAskbibleSession,
   deleteAskbibleWebAccount,
   fetchAskbibleWebSessionUser,
+  flushPendingNativeSessionSync,
   readStoredAskbibleWebSession,
   signOutAskbibleWeb,
   subscribeAskbibleWebAuth,
@@ -69,6 +70,7 @@ export function AskbibleUserProvider({ children }: { children: ReactNode }) {
     const generation = ++refreshGeneration.current;
     try {
       if (isNativeAppShellRuntime()) {
+        await flushPendingNativeSessionSync();
         const nativeSession = await callNativeBridgeMethod<{
           signedIn?: boolean;
           sessionToken?: string;

@@ -36,11 +36,33 @@ enum MusicAudioSource {
         return String(cleaned[r.lowerBound...])
     }
 
-    /// 远端播放地址：赞美诗直链原样，其余对象键接 R2 公网 base
+    /// 禁止使用主站域名下发大体积音频（会走 Worker 流量计费）。
+    private static func isAskBibleMainHost(_ host: String) -> Bool {
+        let h = host.lowercased()
+        return h == "askbible.me" || h == "www.askbible.me" || h == "xd.askbible.me"
+    }
+
+    /// 远端播放地址：主站地址强转 R2；其余合法 https 直链原样支持，相对对象键接 R2 公网 base
     static func remoteURL(_ src: String) -> URL? {
-        if isHymnCommonsDirect(src) { return URL(string: src.trimmingCharacters(in: .whitespaces)) }
-        guard let key = objectKey(src) else { return nil }
-        return URL(string: r2PublicBase + "/" + key)
+        let trimmed = src.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return nil }
+        if isHymnCommonsDirect(trimmed) { return URL(string: trimmed) }
+        if let u = URL(string: trimmed),
+           let scheme = u.scheme?.lowercased(),
+           let host = u.host,
+           !host.isEmpty {
+            if isAskBibleMainHost(host) {
+                guard let key = objectKey(trimmed) else { return nil }
+                return URL(string: r2PublicBase + "/" + key)
+            }
+            if scheme == "https" { return u }
+            return nil
+        }
+        if let key = objectKey(trimmed) {
+            return URL(string: r2PublicBase + "/" + key)
+        }
+        let cleaned = String(trimmed.drop(while: { $0 == "/" }))
+        return cleaned.isEmpty ? nil : URL(string: r2PublicBase + "/" + cleaned)
     }
 
     /// 内置曲优先走安装包（没找到文件也退回 R2，不让一首曲子因打包遗漏变成哑的）
@@ -69,14 +91,14 @@ enum MusicAlbumRules {
         nil
     }
 
-    /// 别名归一：安静/放松 → 安静，下午茶/快乐/休闲 → 下午茶，专注/专注工作/工作 → 专注，睡眠 → 睡眠；其余回落默认「安静」
+    /// 别名归一：已知四组保留兼容；任何热更扩展的新专辑名原样保留，仅空串回落默认「安静」
     static func normalize(_ raw: String) -> String {
         let s = raw.trimmingCharacters(in: .whitespaces)
         if s.isEmpty || s == "安静" || s == "放松" { return "安静" }
         if s == "下午茶" || s == "快乐" || s == "休闲" { return "下午茶" }
         if s == "专注" || s == "专注工作" || s == "工作" { return "专注" }
         if s == "睡眠" { return "睡眠" }
-        return MusicCatalog.defaultAlbum
+        return s
     }
 
     /// 心境条短名（用户可见）

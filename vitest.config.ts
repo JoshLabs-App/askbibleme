@@ -22,6 +22,7 @@ export default defineConfig({
       "**/ios/**",
       "**/android/**",
       "workers/askbible-edge/**",
+      "workers/askbible-hub/**",
     ],
   },
 });

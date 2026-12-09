@@ -2,10 +2,10 @@
 /* eslint-disable no-restricted-globals */
 
 const CACHE_PREFIX = "askbible-pack-";
-const DEFAULT_BUCKET = `${CACHE_PREFIX}shell-v2`;
+const DEFAULT_BUCKET = `${CACHE_PREFIX}shell-v3`;
 const SCRIPTURE_BUCKET = "askbible-scripture-v1";
 const DATA_BUCKET = "askbible-data-v1";
-const CORE_PRECACHE = ["/", "/index.html", "/manifest.webmanifest"];
+const CORE_PRECACHE = ["/web", "/manifest.webmanifest"];
 const DATA_PREFIXES = ["/api-static/", "/xrefs/", "/read/info-edition/", "/read/companion/", "/data/"];
 
 function isBypassPath(pathname) {
@@ -13,10 +13,23 @@ function isBypassPath(pathname) {
     pathname.startsWith("/local-db/") ||
     pathname.startsWith("/api/") ||
     pathname.startsWith("/v3/app-pack/") ||
+    pathname.startsWith("/v4/app-pack/") ||
     pathname === "/pack-manifest.json" ||
     pathname === "/app-build.json" ||
     pathname === "/sw.js" ||
     pathname === "/opfs-sqlite-worker.js"
+  );
+}
+
+function isStaticSiteNav(pathname) {
+  return (
+    pathname === "/" ||
+    pathname === "/download" ||
+    pathname === "/download/" ||
+    pathname === "/app" ||
+    pathname === "/app/" ||
+    pathname === "/privacy" ||
+    pathname === "/privacy/"
   );
 }
 
@@ -106,23 +119,25 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       (async () => {
         const cache = await caches.open(DEFAULT_BUCKET);
+        const siteNav = isStaticSiteNav(url.pathname);
         try {
           const preloaded = event.preloadResponse ? await event.preloadResponse.catch(() => null) : null;
           const network = preloaded || (await fetch(req));
           if (network && network.ok && network.status === 200) {
-            if (url.pathname === "/" || url.pathname === "/index.html") {
-              void cache.put("/index.html", network.clone());
+            if (siteNav) {
+              void cache.put(req, network.clone());
+            } else if (url.pathname === "/web" || url.pathname === "/web/") {
+              void cache.put("/web", network.clone());
             }
             return network;
           }
         } catch {
-          // Offline fallback to cached shell HTML
+          // Offline fallback
         }
-        return (
-          (await cache.match("/index.html")) ||
-          (await cache.match("/")) ||
-          Response.error()
-        );
+        if (siteNav) {
+          return (await cache.match(req)) || Response.error();
+        }
+        return (await cache.match("/web")) || Response.error();
       })(),
     );
     return;

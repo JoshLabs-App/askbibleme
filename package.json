@@ -22,7 +22,7 @@
     "build:kernel": "npm run gen:kernel-api && (cd kernel && npm run build) && node tools/build-app-pack.mjs --sync-native",
     "check:contracts": "node tools/check-contracts.mjs",
     "check:size": "node tools/check-app-size.mjs",
-    "test:edge": "node --test workers/askbible-edge/test/edge.test.mjs",
+    "test:edge": "node --test workers/askbible-edge/test/edge.test.mjs workers/askbible-hub/test/hub.test.mjs",
     "gen:site-copy": "node tools/gen-site-copy.mjs",
     "check:site-copy": "node tools/gen-site-copy.mjs --check",
     "check:boundaries": "node scripts/check-boundaries.mjs",

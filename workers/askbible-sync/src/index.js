@@ -60,8 +60,8 @@ export default {
     const respond = (data, status = 200, mutateHeaders = null) => json(data, status, request, mutateHeaders);
 
     try {
-      if (request.method === "GET" && (path === "/healthz.txt" || path === "/health" || path === "/")) {
-        return new Response("ok\n", {
+      if ((request.method === "GET" || request.method === "HEAD") && (path === "/healthz.txt" || path === "/health" || path === "/")) {
+        return new Response(request.method === "HEAD" ? null : "ok\n", {
           status: 200,
           headers: { "Content-Type": "text/plain; charset=utf-8", ...buildCorsHeaders(request) },
         });

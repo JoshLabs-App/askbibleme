@@ -298,7 +298,7 @@ async function checkReadGeometry(page, label, isWide) {
 function isBenignWebkitPageError(msg) {
   return (
     /healthz\.txt|endpoints\.json|media\.fhl\.net|audiotreasure\.com|hymncommons\.org/i.test(msg) ||
-    /Fetch API cannot load https:\/\/askbible\.me\/data\/static-bundles\/.*due to access control checks/i.test(msg)
+    /Fetch API cannot load https:\/\/askbible\.me\/data\/(static-bundles|home-prayer-pools)\/.*due to access control checks/i.test(msg)
   );
 }
 

@@ -39,7 +39,9 @@ function createMockEnv(syncCalls = []) {
     ["/read/companion/JHN.json", { body: "{}", type: "application/json" }],
     ["/read/info-edition/JHN.json", { body: "{}", type: "application/json" }],
     ["/scripture/_search/cuv-simp.json", { body: "{\"v\":1,\"b\":{}}", type: "application/json" }],
+    ["/scripture/cuv-simp/PSA.json", { body: JSON.stringify({ c: { "23": [[1, "耶和华是我的牧者，我必不至缺乏。"]] } }), type: "application/json" }],
     ["/api-static/explore-home.json", { body: "{}", type: "application/json" }],
+    ["/api-static/bible-translations-catalog.json", { body: JSON.stringify({ version: 1, translations: [] }), type: "application/json" }],
   ]);
 
   return {
@@ -189,7 +191,7 @@ describe("askbible-edge worker", () => {
     );
     assert.equal(unversionedApiStaticRes.status, 200);
     assert.equal(unversionedApiStaticRes.headers.get("Access-Control-Allow-Origin"), "*");
-    assert.match(unversionedApiStaticRes.headers.get("Cache-Control") || "", /max-age=60/);
+    assert.match(unversionedApiStaticRes.headers.get("Cache-Control") || "", /max-age=3600/);
     // 与 kernel/src/shims/native-api-shim.ts 的原生转发清单对拍：转发出去却没 CORS 头，WebView 会拦下（章末陪你探索 / 查到 / 听到空白）
     const { readFileSync } = await import("node:fs");
     const shim = readFileSync(new URL("../../../kernel/src/shims/native-api-shim.ts", import.meta.url), "utf8");
@@ -282,5 +284,100 @@ describe("askbible-edge worker", () => {
     assert.equal(quietRes.status, 200);
     const quietRpc = await quietRes.json();
     assert.equal(quietRpc.result.structuredContent.audioMood, "quiet");
+  });
+
+  it("exposes canonical, oEmbed discovery, frame-friendly headers, and CORS * on all public read endpoints", async () => {
+    const env = createMockEnv();
+
+    for (const reqUrl of [
+      "https://askbible.me/",
+      "https://askbible.me/read/JHN/10",
+      "https://askbible.me/read/PSA/23?embed=1&bottomOffset=0",
+    ]) {
+      const res = await worker.fetch(new Request(reqUrl), env);
+      assert.equal(res.status, 200, reqUrl);
+      assert.equal(res.headers.get("X-Frame-Options"), null, reqUrl);
+      assert.equal(res.headers.get("Content-Security-Policy"), null, reqUrl);
+      assert.equal(res.headers.get("X-Robots-Tag"), null, reqUrl);
+      const html = await res.text();
+      assert.match(html, /<link rel="canonical" href="https:\/\/askbible\.me\//, reqUrl);
+      assert.match(html, /<link rel="alternate" type="application\/json\+oembed" href="https:\/\/askbible\.me\/api\/oembed\?url=/, reqUrl);
+    }
+
+    const embedHtml = await (await worker.fetch(new Request("https://askbible.me/read/PSA/23?embed=1"), env)).text();
+    assert.match(embedHtml, /<link rel="canonical" href="https:\/\/askbible\.me\/read\/PSA\/23">/);
+
+    for (const path of [
+      "/robots.txt",
+      "/llms.txt",
+      "/llms-full.txt",
+      "/sitemap.xml",
+      "/api/app-build",
+      "/api/home/bible-translations-catalog",
+      "/read/PSA/23.md",
+    ]) {
+      const res = await worker.fetch(new Request(`https://askbible.me${path}`), env);
+      assert.equal(res.status, 200, path);
+      assert.equal(res.headers.get("Access-Control-Allow-Origin"), "*", path);
+
+      const preflight = await worker.fetch(new Request(`https://askbible.me${path}`, { method: "OPTIONS" }), env);
+      assert.equal(preflight.status, 204, `OPTIONS ${path}`);
+      assert.equal(preflight.headers.get("Access-Control-Allow-Origin"), "*", `OPTIONS ${path}`);
+    }
+
+    const acceptMdRes = await worker.fetch(
+      new Request("https://askbible.me/read/PSA/23", { headers: { Accept: "text/markdown" } }),
+      env,
+    );
+    assert.equal(acceptMdRes.status, 200);
+    assert.equal(acceptMdRes.headers.get("Access-Control-Allow-Origin"), "*");
+    assert.match(await acceptMdRes.text(), /耶和华是我的牧者/);
+
+    const acceptMdPreflight = await worker.fetch(
+      new Request("https://askbible.me/read/PSA/23", {
+        method: "OPTIONS",
+        headers: { "Access-Control-Request-Headers": "Accept" },
+      }),
+      env,
+    );
+    assert.equal(acceptMdPreflight.status, 204);
+    assert.equal(acceptMdPreflight.headers.get("Access-Control-Allow-Origin"), "*");
+
+    const oembedRes = await worker.fetch(
+      new Request(
+        "https://askbible.me/api/oembed?url=https%3A%2F%2Faskbible.me%2Fread%2FPSA%2F23%3Ft%3Dcuv-simp%26v%3D1-6&maxwidth=480&maxheight=400",
+      ),
+      env,
+    );
+    assert.equal(oembedRes.status, 200);
+    assert.equal(oembedRes.headers.get("Access-Control-Allow-Origin"), "*");
+    const oembed = await oembedRes.json();
+    assert.equal(oembed.type, "rich");
+    assert.equal(oembed.width, 480);
+    assert.equal(oembed.height, 400);
+    assert.match(oembed.title, /诗篇 23/);
+    assert.match(oembed.html, /<iframe src="https:\/\/askbible\.me\/read\/PSA\/23\?t=cuv-simp&amp;v=1-6&amp;embed=1&amp;bottomOffset=0"/);
+
+    const badUrlRes = await worker.fetch(new Request("https://askbible.me/api/oembed?url=not-a-url"), env);
+    assert.equal(badUrlRes.status, 400);
+    assert.equal(badUrlRes.headers.get("Access-Control-Allow-Origin"), "*");
+
+    const foreignUrlRes = await worker.fetch(
+      new Request("https://askbible.me/api/oembed?url=https%3A%2F%2Fexample.com%2Fread%2FPSA%2F23"),
+      env,
+    );
+    assert.equal(foreignUrlRes.status, 404);
+
+    const adminUrlRes = await worker.fetch(
+      new Request("https://askbible.me/api/oembed?url=https%3A%2F%2Faskbible.me%2Fadmin"),
+      env,
+    );
+    assert.equal(adminUrlRes.status, 404);
+
+    const xmlFmtRes = await worker.fetch(
+      new Request("https://askbible.me/api/oembed?url=https%3A%2F%2Faskbible.me%2Fread%2FPSA%2F23&format=xml"),
+      env,
+    );
+    assert.equal(xmlFmtRes.status, 501);
   });
 });

@@ -189,16 +189,24 @@ function resolveEmbedHostState(): { isEmbedHost: boolean; bottomOffset: number }
     if (embedParam === "1" || embedParam === "true") {
       const bottomParam = sp.get("bottomOffset");
       const bottomOffset = bottomParam !== null ? clampEmbedBottom(Number(bottomParam)) : 84;
-      window.sessionStorage.setItem(EMBED_HOST_SESSION_KEY, "1");
-      window.sessionStorage.setItem(EMBED_BOTTOM_SESSION_KEY, String(bottomOffset));
+      try {
+        window.sessionStorage.setItem(EMBED_HOST_SESSION_KEY, "1");
+        window.sessionStorage.setItem(EMBED_BOTTOM_SESSION_KEY, String(bottomOffset));
+      } catch {
+        // 第三方跨站 iframe 禁用 sessionStorage 时仍须保留当前 ?embed=1 纯净模式
+      }
       return { isEmbedHost: true, bottomOffset };
     }
-    if (window.sessionStorage.getItem(EMBED_HOST_SESSION_KEY) === "1") {
-      const storedBottom = Number(window.sessionStorage.getItem(EMBED_BOTTOM_SESSION_KEY) ?? "84");
-      return { isEmbedHost: true, bottomOffset: clampEmbedBottom(storedBottom) };
+    try {
+      if (window.sessionStorage.getItem(EMBED_HOST_SESSION_KEY) === "1") {
+        const storedBottom = Number(window.sessionStorage.getItem(EMBED_BOTTOM_SESSION_KEY) ?? "84");
+        return { isEmbedHost: true, bottomOffset: clampEmbedBottom(storedBottom) };
+      }
+    } catch {
+      // 忽略第三方 iframe 禁用 sessionStorage 时的读取异常
     }
   } catch {
-    // 忽略 storage 受限时的异常
+    // 忽略 URL 解析异常
   }
   return { isEmbedHost: false, bottomOffset: 84 };
 }

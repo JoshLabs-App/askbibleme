@@ -10,6 +10,7 @@ import {
   buildLlmsFullTxt,
   buildLlmsTxt,
   buildMcpDiscoveryJson,
+  buildOembedResponse,
   buildRobotsTxt,
   buildRouteJsonLd,
   buildSitemapXml,
@@ -108,6 +109,9 @@ describe("AskBible AI discovery & Remote MCP engine", () => {
     const llms = buildLlmsTxt();
     expect(llms).toContain("AskBible.me");
     expect(llms).toContain("https://askbible.me/mcp");
+    expect(llms).toContain("Access-Control-Allow-Origin: *");
+    expect(llms).toContain("?embed=1&bottomOffset=0");
+    expect(llms).toContain("/api/oembed");
 
     const llmsFull = buildLlmsFullTxt();
     expect(llmsFull).toContain("`PSA` 诗篇");
@@ -130,6 +134,31 @@ describe("AskBible AI discovery & Remote MCP engine", () => {
     });
     expect(md).toContain("# 诗篇 23 · Psalms 23");
     expect(md).toContain("1. 耶和华是我的牧者，我必不至缺乏。");
+
+    const oembedOk = buildOembedResponse("https://askbible.me/read/PSA/23?t=cuv-simp&v=1-3&theme=dark", {
+      maxwidth: 500,
+      maxheight: 360,
+    });
+    expect(oembedOk.ok).toBe(true);
+    if (oembedOk.ok) {
+      expect(oembedOk.payload.type).toBe("rich");
+      expect(oembedOk.payload.width).toBe(500);
+      expect(oembedOk.payload.height).toBe(360);
+      expect(oembedOk.payload.title).toContain("诗篇 23");
+      expect(oembedOk.payload.html).toContain("embed=1&amp;bottomOffset=0");
+    }
+
+    expect(buildOembedResponse("invalid-url")).toEqual({ ok: false, status: 400, error: "invalid_url" });
+    expect(buildOembedResponse("https://other.example/read/PSA/23")).toEqual({
+      ok: false,
+      status: 404,
+      error: "not_embeddable",
+    });
+    expect(buildOembedResponse("https://askbible.me/admin/users")).toEqual({
+      ok: false,
+      status: 404,
+      error: "not_embeddable",
+    });
   });
 
   it("handles MCP initialize, tools/list, get_passage, compare_translations, find_quiet_entry, and inbox write isolation", async () => {

@@ -11,6 +11,7 @@ import {
   buildLlmsFullTxt,
   buildLlmsTxt,
   buildMcpDiscoveryJson,
+  buildOembedResponse,
   buildRobotsTxt,
   buildRouteJsonLd,
   buildSitemapXml,
@@ -68,6 +69,49 @@ const MCP_CORS_HEADERS = {
   "Access-Control-Expose-Headers": "Mcp-Session-Id, MCP-Protocol-Version",
 };
 
+const PUBLIC_READ_CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
+  "Access-Control-Allow-Headers": "Accept, Content-Type",
+};
+
+const STATIC_API_ASSET_MAP = {
+  "/api/music/companion": "/api-static/music-companion.json",
+  "/api/home/bible-translations-catalog": "/api-static/bible-translations-catalog.json",
+  "/api/nature/settings": "/api-static/nature-settings.json",
+  "/api/nature/prefetch-srcs": "/api-static/nature-prefetch-srcs.json",
+  "/api/golden-verses/backgrounds": "/api-static/golden-verse-backgrounds.json",
+  "/api/mobile/explore/modules": "/api-static/explore-modules.json",
+  "/api/mobile/explore/featured-articles": "/data/static-bundles/explore-featured-articles.json",
+  "/api/mobile/explore/legacy-figures": "/data/static-bundles/legacy-figures-mobile.json",
+};
+
+function isPublicCorsPreflightPath(pathname, request) {
+  if (
+    pathname === "/robots.txt" ||
+    pathname === "/llms.txt" ||
+    pathname === "/llms-full.txt" ||
+    pathname === "/sitemap.xml" ||
+    pathname === "/api/oembed" ||
+    pathname === "/api/health" ||
+    pathname === "/api/app-build" ||
+    pathname === "/app-build.json" ||
+    pathname === "/api/read/chapter-audio" ||
+    pathname.startsWith("/api/mobile/bible/youversion/") ||
+    Boolean(STATIC_API_ASSET_MAP[pathname]) ||
+    CORS_PUBLIC_READ_PREFIXES.some((p) => pathname.startsWith(p)) ||
+    /^\/read\/[A-Za-z0-9]+\/\d+\.md$/.test(pathname)
+  ) {
+    return true;
+  }
+  if (/^\/read\/[A-Za-z0-9]+\/\d+$/.test(pathname)) {
+    const accept = (request.headers.get("accept") || "").toLowerCase();
+    const reqHeaders = (request.headers.get("access-control-request-headers") || "").toLowerCase();
+    return accept.includes("text/markdown") || reqHeaders.includes("accept");
+  }
+  return false;
+}
+
 function jsonResponse(payload, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(payload), {
     status,
@@ -89,10 +133,13 @@ function injectPageMeta(html, meta, pathname, origin) {
   const desc = escapeHtml(meta.description);
   const url = escapeHtml(meta.url);
   const summary = escapeHtml(meta.summary);
+  const oembedHref = escapeHtml(`${origin}/api/oembed?url=${encodeURIComponent(meta.url)}&format=json`);
   const jsonLd = JSON.stringify(buildRouteJsonLd(pathname, origin)).replace(/<\//g, "<\\/");
 
   const headTags = [
     `<title>${title}</title>`,
+    `<link rel="canonical" href="${url}">`,
+    `<link rel="alternate" type="application/json+oembed" href="${oembedHref}" title="${title}">`,
     `<meta name="description" content="${desc}">`,
     `<meta property="og:type" content="website">`,
     `<meta property="og:site_name" content="${PRODUCT_NAME}">`,
@@ -108,6 +155,8 @@ function injectPageMeta(html, meta, pathname, origin) {
 
   let out = html
     .replace(/<title>[\s\S]*?<\/title>/gi, "")
+    .replace(/<link\s+[^>]*rel=["']canonical["'][^>]*>/gi, "")
+    .replace(/<link\s+[^>]*type=["']application\/json\+oembed["'][^>]*>/gi, "")
     .replace(/<meta\s+[^>]*name=["']description["'][^>]*>/gi, "")
     .replace(/<meta\s+[^>]*property=["']og:(?:title|description|url|type|site_name)["'][^>]*>/gi, "")
     .replace(/<script\s+type=["']application\/ld\+json["']\s+data-edge-jsonld=["']1["']>[\s\S]*?<\/script>/gi, "")
@@ -122,6 +171,13 @@ function injectPageMeta(html, meta, pathname, origin) {
     : `${out}\n${noscriptBlock}`;
 
   return out;
+}
+
+function withPublicCors(res, cacheControl) {
+  const headers = new Headers(res.headers);
+  headers.set("Access-Control-Allow-Origin", "*");
+  if (cacheControl) headers.set("Cache-Control", cacheControl);
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }
 
 function withCacheControl(res, cacheControl) {
@@ -140,22 +196,30 @@ async function handleAppBuild(env, origin) {
     if (manifest && typeof manifest === "object") {
       const bundleId = String(manifest.bundleId || manifest.id || "unknown");
       const id = String(buildMeta?.id || bundleId);
-      return jsonResponse({
-        id,
-        bundleId,
-        builtAt: String(buildMeta?.builtAt || manifest.builtAt || ""),
-      });
+      return jsonResponse(
+        {
+          id,
+          bundleId,
+          builtAt: String(buildMeta?.builtAt || manifest.builtAt || ""),
+        },
+        200,
+        PUBLIC_READ_CORS_HEADERS,
+      );
     }
     if (buildMeta && typeof buildMeta === "object") {
       const id = String(buildMeta.id || buildMeta.bundleId || "unknown");
-      return jsonResponse({
-        id,
-        bundleId: String(buildMeta.bundleId || id),
-        builtAt: String(buildMeta.builtAt || ""),
-      });
+      return jsonResponse(
+        {
+          id,
+          bundleId: String(buildMeta.bundleId || id),
+          builtAt: String(buildMeta.builtAt || ""),
+        },
+        200,
+        PUBLIC_READ_CORS_HEADERS,
+      );
     }
   }
-  return jsonResponse({ id: "unknown", bundleId: "unknown", builtAt: "" });
+  return jsonResponse({ id: "unknown", bundleId: "unknown", builtAt: "" }, 200, PUBLIC_READ_CORS_HEADERS);
 }
 
 function isStaticAssetFile(pathname) {
@@ -285,11 +349,18 @@ export default {
     const { pathname } = url;
     const publicOrigin = url.hostname === "localhost" || url.hostname === "127.0.0.1" ? url.origin : PRODUCT_ORIGIN;
 
+    if (request.method === "OPTIONS" && isPublicCorsPreflightPath(pathname, request)) {
+      return new Response(null, {
+        status: 204,
+        headers: { ...PUBLIC_READ_CORS_HEADERS, "Access-Control-Max-Age": "86400" },
+      });
+    }
+
     // 0. 探活、域名校验、AI 发现与 Remote MCP
     if ((request.method === "GET" || request.method === "HEAD") && pathname === "/api/health") {
       return new Response(request.method === "HEAD" ? null : "ok", {
         status: 200,
-        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", ...PUBLIC_READ_CORS_HEADERS },
       });
     }
     if ((request.method === "GET" || request.method === "HEAD") && pathname === "/.well-known/openai-apps-challenge") {
@@ -301,25 +372,25 @@ export default {
     if ((request.method === "GET" || request.method === "HEAD") && pathname === "/robots.txt") {
       return new Response(request.method === "HEAD" ? null : buildRobotsTxt(publicOrigin), {
         status: 200,
-        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" },
+        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600", ...PUBLIC_READ_CORS_HEADERS },
       });
     }
     if ((request.method === "GET" || request.method === "HEAD") && pathname === "/llms.txt") {
       return new Response(request.method === "HEAD" ? null : buildLlmsTxt(publicOrigin), {
         status: 200,
-        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" },
+        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600", ...PUBLIC_READ_CORS_HEADERS },
       });
     }
     if ((request.method === "GET" || request.method === "HEAD") && pathname === "/llms-full.txt") {
       return new Response(request.method === "HEAD" ? null : buildLlmsFullTxt(publicOrigin), {
         status: 200,
-        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" },
+        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600", ...PUBLIC_READ_CORS_HEADERS },
       });
     }
     if ((request.method === "GET" || request.method === "HEAD") && pathname === "/sitemap.xml") {
       return new Response(request.method === "HEAD" ? null : buildSitemapXml(publicOrigin), {
         status: 200,
-        headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" },
+        headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600", ...PUBLIC_READ_CORS_HEADERS },
       });
     }
     if ((request.method === "GET" || request.method === "HEAD") && pathname === "/.well-known/mcp.json") {
@@ -374,22 +445,11 @@ export default {
       return handleYouVersionChapterRequest(url, env, provider.loadChapter);
     }
 
-    const staticApiAssetMap = {
-      "/api/music/companion": "/api-static/music-companion.json",
-      "/api/home/bible-translations-catalog": "/api-static/bible-translations-catalog.json",
-      "/api/nature/settings": "/api-static/nature-settings.json",
-      "/api/nature/prefetch-srcs": "/api-static/nature-prefetch-srcs.json",
-      "/api/golden-verses/backgrounds": "/api-static/golden-verse-backgrounds.json",
-      "/api/mobile/explore/modules": "/api-static/explore-modules.json",
-      "/api/mobile/explore/featured-articles": "/data/static-bundles/explore-featured-articles.json",
-      "/api/mobile/explore/legacy-figures": "/data/static-bundles/legacy-figures-mobile.json",
-    };
-
-    if (staticApiAssetMap[pathname] && request.method === "GET") {
+    if (STATIC_API_ASSET_MAP[pathname] && (request.method === "GET" || request.method === "HEAD")) {
       if (env.ASSETS && typeof env.ASSETS.fetch === "function") {
-        const assetRes = await env.ASSETS.fetch(new Request(`${url.origin}${staticApiAssetMap[pathname]}`));
+        const assetRes = await env.ASSETS.fetch(new Request(`${url.origin}${STATIC_API_ASSET_MAP[pathname]}`));
         if (assetRes.ok) {
-          return withCacheControl(assetRes, "public, max-age=60, stale-while-revalidate=3600");
+          return withPublicCors(assetRes, "public, max-age=60, stale-while-revalidate=3600");
         }
       }
       if (pathname === "/api/home/bible-translations-catalog") {
@@ -406,9 +466,33 @@ export default {
             ],
           },
           200,
-          { "Cache-Control": "public, max-age=300" },
+          { "Cache-Control": "public, max-age=300", ...PUBLIC_READ_CORS_HEADERS },
         );
       }
+    }
+
+    if (pathname === "/api/oembed" && (request.method === "GET" || request.method === "HEAD")) {
+      const format = (url.searchParams.get("format") || "json").trim().toLowerCase();
+      if (format !== "json") {
+        return jsonResponse({ ok: false, error: "unsupported_format" }, 501, PUBLIC_READ_CORS_HEADERS);
+      }
+      const oembed = buildOembedResponse(url.searchParams.get("url"), {
+        origin: publicOrigin,
+        maxwidth: url.searchParams.get("maxwidth"),
+        maxheight: url.searchParams.get("maxheight"),
+        resolveMeta: resolveRouteMeta,
+      });
+      if (!oembed.ok) {
+        return jsonResponse({ ok: false, error: oembed.error }, oembed.status, PUBLIC_READ_CORS_HEADERS);
+      }
+      return new Response(request.method === "HEAD" ? null : JSON.stringify(oembed.payload), {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "public, max-age=3600",
+          ...PUBLIC_READ_CORS_HEADERS,
+        },
+      });
     }
 
     if (pathname.startsWith("/api/")) {
@@ -430,12 +514,18 @@ export default {
       const ch = Number(matchedMd[2]);
       const tr = resolveTranslation(url.searchParams.get("t") || DEFAULT_TRANSLATION_ID);
       if (!book || !Number.isInteger(ch) || ch < 1 || ch > book.chapters || !tr) {
-        return new Response("# Not Found\n", { status: 404, headers: { "Content-Type": "text/markdown; charset=utf-8" } });
+        return new Response(request.method === "HEAD" ? null : "# Not Found\n", {
+          status: 404,
+          headers: { "Content-Type": "text/markdown; charset=utf-8", Vary: "Accept", ...PUBLIC_READ_CORS_HEADERS },
+        });
       }
       const provider = createEdgeMcpProvider(env, url.origin);
       const rawVerses = await provider.loadChapter(tr.id, book.id, ch);
       if (!rawVerses || rawVerses.length === 0) {
-        return new Response("# Not Found\n", { status: 404, headers: { "Content-Type": "text/markdown; charset=utf-8" } });
+        return new Response(request.method === "HEAD" ? null : "# Not Found\n", {
+          status: 404,
+          headers: { "Content-Type": "text/markdown; charset=utf-8", Vary: "Accept", ...PUBLIC_READ_CORS_HEADERS },
+        });
       }
       const rawRange = url.searchParams.get("v");
       const range = rawRange ? parseVerseRange(rawRange) : null;
@@ -447,6 +537,7 @@ export default {
           "Content-Type": "text/markdown; charset=utf-8",
           "Cache-Control": "public, max-age=3600",
           Vary: "Accept",
+          ...PUBLIC_READ_CORS_HEADERS,
         },
       });
     }

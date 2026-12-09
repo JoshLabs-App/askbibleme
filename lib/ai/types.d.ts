@@ -82,6 +82,30 @@ declare module "@/lib/ai/askbible-ai-docs.mjs" {
     verseRange?: { start: number; end: number } | null;
     origin?: string;
   }): string;
+  export function buildOembedResponse(
+    targetUrlString: string,
+    opts?: {
+      origin?: string;
+      maxwidth?: string | number | null;
+      maxheight?: string | number | null;
+      resolveMeta?: ((pathname: string) => { title?: string; description?: string; url?: string } | null) | null;
+    },
+  ):
+    | {
+        ok: true;
+        payload: {
+          version: "1.0";
+          type: "rich";
+          provider_name: string;
+          provider_url: string;
+          title: string;
+          width: number;
+          height: number;
+          cache_age: number;
+          html: string;
+        };
+      }
+    | { ok: false; status: number; error: string };
 }
 
 declare module "@/lib/ai/askbible-mcp-core.mjs" {

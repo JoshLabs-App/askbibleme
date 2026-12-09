@@ -120,6 +120,7 @@ function jsonOut(payload, status = 200, cacheControl = "no-store") {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": cacheControl,
+      "Access-Control-Allow-Origin": "*",
     },
   });
 }

@@ -1,0 +1,9 @@
+User-agent: ShapBot
+Disallow: /
+
+User-agent: *
+Allow: /
+Disallow: /api/sync/
+Disallow: /api/auth/
+
+Sitemap: https://askbible.me/sitemap.xml

@@ -8,10 +8,7 @@ compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 preview_urls = true
 
-routes = [
-  { pattern = "askbible.me", custom_domain = true },
-  { pattern = "xd.askbible.me", custom_domain = true }
-]
+routes = [{ pattern = "xd.askbible.me", custom_domain = true }]
 
 [assets]
 directory = "../../dist-edge-assets"

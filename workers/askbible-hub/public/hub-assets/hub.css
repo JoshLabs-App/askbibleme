@@ -1,0 +1,350 @@
+:root {
+  --hub-bg: #faf5ec;
+  --hub-bg-deep: #ede2cf;
+  --hub-surface: rgba(250, 245, 236, 0.78);
+  --hub-ink: #1c1410;
+  --hub-muted: #5c4030;
+  --hub-faint: rgba(92, 64, 48, 0.66);
+  --hub-line: rgba(92, 64, 48, 0.16);
+  --hub-accent: #9a5206;
+  --hub-btn-bg: #3e3328;
+  --hub-btn-ink: #faf5ec;
+  --hub-font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+  --hub-font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --hub-bg: #1c1410;
+    --hub-bg-deep: #241e18;
+    --hub-surface: rgba(44, 36, 29, 0.72);
+    --hub-ink: #f4ebe1;
+    --hub-muted: #d8c8b4;
+    --hub-faint: rgba(216, 200, 180, 0.74);
+    --hub-line: rgba(216, 200, 180, 0.16);
+    --hub-accent: #e2a84b;
+    --hub-btn-bg: #f4ebe1;
+    --hub-btn-ink: #1c1410;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--hub-bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  color: var(--hub-ink);
+  background-color: var(--hub-bg);
+  background-image: radial-gradient(120% 70% at 50% 0%, var(--hub-bg) 0%, var(--hub-bg-deep) 100%);
+  font-family: var(--hub-font-sans);
+  font-size: 15px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.hub-wrap {
+  width: 100%;
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.hub-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(env(safe-area-inset-top, 0px) + 18px) 0 18px;
+}
+
+.hub-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+
+.hub-brand svg {
+  color: var(--hub-accent);
+  flex-shrink: 0;
+}
+
+.hub-langs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.hub-lang {
+  min-height: 40px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--hub-faint);
+  cursor: pointer;
+}
+
+.hub-lang[aria-pressed="true"] {
+  color: var(--hub-ink);
+  font-weight: 600;
+}
+
+.hub-hero {
+  padding: clamp(32px, 7vh, 72px) 0 44px;
+  text-align: center;
+}
+
+.hub-rule {
+  width: 36px;
+  height: 1px;
+  margin: 0 auto 24px;
+  background: var(--hub-accent);
+}
+
+.hub-eyebrow {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  letter-spacing: 0.16em;
+  color: var(--hub-accent);
+  text-transform: uppercase;
+}
+
+.hub-title {
+  margin: 0;
+  font-family: var(--hub-font-serif);
+  font-size: clamp(2rem, 6.8vw, 3.6rem);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: 0.04em;
+  text-wrap: balance;
+}
+
+.hub-sub {
+  max-width: 36em;
+  margin: 20px auto 0;
+  font-size: clamp(1rem, 3.5vw, 1.12rem);
+  line-height: 1.9;
+  color: var(--hub-muted);
+  text-wrap: balance;
+}
+
+.hub-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+@media (min-width: 720px) {
+  .hub-wrap {
+    padding: 0 36px;
+  }
+
+  .hub-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+.hub-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 22px;
+  border: 1px solid var(--hub-line);
+  border-radius: 20px;
+  background: var(--hub-surface);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.hub-card:hover {
+  border-color: var(--hub-accent);
+}
+
+.hub-card-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.hub-card-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 13px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.hub-card-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.hub-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.hub-card-name {
+  margin: 0;
+  font-family: var(--hub-font-serif);
+  font-size: 1.24rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.hub-card-domain {
+  font-size: 12px;
+  color: var(--hub-faint);
+  word-break: break-all;
+}
+
+.hub-card-desc {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--hub-muted);
+}
+
+.hub-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hub-line);
+}
+
+.hub-btn-primary,
+.hub-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hub-btn-primary {
+  background: var(--hub-btn-bg);
+  color: var(--hub-btn-ink);
+}
+
+.hub-btn-secondary {
+  border: 1px solid var(--hub-line);
+  color: var(--hub-ink);
+}
+
+.hub-btn-secondary:hover {
+  border-color: var(--hub-accent);
+}
+
+.hub-passport {
+  margin: 56px 0 64px;
+  padding: 28px 24px;
+  border: 1px solid var(--hub-line);
+  border-radius: 20px;
+  background: var(--hub-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hub-passport-title {
+  margin: 0;
+  font-family: var(--hub-font-serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.hub-passport-body {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: var(--hub-muted);
+  max-width: 52em;
+}
+
+.hub-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 0 calc(env(safe-area-inset-bottom, 0px) + 32px);
+  border-top: 1px solid var(--hub-line);
+  font-size: 13px;
+  color: var(--hub-faint);
+}
+
+.hub-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 18px;
+}
+
+.hub-footer nav a {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--hub-muted);
+}
+
+.hub-footer nav a:hover {
+  color: var(--hub-ink);
+}
+
+.hub-doc {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 36px 20px 72px;
+}
+
+.hub-doc h1 {
+  font-family: var(--hub-font-serif);
+  font-size: 1.9rem;
+  margin: 16px 0 12px;
+}
+
+.hub-doc h2 {
+  font-family: var(--hub-font-serif);
+  font-size: 1.25rem;
+  margin: 28px 0 8px;
+}
+
+.hub-doc p,
+.hub-doc li {
+  color: var(--hub-muted);
+}
+
+.hub-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--hub-accent);
+}

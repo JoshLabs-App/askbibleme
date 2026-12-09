@@ -1,0 +1,28 @@
+# AskBible 信仰平台总站（askbible.me / www.askbible.me）
+# 负责统一平台首页 + 零延迟 Service Binding 保活老版 App 机器接口 + 人类旧页面 301 分流到 xd.askbible.me
+
+name = "askbible-hub"
+main = "src/index.js"
+compatibility_date = "2026-11-10"
+workers_dev = true
+preview_urls = false
+
+routes = [
+  { pattern = "askbible.me", custom_domain = true },
+  { pattern = "www.askbible.me", custom_domain = true }
+]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+html_handling = "none"
+not_found_handling = "none"
+run_worker_first = ["/*", "!/hub-assets/*"]
+
+[[services]]
+binding = "ASKBIBLE_WEB"
+service = "askbible-web"
+
+[[services]]
+binding = "ASKBIBLE_SYNC"
+service = "askbible-sync"

@@ -30,6 +30,7 @@ export function scheduleReadChapterAudioPrefetch({
   if (!translationSupportsChapterAudio(translationId)) return () => undefined;
 
   let cancelled = false;
+  let cancelIdlePrefetch: (() => void) | null = null;
   const timer = window.setTimeout(() => {
     if (cancelled) return;
 
@@ -48,7 +49,7 @@ export function scheduleReadChapterAudioPrefetch({
     }
 
     const voiceId = effectiveVoiceId(bookId);
-    prefetchNextReadChapterAssetsIdle({
+    cancelIdlePrefetch = prefetchNextReadChapterAssetsIdle({
       bookId,
       bookName,
       chapter,
@@ -69,5 +70,7 @@ export function scheduleReadChapterAudioPrefetch({
   return () => {
     cancelled = true;
     window.clearTimeout(timer);
+    cancelIdlePrefetch?.();
+    cancelIdlePrefetch = null;
   };
 }

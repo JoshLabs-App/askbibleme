@@ -103,9 +103,9 @@ node tools/prerender-snapshots.mjs dist-edge-assets
 
 # 发布前硬门禁（docs/perf/README.md「发布前门禁」）：在本机起一份和线上同一套 Worker + 产物，
 # 按中档安卓 4G 测首屏体积、390/1280 版面溢出、体感速度；任一不过就停在这里，不上传。
-GATE_PORT=8799
+GATE_PORT="$(node -e "const n=require('net');const s=n.createServer();s.listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close();});" 2>/dev/null || echo 8799)"
 node "$ROOT/scripts/free-port.mjs" "$GATE_PORT" > /dev/null 2>&1 || true
-WRANGLER_SEND_METRICS=false "$TMP/node_modules/.bin/wrangler" dev -c workers/askbible-edge/wrangler.toml --local --ip 127.0.0.1 --port "$GATE_PORT" > "$TMP/gate-wrangler.log" 2>&1 &
+WRANGLER_SEND_METRICS=false "$TMP/node_modules/.bin/wrangler" dev -c workers/askbible-edge/wrangler.toml --local --ip 127.0.0.1 --port "$GATE_PORT" < /dev/null > "$TMP/gate-wrangler.log" 2>&1 &
 GATE_PID=$!
 for _ in $(seq 1 90); do curl -fsS -o /dev/null "http://127.0.0.1:$GATE_PORT/" 2>/dev/null && break; sleep 1; done
 set +e

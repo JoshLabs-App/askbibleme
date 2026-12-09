@@ -727,29 +727,27 @@ async function main() {
   await verifyNativePackAndDataContracts();
   const { webkit } = await import(findPlaywright());
   const executablePath = findWebkitExecutable(webkit);
-  const browser = await webkit.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
   const results = [];
   let failed = false;
 
-  try {
-    for (let i = 0; i < VIEWPORTS.length; i++) {
-      const vp = VIEWPORTS[i];
-      const t0 = performance.now();
-      try {
-        await runViewport(browser, vp, i === 0);
-        const ms = Math.round(performance.now() - t0);
-        results.push({ viewport: vp.name, ok: true, ms });
-        if (!JSON_OUT) console.log(`[WebKit 阅读门禁] ${vp.name} (${vp.width}×${vp.height}) 通过 (${ms}ms)`);
-      } catch (err) {
-        failed = true;
-        const ms = Math.round(performance.now() - t0);
-        const message = err instanceof Error ? err.message : String(err);
-        results.push({ viewport: vp.name, ok: false, ms, error: message });
-        if (!JSON_OUT) console.error(`[WebKit 阅读门禁] ${vp.name} 失败 (${ms}ms):\n  ${message}`);
-      }
+  for (let i = 0; i < VIEWPORTS.length; i++) {
+    const vp = VIEWPORTS[i];
+    const t0 = performance.now();
+    const browser = await webkit.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
+    try {
+      await runViewport(browser, vp, i === 0);
+      const ms = Math.round(performance.now() - t0);
+      results.push({ viewport: vp.name, ok: true, ms });
+      if (!JSON_OUT) console.log(`[WebKit 阅读门禁] ${vp.name} (${vp.width}×${vp.height}) 通过 (${ms}ms)`);
+    } catch (err) {
+      failed = true;
+      const ms = Math.round(performance.now() - t0);
+      const message = err instanceof Error ? err.message : String(err);
+      results.push({ viewport: vp.name, ok: false, ms, error: message });
+      if (!JSON_OUT) console.error(`[WebKit 阅读门禁] ${vp.name} 失败 (${ms}ms):\n  ${message}`);
+    } finally {
+      await browser.close().catch(() => {});
     }
-  } finally {
-    await browser.close();
   }
 
   if (JSON_OUT) {

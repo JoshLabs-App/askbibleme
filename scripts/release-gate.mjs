@@ -185,7 +185,7 @@ if (ONLY.has('reading')) {
   const rk = spawnSync(process.execPath, [join(HERE, 'check-reading-webkit.mjs'), '--base', BASE], { encoding: 'utf8', timeout: 5 * 60 * 1000 });
   const ok = rk.status === 0;
   if (!ok) {
-    const msg = ((rk.stderr || '') + '\n' + (rk.stdout || '')).trim().split('\n').slice(-4).join(' ');
+    const msg = ((rk.stderr || '') + '\n' + (rk.stdout || '')).trim().split('\n').slice(-8).join(' ');
     fails.push({ kind: '阅读', item: 'WebKit 原生壳阅读主链路', got: '未通过', limit: '3 视口全过', hint: msg || `跑 node scripts/check-reading-webkit.mjs --base ${BASE} 看详情` });
   }
   log(`[阅读] WebKit 原生壳 3 视口  ${ok ? '达标' : '不达标'}`);
@@ -197,7 +197,7 @@ if (ONLY.has('speed')) {
   const last = (sc.stdout || '').trim().split('\n').at(-1) || '';
   let items = null; try { items = JSON.parse(last).items; } catch { /* 下面报错 */ }
   if (sc.status !== 0 || !items) {
-    fails.push({ kind: '速度', item: '测速脚本', got: '没跑完', limit: '-', hint: (sc.stderr || '').trim().split('\n').slice(-3).join(' ') || '测速中途出错，多半是页面元素没出现' });
+    fails.push({ kind: '速度', item: '测速脚本', got: '没跑完', limit: '-', hint: (sc.stderr || '').trim().split('\n').slice(-8).join(' ') || '测速中途出错，多半是页面元素没出现' });
     log('[速度] 测速没跑完');
   } else {
     for (const it of items) {

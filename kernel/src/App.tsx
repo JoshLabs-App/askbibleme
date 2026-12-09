@@ -127,7 +127,8 @@ function resolveKernelRoute(pathname: string): ResolvedRoute {
   // 1. Standalone routes (no AppShell fixed chrome)
   if (clean === "/") {
     if (isNativeShell()) {
-      return { shell: true, node: <ReadHomeRoute />, params: {} };
+      const pureWeb = typeof document !== "undefined" && document.documentElement.dataset.pureWebShell === "1";
+      return { shell: true, node: pureWeb ? <NatureHomeRoute /> : <ReadHomeRoute />, params: {} };
     }
     return { shell: false, node: <SiteHomeRoute />, params: {} };
   }

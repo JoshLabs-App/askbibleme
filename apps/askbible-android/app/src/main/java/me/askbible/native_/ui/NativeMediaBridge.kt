@@ -617,6 +617,16 @@ class NativeMediaBridge(
                     resolveBridgeOk(callId, JSONObject().put("signedOut", true))
                 }
             }
+            "sys.getReminder" -> mainHandler.post {
+                resolveBridgeOk(
+                    callId,
+                    JSONObject()
+                        .put("ok", true)
+                        .put("enabled", ReadingReminder.enabled(appContext))
+                        .put("hour", ReadingReminder.hour(appContext))
+                        .put("minute", ReadingReminder.minute(appContext)),
+                )
+            }
             "sys.setReminder" -> mainHandler.post {
                 val enabled = params.optBoolean("enabled", false)
                 val h = params.optInt("hour", ReadingReminder.hour(appContext))
@@ -842,10 +852,16 @@ class NativeMediaBridge(
                 )
                 "sleeptimer" -> onSetSleepTimer?.invoke(maxOf(0, payload.optInt("minutes", 0)))
             }
-            "ambient" -> when (action) {
-                "play", "start" -> ambientPlayer?.start(payload.optString("slotId", "rain"))
-                "pause", "stop" -> ambientPlayer?.stop()
-                "toggle" -> ambientPlayer?.toggle()
+            "ambient" -> {
+                if (payload.has("volume")) {
+                    ambientPlayer?.volume = payload.optDouble("volume", 1.0).toFloat().coerceIn(0f, 1f)
+                }
+                when (action) {
+                    "play", "start" -> ambientPlayer?.start(payload.optString("slotId", "rain"))
+                    "pause", "stop" -> ambientPlayer?.stop()
+                    "toggle" -> ambientPlayer?.toggle()
+                    "setvolume" -> Unit
+                }
             }
         }
         val snapshot = buildAudioStateJson()

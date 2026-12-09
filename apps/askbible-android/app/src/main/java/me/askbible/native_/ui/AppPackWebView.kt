@@ -69,6 +69,7 @@ fun AppPackWebView(
     chromeBottomDp: Int = 0,
     isActiveTab: Boolean = true,
     handleSystemBack: Boolean = true,
+    pureWebShell: Boolean = false,
     chapterAudio: ChapterAudioPlayer? = null,
     musicPlayer: MusicPlayer? = null,
     homeController: HomeVerseController? = null,
@@ -130,11 +131,13 @@ fun AppPackWebView(
         resolvedTopInsetDp,
         resolvedBottomInsetDp,
         chromeBottomDp,
+        pureWebShell,
         authUserId,
         authUserName,
     ) {
         JSONObject().apply {
             put("route", normalizedRoute)
+            put("pureWebShell", pureWebShell)
             if (tabId.isNotEmpty()) put("tabId", tabId)
             put("locale", locale.tag)
             put("theme", if (theme.isDark) "dark" else "light")
@@ -389,6 +392,17 @@ private fun buildKernelSyncScript(stateJson: String, isDark: Boolean, localeTag:
               } else {
                 root.style.removeProperty('--askbible-chrome-bottom');
               }
+              if (st.pureWebShell) {
+                root.dataset.pureWebShell = '1';
+                if (typeof st.topInset === 'number') {
+                  root.style.setProperty('--askbible-safe-top', st.topInset + 'px');
+                }
+                if (typeof st.bottomInset === 'number') {
+                  root.style.setProperty('--askbible-safe-bottom', st.bottomInset + 'px');
+                }
+              } else {
+                delete root.dataset.pureWebShell;
+              }
             }
             if (window.localStorage) {
               window.localStorage.setItem('askbible-theme-mode', $quotedMode);
@@ -403,7 +417,7 @@ private fun buildKernelSyncScript(stateJson: String, isDark: Boolean, localeTag:
               window.__askbibleEmit('shell.stateChanged', next);
               window.__askbibleEmit('shell.themeChanged', { dark: $isDark, mode: $quotedMode });
               window.__askbibleEmit('shell.localeChanged', { locale: $quotedLocale });
-              if (next && next.route && window.__lastNativeRoute !== next.route) {
+              if (!next.pureWebShell && next && next.route && window.__lastNativeRoute !== next.route) {
                 window.__lastNativeRoute = next.route;
                 var r = String(next.route);
                 var resolvedTab = (next && next.tabId) ? String(next.tabId) : 'read';

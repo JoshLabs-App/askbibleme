@@ -227,6 +227,15 @@ final class AskBibleBridgeDispatcher {
             if let onSignOut { await onSignOut() } else { authStore?.signOut() }
             return ["ok": true]
 
+        case "sys.getReminder":
+            return [
+                "ok": true,
+                "enabled": ReadingReminder.shared.enabled,
+                "hour": ReadingReminder.shared.hour,
+                "minute": ReadingReminder.shared.minute,
+                "denied": ReadingReminder.shared.denied,
+            ]
+
         case "sys.setReminder":
             let enabled = (params["enabled"] as? Bool) ?? false
             let hour = (params["hour"] as? NSNumber)?.intValue ?? ReadingReminder.shared.hour

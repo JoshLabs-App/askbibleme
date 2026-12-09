@@ -177,6 +177,7 @@ function resolveTabForPath(pathname: string): ShellTabId | null {
 
 function syncNativeRouteSideEffects(pathname: string) {
   if (!isNativeShell()) return;
+  if (typeof document !== "undefined" && document.documentElement.dataset.pureWebShell === "1") return;
   const tab = resolveTabForPath(pathname);
   if (!tab) return;
   void platformBridge.call("shell.setTab", { tab, route: pathname });

@@ -16,6 +16,8 @@ extension AskBibleBridgeDispatcher {
             applyScriptureIntent(action: action, payload: payload)
         case "verse":
             applyVerseIntent(action: action, payload: payload)
+        case "ambient":
+            applyAmbientIntent(action: action, payload: payload)
         default:
             break
         }
@@ -95,6 +97,25 @@ extension AskBibleBridgeDispatcher {
         }
     }
 
+    private func applyAmbientIntent(action: String, payload: [String: Any]) {
+        if let vol = (payload["volume"] as? NSNumber)?.doubleValue {
+            ambientPlayer?.volume = max(0, min(1, vol))
+        }
+        switch action {
+        case "play", "start", "resume":
+            let slotId = (payload["slotId"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "rain"
+            ambientPlayer?.start(slotId: slotId.isEmpty ? "rain" : slotId)
+        case "pause", "stop":
+            ambientPlayer?.stop()
+        case "toggle":
+            ambientPlayer?.toggle()
+        case "setvolume":
+            break
+        default:
+            break
+        }
+    }
+
     func currentAudioSnapshot() -> [String: Any] {
         var music: [String: Any] = [
             "isPlaying": musicPlayer?.isPlaying ?? false,
@@ -141,7 +162,13 @@ extension AskBibleBridgeDispatcher {
             "text": homeController?.verse.text ?? "",
         ]
 
-        return ["music": music, "scripture": scripture, "verse": verse]
+        let ambient: [String: Any] = [
+            "isOn": ambientPlayer?.isOn ?? false,
+            "slotId": ambientPlayer?.slotId ?? "",
+            "volume": ambientPlayer?.volume ?? 1.0,
+        ]
+
+        return ["music": music, "scripture": scripture, "verse": verse, "ambient": ambient]
     }
 
     func observeAudioStreams() {
@@ -159,5 +186,6 @@ extension AskBibleBridgeDispatcher {
         musicPlayer?.objectWillChange.sink { _ in scheduleEmit() }.store(in: &cancellables)
         homeController?.objectWillChange.sink { _ in scheduleEmit() }.store(in: &cancellables)
         homeController?.player.objectWillChange.sink { _ in scheduleEmit() }.store(in: &cancellables)
+        ambientPlayer?.objectWillChange.sink { _ in scheduleEmit() }.store(in: &cancellables)
     }
 }

@@ -10,6 +10,7 @@ struct AppPackWebView: View {
     var bottomInset: Double = 92
     var suspendWebMedia: Bool = false
     var reloadRevision: Int = 0
+    var pureWebShell: Bool = false
     var extraState: [String: Any] = [:]
     var appPackStore: AppPackStore = .shared
     var chapterAudio: ChapterAudioPlayer? = nil
@@ -53,6 +54,7 @@ struct AppPackWebView: View {
                     bottomInset: bottomInset,
                     suspendWebMedia: suspendWebMedia,
                     reloadRevision: reloadRevision,
+                    pureWebShell: pureWebShell,
                     extraState: extraState,
                     appPackStore: appPackStore,
                     chapterAudio: chapterAudio,
@@ -93,6 +95,7 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
     let bottomInset: Double
     let suspendWebMedia: Bool
     let reloadRevision: Int
+    let pureWebShell: Bool
     let extraState: [String: Any]
     let appPackStore: AppPackStore
     let chapterAudio: ChapterAudioPlayer?
@@ -219,6 +222,7 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
     private func encodeStateJSON() -> String {
         var dict = extraState
         dict["route"] = initialRoute
+        dict["pureWebShell"] = pureWebShell
         dict["locale"] = locale.rawValue
         dict["theme"] = isDark ? "dark" : "light"
         dict["dark"] = isDark
@@ -232,12 +236,11 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
         return json
     }
 
-    private static func makeSyncScript(stateJSON: String, locale: String, isDark: Bool) -> String {
+    fileprivate static func domSyncHeaderBodyJS(stateJSON: String, locale: String, isDark: Bool) -> String {
         let safeLocale = locale.replacingOccurrences(of: "'", with: "\\'")
         let themeMode = isDark ? "dark" : "light"
         let isDarkLiteral = isDark ? "true" : "false"
         return """
-        (function(){
           var root = document.documentElement;
           var next = \(stateJSON);
           if (root) {
@@ -256,11 +259,25 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
             } else {
               root.style.removeProperty('--askbible-chrome-bottom');
             }
+            if (next.pureWebShell) {
+              root.dataset.pureWebShell = '1';
+              if (typeof next.topInset === 'number') {
+                root.style.setProperty('--askbible-safe-top', next.topInset + 'px');
+              }
+              if (typeof next.bottomInset === 'number') {
+                root.style.setProperty('--askbible-safe-bottom', next.bottomInset + 'px');
+              }
+            } else {
+              delete root.dataset.pureWebShell;
+            }
           }
           window.__ASKBIBLE_INIT__ = next;
-          window.__lastNativeRoute = next.route || '/';
-        })();
         """
+    }
+
+    private static func makeSyncScript(stateJSON: String, locale: String, isDark: Bool) -> String {
+        let body = domSyncHeaderBodyJS(stateJSON: stateJSON, locale: locale, isDark: isDark)
+        return "(function(){\n\(body)\n  window.__lastNativeRoute = next.route || '/';\n})();"
     }
 
     @MainActor
@@ -467,35 +484,14 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
         }
 
         func pushStateToWeb(_ webView: WKWebView, stateJSON: String, locale: String, isDark: Bool) {
-            let safeLocale = locale.replacingOccurrences(of: "'", with: "\\'")
-            let themeMode = isDark ? "dark" : "light"
-            let isDarkLiteral = isDark ? "true" : "false"
+            let header = AppPackWebViewRepresentable.domSyncHeaderBodyJS(stateJSON: stateJSON, locale: locale, isDark: isDark)
             let js = """
             (function(){
-              var root = document.documentElement;
-              var next = \(stateJSON);
-              if (root) {
-                root.classList.toggle('dark', \(isDarkLiteral));
-                root.dataset.theme = '\(themeMode)';
-                root.lang = '\(safeLocale)';
-                root.style.colorScheme = '\(themeMode)';
-                if (typeof next.topInset === 'number') {
-                  root.style.setProperty('--askbible-top-inset', next.topInset + 'px');
-                }
-                if (typeof next.bottomInset === 'number') {
-                  root.style.setProperty('--askbible-bottom-inset', next.bottomInset + 'px');
-                }
-                if (typeof next.chromeBottom === 'number' && next.chromeBottom > 0) {
-                  root.style.setProperty('--askbible-chrome-bottom', next.chromeBottom + 'px');
-                } else {
-                  root.style.removeProperty('--askbible-chrome-bottom');
-                }
-              }
-              window.__ASKBIBLE_INIT__ = next;
+            \(header)
               if (window.askbibleUpdateState) window.askbibleUpdateState(next);
               if (window.__askbibleEmit) {
                 window.__askbibleEmit('shell.stateChanged', next);
-                if (next && next.route && window.__lastNativeRoute !== next.route) {
+                if (!next.pureWebShell && next && next.route && window.__lastNativeRoute !== next.route) {
                   window.__lastNativeRoute = next.route;
                   var r = String(next.route);
                   var resolvedTab = (next && next.tabId) ? String(next.tabId) : 'read';

@@ -13,6 +13,14 @@ import { getLocalePickerLabel } from "@/lib/i18n/locale-display-labels";
 import { toZhTwText } from "@/lib/i18n/zh-tw-text";
 import { fetchRemoteBuildMeta, getLoadedBuildId } from "@/lib/pwa/check-app-update";
 import { readTranslationsHref } from "@/lib/read/read-translations-route";
+import shellTabsData from "@/data/shell-tabs.json";
+
+type ConfiguredDrawerLink = {
+  id: string;
+  route: string;
+  section?: string;
+  label?: Record<string, string>;
+};
 
 /**
  * 用户菜单（D-291，O-55 方案 B）：探索页右上头像点开，底部弹卡。
@@ -136,6 +144,56 @@ export function ShellUserSheetContent({ onClose }: { onClose: () => void }) {
   }));
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [updateHint, setUpdateHint] = useState("");
+  const [reminderState, setReminderState] = useState<{ enabled: boolean; hour: number; minute: number; denied: boolean }>({
+    enabled: false,
+    hour: 7,
+    minute: 0,
+    denied: false,
+  });
+
+  useEffect(() => {
+    const bridge = getNativeBridge();
+    if (!inNativeShell || !bridge?.call) return;
+    let cancelled = false;
+    void bridge
+      .call("sys.getReminder")
+      .then((res) => {
+        if (cancelled || !res) return;
+        setReminderState({
+          enabled: Boolean(res.enabled),
+          hour: typeof res.hour === "number" ? res.hour : 7,
+          minute: typeof res.minute === "number" ? res.minute : 0,
+          denied: Boolean(res.denied),
+        });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [inNativeShell]);
+
+  const applyNativeReminder = (nextEnabled: boolean, nextHour: number, nextMinute: number) => {
+    const bridge = getNativeBridge();
+    if (!bridge?.call) return;
+    setReminderState((prev) => ({ ...prev, enabled: nextEnabled, hour: nextHour, minute: nextMinute }));
+    void bridge
+      .call("sys.setReminder", { enabled: nextEnabled, hour: nextHour, minute: nextMinute })
+      .then((res) => {
+        if (!res) return;
+        setReminderState({
+          enabled: Boolean(res.enabled),
+          hour: typeof res.hour === "number" ? res.hour : nextHour,
+          minute: typeof res.minute === "number" ? res.minute : nextMinute,
+          denied: Boolean(res.denied),
+        });
+      })
+      .catch(() => {});
+  };
+
+  const drawerLinks = useMemo(() => {
+    const list = (shellTabsData as { drawerLinks?: ConfiguredDrawerLink[] }).drawerLinks;
+    return Array.isArray(list) ? list.filter((x) => x?.id && x?.route) : [];
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -396,6 +454,58 @@ export function ShellUserSheetContent({ onClose }: { onClose: () => void }) {
             }}
           />
           <Row label={t("auth.deleteAccount")} onClick={removeAccount} />
+        </div>
+      ) : null}
+
+      {(inNativeShell || drawerLinks.length > 0) ? (
+        <div className="shell-user-sheet__list">
+          {inNativeShell ? (
+            <div className="shell-user-sheet__row shell-user-sheet__reminder-row">
+              <button
+                type="button"
+                className="shell-user-sheet__reminder-toggle"
+                aria-pressed={reminderState.enabled}
+                onClick={() => applyNativeReminder(!reminderState.enabled, reminderState.hour, reminderState.minute)}
+              >
+                <span>{tx("每日读经提醒", "Daily reminder")}</span>
+                <span className={`shell-user-sheet__badge ${reminderState.enabled ? "is-on" : ""}`}>
+                  {reminderState.enabled ? tx("已开启", "On") : tx("已关闭", "Off")}
+                </span>
+              </button>
+              <input
+                type="time"
+                aria-label={tx("提醒时间", "Reminder time")}
+                className="shell-user-sheet__time-input"
+                value={`${String(reminderState.hour).padStart(2, "0")}:${String(reminderState.minute).padStart(2, "0")}`}
+                onChange={(e) => {
+                  const [hh, mm] = e.target.value.split(":").map(Number);
+                  if (Number.isInteger(hh) && Number.isInteger(mm)) {
+                    applyNativeReminder(true, hh, mm);
+                  }
+                }}
+              />
+            </div>
+          ) : null}
+          {drawerLinks.map((link) => {
+            const labelMap = link.label || {};
+            const labelText = labelMap[locale] || (locale === "zh-TW" ? labelMap["zh-CN"] : undefined) || labelMap["zh-CN"] || labelMap.en || link.id;
+            const isExt = /^https?:\/\//i.test(link.route);
+            return (
+              <Row
+                key={link.id}
+                label={labelText}
+                detail="›"
+                onClick={() => {
+                  onClose();
+                  if (isExt) {
+                    window.open(link.route, "_blank", "noopener,noreferrer");
+                  } else {
+                    go(link.route);
+                  }
+                }}
+              />
+            );
+          })}
         </div>
       ) : null}
 

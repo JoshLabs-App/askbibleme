@@ -549,6 +549,60 @@ async function runViewport(browser, vp, runChunkResilienceTest) {
       await page.goto(`${BASE}/about`, { waitUntil: "domcontentloaded", timeout: 20000 });
       await page.waitForTimeout(400);
       await assertNotBlankAndHealthy(page, `${vp.name} chunk-recover`, errors, failedAssets);
+
+      // 8) A1 终极纯轻壳回归断言：data-pure-web-shell="1" 下由网页内核渲染 1-7 槽位底栏、首页与探索页，零溢出且不隐藏底栏
+      const purePage = await ctx.newPage();
+      const pureErrors = [];
+      const pureFailedAssets = [];
+      purePage.on("pageerror", (err) => pureErrors.push(err?.stack || err?.message || String(err)));
+      purePage.on("response", (res) => {
+        try {
+          const u = new URL(res.url());
+          if (u.origin === baseOrigin && res.status() >= 400 && !/\.(mp3|m4a|mp4|webm|wav)$/i.test(u.pathname)) {
+            pureFailedAssets.push(`${res.status()} ${u.pathname}`);
+          }
+        } catch {}
+      });
+      await purePage.addInitScript(() => {
+        document.documentElement.dataset.pureWebShell = "1";
+        document.documentElement.style.setProperty("--askbible-safe-top", "47px");
+        document.documentElement.style.setProperty("--askbible-safe-bottom", "34px");
+        window.__ASKBIBLE_INIT__ = {
+          ...(window.__ASKBIBLE_INIT__ || {}),
+          pureWebShell: true,
+          topInset: 47,
+          bottomInset: 34,
+        };
+      });
+      try {
+        for (const pureRoute of ["/web", "/explore"]) {
+          await purePage.goto(`${BASE}${pureRoute}`, { waitUntil: "domcontentloaded", timeout: 20000 });
+          await purePage.locator(".home-bottom-nav__bar").first().waitFor({ state: "visible", timeout: 15000 });
+          await assertNotBlankAndHealthy(purePage, `${vp.name} pureWebShell:${pureRoute}`, pureErrors, pureFailedAssets);
+          const navRect = await purePage.evaluate(() => {
+            const bar = document.querySelector(".home-bottom-nav__bar");
+            if (!bar) return null;
+            const rc = bar.getBoundingClientRect();
+            const cs = getComputedStyle(bar);
+            return {
+              width: rc.width,
+              height: rc.height,
+              bottom: rc.bottom,
+              innerHeight: window.innerHeight,
+              display: cs.display,
+              tabCount: bar.querySelectorAll(".home-bottom-nav__tab").length,
+            };
+          });
+          if (!navRect || navRect.display === "none" || navRect.height < 36 || navRect.bottom > navRect.innerHeight + 1) {
+            throw new Error(`[${vp.name} pureWebShell:${pureRoute}] 纯轻壳底栏异常: ${JSON.stringify(navRect)}`);
+          }
+          if (navRect.tabCount < 1 || navRect.tabCount > 7) {
+            throw new Error(`[${vp.name} pureWebShell:${pureRoute}] 底栏槽位数量越界: ${navRect.tabCount}`);
+          }
+        }
+      } finally {
+        await purePage.close().catch(() => {});
+      }
     }
   } finally {
     await ctx.close();

@@ -448,3 +448,11 @@
   3. **零破坏保活**：听到 `td.askbible.me` 带 `?l=`/`?b=`/`?embed=1`、短链及 `x-packstore: 1` 与 `/index.html`、`pack-manifest.json` 保持原讲道 App；看到 `kd.askbible.me` 带 `?book=`/`?embed=1` 及 `/index.html`、`pack-manifest.json` 保持 3D Atlas；诗歌同步挂载 `/web/` 与保留 `/app/`；R2 `askbible-media` 与 `pub-f30fb48025d841f09c37bb9b52df5354.r2.dev` 保持不动。
 - **为什么**：JOSHUA 要求将 `askbible.me` 提升为统一信仰平台首页，并将旗下应用子域规范为「说明页 `/` + 网页版 App `/web`」的清晰结构。
 - **验证与日期**：2026-12-09（6 域 curl 全项 200/301 + 单实例 Playwright Chrome 390px/1280px 22 项全部通过）。
+
+## D-357 A1 终极纯轻壳落地：iOS/Android 原生 0 业务 UI，首页/底栏/设置/音乐/播放坞全归统一内核（2026-12-09）
+- **决定了什么**：
+  1. **原生层彻底瘦身为 0 业务 UI 底座**：重构 `apps/askbible-ios/AskBible/AskBibleApp.swift` 与 `apps/askbible-android/.../MainActivity.kt` 为全屏单容器 `AppPackWebView`（注入 `data-pure-web-shell="1"`、`--askbible-safe-top` / `--askbible-safe-bottom` 与防 SPA 路由拉回守卫），仅保留后台三路音频+环境音引擎、锁屏线控、离线 SQLite 分包路由、热更看门狗与系统原生登录弹窗。
+  2. **网页内核全面接管原 6 块原生界面**：在 `kernel/src/tokens/native-shell-overrides.css`、`HomeShellFloatingRouteNav.tsx`（直读 `data/shell-tabs.json` 1–7 槽位与 `iconSvgPath` 矢量图标）、`ShellUserSheetContent.tsx`（新增 `sys.getReminder` / `sys.setReminder` 原生每日读经提醒与热更 `drawerLinks[]`）、`NatureHomeAmbientSlotAudio.tsx`（A1 下切走原生 `ambient` 音频流混播）与 `use-music-shell-sleep-and-hooks.ts`（同步原生睡眠定时）全链路接通。
+  3. **向后兼容零破坏**：旧版已上架壳仍不带 `data-pure-web-shell="1"`，保留原有 CSS 隐藏规则；`check:reading-webkit` 新增 `pureWebShell` `/web` 与 `/explore` 回归断言。
+- **为什么**：JOSHUA「除了底部栏，首页及设置之类有调整是否也会影响重发版？→ 选 A1（全交网页，发一次永久热更，仅新增系统级能力/安装包配置/商店年度硬要求才发原生版）」。
+- **日期**：2026-12-09

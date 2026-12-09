@@ -29,15 +29,126 @@ import {
   SHELL_BOTTOM_TABBAR_CLEARANCE_VAR,
 } from "@/lib/shell/shell-bottom-dock-clearance";
 import { WEB_APP_HOME_PATH, isWebAppHomePath } from "@/lib/web-app-home-path";
+import shellTabsData from "@/data/shell-tabs.json";
+
+type ConfiguredShellSlot = {
+  slot: number;
+  id: string;
+  mode?: string;
+  route?: string;
+  dock?: string;
+  reselect?: string;
+  iconSvgPath?: string;
+  iconSvgFill?: boolean;
+  label?: Record<string, string>;
+};
 
 type NavItemDef = {
-  key: "home" | "panorama" | "today" | "read" | "study";
+  key: string;
   href: string;
   zhLabel: string;
+  zhTwLabel?: string;
   enLabel: string;
   match: (p: string) => boolean;
   materialIcon: ShellTabMaterialIconName;
+  iconSvgPath?: string;
+  iconSvgFill?: boolean;
+  external?: boolean;
 };
+
+const MAX_CONFIGURED_SLOTS = 7;
+
+function slotPrefixPath(rawRoute: string): string {
+  return rawRoute.split("?")[0]?.replace(/\/\{[^}]+\}/g, "").replace(/\/+$/, "") || "/";
+}
+
+function buildConfiguredNavItems(): NavItemDef[] {
+  const rawSlots = Array.isArray((shellTabsData as { slots?: ConfiguredShellSlot[] }).slots)
+    ? (shellTabsData as { slots: ConfiguredShellSlot[] }).slots
+    : [];
+  const cap = Math.max(1, Math.min(MAX_CONFIGURED_SLOTS, Number((shellTabsData as { maxSlots?: number }).maxSlots) || MAX_CONFIGURED_SLOTS));
+  const sorted = [...rawSlots]
+    .filter((s) => Boolean(s?.id))
+    .sort((a, b) => (a.slot || 99) - (b.slot || 99))
+    .slice(0, cap);
+
+  if (sorted.length === 0) return [homeItem, panoramaItem, todayItem, readItem, studyItem];
+
+  return sorted.map((s) => {
+    const rawRoute = (s.route || "").trim();
+    const isExt = s.mode === "external" || rawRoute.startsWith("https://") || rawRoute.startsWith("http://");
+    const labels = s.label || {};
+    const zhLabel = labels["zh-CN"] || s.id;
+    const zhTwLabel = labels["zh-TW"] || zhLabel;
+    const enLabel = labels.en || zhLabel;
+
+    if (s.id === "home" || s.mode === "native-home") {
+      return { ...homeItem, key: s.id, zhLabel, zhTwLabel, enLabel, iconSvgPath: s.iconSvgPath, iconSvgFill: s.iconSvgFill };
+    }
+    if (s.id === "panorama" || s.mode === "native-map") {
+      const prefix = rawRoute.startsWith("/") ? slotPrefixPath(rawRoute) : "/panorama";
+      return {
+        ...panoramaItem,
+        key: s.id,
+        href: prefix,
+        zhLabel,
+        zhTwLabel,
+        enLabel,
+        iconSvgPath: s.iconSvgPath,
+        iconSvgFill: s.iconSvgFill,
+      };
+    }
+    if (s.id === "plan" || s.dock === "plan") {
+      return {
+        ...todayItem,
+        key: s.id,
+        zhLabel,
+        zhTwLabel,
+        enLabel,
+        match: (p) => todayItem.match(p) || p === "/plan",
+        iconSvgPath: s.iconSvgPath,
+        iconSvgFill: s.iconSvgFill,
+      };
+    }
+    if (s.id === "read" || s.reselect === "catalog") {
+      return {
+        ...readItem,
+        key: s.id,
+        zhLabel,
+        zhTwLabel,
+        enLabel,
+        iconSvgPath: s.iconSvgPath,
+        iconSvgFill: s.iconSvgFill,
+      };
+    }
+    if (isExt) {
+      return {
+        key: s.id,
+        href: rawRoute,
+        zhLabel,
+        zhTwLabel,
+        enLabel,
+        match: () => false,
+        materialIcon: shellTabMaterialIcon("explore"),
+        iconSvgPath: s.iconSvgPath,
+        iconSvgFill: s.iconSvgFill,
+        external: true,
+      };
+    }
+    const prefix = rawRoute.startsWith("/") ? slotPrefixPath(rawRoute) : "/explore";
+    return {
+      key: s.id,
+      href: prefix,
+      zhLabel,
+      zhTwLabel,
+      enLabel,
+      match: (p) => p === prefix || p.startsWith(`${prefix}/`),
+      materialIcon: shellTabMaterialIcon("explore"),
+      iconSvgPath: s.iconSvgPath,
+      iconSvgFill: s.iconSvgFill,
+    };
+  });
+}
 
 const homeItem: NavItemDef = {
   key: "home",
@@ -105,7 +216,7 @@ function shellHref(path: string, shellRoot: string): string {
 }
 
 function buildAllNavItems(shellRoot: string): NavItemDef[] {
-  if (!shellRoot) return [homeItem, panoramaItem, todayItem, readItem, studyItem];
+  if (!shellRoot) return buildConfiguredNavItems();
   return [
     {
       ...homeItem,
@@ -451,26 +562,45 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
   const outer =
     placement === "fixedShell"
       ? [
-          "home-bottom-nav pointer-events-none fixed inset-x-0 bottom-0 z-30 flex flex-col items-center justify-end gap-1.5 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] pt-0",
+          "home-bottom-nav pointer-events-none fixed inset-x-0 bottom-0 z-30 flex flex-col items-center justify-end gap-1.5 px-4 pb-[max(0.5rem,var(--askbible-safe-bottom,0px),env(safe-area-inset-bottom,0px))] pt-0",
           hideBottomBarForWideChapter ? "home-bottom-nav--wide-reader" : "",
         ]
           .filter(Boolean)
           .join(" ")
-      : "pointer-events-none absolute inset-x-0 bottom-0 z-[18] flex flex-col items-center justify-end gap-1.5 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] pt-0";
+      : "pointer-events-none absolute inset-x-0 bottom-0 z-[18] flex flex-col items-center justify-end gap-1.5 px-4 pb-[max(0.5rem,var(--askbible-safe-bottom,0px),env(safe-area-inset-bottom,0px))] pt-0";
 
   const itemLabel = (item: NavItemDef) =>
-    locale === "en" ? item.enLabel : item.zhLabel;
+    locale === "en" ? item.enLabel : locale === "zh-TW" ? (item.zhTwLabel ?? item.zhLabel) : item.zhLabel;
 
-  const renderPillContent = (item: NavItemDef, active: boolean) => {
-    const color = active ? "currentColor" : "currentColor";
+  const iconSize = navItems.length >= 7 ? 21 : navItems.length === 6 ? 23 : 27;
+
+  const renderPillContent = (item: NavItemDef, _active: boolean) => {
+    const color = "currentColor";
     return (
       <>
-        <ShellMaterialIcon
-          name={item.materialIcon}
-          size={27}
-          color={color}
-          className="home-bottom-nav__tab-icon"
-        />
+        {item.iconSvgPath ? (
+          <svg
+            viewBox="0 0 24 24"
+            width={iconSize}
+            height={iconSize}
+            fill={item.iconSvgFill ? color : "none"}
+            stroke={item.iconSvgFill ? "none" : color}
+            strokeWidth={1.85}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden
+            className="home-bottom-nav__tab-icon"
+          >
+            <path d={item.iconSvgPath} />
+          </svg>
+        ) : (
+          <ShellMaterialIcon
+            name={item.materialIcon}
+            size={iconSize}
+            color={color}
+            className="home-bottom-nav__tab-icon"
+          />
+        )}
         <span className="sr-only">{itemLabel(item)}</span>
       </>
     );
@@ -479,6 +609,21 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
   const renderIconLink = (item: NavItemDef) => {
     const active = item.match(pathname);
     const label = itemLabel(item);
+    if (item.external) {
+      return (
+        <a
+          key={item.key}
+          href={item.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={label}
+          aria-label={label}
+          className={iconLinkClass(false)}
+        >
+          {renderPillContent(item, false)}
+        </a>
+      );
+    }
     if (item.key === "read" && readChapterRoute !== null) {
       return (
         <button
@@ -514,7 +659,7 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
         </Link>
       );
     }
-    if (item.key === "study") {
+    if (item.key === "explore" || item.key === "study") {
       return (
         <Link
           key={item.key}
@@ -534,7 +679,7 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
         </Link>
       );
     }
-    if (item.key === "today") {
+    if (item.key === "plan" || item.key === "today") {
       return (
         <Link
           key={item.key}

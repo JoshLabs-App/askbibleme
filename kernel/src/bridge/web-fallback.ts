@@ -270,6 +270,9 @@ export function createWebFallbackBridge(
     ) => Promise<AskBibleBridgeMethodMap[K]["result"]>;
   } = {
     async "audio.intent"(req) {
+      if (req.stream === "ambient") {
+        return { ...audioState };
+      }
       const target = audioState[req.stream];
       const player = ensurePlayer(req.stream);
 
@@ -483,6 +486,24 @@ export function createWebFallbackBridge(
         // Ignore
       }
       return { ok: true };
+    },
+
+    async "sys.getReminder"() {
+      try {
+        const raw = localStorage.getItem(REMINDER_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as { enabled?: boolean; hour?: number; minute?: number };
+          return {
+            ok: true,
+            enabled: Boolean(parsed.enabled),
+            hour: typeof parsed.hour === "number" ? parsed.hour : 7,
+            minute: typeof parsed.minute === "number" ? parsed.minute : 0,
+          };
+        }
+      } catch {
+        // Ignore
+      }
+      return { ok: true, enabled: false, hour: 7, minute: 0 };
     },
 
     async "sys.setReminder"(args) {

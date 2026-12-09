@@ -17,6 +17,16 @@ export function useMusicShellSleepAndPlayHooks({
 
   const setSleepTimerMinutes = useCallback((minutes: MusicShellSleepTimerMinutes) => {
     setSleepTimerMinutesState(minutes);
+    if (typeof window !== "undefined") {
+      const bridge = (window as unknown as { AskBibleBridge?: { call?: (m: string, p?: Record<string, unknown>) => Promise<unknown> } }).AskBibleBridge;
+      if (bridge?.call && (document.documentElement.dataset.nativeShell === "1" || document.documentElement.dataset.pureWebShell === "1")) {
+        void bridge.call("audio.intent", {
+          stream: "music",
+          action: "setsleeptimer",
+          payload: { minutes },
+        }).catch(() => {});
+      }
+    }
     if (minutes === 0) {
       sleepTimerDeadlineRef.current = null;
       setSleepTimerDeadlineAt(null);

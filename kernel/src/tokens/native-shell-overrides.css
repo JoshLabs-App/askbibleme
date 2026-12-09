@@ -1,14 +1,24 @@
-/* 原生轻壳内隐藏重复的 Web 底栏与 Web 播放坞（由原生 120fps ShellTabBar 与 PlaybackDock 承接），但保留选节操作槽与快选目录弹层 */
-html[data-native-shell="1"] .home-bottom-nav__bar,
-html[data-native-shell="1"] .read-scripture-dock,
-html[data-native-shell="1"] .scripture-audio-dock-strip {
+/* 原生旧壳内隐藏重复的 Web 底栏与 Web 播放坞（由旧原生 ShellTabBar 与 PlaybackDock 承接）；
+   D-357 A1 纯轻壳（data-pure-web-shell="1"）全面交回唯一内核渲染底栏、播放坞、首页与设置。 */
+html[data-native-shell="1"]:not([data-pure-web-shell="1"]) .home-bottom-nav__bar,
+html[data-native-shell="1"]:not([data-pure-web-shell="1"]) .read-scripture-dock,
+html[data-native-shell="1"]:not([data-pure-web-shell="1"]) .scripture-audio-dock-strip {
   display: none !important;
 }
 
-/* 原生悬浮栏（播放坞 + 底栏）占掉的屏幕底部高度：新版 App 实测传入 --askbible-chrome-bottom（含安全区），
-   旧版 App 只有估算的 --askbible-bottom-inset，退回「估算 + 2.5rem」。各处底部避让只用这一个令牌，再加自己的小间距 */
-html[data-native-shell="1"] {
+/* 原生悬浮栏（播放坞 + 底栏）占掉的屏幕底部高度：旧版 App 传入 --askbible-chrome-bottom；A1 纯轻壳全交网页自身控制，清零避免多余留白 */
+html[data-native-shell="1"]:not([data-pure-web-shell="1"]) {
   --ab-native-chrome-clear: var(--askbible-chrome-bottom, calc(var(--askbible-bottom-inset, 0px) + 2.5rem));
+}
+
+html[data-pure-web-shell="1"] {
+  --askbible-safe-top: var(--askbible-top-inset, env(safe-area-inset-top, 0px));
+  --askbible-safe-bottom: var(--askbible-bottom-inset, env(safe-area-inset-bottom, 0px));
+  --ab-native-chrome-clear: 0px;
+}
+
+html[data-pure-web-shell="1"] .home-bottom-nav {
+  padding-bottom: max(0.5rem, var(--askbible-safe-bottom, 0px), env(safe-area-inset-bottom, 0px));
 }
 
 /* 嵌在「看到 · 圣经世界」读经页（?embed=1）时隐藏重复底栏，底部槽位对齐宿主胶囊底栏 */

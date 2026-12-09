@@ -107,13 +107,16 @@ export type AudioAction =
   | "pause"
   | "resume"
   | "stop"
+  | "toggle"
   | "seek"
   | "next"
   | "prev"
-  | "setQueue";
+  | "setQueue"
+  | "setsleeptimer"
+  | "setvolume";
 
 export interface AudioIntentRequest {
-  stream: AudioStreamKind;
+  stream: AudioStreamKind | "ambient";
   action: AudioAction;
   payload?: {
     trackId?: string;
@@ -125,6 +128,9 @@ export interface AudioIntentRequest {
     verse?: number;
     translationId?: string;
     positionSec?: number;
+    slotId?: string;
+    volume?: number;
+    minutes?: number;
   };
   origin?: string;
 }
@@ -283,6 +289,10 @@ export interface AskBibleBridgeMethodMap {
   "auth.signOut": {
     args: undefined;
     result: { ok: boolean };
+  };
+  "sys.getReminder": {
+    args: undefined;
+    result: { ok: boolean; enabled: boolean; hour: number; minute: number; denied?: boolean };
   };
   "sys.setReminder": {
     args: ReminderConfig;

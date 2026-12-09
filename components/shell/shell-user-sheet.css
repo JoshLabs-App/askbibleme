@@ -338,3 +338,44 @@
   opacity: 0.65;
   cursor: default;
 }
+
+.shell-user-sheet__reminder-row {
+  cursor: default;
+}
+
+.shell-user-sheet__reminder-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.shell-user-sheet__badge {
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--ab-ink-secondary) 12%, transparent);
+  color: var(--ab-ink-muted);
+}
+
+.shell-user-sheet__badge.is-on {
+  background: var(--ab-accent-soft);
+  color: var(--ab-accent-ink);
+}
+
+.shell-user-sheet__time-input {
+  border: 1px solid var(--ab-hairline);
+  border-radius: 8px;
+  padding: 0.2rem 0.45rem;
+  background: var(--ab-surface);
+  color: var(--ab-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}

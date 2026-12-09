@@ -78,6 +78,7 @@ const BRIDGE_GROUPS = [
       { id: "auth.signIn", kind: "symbol" },
       { id: "auth.getSession", kind: "symbol" },
       { id: "auth.signOut", kind: "symbol" },
+      { id: "sys.getReminder", kind: "symbol" },
       { id: "sys.setReminder", kind: "symbol" },
       { id: "sys.syncWidget", kind: "symbol" },
       { id: "sys.shareImage", kind: "symbol" },

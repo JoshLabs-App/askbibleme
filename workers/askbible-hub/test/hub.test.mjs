@@ -11,6 +11,7 @@ function createMockEnv() {
     ["/llms.txt", { body: "# AskBible 信仰平台", type: "text/plain; charset=utf-8" }],
     ["/robots.txt", { body: "User-agent: *\nAllow: /", type: "text/plain; charset=utf-8" }],
     ["/sitemap.xml", { body: "<urlset></urlset>", type: "application/xml; charset=utf-8" }],
+    ["/favicon.ico", { body: "ico", type: "image/x-icon" }],
   ]);
 
   return {
@@ -57,6 +58,10 @@ describe("askbible-hub worker", () => {
     const wwwRes = await worker.fetch(new Request("https://www.askbible.me/?lang=en"), env);
     assert.equal(wwwRes.status, 301);
     assert.equal(wwwRes.headers.get("Location"), "https://askbible.me/?lang=en");
+
+    const icoRes = await worker.fetch(new Request("https://askbible.me/favicon.ico"), env);
+    assert.equal(icoRes.status, 200);
+    assert.equal(icoRes.headers.get("Content-Type"), "image/x-icon");
   });
 
   it("preserves legacy app & machine routes in-place (200, never 301)", async () => {

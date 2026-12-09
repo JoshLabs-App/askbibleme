@@ -36,6 +36,7 @@ function createMockEnv(syncCalls = []) {
     ["/v4/app-pack/pack-manifest.json", { body: JSON.stringify(SAMPLE_MANIFEST), type: "application/json; charset=utf-8" }],
     ["/v4/app-pack/pack-manifest-preview.json", { body: JSON.stringify(SAMPLE_MANIFEST), type: "application/json; charset=utf-8" }],
     ["/sw.js", { body: "self.addEventListener('fetch', () => {});", type: "application/javascript; charset=utf-8" }],
+    ["/favicon.ico", { body: "ico", type: "image/x-icon" }],
     ["/manifest.webmanifest", { body: JSON.stringify({ name: "AskBible.me" }), type: "application/manifest+json; charset=utf-8" }],
     ["/assets/app-9a8b7c.js", { body: "console.log('askbible');", type: "application/javascript; charset=utf-8" }],
     ["/assets/app-3d4e5f.css", { body: "body{margin:0}", type: "text/css; charset=utf-8" }],
@@ -194,6 +195,9 @@ describe("askbible-edge worker", () => {
 
     const webmanifestRes = await worker.fetch(new Request("https://askbible.me/manifest.webmanifest"), env);
     assert.equal(webmanifestRes.status, 200);
+
+    const icoRes = await worker.fetch(new Request("https://xd.askbible.me/favicon.ico"), env);
+    assert.equal(icoRes.status, 200);
 
     const missingAssetRes = await worker.fetch(new Request("https://askbible.me/assets/missing.js"), env);
     assert.equal(missingAssetRes.status, 404);

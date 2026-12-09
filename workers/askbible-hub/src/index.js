@@ -13,7 +13,6 @@ const MACHINE_EXACT_PATHS = new Set([
   "/sw.js",
   "/opfs-sqlite-worker.js",
   "/manifest.webmanifest",
-  "/favicon.ico",
   "/llms-full.txt",
   "/mcp",
   "/api/mcp",
@@ -171,6 +170,10 @@ export default {
       }
       if (pathname === "/privacy" || pathname === "/privacy.html") {
         const res = await serveHubAsset(env, url.origin, "/privacy.html", "text/html; charset=utf-8");
+        return request.method === "HEAD" ? new Response(null, { status: res.status, headers: res.headers }) : res;
+      }
+      if (pathname === "/favicon.ico") {
+        const res = await serveHubAsset(env, url.origin, "/favicon.ico", "image/x-icon", "public, max-age=86400");
         return request.method === "HEAD" ? new Response(null, { status: res.status, headers: res.headers }) : res;
       }
       if (pathname === "/llms.txt") {

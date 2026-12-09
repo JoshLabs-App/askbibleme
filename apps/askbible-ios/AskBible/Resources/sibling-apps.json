@@ -69,7 +69,7 @@
       "android": "https://td.askbible.me/download",
       "androidPackage": "app.joshlabs.tingdao",
       "androidVersionUrl": "https://td-media.askbible.me/version.json",
-      "web": "https://td.askbible.me/web"
+      "web": "https://td.askbible.me/web/"
     },
     {
       "id": "chadao",

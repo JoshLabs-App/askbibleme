@@ -4,7 +4,7 @@
 
 ## 旗下应用（点击进入各自说明页与 /web 网页版）
 - **寻到 · AskBible**：https://xd.askbible.me/ （网页版：https://xd.askbible.me/web · llms.txt：https://xd.askbible.me/llms.txt）
-- **听到 · Tingdao**：https://td.askbible.me/ （网页版：https://td.askbible.me/web · llms.txt：https://td.askbible.me/llms.txt）
+- **听到 · Tingdao**：https://td.askbible.me/ （网页版：https://td.askbible.me/web/ · llms.txt：https://td.askbible.me/llms.txt）
 - **查到 · ChaDao**：https://cd.askbible.me/ （网页版：https://cd.askbible.me/web/ · llms.txt：https://cd.askbible.me/llms.txt）
 - **看到 · SeeBible**：https://kd.askbible.me/ （网页版：https://kd.askbible.me/web）
 - **诗歌 · TovCore**：https://sg.askbible.me/ （网页版：https://sg.askbible.me/web/ · 主域：https://tovcore.com/）

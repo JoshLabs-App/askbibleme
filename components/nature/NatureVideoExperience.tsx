@@ -9,6 +9,8 @@ import { SCENE_DEFAULT_AMBIENT } from "@/lib/nature/ambient-scene-slots";
 import { useHomePrayerVerseFeedContext } from "@/components/home/HomePrayerVerseFeedContext";
 import type { NatureSettingsV2 } from "@/lib/nature/types";
 import { resolveNaturePlayback } from "@/lib/nature/resolve-nature-playback";
+import { resolveNatureAssetUrl } from "@/lib/nature/resolve-nature-asset-url";
+import { useEndpointBase } from "@/lib/endpoints/use-endpoint-base";
 import { useNatureMediaPolicy } from "@/hooks/useNatureMediaPolicy";
 import {
   NATURE_HOME_TEXT_SCALE_DEFAULT_STEP_INDEX,
@@ -177,9 +179,14 @@ export function NatureVideoExperience({ initial, settingsRevision, shellRoot = "
     writeNatureHomeAmbientSceneSlotId("");
   }, [activeAmbientSlotId, ambientClipById]);
 
-  const activeAmbientSrc = activeAmbientSlotId
+  const mediaBase = useEndpointBase("media");
+  const rawActiveAmbientSrc = activeAmbientSlotId
     ? ambientClipById.get(activeAmbientSlotId)?.src.trim() ?? ""
     : "";
+  const activeAmbientSrc = useMemo(
+    () => resolveNatureAssetUrl(rawActiveAmbientSrc, { mediaBase }),
+    [rawActiveAmbientSrc, mediaBase],
+  );
 
   const selectScene = useCallback(
     (id: string, opts?: { keepLoopMode?: boolean }) => {
@@ -232,9 +239,23 @@ export function NatureVideoExperience({ initial, settingsRevision, shellRoot = "
     return (want ? s.videos.find((v) => v.id === want) : undefined) ?? s.videos[0];
   }, [playbackSettings]);
 
-  const { videoSrc, posterSrc, previewStillSrc, fxPresetId } = useMemo(
-    () => resolveNaturePlayback(playbackSettings),
-    [playbackSettings],
+  const {
+    videoSrc: rawVideoSrc,
+    posterSrc: rawPosterSrc,
+    previewStillSrc: rawPreviewStillSrc,
+    fxPresetId,
+  } = useMemo(() => resolveNaturePlayback(playbackSettings), [playbackSettings]);
+  const videoSrc = useMemo(
+    () => resolveNatureAssetUrl(rawVideoSrc, { mediaBase }),
+    [rawVideoSrc, mediaBase],
+  );
+  const posterSrc = useMemo(
+    () => (rawPosterSrc ? resolveNatureAssetUrl(rawPosterSrc, { mediaBase }) : undefined),
+    [rawPosterSrc, mediaBase],
+  );
+  const previewStillSrc = useMemo(
+    () => (rawPreviewStillSrc ? resolveNatureAssetUrl(rawPreviewStillSrc, { mediaBase }) : undefined),
+    [rawPreviewStillSrc, mediaBase],
   );
   const stillImageUrl = (posterSrc?.trim() || previewStillSrc?.trim() || "").trim();
   const posterUrl = stillImageUrl;

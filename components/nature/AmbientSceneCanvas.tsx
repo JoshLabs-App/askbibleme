@@ -123,6 +123,8 @@ function AmbientSceneCanvasInner({
     };
   }, []);
 
+  const isCrossOriginStill = /^https?:\/\//i.test(stillSrc);
+
   return (
     <div ref={hostRef} className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
       {/* 0ms 首屏静图兜底层 */}
@@ -130,6 +132,7 @@ function AmbientSceneCanvasInner({
       <img
         src={stillSrc}
         alt=""
+        crossOrigin={isCrossOriginStill ? "anonymous" : undefined}
         decoding="async"
         fetchPriority="high"
         className={[className, "z-[1]"].filter(Boolean).join(" ")}

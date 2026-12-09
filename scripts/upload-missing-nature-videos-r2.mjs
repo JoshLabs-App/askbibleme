@@ -17,50 +17,84 @@ import { fileURLToPath } from "node:url";
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const settingsPath = path.join(repoRoot, "data", "nature-settings.json");
 const bucket = process.env.R2_BUCKET || "askbible-media";
-const publicBase =
-  process.env.R2_PUBLIC_BASE_URL || "https://pub-f30fb48025d841f09c37bb9b52df5354.r2.dev";
+const verifyBase =
+  (process.env.R2_VERIFY_BASE_URL || "https://media.askbible.me").replace(/\/+$/, "");
 const dryRun = process.argv.includes("--dry-run");
 
-/** 配置里所有 /nature/uploads/*-720.mp4（App 只读 720 档）。 */
-function referencedVideos() {
+function guessContentType(key) {
+  if (key.endsWith(".mp4")) return "video/mp4";
+  if (key.endsWith(".webp")) return "image/webp";
+  if (key.endsWith(".jpg") || key.endsWith(".jpeg")) return "image/jpeg";
+  if (key.endsWith(".png")) return "image/png";
+  if (key.endsWith(".mp3")) return "audio/mpeg";
+  return "application/octet-stream";
+}
+
+/** 配置里所有 /nature/{uploads,stills,thumbs,preview-posters,audio-uploads}/* 资源。 */
+function referencedAssets() {
   const settings = JSON.parse(fs.readFileSync(settingsPath, "utf8"));
   const srcs = new Set();
   for (const v of settings.videos ?? []) {
-    if (typeof v.src === "string" && /^\/nature\/uploads\/[^/]+-720\.mp4$/.test(v.src)) srcs.add(v.src);
+    for (const field of [v.src, v.stillSrc, v.thumbSrc, v.previewFrameSrc]) {
+      if (typeof field === "string" && field.startsWith("/nature/")) {
+        srcs.add(field.trim());
+      }
+    }
+  }
+  for (const clip of settings.ambientClips ?? []) {
+    if (typeof clip.src === "string" && clip.src.startsWith("/nature/")) {
+      srcs.add(clip.src.trim());
+    }
   }
   return [...srcs].sort();
 }
 
 async function remoteStatus(key) {
-  const res = await fetch(`${publicBase}/${key}`, { method: "HEAD", cache: "no-store" });
-  return { status: res.status, length: Number(res.headers.get("content-length") ?? -1) };
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      const res = await fetch(`${verifyBase}/${key}`, {
+        method: "HEAD",
+        cache: "no-store",
+        signal: AbortSignal.timeout(10000),
+      });
+      return { status: res.status, length: Number(res.headers.get("content-length") ?? -1) };
+    } catch (err) {
+      lastErr = err;
+      if (attempt < 3) await new Promise((r) => setTimeout(r, 400 * attempt));
+    }
+  }
+  throw lastErr;
 }
 
 function putWithWrangler(absPath, key) {
-  const res = spawnSync(
-    "npx",
-    [
-      "--no-install",
-      "wrangler",
-      "r2",
-      "object",
-      "put",
-      `${bucket}/${key}`,
-      "--file",
-      absPath,
-      "--content-type",
-      "video/mp4",
-      "--remote",
-    ],
-    { cwd: repoRoot, encoding: "utf8" },
-  );
-  if (res.status !== 0) {
-    throw new Error(`上传失败 ${key}：${(res.stderr || res.stdout || "").slice(0, 400)}`);
+  const contentType = guessContentType(key);
+  const args = [
+    "--no-install",
+    "wrangler",
+    "r2",
+    "object",
+    "put",
+    `${bucket}/${key}`,
+    "--file",
+    absPath,
+    "--content-type",
+    contentType,
+    "--cache-control",
+    "public, max-age=86400",
+    "--remote",
+  ];
+  let lastErr = "";
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    const res = spawnSync("npx", args, { cwd: repoRoot, encoding: "utf8" });
+    if (res.status === 0) return;
+    lastErr = (res.stderr || res.stdout || "").slice(0, 400);
   }
+  throw new Error(`上传失败 ${key}：${lastErr}`);
 }
 
 async function main() {
-  const srcs = referencedVideos();
+  const srcs = referencedAssets();
   const missing = [];
   for (const src of srcs) {
     const key = src.slice(1);
@@ -73,10 +107,10 @@ async function main() {
   }
 
   if (missing.length === 0) {
-    console.log(`自然场景视频：配置引用 ${srcs.length} 个，R2 上全都有。`);
+    console.log(`自然场景静态资源：配置引用 ${srcs.length} 个，R2 上全都有。`);
     return;
   }
-  console.log(`${dryRun ? "[dry-run] " : ""}自然场景视频：R2 缺 ${missing.length} 个，补传到 ${bucket}`);
+  console.log(`${dryRun ? "[dry-run] " : ""}自然场景静态资源：R2 缺 ${missing.length} 个，补传到 ${bucket}`);
   for (const { abs, key, bytes } of missing) {
     console.log(`  ${String(bytes).padStart(9)} B  ${key}`);
     if (!dryRun) putWithWrangler(abs, key);
@@ -91,7 +125,7 @@ async function main() {
     console.log(`  ${ok ? "✓" : "✗"} HTTP ${status} ${length}B  ${key}`);
   }
   if (bad > 0) {
-    console.error(`\n${bad} 个回读不对，App 里这些场景会播不了。`);
+    console.error(`\n${bad} 个回读不对，App 里这些场景可能无法正常显示或播放。`);
     process.exitCode = 1;
   }
 }

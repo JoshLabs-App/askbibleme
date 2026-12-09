@@ -186,7 +186,11 @@ float lakeHeight(vec2 xpy, float t) {
  */
 export function buildFragmentShader(preset: SceneFxPreset): string {
   const parts: string[] = [
-    `precision highp float;
+    `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
 varying vec2 v_uv;
 uniform sampler2D u_tex;
 uniform sampler2D u_noise;

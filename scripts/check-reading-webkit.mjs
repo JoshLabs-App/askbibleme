@@ -617,6 +617,24 @@ async function runViewport(browser, vp, runChunkResilienceTest) {
           if (navRect.tabCount < 1 || navRect.tabCount > 7) {
             throw new Error(`[${vp.name} pureWebShell:${pureRoute}] 底栏槽位数量越界: ${navRect.tabCount}`);
           }
+          if (pureRoute === "/web") {
+            const bgState = await purePage.waitForFunction(() => {
+              const img = document.querySelector("img[src*='/nature/stills/']");
+              const canvas = document.querySelector("canvas");
+              if (!img || !(img instanceof HTMLImageElement)) return null;
+              const imgOk = img.complete && img.naturalWidth > 0;
+              const canvasRc = canvas ? canvas.getBoundingClientRect() : null;
+              const canvasOk = Boolean(canvasRc && canvasRc.width > 100 && canvasRc.height > 100);
+              if (!imgOk) return null;
+              return { imgSrc: img.getAttribute("src") || "", naturalWidth: img.naturalWidth, canvasOk };
+            }, { timeout: 8000 }).then((h) => h.jsonValue()).catch(() => null);
+            if (!bgState) {
+              throw new Error(`[${vp.name} pureWebShell:/web] 首页自然场景底图未加载完成 (naturalWidth === 0)`);
+            }
+            if (!bgState.canvasOk) {
+              throw new Error(`[${vp.name} pureWebShell:/web] 首页微动效 <canvas> 未挂载或尺寸异常 (${JSON.stringify(bgState)})`);
+            }
+          }
         }
       } finally {
         await purePage.close().catch(() => {});
@@ -700,6 +718,15 @@ async function verifyNativePackAndDataContracts() {
     if (item.path === "/api-static/shell-tabs.json") {
       if (!Array.isArray(parsedJson?.slots) || parsedJson.slots.length < 1 || parsedJson.slots.length > 7) {
         throw new Error(`[原生数据契约] ${item.path} 缺少有效 slots[] (1..7 栏)`);
+      }
+    }
+    if (item.path === "/api-static/nature-settings.json") {
+      const videos = Array.isArray(parsedJson?.videos) ? parsedJson.videos : [];
+      const activeId = String(parsedJson?.activeVideoId || "").trim();
+      const hit = activeId ? videos.find((v) => String(v?.id || "").trim() === activeId) : undefined;
+      const defaultStill = String((hit ?? videos[0])?.stillSrc || "").trim().replace(/^\/+/, "");
+      if (!defaultStill || !v4Json?.files?.[defaultStill]) {
+        throw new Error(`[v4/app-pack 首页底图契约] 默认场景底图 "${defaultStill}" 未打包进 v4/app-pack`);
       }
     }
   }

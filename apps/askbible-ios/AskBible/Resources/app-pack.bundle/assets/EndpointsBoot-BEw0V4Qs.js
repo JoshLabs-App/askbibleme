@@ -1,0 +1,1 @@
+import{r as e}from"./vendor-react-CCnUEGxr.js";import{F as t}from"./index-j0Y1UZnQ.js";import"./shell-i18n-DNOpZiFX.js";function s(){return e.useEffect(()=>{t();const i=()=>{document.visibilityState==="visible"&&t()};return document.addEventListener("visibilitychange",i),()=>document.removeEventListener("visibilitychange",i)},[]),null}export{s as EndpointsBoot};

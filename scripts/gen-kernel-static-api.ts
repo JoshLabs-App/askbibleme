@@ -298,6 +298,26 @@ async function main() {
       path.join(cwd, "kernel", "public", "read", bgName),
     );
   }
+  const kernelStillsDir = path.join(cwd, "kernel", "public", "nature", "stills");
+  const activeNatureVideo =
+    natureSettings.videos.find((v) => v.id.trim() === natureSettings.activeVideoId.trim()) ??
+    natureSettings.videos[0];
+  const defaultStillRel = activeNatureVideo?.stillSrc?.trim().replace(/^\/+/, "") ?? "";
+  let keepStillFilename = "";
+  if (defaultStillRel.startsWith("nature/stills/")) {
+    const srcAbs = path.join(cwd, "public", defaultStillRel);
+    if (fs.existsSync(srcAbs) && fs.statSync(srcAbs).size <= 300_000) {
+      keepStillFilename = path.basename(defaultStillRel);
+      copyFileIfChanged(srcAbs, path.join(cwd, "kernel", "public", defaultStillRel));
+    }
+  }
+  if (fs.existsSync(kernelStillsDir)) {
+    for (const name of fs.readdirSync(kernelStillsDir)) {
+      if (name !== keepStillFilename) {
+        fs.rmSync(path.join(kernelStillsDir, name), { force: true });
+      }
+    }
+  }
   copyDirShallow(path.join(cwd, "public", "site"), path.join(cwd, "kernel", "public", "site"), (name, st) =>
     st.size <= 100_000 && /^sibling-/i.test(name),
   );

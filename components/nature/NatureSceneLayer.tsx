@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import type { NatureSettingsV2, NatureVideoEntry } from "@/lib/nature/types";
+import { resolveNatureAssetUrl } from "@/lib/nature/resolve-nature-asset-url";
+import { useEndpointBase } from "@/lib/endpoints/use-endpoint-base";
 
 type Props = {
   className?: string;
@@ -25,6 +27,7 @@ const SCENE_CARD_CLASS =
 
 type SceneCardProps = {
   v: NatureVideoEntry;
+  mediaBase: string;
   selected: boolean;
   preparing: boolean;
   prepareProgress: number | null;
@@ -36,6 +39,7 @@ type SceneCardProps = {
 
 function SceneCard({
   v,
+  mediaBase,
   selected,
   preparing,
   prepareProgress,
@@ -44,7 +48,10 @@ function SceneCard({
   ariaPreparing,
   ariaSwitch,
 }: SceneCardProps) {
-  const cardStill = v.thumbSrc?.trim() || v.previewFrameSrc?.trim() || "";
+  const cardStill = resolveNatureAssetUrl(v.thumbSrc?.trim() || v.previewFrameSrc?.trim() || "", {
+    mediaBase,
+  });
+  const fallbackVideoSrc = useMemo(() => resolveNatureAssetUrl(v.src, { mediaBase }), [v.src, mediaBase]);
   const title = cardTitle(v, unnamedLabel);
 
   return (
@@ -70,7 +77,7 @@ function SceneCard({
         />
       ) : (
         <video
-          src={v.src}
+          src={fallbackVideoSrc}
           muted
           playsInline
           preload="none"
@@ -118,6 +125,7 @@ export function NatureSceneLayer({
   onSceneCardPress,
 }: Props) {
   const { t } = useLocale();
+  const mediaBase = useEndpointBase("media");
   const videos = settings.videos;
   const orderedVideos = videos;
 
@@ -147,6 +155,7 @@ export function NatureSceneLayer({
         <SceneCard
           key={v.id}
           v={v}
+          mediaBase={mediaBase}
           selected={v.id === activeVideoId}
           preparing={prepareSceneId !== null && v.id === prepareSceneId}
           prepareProgress={prepareProgress}

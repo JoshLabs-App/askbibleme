@@ -247,18 +247,25 @@ export function createSceneFxController(
 
     const token = ++loadToken;
     const img = new Image();
+    if (/^https?:\/\//i.test(stillSrc)) {
+      img.crossOrigin = "anonymous";
+    }
     img.decoding = "async";
     img.onload = () => {
       if (disposed || token !== loadToken) return;
-      imgWidth = img.naturalWidth || 1920;
-      imgHeight = img.naturalHeight || 1080;
-      gl!.activeTexture(gl!.TEXTURE0);
-      gl!.bindTexture(gl!.TEXTURE_2D, mainTex);
-      gl!.pixelStorei(gl!.UNPACK_FLIP_Y_WEBGL, 1);
-      gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, img);
-      textureReady = true;
-      drawFrame();
-      startLoop();
+      try {
+        imgWidth = img.naturalWidth || 1920;
+        imgHeight = img.naturalHeight || 1080;
+        gl!.activeTexture(gl!.TEXTURE0);
+        gl!.bindTexture(gl!.TEXTURE_2D, mainTex);
+        gl!.pixelStorei(gl!.UNPACK_FLIP_Y_WEBGL, 1);
+        gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, img);
+        textureReady = true;
+        drawFrame();
+        startLoop();
+      } catch (err) {
+        options.onFallback?.(err instanceof Error ? err.message : "webgl_tex_upload_failed");
+      }
     };
     img.onerror = () => {
       if (disposed || token !== loadToken) return;

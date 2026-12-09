@@ -32,6 +32,53 @@ type LocationSnapshot = {
   search: string;
 };
 
+const WEB_APP_PREFIX = "/web";
+const STANDALONE_ROOT_PATHS = new Set([
+  "/",
+  "/download",
+  "/app",
+  "/privacy",
+  "/terms",
+  "/support",
+  "/tv",
+  "/login",
+  "/register",
+]);
+
+function normalizeRawPath(rawPath: string): string {
+  if (!rawPath || rawPath === "/index.html" || rawPath === "/app/index.html") return "/";
+  return rawPath.length > 1 ? rawPath.replace(/\/+$/, "") : "/";
+}
+
+export function toInternalAppPath(rawPath: string): string {
+  const clean = normalizeRawPath(rawPath);
+  if (clean === WEB_APP_PREFIX) return WEB_APP_PREFIX;
+  if (clean.startsWith(`${WEB_APP_PREFIX}/`)) {
+    return clean.slice(WEB_APP_PREFIX.length) || WEB_APP_PREFIX;
+  }
+  return clean;
+}
+
+export function toExternalWebPath(rawPath: string): string {
+  const internal = toInternalAppPath(rawPath);
+  if (isNativeShell()) return internal;
+  if (internal === WEB_APP_PREFIX || internal.startsWith(`${WEB_APP_PREFIX}/`)) return internal;
+  if (STANDALONE_ROOT_PATHS.has(internal)) return internal;
+  return `${WEB_APP_PREFIX}${internal.startsWith("/") ? internal : `/${internal}`}`;
+}
+
+export function resolveKernelLinkHref(href: string): string {
+  if (!href || /^(https?:|mailto:|tel:|tingdao:|chadao:|askbible:|#)/i.test(href)) return href;
+  if (typeof window === "undefined" || isNativeShell()) return href;
+  try {
+    const u = new URL(href, "https://xd.askbible.me");
+    const extPath = toExternalWebPath(u.pathname);
+    return `${extPath}${u.search || ""}${u.hash || ""}`;
+  } catch {
+    return href;
+  }
+}
+
 function readBrowserLocation(): LocationSnapshot {
   if (typeof window === "undefined") {
     return { pathname: "/", search: "" };
@@ -58,12 +105,7 @@ function readBrowserLocation(): LocationSnapshot {
       rawPath = initNative;
     }
   }
-  const normalizedPath =
-    rawPath === "/index.html" || rawPath === "/app/index.html"
-      ? "/"
-      : rawPath.length > 1
-        ? rawPath.replace(/\/+$/, "")
-        : "/";
+  const normalizedPath = toInternalAppPath(rawPath);
   return { pathname: normalizedPath || "/", search: rawSearch };
 }
 
@@ -148,9 +190,10 @@ export function navigateSpa(href: string, opts?: { replace?: boolean; scroll?: b
     return;
   }
   const u = new URL(href, window.location.origin);
-  const nextPath = u.pathname.length > 1 ? u.pathname.replace(/\/+$/, "") : "/";
+  const internalPath = toInternalAppPath(u.pathname);
+  const externalPath = toExternalWebPath(internalPath);
   const nextSearch = u.search || "";
-  const fullUrl = `${nextPath}${nextSearch}${u.hash || ""}`;
+  const fullUrl = `${externalPath}${nextSearch}${u.hash || ""}`;
 
   withPaperTransition(() => {
     try {
@@ -162,8 +205,8 @@ export function navigateSpa(href: string, opts?: { replace?: boolean; scroll?: b
     } catch {
       // Custom URL scheme fallback when history pushState restricts path
     }
-    emitSnapshot({ pathname: nextPath, search: nextSearch });
-    syncNativeRouteSideEffects(nextPath);
+    emitSnapshot({ pathname: internalPath, search: nextSearch });
+    syncNativeRouteSideEffects(internalPath);
     if (opts?.scroll !== false) {
       const scroller = document.querySelector(".app-shell-scroll-area");
       if (scroller) scroller.scrollTop = 0;
@@ -210,11 +253,11 @@ export function KernelNavigationProvider({
 
     const offTab = platformBridge.on("shell.tabSelected", ({ tab, route }) => {
       const target = route || resolveTabDefaultRoute(tab);
-      const u = new URL(target, "https://askbible.me");
-      const nextPath = u.pathname.length > 1 ? u.pathname.replace(/\/+$/, "") : "/";
+      const u = new URL(target, "https://xd.askbible.me");
+      const nextPath = toInternalAppPath(u.pathname);
       const nextSearch = u.search || "";
       try {
-        window.history.replaceState(null, "", `${nextPath}${nextSearch}`);
+        window.history.replaceState(null, "", `${toExternalWebPath(nextPath)}${nextSearch}`);
       } catch {
         // Ignore custom scheme history restriction
       }
@@ -268,8 +311,8 @@ export function useKernelLocationSnapshot(): LocationSnapshot {
     window.addEventListener("popstate", onPop);
     const offTab = platformBridge.on("shell.tabSelected", ({ tab, route }) => {
       const target = route || resolveTabDefaultRoute(tab);
-      const u = new URL(target, "https://askbible.me");
-      const nextPath = u.pathname.length > 1 ? u.pathname.replace(/\/+$/, "") : "/";
+      const u = new URL(target, "https://xd.askbible.me");
+      const nextPath = toInternalAppPath(u.pathname);
       const nextSearch = u.search || "";
       emitSnapshot({ pathname: nextPath, search: nextSearch });
     });

@@ -80,9 +80,17 @@ export function AppDownloadClient() {
         iPhone / iPad 请到 App Store 搜索「寻到」或「AskBible」。
       </p>
 
-      <a href="https://askbible.me" className="mt-1.5 text-[13px] text-muted underline">
-        askbible.me
-      </a>
+      <div className="mt-1.5 flex flex-wrap items-center justify-center gap-4 text-[13px] text-muted">
+        <a href="/" className="underline">
+          返回寻到说明页
+        </a>
+        <a href="/web" className="underline">
+          进入网页版
+        </a>
+        <a href="https://askbible.me/" className="underline">
+          AskBible 信仰平台
+        </a>
+      </div>
       <MediaLinkRebaser />
     </main>
   );

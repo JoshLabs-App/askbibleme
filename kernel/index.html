@@ -77,7 +77,7 @@
         try {
           if ("AskBibleBridge" in window || location.hostname === "pack.askbible.local") return;
           var p = location.pathname, url = null, opt = undefined;
-          var m = /^\/read\/([a-z0-9]{3})\/\d+/i.exec(p);
+          var m = /^(?:\/web)?\/read\/([a-z0-9]{3})\/\d+/i.exec(p);
           if (m) {
             var lcRaw = "";
             try { lcRaw = localStorage.getItem("selah-locale-v1") || ""; } catch (e) {}
@@ -99,12 +99,12 @@
               }
             } catch (e) {}
             url = "/scripture/" + tid + "/" + m[1].toUpperCase() + ".json"; opt = { cache: "force-cache" };
-          } else if (/^\/(?:explore\/figures|figures)(?:\/|$)/.test(p)) {
+          } else if (/^(?:\/web)?\/(?:explore\/figures|figures)(?:\/|$)/.test(p)) {
             url = "/api-static/explore-figures.json";
-          } else if (/^\/explore\/?$/.test(p)) {
+          } else if (/^(?:\/web)?\/explore\/?$/.test(p)) {
             url = "/api-static/explore-home.json";
           }
-          if (/^\/(panorama|journey)$/.test(p)) {
+          if (/^(?:\/web)?\/(panorama|journey)$/.test(p)) {
             // 地图是内嵌的 kd.askbible.me：先建好连接，省掉 iframe 起步时的 DNS/TLS 往返（D-304）
             var pc = document.createElement("link");
             pc.rel = "preconnect"; pc.href = "https://kd.askbible.me"; pc.crossOrigin = "anonymous";
@@ -113,7 +113,7 @@
             pc2.rel = "preconnect"; pc2.href = "https://kd.askbible.me";
             document.head.appendChild(pc2);
             // 直接在 HTML 里起地图 iframe（覆盖新老用户与三语），不等外壳代码；KandaoMapStage 挂载后接管这同一个 iframe（D-304）
-            if (p === "/panorama" && !location.search) {
+            if (/^(?:\/web)?\/panorama$/.test(p) && !location.search) {
               var rawLc = localStorage.getItem("selah-locale-v1") || "";
               var lang = /zh-TW|zh-Hant/i.test(rawLc) ? "zh-TW" : /^en/i.test(rawLc) ? "en" : (!rawLc && !/^zh/i.test(navigator.language || "zh") ? "en" : "zh-CN");
               var KD_MAP = {EXO:"EXOD",DEU:"DEUT",JOS:"JOSH",JDG:"JUDG",RUT:"RUTH","1SA":"1SAM","2SA":"2SAM","1KI":"1KGS","2KI":"2KGS","1CH":"1CHR","2CH":"2CHR",EZR:"EZRA",EST:"ESTH",PSA:"PS",PRO:"PROV",ECC:"ECCL",SNG:"SONG",EZK:"EZEK",JOL:"JOEL",AMO:"AMOS",OBA:"OBAD",JON:"JONAH",NAM:"NAH",ZEP:"ZEPH",ZEC:"ZECH",MAT:"MATT",MRK:"MARK",LUK:"LUKE",JHN:"JOHN",ACT:"ACTS","1CO":"1COR","2CO":"2COR",PHP:"PHIL","1TH":"1THESS","2TH":"2THESS","1TI":"1TIM","2TI":"2TIM",TIT:"TITUS",PHM:"PHLM","1PE":"1PET","2PE":"2PET","1JN":"1JOHN","2JN":"2JOHN","3JN":"3JOHN",JUD:"JUDE"};
@@ -141,7 +141,7 @@
               document.body.appendChild(f);
             }
           }
-          if (/^\/read/.test(p)) {
+          if (/^(?:\/web)?\/read/.test(p)) {
             var l = document.createElement("link");
             l.rel = "preload"; l.as = "fetch"; l.crossOrigin = "anonymous"; l.href = "/api-static/bible-translations-catalog.json";
             document.head.appendChild(l);

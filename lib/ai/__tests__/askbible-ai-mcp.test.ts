@@ -140,7 +140,7 @@ describe("AskBible AI discovery & Remote MCP engine", () => {
       maxheight: 360,
     });
     expect(oembedOk.ok).toBe(true);
-    if (oembedOk.ok) {
+    if (oembedOk.ok && oembedOk.payload) {
       expect(oembedOk.payload.type).toBe("rich");
       expect(oembedOk.payload.width).toBe(500);
       expect(oembedOk.payload.height).toBe(360);

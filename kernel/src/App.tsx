@@ -131,7 +131,7 @@ function resolveKernelRoute(pathname: string): ResolvedRoute {
     }
     return { shell: false, node: <SiteHomeRoute />, params: {} };
   }
-  if (clean === "/app") {
+  if (clean === "/app" || clean === "/download") {
     return { shell: false, node: <AppDownloadRoute />, params: {} };
   }
   if (clean === "/tv") {
@@ -266,8 +266,8 @@ function resolveKernelRoute(pathname: string): ResolvedRoute {
   if (clean === "/install") {
     return { shell: true, node: <NarrowStaticRoute kind="install" />, params: {} };
   }
-  if (clean === "/privacy") {
-    return { shell: true, node: <NarrowStaticRoute kind="privacy" />, params: {} };
+  if (clean === "/privacy" || clean === "/terms" || clean === "/support") {
+    return { shell: true, node: <NarrowStaticRoute kind={clean === "/support" ? "feedback" : "privacy"} />, params: {} };
   }
 
   // Default fallback

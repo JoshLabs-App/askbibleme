@@ -70,9 +70,9 @@ try {
       await p.goto(`${BASE}/read/gen/${ch}`, { waitUntil: 'networkidle' });
       await p.locator('.read-chapter-verse-inline-num').first().waitFor();
       // 章末「下一章」在限速下渲染较晚，先等它挂上再计时（否则偶发点空）
-      await p.locator(`a[href="/read/GEN/${ch + 1}"]`).first().waitFor({ state: 'attached', timeout: 20000 });
+      await p.locator(`a[href$="/read/GEN/${ch + 1}"]`).first().waitFor({ state: 'attached', timeout: 20000 });
       const dt = await p.evaluate(async (next) => {
-        const btn = document.querySelector(`a[href="/read/GEN/${next}"]`);
+        const btn = document.querySelector(`a[href$="/read/GEN/${next}"]`);
         const t0 = performance.now();
         btn.click();
         return await new Promise((res) => {

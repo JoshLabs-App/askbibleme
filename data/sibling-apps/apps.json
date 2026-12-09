@@ -50,7 +50,7 @@
       "googlePlay": "https://play.google.com/store/apps/details?id=me.askbible",
       "androidPackage": "me.askbible",
       "androidVersionUrl": "https://media.askbible.me/version.json",
-      "web": "https://askbible.me/"
+      "web": "https://xd.askbible.me/web"
     },
     {
       "id": "tingdao",
@@ -66,10 +66,10 @@
         "en": "Bible studies and Sunday sermons from around the world, in Chinese. Arranged by book, with text to read along."
       },
       "ios": "https://apps.apple.com/app/id6812104595",
-      "android": "https://td-media.askbible.me/download.html",
+      "android": "https://td.askbible.me/download",
       "androidPackage": "app.joshlabs.tingdao",
       "androidVersionUrl": "https://td-media.askbible.me/version.json",
-      "web": "https://td.askbible.me/"
+      "web": "https://td.askbible.me/web"
     },
     {
       "id": "chadao",
@@ -85,9 +85,10 @@
         "en": "An inductive Bible study tool for small-group leaders: read, prepare, lead and schedule in one place."
       },
       "ios": "https://apps.apple.com/app/id6815240486",
-      "android": "https://cd.askbible.me/",
+      "android": "https://cd.askbible.me/download",
       "androidPackage": "app.joshlabs.chadao",
-      "androidVersionUrl": "https://chadao-media.askbible.me/version.json"
+      "androidVersionUrl": "https://chadao-media.askbible.me/version.json",
+      "web": "https://cd.askbible.me/web/"
     },
     {
       "id": "kandao",
@@ -102,10 +103,10 @@
         "zh-TW": "真實 3D 聖地高程、全聖經 32 條歷史路線與 7 大時代微縮實景，跟著經文走進現場。",
         "en": "Real 3D biblical terrain, 32 historical routes, and miniature dioramas — step into the world of Scripture."
       },
-      "android": "https://kd.askbible.me/downloads/seebible-android.apk",
+      "android": "https://kd.askbible.me/download",
       "androidPackage": "me.askbible.seebible",
       "androidApkUrl": "https://kd.askbible.me/downloads/seebible-android.apk",
-      "web": "https://kd.askbible.me/"
+      "web": "https://kd.askbible.me/web"
     },
     {
       "id": "tovcore",
@@ -120,10 +121,10 @@
         "zh-TW": "像電影評級一樣，看一首詩歌的神學。蘋果推薦用 Safari「添加到主螢幕」。",
         "en": "Worship songs rated like films — for their theology. Add to Home Screen in Safari."
       },
-      "android": "https://tovcore.com/install/",
+      "android": "https://sg.askbible.me/download",
       "androidPackage": "com.tovcore.app",
       "androidVersionUrl": "https://dl.tovcore.com/version.json",
-      "web": "https://tovcore.com/"
+      "web": "https://sg.askbible.me/web/"
     }
   ]
 }

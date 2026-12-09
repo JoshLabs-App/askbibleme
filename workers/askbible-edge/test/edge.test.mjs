@@ -97,47 +97,57 @@ describe("askbible-edge worker", () => {
     const botHtml = await botRes.text();
     assert.equal(humanHtml, botHtml);
 
-    assert.match(humanHtml, /<title>寻到 · AskBible\.me · 安静地，回到经文<\/title>/);
+    assert.match(humanHtml, /<title>寻到 · AskBible · 安静地，回到经文<\/title>/);
     assert.match(humanHtml, /<meta name="description" content="一个让人重新进入圣经的安静入口/);
-    assert.match(humanHtml, /<meta property="og:title" content="寻到 · AskBible\.me · 安静地，回到经文">/);
-    assert.match(humanHtml, /<meta property="og:url" content="https:\/\/askbible\.me\/">/);
+    assert.match(humanHtml, /<meta property="og:title" content="寻到 · AskBible · 安静地，回到经文">/);
+    assert.match(humanHtml, /<meta property="og:url" content="https:\/\/xd\.askbible\.me\/">/);
     assert.match(humanHtml, /<noscript data-edge-seo="1"><main><h1>/);
   });
 
-  it("resolves /read/JHN/10 and all 66 bible books accurately", async () => {
+  it("resolves /web/read/JHN/10 and 301-redirects bare /read/JHN/10 to /web/read/JHN/10", async () => {
     assert.equal(Object.keys(BIBLE_BOOKS).length, 66);
 
     const env = createMockEnv();
-    const res = await worker.fetch(new Request("https://askbible.me/read/JHN/10"), env);
+    const redirectRes = await worker.fetch(new Request("https://xd.askbible.me/read/JHN/10"), env);
+    assert.equal(redirectRes.status, 301);
+    assert.equal(redirectRes.headers.get("Location"), "https://xd.askbible.me/web/read/JHN/10");
+
+    const res = await worker.fetch(new Request("https://xd.askbible.me/web/read/JHN/10"), env);
     assert.equal(res.status, 200);
     const html = await res.text();
 
-    assert.match(html, /<title>约翰福音 10 \| 寻到 · AskBible\.me<\/title>/);
-    assert.match(html, /<meta property="og:title" content="约翰福音 10 \| 寻到 · AskBible\.me">/);
-    assert.match(html, /<meta property="og:url" content="https:\/\/askbible\.me\/read\/JHN\/10">/);
+    assert.match(html, /<title>约翰福音 10 \| 寻到 · AskBible<\/title>/);
+    assert.match(html, /<meta property="og:title" content="约翰福音 10 \| 寻到 · AskBible">/);
+    assert.match(html, /<meta property="og:url" content="https:\/\/xd\.askbible\.me\/web\/read\/JHN\/10">/);
     assert.match(html, /约翰福音第 10 章/);
 
     // Out-of-range chapter falls back gracefully
-    const fallbackRes = await worker.fetch(new Request("https://askbible.me/read/JHN/99"), env);
+    const fallbackRes = await worker.fetch(new Request("https://xd.askbible.me/web/read/JHN/99"), env);
     const fallbackHtml = await fallbackRes.text();
-    assert.match(fallbackHtml, /<title>经文 \| 寻到 · AskBible\.me<\/title>/);
+    assert.match(fallbackHtml, /<title>经文 \| 寻到 · AskBible<\/title>/);
   });
 
-  it("injects metadata for /explore, /panorama, /plans, /figures", async () => {
+  it("injects metadata for /web/explore, /web/panorama, /web/plans, /web/figures, /download, /privacy", async () => {
     const env = createMockEnv();
 
-    const exploreHtml = await (await worker.fetch(new Request("https://askbible.me/explore"), env)).text();
-    assert.match(exploreHtml, /<title>探索 \| 寻到 · AskBible\.me<\/title>/);
-    assert.match(exploreHtml, /<meta property="og:url" content="https:\/\/askbible\.me\/explore">/);
+    const exploreHtml = await (await worker.fetch(new Request("https://xd.askbible.me/web/explore"), env)).text();
+    assert.match(exploreHtml, /<title>探索 \| 寻到 · AskBible<\/title>/);
+    assert.match(exploreHtml, /<meta property="og:url" content="https:\/\/xd\.askbible\.me\/web\/explore">/);
 
-    const panoramaHtml = await (await worker.fetch(new Request("https://askbible.me/panorama"), env)).text();
-    assert.match(panoramaHtml, /<title>救赎全景 \| 寻到 · AskBible\.me<\/title>/);
+    const panoramaHtml = await (await worker.fetch(new Request("https://xd.askbible.me/web/panorama"), env)).text();
+    assert.match(panoramaHtml, /<title>救赎全景 \| 寻到 · AskBible<\/title>/);
 
-    const plansHtml = await (await worker.fetch(new Request("https://askbible.me/plans"), env)).text();
-    assert.match(plansHtml, /<title>读经计划 \| 寻到 · AskBible\.me<\/title>/);
+    const plansHtml = await (await worker.fetch(new Request("https://xd.askbible.me/web/plans"), env)).text();
+    assert.match(plansHtml, /<title>读经计划 \| 寻到 · AskBible<\/title>/);
 
-    const figuresHtml = await (await worker.fetch(new Request("https://askbible.me/figures"), env)).text();
-    assert.match(figuresHtml, /<title>圣经人物库 \| 寻到 · AskBible\.me<\/title>/);
+    const figuresHtml = await (await worker.fetch(new Request("https://xd.askbible.me/web/figures"), env)).text();
+    assert.match(figuresHtml, /<title>圣经人物库 \| 寻到 · AskBible<\/title>/);
+
+    const dlHtml = await (await worker.fetch(new Request("https://xd.askbible.me/download"), env)).text();
+    assert.match(dlHtml, /<title>下载 \| 寻到 · AskBible<\/title>/);
+
+    const privHtml = await (await worker.fetch(new Request("https://xd.askbible.me/privacy"), env)).text();
+    assert.match(privHtml, /<title>隐私政策 \| 寻到 · AskBible<\/title>/);
   });
 
   it("returns bundleId and builtAt on /api/app-build and /app-build.json", async () => {
@@ -259,16 +269,16 @@ describe("askbible-edge worker", () => {
 
     const robotsRes = await worker.fetch(new Request("https://askbible.me/robots.txt"), env);
     assert.equal(robotsRes.status, 200);
-    assert.match(await robotsRes.text(), /Sitemap: https:\/\/askbible\.me\/sitemap\.xml/);
+    assert.match(await robotsRes.text(), /Sitemap: https:\/\/xd\.askbible\.me\/sitemap\.xml/);
 
-    const sitemapRes = await worker.fetch(new Request("https://askbible.me/sitemap.xml"), env);
+    const sitemapRes = await worker.fetch(new Request("https://xd.askbible.me/sitemap.xml"), env);
     assert.equal(sitemapRes.status, 200);
     assert.match(await sitemapRes.text(), /<urlset/);
 
-    const wellKnownRes = await worker.fetch(new Request("https://askbible.me/.well-known/mcp.json"), env);
+    const wellKnownRes = await worker.fetch(new Request("https://xd.askbible.me/.well-known/mcp.json"), env);
     assert.equal(wellKnownRes.status, 200);
     const meta = await wellKnownRes.json();
-    assert.equal(meta.endpoint, "https://askbible.me/mcp");
+    assert.equal(meta.endpoint, "https://xd.askbible.me/mcp");
 
     const mcpRes = await worker.fetch(
       new Request("https://askbible.me/mcp", {
@@ -304,9 +314,9 @@ describe("askbible-edge worker", () => {
     const env = createMockEnv();
 
     for (const reqUrl of [
-      "https://askbible.me/",
-      "https://askbible.me/read/JHN/10",
-      "https://askbible.me/read/PSA/23?embed=1&bottomOffset=0",
+      "https://xd.askbible.me/",
+      "https://xd.askbible.me/web/read/JHN/10",
+      "https://xd.askbible.me/web/read/PSA/23?embed=1&bottomOffset=0",
     ]) {
       const res = await worker.fetch(new Request(reqUrl), env);
       assert.equal(res.status, 200, reqUrl);
@@ -314,12 +324,12 @@ describe("askbible-edge worker", () => {
       assert.equal(res.headers.get("Content-Security-Policy"), null, reqUrl);
       assert.equal(res.headers.get("X-Robots-Tag"), null, reqUrl);
       const html = await res.text();
-      assert.match(html, /<link rel="canonical" href="https:\/\/askbible\.me\//, reqUrl);
-      assert.match(html, /<link rel="alternate" type="application\/json\+oembed" href="https:\/\/askbible\.me\/api\/oembed\?url=/, reqUrl);
+      assert.match(html, /<link rel="canonical" href="https:\/\/xd\.askbible\.me\//, reqUrl);
+      assert.match(html, /<link rel="alternate" type="application\/json\+oembed" href="https:\/\/xd\.askbible\.me\/api\/oembed\?url=/, reqUrl);
     }
 
-    const embedHtml = await (await worker.fetch(new Request("https://askbible.me/read/PSA/23?embed=1"), env)).text();
-    assert.match(embedHtml, /<link rel="canonical" href="https:\/\/askbible\.me\/read\/PSA\/23">/);
+    const embedHtml = await (await worker.fetch(new Request("https://xd.askbible.me/web/read/PSA/23?embed=1"), env)).text();
+    assert.match(embedHtml, /<link rel="canonical" href="https:\/\/xd\.askbible\.me\/web\/read\/PSA\/23">/);
 
     for (const path of [
       "/robots.txt",
@@ -328,19 +338,20 @@ describe("askbible-edge worker", () => {
       "/sitemap.xml",
       "/api/app-build",
       "/api/home/bible-translations-catalog",
+      "/web/read/PSA/23.md",
       "/read/PSA/23.md",
     ]) {
-      const res = await worker.fetch(new Request(`https://askbible.me${path}`), env);
+      const res = await worker.fetch(new Request(`https://xd.askbible.me${path}`), env);
       assert.equal(res.status, 200, path);
       assert.equal(res.headers.get("Access-Control-Allow-Origin"), "*", path);
 
-      const preflight = await worker.fetch(new Request(`https://askbible.me${path}`, { method: "OPTIONS" }), env);
+      const preflight = await worker.fetch(new Request(`https://xd.askbible.me${path}`, { method: "OPTIONS" }), env);
       assert.equal(preflight.status, 204, `OPTIONS ${path}`);
       assert.equal(preflight.headers.get("Access-Control-Allow-Origin"), "*", `OPTIONS ${path}`);
     }
 
     const acceptMdRes = await worker.fetch(
-      new Request("https://askbible.me/read/PSA/23", { headers: { Accept: "text/markdown" } }),
+      new Request("https://xd.askbible.me/web/read/PSA/23", { headers: { Accept: "text/markdown" } }),
       env,
     );
     assert.equal(acceptMdRes.status, 200);
@@ -348,7 +359,7 @@ describe("askbible-edge worker", () => {
     assert.match(await acceptMdRes.text(), /耶和华是我的牧者/);
 
     const acceptMdPreflight = await worker.fetch(
-      new Request("https://askbible.me/read/PSA/23", {
+      new Request("https://xd.askbible.me/web/read/PSA/23", {
         method: "OPTIONS",
         headers: { "Access-Control-Request-Headers": "Accept" },
       }),
@@ -359,7 +370,7 @@ describe("askbible-edge worker", () => {
 
     const oembedRes = await worker.fetch(
       new Request(
-        "https://askbible.me/api/oembed?url=https%3A%2F%2Faskbible.me%2Fread%2FPSA%2F23%3Ft%3Dcuv-simp%26v%3D1-6&maxwidth=480&maxheight=400",
+        "https://xd.askbible.me/api/oembed?url=https%3A%2F%2Fxd.askbible.me%2Fweb%2Fread%2FPSA%2F23%3Ft%3Dcuv-simp%26v%3D1-6&maxwidth=480&maxheight=400",
       ),
       env,
     );
@@ -370,7 +381,7 @@ describe("askbible-edge worker", () => {
     assert.equal(oembed.width, 480);
     assert.equal(oembed.height, 400);
     assert.match(oembed.title, /诗篇 23/);
-    assert.match(oembed.html, /<iframe src="https:\/\/askbible\.me\/read\/PSA\/23\?t=cuv-simp&amp;v=1-6&amp;embed=1&amp;bottomOffset=0"/);
+    assert.match(oembed.html, /<iframe src="https:\/\/xd\.askbible\.me\/web\/read\/PSA\/23\?t=cuv-simp&amp;v=1-6&amp;embed=1&amp;bottomOffset=0"/);
 
     const badUrlRes = await worker.fetch(new Request("https://askbible.me/api/oembed?url=not-a-url"), env);
     assert.equal(badUrlRes.status, 400);

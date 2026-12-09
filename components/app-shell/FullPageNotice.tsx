@@ -56,7 +56,7 @@ export function FullPageNotice({
       >
         {eyebrow}
       </p>
-      <h1 style={{ fontSize: "1.35rem", fontWeight: 500, margin: 0 }}>{title}</h1>
+      <h1 className="ab-page-title">{title}</h1>
       <p style={{ fontSize: 15, lineHeight: 1.7, color: "rgb(var(--ab-c-bark-850-rgb) / 0.76)", maxWidth: 360 }}>
         {body}
       </p>

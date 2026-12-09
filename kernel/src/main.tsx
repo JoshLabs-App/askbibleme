@@ -8,6 +8,7 @@ import "@/app/(app-shell)/read/read-parchment-shell-chrome.css";
 import "./tokens/page-titles.css";
 import "./tokens/native-shell-overrides.css";
 import { installKernelRuntimePatches } from "./shims/native-api-shim";
+import { toInternalAppPath } from "./shims/next-navigation";
 import { isNativeShell } from "./bridge/platform-adapter";
 import { App } from "./App";
 import { ensureEnMessages } from "@/lib/i18n/messages";
@@ -26,7 +27,14 @@ installKernelRuntimePatches();
 function isStandalonePath(pathname: string): boolean {
   if (isNativeShell()) return false;
   const clean = pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/";
-  return clean === "/" || clean === "/app" || clean === "/tv" || clean === "/login" || clean === "/register";
+  return (
+    clean === "/" ||
+    clean === "/download" ||
+    clean === "/app" ||
+    clean === "/tv" ||
+    clean === "/login" ||
+    clean === "/register"
+  );
 }
 
 // 地图页首次冷开：index.html 已先起「看到」地图 iframe（#ab-kd-early）。它与外壳同一个主线程，
@@ -34,7 +42,7 @@ function isStandalonePath(pathname: string): boolean {
 function bootKernel() {
   // 冷开时按地址提前并行下载本页路由代码，不等外壳渲染完再串行拉（D-304）；本页数据在 index.html 里更早发出
   {
-    const path = window.location.pathname;
+    const path = toInternalAppPath(window.location.pathname);
     try {
       // 英文用户：首屏前就开始拉英文文案，减少先闪中文
       if (window.localStorage.getItem(LOCALE_STORAGE_KEY) === "en" || (!window.localStorage.getItem(LOCALE_STORAGE_KEY) && !/^zh/i.test(navigator.language)))

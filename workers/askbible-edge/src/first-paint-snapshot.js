@@ -6,9 +6,10 @@ import { resolveBook } from "../../../lib/ai/askbible-ai-catalog.mjs";
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 function pickSnapshot(pathname) {
+  const clean = (pathname || "/").replace(/^\/web(?=\/|$)/, "") || "/";
   if (pathname === "/") return { key: "home" };
-  if (pathname === "/explore/figures" || pathname === "/explore/figures/") return { key: "figures" };
-  const m = /^\/read\/([A-Za-z0-9]{3})\/(\d+)\/?$/.exec(pathname);
+  if (clean === "/explore/figures" || clean === "/explore/figures/") return { key: "figures" };
+  const m = /^\/read\/([A-Za-z0-9]{3})\/(\d+)\/?$/.exec(clean);
   if (m) {
     const book = resolveBook(m[1]);
     const ch = Number(m[2]);
@@ -71,7 +72,7 @@ export async function injectFirstPaintSnapshot(html, pathname, env, origin) {
 // （iframe 上 data-loaded，由 kandao:stage-tone 消息置位）再下载，不和地图抢 4G 带宽；最多等 3.5 秒。
 // 回访（无先起 iframe）立即照常加载。
 export function deferShellForEarlyMap(html, pathname) {
-  if (pathname !== "/panorama") return html;
+  if (pathname !== "/panorama" && pathname !== "/web/panorama") return html;
   const mod = /<script type="module" crossorigin src="(\/assets\/index-[\w-]+\.js)"><\/script>/.exec(html);
   if (!mod) return html;
   const pre = [...html.matchAll(/<link rel="modulepreload" crossorigin href="(\/assets\/[\w.-]+\.js)">/g)].map((m) => m[1]);
@@ -80,7 +81,7 @@ export function deferShellForEarlyMap(html, pathname) {
   out = out.replace(/<link rel="stylesheet" crossorigin href="(\/assets\/index-[\w-]+\.css)">/, '<link rel="stylesheet" crossorigin href="$1" media="print" onload="this.media=\'all\'">');
   for (const h of pre) out = out.replace(`<link rel="modulepreload" crossorigin href="${h}">`, "");
   // 按地址预拉路由代码块的脚本（routePreloadPlugin）也挪到地图就绪后再跑
-  const rp = /<script>(\(function\(\)\{try\{if\("AskBibleBridge" in window\)return;var t=\[\["\^\/read"[\s\S]*?)<\/script>/.exec(out);
+  const rp = /<script>(\(function\(\)\{try\{if\("AskBibleBridge" in window\)return;var t=\[\["\^[\s\S]*?)<\/script>/.exec(out);
   const routePreload = rp ? rp[1] : "";
   if (rp) out = out.replace(rp[0], "");
   const loader = `<script>(function(){var M=${JSON.stringify(mod[1])},P=${JSON.stringify(pre)},R=${JSON.stringify(routePreload).replace(/</g, "\\u003c")},done=0;function boot(){if(done)return;done=1;if(R){var r=document.createElement("script");r.textContent=R;document.head.appendChild(r)}P.forEach(function(h){var l=document.createElement("link");l.rel="modulepreload";l.crossOrigin="";l.href=h;document.head.appendChild(l)});var s=document.createElement("script");s.type="module";s.crossOrigin="";s.src=M;document.head.appendChild(s)}var f=document.getElementById("ab-kd-early");if(!f||f.hasAttribute("data-loaded"))return boot();f.addEventListener("ab-ready",boot);setTimeout(boot,3500)})();</script>`;

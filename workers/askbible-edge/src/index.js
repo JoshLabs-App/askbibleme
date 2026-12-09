@@ -1,8 +1,7 @@
-import { PRODUCT_NAME, resolveRouteMeta } from "./route-meta.js";
+import { PRODUCT_NAME, PRODUCT_ORIGIN, resolveRouteMeta } from "./route-meta.js";
 import { deferShellForEarlyMap, injectFirstPaintSnapshot } from "./first-paint-snapshot.js";
 import {
   DEFAULT_TRANSLATION_ID,
-  PRODUCT_ORIGIN,
   parseVerseRange,
   resolveBook,
   resolveTranslation,
@@ -100,11 +99,11 @@ function isPublicCorsPreflightPath(pathname, request) {
     pathname.startsWith("/api/mobile/bible/youversion/") ||
     Boolean(STATIC_API_ASSET_MAP[pathname]) ||
     CORS_PUBLIC_READ_PREFIXES.some((p) => pathname.startsWith(p)) ||
-    /^\/read\/[A-Za-z0-9]+\/\d+\.md$/.test(pathname)
+    /^(?:\/web)?\/read\/[A-Za-z0-9]+\/\d+\.md$/.test(pathname)
   ) {
     return true;
   }
-  if (/^\/read\/[A-Za-z0-9]+\/\d+$/.test(pathname)) {
+  if (/^(?:\/web)?\/read\/[A-Za-z0-9]+\/\d+$/.test(pathname)) {
     const accept = (request.headers.get("accept") || "").toLowerCase();
     const reqHeaders = (request.headers.get("access-control-request-headers") || "").toLowerCase();
     return accept.includes("text/markdown") || reqHeaders.includes("accept");
@@ -504,11 +503,11 @@ export default {
       return new Response("ASSETS binding unavailable", { status: 503 });
     }
 
-    // 4. 纯 Markdown 经文协商（/read/PSA/23.md 或 Accept: text/markdown）
-    const mdSuffixMatch = pathname.match(/^\/read\/([A-Za-z0-9]+)\/(\d+)\.md$/);
+    // 4. 纯 Markdown 经文协商（/web/read/PSA/23.md、/read/PSA/23.md 或 Accept: text/markdown）
+    const mdSuffixMatch = pathname.match(/^(?:\/web)?\/read\/([A-Za-z0-9]+)\/(\d+)\.md$/);
     const acceptHeader = (request.headers.get("accept") || "").toLowerCase();
     const wantsMarkdown = acceptHeader.includes("text/markdown") && !acceptHeader.includes("text/html");
-    const mdChapterMatch = !mdSuffixMatch && wantsMarkdown ? pathname.match(/^\/read\/([A-Za-z0-9]+)\/(\d+)$/) : null;
+    const mdChapterMatch = !mdSuffixMatch && wantsMarkdown ? pathname.match(/^(?:\/web)?\/read\/([A-Za-z0-9]+)\/(\d+)$/) : null;
     const matchedMd = mdSuffixMatch || mdChapterMatch;
     if (matchedMd && (request.method === "GET" || request.method === "HEAD")) {
       const book = resolveBook(matchedMd[1]);
@@ -623,6 +622,37 @@ export default {
         return withCacheControl(assetRes, "public, max-age=3600");
       }
       return assetRes;
+    }
+
+    // 5.5 人类浏览器访问未带 /web 前缀的旧 App 页面，统一 301 收拢到 /web/*
+    if (request.method === "GET" || request.method === "HEAD") {
+      const cleanPath = pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/";
+      const shouldRedirectToWeb =
+        cleanPath === "/read" ||
+        cleanPath.startsWith("/read/") ||
+        cleanPath === "/explore" ||
+        cleanPath.startsWith("/explore/") ||
+        cleanPath === "/plan" ||
+        cleanPath === "/plans" ||
+        cleanPath.startsWith("/plans/") ||
+        cleanPath === "/music" ||
+        cleanPath === "/panorama" ||
+        cleanPath === "/journey" ||
+        cleanPath === "/scenes" ||
+        cleanPath === "/relax" ||
+        cleanPath === "/figures" ||
+        cleanPath.startsWith("/figures/") ||
+        cleanPath === "/ex-libris" ||
+        cleanPath === "/prayer" ||
+        cleanPath === "/settings" ||
+        cleanPath === "/offline" ||
+        cleanPath === "/welcome" ||
+        cleanPath === "/about" ||
+        cleanPath === "/feedback" ||
+        cleanPath === "/install";
+      if (shouldRedirectToWeb) {
+        return Response.redirect(`${url.origin}/web${cleanPath}${url.search}`, 301);
+      }
     }
 
     // 6. 所有页面路由统一注入人机一致的 SEO 元数据与 JSON-LD（严禁区分 User-Agent）

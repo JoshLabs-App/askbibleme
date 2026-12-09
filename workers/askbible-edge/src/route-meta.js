@@ -1,5 +1,5 @@
-export const PRODUCT_NAME = "寻到 · AskBible.me";
-export const PRODUCT_ORIGIN = "https://askbible.me";
+export const PRODUCT_NAME = "寻到 · AskBible";
+export const PRODUCT_ORIGIN = "https://xd.askbible.me";
 
 /** 圣经正典 66 卷（与 lib/bible/scripture-books.ts 对齐） */
 export const BIBLE_BOOKS = {
@@ -81,6 +81,31 @@ const STATIC_ROUTES = {
     title: PRODUCT_NAME,
     description: "全屏自然影像与轮播经文，安静回到经文。",
     summary: "${PRODUCT_NAME} 网页版入口 — 全屏自然影像、轮播金句与安静阅读体验。",
+  },
+  "/download": {
+    title: `下载 | ${PRODUCT_NAME}`,
+    description: "下载寻到（AskBible）iPhone、iPad 与 Android 客户端，或直接使用网页版。",
+    summary: "${PRODUCT_NAME} 下载页 — 获取 iOS 与 Android 安装包。",
+  },
+  "/app": {
+    title: `下载 | ${PRODUCT_NAME}`,
+    description: "下载寻到（AskBible）iPhone、iPad 与 Android 客户端。",
+    summary: "${PRODUCT_NAME} 下载页 — 获取 iOS 与 Android 安装包。",
+  },
+  "/privacy": {
+    title: `隐私政策 | ${PRODUCT_NAME}`,
+    description: "寻到（AskBible）隐私政策与数据说明。",
+    summary: "${PRODUCT_NAME} 隐私政策。",
+  },
+  "/terms": {
+    title: `使用条款 | ${PRODUCT_NAME}`,
+    description: "寻到（AskBible）使用条款。",
+    summary: "${PRODUCT_NAME} 使用条款。",
+  },
+  "/support": {
+    title: `支持与反馈 | ${PRODUCT_NAME}`,
+    description: "联系寻到（AskBible）团队与使用支持。",
+    summary: "${PRODUCT_NAME} 支持与反馈。",
   },
   "/nature": {
     title: `自然 | ${PRODUCT_NAME}`,
@@ -184,17 +209,38 @@ const STATIC_ROUTES = {
   },
 };
 
+const STANDALONE_META_PATHS = new Set([
+  "/",
+  "/web",
+  "/download",
+  "/app",
+  "/privacy",
+  "/terms",
+  "/support",
+  "/tv",
+  "/login",
+  "/register",
+]);
+
 function normalizePath(pathname) {
   if (!pathname || pathname === "/") return "/";
   const cleaned = pathname.replace(/\/+$/, "");
   return cleaned || "/";
 }
 
+function toCanonicalWebPath(rawPath) {
+  if (rawPath.startsWith("/web/")) return rawPath;
+  if (STANDALONE_META_PATHS.has(rawPath)) return rawPath;
+  return `/web${rawPath}`;
+}
+
 export function resolveRouteMeta(pathname) {
-  const path = normalizePath(pathname);
+  const rawPath = normalizePath(pathname);
+  const path = rawPath === "/web" ? "/web" : rawPath.startsWith("/web/") ? rawPath.slice(4) : rawPath;
 
   if (STATIC_ROUTES[path]) {
-    return { ...STATIC_ROUTES[path], url: `${PRODUCT_ORIGIN}${path}` };
+    const canonical = toCanonicalWebPath(path);
+    return { ...STATIC_ROUTES[path], url: `${PRODUCT_ORIGIN}${canonical}` };
   }
 
   // /read/:book/:chapter 或 /read/:book
@@ -206,7 +252,7 @@ export function resolveRouteMeta(pathname) {
     if (book && chapterRaw) {
       const chapter = Number(chapterRaw);
       if (Number.isInteger(chapter) && chapter >= 1 && chapter <= book.chapters) {
-        const canonicalPath = `/read/${bookId}/${chapter}`;
+        const canonicalPath = `/web/read/${bookId}/${chapter}`;
         return {
           title: `${book.name} ${chapter} | ${PRODUCT_NAME}`,
           description: `阅读圣经${book.name}第 ${chapter} 章经文与章节朗读 — ${PRODUCT_NAME}。`,
@@ -216,7 +262,7 @@ export function resolveRouteMeta(pathname) {
       }
     }
     if (book && !chapterRaw) {
-      const canonicalPath = `/read/${bookId}`;
+      const canonicalPath = `/web/read/${bookId}`;
       return {
         title: `${book.name} | ${PRODUCT_NAME}`,
         description: `${book.name}（共 ${book.chapters} 章）章节目录与经文阅读 — ${PRODUCT_NAME}。`,
@@ -228,26 +274,26 @@ export function resolveRouteMeta(pathname) {
       title: `经文 | ${PRODUCT_NAME}`,
       description: `正典六十六卷圣经阅读与朗读入口 — ${PRODUCT_NAME}。`,
       summary: `${PRODUCT_NAME} — 正典六十六卷圣经阅读入口。`,
-      url: `${PRODUCT_ORIGIN}${path}`,
+      url: `${PRODUCT_ORIGIN}${toCanonicalWebPath(path)}`,
     };
   }
 
   if (path.startsWith("/plans/") || path.startsWith("/read/plans/")) {
     return {
       ...STATIC_ROUTES["/plans"],
-      url: `${PRODUCT_ORIGIN}${path}`,
+      url: `${PRODUCT_ORIGIN}${toCanonicalWebPath(path)}`,
     };
   }
 
   if (path.startsWith("/figures/") || path.startsWith("/explore/figures/")) {
     return {
       ...STATIC_ROUTES["/figures"],
-      url: `${PRODUCT_ORIGIN}${path}`,
+      url: `${PRODUCT_ORIGIN}${toCanonicalWebPath(path)}`,
     };
   }
 
   return {
     ...STATIC_ROUTES["/"],
-    url: `${PRODUCT_ORIGIN}${path}`,
+    url: `${PRODUCT_ORIGIN}${toCanonicalWebPath(path)}`,
   };
 }

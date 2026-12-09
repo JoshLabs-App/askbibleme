@@ -1,5 +1,5 @@
 import { forwardRef, type AnchorHTMLAttributes, type MouseEvent } from "react";
-import { navigateSpa } from "./next-navigation";
+import { navigateSpa, resolveKernelLinkHref } from "./next-navigation";
 
 type HrefObject = {
   pathname?: string | null;
@@ -33,6 +33,7 @@ const Link = forwardRef<HTMLAnchorElement, LinkProps>(function KernelLink(
   ref,
 ) {
   const resolved = formatHref(href);
+  const domHref = resolveKernelLinkHref(resolved);
 
   const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(e);
@@ -45,7 +46,7 @@ const Link = forwardRef<HTMLAnchorElement, LinkProps>(function KernelLink(
     navigateSpa(resolved, { replace, scroll });
   };
 
-  return <a ref={ref} href={resolved} target={target} onClick={handleClick} {...rest} />;
+  return <a ref={ref} href={domHref} target={target} onClick={handleClick} {...rest} />;
 });
 
 export default Link;

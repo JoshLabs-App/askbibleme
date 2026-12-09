@@ -6,7 +6,7 @@ const DAY = 86_400_000;
 
 export function scheduleKdMapWarm(): void {
   try {
-    if (/^\/(panorama|journey)$/.test(window.location.pathname)) return; // 地图页自己就在下
+    if (/^(?:\/web)?\/(panorama|journey)$/.test(window.location.pathname)) return; // 地图页自己就在下
     const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     if (c?.saveData || /2g/.test(c?.effectiveType ?? "")) return;
     if (Date.now() - Number(window.localStorage.getItem(KEY) || 0) < DAY) return;

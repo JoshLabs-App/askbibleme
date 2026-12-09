@@ -132,12 +132,12 @@ function repoPublicFallbackPlugin(): Plugin {
  */
 function routePreloadPlugin(): Plugin {
   const groups: Array<[string, string[]]> = [
-    ["^/read", ["routes/ShellReadRoutes.tsx"]],
-    ["^/explore/figures(/|$)", ["routes/ShellExploreRoutes.tsx", "components/explore/ExploreFiguresPageClient.tsx", "components/explore/ExploreFigureDetailClient.tsx"]],
-    ["^/explore/?$", ["routes/ShellExploreRoutes.tsx", "components/explore/ExploreHomeContent.tsx"]],
-    ["^/(panorama|journey)$", ["routes/ShellExploreRoutes.tsx", "components/panorama/BiblePanoramaClient.tsx"]],
-    ["^/($|app/?$|tv/?$|login/?$|register/?$)", ["routes/SiteRoutes.tsx"]],
-    ["^/(?!($|app/?$|tv/?$|login/?$|register/?$))", ["routes/AppShellFrame.tsx"]],
+    ["^(?:/web)?/read", ["routes/ShellReadRoutes.tsx"]],
+    ["^(?:/web)?/explore/figures(/|$)", ["routes/ShellExploreRoutes.tsx", "components/explore/ExploreFiguresPageClient.tsx", "components/explore/ExploreFigureDetailClient.tsx"]],
+    ["^(?:/web)?/explore/?$", ["routes/ShellExploreRoutes.tsx", "components/explore/ExploreHomeContent.tsx"]],
+    ["^(?:/web)?/(panorama|journey)$", ["routes/ShellExploreRoutes.tsx", "components/panorama/BiblePanoramaClient.tsx"]],
+    ["^/($|download/?$|app/?$|tv/?$|login/?$|register/?$)", ["routes/SiteRoutes.tsx"]],
+    ["^/(?!($|download/?$|app/?$|tv/?$|login/?$|register/?$))", ["routes/AppShellFrame.tsx"]],
   ];
   return {
     name: "askbible-route-preload",

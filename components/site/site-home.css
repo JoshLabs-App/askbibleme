@@ -345,6 +345,27 @@ html.dark .site-home__phone {
   }
 }
 
+.site-home__platform-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  margin-bottom: 20px;
+  padding: 4px 12px;
+  border: 1px solid var(--sh-line);
+  border-radius: 999px;
+  background: var(--sh-card);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--sh-muted);
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.site-home__platform-pill:hover {
+  border-color: var(--sh-accent);
+  color: var(--sh-ink);
+}
+
 .site-home__rule {
   width: 36px;
   height: 1px;
@@ -680,6 +701,9 @@ html.dark .site-home__phone {
 }
 
 .site-home__version-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   flex-shrink: 0;
   font-size: 13px;
   color: var(--sh-accent);

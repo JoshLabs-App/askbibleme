@@ -5,8 +5,11 @@
 **仓库**：`/Users/joshua/Desktop/APP/圣经项目/01AskBible`（重缓存与归档外置至 `/Users/joshua/Desktop/APP/TEMP/AskBible-TEMP/`）  
 **对外名称**：**AskBible.me**（域名 `askbible.me`）。内部名 `selah-*`、包名 `me.askbible` **不得**出现在用户界面。
 
-## 当前状态 / 下一步（2026-12-07）
+## 当前状态 / 下一步（2026-12-09）
 
+- **2026-12-09 D-356 全信仰平台六域三层目录架构全面上线（[PLATFORM-DIRECTORY-SPEC.md](./PLATFORM-DIRECTORY-SPEC.md)）**：
+  - `https://askbible.me/`（`www.askbible.me` 301 → 根域，`workers/askbible-hub/`）：统一信仰平台门面页，Service Binding 保活老端 `v3/v4`、`pack-manifest.json`、`/api/*` 与 `.md` 200 直出，人类老网页 301 → `xd.askbible.me`。
+  - 五款应用子域全面收敛至「`/` 说明页 + `/web` 网页版 App + `/download` + `/privacy`」契约，均保留原生 `PackStore` / 内嵌参数 / 历史短链直出：寻到 `xd.askbible.me`（`6579b052` / `2ee7d23e`）、查到 `cd.askbible.me`（`179531e7`）、听到 `td.askbible.me`（`9bc8d23`）、看到 `kd.askbible.me`（`799faaa`）、诗歌 `sg.askbible.me` + `tovcore.com`（`e48949bd4`）；同步 `sibling-apps.json` 至双端内置包与 R2，并通过 Playwright 单实例六域双视口（390px/1280px 零溢出、零报错）验收。
 - **2026-12-09 D-355「终极不死壳」双轨物理隔离（冻结 v3 / 新壳 v4）与全壳固定门禁**：永久冻结 `v3/app-pack/`（保护已上架旧 iPhone 不再因日常发版白屏）；双端新壳迁至 `v4/app-pack/` 并新增 `shellProtocolVersion: 1` 协议代际锁；同步修复安卓 `AppPackStore.kt` / `MainActivity.kt` 运行中删旧分包隐患并补齐 `previousBundleId` 兜底、看门狗 `verified` 自动回滚与 `pack.setChannel`；升级 `check-reading-webkit.mjs`（`npm run check:shell`）覆盖地图 iframe、15 个壳内路由、原生只读数据 CORS 及 `v4/v3` 隔离校验。
 - **2026-12-09 D-354 苹果端阅读防回归五层刚性约束**：`release-gate.mjs` 新增 WebKit 原生壳 3 视口（iPhone/iPad）黄金阅读+防遮挡门禁；iOS `AppPackStore` / `AppPackWebView` 新增 `pack.bootHealthy` 6s 看门狗自动回滚与坏包隔离；补齐 `AppPackStoreTests`（`npm run test:ios:pack`）、模拟器烟雾（`npm run verify:ios:smoke`）及 R2 `preview`/`stable` 两阶段灰度通道（`npm run ship:pack:preview` / `ship:pack:promote`）。
 - **2026-12-08 iPad 首页「境况」面板改手机尺寸浮动卡（D-353）**：`HomeView.swift` 已改、编译通过，未在 iPad 实机点验（本机无 iPad 模拟器），随下一版 iOS 发布。

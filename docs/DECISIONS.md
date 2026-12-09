@@ -439,3 +439,12 @@
   4. **底栏中性 1–7 槽位软配置（`data/shell-tabs.json` → `api-static/shell-tabs.json`，`schemaVersion: 2`）**：以有序 `slots[]`（最多 7 栏、默认启用 5 栏）替代硬编码业务语义，双端 0ms 读取并由每个槽位自行声明 `mode` / `dock` / `reselect` / `allowPureHide` / 名称 / 图标码位 / 路由或外链，WebView 透传 `tabId`；并补齐 iOS `scenePhase == .background` 原生后台切包与 `didSwapNotification` 立即重绘底栏。
 - **为什么**：JOSHUA「发一次苹果安卓版，就不需要再发第二次了，以后所有的更新都是网页端实时更新，不会因为内容改了而手机打不开」。
 - **日期**：2026-12-09
+
+## D-356 AskBible 信仰平台六域统一与三层目录规范落地（2026-12-09）
+
+- **决定了什么**（规范真源 `docs/PLATFORM-DIRECTORY-SPEC.md`）：
+  1. **总站与子域分离**：`https://askbible.me/` 切换为统一信仰平台门面 `workers/askbible-hub/`（`www` 301 → 根域），聚合展示五款圣经应用；原「寻到」App 迁至 `https://xd.askbible.me/`（`workers/askbible-edge`）。`askbible-hub` 通过 Service Binding 原地 `200` 保活老版已上架 App 机器接口（`/v3/app-pack/*`、`/v4/app-pack/*`、`/pack-manifest.json`、`/api/*`、`.md`），仅人类老网页做 `301` → `xd.askbible.me`。
+  2. **五款应用三层 URL 契约**：`xd.askbible.me`、`td.askbible.me`、`cd.askbible.me`、`kd.askbible.me`、`sg.askbible.me`（兼容别名 `tovcore.com`）统一为 `/`（轻量单项目说明页 + `askbible.me` 回链）、`/web`（网页版 App，`manifest.webmanifest` `start_url` 同步指向 `/web`）、`/download`、`/privacy`；全站无系统彩色 Emoji（仅 SF 单色内联 SVG）、390px/1280px 零横向溢出、无外露版本号胶囊。
+  3. **零破坏保活**：听到 `td.askbible.me` 带 `?l=`/`?b=`/`?embed=1`、短链及 `x-packstore: 1` 与 `/index.html`、`pack-manifest.json` 保持原讲道 App；看到 `kd.askbible.me` 带 `?book=`/`?embed=1` 及 `/index.html`、`pack-manifest.json` 保持 3D Atlas；诗歌同步挂载 `/web/` 与保留 `/app/`；R2 `askbible-media` 与 `pub-f30fb48025d841f09c37bb9b52df5354.r2.dev` 保持不动。
+- **为什么**：JOSHUA 要求将 `askbible.me` 提升为统一信仰平台首页，并将旗下应用子域规范为「说明页 `/` + 网页版 App `/web`」的清晰结构。
+- **验证与日期**：2026-12-09（6 域 curl 全项 200/301 + 单实例 Playwright Chrome 390px/1280px 22 项全部通过）。

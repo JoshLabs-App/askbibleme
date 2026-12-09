@@ -44,7 +44,7 @@ if (argv[0] === '--relax') {
 const BASE = (arg('--base', '') || '').replace(/\/$/, '');
 const REPO = arg('--repo', join(HERE, '..'));
 const RUNS = arg('--runs', '3');
-const ONLY = new Set((arg('--only', 'ratchet,parity,dupes,weight,overflow,speed')).split(','));
+const ONLY = new Set((arg('--only', 'ratchet,parity,dupes,weight,overflow,reading,speed')).split(','));
 if (!BASE && [...ONLY].some((x) => !['ratchet', 'parity', 'dupes'].includes(x))) { console.error('缺 --base'); process.exit(2); }
 
 const fails = [];   // { kind, item, got, limit, hint }
@@ -180,7 +180,18 @@ if (ONLY.has('overflow')) {
   } finally { await browser.close(); }
 }
 
-// ---------- 4. 体感速度 ----------
+// ---------- 4. WebKit 原生壳阅读主链路与几何防遮挡 ----------
+if (ONLY.has('reading')) {
+  const rk = spawnSync(process.execPath, [join(HERE, 'check-reading-webkit.mjs'), '--base', BASE], { encoding: 'utf8', timeout: 5 * 60 * 1000 });
+  const ok = rk.status === 0;
+  if (!ok) {
+    const msg = ((rk.stderr || '') + '\n' + (rk.stdout || '')).trim().split('\n').slice(-4).join(' ');
+    fails.push({ kind: '阅读', item: 'WebKit 原生壳阅读主链路', got: '未通过', limit: '3 视口全过', hint: msg || `跑 node scripts/check-reading-webkit.mjs --base ${BASE} 看详情` });
+  }
+  log(`[阅读] WebKit 原生壳 3 视口  ${ok ? '达标' : '不达标'}`);
+}
+
+// ---------- 5. 体感速度 ----------
 if (ONLY.has('speed')) {
   const sc = spawnSync(process.execPath, [join(HERE, 'speed-check.mjs'), '--base', BASE, '--runs', RUNS], { encoding: 'utf8', timeout: 15 * 60 * 1000 });
   const last = (sc.stdout || '').trim().split('\n').at(-1) || '';

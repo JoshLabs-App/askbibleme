@@ -423,3 +423,8 @@
 - **决定**：iOS 原生首页「境况」调整面板，iPad（及 iPhone 横屏）不再铺满宽屏 / 固定占 64–90% 屏高，统一成宽 ≤420 的浮动圆角卡片，高度随内容（放得下不滚动）；专辑四个一排，标题改「境况」。iPhone 竖屏仍贴底通栏。
 - **为什么**：JOSHUA「打开境况的这个页，比较大，没有优化……不需要宽屏的设置页」。
 - **位置**：`apps/askbible-ios/AskBible/Home/HomeView.swift` `adjustmentPanel`；随下一版 iOS 发布生效。
+
+## D-354 苹果端阅读防回归「五层刚性约束框架」（2026-12-09）
+- **决定了什么**：① **WebKit 原生壳黄金阅读门禁**（`scripts/check-reading-webkit.mjs` 接入 `release-gate.mjs` 与 `deploy-direct.sh`）：每次发版用 Playwright WebKit 仿真 `iPhone 竖屏 / iPad 竖屏 / iPad 横屏` 原生壳态（`data-native-shell=1` + safe-area），硬拦截白屏、`pageerror`、顶栏/伴读栏压盖、不可点击遮挡及热更懒分包 404；② **iOS 启动看门狗自动熔断回滚**（`AppPackStore` + `AppPackWebView` + `pack.bootHealthy`）：新切沙盒热更包默认 `verified=false`，6s 未收到首帧心跳或 WebContent 连续崩溃立即拉黑 `bundleId` 并自动回滚至 `previous/` 或内置包；③ **iOS 状态机单测**（`apps/askbible-ios/Tests/AppPackStoreTests.swift`，`npm run test:ios:pack`）；④ **iOS 模拟器烟雾脚本**（`scripts/verify-ios-smoke.sh`，`npm run verify:ios:smoke`）；⑤ **R2 两阶段灰度通道**（`tools/upload-app-pack-r2.mjs --channel preview` / `--promote-preview` + `pack.setChannel`）；⑥ **铁律**：以后在苹果端发现的每一个阅读 Bug，修复后必须同步在 WebKit 门禁或 XCTest 中补一条永久回归断言。
+- **为什么**：此前门禁只测桌面 Chrome 普通网页，且 iOS 轻壳缺少热更熔断与自动化验证，导致高频改版容易把白屏、压盖或热更异常带到苹果真机。
+- **日期**：2026-12-09

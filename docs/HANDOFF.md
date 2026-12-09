@@ -7,6 +7,7 @@
 
 ## 当前状态 / 下一步（2026-12-07）
 
+- **2026-12-09 D-354 苹果端阅读防回归五层刚性约束**：`release-gate.mjs` 新增 WebKit 原生壳 3 视口（iPhone/iPad）黄金阅读+防遮挡门禁；iOS `AppPackStore` / `AppPackWebView` 新增 `pack.bootHealthy` 6s 看门狗自动回滚与坏包隔离；补齐 `AppPackStoreTests`（`npm run test:ios:pack`）、模拟器烟雾（`npm run verify:ios:smoke`）及 R2 `preview`/`stable` 两阶段灰度通道（`npm run ship:pack:preview` / `ship:pack:promote`）。
 - **2026-12-08 iPad 首页「境况」面板改手机尺寸浮动卡（D-353）**：`HomeView.swift` 已改、编译通过，未在 iPad 实机点验（本机无 iPad 模拟器），随下一版 iOS 发布。
 - **2026-12-08 查重旧账还掉大半（D-331）**：基线 114 对 / 2555 行 → 71 对 / 1007 行，`scripts/dupes-baseline.json` 已收紧。新共用件清单见 D-331；**新代码先搜这些共用件再写**。安卓 Kotlin 改动（播放键 / SHA-256 / 底部卡片）已编译通过，随下一版 APK 生效。剩下的重复（import 清单、地图、Worker、Swift）留在基线，碰到那个文件时顺手合并。
 - **2026-12-08 宽屏读经（iPad / 电脑通用，D-327/D-329）**：≥1024 用宽屏读经器（原生壳也启用；iPad 四向转屏 `OrientationGate`）。右侧伴读独立栏默认打开（关闭记 `askbible.read.wide.companionPinned`），左边线 `ReadWideSidebarResizer` 拖宽（记 `companionWidth`，双击复原），模块为切换标签（`useCompanionSidebarTab`，记 `companionTab`），内容全展开，查到讲义 / 听到讲道栏内就地打开（`CompanionSheetPanel`）。宽屏关掉左右滑切页（`AppShellScrollArea` ≤1023 才生效）。手机端均不变。
@@ -104,6 +105,9 @@ npm run dev                  # 启动 kernel/ Vite 本地开发预览 (http://lo
 npm run build:kernel         # 构建静态内核、校验 160KB gzip 门禁并同步双端内置 app-pack
 npm run check:contracts      # 校验 Web ↔ iOS ↔ Android 24 项桥接契约 + 零野色 + 零 Emoji 门禁
 npm run check                # check:colors + check:contracts + kernel/root tsc + vitest + test:edge
+npm run test:ios:pack        # 运行 iOS AppPackStore 热更切包/看门狗回滚/通道 XCTest 单测
+npm run verify:ios:smoke     # iOS 模拟器自动编译装包、存活校验、日志告警与截屏烟雾
+npm run ship:pack:preview    # 先发 R2 preview 清单真机自验，确认后跑 npm run ship:pack:promote 秒切全量
 npm run check:native         # endpoints / 藏书票 / 语言序 / 书卷目录 / 经文 / 音频 / 时间戳 / 计划全套对拍
 cd apps/askbible-android && ./gradlew :core:test :app:compileDebugKotlin
 cd apps/askbible-ios && xcodebuild -project AskBible.xcodeproj -scheme AskBible -configuration Debug -destination 'generic/platform=iOS Simulator' build

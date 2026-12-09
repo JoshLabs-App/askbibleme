@@ -6,7 +6,7 @@ import { PARCHMENT_SHELL_BOOT_SCRIPT } from "@/lib/read/parchment-shell-boot";
 import { SYNC_HTML_DARK_CLASS_BOOT_SCRIPT } from "@/lib/read/sync-html-dark-class";
 import { brandColorsToCssVars, logoBackgroundToCssVars } from "@/lib/site-branding-colors";
 import { registerKernelAgentBridge } from "./bridge/agent-bridge";
-import { isNativeShell } from "./bridge/platform-adapter";
+import { isNativeShell, platformBridge } from "./bridge/platform-adapter";
 import bootstrapBrand from "./generated/bootstrap-brand.json";
 import {
   KernelNavigationProvider,
@@ -364,6 +364,15 @@ export function App() {
       route: window.location.pathname + window.location.search,
     }));
     const stopUpdater = startSilentUpdater();
+    if (isNativeShell()) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          void platformBridge
+            .call("pack.bootHealthy", { mounted: true, route: window.location.pathname || "/" })
+            .catch(() => {});
+        });
+      });
+    }
     const stopAgent = registerKernelAgentBridge({
       navigate: (path: string) => navigateSpa(path),
       getRoutePath: () => window.location.pathname || "/",

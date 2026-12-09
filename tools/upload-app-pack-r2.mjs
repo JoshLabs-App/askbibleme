@@ -1,8 +1,13 @@
 #!/usr/bin/env node
 /**
  * 将 kernel/dist-pack/ 极速增量原子上传至 Cloudflare R2 (askbible-media/v3/app-pack/)：
- * - 先拉取线上 v3/app-pack/pack-manifest.json，对 size + sha256 一致的文件 0ms 跳过；
- * - 8 路并发上传变更文件，最后原子写入 pack-manifest.json，确保客户端绝不会拉到半截清单。
+ * - 支持两阶段灰度通道：
+ *     --channel stable   （默认）写入 v3/app-pack/pack-manifest.json
+ *     --channel preview  仅写入 v3/app-pack/pack-manifest-preview.json（真机先验，不波及全量）
+ *     --promote-preview  零重构秒切：校验线上 pack-manifest-preview.json 并原子晋升为 pack-manifest.json
+ *     --dry-run          只演练清单与差异统计，不写入 R2
+ * - 先拉取线上 manifest，对 size + sha256 一致的文件 0ms 跳过；
+ * - 8 路并发上传变更文件，最后原子写入目标清单，确保客户端绝不会拉到半截清单。
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -13,8 +18,22 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST_DIR = path.join(ROOT, "kernel", "dist-pack");
 const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID || "652050e08d4a384c7cbe975ea02fb52c";
 const BUCKET = "askbible-media";
-const REMOTE_MANIFEST_URL = "https://media.askbible.me/v3/app-pack/pack-manifest.json";
+const REMOTE_BASE = "https://media.askbible.me/v3/app-pack";
 const CONCURRENCY = 8;
+
+const argv = process.argv.slice(2);
+const arg = (k, d) => {
+  const i = argv.indexOf(k);
+  return i >= 0 ? argv[i + 1] : d;
+};
+const CHANNEL = (arg("--channel", "stable") || "stable").trim().toLowerCase();
+const PROMOTE_PREVIEW = argv.includes("--promote-preview");
+const DRY_RUN = argv.includes("--dry-run");
+
+if (CHANNEL !== "stable" && CHANNEL !== "preview") {
+  console.error(`❌ 无效 --channel=${CHANNEL}，仅支持 stable 或 preview`);
+  process.exit(2);
+}
 
 function resolveToken() {
   if (process.env.CLOUDFLARE_API_TOKEN) return process.env.CLOUDFLARE_API_TOKEN.trim();
@@ -38,15 +57,26 @@ function contentTypeFor(relPath) {
   return "application/octet-stream";
 }
 
-async function fetchRemoteFilesMap() {
+async function fetchManifestDoc(filename) {
   try {
-    const res = await fetch(`${REMOTE_MANIFEST_URL}?t=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) return {};
-    const doc = await res.json();
-    return doc?.files && typeof doc.files === "object" ? doc.files : {};
+    const res = await fetch(`${REMOTE_BASE}/${filename}?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return null;
+    return await res.json();
   } catch {
-    return {};
+    return null;
   }
+}
+
+async function fetchRemoteFilesMap(channel) {
+  const stableDoc = await fetchManifestDoc("pack-manifest.json");
+  const files = { ...(stableDoc?.files && typeof stableDoc.files === "object" ? stableDoc.files : {}) };
+  if (channel === "preview") {
+    const previewDoc = await fetchManifestDoc("pack-manifest-preview.json");
+    if (previewDoc?.files && typeof previewDoc.files === "object") {
+      Object.assign(files, previewDoc.files);
+    }
+  }
+  return files;
 }
 
 async function putR2Object(token, objectKey, buf, contentType) {
@@ -70,16 +100,46 @@ async function putR2Object(token, objectKey, buf, contentType) {
   }
 }
 
+async function promotePreview(token) {
+  const doc = await fetchManifestDoc("pack-manifest-preview.json");
+  if (!doc || !doc.bundleId || !doc.entry || !doc.files || !doc.files[doc.entry]) {
+    throw new Error("线上 pack-manifest-preview.json 不存在或格式无效，无法晋升为 stable");
+  }
+  const entryUrl = `${REMOTE_BASE}/${doc.entry}`;
+  const head = await fetch(entryUrl, { method: "HEAD", cache: "no-store" });
+  if (!head.ok) {
+    throw new Error(`预览入口文件抽检失败 (${entryUrl} -> HTTP ${head.status})`);
+  }
+  if (DRY_RUN) {
+    console.log(
+      `[dry-run] 拟将 preview bundleId=${doc.bundleId} (${Object.keys(doc.files).length} 文件) 晋升为 stable (pack-manifest.json)`,
+    );
+    return;
+  }
+  if (!token) {
+    throw new Error("缺少 CLOUDFLARE_API_TOKEN，无法写入 R2");
+  }
+  const raw = Buffer.from(JSON.stringify(doc, null, 2) + "\n", "utf8");
+  await putR2Object(token, "v3/app-pack/pack-manifest.json", raw, "application/json; charset=utf-8");
+  console.log(`✅ 已将 preview (bundleId=${doc.bundleId}) 零重构秒切为全量 stable (pack-manifest.json)`);
+}
+
 async function main() {
   const token = resolveToken();
-  if (!token) {
+  if (PROMOTE_PREVIEW) {
+    await promotePreview(token);
+    return;
+  }
+
+  if (!DRY_RUN && !token) {
     console.warn("[upload-app-pack-r2] 未检测到 CLOUDFLARE_API_TOKEN，跳过 R2 上传");
     return;
   }
+
   const localManifestRaw = fs.readFileSync(path.join(DIST_DIR, "pack-manifest.json"));
   const localManifest = JSON.parse(localManifestRaw.toString("utf8"));
   const localFiles = localManifest.files || {};
-  const remoteFiles = await fetchRemoteFilesMap();
+  const remoteFiles = await fetchRemoteFilesMap(CHANNEL);
 
   const toUpload = [];
   let skipped = 0;
@@ -90,6 +150,14 @@ async function main() {
     } else {
       toUpload.push(rel);
     }
+  }
+
+  const manifestTarget = CHANNEL === "preview" ? "pack-manifest-preview.json" : "pack-manifest.json";
+  if (DRY_RUN) {
+    console.log(
+      `[dry-run] channel=${CHANNEL} -> v3/app-pack/${manifestTarget} (bundleId=${localManifest.bundleId} · 拟上传 ${toUpload.length} · 跳过 ${skipped})`,
+    );
+    return;
   }
 
   let cursor = 0;
@@ -104,9 +172,9 @@ async function main() {
   };
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, Math.max(1, toUpload.length)) }, worker));
 
-  await putR2Object(token, "v3/app-pack/pack-manifest.json", localManifestRaw, "application/json; charset=utf-8");
+  await putR2Object(token, `v3/app-pack/${manifestTarget}`, localManifestRaw, "application/json; charset=utf-8");
   console.log(
-    `✅ R2 热更包增量上传完成: r2://${BUCKET}/v3/app-pack/ (上传 ${toUpload.length} 个变更文件 · 跳过 ${skipped} 个未变文件)`,
+    `✅ R2 热更包增量上传完成 (${CHANNEL}): r2://${BUCKET}/v3/app-pack/${manifestTarget} (上传 ${toUpload.length} 个变更文件 · 跳过 ${skipped} 个未变文件)`,
   );
 }
 

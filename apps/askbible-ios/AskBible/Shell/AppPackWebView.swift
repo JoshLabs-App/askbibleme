@@ -269,6 +269,8 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
         private var desiredSuspendWebMedia = false
         private var lastSuspendedWebMedia: Bool?
         private var customStoreObserver: NSObjectProtocol?
+        private var bootWatchdogTask: Task<Void, Never>?
+        private var didReceiveBootHealthy = false
 
         func applyWebMediaSuspension(_ webView: WKWebView, suspended: Bool) {
             desiredSuspendWebMedia = suspended
@@ -295,6 +297,11 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
             bridge.onSetTab = { [weak self] tab in self?.onSelectTab(tab) }
             bridge.onBack = { [weak self] in self?.onBack() }
             bridge.onResumeReading = { [weak self] in self?.onResumeReading() }
+            bridge.dispatcher.onBootHealthy = { [weak self] in
+                self?.didReceiveBootHealthy = true
+                self?.bootWatchdogTask?.cancel()
+                self?.bootWatchdogTask = nil
+            }
 
             if appPackStore !== AppPackStore.shared {
                 customStoreObserver = NotificationCenter.default.addObserver(
@@ -311,6 +318,8 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
         }
 
         func teardown(webView: WKWebView) {
+            bootWatchdogTask?.cancel()
+            bootWatchdogTask = nil
             if let token = customStoreObserver {
                 NotificationCenter.default.removeObserver(token)
                 customStoreObserver = nil
@@ -369,6 +378,23 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
             if let pendingBundleId = appPackStore.status().pendingBundleId, !pendingBundleId.isEmpty {
                 bridge.dispatcher.emit(event: "pack.readyToSwap", payload: ["bundleId": pendingBundleId])
             }
+            scheduleBootWatchdogIfNeeded(for: webView)
+        }
+
+        private func scheduleBootWatchdogIfNeeded(for webView: WKWebView) {
+            bootWatchdogTask?.cancel()
+            bootWatchdogTask = nil
+            guard appPackStore.needsBootHealthCheck(), !didReceiveBootHealthy else { return }
+            bootWatchdogTask = Task { @MainActor [weak self, weak webView] in
+                try? await Task.sleep(nanoseconds: 6_000_000_000)
+                guard !Task.isCancelled, let self, let webView else { return }
+                guard !self.didReceiveBootHealthy, self.appPackStore.needsBootHealthCheck() else { return }
+                if self.appPackStore.rollbackUnhealthyActiveBundle(reason: "boot_watchdog_timeout") {
+                    self.didFinishInitialLoad = false
+                    self.lastSuspendedWebMedia = nil
+                    self.bridge.loadAppPack(in: webView, route: self.currentRoute, queryItems: self.lastQueryItems)
+                }
+            }
         }
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
@@ -384,6 +410,12 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
             lastSuspendedWebMedia = nil
             let now = Date().timeIntervalSince1970
             crashReloadTimestamps = crashReloadTimestamps.filter { now - $0 < 30 }
+            if crashReloadTimestamps.count >= 2,
+               appPackStore.rollbackUnhealthyActiveBundle(reason: "webkit_crash_loop", force: true) {
+                crashReloadTimestamps.removeAll()
+                bridge.loadAppPack(in: webView, route: currentRoute, queryItems: lastQueryItems)
+                return
+            }
             guard crashReloadTimestamps.count < 3 else { return }
             crashReloadTimestamps.append(now)
             bridge.loadAppPack(in: webView, route: currentRoute, queryItems: lastQueryItems)

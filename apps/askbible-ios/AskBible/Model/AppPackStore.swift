@@ -12,6 +12,7 @@ import Foundation
 final class AppPackStore: @unchecked Sendable {
     static let shared = AppPackStore()
     static let manifestFileName = "pack-manifest.json"
+    static let previewManifestFileName = "pack-manifest-preview.json"
     static let activeStateFileName = "active.json"
     static let checkInterval: TimeInterval = 30 * 60
     static let foregroundCooldown: TimeInterval = 0
@@ -24,6 +25,8 @@ final class AppPackStore: @unchecked Sendable {
     private let session: URLSession
     private let defaults: UserDefaults
     private let lastCheckKey = "askbible.apppack.last-check"
+    private let channelKey = "askbible.apppack.channel"
+    private let quarantineKey = "askbible.apppack.quarantined-bundles"
     private let lock = NSLock()
 
     private var activeState: ActiveState?
@@ -78,6 +81,139 @@ final class AppPackStore: @unchecked Sendable {
     private var stagingDir: URL { rootDirectory.appendingPathComponent("staging", isDirectory: true) }
     private var activeStateURL: URL { rootDirectory.appendingPathComponent(Self.activeStateFileName) }
 
+    var updateChannel: UpdateChannel {
+        get {
+            lock.lock(); defer { lock.unlock() }
+            return updateChannelLocked()
+        }
+        set {
+            lock.lock()
+            defaults.set(newValue.rawValue, forKey: channelKey)
+            lock.unlock()
+        }
+    }
+
+    func manifestFileNameForCurrentChannel() -> String {
+        updateChannel == .preview ? Self.previewManifestFileName : Self.manifestFileName
+    }
+
+    func quarantinedBundleIds() -> [String] {
+        lock.lock(); defer { lock.unlock() }
+        return quarantinedBundleIdsLocked(builtinId: currentBuiltinIdLocked())
+    }
+
+    /// 仅当当前激活包是沙盒热更包且尚未收到首帧 `pack.bootHealthy` 心跳时，需要启动看门狗。
+    func needsBootHealthCheck() -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        guard let activeState else { return false }
+        return activeState.verified == false
+    }
+
+    @discardableResult
+    func markCurrentBundleHealthy() -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        guard let current = activeState else { return false }
+        if current.verified == true { return true }
+        let next = ActiveState(
+            bundleId: current.bundleId,
+            installedOnBuiltinId: current.installedOnBuiltinId,
+            activatedAt: current.activatedAt,
+            verified: true,
+            channel: current.channel
+        )
+        guard (try? JSONEncoder().encode(next).write(to: activeStateURL, options: .atomic)) != nil else {
+            return false
+        }
+        activeState = next
+        return true
+    }
+
+    /// 启动超时或 WebContent 连续崩溃时自动熔断：拉黑坏 `bundleId` 并回滚至 `previous/` 或内置包。
+    @discardableResult
+    func rollbackUnhealthyActiveBundle(reason: String, force: Bool = false) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        guard let current = activeState else { return false }
+        guard force || current.verified == false else { return false }
+
+        let fm = FileManager.default
+        let builtinId = currentBuiltinIdLocked()
+        addQuarantinedBundleLocked(current.bundleId, builtinId: builtinId)
+
+        let discardDir = rootDirectory.appendingPathComponent(".bad-\(UUID().uuidString)", isDirectory: true)
+        if fm.fileExists(atPath: activeDir.path) {
+            try? fm.moveItem(at: activeDir, to: discardDir)
+            try? fm.removeItem(at: discardDir)
+        }
+
+        if let prevManifest = Self.readManifest(at: previousDir.appendingPathComponent(Self.manifestFileName)),
+           Self.isValidSafePath(prevManifest.entry),
+           Self.verifyDirectory(previousDir, matches: prevManifest) {
+            do {
+                try fm.moveItem(at: previousDir, to: activeDir)
+                let restoredAt = ISO8601DateFormatter.millis.string(from: Date())
+                let restoredState = ActiveState(
+                    bundleId: prevManifest.bundleId,
+                    installedOnBuiltinId: builtinId,
+                    activatedAt: restoredAt,
+                    verified: true,
+                    channel: current.channel
+                )
+                try JSONEncoder().encode(restoredState).write(to: activeStateURL, options: .atomic)
+                activeState = restoredState
+                activeManifest = prevManifest
+            } catch {
+                try? fm.removeItem(at: activeDir)
+                try? fm.removeItem(at: activeStateURL)
+                activeState = nil
+                activeManifest = nil
+            }
+        } else {
+            try? fm.removeItem(at: previousDir)
+            try? fm.removeItem(at: activeStateURL)
+            activeState = nil
+            activeManifest = nil
+        }
+
+        pendingBundleId = nil
+        cachedFiles.removeAll()
+        lastError = "rolled_back:\(reason)"
+        return true
+    }
+
+    private func updateChannelLocked() -> UpdateChannel {
+        if let raw = defaults.string(forKey: channelKey), let ch = UpdateChannel(rawValue: raw) {
+            return ch
+        }
+        return .stable
+    }
+
+    private func loadQuarantineMapLocked() -> [String: [String]] {
+        (defaults.dictionary(forKey: quarantineKey) as? [String: [String]]) ?? [:]
+    }
+
+    private func quarantinedBundleIdsLocked(builtinId: String) -> [String] {
+        loadQuarantineMapLocked()[builtinId] ?? []
+    }
+
+    private func addQuarantinedBundleLocked(_ bundleId: String, builtinId: String) {
+        var map = loadQuarantineMapLocked()
+        var list = map[builtinId] ?? []
+        if !list.contains(bundleId) {
+            list.append(bundleId)
+            if list.count > 20 { list.removeFirst(list.count - 20) }
+        }
+        map[builtinId] = list
+        defaults.set(map, forKey: quarantineKey)
+    }
+
+    private func pruneQuarantineMapLocked(keepingBuiltinId builtinId: String) {
+        var map = loadQuarantineMapLocked()
+        let kept = map[builtinId]
+        map.removeAll()
+        if let kept { map[builtinId] = kept }
+        defaults.set(map, forKey: quarantineKey)
+    }
+
     var currentBuiltinId: String {
         lock.lock(); defer { lock.unlock() }
         return currentBuiltinIdLocked()
@@ -116,34 +252,50 @@ final class AppPackStore: @unchecked Sendable {
 
         if let staged = Self.readManifest(at: stagingDir.appendingPathComponent(Self.manifestFileName)),
            Self.verifyDirectory(stagingDir, matches: staged) {
-            let backupDir = rootDirectory.appendingPathComponent(".boot-backup-\(UUID().uuidString)", isDirectory: true)
-            var movedOld = false
             do {
-                if fm.fileExists(atPath: activeDir.path) {
-                    try fm.moveItem(at: activeDir, to: backupDir)
-                    movedOld = true
-                }
-                try fm.moveItem(at: stagingDir, to: activeDir)
-                let activatedAt = ISO8601DateFormatter.millis.string(from: Date())
-                let nextState = ActiveState(bundleId: staged.bundleId, installedOnBuiltinId: builtinId, activatedAt: activatedAt)
-                try JSONEncoder().encode(nextState).write(to: activeStateURL, options: .atomic)
-                if movedOld {
-                    if fm.fileExists(atPath: previousDir.path) { try? fm.removeItem(at: previousDir) }
-                    try? fm.moveItem(at: backupDir, to: previousDir)
-                }
-                activeState = nextState
-                activeManifest = staged
+                _ = try promoteStagingToActiveLocked(manifest: staged, builtinId: builtinId, backupPrefix: ".boot-backup-")
                 pendingBundleId = nil
             } catch {
-                if !fm.fileExists(atPath: activeDir.path), movedOld, fm.fileExists(atPath: backupDir.path) {
-                    try? fm.moveItem(at: backupDir, to: activeDir)
-                }
                 pendingBundleId = staged.bundleId
             }
         } else {
             pendingBundleId = nil
         }
         cachedFiles.removeAll()
+    }
+
+    private func promoteStagingToActiveLocked(manifest: Manifest, builtinId: String, backupPrefix: String) throws -> ActiveState {
+        let fm = FileManager.default
+        let backupDir = rootDirectory.appendingPathComponent("\(backupPrefix)\(UUID().uuidString)", isDirectory: true)
+        var movedOld = false
+        do {
+            if fm.fileExists(atPath: activeDir.path) {
+                try fm.moveItem(at: activeDir, to: backupDir)
+                movedOld = true
+            }
+            try fm.moveItem(at: stagingDir, to: activeDir)
+            let activatedAt = ISO8601DateFormatter.millis.string(from: Date())
+            let nextState = ActiveState(
+                bundleId: manifest.bundleId,
+                installedOnBuiltinId: builtinId,
+                activatedAt: activatedAt,
+                verified: false,
+                channel: updateChannelLocked().rawValue
+            )
+            try JSONEncoder().encode(nextState).write(to: activeStateURL, options: .atomic)
+            if movedOld {
+                if fm.fileExists(atPath: previousDir.path) { try? fm.removeItem(at: previousDir) }
+                try? fm.moveItem(at: backupDir, to: previousDir)
+            }
+            activeState = nextState
+            activeManifest = manifest
+            return nextState
+        } catch {
+            if !fm.fileExists(atPath: activeDir.path), movedOld, fm.fileExists(atPath: backupDir.path) {
+                try? fm.moveItem(at: backupDir, to: activeDir)
+            }
+            throw error
+        }
     }
 
     private func currentBuiltinIdLocked() -> String {
@@ -167,6 +319,7 @@ final class AppPackStore: @unchecked Sendable {
         activeManifest = nil
         pendingBundleId = nil
         cachedFiles.removeAll()
+        pruneQuarantineMapLocked(keepingBuiltinId: currentBuiltinIdLocked())
     }
 
     /// 供 `LocalPackURLSchemeHandler` 0ms 解析本地静态内核文件（先读已激活热更沙盒，再兜底上一版运行中分包，最后回退内置 `app-pack/`）。
@@ -230,15 +383,19 @@ final class AppPackStore: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         let lastTs = defaults.double(forKey: lastCheckKey)
         let lastISO = lastTs > 0 ? ISO8601DateFormatter.millis.string(from: Date(timeIntervalSince1970: lastTs)) : nil
+        let builtinId = currentBuiltinIdLocked()
         return Status(
             activeBundleId: activeState?.bundleId ?? builtinManifest?.bundleId,
             activeSource: activeState != nil ? "sandbox" : (builtinManifest != nil ? "builtin" : "none"),
             pendingBundleId: pendingBundleId,
             installedOnBuiltinId: activeState?.installedOnBuiltinId,
-            currentBuiltinId: currentBuiltinIdLocked(),
+            currentBuiltinId: builtinId,
             lastCheckedAt: lastISO,
             isChecking: isChecking,
-            lastError: lastError
+            lastError: lastError,
+            channel: updateChannelLocked().rawValue,
+            isCurrentBundleVerified: activeState?.verified ?? true,
+            quarantinedBundleIds: quarantinedBundleIdsLocked(builtinId: builtinId)
         )
     }
 
@@ -262,6 +419,9 @@ final class AppPackStore: @unchecked Sendable {
             "isChecking": s.isChecking,
             "readyToSwap": s.pendingBundleId != nil,
             "hasPendingSwap": s.pendingBundleId != nil,
+            "channel": s.channel,
+            "verified": s.isCurrentBundleVerified,
+            "quarantinedCount": s.quarantinedBundleIds.count,
         ]
         if let v = s.activeBundleId {
             out["bundleId"] = v
@@ -326,9 +486,10 @@ final class AppPackStore: @unchecked Sendable {
 
     private func performRefresh(now: TimeInterval) async -> CheckOutcome {
         let baseURLs = candidateBaseURLs()
+        let manifestFile = manifestFileNameForCurrentChannel()
         var fetched: (manifest: Manifest, preferredBase: URL)?
         for base in baseURLs {
-            var req = URLRequest(url: base.appendingPathComponent(Self.manifestFileName), cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 12)
+            var req = URLRequest(url: base.appendingPathComponent(manifestFile), cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 12)
             req.setValue("application/json", forHTTPHeaderField: "Accept")
             guard let (data, resp) = try? await session.data(for: req),
                   let http = resp as? HTTPURLResponse, http.statusCode == 200,
@@ -346,6 +507,12 @@ final class AppPackStore: @unchecked Sendable {
 
         lock.lock()
         let activeId = activeState?.bundleId ?? builtinManifest?.bundleId
+        let quarantined = quarantinedBundleIdsLocked(builtinId: currentBuiltinIdLocked())
+        if quarantined.contains(manifest.bundleId) {
+            lastError = "quarantined:\(manifest.bundleId)"
+            lock.unlock()
+            return .upToDate(activeId)
+        }
         let activeMatches = (activeId == manifest.bundleId) && (activeState == nil || Self.verifyDirectory(activeDir, matches: manifest))
         let pendingMatches = (pendingBundleId == manifest.bundleId) && Self.verifyDirectory(stagingDir, matches: manifest)
         lock.unlock()
@@ -445,37 +612,21 @@ final class AppPackStore: @unchecked Sendable {
     @discardableResult
     func commitPendingSwap() -> SwapResult {
         lock.lock(); defer { lock.unlock() }
-        let fm = FileManager.default
         guard let manifest = Self.readManifest(at: stagingDir.appendingPathComponent(Self.manifestFileName)),
               Self.verifyDirectory(stagingDir, matches: manifest) else {
             return SwapResult(swapped: false, bundleId: nil, activatedAt: nil, reason: "no_valid_staging")
         }
 
-        let backupDir = rootDirectory.appendingPathComponent(".active-backup-\(UUID().uuidString)", isDirectory: true)
-        var movedOld = false
         do {
-            if fm.fileExists(atPath: activeDir.path) {
-                try fm.moveItem(at: activeDir, to: backupDir)
-                movedOld = true
-            }
-            try fm.moveItem(at: stagingDir, to: activeDir)
-            let activatedAt = ISO8601DateFormatter.millis.string(from: Date())
-            let nextState = ActiveState(bundleId: manifest.bundleId, installedOnBuiltinId: currentBuiltinIdLocked(), activatedAt: activatedAt)
-            try JSONEncoder().encode(nextState).write(to: activeStateURL, options: .atomic)
-            if movedOld {
-                if fm.fileExists(atPath: previousDir.path) { try? fm.removeItem(at: previousDir) }
-                try? fm.moveItem(at: backupDir, to: previousDir)
-            }
-
-            activeState = nextState
-            activeManifest = manifest
+            let nextState = try promoteStagingToActiveLocked(
+                manifest: manifest,
+                builtinId: currentBuiltinIdLocked(),
+                backupPrefix: ".active-backup-"
+            )
             pendingBundleId = nil
             cachedFiles.removeAll()
-            return SwapResult(swapped: true, bundleId: manifest.bundleId, activatedAt: activatedAt, reason: nil)
+            return SwapResult(swapped: true, bundleId: manifest.bundleId, activatedAt: nextState.activatedAt, reason: nil)
         } catch {
-            if !fm.fileExists(atPath: activeDir.path), movedOld, fm.fileExists(atPath: backupDir.path) {
-                try? fm.moveItem(at: backupDir, to: activeDir)
-            }
             return SwapResult(swapped: false, bundleId: nil, activatedAt: nil, reason: error.localizedDescription)
         }
     }

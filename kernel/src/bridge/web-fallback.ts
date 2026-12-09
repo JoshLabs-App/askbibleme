@@ -400,6 +400,25 @@ export function createWebFallbackBridge(
       return { ok: true };
     },
 
+    async "pack.bootHealthy"() {
+      return { ok: true, verified: true, bundleId };
+    },
+
+    async "pack.setChannel"(args) {
+      const downloadedTranslations = await repo.getDownloadedTranslationIds();
+      return {
+        bundleId,
+        builtAt,
+        pendingBundleId,
+        readyToSwap: Boolean(pendingBundleId),
+        platform: "web",
+        downloadedTranslations,
+        lastCheckedAt,
+        opfsReady: isWebOpfsReady(),
+        channel: args?.channel || "stable",
+      } as PackStatus;
+    },
+
     async "auth.signIn"(args): Promise<AuthSession> {
       if (args.provider === "email" && args.email && args.code) {
         try {

@@ -29,6 +29,7 @@ final class AskBibleBridgeDispatcher {
     var onSetSleepTimer: ((Int) -> Void)?
     var onOpenAuth: (() -> Void)?
     var onSignOut: (() async -> Void)?
+    var onBootHealthy: (() -> Void)?
 
     var cancellables: Set<AnyCancellable> = []
     var audioEmitScheduled = false
@@ -149,7 +150,17 @@ final class AskBibleBridgeDispatcher {
             return ["ok": true, "bookId": bookId, "chapter": chapter]
 
         case "shell.bootHealthy", "pack.bootHealthy":
-            return ["ok": true]
+            AppPackStore.shared.markCurrentBundleHealthy()
+            onBootHealthy?()
+            let status = AppPackStore.shared.status()
+            return ["ok": true, "verified": true, "bundleId": status.activeBundleId ?? ""]
+
+        case "pack.setChannel":
+            let raw = (params["channel"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? "stable"
+            AppPackStore.shared.updateChannel = (raw == "preview") ? .preview : .stable
+            var dict = AppPackStore.shared.statusDictionary()
+            dict["ok"] = true
+            return dict
 
         case "pack.status":
             var dict = AppPackStore.shared.statusDictionary()

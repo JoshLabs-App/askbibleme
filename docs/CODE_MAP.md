@@ -308,5 +308,5 @@
 | `tools/rebuild-post-reading-editions.mjs` | 304 | 重构 AskBible 读后两版（陪你探索 + 查找资料）全库 4,756 篇数据： |
 | `tools/scripture-data-check.mjs` | 60 | 原生数据层自检：四个内置译本 + xref 库能否打开、内容是否确实不同、章数是否正确。 |
 | `tools/subset-native-icon-fonts.mjs` | 193 | 无损子集化双端原生图标字体（MaterialIcons.ttf / MaterialCommunityIcons.ttf）： |
-| `tools/upload-app-pack-r2.mjs` | 116 | 将 kernel/dist-pack/ 极速增量原子上传至 Cloudflare R2 (askbible-media/v3/app-pack/ |
+| `tools/upload-app-pack-r2.mjs` | 184 | 将 kernel/dist-pack/ 极速增量原子上传至 Cloudflare R2 (askbible-media/v3/app-pack/ |
 | `tools/verse-timing-check.mjs` | 105 | 跟读时间轴自检：SQLite 查询 + 由播放位置定位当前节的算法。 |

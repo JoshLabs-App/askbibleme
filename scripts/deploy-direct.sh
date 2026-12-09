@@ -109,7 +109,7 @@ WRANGLER_SEND_METRICS=false "$TMP/node_modules/.bin/wrangler" dev -c workers/ask
 GATE_PID=$!
 for _ in $(seq 1 90); do curl -fsS -o /dev/null "http://127.0.0.1:$GATE_PORT/" 2>/dev/null && break; sleep 1; done
 set +e
-node scripts/release-gate.mjs --base "http://127.0.0.1:$GATE_PORT" --only weight,overflow,speed
+node scripts/release-gate.mjs --base "http://127.0.0.1:$GATE_PORT" --only weight,overflow,reading,speed
 GATE_STATUS=$?
 set -e
 kill "$GATE_PID" 2>/dev/null || true
@@ -123,8 +123,9 @@ BASE_NODE_OPTS="${NODE_OPTIONS:-}"
 CF_PATCH_FLAG=""
 [ -f "$HOME/bin/cf-wrangler-net.mjs" ] && CF_PATCH_FLAG="--import=file://$HOME/bin/cf-wrangler-net.mjs"
 
-echo "2/4 同步上传 R2 静默热更包 (askbible-media/v3/app-pack/) …"
-NODE_OPTIONS="$CF_PATCH_FLAG --no-network-family-autoselection $BASE_NODE_OPTS" node tools/upload-app-pack-r2.mjs
+PACK_CHANNEL="${ASKBIBLE_PACK_CHANNEL:-stable}"
+echo "2/4 同步上传 R2 静默热更包 (askbible-media/v3/app-pack/ · channel=${PACK_CHANNEL}) …"
+NODE_OPTIONS="$CF_PATCH_FLAG --no-network-family-autoselection $BASE_NODE_OPTS" node tools/upload-app-pack-r2.mjs --channel "$PACK_CHANNEL"
 
 echo "3/4 部署边缘薄 SEO 与纯静态托管 Worker (askbible-web -> askbible.me) …"
 DEPLOYED=0

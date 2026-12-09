@@ -260,6 +260,14 @@ export interface AskBibleBridgeMethodMap {
     args: { bundleId?: string } | undefined;
     result: { ok: boolean };
   };
+  "pack.bootHealthy": {
+    args: { mounted?: boolean; route?: string } | undefined;
+    result: { ok: boolean; verified?: boolean; bundleId?: string };
+  };
+  "pack.setChannel": {
+    args: { channel: "stable" | "preview" };
+    result: PackStatus;
+  };
   "auth.signIn": {
     args: { provider: AuthProvider; email?: string; code?: string };
     result: AuthSession;

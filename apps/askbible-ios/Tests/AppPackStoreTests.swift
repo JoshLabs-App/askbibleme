@@ -1,0 +1,334 @@
+import CryptoKit
+import Foundation
+import XCTest
+
+private final class PackMockURLProtocol: URLProtocol {
+    static var responder: ((URLRequest) -> (Int, Data))?
+    static var requestedPaths: [String] = []
+
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        if let path = request.url?.path {
+            Self.requestedPaths.append(path)
+        }
+        let (status, data) = Self.responder?(request) ?? (404, Data())
+        let resp = HTTPURLResponse(
+            url: request.url!,
+            statusCode: status,
+            httpVersion: nil,
+            headerFields: ["Cache-Control": "no-store"]
+        )!
+        client?.urlProtocol(self, didReceive: resp, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: data)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+
+    override func stopLoading() {}
+}
+
+final class AppPackStoreTests: XCTestCase {
+    private var rootDir: URL!
+    private var builtinDir: URL!
+    private var defaultsSuite: String!
+    private var defaults: UserDefaults!
+    private var session: URLSession!
+
+    override func setUp() {
+        super.setUp()
+        let base = FileManager.default.temporaryDirectory
+            .appendingPathComponent("askbible-pack-tests-\(UUID().uuidString)", isDirectory: true)
+        rootDir = base.appendingPathComponent("sandbox", isDirectory: true)
+        builtinDir = base.appendingPathComponent("builtin", isDirectory: true)
+        try? FileManager.default.createDirectory(at: rootDir, withIntermediateDirectories: true)
+        try? FileManager.default.createDirectory(at: builtinDir, withIntermediateDirectories: true)
+
+        defaultsSuite = "me.askbible.pack-tests.\(UUID().uuidString)"
+        defaults = UserDefaults(suiteName: defaultsSuite)!
+
+        let cfg = URLSessionConfiguration.ephemeral
+        cfg.protocolClasses = [PackMockURLProtocol.self]
+        session = URLSession(configuration: cfg)
+        PackMockURLProtocol.requestedPaths = []
+        PackMockURLProtocol.responder = nil
+    }
+
+    override func tearDown() {
+        session.invalidateAndCancel()
+        defaults.removePersistentDomain(forName: defaultsSuite)
+        if let parent = rootDir?.deletingLastPathComponent() {
+            try? FileManager.default.removeItem(at: parent)
+        }
+        PackMockURLProtocol.responder = nil
+        PackMockURLProtocol.requestedPaths = []
+        super.tearDown()
+    }
+
+    private func sha256(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
+    private func writePack(dir: URL, bundleId: String, files: [String: Data]) throws -> Data {
+        var metaMap: [String: AppPackStore.FileMeta] = [:]
+        for (rel, data) in files {
+            let dest = dir.appendingPathComponent(rel)
+            try FileManager.default.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try data.write(to: dest)
+            metaMap[rel] = AppPackStore.FileMeta(size: data.count, sha256: sha256(data))
+        }
+        let manifest = AppPackStore.Manifest(
+            schemaVersion: 1,
+            bundleId: bundleId,
+            builtAt: "2026-12-09T00:00:00Z",
+            entry: "index.html",
+            files: metaMap
+        )
+        let encoded = try JSONEncoder().encode(manifest)
+        try encoded.write(to: dir.appendingPathComponent(AppPackStore.manifestFileName))
+        return encoded
+    }
+
+    private func makeManifestJSON(bundleId: String, files: [String: Data]) throws -> Data {
+        var metaMap: [String: AppPackStore.FileMeta] = [:]
+        for (rel, data) in files {
+            metaMap[rel] = AppPackStore.FileMeta(size: data.count, sha256: sha256(data))
+        }
+        let manifest = AppPackStore.Manifest(
+            schemaVersion: 1,
+            bundleId: bundleId,
+            builtAt: "2026-12-09T00:10:00Z",
+            entry: "index.html",
+            files: metaMap
+        )
+        return try JSONEncoder().encode(manifest)
+    }
+
+    private func makeStore(builtinId: String = "1.1.17+1:builtin-1") -> AppPackStore {
+        AppPackStore(
+            rootDirectory: rootDir,
+            builtinDirectory: builtinDir,
+            currentBuiltinId: builtinId,
+            manifestBaseURLs: [URL(string: "https://mock.askbible.local/v3/app-pack/")!],
+            session: session,
+            defaults: defaults
+        )
+    }
+
+    func testBuiltinFallbackWhenNoSandbox() throws {
+        let html = Data("<html>builtin</html>".utf8)
+        _ = try writePack(dir: builtinDir, bundleId: "builtin-1", files: ["index.html": html])
+
+        let store = makeStore()
+        XCTAssertTrue(store.hasAvailablePack())
+        XCTAssertEqual(store.status().activeSource, "builtin")
+        XCTAssertEqual(store.status().activeBundleId, "builtin-1")
+        XCTAssertFalse(store.needsBootHealthCheck())
+        XCTAssertEqual(store.resolveFile(relativePath: "")?.data, html)
+    }
+
+    func testIncrementalRefreshReusesUnchangedFilesAndStages() async throws {
+        let sharedChunk = Data("console.log('shared-unchanged');".utf8)
+        let oldHTML = Data("<html>v1</html>".utf8)
+        _ = try writePack(dir: builtinDir, bundleId: "builtin-1", files: [
+            "index.html": oldHTML,
+            "assets/shared.js": sharedChunk,
+        ])
+
+        let newHTML = Data("<html>v2</html>".utf8)
+        let remoteFiles = [
+            "index.html": newHTML,
+            "assets/shared.js": sharedChunk,
+        ]
+        let remoteManifest = try makeManifestJSON(bundleId: "bundle-2", files: remoteFiles)
+
+        PackMockURLProtocol.responder = { req in
+            let p = req.url?.path ?? ""
+            if p.hasSuffix("/pack-manifest.json") { return (200, remoteManifest) }
+            if p.hasSuffix("/index.html") { return (200, newHTML) }
+            return (404, Data())
+        }
+
+        let store = makeStore()
+        let outcome = await store.refreshIfNeeded(force: true)
+        XCTAssertEqual(outcome, .readyToSwap("bundle-2"))
+        XCTAssertFalse(PackMockURLProtocol.requestedPaths.contains(where: { $0.hasSuffix("/assets/shared.js") }))
+        XCTAssertTrue(PackMockURLProtocol.requestedPaths.contains(where: { $0.hasSuffix("/index.html") }))
+    }
+
+    func testCommitSwapPreservesPreviousChunkAndMarksUnverified() async throws {
+        let builtinHTML = Data("<html>builtin</html>".utf8)
+        _ = try writePack(dir: builtinDir, bundleId: "builtin-1", files: ["index.html": builtinHTML])
+
+        let v2Files = [
+            "index.html": Data("<html>v2</html>".utf8),
+            "assets/old-chunk.js": Data("console.log('old');".utf8),
+        ]
+        let m2 = try makeManifestJSON(bundleId: "bundle-2", files: v2Files)
+        PackMockURLProtocol.responder = { req in
+            let p = req.url?.path ?? ""
+            if p.hasSuffix("/pack-manifest.json") { return (200, m2) }
+            if p.hasSuffix("/index.html") { return (200, v2Files["index.html"]!) }
+            if p.hasSuffix("/assets/old-chunk.js") { return (200, v2Files["assets/old-chunk.js"]!) }
+            return (404, Data())
+        }
+
+        let store = makeStore()
+        _ = await store.refreshIfNeeded(force: true)
+        let swap2 = store.commitPendingSwap()
+        XCTAssertTrue(swap2.swapped)
+        XCTAssertTrue(store.markCurrentBundleHealthy())
+        XCTAssertFalse(store.needsBootHealthCheck())
+
+        let v3Files = [
+            "index.html": Data("<html>v3</html>".utf8),
+            "assets/new-chunk.js": Data("console.log('new');".utf8),
+        ]
+        let m3 = try makeManifestJSON(bundleId: "bundle-3", files: v3Files)
+        PackMockURLProtocol.responder = { req in
+            let p = req.url?.path ?? ""
+            if p.hasSuffix("/pack-manifest.json") { return (200, m3) }
+            if p.hasSuffix("/index.html") { return (200, v3Files["index.html"]!) }
+            if p.hasSuffix("/assets/new-chunk.js") { return (200, v3Files["assets/new-chunk.js"]!) }
+            return (404, Data())
+        }
+
+        _ = await store.refreshIfNeeded(force: true)
+        let swap3 = store.commitPendingSwap()
+        XCTAssertTrue(swap3.swapped)
+        XCTAssertTrue(store.needsBootHealthCheck())
+        XCTAssertEqual(store.resolveFile(relativePath: "index.html")?.data, v3Files["index.html"])
+        XCTAssertEqual(store.resolveFile(relativePath: "assets/old-chunk.js")?.data, v2Files["assets/old-chunk.js"])
+    }
+
+    func testWatchdogRollbackRestoresPreviousAndQuarantinesBadBundle() async throws {
+        _ = try writePack(dir: builtinDir, bundleId: "builtin-1", files: ["index.html": Data("<html>builtin</html>".utf8)])
+
+        let v2Files = ["index.html": Data("<html>good-v2</html>".utf8)]
+        let m2 = try makeManifestJSON(bundleId: "good-v2", files: v2Files)
+        PackMockURLProtocol.responder = { req in
+            (req.url?.path.hasSuffix("/pack-manifest.json") == true) ? (200, m2) : (200, v2Files["index.html"]!)
+        }
+        let store = makeStore()
+        _ = await store.refreshIfNeeded(force: true)
+        _ = store.commitPendingSwap()
+        XCTAssertTrue(store.markCurrentBundleHealthy())
+
+        let v3Files = ["index.html": Data("<html>broken-v3</html>".utf8)]
+        let m3 = try makeManifestJSON(bundleId: "broken-v3", files: v3Files)
+        PackMockURLProtocol.responder = { req in
+            (req.url?.path.hasSuffix("/pack-manifest.json") == true) ? (200, m3) : (200, v3Files["index.html"]!)
+        }
+        _ = await store.refreshIfNeeded(force: true)
+        _ = store.commitPendingSwap()
+        XCTAssertEqual(store.status().activeBundleId, "broken-v3")
+
+        let rolledBack = store.rollbackUnhealthyActiveBundle(reason: "boot_watchdog_timeout")
+        XCTAssertTrue(rolledBack)
+        XCTAssertEqual(store.status().activeBundleId, "good-v2")
+        XCTAssertFalse(store.needsBootHealthCheck())
+        XCTAssertTrue(store.quarantinedBundleIds().contains("broken-v3"))
+        XCTAssertEqual(store.resolveFile(relativePath: "")?.data, v2Files["index.html"])
+    }
+
+    func testWatchdogRollbackFallsBackToBuiltinWhenNoPrevious() async throws {
+        let builtinHTML = Data("<html>builtin</html>".utf8)
+        _ = try writePack(dir: builtinDir, bundleId: "builtin-1", files: ["index.html": builtinHTML])
+
+        let badFiles = ["index.html": Data("<html>broken-v2</html>".utf8)]
+        let badManifest = try makeManifestJSON(bundleId: "broken-v2", files: badFiles)
+        PackMockURLProtocol.responder = { req in
+            (req.url?.path.hasSuffix("/pack-manifest.json") == true) ? (200, badManifest) : (200, badFiles["index.html"]!)
+        }
+
+        let store = makeStore()
+        _ = await store.refreshIfNeeded(force: true)
+        _ = store.commitPendingSwap()
+        XCTAssertEqual(store.status().activeSource, "sandbox")
+
+        XCTAssertTrue(store.rollbackUnhealthyActiveBundle(reason: "boot_watchdog_timeout"))
+        XCTAssertEqual(store.status().activeSource, "builtin")
+        XCTAssertEqual(store.status().activeBundleId, "builtin-1")
+        XCTAssertEqual(store.resolveFile(relativePath: "")?.data, builtinHTML)
+    }
+
+    func testQuarantinedBundleIsNotRedownloaded() async throws {
+        _ = try writePack(dir: builtinDir, bundleId: "builtin-1", files: ["index.html": Data("<html>builtin</html>".utf8)])
+
+        let badFiles = ["index.html": Data("<html>bad</html>".utf8)]
+        let badManifest = try makeManifestJSON(bundleId: "bad-bundle", files: badFiles)
+        PackMockURLProtocol.responder = { req in
+            (req.url?.path.hasSuffix("/pack-manifest.json") == true) ? (200, badManifest) : (200, badFiles["index.html"]!)
+        }
+
+        let store = makeStore()
+        _ = await store.refreshIfNeeded(force: true)
+        _ = store.commitPendingSwap()
+        XCTAssertTrue(store.rollbackUnhealthyActiveBundle(reason: "boot_watchdog_timeout"))
+
+        PackMockURLProtocol.requestedPaths = []
+        let secondOutcome = await store.refreshIfNeeded(force: true)
+        XCTAssertEqual(secondOutcome, .upToDate("builtin-1"))
+        XCTAssertFalse(PackMockURLProtocol.requestedPaths.contains(where: { $0.hasSuffix("/index.html") }))
+    }
+
+    func testMarkCurrentBundleHealthyClearsWatchdogRequirement() async throws {
+        _ = try writePack(dir: builtinDir, bundleId: "builtin-1", files: ["index.html": Data("<html>builtin</html>".utf8)])
+
+        let v2Files = ["index.html": Data("<html>v2</html>".utf8)]
+        let m2 = try makeManifestJSON(bundleId: "bundle-2", files: v2Files)
+        PackMockURLProtocol.responder = { req in
+            (req.url?.path.hasSuffix("/pack-manifest.json") == true) ? (200, m2) : (200, v2Files["index.html"]!)
+        }
+
+        let store = makeStore()
+        _ = await store.refreshIfNeeded(force: true)
+        _ = store.commitPendingSwap()
+        XCTAssertTrue(store.needsBootHealthCheck())
+
+        XCTAssertTrue(store.markCurrentBundleHealthy())
+        XCTAssertFalse(store.needsBootHealthCheck())
+        XCTAssertFalse(store.rollbackUnhealthyActiveBundle(reason: "false_alarm"))
+        XCTAssertEqual(store.status().activeBundleId, "bundle-2")
+    }
+
+    func testSha256MismatchRejectedBuiltinUpgradeEvictsAndPreviewUsesPreviewManifest() async throws {
+        _ = try writePack(dir: builtinDir, bundleId: "builtin-1", files: ["index.html": Data("<html>builtin</html>".utf8)])
+
+        // 1) SHA-256 校验失败拒绝写入
+        let realHTML = Data("<html>real</html>".utf8)
+        let manifest = try makeManifestJSON(bundleId: "bundle-tampered", files: ["index.html": realHTML])
+        PackMockURLProtocol.responder = { req in
+            if req.url?.path.hasSuffix("/pack-manifest.json") == true { return (200, manifest) }
+            return (200, Data("<html>corrupted-byte-mismatch!</html>".utf8))
+        }
+        let store = makeStore(builtinId: "1.1.17+1:builtin-1")
+        let failedOutcome = await store.refreshIfNeeded(force: true)
+        if case .failed = failedOutcome {
+            // expected
+        } else {
+            XCTFail("Expected .failed on corrupted file, got \(failedOutcome)")
+        }
+
+        // 2) preview 通道请求 pack-manifest-preview.json
+        let previewHTML = Data("<html>preview</html>".utf8)
+        let previewManifest = try makeManifestJSON(bundleId: "bundle-preview", files: ["index.html": previewHTML])
+        PackMockURLProtocol.requestedPaths = []
+        PackMockURLProtocol.responder = { req in
+            if req.url?.path.hasSuffix("/pack-manifest-preview.json") == true { return (200, previewManifest) }
+            if req.url?.path.hasSuffix("/index.html") == true { return (200, previewHTML) }
+            return (404, Data())
+        }
+        store.updateChannel = .preview
+        let previewOutcome = await store.refreshIfNeeded(force: true)
+        XCTAssertEqual(previewOutcome, .readyToSwap("bundle-preview"))
+        XCTAssertTrue(PackMockURLProtocol.requestedPaths.contains(where: { $0.hasSuffix("/pack-manifest-preview.json") }))
+        _ = store.commitPendingSwap()
+        XCTAssertEqual(store.status().activeSource, "sandbox")
+
+        // 3) 原生壳升级（builtinId 变更）自动淘汰旧沙盒包
+        let upgradedStore = makeStore(builtinId: "1.1.18+2:builtin-2")
+        XCTAssertEqual(upgradedStore.status().activeSource, "builtin")
+        XCTAssertEqual(upgradedStore.status().activeBundleId, "builtin-1")
+    }
+}

@@ -2,6 +2,11 @@ import Foundation
 
 /// D-47 `pack-manifest.json`、本地状态 `active.json` 与路径/哈希校验纯模型。
 extension AppPackStore {
+    enum UpdateChannel: String, Codable, Equatable {
+        case stable
+        case preview
+    }
+
     struct FileMeta: Codable, Equatable {
         let size: Int
         let sha256: String
@@ -19,6 +24,22 @@ extension AppPackStore {
         let bundleId: String
         let installedOnBuiltinId: String
         let activatedAt: String
+        let verified: Bool?
+        let channel: String?
+
+        init(
+            bundleId: String,
+            installedOnBuiltinId: String,
+            activatedAt: String,
+            verified: Bool? = nil,
+            channel: String? = nil
+        ) {
+            self.bundleId = bundleId
+            self.installedOnBuiltinId = installedOnBuiltinId
+            self.activatedAt = activatedAt
+            self.verified = verified
+            self.channel = channel
+        }
     }
 
     struct Status: Equatable {
@@ -30,6 +51,9 @@ extension AppPackStore {
         let lastCheckedAt: String?
         let isChecking: Bool
         let lastError: String?
+        let channel: String
+        let isCurrentBundleVerified: Bool
+        let quarantinedBundleIds: [String]
     }
 
     struct SwapResult: Equatable {

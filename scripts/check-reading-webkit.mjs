@@ -295,6 +295,13 @@ async function checkReadGeometry(page, label, isWide) {
   }
 }
 
+function isBenignWebkitPageError(msg) {
+  return (
+    /healthz\.txt|endpoints\.json|media\.fhl\.net|audiotreasure\.com|hymncommons\.org/i.test(msg) ||
+    /Fetch API cannot load https:\/\/askbible\.me\/data\/static-bundles\/.*due to access control checks/i.test(msg)
+  );
+}
+
 async function runViewport(browser, vp, runChunkResilienceTest) {
   const isWide = vp.width >= 1024;
   const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
@@ -328,7 +335,7 @@ async function runViewport(browser, vp, runChunkResilienceTest) {
         body,
       });
     } catch {
-      await route.fulfill({ status: 404, headers: corsHeaders, body: "" });
+      await route.fulfill({ status: 404, headers: corsHeaders, body: "" }).catch(() => {});
     }
   });
   await ctx.route(/^https:\/\/sync\.askbible\.me\//, async (route) => {
@@ -370,8 +377,8 @@ async function runViewport(browser, vp, runChunkResilienceTest) {
 
   page.on("pageerror", (err) => {
     const msg = err?.stack || err?.message || String(err);
-    // WebKit 在页面跳转中止后台非致命探测（healthz.txt / endpoints.json）或屏蔽外部音频 CDN 时会抛出原生网络警告
-    if (/healthz\.txt|endpoints\.json|media\.fhl\.net|audiotreasure\.com|hymncommons\.org/i.test(msg)) return;
+    // WebKit 在页面快速跳转中止后台非致命探测或静态包刷新，或屏蔽外部音频 CDN 时会抛出原生网络警告
+    if (isBenignWebkitPageError(msg)) return;
     errors.push(msg);
   });
   page.on("response", (res) => {
@@ -554,7 +561,11 @@ async function runViewport(browser, vp, runChunkResilienceTest) {
       const purePage = await ctx.newPage();
       const pureErrors = [];
       const pureFailedAssets = [];
-      purePage.on("pageerror", (err) => pureErrors.push(err?.stack || err?.message || String(err)));
+      purePage.on("pageerror", (err) => {
+        const msg = err?.stack || err?.message || String(err);
+        if (isBenignWebkitPageError(msg)) return;
+        pureErrors.push(msg);
+      });
       purePage.on("response", (res) => {
         try {
           const u = new URL(res.url());
@@ -563,17 +574,24 @@ async function runViewport(browser, vp, runChunkResilienceTest) {
           }
         } catch {}
       });
-      await purePage.addInitScript(() => {
-        document.documentElement.dataset.pureWebShell = "1";
-        document.documentElement.style.setProperty("--askbible-safe-top", "47px");
-        document.documentElement.style.setProperty("--askbible-safe-bottom", "34px");
+      const pureBottomInset = vp.name === "iphone-portrait" ? 34 : 20;
+      await purePage.addInitScript((cfg) => {
+        const applyPure = () => {
+          const root = document.documentElement;
+          if (!root) return;
+          root.dataset.pureWebShell = "1";
+          root.style.setProperty("--askbible-safe-top", `${cfg.topInset}px`);
+          root.style.setProperty("--askbible-safe-bottom", `${cfg.bottomInset}px`);
+        };
+        applyPure();
+        document.addEventListener("DOMContentLoaded", applyPure, { once: true });
         window.__ASKBIBLE_INIT__ = {
           ...(window.__ASKBIBLE_INIT__ || {}),
           pureWebShell: true,
-          topInset: 47,
-          bottomInset: 34,
+          topInset: cfg.topInset,
+          bottomInset: cfg.bottomInset,
         };
-      });
+      }, { topInset: vp.topInset, bottomInset: pureBottomInset });
       try {
         for (const pureRoute of ["/web", "/explore"]) {
           await purePage.goto(`${BASE}${pureRoute}`, { waitUntil: "domcontentloaded", timeout: 20000 });

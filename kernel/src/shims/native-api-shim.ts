@@ -30,6 +30,20 @@ export function installKernelRuntimePatches(): void {
   if (native) {
     document.documentElement.dataset.nativeShell = "1";
   }
+  const initCfg = (
+    window as unknown as {
+      __ASKBIBLE_INIT__?: { pureWebShell?: boolean; topInset?: number; bottomInset?: number };
+    }
+  ).__ASKBIBLE_INIT__;
+  if (initCfg?.pureWebShell) {
+    document.documentElement.dataset.pureWebShell = "1";
+    if (typeof initCfg.topInset === "number") {
+      document.documentElement.style.setProperty("--askbible-safe-top", `${initCfg.topInset}px`);
+    }
+    if (typeof initCfg.bottomInset === "number") {
+      document.documentElement.style.setProperty("--askbible-safe-bottom", `${initCfg.bottomInset}px`);
+    }
+  }
 
   const rawFetch = window.fetch.bind(window);
 

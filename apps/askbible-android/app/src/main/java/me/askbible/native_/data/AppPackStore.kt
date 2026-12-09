@@ -32,6 +32,7 @@ object AppPackStore {
     private const val KEY_LAST_ERROR = "last_error"
     private const val KEY_BAD_BUNDLES = "bad_bundle_ids"
     private const val KEY_LAST_BUILTIN_ID = "last_builtin_id"
+    private const val KEY_CHANNEL = "update_channel"
     const val CHECK_INTERVAL_MS = 30L * 60L * 1000L
     @Volatile
     private var refreshing = false
@@ -155,6 +156,55 @@ object AppPackStore {
         sp.edit().putString(KEY_BAD_BUNDLES, trimmed.joinToString(",")).apply()
     }
 
+    fun getChannel(context: Context): String {
+        val raw = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_CHANNEL, "stable")?.trim()?.lowercase()
+        return if (raw == "preview") "preview" else "stable"
+    }
+
+    fun setChannel(context: Context, channel: String): String {
+        val norm = if (channel.trim().lowercase() == "preview") "preview" else "stable"
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putString(KEY_CHANNEL, norm).apply()
+        return norm
+    }
+
+    fun needsBootHealthCheck(context: Context): Boolean {
+        val snap = activeSnapshot(context) ?: return false
+        return snap.isHotPack && snap.activeRecord?.verified == false
+    }
+
+    fun markCurrentBundleHealthy(context: Context): Boolean {
+        val appCtx = context.applicationContext
+        synchronized(lock) {
+            val activeFile = activeJsonFile(appCtx)
+            if (!activeFile.isFile) return false
+            val current = runCatching {
+                AppPackManifestRules.parseActiveJson(activeFile.readText(Charsets.UTF_8))
+            }.getOrNull() ?: return false
+            if (current.verified) return true
+            val next = current.copy(verified = true)
+            writeBytesAtomically(
+                AppPackManifestRules.serializeActiveJson(next).toByteArray(Charsets.UTF_8),
+                activeFile,
+            )
+            cachedSnapshot = cachedSnapshot?.let {
+                if (it.isHotPack && it.activeRecord?.bundleId == next.bundleId) {
+                    it.copy(activeRecord = next)
+                } else {
+                    it
+                }
+            }
+            return true
+        }
+    }
+
+    fun promotePendingOnBoot(context: Context): String? {
+        val appCtx = context.applicationContext
+        if (pendingBundleId(appCtx) == null) return null
+        return commitPendingSwap(appCtx)
+    }
+
     private fun loadBuiltinManifest(context: Context): AppPackManifestRules.PackManifest? {
         val body = runCatching {
             context.assets.open("$BUILTIN_ASSET_DIR/pack-manifest.json").bufferedReader().use { it.readText() }
@@ -231,6 +281,13 @@ object AppPackStore {
             val file = File(snap.bundleDir, clean)
             if (file.isFile) {
                 return OpenedPackFile(file.inputStream(), isHotPack = true)
+            }
+            val prevId = snap.activeRecord?.previousBundleId
+            if (!prevId.isNullOrBlank() && clean != snap.manifest.entry && clean != "index.html") {
+                val prevFile = File(File(bundlesDir(appCtx), prevId), clean)
+                if (prevFile.isFile) {
+                    return OpenedPackFile(prevFile.inputStream(), isHotPack = true)
+                }
             }
         }
         return runCatching {
@@ -323,7 +380,7 @@ object AppPackStore {
         val sp = appCtx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
 
-        val manifest = fetchManifest() ?: run {
+        val manifest = fetchManifest(appCtx) ?: run {
             Log.w(TAG, "manifest unreachable")
             sp.edit().putString(KEY_LAST_ERROR, "manifest_unreachable").apply()
             return RefreshResult(
@@ -335,6 +392,18 @@ object AppPackStore {
             )
         }
         sp.edit().putLong(KEY_LAST_CHECK_MS, now).remove(KEY_LAST_ERROR).apply()
+
+        if (!AppPackManifestRules.isCompatibleProtocol(manifest)) {
+            Log.w(TAG, "incompatible shellProtocolVersion=${manifest.shellProtocolVersion} (supported=${AppPackManifestRules.SUPPORTED_SHELL_PROTOCOL_VERSION})")
+            sp.edit().putString(KEY_LAST_ERROR, "incompatible_protocol:${manifest.shellProtocolVersion}").apply()
+            return RefreshResult(
+                reachable = true,
+                bundleId = activeSnapshot(appCtx)?.manifest?.bundleId,
+                downloadedFiles = 0,
+                reusedFiles = 0,
+                readyToSwap = false,
+            )
+        }
 
         if (isBadBundleId(appCtx, manifest.bundleId)) {
             Log.w(TAG, "skip bad bundleId=${manifest.bundleId}")
@@ -473,8 +542,9 @@ object AppPackStore {
         }.getOrDefault(false)
 
         if (ok) {
-            Log.i(TAG, "staged ${manifest.bundleId} (downloaded=$downloadedCount reused=$reusedCount), committing swap")
-            runCatching { commitPendingSwap(appCtx) }
+            // 严禁在当前 WebView 运行期间原地切换并删旧目录（会导致未加载的懒分包如地图/子页 404 白屏）；
+            // 仅通知上层进入后台或下次冷启动时安全原子切换。
+            Log.i(TAG, "staged ${manifest.bundleId} (downloaded=$downloadedCount reused=$reusedCount), ready to swap")
             notifyReadyToSwap(manifest.bundleId)
         }
         return RefreshResult(
@@ -541,10 +611,17 @@ object AppPackStore {
             }
             if (!moved || !File(targetDir, manifest.entry).isFile) return null
 
+            val prevHotBundleId = activeSnapshot(appCtx)
+                ?.takeIf { it.isHotPack && it.manifest.bundleId != manifest.bundleId }
+                ?.manifest?.bundleId
+
             val activeRecord = AppPackManifestRules.ActivePackRecord(
                 bundleId = manifest.bundleId,
                 installedOnBuiltinId = currentBuiltinId(appCtx),
                 activatedAt = MemberAuthRules.isoNow(),
+                previousBundleId = prevHotBundleId,
+                verified = false,
+                channel = getChannel(appCtx),
             )
             writeBytesAtomically(
                 AppPackManifestRules.serializeActiveJson(activeRecord).toByteArray(Charsets.UTF_8),
@@ -552,9 +629,11 @@ object AppPackStore {
             )
             pendingFile.delete()
 
-            // 清理已淘汰的旧沙盒包与过期 staging 目录
+            // 保留当前激活包与上一版运行中分包（previousBundleId），避免极短切换窗口内懒分包 404，并支持看门狗无缝回滚
             bundles.listFiles()?.forEach { child ->
-                if (child.name != manifest.bundleId) deleteRecursively(child)
+                if (child.name != manifest.bundleId && child.name != prevHotBundleId) {
+                    deleteRecursively(child)
+                }
             }
             stagingDir(appCtx).listFiles()?.forEach { child ->
                 if (child.name != "pending.json") deleteRecursively(child)
@@ -570,7 +649,7 @@ object AppPackStore {
         }
     }
 
-    /** 看门狗回滚：将故障热更 `bundleId` 拉黑，删掉 `active.json` 与对应目录，回退到内置包 */
+    /** 看门狗回滚：将故障热更 `bundleId` 拉黑，优先回滚至上一版可用热更包 `previousBundleId`，否则回退到内置包 */
     fun rollbackHotAppPack(context: Context) {
         val appCtx = context.applicationContext
         synchronized(lock) {
@@ -582,6 +661,34 @@ object AppPackStore {
             record?.bundleId?.let { badId ->
                 markBadBundleId(appCtx, badId)
                 deleteRecursively(File(bundlesDir(appCtx), badId))
+            }
+            val prevId = record?.previousBundleId?.takeIf { it.isNotBlank() && !isBadBundleId(appCtx, it) }
+            val prevDir = prevId?.let { File(bundlesDir(appCtx), it) }
+            val prevManifest = prevDir?.let { File(it, "pack-manifest.json") }?.takeIf { it.isFile }?.let { mf ->
+                runCatching { AppPackManifestRules.parseManifestJson(mf.readText(Charsets.UTF_8)) }.getOrNull()
+            }
+            if (prevId != null && prevDir != null && prevManifest != null && File(prevDir, prevManifest.entry).isFile) {
+                val restored = AppPackManifestRules.ActivePackRecord(
+                    bundleId = prevManifest.bundleId,
+                    installedOnBuiltinId = currentBuiltinId(appCtx),
+                    activatedAt = MemberAuthRules.isoNow(),
+                    previousBundleId = null,
+                    verified = true,
+                    channel = record?.channel ?: getChannel(appCtx),
+                )
+                runCatching {
+                    writeBytesAtomically(
+                        AppPackManifestRules.serializeActiveJson(restored).toByteArray(Charsets.UTF_8),
+                        activeFile,
+                    )
+                    cachedSnapshot = AppPackSnapshot(
+                        manifest = prevManifest,
+                        isHotPack = true,
+                        bundleDir = prevDir,
+                        activeRecord = restored,
+                    )
+                    return
+                }
             }
             activeFile.delete()
             cachedSnapshot = null
@@ -608,16 +715,21 @@ object AppPackStore {
             put("readyToSwap", pendingId != null)
             put("hasPendingSwap", pendingId != null)
             put("isHotPack", snap?.isHotPack == true)
+            put("channel", getChannel(appCtx))
+            put("verified", if (snap?.isHotPack == true) (snap.activeRecord?.verified != false) else true)
+            put("shellProtocolVersion", AppPackManifestRules.SUPPORTED_SHELL_PROTOCOL_VERSION)
+            put("packTrack", "v4")
             put("lastCheckedAt", if (lastMs > 0L) java.time.Instant.ofEpochMilli(lastMs).toString() else JSONObject.NULL)
             put("lastError", sp.getString(KEY_LAST_ERROR, null) ?: JSONObject.NULL)
         }
     }
 
-    private fun fetchManifest(): AppPackManifestRules.PackManifest? {
+    private fun fetchManifest(appCtx: Context): AppPackManifestRules.PackManifest? {
         val bust = System.currentTimeMillis() / 1000L
         val candidates = AppPackManifestRules.candidateManifestUrls(
             mediaBase = Endpoints.mediaBase,
             siteBase = Endpoints.siteBase,
+            channel = getChannel(appCtx),
         )
         for (raw in candidates) {
             val sep = if (raw.contains('?')) '&' else '?'

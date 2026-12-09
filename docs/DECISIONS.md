@@ -428,3 +428,13 @@
 - **决定了什么**：① **WebKit 原生壳黄金阅读门禁**（`scripts/check-reading-webkit.mjs` 接入 `release-gate.mjs` 与 `deploy-direct.sh`）：每次发版用 Playwright WebKit 仿真 `iPhone 竖屏 / iPad 竖屏 / iPad 横屏` 原生壳态（`data-native-shell=1` + safe-area），硬拦截白屏、`pageerror`、顶栏/伴读栏压盖、不可点击遮挡及热更懒分包 404；② **iOS 启动看门狗自动熔断回滚**（`AppPackStore` + `AppPackWebView` + `pack.bootHealthy`）：新切沙盒热更包默认 `verified=false`，6s 未收到首帧心跳或 WebContent 连续崩溃立即拉黑 `bundleId` 并自动回滚至 `previous/` 或内置包；③ **iOS 状态机单测**（`apps/askbible-ios/Tests/AppPackStoreTests.swift`，`npm run test:ios:pack`）；④ **iOS 模拟器烟雾脚本**（`scripts/verify-ios-smoke.sh`，`npm run verify:ios:smoke`）；⑤ **R2 两阶段灰度通道**（`tools/upload-app-pack-r2.mjs --channel preview` / `--promote-preview` + `pack.setChannel`）；⑥ **铁律**：以后在苹果端发现的每一个阅读 Bug，修复后必须同步在 WebKit 门禁或 XCTest 中补一条永久回归断言。
 - **为什么**：此前门禁只测桌面 Chrome 普通网页，且 iOS 轻壳缺少热更熔断与自动化验证，导致高频改版容易把白屏、压盖或热更异常带到苹果真机。
 - **日期**：2026-12-09
+
+## D-355 「终极不死壳」双轨物理隔离（冻结 v3 / 新壳 v4）与全壳固定检查流程（2026-12-09）
+- **决定了什么**：
+  1. **旧版壳永久止血（冻结 `v3/app-pack/`）**：R2（`tools/upload-app-pack-r2.mjs` 强制需 `--unlock-legacy-v3` 才可写）与边缘静态产出（`tools/build-edge-assets.mjs`）永久冻结并停止覆写 `v3/app-pack/`，确保已上架旧版 iPhone（≤ 1.1.16）停在当前稳定快照、绝不再因日常网页改版触发运行中原地删包白屏。
+  2. **新版壳迁入独立 `v4/app-pack/`，做到「发一次不再重发，内容全部网页实时热更」**：
+     - `pack-manifest.json` 新增 `shellProtocolVersion: 1`，双端原生壳仅加载 `<= supportedShellProtocolVersion` 的包，未来原生桥接不兼容升级时旧壳安全跳过。
+     - 修复安卓 `AppPackStore.kt` / `MainActivity.kt` 中「下载完立刻原地切换并删旧目录」的同款致命缺陷：仅在冷启动或 `ON_STOP` 切后台时切换，且保留 `previousBundleId` 目录供在途懒分包兜底，并补齐与 iOS 对等的 `verified=false` + `pack.bootHealthy` 看门狗自动回滚与 `pack.setChannel`。
+  3. **固定全壳防回归检查流程**：每次 `npm run ship` 在上传前自动执行 `check:contracts`（校验协议版本、v4 轨道、v3 冻结锁、双端 26 项契约）与升级版 `check:shell`（WebKit 原生壳 3 视口：首页 + 地图 `/panorama` iframe + 计划/读经/探索 15 路由 + 原生只读数据 CORS + v4/v3 隔离校验）。
+- **为什么**：JOSHUA「发一次苹果安卓版，就不需要再发第二次了，以后所有的更新都是网页端实时更新，不会因为内容改了而手机打不开」。
+- **日期**：2026-12-09

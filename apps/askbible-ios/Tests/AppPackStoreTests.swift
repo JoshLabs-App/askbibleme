@@ -89,13 +89,18 @@ final class AppPackStoreTests: XCTestCase {
         return encoded
     }
 
-    private func makeManifestJSON(bundleId: String, files: [String: Data]) throws -> Data {
+    private func makeManifestJSON(
+        bundleId: String,
+        files: [String: Data],
+        shellProtocolVersion: Int? = AppPackStore.supportedShellProtocolVersion
+    ) throws -> Data {
         var metaMap: [String: AppPackStore.FileMeta] = [:]
         for (rel, data) in files {
             metaMap[rel] = AppPackStore.FileMeta(size: data.count, sha256: sha256(data))
         }
         let manifest = AppPackStore.Manifest(
             schemaVersion: 1,
+            shellProtocolVersion: shellProtocolVersion,
             bundleId: bundleId,
             builtAt: "2026-12-09T00:10:00Z",
             entry: "index.html",
@@ -109,7 +114,7 @@ final class AppPackStoreTests: XCTestCase {
             rootDirectory: rootDir,
             builtinDirectory: builtinDir,
             currentBuiltinId: builtinId,
-            manifestBaseURLs: [URL(string: "https://mock.askbible.local/v3/app-pack/")!],
+            manifestBaseURLs: [URL(string: "https://mock.askbible.local/v4/app-pack/")!],
             session: session,
             defaults: defaults
         )
@@ -330,5 +335,30 @@ final class AppPackStoreTests: XCTestCase {
         let upgradedStore = makeStore(builtinId: "1.1.18+2:builtin-2")
         XCTAssertEqual(upgradedStore.status().activeSource, "builtin")
         XCTAssertEqual(upgradedStore.status().activeBundleId, "builtin-1")
+    }
+
+    func testIncompatibleProtocolVersionIsIgnoredSafely() async throws {
+        let builtinHTML = Data("<html>builtin</html>".utf8)
+        _ = try writePack(dir: builtinDir, bundleId: "builtin-1", files: ["index.html": builtinHTML])
+
+        let futureHTML = Data("<html>v99</html>".utf8)
+        let futureManifest = try makeManifestJSON(
+            bundleId: "bundle-proto-99",
+            files: ["index.html": futureHTML],
+            shellProtocolVersion: 99
+        )
+        PackMockURLProtocol.responder = { req in
+            if req.url?.path.hasSuffix("/pack-manifest.json") == true { return (200, futureManifest) }
+            if req.url?.path.hasSuffix("/index.html") == true { return (200, futureHTML) }
+            return (404, Data())
+        }
+
+        let store = makeStore()
+        let outcome = await store.refreshIfNeeded(force: true)
+        XCTAssertEqual(outcome, .upToDate("builtin-1"))
+        XCTAssertEqual(store.status().activeBundleId, "builtin-1")
+        XCTAssertEqual(store.status().lastError, "incompatible_protocol:99")
+        XCTAssertNil(store.status().pendingBundleId)
+        XCTAssertFalse(PackMockURLProtocol.requestedPaths.contains(where: { $0.hasSuffix("/index.html") }))
     }
 }

@@ -19,6 +19,7 @@ const SAMPLE_INDEX_HTML = `<!doctype html>
 
 const SAMPLE_MANIFEST = {
   schemaVersion: 1,
+  shellProtocolVersion: 1,
   bundleId: "20261127-abc1234",
   builtAt: "2026-11-27T21:30:00Z",
   entry: "index.html",
@@ -32,6 +33,8 @@ function createMockEnv(syncCalls = []) {
   const assetMap = new Map([
     ["/index.html", { body: SAMPLE_INDEX_HTML, type: "text/html; charset=utf-8" }],
     ["/pack-manifest.json", { body: JSON.stringify(SAMPLE_MANIFEST), type: "application/json; charset=utf-8" }],
+    ["/v4/app-pack/pack-manifest.json", { body: JSON.stringify(SAMPLE_MANIFEST), type: "application/json; charset=utf-8" }],
+    ["/v4/app-pack/pack-manifest-preview.json", { body: JSON.stringify(SAMPLE_MANIFEST), type: "application/json; charset=utf-8" }],
     ["/sw.js", { body: "self.addEventListener('fetch', () => {});", type: "application/javascript; charset=utf-8" }],
     ["/manifest.webmanifest", { body: JSON.stringify({ name: "AskBible.me" }), type: "application/manifest+json; charset=utf-8" }],
     ["/assets/app-9a8b7c.js", { body: "console.log('askbible');", type: "application/javascript; charset=utf-8" }],
@@ -156,6 +159,17 @@ describe("askbible-edge worker", () => {
     const manifestRes = await worker.fetch(new Request("https://askbible.me/pack-manifest.json"), env);
     assert.equal(manifestRes.status, 200);
     assert.equal(manifestRes.headers.get("Cache-Control"), "no-cache");
+
+    const v4ManifestRes = await worker.fetch(new Request("https://askbible.me/v4/app-pack/pack-manifest.json"), env);
+    assert.equal(v4ManifestRes.status, 200);
+    assert.equal(v4ManifestRes.headers.get("Cache-Control"), "no-cache");
+
+    const v4PreviewRes = await worker.fetch(new Request("https://askbible.me/v4/app-pack/pack-manifest-preview.json"), env);
+    assert.equal(v4PreviewRes.status, 200);
+    assert.equal(v4PreviewRes.headers.get("Cache-Control"), "no-cache");
+
+    const v3FrozenRes = await worker.fetch(new Request("https://askbible.me/v3/app-pack/pack-manifest.json"), env);
+    assert.equal(v3FrozenRes.status, 404);
 
     const swRes = await worker.fetch(new Request("https://askbible.me/sw.js"), env);
     assert.equal(swRes.status, 200);

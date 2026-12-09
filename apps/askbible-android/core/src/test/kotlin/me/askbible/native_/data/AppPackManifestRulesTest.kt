@@ -17,6 +17,7 @@ class AppPackManifestRulesTest {
         val validJson = """
             {
               "schemaVersion": 1,
+              "shellProtocolVersion": 1,
               "bundleId": "20261127-abc1234",
               "builtAt": "2026-11-27T21:30:00Z",
               "entry": "index.html",
@@ -30,7 +31,9 @@ class AppPackManifestRulesTest {
 
         val manifest = AppPackManifestRules.parseManifestJson(validJson)
         assertNotNull(manifest)
-        assertEquals("20261127-abc1234", manifest!!.bundleId)
+        assertEquals(1, manifest!!.shellProtocolVersion)
+        assertTrue(AppPackManifestRules.isCompatibleProtocol(manifest))
+        assertEquals("20261127-abc1234", manifest.bundleId)
         assertEquals("index.html", manifest.entry)
         assertEquals(3, manifest.files.size)
         assertEquals(94120L, manifest.files["assets/app-9a8b7c.js"]?.size)
@@ -39,6 +42,17 @@ class AppPackManifestRulesTest {
             AppPackManifestRules.serializeManifestJson(manifest)
         )
         assertEquals(manifest, roundTrip)
+
+        val futureManifest = manifest.copy(shellProtocolVersion = 99)
+        assertFalse(AppPackManifestRules.isCompatibleProtocol(futureManifest))
+        assertEquals(
+            listOf("https://media.askbible.me/v4/app-pack/pack-manifest.json", "https://askbible.me/v4/app-pack/pack-manifest.json"),
+            AppPackManifestRules.candidateManifestUrls("https://media.askbible.me", "https://askbible.me"),
+        )
+        assertEquals(
+            listOf("https://media.askbible.me/v4/app-pack/pack-manifest-preview.json", "https://askbible.me/v4/app-pack/pack-manifest-preview.json"),
+            AppPackManifestRules.candidateManifestUrls("https://media.askbible.me", "https://askbible.me", channel = "preview"),
+        )
 
         val traversalJson = """
             {
@@ -60,6 +74,9 @@ class AppPackManifestRulesTest {
             bundleId = "20261127-abc1234",
             installedOnBuiltinId = "257:1000:builtin-1",
             activatedAt = "2026-11-27T21:35:00Z",
+            previousBundleId = "20261126-prev",
+            verified = false,
+            channel = "preview",
         )
         val encoded = AppPackManifestRules.serializeActiveJson(active)
         val decoded = AppPackManifestRules.parseActiveJson(encoded)

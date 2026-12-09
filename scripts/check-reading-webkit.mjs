@@ -18,6 +18,7 @@ const arg = (k, d) => {
 };
 const BASE = (arg("--base", "") || "").replace(/\/$/, "");
 const JSON_OUT = argv.includes("--json");
+const CHECK_LIVE_MAP = argv.includes("--check-live-map");
 const VIEWPORT_FILTER = arg("--viewports", "")
   ? new Set(arg("--viewports", "").split(",").map((s) => s.trim()).filter(Boolean))
   : null;
@@ -168,16 +169,20 @@ async function assertNotBlankAndHealthy(page, label, errors, failedAssets, opts 
     const hasErrorBoundary = /页面加载遇到问题|Page could not load/i.test(text);
     const rootChildren = document.getElementById("root")?.children.length ?? 0;
     let hasVisibleIframe = false;
+    let hasKandaoIframe = false;
     if (allowIframeStage) {
       for (const f of document.querySelectorAll("iframe")) {
         const rc = f.getBoundingClientRect();
         if (rc.width > 200 && rc.height > 200) {
           hasVisibleIframe = true;
+          if ((f.getAttribute("src") || "").includes("kd.askbible.me")) {
+            hasKandaoIframe = true;
+          }
           break;
         }
       }
     }
-    return { len: text.length, sample: text.slice(0, 120), hasErrorBoundary, rootChildren, hasVisibleIframe };
+    return { len: text.length, sample: text.slice(0, 120), hasErrorBoundary, rootChildren, hasVisibleIframe, hasKandaoIframe };
   }, Boolean(opts.allowIframeStage));
   if (errors.length > 0) {
     throw new Error(`[${label}] 捕获到未处理 JS 异常: ${errors[0]}`);
@@ -187,6 +192,9 @@ async function assertNotBlankAndHealthy(page, label, errors, failedAssets, opts 
   }
   if (res.hasErrorBoundary) {
     throw new Error(`[${label}] 命中 ErrorBoundary 兜底页: ${res.sample}`);
+  }
+  if (opts.requireKandaoIframe && !res.hasKandaoIframe) {
+    throw new Error(`[${label}] 地图 iframe (kd.askbible.me) 未正常挂载或尺寸异常 (iframe=${res.hasVisibleIframe})`);
   }
   const hasStage = opts.allowIframeStage ? res.hasVisibleIframe || res.len >= 20 : res.len >= 20;
   if (res.rootChildren === 0 || !hasStage) {
@@ -453,12 +461,38 @@ async function runViewport(browser, vp, runChunkResilienceTest) {
       }
     }
 
-    // 6) 巡检 /panorama, /plan, /explore 三大壳内路由
-    for (const route of ["/panorama", "/plan", "/explore"]) {
+    // 6) 巡检 /panorama（含地图 iframe 深检）、/plan、/explore 及核心子页
+    const shellRoutes = isWide || vp.name !== "iphone-portrait"
+      ? ["/panorama", "/plan", "/explore", "/read/plans", "/explore/figures"]
+      : [
+          "/panorama",
+          "/plan",
+          "/explore",
+          "/read/plans",
+          "/read/catalog",
+          "/read/search",
+          "/read/translations",
+          "/explore/figures",
+          "/explore/historical-creeds",
+          "/explore/reading-planner",
+          "/explore/prayer",
+          "/explore/narrow-gate",
+          "/explore/praise-worship",
+          "/explore/year-day-count",
+          "/explore/achievements",
+        ];
+
+    for (const route of shellRoutes) {
       await page.goto(`${BASE}${route}`, { waitUntil: "domcontentloaded", timeout: 25000 });
-      await page.waitForTimeout(450);
+      if (route === "/panorama") {
+        await page.locator('iframe[src*="kd.askbible.me"]').first().waitFor({ state: "visible", timeout: 15000 });
+        await page.waitForTimeout(300);
+      } else {
+        await page.waitForTimeout(450);
+      }
       await assertNotBlankAndHealthy(page, `${vp.name} ${route}`, errors, failedAssets, {
         allowIframeStage: route === "/panorama",
+        requireKandaoIframe: route === "/panorama",
       });
     }
 
@@ -544,7 +578,74 @@ function findWebkitExecutable(webkit) {
   return undefined;
 }
 
+async function verifyNativePackAndDataContracts() {
+  // 1) v4 新壳清单就绪 & v3 旧壳冻结（Edge 不得再提供或覆写 /v3/app-pack/pack-manifest.json）
+  const v4Res = await fetch(`${BASE}/v4/app-pack/pack-manifest.json`, { cache: "no-store" });
+  if (v4Res.status !== 200) {
+    throw new Error(`[v4/v3 隔离] ${BASE}/v4/app-pack/pack-manifest.json 返回 HTTP ${v4Res.status}`);
+  }
+  const v4Cache = v4Res.headers.get("cache-control") || "";
+  if (!/no-cache/i.test(v4Cache)) {
+    throw new Error(`[v4/v3 隔离] v4 pack-manifest Cache-Control 缺少 no-cache (${v4Cache})`);
+  }
+  const v4Json = await v4Res.json();
+  if (!Number.isInteger(v4Json?.shellProtocolVersion) || v4Json.shellProtocolVersion < 1) {
+    throw new Error(`[v4/v3 隔离] v4 pack-manifest 缺少有效 shellProtocolVersion (${v4Json?.shellProtocolVersion})`);
+  }
+
+  const v3Res = await fetch(`${BASE}/v3/app-pack/pack-manifest.json`, { cache: "no-store" });
+  if (v3Res.status !== 404) {
+    throw new Error(`[v4/v3 隔离] 冻结的 /v3/app-pack/pack-manifest.json 意外存在 (HTTP ${v3Res.status})，可能误伤旧版 iPhone`);
+  }
+
+  // 2) 原生壳运行时依赖的全部只读数据与 CORS 契约
+  const dataChecks = [
+    { path: "/api-static/music-companion.json", requireCors: false },
+    { path: "/api-static/bible-translations-catalog.json", requireCors: false },
+    { path: "/api-static/nature-settings.json", requireCors: false },
+    { path: "/api-static/explore-modules.json", requireCors: false },
+    { path: "/data/static-bundles/explore-featured-articles.json", requireCors: true },
+    { path: "/data/static-bundles/legacy-figures-mobile.json", requireCors: true },
+    { path: "/data/bible-reading-plans/mcheyne.json", requireCors: true },
+    { path: "/read/info-edition/GEN.json", requireCors: true },
+    { path: "/scripture/cuv-simp/GEN.json", requireCors: true },
+  ];
+  for (const item of dataChecks) {
+    const res = await fetch(`${BASE}${item.path}`);
+    if (res.status !== 200) {
+      throw new Error(`[原生数据契约] ${item.path} 返回 HTTP ${res.status}`);
+    }
+    if (item.requireCors && !res.headers.get("access-control-allow-origin")) {
+      throw new Error(`[原生数据契约] ${item.path} 缺少 Access-Control-Allow-Origin（原生 WebView 会拦截）`);
+    }
+    try {
+      await res.json();
+    } catch {
+      throw new Error(`[原生数据契约] ${item.path} 不是合法 JSON`);
+    }
+  }
+
+  // 3) 可选：检查线上地图域名 kd.askbible.me 是否允许被 iframe 嵌入
+  if (CHECK_LIVE_MAP) {
+    try {
+      const mapRes = await fetch("https://kd.askbible.me/", { method: "HEAD" });
+      const xfo = (mapRes.headers.get("x-frame-options") || "").toUpperCase();
+      const csp = (mapRes.headers.get("content-security-policy") || "").toLowerCase();
+      if (xfo.includes("DENY") || xfo.includes("SAMEORIGIN")) {
+        throw new Error(`kd.askbible.me 返回阻断头 X-Frame-Options: ${xfo}`);
+      }
+      if (/frame-ancestors\s+'none'/.test(csp)) {
+        throw new Error(`kd.askbible.me 返回阻断头 CSP frame-ancestors 'none'`);
+      }
+    } catch (err) {
+      if (err instanceof Error && err.message.startsWith("kd.askbible.me 返回阻断头")) throw err;
+      if (!JSON_OUT) console.warn(`[全壳门禁] 线上地图头探测跳过（网络不可达）: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+}
+
 async function main() {
+  await verifyNativePackAndDataContracts();
   const { webkit } = await import(findPlaywright());
   const executablePath = findWebkitExecutable(webkit);
   const browser = await webkit.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });

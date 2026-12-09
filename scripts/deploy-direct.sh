@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 本机构建唯一纯静态内核（kernel/）与边缘薄 SEO Worker（workers/askbible-edge），直发正式站 askbible-web（askbible.me）。
-# 禁止云端自动构建；同步上传 R2 v3/app-pack/ 供已装 iOS/Android 客户端静默无感热更。
+# 禁止云端自动构建；同步上传 R2 v4/app-pack/ 供新版 iOS/Android 不死壳静默无感热更（v3/app-pack/ 已为旧壳永久冻结）。
 set -euo pipefail
 ROOT="${ASKBIBLE_DEPLOY_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 cd "$ROOT"
@@ -124,8 +124,8 @@ CF_PATCH_FLAG=""
 [ -f "$HOME/bin/cf-wrangler-net.mjs" ] && CF_PATCH_FLAG="--import=file://$HOME/bin/cf-wrangler-net.mjs"
 
 PACK_CHANNEL="${ASKBIBLE_PACK_CHANNEL:-stable}"
-echo "2/4 同步上传 R2 静默热更包 (askbible-media/v3/app-pack/ · channel=${PACK_CHANNEL}) …"
-NODE_OPTIONS="$CF_PATCH_FLAG --no-network-family-autoselection $BASE_NODE_OPTS" node tools/upload-app-pack-r2.mjs --channel "$PACK_CHANNEL"
+echo "2/4 同步上传 R2 静默热更包 (askbible-media/v4/app-pack/ · channel=${PACK_CHANNEL} · v3 已冻结) …"
+NODE_OPTIONS="$CF_PATCH_FLAG --no-network-family-autoselection $BASE_NODE_OPTS" node tools/upload-app-pack-r2.mjs --track v4 --channel "$PACK_CHANNEL"
 
 echo "3/4 部署边缘薄 SEO 与纯静态托管 Worker (askbible-web -> askbible.me) …"
 DEPLOYED=0

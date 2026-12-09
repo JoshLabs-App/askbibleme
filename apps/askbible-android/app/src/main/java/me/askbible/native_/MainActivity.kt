@@ -158,6 +158,7 @@ class MainActivity : ComponentActivity() {
         // 全量在线译本目录先读盘：记住的远端译本要在 TranslationPrefs 解析之前就认得
         me.askbible.native_.data.RemoteTranslations.attach(cacheDir)
         VerseDeepLinkBus.deliver(intent?.dataString)
+        runCatching { AppPackStore.promotePendingOnBoot(this) }
         AppPackStore.startPeriodicPolling(this)
         // 记下「首次运行」时间，好评邀请要用（装机满 3 天才问）
         RatePrompt.noteLaunch(this)
@@ -231,13 +232,13 @@ private fun RootScreen() {
         val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
         val listener: (String) -> Unit = { _ ->
             mainHandler.post {
-                runCatching { AppPackStore.commitPendingSwap(context) }
-                pendingBackgroundReload = false
-                reloadToken += 1
+                // 前台使用中绝不立刻切换覆盖当前 WebView；待切后台 ON_STOP 或下次冷启动时安全切换
+                pendingBackgroundReload = true
             }
         }
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP && pendingBackgroundReload) {
+                runCatching { AppPackStore.commitPendingSwap(context) }
                 pendingBackgroundReload = false
                 reloadToken += 1
             }

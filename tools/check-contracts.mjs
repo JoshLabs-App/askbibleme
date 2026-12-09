@@ -66,6 +66,8 @@ const BRIDGE_GROUPS = [
       { id: "pack.downloadTranslation", kind: "symbol" },
       { id: "pack.readyToSwap", kind: "symbol" },
       { id: "pack.commitSwap", kind: "symbol" },
+      { id: "pack.bootHealthy", kind: "symbol" },
+      { id: "pack.setChannel", kind: "symbol" },
     ],
   },
   {
@@ -82,7 +84,7 @@ const BRIDGE_GROUPS = [
   },
 ];
 
-const PACK_MANIFEST_KEYS = ["schemaVersion", "bundleId", "builtAt", "entry", "files"];
+const PACK_MANIFEST_KEYS = ["schemaVersion", "shellProtocolVersion", "bundleId", "builtAt", "entry", "files"];
 
 const TARGETS = [
   {
@@ -267,6 +269,9 @@ function checkHotPackProtocol(files) {
   );
   if (!hasCacheControlNoStore) missing.push("Cache-Control: no-store");
 
+  const hasV4Track = files.some((f) => /v4\/app-pack/.test(f.code));
+  if (!hasV4Track) missing.push("v4/app-pack");
+
   return missing;
 }
 
@@ -355,6 +360,15 @@ function main() {
     failures.push(`[kernel/dist-pack/pack-manifest.json] 缺少字段: ${distManifest.missingKeys.join(", ")}`);
   } else if (distManifest.status === "parse_error") {
     failures.push("[kernel/dist-pack/pack-manifest.json] JSON 解析失败");
+  }
+
+  // 校验 R2 上传脚本是否已开启 v3 冻结保护锁（防止日常发布覆写已上架旧版 iPhone 依赖的 v3 清单）
+  const uploaderPath = path.join(ROOT, "tools", "upload-app-pack-r2.mjs");
+  if (existsSync(uploaderPath)) {
+    const uploaderSrc = readFileSync(uploaderPath, "utf8");
+    if (!uploaderSrc.includes("--unlock-legacy-v3") || !uploaderSrc.includes("v4/app-pack")) {
+      failures.push("[tools/upload-app-pack-r2.mjs] 缺少 v3 冻结锁 (--unlock-legacy-v3) 或未切换默认轨道至 v4/app-pack");
+    }
   }
 
   // 静态风格与图标硬门禁：扫描 kernel/src 下脱离 tokens.css 的野生色值、毛玻璃及系统 Emoji / 裸字符图标

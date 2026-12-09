@@ -35,6 +35,7 @@
     "ship:pack:promote": "node tools/upload-app-pack-r2.mjs --promote-preview",
     "gate": "node scripts/release-gate.mjs",
     "check:reading": "node scripts/check-reading-webkit.mjs",
+    "check:shell": "node scripts/check-reading-webkit.mjs",
     "test:ios:pack": "bash apps/askbible-ios/Tests/run-pack-store-tests.sh",
     "verify:ios:smoke": "bash scripts/verify-ios-smoke.sh",
     "ship:sync": "cd workers/askbible-sync && npx wrangler deploy",

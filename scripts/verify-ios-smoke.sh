@@ -83,8 +83,9 @@ echo "  $LAUNCH_OUT"
 PID="$(echo "$LAUNCH_OUT" | awk -F ': ' '{print $2}' | tr -d '[:space:]')"
 sleep 6
 
-# 验证进程存活
-if ! xcrun simctl spawn "$SIM_UDID" launchctl list | grep -q "$BUNDLE_ID"; then
+# 验证进程存活（避免 pipefail 下 grep -q 提前断管触发 SIGPIPE）
+LAUNCHCTL_LIST="$(xcrun simctl spawn "$SIM_UDID" launchctl list 2>/dev/null || true)"
+if ! printf '%s\n' "$LAUNCHCTL_LIST" | grep -Fq "$BUNDLE_ID"; then
   echo "❌ 应用启动后异常退出（未在模拟器进程列表中找到 $BUNDLE_ID）" >&2
   exit 1
 fi

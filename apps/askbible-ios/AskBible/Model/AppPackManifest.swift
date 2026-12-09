@@ -1,7 +1,10 @@
 import Foundation
 
-/// D-47 `pack-manifest.json`、本地状态 `active.json` 与路径/哈希校验纯模型。
+/// D-47 / D-355 `pack-manifest.json`、本地状态 `active.json` 与路径/哈希/协议代际校验纯模型。
 extension AppPackStore {
+    static let supportedShellProtocolVersion = 1
+    static let packTrackPath = "v4/app-pack"
+
     enum UpdateChannel: String, Codable, Equatable {
         case stable
         case preview
@@ -14,10 +17,31 @@ extension AppPackStore {
 
     struct Manifest: Codable, Equatable {
         let schemaVersion: Int
+        let shellProtocolVersion: Int?
         let bundleId: String
         let builtAt: String
         let entry: String
         let files: [String: FileMeta]
+
+        init(
+            schemaVersion: Int,
+            shellProtocolVersion: Int? = AppPackStore.supportedShellProtocolVersion,
+            bundleId: String,
+            builtAt: String,
+            entry: String,
+            files: [String: FileMeta]
+        ) {
+            self.schemaVersion = schemaVersion
+            self.shellProtocolVersion = shellProtocolVersion
+            self.bundleId = bundleId
+            self.builtAt = builtAt
+            self.entry = entry
+            self.files = files
+        }
+    }
+
+    static func isCompatibleProtocol(_ manifest: Manifest) -> Bool {
+        (manifest.shellProtocolVersion ?? 1) <= supportedShellProtocolVersion
     }
 
     struct ActiveState: Codable, Equatable {

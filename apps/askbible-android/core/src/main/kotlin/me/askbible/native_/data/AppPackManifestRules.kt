@@ -7,6 +7,8 @@ import org.json.JSONObject
  */
 object AppPackManifestRules {
     const val SCHEMA_VERSION = 1
+    const val SUPPORTED_SHELL_PROTOCOL_VERSION = 1
+    const val PACK_TRACK_PATH = "v4/app-pack"
 
     data class ManifestFileEntry(
         val size: Long,
@@ -15,6 +17,7 @@ object AppPackManifestRules {
 
     data class PackManifest(
         val schemaVersion: Int,
+        val shellProtocolVersion: Int = SUPPORTED_SHELL_PROTOCOL_VERSION,
         val bundleId: String,
         val builtAt: String,
         val entry: String,
@@ -25,6 +28,9 @@ object AppPackManifestRules {
         val bundleId: String,
         val installedOnBuiltinId: String,
         val activatedAt: String,
+        val previousBundleId: String? = null,
+        val verified: Boolean = true,
+        val channel: String = "stable",
     )
 
     data class PendingPackRecord(
@@ -52,6 +58,7 @@ object AppPackManifestRules {
     fun parseManifestJson(body: String): PackManifest? = runCatching {
         val root = JSONObject(body)
         val schemaVersion = root.optInt("schemaVersion", SCHEMA_VERSION)
+        val shellProtocolVersion = root.optInt("shellProtocolVersion", 1)
         val bundleId = root.optString("bundleId", "").trim()
         if (bundleId.isEmpty()) return@runCatching null
         val builtAt = root.optString("builtAt", "").trim()
@@ -75,12 +82,16 @@ object AppPackManifestRules {
 
         PackManifest(
             schemaVersion = schemaVersion,
+            shellProtocolVersion = shellProtocolVersion,
             bundleId = bundleId,
             builtAt = builtAt,
             entry = entry,
             files = files,
         )
     }.getOrNull()
+
+    fun isCompatibleProtocol(manifest: PackManifest): Boolean =
+        manifest.shellProtocolVersion in 1..SUPPORTED_SHELL_PROTOCOL_VERSION
 
     fun serializeManifestJson(manifest: PackManifest): String {
         val filesObj = JSONObject()
@@ -94,6 +105,7 @@ object AppPackManifestRules {
         }
         return JSONObject()
             .put("schemaVersion", manifest.schemaVersion)
+            .put("shellProtocolVersion", manifest.shellProtocolVersion)
             .put("bundleId", manifest.bundleId)
             .put("builtAt", manifest.builtAt)
             .put("entry", manifest.entry)
@@ -107,10 +119,16 @@ object AppPackManifestRules {
         val builtinId = root.optString("installedOnBuiltinId", "").trim()
         val activatedAt = root.optString("activatedAt", "").trim()
         if (bundleId.isEmpty() || builtinId.isEmpty()) return@runCatching null
+        val prevId = root.optString("previousBundleId", "").trim().ifEmpty { null }
+        val verified = if (root.has("verified")) root.optBoolean("verified", true) else true
+        val channel = root.optString("channel", "stable").trim().ifEmpty { "stable" }
         ActivePackRecord(
             bundleId = bundleId,
             installedOnBuiltinId = builtinId,
             activatedAt = activatedAt,
+            previousBundleId = prevId,
+            verified = verified,
+            channel = channel,
         )
     }.getOrNull()
 
@@ -119,6 +137,13 @@ object AppPackManifestRules {
             .put("bundleId", record.bundleId)
             .put("installedOnBuiltinId", record.installedOnBuiltinId)
             .put("activatedAt", record.activatedAt)
+            .put("verified", record.verified)
+            .put("channel", record.channel)
+            .apply {
+                if (!record.previousBundleId.isNullOrBlank()) {
+                    put("previousBundleId", record.previousBundleId)
+                }
+            }
             .toString()
 
     fun parsePendingJson(body: String): PendingPackRecord? = runCatching {
@@ -164,17 +189,19 @@ object AppPackManifestRules {
         return IncrementalPlan(reusablePaths = reusable, downloadPaths = download)
     }
 
-    fun candidateManifestUrls(mediaBase: String, siteBase: String): List<String> =
-        listOf(
-            mediaBase.trimEnd('/') + "/v3/app-pack/pack-manifest.json",
-            siteBase.trimEnd('/') + "/v3/app-pack/pack-manifest.json",
+    fun candidateManifestUrls(mediaBase: String, siteBase: String, channel: String = "stable"): List<String> {
+        val manifestFile = if (channel == "preview") "pack-manifest-preview.json" else "pack-manifest.json"
+        return listOf(
+            mediaBase.trimEnd('/') + "/$PACK_TRACK_PATH/$manifestFile",
+            siteBase.trimEnd('/') + "/$PACK_TRACK_PATH/$manifestFile",
         ).distinct()
+    }
 
     fun candidateAssetUrls(relativePath: String, mediaBase: String, siteBase: String): List<String> {
         val clean = normalizeRelativePath(relativePath) ?: return emptyList()
         return listOf(
-            mediaBase.trimEnd('/') + "/v3/app-pack/$clean",
-            siteBase.trimEnd('/') + "/v3/app-pack/$clean",
+            mediaBase.trimEnd('/') + "/$PACK_TRACK_PATH/$clean",
+            siteBase.trimEnd('/') + "/$PACK_TRACK_PATH/$clean",
         ).distinct()
     }
 }

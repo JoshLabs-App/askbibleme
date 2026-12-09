@@ -229,6 +229,7 @@ function isStaticAssetFile(pathname) {
     pathname === "/opfs-sqlite-worker.js" ||
     pathname === "/manifest.webmanifest" ||
     pathname.startsWith("/assets/") ||
+    pathname.startsWith("/v4/app-pack/") ||
     pathname.startsWith("/v3/app-pack/") ||
     pathname.startsWith("/v2/") ||
     pathname.startsWith("/vendor/")
@@ -546,6 +547,8 @@ export default {
     if (isStaticAssetFile(pathname)) {
       if (
         pathname === "/pack-manifest.json" ||
+        pathname === "/v4/app-pack/pack-manifest.json" ||
+        pathname === "/v4/app-pack/pack-manifest-preview.json" ||
         pathname === "/v3/app-pack/pack-manifest.json" ||
         pathname === "/v2/catalog.json" ||
         pathname === "/sw.js" ||
@@ -600,7 +603,7 @@ export default {
       const assetRes = await env.ASSETS.fetch(request);
       if (!assetRes.ok) return assetRes;
 
-      if (pathname.startsWith("/v3/app-pack/") && pathname.endsWith(".html")) {
+      if ((pathname.startsWith("/v4/app-pack/") || pathname.startsWith("/v3/app-pack/")) && pathname.endsWith(".html")) {
         const headers = new Headers(assetRes.headers);
         headers.set("Content-Type", "application/octet-stream");
         headers.set("Cache-Control", "public, max-age=0, must-revalidate");
@@ -609,7 +612,11 @@ export default {
           headers,
         });
       }
-      if (pathname.startsWith("/assets/") || pathname.startsWith("/v3/app-pack/assets/")) {
+      if (
+        pathname.startsWith("/assets/") ||
+        pathname.startsWith("/v4/app-pack/assets/") ||
+        pathname.startsWith("/v3/app-pack/assets/")
+      ) {
         return withCacheControl(assetRes, "public, max-age=31536000, immutable");
       }
       if (pathname === "/manifest.webmanifest") {

@@ -3,7 +3,7 @@
  * 组装 Cloudflare Workers Static Assets 发布目录（dist-edge-assets/）：
  * 1. 复制 public/ 下静态经文、串珠、时间戳、伴读分片、SQLite WASM Worker、v2 catalog 等纯静态资源
  *    （跳过由 R2 承载的大体积媒体 uploads，遵守 verify-media 规则）；
- * 2. 将 kernel/dist-pack/ 覆盖写入根目录 `/` 并同步镜像至 `/v3/app-pack/`（供 Web 与移动端 AppPackStore 共用）；
+ * 2. 将 kernel/dist-pack/ 覆盖写入根目录 `/` 并同步镜像至 `/v4/app-pack/`（供 Web 与新版双端 AppPackStore 共用；永久冻结不覆写 `/v3/app-pack/`）；
  * 3. 写入与当前构建 SHA / bundleId 一致的 `/app-build.json`。
  */
 import fs from "node:fs";
@@ -64,7 +64,7 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
 
 const publicCount = copyTreeFiltered(PUBLIC_DIR, OUT_DIR, SKIP_PUBLIC_SUBPATHS);
 const kernelRootCount = copyTreeFiltered(KERNEL_DIST, OUT_DIR, null);
-const kernelV3Count = copyTreeFiltered(KERNEL_DIST, path.join(OUT_DIR, "v3", "app-pack"), null);
+const kernelV4Count = copyTreeFiltered(KERNEL_DIST, path.join(OUT_DIR, "v4", "app-pack"), null);
 
 const manifest = JSON.parse(fs.readFileSync(path.join(KERNEL_DIST, "pack-manifest.json"), "utf8"));
 const buildId = process.env.NEXT_PUBLIC_APP_BUILD_ID || manifest.bundleId;
@@ -93,5 +93,5 @@ fs.writeFileSync(
 );
 
 console.log(
-  `✅ dist-edge-assets 组装完成 (public=${publicCount}, kernelRoot=${kernelRootCount}, v3AppPack=${kernelV3Count}, id=${buildId}, bundleId=${manifest.bundleId})`,
+  `✅ dist-edge-assets 组装完成 (public=${publicCount}, kernelRoot=${kernelRootCount}, v4AppPack=${kernelV4Count}, id=${buildId}, bundleId=${manifest.bundleId})`,
 );

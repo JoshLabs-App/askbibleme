@@ -4,7 +4,7 @@ import Foundation
 /// D-47 文件级 `pack-manifest.json` 增量热更存储。
 ///
 /// 契约：
-/// - 远端清单：`v3/app-pack/pack-manifest.json`（`schemaVersion`, `bundleId`, `builtAt`, `entry`, `files`）；
+/// - 远端清单：`v4/app-pack/pack-manifest.json`（`schemaVersion`, `shellProtocolVersion`, `bundleId`, `builtAt`, `entry`, `files`）；
 /// - 本机状态：`active.json`（`bundleId`, `installedOnBuiltinId`, `activatedAt`）；
 /// - 重装新版原生壳时（`installedOnBuiltinId != currentBuiltinId`）自动淘汰旧沙盒包改用新版内置包；
 /// - 0 流量本地复用：对 `active/`、`staging/` 与内置 `app-pack/` 中 `size + sha256` 一致的文件直接复用，仅下载变更文件；
@@ -422,6 +422,8 @@ final class AppPackStore: @unchecked Sendable {
             "channel": s.channel,
             "verified": s.isCurrentBundleVerified,
             "quarantinedCount": s.quarantinedBundleIds.count,
+            "shellProtocolVersion": Self.supportedShellProtocolVersion,
+            "packTrack": "v4",
         ]
         if let v = s.activeBundleId {
             out["bundleId"] = v
@@ -507,6 +509,11 @@ final class AppPackStore: @unchecked Sendable {
 
         lock.lock()
         let activeId = activeState?.bundleId ?? builtinManifest?.bundleId
+        if !Self.isCompatibleProtocol(manifest) {
+            lastError = "incompatible_protocol:\(manifest.shellProtocolVersion ?? 0)"
+            lock.unlock()
+            return .upToDate(activeId)
+        }
         let quarantined = quarantinedBundleIdsLocked(builtinId: currentBuiltinIdLocked())
         if quarantined.contains(manifest.bundleId) {
             lastError = "quarantined:\(manifest.bundleId)"
@@ -667,6 +674,6 @@ final class AppPackStore: @unchecked Sendable {
 
     private func candidateBaseURLs() -> [URL] {
         if let manifestBaseURLsOverride, !manifestBaseURLsOverride.isEmpty { return manifestBaseURLsOverride }
-        return [Endpoints.mediaBase + "/v3/app-pack/", Endpoints.siteBase + "/v3/app-pack/"].compactMap(URL.init(string:))
+        return [Endpoints.mediaBase + "/\(Self.packTrackPath)/", Endpoints.siteBase + "/\(Self.packTrackPath)/"].compactMap(URL.init(string:))
     }
 }

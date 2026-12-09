@@ -25,27 +25,27 @@
 
 ## 2. >800 行源码文件精确行号目录（严禁整读，按 `L<N>` 直达）
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1465 行）
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1466 行）
 - `L142` — `object VerseDeepLinkBus`
 - `L144` — `fun deliver`
 - `L152` — `class MainActivity`
 - `L153` — `fun onCreate`
-- `L176` — `fun onStart`
-- `L185` — `fun onNewIntent`
-- `L192` — `fun hostActivity`
-- `L213` — `fun RootScreen`
-- `L449` — `fun loadChapterAudioNow`
-- `L487` — `fun openPlanChapter`
-- `L497` — `fun listenPlanChapter`
-- `L816` — `fun markPlanListened`
-- `L822` — `fun planPlay`
-- `L833` — `fun planRead`
-- `L844` — `fun planTogglePlay`
-- `L849` — `fun planNext`
-- `L852` — `fun planPrev`
-- `L1462` — `fun copyText`
+- `L177` — `fun onStart`
+- `L186` — `fun onNewIntent`
+- `L193` — `fun hostActivity`
+- `L214` — `fun RootScreen`
+- `L450` — `fun loadChapterAudioNow`
+- `L488` — `fun openPlanChapter`
+- `L498` — `fun listenPlanChapter`
+- `L817` — `fun markPlanListened`
+- `L823` — `fun planPlay`
+- `L834` — `fun planRead`
+- `L845` — `fun planTogglePlay`
+- `L850` — `fun planNext`
+- `L853` — `fun planPrev`
+- `L1463` — `fun copyText`
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1402 行）
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1409 行）
 - `L78` — `class NativeMediaBridge`
 - `L202` — `fun configureWebView`
 - `L323` — `fun loadInlinePack`
@@ -60,16 +60,16 @@
 - `L435` — `fun emitBackPressed`
 - `L439` — `fun emitPackReadyToSwap`
 - `L446` — `fun callBridge`
-- `L680` — `fun resolveBridgeOk`
-- `L691` — `fun resolveBridgeErr`
-- `L704` — `fun postMessage`
-- `L744` — `fun markBootHealthy`
-- `L752` — `fun handleAudioIntent`
-- `L826` — `fun buildAudioStateJson`
-- `L875` — `fun triggerHaptic`
-- `L908` — `fun readSessionJson`
-- `L931` — `fun userToJson`
-- `L940` — `fun shareImageOrText`
+- `L686` — `fun resolveBridgeOk`
+- `L697` — `fun resolveBridgeErr`
+- `L710` — `fun postMessage`
+- `L750` — `fun markBootHealthy`
+- `L759` — `fun handleAudioIntent`
+- `L833` — `fun buildAudioStateJson`
+- `L882` — `fun triggerHaptic`
+- `L915` — `fun readSessionJson`
+- `L938` — `fun userToJson`
+- `L947` — `fun shareImageOrText`
 
 ### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1119 行）
 - `L4` — `struct AskBibleApp`
@@ -121,6 +121,32 @@
 - `L782` — `func formatClock`
 - `L790` — `struct DevotionalDock`
 - `L798` — `func neighbor`
+
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/data/AppPackStore.kt`（共 838 行）
+- `L28` — `object AppPackStore`
+- `L74` — `fun rootDir`
+- `L75` — `fun activeJsonFile`
+- `L76` — `fun bundlesDir`
+- `L77` — `fun stagingDir`
+- `L78` — `fun pendingJsonFile`
+- `L80` — `fun addReadyToSwapListener`
+- `L86` — `fun removeReadyToSwapListener`
+- `L90` — `fun notifyReadyToSwap`
+- `L101` — `fun currentBuiltinId`
+- `L115` — `fun ensureBuiltinFreshness`
+- `L137` — `fun isBadBundleId`
+- `L145` — `fun markBadBundleId`
+- `L159` — `fun getChannel`
+- `L165` — `fun setChannel`
+- `L172` — `fun needsBootHealthCheck`
+- `L177` — `fun markCurrentBundleHealthy`
+- `L202` — `fun promotePendingOnBoot`
+- `L208` — `fun loadBuiltinManifest`
+- `L215` — `fun activeSnapshot`
+- `L265` — `fun hasAvailablePack`
+- `L276` — `fun openFile`
+- `L298` — `fun pendingBundleId`
+- `L309` — `fun startPeriodicPolling`
 
 ---
 
@@ -274,14 +300,14 @@
 | :--- | :--- | :--- |
 | `tools/askbible-mcp-stdio.mjs` | 104 | AskBible.me · Local Stdio MCP Server（供 Claude Desktop / Cursor / Codex / |
 | `tools/book-catalog-parity.mjs` | 102 | 圣经目录三端对拍：书卷号 / id / 中文名 / 章数。 |
-| `tools/build-app-pack.mjs` | 441 | D-47 同源纯静态内核热更包清单生成器与校验门禁（pack-manifest.json） |
+| `tools/build-app-pack.mjs` | 445 | D-47 同源纯静态内核热更包清单生成器与校验门禁（pack-manifest.json） |
 | `tools/build-edge-assets.mjs` | 97 | 组装 Cloudflare Workers Static Assets 发布目录（dist-edge-assets/）： |
 | `tools/build-verse-timings-db.mjs` | 78 | 从真源 `public/verse-timings/`（cuv-v20 / cuv-simp 根级 / web-en）直接生成原生侧 SQLit |
 | `tools/build-web-pack.mjs` | 766 | D-44 同源离线 UI 胶囊生成器（web-pack.json） |
 | `tools/carry-previous-edge-assets.mjs` | 82 | O-44：发布时把线上「上一版」的 assets/ 一并带进 dist-edge-assets/assets/。 |
 | `tools/chapter-audio-check.mjs` | 112 | 整章朗读音源自检。 |
 | `tools/check-app-size.mjs` | 134 | App 安装包与随包资源体积硬门禁（tools/check-app-size.mjs） |
-| `tools/check-contracts.mjs` | 426 | D-47 三端 NativeBridge 双向契约与热更协议静态门禁（tools/check-contracts.mjs） |
+| `tools/check-contracts.mjs` | 440 | D-47 三端 NativeBridge 双向契约与热更协议静态门禁（tools/check-contracts.mjs） |
 | `tools/check-page-titles.mjs` | 54 | 页面标题门禁（D-270）：<h1> 只准挂 .ab-page-title / .ab-doc-title 或既有语义类， |
 | `tools/endpoints-live-check.mjs` | 58 | 防封换线的联网自检（docs/anti-block-endpoints.md）。要联网，所以不进 check:native。 |
 | `tools/endpoints-sync.mjs` | 91 | 防封换线的候选域表（docs/anti-block-endpoints.md、DECISIONS D-20）。 |
@@ -308,5 +334,5 @@
 | `tools/rebuild-post-reading-editions.mjs` | 304 | 重构 AskBible 读后两版（陪你探索 + 查找资料）全库 4,756 篇数据： |
 | `tools/scripture-data-check.mjs` | 60 | 原生数据层自检：四个内置译本 + xref 库能否打开、内容是否确实不同、章数是否正确。 |
 | `tools/subset-native-icon-fonts.mjs` | 193 | 无损子集化双端原生图标字体（MaterialIcons.ttf / MaterialCommunityIcons.ttf）： |
-| `tools/upload-app-pack-r2.mjs` | 184 | 将 kernel/dist-pack/ 极速增量原子上传至 Cloudflare R2 (askbible-media/v3/app-pack/ |
+| `tools/upload-app-pack-r2.mjs` | 215 | 将 kernel/dist-pack/ 极速增量原子上传至 Cloudflare R2 (askbible-media/v4/app-pack/ |
 | `tools/verse-timing-check.mjs` | 105 | 跟读时间轴自检：SQLite 查询 + 由播放位置定位当前节的算法。 |

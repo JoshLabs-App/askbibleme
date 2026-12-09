@@ -360,13 +360,13 @@ class NativeMediaBridge(
     private fun beginWatchdogIfHotPack() {
         cancelWatchdog()
         bootHealthyReceived = false
-        val isHotAppPack = AppPackStore.activeSnapshot(appContext)?.isHotPack == true
+        val isHotAppPack = AppPackStore.needsBootHealthCheck(appContext)
         val isHotWebPack = PackStore.loadWebPackFiles(appContext)?.isHotPack == true
         if (!isHotAppPack && !isHotWebPack) return
 
         val task = Runnable {
             if (bootHealthyReceived) return@Runnable
-            Log.w(TAG_PACK, "Watchdog timeout on hot pack; rolling back to builtin")
+            Log.w(TAG_PACK, "Watchdog timeout on hot pack; rolling back")
             if (isHotAppPack) AppPackStore.rollbackHotAppPack(appContext)
             if (isHotWebPack) PackStore.rollbackHotWebPack(appContext)
             val wv = observedWebView?.get() ?: return@Runnable
@@ -510,6 +510,12 @@ class NativeMediaBridge(
             "shell.bootHealthy", "pack.bootHealthy" -> mainHandler.post {
                 markBootHealthy()
                 resolveBridgeOk(callId, JSONObject().put("ok", true))
+            }
+            "pack.setChannel" -> bridgeScope.launch {
+                val raw = params.optString("channel", "stable")
+                AppPackStore.setChannel(appContext, raw)
+                val status = PackStore.appPackStatusJson(appContext).put("ok", true)
+                resolveBridgeOk(callId, status)
             }
             "pack.status" -> bridgeScope.launch {
                 val status = PackStore.appPackStatusJson(appContext)
@@ -743,6 +749,7 @@ class NativeMediaBridge(
 
     private fun markBootHealthy() {
         bootHealthyReceived = true
+        AppPackStore.markCurrentBundleHealthy(appContext)
         cancelWatchdog()
         onBootHealthy?.invoke()
     }

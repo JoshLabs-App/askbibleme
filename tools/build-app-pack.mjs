@@ -220,6 +220,7 @@ function buildManifest(filesMap, customBundleId) {
 
   return {
     schemaVersion: 1,
+    shellProtocolVersion: 1,
     bundleId: customBundleId || `${utcDate}-${contentHash.slice(0, 7)}`,
     builtAt,
     entry: ENTRY_FILE,
@@ -265,6 +266,9 @@ function runCheck(targetDir, filesMap) {
   const errors = [];
   if (manifest?.schemaVersion !== 1) {
     errors.push(`schemaVersion 必须为 1，当前为 ${JSON.stringify(manifest?.schemaVersion)}`);
+  }
+  if (!Number.isInteger(manifest?.shellProtocolVersion) || manifest.shellProtocolVersion < 1) {
+    errors.push(`shellProtocolVersion 必须为 >= 1 的整数，当前为 ${JSON.stringify(manifest?.shellProtocolVersion)}`);
   }
   if (typeof manifest?.bundleId !== "string" || manifest.bundleId.trim().length === 0) {
     errors.push("bundleId 必须为非空字符串");

@@ -7,6 +7,7 @@
 
 ## 当前状态 / 下一步（2026-12-07）
 
+- **2026-12-09 D-355「终极不死壳」双轨物理隔离（冻结 v3 / 新壳 v4）与全壳固定门禁**：永久冻结 `v3/app-pack/`（保护已上架旧 iPhone 不再因日常发版白屏）；双端新壳迁至 `v4/app-pack/` 并新增 `shellProtocolVersion: 1` 协议代际锁；同步修复安卓 `AppPackStore.kt` / `MainActivity.kt` 运行中删旧分包隐患并补齐 `previousBundleId` 兜底、看门狗 `verified` 自动回滚与 `pack.setChannel`；升级 `check-reading-webkit.mjs`（`npm run check:shell`）覆盖地图 iframe、15 个壳内路由、原生只读数据 CORS 及 `v4/v3` 隔离校验。
 - **2026-12-09 D-354 苹果端阅读防回归五层刚性约束**：`release-gate.mjs` 新增 WebKit 原生壳 3 视口（iPhone/iPad）黄金阅读+防遮挡门禁；iOS `AppPackStore` / `AppPackWebView` 新增 `pack.bootHealthy` 6s 看门狗自动回滚与坏包隔离；补齐 `AppPackStoreTests`（`npm run test:ios:pack`）、模拟器烟雾（`npm run verify:ios:smoke`）及 R2 `preview`/`stable` 两阶段灰度通道（`npm run ship:pack:preview` / `ship:pack:promote`）。
 - **2026-12-08 iPad 首页「境况」面板改手机尺寸浮动卡（D-353）**：`HomeView.swift` 已改、编译通过，未在 iPad 实机点验（本机无 iPad 模拟器），随下一版 iOS 发布。
 - **2026-12-08 查重旧账还掉大半（D-331）**：基线 114 对 / 2555 行 → 71 对 / 1007 行，`scripts/dupes-baseline.json` 已收紧。新共用件清单见 D-331；**新代码先搜这些共用件再写**。安卓 Kotlin 改动（播放键 / SHA-256 / 底部卡片）已编译通过，随下一版 APK 生效。剩下的重复（import 清单、地图、Worker、Swift）留在基线，碰到那个文件时顺手合并。
@@ -76,7 +77,7 @@
 - **云端单栈（Cloudflare Workers + D1 + R2）**：
   - **正式站边缘 Worker**：`workers/askbible-edge`（部署名 `askbible-web`，绑定 `askbible.me`），统一注入 `<title>` / `og:*` / JSON-LD，提供 Remote MCP 与 `/api/sync/*` Service Binding。
   - **认证与同步 Worker**：`workers/askbible-sync`（`sync.askbible.me`，D1 单点合并）。
-  - **媒体与热更包 R2**：`askbible-media`（`media.askbible.me` + 永久保留旧 `pub-f30fb48025d841f09c37bb9b52df5354.r2.dev`，托管音视频、SQLite 译本与 `v3/app-pack/`）。
+  - **媒体与热更包 R2**：`askbible-media`（`media.askbible.me` + 永久保留旧 `pub-f30fb48025d841f09c37bb9b52df5354.r2.dev`，托管音视频、SQLite 译本与 `v4/app-pack/`；`v3/app-pack/` 已永久冻结）。
 
 ---
 
@@ -103,15 +104,16 @@
 ```bash
 npm run dev                  # 启动 kernel/ Vite 本地开发预览 (http://localhost:4173)
 npm run build:kernel         # 构建静态内核、校验 160KB gzip 门禁并同步双端内置 app-pack
-npm run check:contracts      # 校验 Web ↔ iOS ↔ Android 24 项桥接契约 + 零野色 + 零 Emoji 门禁
+npm run check:contracts      # 校验 Web ↔ iOS ↔ Android 26 项桥接契约 + v4/v3 隔离 + 零野色 + 零 Emoji 门禁
 npm run check                # check:colors + check:contracts + kernel/root tsc + vitest + test:edge
-npm run test:ios:pack        # 运行 iOS AppPackStore 热更切包/看门狗回滚/通道 XCTest 单测
+npm run check:shell -- --base http://127.0.0.1:4173  # WebKit 原生壳全页面（含地图/子页/数据契约）检查
+npm run test:ios:pack        # 运行 iOS AppPackStore 热更切包/看门狗回滚/协议锁 XCTest 单测
 npm run verify:ios:smoke     # iOS 模拟器自动编译装包、存活校验、日志告警与截屏烟雾
-npm run ship:pack:preview    # 先发 R2 preview 清单真机自验，确认后跑 npm run ship:pack:promote 秒切全量
+npm run ship:pack:preview    # 先发 R2 v4 preview 清单真机自验，确认后跑 npm run ship:pack:promote 秒切全量
 npm run check:native         # endpoints / 藏书票 / 语言序 / 书卷目录 / 经文 / 音频 / 时间戳 / 计划全套对拍
 cd apps/askbible-android && ./gradlew :core:test :app:compileDebugKotlin
 cd apps/askbible-ios && xcodebuild -project AskBible.xcodeproj -scheme AskBible -configuration Debug -destination 'generic/platform=iOS Simulator' build
-npm run ship                 # 日常 90% 发版唯一入口（~12s 直发 askbible-web 并增量推送 R2 v3/app-pack，四端无感生效；未改原生层严禁重发 APK！）
+npm run ship                 # 日常 90% 发版唯一入口（~12s 直发 askbible-web 并增量推送 R2 v4/app-pack，绝不触碰 v3）
 # 坑（2026-12-02）：ship 本身就从 origin/main 临时检出构建，主目录有别人没提交的改动也不会带上线，直接在主目录跑；别在手建 worktree 里软链数据目录再 ship，软链不进包，线上经文数据曾 404 约 2 分钟。
 # 仅当修改 apps/askbible-android/ 原生 Kotlin/Gradle 底座（10%）时，才额外运行：python3 ~/bin/deploy_android.py（硬卡 <=18MB）
 ```

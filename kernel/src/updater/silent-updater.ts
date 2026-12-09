@@ -11,9 +11,29 @@ import { isNativeShell, platformBridge } from "../bridge/platform-adapter";
 
 const RESTORE_STATE_KEY = "askbible:restore-state:v1";
 const LAST_SWAP_TARGET_KEY = "askbible:last-swap-target:v1";
+const CHUNK_RELOAD_KEY = "askbible-chunk-reload";
 const SWAP_DEDUP_WINDOW_MS = 30 * 60 * 1000;
 const DESKTOP_IDLE_SWAP_MS = 5 * 60 * 1000;
 const POLL_INTERVAL_MS = 30 * 60 * 1000;
+
+export function tryAutoChunkReload(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const now = Date.now();
+    const raw = window.sessionStorage.getItem(CHUNK_RELOAD_KEY) || "[]";
+    const parsed = JSON.parse(raw);
+    const log = (Array.isArray(parsed) ? parsed : []).filter(
+      (t): t is number => typeof t === "number" && now - t < 60_000,
+    );
+    if (log.length >= 2) return false;
+    log.push(now);
+    window.sessionStorage.setItem(CHUNK_RELOAD_KEY, JSON.stringify(log));
+    window.location.reload();
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export interface RestorableViewState {
   route: string;
@@ -237,11 +257,8 @@ export async function manualCheckForUpdate(forceImmediateReload = false): Promis
       readyToSwap: hasNew,
     };
     if (hasNew) {
-      // 立即在后台将新包原子写入 active.json，严禁在用户阅读中途强刷页面；
-      // 仅当用户在设置抽屉手动点击「检查更新」(forceImmediateReload) 或切入后台/下次打开时无感切换
-      await platformBridge
-        .call("pack.commitSwap", res.pendingBundleId ? { bundleId: res.pendingBundleId } : undefined)
-        .catch(() => {});
+      // 严禁在当前页面运行期间提前 commitSwap 覆盖活跃沙盒目录（会导致未加载的懒分包 404 白屏）；
+      // 仅在切入后台/失焦闲置时经由 executeSilentSwap() 原子切换并同步重载，或下次冷启动时激活。
       if (forceImmediateReload || (document.hidden && canSwapSafely())) {
         notifyListeners();
         void executeSilentSwap(forceImmediateReload);
@@ -287,8 +304,6 @@ export function startSilentUpdater(): () => void {
       readyToSwap: true,
     };
     notifyListeners();
-    // 立即落盘激活，下次打开或退到后台时 0ms 无感切换，当前屏幕绝不闪烁重载
-    void platformBridge.call("pack.commitSwap", { bundleId }).catch(() => {});
     if (document.hidden && canSwapSafely()) {
       void executeSilentSwap();
     } else if (!document.hasFocus()) {

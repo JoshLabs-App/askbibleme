@@ -221,6 +221,13 @@ export function KernelNavigationProvider({
       emitSnapshot({ pathname: nextPath, search: nextSearch });
     });
 
+    if (isNativeShell()) {
+      const latest = readBrowserLocation();
+      if (latest.pathname !== currentSnapshot.pathname || latest.search !== currentSnapshot.search) {
+        emitSnapshot(latest);
+      }
+    }
+
     const offBack = platformBridge.on("shell.backPressed", () => {
       if (window.history.length > 1) {
         window.history.back();
@@ -266,6 +273,12 @@ export function useKernelLocationSnapshot(): LocationSnapshot {
       const nextSearch = u.search || "";
       emitSnapshot({ pathname: nextPath, search: nextSearch });
     });
+    if (isNativeShell()) {
+      const latest = readBrowserLocation();
+      if (latest.pathname !== currentSnapshot.pathname || latest.search !== currentSnapshot.search) {
+        emitSnapshot(latest);
+      }
+    }
     return () => {
       externalListeners.delete(listener);
       window.removeEventListener("popstate", onPop);

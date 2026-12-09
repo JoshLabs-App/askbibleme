@@ -7,17 +7,25 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <meta name="theme-color" content="#ECD9B9" />
-    <title>AskBible.me — 安静进入圣经</title>
+    <meta name="apple-mobile-web-app-title" content="圣经" />
+    <title>寻到 · AskBible.me — 安静地，回到经文</title>
     <meta
       name="description"
-      content="AskBible.me 是一个让人重新进入圣经的安静入口。"
+      content="寻到（AskBible.me）是一个让人重新进入圣经的安静入口。"
     />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" href="/icons/icon-192.png" />
     <script>
       (function () {
-        /* D-289 全端锁浅色：不再按系统或本地记录加 html.dark */
-        document.documentElement.classList.remove("dark");
+        var dark = false;
+        try {
+          var mode = localStorage.getItem("askbible-theme-mode");
+          dark = mode === "dark" || (mode !== "light" && !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches));
+        } catch (e) {}
+        document.documentElement.classList.toggle("dark", dark);
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+        var tc = document.querySelector('meta[name="theme-color"]');
+        if (tc) tc.setAttribute("content", dark ? "#1C1410" : "#ECD9B9");
       })();
       /* O-44：发版传播的那一分钟，新旧 index.html 与 /assets/ 分包可能对不上（404 → 白屏）。
          只在网页（http/https）上：/assets/ 脚本或样式、懒加载分包失败时延迟刷新，60 秒内最多 2 次。 */
@@ -60,11 +68,11 @@
         });
       })();
     </script>
-    <script type="module" crossorigin src="/assets/index-CSZNM3j6.js"></script>
+    <script type="module" crossorigin src="/assets/index-KU8b76Uj.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/vendor-react-CCnUEGxr.js">
-    <link rel="modulepreload" crossorigin href="/assets/shell-i18n-awEZ2npr.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-CyDI0rj5.css">
-  <script>(function(){try{if("AskBibleBridge" in window)return;var t=[["^/read",["assets/ShellReadRoutes-RAPEsB20.js","assets/ShellReadRoutes-SYgR05lM.css","assets/read-chapter-surfaces-RglDIxXO.css","assets/next-link-C-bNnEAp.js","assets/ShellMaterialCommunityIcon-DHKgfERg.js","assets/music-auto-hide-chrome-XdaMeI-E.js","assets/onboarding-devotion-prefs-CnIx-Qa4.js","assets/kandao-index-BBfVSz7r.js","assets/ContentCorrectionEntry-B9InqeOz.js","assets/parchment-control-surface-uGd9f2Qu.js","assets/resolve-chapter-page-scripture-play-target-CIx03y6o.js","assets/UnifiedNotesSection-Ct8NicxG.js","assets/static-scripture-verses-pF9dQvZM.js","assets/cuv-chapter-verse-timings-DOl_8e1z.js","assets/read-chapter-client-x6fD3jd4.js","assets/ScriptureChrome-D87BsT5l.js","assets/ScriptureChrome-CxfsXfqT.css","assets/triple-loop-plan-sync-dnLoHVCh.js"]],["^/explore/figures(/|$)",["assets/ShellExploreRoutes-DAeOskIO.js","assets/ShellExploreRoutes-DO2Pyvke.css","assets/read-chapter-surfaces-RglDIxXO.css","assets/narrow-parchment-Bhcmm_qJ.css","assets/ScriptureChrome-D87BsT5l.js","assets/ScriptureChrome-CxfsXfqT.css","assets/music-auto-hide-chrome-XdaMeI-E.js","assets/ExploreFiguresPageClient-rYIsRhdT.js","assets/next-link-C-bNnEAp.js","assets/ExploreProsePage-FPgmevpq.js","assets/legacy-figure-locale-client-BXEgmWzC.js","assets/explore-content-refresh-web-Cj9k9n9R.js","assets/ExploreFigureDetailClient-CEa6soBK.js","assets/LegacyArticleMarkdown-3JNZRcCH.js","assets/parse-askbible-read-link-Bgy-mgpY.js","assets/vendor-markdown-BGL0hSwh.js"]],["^/explore/?$",["assets/ShellExploreRoutes-DAeOskIO.js","assets/ShellExploreRoutes-DO2Pyvke.css","assets/read-chapter-surfaces-RglDIxXO.css","assets/narrow-parchment-Bhcmm_qJ.css","assets/ScriptureChrome-D87BsT5l.js","assets/ScriptureChrome-CxfsXfqT.css","assets/music-auto-hide-chrome-XdaMeI-E.js","assets/ExploreHomeContent-DoYCrKIf.js","assets/ExploreHomeContent-BkRllZT1.css","assets/next-link-C-bNnEAp.js","assets/XPBar-BB4qDNKg.js","assets/useReadingHabitStats-XRh8FzHF.js","assets/UnifiedNotesSection-Ct8NicxG.js","assets/ShellMaterialCommunityIcon-DHKgfERg.js","assets/read-explore-featured-article-localized-D1b-j9g7.js","assets/explore-featured-article-slugs-Dt8XWH0C.js","assets/explore-content-refresh-web-Cj9k9n9R.js","assets/reading-planner-routes-BmGBZgX_.js"]],["^/(panorama|journey)$",["assets/ShellExploreRoutes-DAeOskIO.js","assets/ShellExploreRoutes-DO2Pyvke.css","assets/read-chapter-surfaces-RglDIxXO.css","assets/narrow-parchment-Bhcmm_qJ.css","assets/ScriptureChrome-D87BsT5l.js","assets/ScriptureChrome-CxfsXfqT.css","assets/music-auto-hide-chrome-XdaMeI-E.js","assets/BiblePanoramaClient-DC8ph-oP.js","assets/next-link-C-bNnEAp.js","assets/kandao-index-BBfVSz7r.js"]],["",["assets/AppShellFrame-AdQOpgI8.js","assets/music-auto-hide-chrome-XdaMeI-E.js","assets/HomePrayerVerseFeedContext-DlAnln5W.js","assets/read-chapter-client-x6fD3jd4.js","assets/static-scripture-verses-pF9dQvZM.js","assets/scenes-page-surface-C2UF_lM7.js","assets/HomeShellFloatingRouteNav-CvHrWhoF.js","assets/next-link-C-bNnEAp.js","assets/resolve-chapter-page-scripture-play-target-CIx03y6o.js","assets/ReadScripturePlaybackDock-BDIKk3jg.js","assets/MediaPlaybackIcons-BoM624DK.js","assets/read-plan-play-route-BxN3tea3.js"]]],p=location.pathname,seen={};for(var i=0;i<t.length;i++){if(!new RegExp(t[i][0]).test(p))continue;for(var j=0;j<t[i][1].length;j++){var f=t[i][1][j];if(seen[f])continue;seen[f]=1;var l=document.createElement("link");if(/\.css$/.test(f)){l.rel="preload";l.as="style"}else{l.rel="modulepreload";l.crossOrigin=""}l.href="/"+f;document.head.appendChild(l)}}}catch(e){}})();</script>
+    <link rel="modulepreload" crossorigin href="/assets/shell-i18n-CV4BYwr4.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-DPeH6H-A.css">
+  <script>(function(){try{if("AskBibleBridge" in window)return;var t=[["^/read",["assets/ShellReadRoutes-CUJeiXSf.js","assets/ShellReadRoutes-Ducd6bcD.css","assets/read-chapter-surfaces-Wr09JL5J.css","assets/next-link-MxvlzX5M.js","assets/ShellMaterialCommunityIcon-BGNml41k.js","assets/bootstrap-shell-C5tCvqJM.js","assets/run-member-reading-sync-web-DOGzkjN-.js","assets/MusicShellPlaybackContext-CD87Jppf.js","assets/askbible-product-name-u9Rk8ppb.js","assets/today-reading-audio-start-1VGC4l8n.js","assets/esv-Ck-rXQSt.js","assets/scripture-book-display-name-BBFVPqn7.js","assets/onboarding-devotion-prefs-CnIx-Qa4.js","assets/kandao-index-6azQxHT2.js","assets/ContentCorrectionEntry-xmD33dQh.js","assets/parchment-control-surface-uGd9f2Qu.js","assets/useReadChapterSpreadLayout-CkIR-zr8.js","assets/UnifiedNotesSection-C7VN_xXQ.js","assets/sf-vector-glyphs-BC7b-iNY.js","assets/static-scripture-verses-pF9dQvZM.js","assets/cuv-chapter-verse-timings-CJDcTq8o.js","assets/read-chapter-client-DNdSlJHH.js","assets/read-plan-play-route-BxN3tea3.js","assets/ScriptureChrome-zOMTEavA.js","assets/ScriptureChrome-CxfsXfqT.css","assets/fullscreen-_LKrKNpt.js","assets/triple-loop-plan-sync-BDZlHAHA.js"]],["^/explore/figures(/|$)",["assets/ShellExploreRoutes-CPlM4wHk.js","assets/ShellExploreRoutes-01JrJfQZ.css","assets/read-chapter-surfaces-Wr09JL5J.css","assets/narrow-parchment-DYbhUr0S.css","assets/ScriptureChrome-zOMTEavA.js","assets/ScriptureChrome-CxfsXfqT.css","assets/bootstrap-shell-C5tCvqJM.js","assets/run-member-reading-sync-web-DOGzkjN-.js","assets/fullscreen-_LKrKNpt.js","assets/lazy-figures-Bq81fj3m.js","assets/lazy-figures-BH1Dtcpf.css","assets/next-link-MxvlzX5M.js","assets/ExploreProsePage-FPgmevpq.js","assets/LegacyArticleMarkdown-BX4yrld1.js","assets/parse-askbible-read-link-Bgy-mgpY.js","assets/vendor-markdown-BGL0hSwh.js","assets/explore-content-refresh-web-Dcz-gf2F.js","assets/scripture-book-display-name-BBFVPqn7.js"]],["^/explore/?$",["assets/ShellExploreRoutes-CPlM4wHk.js","assets/ShellExploreRoutes-01JrJfQZ.css","assets/read-chapter-surfaces-Wr09JL5J.css","assets/narrow-parchment-DYbhUr0S.css","assets/ScriptureChrome-zOMTEavA.js","assets/ScriptureChrome-CxfsXfqT.css","assets/bootstrap-shell-C5tCvqJM.js","assets/run-member-reading-sync-web-DOGzkjN-.js","assets/fullscreen-_LKrKNpt.js","assets/ExploreHomeContent-CS-2SlG4.js","assets/ExploreHomeContent-CSKcs1yo.css","assets/next-link-MxvlzX5M.js","assets/XPBar-R_Yja-p4.js","assets/achievement-copy-CY8-PCSW.js","assets/use-endpoint-base-M5I2_hmP.js","assets/useReadingHabitStats-Cb8ZGAxL.js","assets/UnifiedNotesSection-C7VN_xXQ.js","assets/askbible-product-name-u9Rk8ppb.js","assets/scripture-book-display-name-BBFVPqn7.js","assets/ShellMaterialCommunityIcon-BGNml41k.js","assets/read-explore-featured-article-localized-C-4CIFUH.js","assets/explore-featured-article-slugs-Dt8XWH0C.js","assets/explore-content-refresh-web-Dcz-gf2F.js","assets/reading-planner-routes-BmGBZgX_.js"]],["^/(panorama|journey)$",["assets/ShellExploreRoutes-CPlM4wHk.js","assets/ShellExploreRoutes-01JrJfQZ.css","assets/read-chapter-surfaces-Wr09JL5J.css","assets/narrow-parchment-DYbhUr0S.css","assets/ScriptureChrome-zOMTEavA.js","assets/ScriptureChrome-CxfsXfqT.css","assets/bootstrap-shell-C5tCvqJM.js","assets/run-member-reading-sync-web-DOGzkjN-.js","assets/fullscreen-_LKrKNpt.js","assets/lazy-panorama-CR_o89m4.js","assets/lazy-panorama-Bh1z5dT2.css","assets/next-link-MxvlzX5M.js","assets/MusicShellPlaybackContext-CD87Jppf.js","assets/askbible-product-name-u9Rk8ppb.js","assets/today-reading-audio-start-1VGC4l8n.js","assets/esv-Ck-rXQSt.js","assets/scripture-book-display-name-BBFVPqn7.js","assets/useShellScriptureNowPlaying-BMa4siV0.js","assets/cuv-chapter-verse-timings-CJDcTq8o.js","assets/read-chapter-client-DNdSlJHH.js","assets/static-scripture-verses-pF9dQvZM.js","assets/kandao-index-6azQxHT2.js","assets/measure-app-shell-safe-top-xQ8blDNb.js","assets/useDockCaptionPref-DLEOuX3V.js"]],["^/($|app/?$|tv/?$|login/?$|register/?$)",["assets/SiteRoutes-Bx8zSBnd.js","assets/SiteRoutes-ClDGyO8j.css","assets/narrow-parchment-DYbhUr0S.css","assets/HomePrayerVerseFeedContext-C9dXxExe.js","assets/run-member-reading-sync-web-DOGzkjN-.js","assets/read-chapter-client-DNdSlJHH.js","assets/static-scripture-verses-pF9dQvZM.js","assets/use-endpoint-base-M5I2_hmP.js","assets/ShellMaterialCommunityIcon-BGNml41k.js","assets/bootstrap-shell-C5tCvqJM.js","assets/app-install-urls-BgXLHXH6.js","assets/askbible-product-name-u9Rk8ppb.js","assets/next-link-MxvlzX5M.js","assets/about-page-copy-trlKS66T.js","assets/golden-verse-audio-CiZd28FA.js","assets/today-reading-audio-start-1VGC4l8n.js","assets/esv-Ck-rXQSt.js","assets/cuv-chapter-verse-timings-CJDcTq8o.js","assets/scripture-book-display-name-BBFVPqn7.js","assets/shipped-store-CzkYKY0k.js","assets/ScriptureChrome-zOMTEavA.js","assets/ScriptureChrome-CxfsXfqT.css","assets/fullscreen-_LKrKNpt.js","assets/is-tv-browser-qSG_pWg8.js"]],["^/(?!($|app/?$|tv/?$|login/?$|register/?$))",["assets/AppShellFrame-BHjy-0yD.js","assets/bootstrap-shell-C5tCvqJM.js","assets/run-member-reading-sync-web-DOGzkjN-.js","assets/HomePrayerVerseFeedContext-C9dXxExe.js","assets/read-chapter-client-DNdSlJHH.js","assets/static-scripture-verses-pF9dQvZM.js","assets/MusicShellPlaybackContext-CD87Jppf.js","assets/askbible-product-name-u9Rk8ppb.js","assets/today-reading-audio-start-1VGC4l8n.js","assets/esv-Ck-rXQSt.js","assets/scripture-book-display-name-BBFVPqn7.js","assets/scenes-page-surface-C2UF_lM7.js","assets/measure-app-shell-safe-top-xQ8blDNb.js","assets/root-theme-Dd89UQ4p.js","assets/next-link-MxvlzX5M.js","assets/useReadChapterSpreadLayout-CkIR-zr8.js","assets/scripture-dock-override-D9TQC3fU.js","assets/scripture-dock-override-bLU3tcBf.css","assets/MediaPlaybackIcons-BQ8JO8oR.js","assets/useDockCaptionPref-DLEOuX3V.js","assets/useShellScriptureNowPlaying-BMa4siV0.js","assets/cuv-chapter-verse-timings-CJDcTq8o.js","assets/kandao-index-6azQxHT2.js","assets/read-plan-play-route-BxN3tea3.js","assets/MediaPlaybackCoordinatorProvider-DbVbWbZE.js"]]],p=location.pathname,seen={};for(var i=0;i<t.length;i++){if(!new RegExp(t[i][0]).test(p))continue;for(var j=0;j<t[i][1].length;j++){var f=t[i][1][j];if(seen[f])continue;seen[f]=1;var l=document.createElement("link");if(/\.css$/.test(f)){l.rel="preload";l.as="style"}else{l.rel="modulepreload";l.crossOrigin=""}l.href="/"+f;document.head.appendChild(l)}}}catch(e){}})();</script>
 </head>
   <body>
     <div id="root"></div>
@@ -75,9 +83,32 @@
           if ("AskBibleBridge" in window || location.hostname === "pack.askbible.local") return;
           var p = location.pathname, url = null, opt = undefined;
           var m = /^\/read\/([a-z0-9]{3})\/\d+/i.exec(p);
-          if (m && !localStorage.getItem("selah_read_bible_translation_v1")) {
-            url = "/scripture/cuv-simp/" + m[1].toUpperCase() + ".json"; opt = { cache: "force-cache" };
-          } else if (/^\/explore/.test(p)) url = "/api-static/explore-home.json";
+          if (m) {
+            var lcRaw = "";
+            try { lcRaw = localStorage.getItem("selah-locale-v1") || ""; } catch (e) {}
+            var fam = /zh-TW|zh-Hant/i.test(lcRaw) ? "zh-hant" : /^en/i.test(lcRaw) ? "en" : (!lcRaw && !/^zh/i.test(navigator.language || "zh") ? "en" : "zh-hans");
+            var defTid = fam === "zh-hant" ? "cuv-trad" : fam === "en" ? "web-en" : "cuv-simp";
+            var tid = defTid;
+            try {
+              var trRaw = localStorage.getItem("selah_read_bible_translation_v1");
+              if (trRaw) {
+                var parsedTr = JSON.parse(trRaw);
+                var pt = parsedTr && typeof parsedTr.primaryTranslationId === "string" ? parsedTr.primaryTranslationId : "";
+                var staticFam = {
+                  "cuv-simp": "zh-hans", "cbs-zh": "zh-hans", "otb-zh-hans": "zh-hans", "swcb-zh": "zh-hans",
+                  "cuv-trad": "zh-hant", "otb-zh-hant": "zh-hant",
+                  "web-en": "en", "ust-en": "en", "kjv": "en", "asv": "en", "bbe-en": "en", "dby-en": "en", "gnv-en": "en", "otb-en-gb": "en", "ylt-en": "en"
+                };
+                if (pt && staticFam[pt] === fam) tid = pt;
+                else if (pt === "esv" && fam === "en") tid = "web-en";
+              }
+            } catch (e) {}
+            url = "/scripture/" + tid + "/" + m[1].toUpperCase() + ".json"; opt = { cache: "force-cache" };
+          } else if (/^\/(?:explore\/figures|figures)(?:\/|$)/.test(p)) {
+            url = "/api-static/explore-figures.json";
+          } else if (/^\/explore\/?$/.test(p)) {
+            url = "/api-static/explore-home.json";
+          }
           if (/^\/(panorama|journey)$/.test(p)) {
             // 地图是内嵌的 kd.askbible.me：先建好连接，省掉 iframe 起步时的 DNS/TLS 往返（D-304）
             var pc = document.createElement("link");
@@ -86,12 +117,24 @@
             var pc2 = document.createElement("link");
             pc2.rel = "preconnect"; pc2.href = "https://kd.askbible.me";
             document.head.appendChild(pc2);
-            // 首次来访直接在 HTML 里起地图 iframe，不等外壳代码；KandaoMapStage 挂载后接管这同一个 iframe（D-304）
-            var lc = localStorage.getItem("selah-locale-v1");
-            if (p === "/panorama" && !location.search && !localStorage.getItem("askbible-read-last-v1") && (!lc || /zh-CN/.test(lc))) {
+            // 直接在 HTML 里起地图 iframe（覆盖新老用户与三语），不等外壳代码；KandaoMapStage 挂载后接管这同一个 iframe（D-304）
+            if (p === "/panorama" && !location.search) {
+              var rawLc = localStorage.getItem("selah-locale-v1") || "";
+              var lang = /zh-TW|zh-Hant/i.test(rawLc) ? "zh-TW" : /^en/i.test(rawLc) ? "en" : (!rawLc && !/^zh/i.test(navigator.language || "zh") ? "en" : "zh-CN");
+              var KD_MAP = {EXO:"EXOD",DEU:"DEUT",JOS:"JOSH",JDG:"JUDG",RUT:"RUTH","1SA":"1SAM","2SA":"2SAM","1KI":"1KGS","2KI":"2KGS","1CH":"1CHR","2CH":"2CHR",EZR:"EZRA",EST:"ESTH",PSA:"PS",PRO:"PROV",ECC:"ECCL",SNG:"SONG",EZK:"EZEK",JOL:"JOEL",AMO:"AMOS",OBA:"OBAD",JON:"JONAH",NAM:"NAH",ZEP:"ZEPH",ZEC:"ZECH",MAT:"MATT",MRK:"MARK",LUK:"LUKE",JHN:"JOHN",ACT:"ACTS","1CO":"1COR","2CO":"2COR",PHP:"PHIL","1TH":"1THESS","2TH":"2THESS","1TI":"1TIM","2TI":"2TIM",TIT:"TITUS",PHM:"PHLM","1PE":"1PET","2PE":"2PET","1JN":"1JOHN","2JN":"2JOHN","3JN":"3JOHN",JUD:"JUDE"};
+              var kdBook = "gen", kdCh = 1;
+              try {
+                var last = JSON.parse(localStorage.getItem("askbible-read-last-v1") || "null");
+                if (last && last.bookId) {
+                  var upper = String(last.bookId).trim().toUpperCase();
+                  kdBook = KD_MAP[upper] || upper;
+                  var c = Number(last.chapter);
+                  if (c >= 1) kdCh = Math.floor(c);
+                }
+              } catch (e) {}
               var f = document.createElement("iframe");
               f.id = "ab-kd-early"; f.title = "看到 · 3D 圣经地图"; f.allow = "fullscreen; autoplay";
-              f.src = "https://kd.askbible.me/?book=GEN&ch=1&scene=creation&embed=1&ref=askbible-panorama&lang=zh-CN&hud=0&seamless=1&bottomOffset=68";
+              f.src = "https://kd.askbible.me/?book=" + encodeURIComponent(kdBook) + "&ch=" + kdCh + "&embed=1&ref=askbible-panorama&lang=" + encodeURIComponent(lang) + "&hud=0&seamless=1&tab=read&bottomOffset=68";
               f.setAttribute("style", "position:fixed;inset:0;width:100%;height:100dvh;border:0;z-index:10;background:#1C1410");
               f.onload = function () { f.setAttribute("data-frame-loaded", "1"); };
               // 地图舞台挂上后「看到」会发 kandao:stage-tone：以它为就绪信号，外壳再开始下载 / 执行（D-304）

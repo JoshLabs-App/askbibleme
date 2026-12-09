@@ -71,7 +71,7 @@
 - `L931` — `fun userToJson`
 - `L940` — `fun shareImageOrText`
 
-### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1101 行）
+### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1102 行）
 - `L4` — `struct AskBibleApp`
 - `L17` — `struct RootView`
 - `L71` — `func openSupportMail`

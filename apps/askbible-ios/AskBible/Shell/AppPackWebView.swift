@@ -127,7 +127,7 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
 
         let preloadJS = Self.makeSyncScript(stateJSON: stateJSON, locale: locale.rawValue, isDark: isDark)
         config.userContentController.addUserScript(
-            WKUserScript(source: preloadJS, injectionTime: .atDocumentStart, forMainFrameOnly: false)
+            WKUserScript(source: preloadJS, injectionTime: .atDocumentStart, forMainFrameOnly: true)
         )
 
         let webView = WKWebView(frame: .zero, configuration: config)
@@ -143,6 +143,8 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
             URLQueryItem(name: "dark", value: isDark ? "1" : "0"),
             URLQueryItem(name: "embedded", value: "1"),
         ]
+        coord.currentRoute = initialRoute
+        coord.lastQueryItems = queryItems
         coord.bridge.loadAppPack(in: webView, route: initialRoute, queryItems: queryItems)
         return webView
     }
@@ -154,6 +156,13 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
         coord.onSelectTab = onSelectTab
         coord.onBack = onBack
         coord.onResumeReading = onResumeReading
+        coord.currentRoute = initialRoute
+        coord.lastQueryItems = [
+            URLQueryItem(name: "locale", value: locale.rawValue),
+            URLQueryItem(name: "theme", value: isDark ? "dark" : "light"),
+            URLQueryItem(name: "dark", value: isDark ? "1" : "0"),
+            URLQueryItem(name: "embedded", value: "1"),
+        ]
         webView.underPageBackgroundColor = underPageColor
 
         let stateJSON = encodeStateJSON()
@@ -248,6 +257,10 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
         var lastLocale: AppLocale = .zhCN
         var lastIsDark = false
         var didFinishInitialLoad = false
+        var currentRoute = "/"
+        var lastQueryItems: [URLQueryItem] = []
+        private var crashReloadTimestamps: [TimeInterval] = []
+        private var navRetryScheduled = false
         private var customStoreObserver: NSObjectProtocol?
 
         init(
@@ -334,10 +347,42 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             didFinishInitialLoad = true
+            navRetryScheduled = false
             pushStateToWeb(webView, stateJSON: lastStateJSON, locale: lastLocale.rawValue, isDark: lastIsDark)
             bridge.dispatcher.emitAudioState()
             if let pendingBundleId = appPackStore.status().pendingBundleId, !pendingBundleId.isEmpty {
                 bridge.dispatcher.emit(event: "pack.readyToSwap", payload: ["bundleId": pendingBundleId])
+            }
+        }
+
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+            handleNavigationFailure(webView, error: error)
+        }
+
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+            handleNavigationFailure(webView, error: error)
+        }
+
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            didFinishInitialLoad = false
+            let now = Date().timeIntervalSince1970
+            crashReloadTimestamps = crashReloadTimestamps.filter { now - $0 < 30 }
+            guard crashReloadTimestamps.count < 3 else { return }
+            crashReloadTimestamps.append(now)
+            bridge.loadAppPack(in: webView, route: currentRoute, queryItems: lastQueryItems)
+        }
+
+        private func handleNavigationFailure(_ webView: WKWebView, error: Error) {
+            let nsErr = error as NSError
+            if nsErr.domain == NSURLErrorDomain && nsErr.code == NSURLErrorCancelled { return }
+            let failingURL = nsErr.userInfo[NSURLErrorFailingURLErrorKey] as? URL ?? webView.url
+            guard failingURL?.scheme?.lowercased() == LocalPackURLSchemeHandler.scheme, !navRetryScheduled else { return }
+            navRetryScheduled = true
+            didFinishInitialLoad = false
+            Task { @MainActor [weak self, weak webView] in
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                guard let self, let webView else { return }
+                self.bridge.loadAppPack(in: webView, route: self.currentRoute, queryItems: self.lastQueryItems)
             }
         }
 
@@ -372,7 +417,12 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
                 window.__askbibleEmit('shell.stateChanged', next);
                 if (next && next.route && window.__lastNativeRoute !== next.route) {
                   window.__lastNativeRoute = next.route;
-                  window.__askbibleEmit('shell.tabSelected', { tab: 'read', route: next.route });
+                  var r = String(next.route);
+                  var resolvedTab = 'read';
+                  if (r === '/panorama' || r === '/journey') resolvedTab = 'panorama';
+                  else if (r === '/plan' || r.indexOf('/read/plan') === 0) resolvedTab = 'plan';
+                  else if (r.indexOf('/explore') === 0 || r === '/ex-libris' || r === '/figures' || r === '/prayer') resolvedTab = 'explore';
+                  window.__askbibleEmit('shell.tabSelected', { tab: resolvedTab, route: next.route });
                 }
               }
             })();

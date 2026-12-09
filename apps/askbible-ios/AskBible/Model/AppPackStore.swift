@@ -74,6 +74,7 @@ final class AppPackStore: @unchecked Sendable {
     }
 
     private var activeDir: URL { rootDirectory.appendingPathComponent("active", isDirectory: true) }
+    private var previousDir: URL { rootDirectory.appendingPathComponent("previous", isDirectory: true) }
     private var stagingDir: URL { rootDirectory.appendingPathComponent("staging", isDirectory: true) }
     private var activeStateURL: URL { rootDirectory.appendingPathComponent(Self.activeStateFileName) }
 
@@ -115,7 +116,30 @@ final class AppPackStore: @unchecked Sendable {
 
         if let staged = Self.readManifest(at: stagingDir.appendingPathComponent(Self.manifestFileName)),
            Self.verifyDirectory(stagingDir, matches: staged) {
-            pendingBundleId = staged.bundleId
+            let backupDir = rootDirectory.appendingPathComponent(".boot-backup-\(UUID().uuidString)", isDirectory: true)
+            var movedOld = false
+            do {
+                if fm.fileExists(atPath: activeDir.path) {
+                    try fm.moveItem(at: activeDir, to: backupDir)
+                    movedOld = true
+                }
+                try fm.moveItem(at: stagingDir, to: activeDir)
+                let activatedAt = ISO8601DateFormatter.millis.string(from: Date())
+                let nextState = ActiveState(bundleId: staged.bundleId, installedOnBuiltinId: builtinId, activatedAt: activatedAt)
+                try JSONEncoder().encode(nextState).write(to: activeStateURL, options: .atomic)
+                if movedOld {
+                    if fm.fileExists(atPath: previousDir.path) { try? fm.removeItem(at: previousDir) }
+                    try? fm.moveItem(at: backupDir, to: previousDir)
+                }
+                activeState = nextState
+                activeManifest = staged
+                pendingBundleId = nil
+            } catch {
+                if !fm.fileExists(atPath: activeDir.path), movedOld, fm.fileExists(atPath: backupDir.path) {
+                    try? fm.moveItem(at: backupDir, to: activeDir)
+                }
+                pendingBundleId = staged.bundleId
+            }
         } else {
             pendingBundleId = nil
         }
@@ -136,6 +160,7 @@ final class AppPackStore: @unchecked Sendable {
     private func evictSandboxLocked() {
         let fm = FileManager.default
         try? fm.removeItem(at: activeDir)
+        try? fm.removeItem(at: previousDir)
         try? fm.removeItem(at: stagingDir)
         try? fm.removeItem(at: activeStateURL)
         activeState = nil
@@ -144,7 +169,7 @@ final class AppPackStore: @unchecked Sendable {
         cachedFiles.removeAll()
     }
 
-    /// 供 `LocalPackURLSchemeHandler` 0ms 解析本地静态内核文件（先读已激活热更沙盒，再读内置 `app-pack/`）。
+    /// 供 `LocalPackURLSchemeHandler` 0ms 解析本地静态内核文件（先读已激活热更沙盒，再兜底上一版运行中分包，最后回退内置 `app-pack/`）。
     func resolveFile(relativePath rawPath: String) -> (data: Data, resolvedPath: String)? {
         let trimmed = rawPath.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         if !trimmed.isEmpty && !Self.isValidSafePath(trimmed) { return nil }
@@ -152,7 +177,8 @@ final class AppPackStore: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
 
-        let targetPath = trimmed.isEmpty ? (activeManifest?.entry ?? builtinManifest?.entry ?? "index.html") : trimmed
+        let entryPath = activeManifest?.entry ?? builtinManifest?.entry ?? "index.html"
+        let targetPath = trimmed.isEmpty ? entryPath : trimmed
         let cacheKey = "\(activeState?.bundleId ?? builtinManifest?.bundleId ?? "builtin"):\(targetPath)"
         if let hit = cachedFiles[cacheKey] { return (hit, targetPath) }
 
@@ -160,6 +186,13 @@ final class AppPackStore: @unchecked Sendable {
            let data = try? Data(contentsOf: activeDir.appendingPathComponent(targetPath)) {
             cachedFiles[cacheKey] = data
             return (data, targetPath)
+        }
+        if targetPath != entryPath && targetPath != "index.html" {
+            let prevURL = previousDir.appendingPathComponent(targetPath)
+            if let data = try? Data(contentsOf: prevURL) {
+                cachedFiles[cacheKey] = data
+                return (data, targetPath)
+            }
         }
         if let builtinDir = builtinDirectory,
            let data = try? Data(contentsOf: builtinDir.appendingPathComponent(targetPath)) {
@@ -327,7 +360,6 @@ final class AppPackStore: @unchecked Sendable {
         do {
             try await stageManifest(manifest, baseURLs: orderedBases)
             lock.lock(); pendingBundleId = manifest.bundleId; lastError = nil; lock.unlock()
-            _ = commitPendingSwap()
             notifyReadyToSwap(bundleId: manifest.bundleId)
             return .readyToSwap(manifest.bundleId)
         } catch {
@@ -430,7 +462,10 @@ final class AppPackStore: @unchecked Sendable {
             let activatedAt = ISO8601DateFormatter.millis.string(from: Date())
             let nextState = ActiveState(bundleId: manifest.bundleId, installedOnBuiltinId: currentBuiltinIdLocked(), activatedAt: activatedAt)
             try JSONEncoder().encode(nextState).write(to: activeStateURL, options: .atomic)
-            if movedOld { try? fm.removeItem(at: backupDir) }
+            if movedOld {
+                if fm.fileExists(atPath: previousDir.path) { try? fm.removeItem(at: previousDir) }
+                try? fm.moveItem(at: backupDir, to: previousDir)
+            }
 
             activeState = nextState
             activeManifest = manifest

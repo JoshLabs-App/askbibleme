@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { Component, lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AppImmersiveProvider } from "@/components/app-shell/AppImmersiveProvider";
 import { AskbibleUserProvider } from "@/components/auth/AskbibleUserProvider";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
@@ -13,7 +13,7 @@ import {
   navigateSpa,
   useKernelLocationSnapshot,
 } from "./shims/next-navigation";
-import { setCurrentViewSnapshotProvider, startSilentUpdater } from "./updater/silent-updater";
+import { setCurrentViewSnapshotProvider, startSilentUpdater, tryAutoChunkReload } from "./updater/silent-updater";
 import { runWhenIdle } from "./utils/view-transition";
 
 const AppShellFrame = lazy(() => import("./routes/AppShellFrame"));
@@ -294,6 +294,64 @@ function applyRootBrandCssVars() {
 
 applyRootBrandCssVars();
 
+function isDynamicChunkError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err || "");
+  return /ChunkLoadError|Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(
+    msg,
+  );
+}
+
+class KernelRouteErrorBoundary extends Component<
+  { routeKey: string; children: ReactNode },
+  { hasError: boolean; errorKey: string }
+> {
+  state = { hasError: false, errorKey: "" };
+
+  static getDerivedStateFromError(_err: unknown) {
+    return { hasError: true };
+  }
+
+  componentDidCatch(err: unknown) {
+    if (isDynamicChunkError(err)) {
+      tryAutoChunkReload();
+    }
+  }
+
+  componentDidUpdate(prevProps: { routeKey: string }) {
+    if (this.state.hasError && prevProps.routeKey !== this.props.routeKey) {
+      this.setState({ hasError: false, errorKey: "" });
+    }
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children;
+    const isEn =
+      typeof document !== "undefined" && /^en/i.test(document.documentElement.lang || "");
+    return (
+      <div
+        role="alert"
+        className="flex min-h-[70dvh] flex-col items-center justify-center gap-3 px-6 text-center text-[var(--ab-c-bark-800)]"
+      >
+        <p className="m-0 text-[16px] font-semibold">
+          {isEn ? "Page could not load" : "页面加载遇到问题"}
+        </p>
+        <p className="m-0 max-w-xs text-[13.5px] leading-relaxed text-[var(--ab-c-umber-500)]">
+          {isEn
+            ? "Please reload to restore the page."
+            : "请轻点下方按钮重新载入当前页面。"}
+        </p>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="mt-1 rounded-xl bg-[var(--ab-c-amber-800)] px-5 py-2.5 text-[14px] font-semibold text-[var(--ab-c-paper-50)]"
+        >
+          {isEn ? "Reload" : "重新加载"}
+        </button>
+      </div>
+    );
+  }
+}
+
 export function App() {
   const snap = useKernelLocationSnapshot();
   const resolved = useMemo(() => resolveKernelRoute(snap.pathname), [snap.pathname]);
@@ -323,13 +381,15 @@ export function App() {
       <AppImmersiveProvider>
         <LocaleProvider>
           <AskbibleUserProvider>
-            <Suspense fallback={null}>
-              {resolved.shell ? (
-                <AppShellFrame>{resolved.node}</AppShellFrame>
-              ) : (
-                resolved.node
-              )}
-            </Suspense>
+            <KernelRouteErrorBoundary routeKey={snap.pathname}>
+              <Suspense fallback={null}>
+                {resolved.shell ? (
+                  <AppShellFrame>{resolved.node}</AppShellFrame>
+                ) : (
+                  resolved.node
+                )}
+              </Suspense>
+            </KernelRouteErrorBoundary>
             {idleBootReady ? (
               <Suspense fallback={null}>
                 <EndpointsBoot />

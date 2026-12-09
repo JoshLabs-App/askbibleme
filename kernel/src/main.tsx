@@ -13,6 +13,13 @@ import { App } from "./App";
 import { ensureEnMessages } from "@/lib/i18n/messages";
 import { LOCALE_STORAGE_KEY } from "@/lib/i18n/config";
 import { scheduleKdMapWarm } from "./kd-map-warm";
+import { tryAutoChunkReload } from "./updater/silent-updater";
+
+if (typeof window !== "undefined") {
+  window.addEventListener("vite:preloadError", (ev) => {
+    if (tryAutoChunkReload()) ev.preventDefault();
+  });
+}
 
 installKernelRuntimePatches();
 

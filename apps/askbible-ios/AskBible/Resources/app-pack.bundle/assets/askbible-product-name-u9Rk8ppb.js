@@ -1,0 +1,1 @@
+const B="AskBible.me";const A="AskBible",t="askbible.me",n=`https://${t}`;function E(_){return _==="en"?A:_==="zh-TW"?"尋到":"寻到"}function e(_){return _==="en"?B:_==="zh-TW"?`尋到 · ${B}`:`寻到 · ${B}`}export{B as A,E as a,n as b,e as g};

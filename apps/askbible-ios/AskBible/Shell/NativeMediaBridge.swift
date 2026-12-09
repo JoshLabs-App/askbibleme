@@ -224,12 +224,14 @@ final class NativeMediaBridge: NSObject, WKScriptMessageHandler {
     /// 构造锁定橡皮筋露白、禁用系统默认长按菜单并注入 `window.AskBibleBridge` 与 `window.askbibleNative` 的 WKWebViewConfiguration
     func makeWebViewConfiguration(appPackStore: AppPackStore = .shared) -> WKWebViewConfiguration {
         let config = WKWebViewConfiguration()
+        config.allowsInlineMediaPlayback = true
+        config.mediaTypesRequiringUserActionForPlayback = []
         config.setURLSchemeHandler(LocalPackURLSchemeHandler(appPackStore: appPackStore), forURLScheme: LocalPackURLSchemeHandler.scheme)
         let ucc = WKUserContentController()
         let proxy = WeakScriptMessageProxy(self)
         ucc.add(proxy, name: Self.handlerName)
         ucc.add(proxy, name: Self.bridgeHandlerName)
-        ucc.addUserScript(WKUserScript(source: Self.bootstrapJS, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        ucc.addUserScript(WKUserScript(source: Self.bootstrapJS, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController = ucc
         return config
     }

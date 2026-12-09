@@ -1,6 +1,6 @@
 {
-  "name": "AskBible.me",
-  "short_name": "AskBible",
+  "name": "寻到 · AskBible.me",
+  "short_name": "圣经",
   "description": "一个让人重新进入圣经的安静入口",
   "start_url": "/",
   "scope": "/",

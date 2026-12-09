@@ -1,0 +1,1 @@
+const t=/Web0S|webOS|SMART-TV|SmartTV|Tizen|BRAVIA|HbbTV|NetCast|GoogleTV|Android TV|MIBOX|AFT[A-Z0-9]+|CrKey|VIDAA/i;function r(n){const e=typeof navigator<"u"?navigator.userAgent:"";return e?t.test(e):!1}export{r as i};

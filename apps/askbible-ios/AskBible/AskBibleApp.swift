@@ -983,12 +983,13 @@ struct RootView: View {
                         if await sync.prepareSignOut() { auth.signOut() }
                     },
                     onOpenChapter: { bookId, ch in
+                        guard tab != .home, tab != .music else { return }
                         if let b = BibleCatalog.book(id: bookId) {
                             openedChapter = (b, ch)
                             activity.recordOpened(bookId: b.id, chapter: ch, bookName: b.name(displayLocale))
                             achievements.noteChapterOpened(bookId: b.id, chapter: ch)
                         }
-                        if tab != .read { tab = .read }
+                        if tab == .plan || tab == .explore { tab = .read }
                     },
                     onSelectTab: { tabId in
                         switch tabId {

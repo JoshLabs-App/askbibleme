@@ -600,6 +600,7 @@ async function verifyNativePackAndDataContracts() {
 
   // 2) 原生壳运行时依赖的全部只读数据与 CORS 契约
   const dataChecks = [
+    { path: "/api-static/shell-tabs.json", requireCors: false },
     { path: "/api-static/music-companion.json", requireCors: false },
     { path: "/api-static/bible-translations-catalog.json", requireCors: false },
     { path: "/api-static/nature-settings.json", requireCors: false },

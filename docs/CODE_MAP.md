@@ -25,7 +25,7 @@
 
 ## 2. >800 行源码文件精确行号目录（严禁整读，按 `L<N>` 直达）
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1466 行）
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1493 行）
 - `L142` — `object VerseDeepLinkBus`
 - `L144` — `fun deliver`
 - `L152` — `class MainActivity`
@@ -43,7 +43,7 @@
 - `L845` — `fun planTogglePlay`
 - `L850` — `fun planNext`
 - `L853` — `fun planPrev`
-- `L1463` — `fun copyText`
+- `L1490` — `fun copyText`
 
 ### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1409 行）
 - `L78` — `class NativeMediaBridge`
@@ -71,7 +71,7 @@
 - `L938` — `fun userToJson`
 - `L947` — `fun shareImageOrText`
 
-### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1119 行）
+### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1123 行）
 - `L4` — `struct AskBibleApp`
 - `L17` — `struct RootView`
 - `L72` — `func openSupportMail`
@@ -109,6 +109,32 @@
 - `L895` — `fun playDay`
 - `L930` — `fun clock`
 
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/data/AppPackStore.kt`（共 855 行）
+- `L28` — `object AppPackStore`
+- `L76` — `fun rootDir`
+- `L77` — `fun activeJsonFile`
+- `L78` — `fun bundlesDir`
+- `L79` — `fun stagingDir`
+- `L80` — `fun pendingJsonFile`
+- `L82` — `fun addReadyToSwapListener`
+- `L88` — `fun removeReadyToSwapListener`
+- `L92` — `fun notifyReadyToSwap`
+- `L103` — `fun currentBuiltinId`
+- `L117` — `fun ensureBuiltinFreshness`
+- `L139` — `fun isBadBundleId`
+- `L147` — `fun markBadBundleId`
+- `L161` — `fun getChannel`
+- `L167` — `fun setChannel`
+- `L174` — `fun needsBootHealthCheck`
+- `L179` — `fun markCurrentBundleHealthy`
+- `L204` — `fun promotePendingOnBoot`
+- `L210` — `fun loadBuiltinManifest`
+- `L217` — `fun activeSnapshot`
+- `L267` — `fun hasAvailablePack`
+- `L278` — `fun openFile`
+- `L301` — `fun loadShellTabsConfig`
+- `L315` — `fun pendingBundleId`
+
 ### `apps/askbible-ios/AskBible/Read/DevotionalView.swift`（共 843 行）
 - `L5` — `struct DevotionalCard`
 - `L156` — `struct DevotionalCatalogView`
@@ -121,32 +147,6 @@
 - `L782` — `func formatClock`
 - `L790` — `struct DevotionalDock`
 - `L798` — `func neighbor`
-
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/data/AppPackStore.kt`（共 838 行）
-- `L28` — `object AppPackStore`
-- `L74` — `fun rootDir`
-- `L75` — `fun activeJsonFile`
-- `L76` — `fun bundlesDir`
-- `L77` — `fun stagingDir`
-- `L78` — `fun pendingJsonFile`
-- `L80` — `fun addReadyToSwapListener`
-- `L86` — `fun removeReadyToSwapListener`
-- `L90` — `fun notifyReadyToSwap`
-- `L101` — `fun currentBuiltinId`
-- `L115` — `fun ensureBuiltinFreshness`
-- `L137` — `fun isBadBundleId`
-- `L145` — `fun markBadBundleId`
-- `L159` — `fun getChannel`
-- `L165` — `fun setChannel`
-- `L172` — `fun needsBootHealthCheck`
-- `L177` — `fun markCurrentBundleHealthy`
-- `L202` — `fun promotePendingOnBoot`
-- `L208` — `fun loadBuiltinManifest`
-- `L215` — `fun activeSnapshot`
-- `L265` — `fun hasAvailablePack`
-- `L276` — `fun openFile`
-- `L298` — `fun pendingBundleId`
-- `L309` — `fun startPeriodicPolling`
 
 ---
 

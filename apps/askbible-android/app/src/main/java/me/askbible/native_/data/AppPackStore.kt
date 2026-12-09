@@ -43,6 +43,8 @@ object AppPackStore {
     @Volatile
     private var cachedSnapshot: AppPackSnapshot? = null
     @Volatile
+    private var cachedShellTabs: Pair<String, AppPackManifestRules.ShellTabsConfig>? = null
+    @Volatile
     private var scheduler: ScheduledExecutorService? = null
 
     /**
@@ -293,6 +295,21 @@ object AppPackStore {
         return runCatching {
             OpenedPackFile(appCtx.assets.open("$BUILTIN_ASSET_DIR/$clean"), isHotPack = false)
         }.getOrNull()
+    }
+
+    /** D-355 读取当前生效包（热更沙盒优先，回退内置）的 `api-static/shell-tabs.json` 软配置。 */
+    fun loadShellTabsConfig(context: Context): AppPackManifestRules.ShellTabsConfig {
+        val appCtx = context.applicationContext
+        val bundleId = activeSnapshot(appCtx)?.manifest?.bundleId ?: "builtin"
+        cachedShellTabs?.let { (cachedId, cfg) ->
+            if (cachedId == bundleId) return cfg
+        }
+        val parsed = runCatching {
+            openFile(appCtx, "api-static/shell-tabs.json")?.stream?.bufferedReader()?.use { it.readText() }
+                ?.let { AppPackManifestRules.parseShellTabsJson(it) }
+        }.getOrNull() ?: AppPackManifestRules.ShellTabsConfig.EMPTY
+        cachedShellTabs = bundleId to parsed
+        return parsed
     }
 
     fun pendingBundleId(context: Context): String? {

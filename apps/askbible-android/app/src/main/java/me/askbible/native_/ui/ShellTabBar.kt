@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,9 +24,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import me.askbible.native_.data.AppLocale
+import me.askbible.native_.data.AppPackManifestRules
 import me.askbible.native_.data.Brand
 import me.askbible.native_.data.Parchment
 import me.askbible.native_.data.ShellMetrics
@@ -50,6 +55,7 @@ fun ShellTabBar(
     modifier: Modifier = Modifier,
     parchmentScrim: Boolean = false,
     cosmicDark: Boolean = false,
+    tabsConfig: AppPackManifestRules.ShellTabsConfig = AppPackManifestRules.ShellTabsConfig.EMPTY,
     onCenterTap: () -> Unit = {},
 ) {
     val theme = LocalParchment.current
@@ -78,8 +84,9 @@ fun ShellTabBar(
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             TabPillItem(
-                glyph = MI.HOME,
-                label = AppLocale.pick("首页", "Home", locale),
+                glyph = tabsConfig.glyphFor("home", MI.HOME),
+                label = tabsConfig.labelFor("home", locale.tag, AppLocale.pick("首页", "Home", locale)),
+                showLabel = tabsConfig.showLabel,
                 active = selected == ShellTab.HOME || selected == ShellTab.MUSIC,
                 activeInk = activeInk,
                 inactiveInk = inactiveInk,
@@ -88,8 +95,9 @@ fun ShellTabBar(
             ) { onSelect(ShellTab.HOME) }
 
             TabPillItem(
-                glyph = MI.MAP,
-                label = AppLocale.pick("地图", "Atlas", locale),
+                glyph = tabsConfig.glyphFor("panorama", MI.MAP),
+                label = tabsConfig.labelFor("panorama", locale.tag, AppLocale.pick("地图", "Atlas", locale)),
+                showLabel = tabsConfig.showLabel,
                 active = selected == ShellTab.MAP,
                 activeInk = activeInk,
                 inactiveInk = inactiveInk,
@@ -98,8 +106,9 @@ fun ShellTabBar(
             ) { onSelect(ShellTab.MAP) }
 
             TabPillItem(
-                glyph = MI.TODAY,
-                label = AppLocale.pick("今日", "Today", locale),
+                glyph = tabsConfig.glyphFor("plan", MI.TODAY),
+                label = tabsConfig.labelFor("plan", locale.tag, AppLocale.pick("今日", "Today", locale)),
+                showLabel = tabsConfig.showLabel,
                 active = selected == ShellTab.PLAN,
                 activeInk = activeInk,
                 inactiveInk = inactiveInk,
@@ -108,8 +117,9 @@ fun ShellTabBar(
             ) { onCenterTap() }
 
             TabPillItem(
-                glyph = MI.MENU_BOOK,
-                label = AppLocale.pick("圣经", "Bible", locale),
+                glyph = tabsConfig.glyphFor("read", MI.MENU_BOOK),
+                label = tabsConfig.labelFor("read", locale.tag, AppLocale.pick("圣经", "Bible", locale)),
+                showLabel = tabsConfig.showLabel,
                 active = selected == ShellTab.READ,
                 activeInk = activeInk,
                 inactiveInk = inactiveInk,
@@ -118,8 +128,9 @@ fun ShellTabBar(
             ) { onSelect(ShellTab.READ) }
 
             TabPillItem(
-                glyph = MI.EXPLORE,
-                label = AppLocale.pick("探索", "Explore", locale),
+                glyph = tabsConfig.glyphFor("explore", MI.EXPLORE),
+                label = tabsConfig.labelFor("explore", locale.tag, AppLocale.pick("探索", "Explore", locale)),
+                showLabel = tabsConfig.showLabel,
                 active = selected == ShellTab.EXPLORE,
                 activeInk = activeInk,
                 inactiveInk = inactiveInk,
@@ -134,6 +145,7 @@ fun ShellTabBar(
 private fun TabPillItem(
     glyph: String,
     label: String,
+    showLabel: Boolean,
     active: Boolean,
     activeInk: Color,
     inactiveInk: Color,
@@ -142,6 +154,7 @@ private fun TabPillItem(
     onClick: () -> Unit,
 ) {
     val activeFill = if (dark) Brand.logo.toColor().copy(alpha = 0.16f) else Color(0x2EB55D08)
+    val tint = if (active) activeInk else inactiveInk
     Column(
         modifier
             .height(50.dp)
@@ -152,6 +165,16 @@ private fun TabPillItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        MaterialIcon(glyph, 27f, if (active) activeInk else inactiveInk)
+        MaterialIcon(glyph, if (showLabel) 22f else 27f, tint)
+        if (showLabel) {
+            Text(
+                text = label,
+                color = tint,
+                fontSize = 10.sp,
+                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }

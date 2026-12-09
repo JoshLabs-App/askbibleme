@@ -204,6 +204,80 @@ object AppPackManifestRules {
             siteBase.trimEnd('/') + "/$PACK_TRACK_PATH/$clean",
         ).distinct()
     }
+
+    data class ShellTabOverride(
+        val route: String? = null,
+        val labels: Map<String, String> = emptyMap(),
+        val iconCodepoint: String? = null,
+    )
+
+    data class ShellTabsConfig(
+        val showLabel: Boolean = false,
+        val tabs: Map<String, ShellTabOverride> = emptyMap(),
+    ) {
+        fun glyphFor(tabId: String, fallback: String): String =
+            decodeMaterialCodepoint(tabs[tabId]?.iconCodepoint) ?: fallback
+
+        fun labelFor(tabId: String, localeTag: String, fallback: String): String {
+            val map = tabs[tabId]?.labels ?: return fallback
+            val direct = map[localeTag]?.trim()
+            if (!direct.isNullOrEmpty()) return direct
+            if (localeTag.equals("zh-TW", ignoreCase = true)) {
+                val zhCn = map["zh-CN"]?.trim()
+                if (!zhCn.isNullOrEmpty()) return zhCn
+            }
+            return fallback
+        }
+
+        fun resolveRoute(tabId: String, bookId: String, chapter: Int): String? {
+            val raw = tabs[tabId]?.route?.trim() ?: return null
+            if (!raw.startsWith("/")) return null
+            return raw
+                .replace("{book}", bookId)
+                .replace("{chapter}", maxOf(1, chapter).toString())
+        }
+
+        fun externalUrl(tabId: String): String? {
+            val raw = tabs[tabId]?.route?.trim() ?: return null
+            return if (raw.startsWith("https://") || raw.startsWith("http://")) raw else null
+        }
+
+        companion object {
+            val EMPTY = ShellTabsConfig()
+        }
+    }
+
+    fun decodeMaterialCodepoint(hex: String?): String? {
+        val clean = hex?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val code = clean.toIntOrNull(16) ?: return null
+        if (code <= 0 || code > 0x10FFFF || (code in 0xD800..0xDFFF)) return null
+        return String(Character.toChars(code))
+    }
+
+    fun parseShellTabsJson(body: String): ShellTabsConfig = runCatching {
+        val root = JSONObject(body)
+        val showLabel = root.optBoolean("showLabel", false)
+        val tabsObj = root.optJSONObject("tabs") ?: return@runCatching ShellTabsConfig(showLabel = showLabel)
+        val tabs = LinkedHashMap<String, ShellTabOverride>(tabsObj.length())
+        val keys = tabsObj.keys()
+        while (keys.hasNext()) {
+            val key = keys.next().trim()
+            val obj = tabsObj.optJSONObject(key) ?: continue
+            val route = obj.optString("route", "").trim().ifEmpty { null }
+            val icon = obj.optString("iconCodepoint", "").trim().ifEmpty { null }
+            val labels = LinkedHashMap<String, String>()
+            obj.optJSONObject("label")?.let { labelObj ->
+                val lKeys = labelObj.keys()
+                while (lKeys.hasNext()) {
+                    val lk = lKeys.next()
+                    val lv = labelObj.optString(lk, "").trim()
+                    if (lv.isNotEmpty()) labels[lk] = lv
+                }
+            }
+            tabs[key] = ShellTabOverride(route = route, labels = labels, iconCodepoint = icon)
+        }
+        ShellTabsConfig(showLabel = showLabel, tabs = tabs)
+    }.getOrElse { ShellTabsConfig.EMPTY }
 }
 
 /**

@@ -253,7 +253,13 @@ async function main() {
   writeJsonIfChanged(path.join(cwd, "kernel", "src", "generated", "bootstrap-music.json"), { musicStore });
 
   // 2. Write static API payloads into public/api-static/ AND kernel/public/api-static/
+  const shellTabsPath = path.join(cwd, "data", "shell-tabs.json");
+  const shellTabsPayload = fs.existsSync(shellTabsPath)
+    ? JSON.parse(fs.readFileSync(shellTabsPath, "utf8"))
+    : { schemaVersion: 1, showLabel: false, tabs: {} };
+
   const apiStaticFiles: Record<string, unknown> = {
+    "shell-tabs.json": shellTabsPayload,
     "music-companion.json": musicStore,
     "nature-settings.json": natureSettings,
     "nature-prefetch-srcs.json": { urls: naturePrefetchUrls },

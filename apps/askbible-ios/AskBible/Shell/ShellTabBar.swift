@@ -39,6 +39,94 @@ enum ShellTab: String, CaseIterable, Identifiable {
     }
 }
 
+/// D-355 底栏 5 槽位软配置（随 `v4/app-pack` `api-static/shell-tabs.json` 0ms 热更，无需发版即可改名、换图标或改目标页/外链）。
+struct ShellTabsConfig: Codable {
+    struct TabOverride: Codable {
+        let route: String?
+        let label: [String: String]?
+        let iconCodepoint: String?
+    }
+
+    let schemaVersion: Int?
+    let showLabel: Bool?
+    let tabs: [String: TabOverride]?
+
+    static let empty = ShellTabsConfig(schemaVersion: 1, showLabel: false, tabs: [:])
+
+    private static let cacheLock = NSLock()
+    private static var cachedBundleId: String?
+    private static var cachedConfig: ShellTabsConfig = .empty
+
+    static func current(store: AppPackStore = .shared) -> ShellTabsConfig {
+        let bundleId = store.status().activeBundleId ?? "builtin"
+        cacheLock.lock()
+        if cachedBundleId == bundleId {
+            let hit = cachedConfig
+            cacheLock.unlock()
+            return hit
+        }
+        cacheLock.unlock()
+
+        let parsed: ShellTabsConfig
+        if let res = store.resolveFile(relativePath: "api-static/shell-tabs.json"),
+           let decoded = try? JSONDecoder().decode(ShellTabsConfig.self, from: res.data) {
+            parsed = decoded
+        } else {
+            parsed = .empty
+        }
+
+        cacheLock.lock()
+        cachedBundleId = bundleId
+        cachedConfig = parsed
+        cacheLock.unlock()
+        return parsed
+    }
+
+    private func entry(for tab: ShellTab) -> TabOverride? {
+        tabs?[tab.rawValue]
+    }
+
+    func glyph(for tab: ShellTab) -> String {
+        guard let hex = entry(for: tab)?.iconCodepoint?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !hex.isEmpty,
+              let code = UInt32(hex, radix: 16),
+              let scalar = UnicodeScalar(code) else {
+            return tab.glyph
+        }
+        return String(scalar)
+    }
+
+    func label(for tab: ShellTab, locale: AppLocale) -> String {
+        if let map = entry(for: tab)?.label {
+            if let hit = map[locale.rawValue]?.trimmingCharacters(in: .whitespacesAndNewlines), !hit.isEmpty {
+                return hit
+            }
+            if locale == .zhTW, let hit = map["zh-CN"]?.trimmingCharacters(in: .whitespacesAndNewlines), !hit.isEmpty {
+                return hit
+            }
+        }
+        return tab.label(locale)
+    }
+
+    func resolvedRoute(for tab: ShellTab, bookId: String, chapter: Int) -> String? {
+        guard let raw = entry(for: tab)?.route?.trimmingCharacters(in: .whitespacesAndNewlines),
+              raw.hasPrefix("/") else {
+            return nil
+        }
+        return raw
+            .replacingOccurrences(of: "{book}", with: bookId)
+            .replacingOccurrences(of: "{chapter}", with: String(max(1, chapter)))
+    }
+
+    func externalURL(for tab: ShellTab) -> URL? {
+        guard let raw = entry(for: tab)?.route?.trimmingCharacters(in: .whitespacesAndNewlines),
+              raw.hasPrefix("https://") || raw.hasPrefix("http://") else {
+            return nil
+        }
+        return URL(string: raw)
+    }
+}
+
 /// 五栏对称羊皮纸胶囊底栏：首页 · 全景 · 今日 · 圣经 · 探索（全端对齐）。
 struct ShellTabBar: View {
     @Environment(\.parchment) private var theme
@@ -47,19 +135,38 @@ struct ShellTabBar: View {
     var onCenterTap: () -> Void = {}
     var onReselectRead: () -> Void = {}
 
+    private func selectOrOpen(_ tab: ShellTab, config: ShellTabsConfig, fallback: () -> Void) {
+        if let url = config.externalURL(for: tab) {
+            UIApplication.shared.open(url)
+        } else {
+            fallback()
+        }
+    }
+
     var body: some View {
+        let config = ShellTabsConfig.current()
         HStack(spacing: 4) {
-            tabPill(.home, active: selection == .home || selection == .music) { selection = .home }
-            tabPill(.panorama, active: selection == .panorama) { selection = .panorama }
-            tabPill(.plan, active: selection == .plan) { onCenterTap() }
-            tabPill(.read, active: selection == .read) {
-                if selection == .read {
-                    onReselectRead()
-                } else {
-                    selection = .read
+            tabPill(.home, config: config, active: selection == .home || selection == .music) {
+                selection = .home
+            }
+            tabPill(.panorama, config: config, active: selection == .panorama) {
+                selectOrOpen(.panorama, config: config) { selection = .panorama }
+            }
+            tabPill(.plan, config: config, active: selection == .plan) {
+                selectOrOpen(.plan, config: config) { onCenterTap() }
+            }
+            tabPill(.read, config: config, active: selection == .read) {
+                selectOrOpen(.read, config: config) {
+                    if selection == .read {
+                        onReselectRead()
+                    } else {
+                        selection = .read
+                    }
                 }
             }
-            tabPill(.explore, active: selection == .explore) { selection = .explore }
+            tabPill(.explore, config: config, active: selection == .explore) {
+                selectOrOpen(.explore, config: config) { selection = .explore }
+            }
         }
         .padding(.horizontal, 6)
         .padding(.vertical, 4)
@@ -79,23 +186,34 @@ struct ShellTabBar: View {
         .frame(maxWidth: .infinity)
     }
 
-    private func tabPill(_ tab: ShellTab, active: Bool, action: @escaping () -> Void) -> some View {
+    private func tabPill(_ tab: ShellTab, config: ShellTabsConfig, active: Bool, action: @escaping () -> Void) -> some View {
         let activeColor = theme.isDark ? Brand.logo : Color(red: 181 / 255, green: 93 / 255, blue: 8 / 255)
         let inactiveColor = theme.ink.opacity(0.76)
+        let tint = active ? activeColor : inactiveColor
+        let title = config.label(for: tab, locale: locale)
+        let showTitle = config.showLabel == true
         return Button(action: action) {
-            MaterialIcon(glyph: tab.glyph, size: 27, color: active ? activeColor : inactiveColor)
-                .frame(maxWidth: .infinity)
-                .frame(height: 50)
-                .background {
-                    if active {
-                        Capsule()
-                            .fill(activeColor.opacity(0.16))
-                    }
+            VStack(spacing: 1) {
+                MaterialIcon(glyph: config.glyph(for: tab), size: showTitle ? 22 : 27, color: tint)
+                if showTitle {
+                    Text(title)
+                        .font(.system(size: 10, weight: active ? .semibold : .medium))
+                        .foregroundStyle(tint)
+                        .lineLimit(1)
                 }
-                .contentShape(Rectangle())
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 50)
+            .background {
+                if active {
+                    Capsule()
+                        .fill(activeColor.opacity(0.16))
+                }
+            }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(tab.label(locale))
+        .accessibilityLabel(title)
         .accessibilityAddTraits(active ? .isSelected : [])
     }
 }

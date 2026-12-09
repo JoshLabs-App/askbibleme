@@ -854,15 +854,21 @@ private fun RootScreen() {
         if (planFlowActive) skipPrev() else planCursor = (planCursor - 1).coerceIn(0, maxOf(0, planPageQueue.size - 1))
     }
 
-    val isWebTab = tab == ShellTab.PLAN || tab == ShellTab.READ || tab == ShellTab.EXPLORE
+    val tabsConfig = remember(reloadToken) { AppPackStore.loadShellTabsConfig(context) }
     val activeBookId = openedBook?.id ?: activity.lastPosition?.bookId ?: "JHN"
     val activeChap = if (openedBook != null) chapter else (activity.lastPosition?.chapter ?: 1)
+    val mapConfiguredRoute = tabsConfig.resolveRoute("panorama", activeBookId, activeChap)
+    val mapUsesCustomWebRoute = mapConfiguredRoute != null && mapConfiguredRoute != "/panorama"
+    val isWebTab = tab == ShellTab.PLAN || tab == ShellTab.READ || tab == ShellTab.EXPLORE || (tab == ShellTab.MAP && mapUsesCustomWebRoute)
     var lastWebRoute by remember { mutableStateOf("/read/$activeBookId/$activeChap") }
     val computedWebRoute = when (tab) {
-        ShellTab.PLAN -> "/plan"
+        ShellTab.MAP -> mapConfiguredRoute ?: "/panorama"
+        ShellTab.PLAN -> tabsConfig.resolveRoute("plan", activeBookId, activeChap) ?: "/plan"
         // 与 iOS 一致：圣经 Tab 直接进当前章（没开过就进上次读到的那章），不落 /read 目录页
-        ShellTab.READ -> "/read/$activeBookId/$activeChap"
-        ShellTab.EXPLORE -> exploreArticle?.slug?.takeIf { it.isNotEmpty() }?.let { "/explore/$it" } ?: "/explore"
+        ShellTab.READ -> tabsConfig.resolveRoute("read", activeBookId, activeChap) ?: "/read/$activeBookId/$activeChap"
+        ShellTab.EXPLORE -> exploreArticle?.slug?.takeIf { it.isNotEmpty() }?.let { "/explore/$it" }
+            ?: tabsConfig.resolveRoute("explore", activeBookId, activeChap)
+            ?: "/explore"
         else -> lastWebRoute
     }
     if (isWebTab && lastWebRoute != computedWebRoute) {
@@ -1100,10 +1106,25 @@ private fun RootScreen() {
             val tabBarAlpha by androidx.compose.animation.core.animateFloatAsState(
                 if (homeBarHidden) 0f else 1f, androidx.compose.animation.core.tween(300), label = "homeTabBar")
             Box {
+            fun openExternalIfConfigured(tabKey: String): Boolean {
+                val url = tabsConfig.externalUrl(tabKey) ?: return false
+                runCatching {
+                    context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+                }
+                return true
+            }
             ShellTabBar(
                 selected = tab,
                 locale = appLocale,
                 onSelect = { nextTab ->
+                    val tabKey = when (nextTab) {
+                        ShellTab.MAP -> "panorama"
+                        ShellTab.PLAN -> "plan"
+                        ShellTab.READ -> "read"
+                        ShellTab.EXPLORE -> "explore"
+                        else -> "home"
+                    }
+                    if (nextTab != ShellTab.HOME && openExternalIfConfigured(tabKey)) return@ShellTabBar
                     if (nextTab == ShellTab.READ && tab == ShellTab.READ && openedBook != null && !showSearch && !showFavorites) {
                         pickerShowBooks = true
                         pickingBook = openedBook
@@ -1112,11 +1133,17 @@ private fun RootScreen() {
                     }
                 },
                 // 中央键：切到读经计划 Tab（主页级页面，底栏照常；Josh「中间计划与旁边的圣经，要直接就切换过来」）
-                onCenterTap = { tab = ShellTab.PLAN; planFlowListen = true },
+                onCenterTap = {
+                    if (!openExternalIfConfigured("plan")) {
+                        tab = ShellTab.PLAN
+                        planFlowListen = true
+                    }
+                },
                 // 羊皮底由外层 bottomScrim 连坞带导航栏一起铺；这里不再铺第二层，
                 // 否则两层纹理错位会在 Tab 行底边露出一条横线
                 parchmentScrim = false,
                 cosmicDark = tab == ShellTab.MAP && mapCosmicStage,
+                tabsConfig = tabsConfig,
                 modifier = Modifier
                     .alpha(tabBarAlpha)
                     .padding(bottom = shellTabBarBottomInset())

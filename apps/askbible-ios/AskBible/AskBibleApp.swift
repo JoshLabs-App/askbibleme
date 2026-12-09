@@ -930,15 +930,19 @@ struct RootView: View {
     private func resolvedKernelRoute(for which: ShellTab) -> String {
         let activeBookId = openedChapter?.book.id ?? activity.lastPosition?.bookId ?? "JHN"
         let activeChap = openedChapter?.chapter ?? activity.lastPosition?.chapter ?? 1
+        let cfg = ShellTabsConfig.current()
         switch which {
-        case .panorama: return "/panorama"
-        case .plan: return "/plan"
-        case .read: return "/read/\(activeBookId)/\(activeChap)"
+        case .panorama:
+            return cfg.resolvedRoute(for: .panorama, bookId: activeBookId, chapter: activeChap) ?? "/panorama"
+        case .plan:
+            return cfg.resolvedRoute(for: .plan, bookId: activeBookId, chapter: activeChap) ?? "/plan"
+        case .read:
+            return cfg.resolvedRoute(for: .read, bookId: activeBookId, chapter: activeChap) ?? "/read/\(activeBookId)/\(activeChap)"
         case .explore:
             if let slug = exploreArticle?.slug, !slug.isEmpty {
                 return "/explore/\(slug)"
             }
-            return "/explore"
+            return cfg.resolvedRoute(for: .explore, bookId: activeBookId, chapter: activeChap) ?? "/explore"
         default:
             return lastKernelRoute
         }

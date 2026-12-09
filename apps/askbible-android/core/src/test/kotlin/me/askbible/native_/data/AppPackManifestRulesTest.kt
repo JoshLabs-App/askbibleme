@@ -144,4 +144,41 @@ class AppPackManifestRulesTest {
             "pack.readyToSwap",
         )))
     }
+
+    @Test
+    fun parsesShellTabsConfigAndHandlesPlaceholdersExternalUrlsAndFallbacks() {
+        val rawJson = """
+            {
+              "schemaVersion": 1,
+              "showLabel": true,
+              "tabs": {
+                "read": {
+                  "route": "/read/{book}/{chapter}",
+                  "label": { "zh-CN": "读经", "en": "Scripture" },
+                  "iconCodepoint": "ea19"
+                },
+                "explore": {
+                  "route": "https://kd.askbible.me/stories",
+                  "label": { "zh-CN": "故事" },
+                  "iconCodepoint": "not-hex"
+                }
+              }
+            }
+        """.trimIndent()
+
+        val cfg = AppPackManifestRules.parseShellTabsJson(rawJson)
+        assertTrue(cfg.showLabel)
+        assertEquals("读经", cfg.labelFor("read", "zh-CN", "圣经"))
+        assertEquals("读经", cfg.labelFor("read", "zh-TW", "聖經"))
+        assertEquals("Scripture", cfg.labelFor("read", "en", "Bible"))
+        assertEquals("/read/JHN/3", cfg.resolveRoute("read", "JHN", 3))
+        assertEquals("\uEA19", cfg.glyphFor("read", "fallback"))
+        assertEquals("fallback", cfg.glyphFor("explore", "fallback"))
+        assertNull(cfg.resolveRoute("explore", "GEN", 1))
+        assertEquals("https://kd.askbible.me/stories", cfg.externalUrl("explore"))
+
+        val broken = AppPackManifestRules.parseShellTabsJson("{bad-json")
+        assertFalse(broken.showLabel)
+        assertEquals("圣经", broken.labelFor("read", "zh-CN", "圣经"))
+    }
 }

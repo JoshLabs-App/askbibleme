@@ -436,5 +436,6 @@
      - `pack-manifest.json` 新增 `shellProtocolVersion: 1`，双端原生壳仅加载 `<= supportedShellProtocolVersion` 的包，未来原生桥接不兼容升级时旧壳安全跳过。
      - 修复安卓 `AppPackStore.kt` / `MainActivity.kt` 中「下载完立刻原地切换并删旧目录」的同款致命缺陷：仅在冷启动或 `ON_STOP` 切后台时切换，且保留 `previousBundleId` 目录供在途懒分包兜底，并补齐与 iOS 对等的 `verified=false` + `pack.bootHealthy` 看门狗自动回滚与 `pack.setChannel`。
   3. **固定全壳防回归检查流程**：每次 `npm run ship` 在上传前自动执行 `check:contracts`（校验协议版本、v4 轨道、v3 冻结锁、双端 26 项契约）与升级版 `check:shell`（WebKit 原生壳 3 视口：首页 + 地图 `/panorama` iframe + 计划/读经/探索 15 路由 + 原生只读数据 CORS + v4/v3 隔离校验）。
+  4. **底栏 5 槽位软配置（`data/shell-tabs.json` → `api-static/shell-tabs.json`）**：固定保留 5 个原生 Tab 槽位，双端 0ms 从 `AppPackStore` 读取名称（简/繁/英）、Material 图标码位、`showLabel` 及第 2～5 栏路由/外链，缺省无缝回退原生默认值，改底栏名/图标/链接无需发新版 App。
 - **为什么**：JOSHUA「发一次苹果安卓版，就不需要再发第二次了，以后所有的更新都是网页端实时更新，不会因为内容改了而手机打不开」。
 - **日期**：2026-12-09

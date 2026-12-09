@@ -361,4 +361,34 @@ final class AppPackStoreTests: XCTestCase {
         XCTAssertNil(store.status().pendingBundleId)
         XCTAssertFalse(PackMockURLProtocol.requestedPaths.contains(where: { $0.hasSuffix("/index.html") }))
     }
+
+    func testShellTabsJsonResolvedFromHotPackOverBuiltin() async throws {
+        let builtinTabs = Data("{\"schemaVersion\":1,\"tabs\":{\"explore\":{\"route\":\"/explore\"}}}".utf8)
+        _ = try writePack(dir: builtinDir, bundleId: "builtin-1", files: [
+            "index.html": Data("<html>builtin</html>".utf8),
+            "api-static/shell-tabs.json": builtinTabs,
+        ])
+
+        let hotTabs = Data("{\"schemaVersion\":1,\"tabs\":{\"explore\":{\"route\":\"/explore/figures\"}}}".utf8)
+        let hotFiles = [
+            "index.html": Data("<html>v2</html>".utf8),
+            "api-static/shell-tabs.json": hotTabs,
+        ]
+        let hotManifest = try makeManifestJSON(bundleId: "bundle-tabs-v2", files: hotFiles)
+        PackMockURLProtocol.responder = { req in
+            let p = req.url?.path ?? ""
+            if p.hasSuffix("/pack-manifest.json") { return (200, hotManifest) }
+            if p.hasSuffix("/index.html") { return (200, hotFiles["index.html"]!) }
+            if p.hasSuffix("/api-static/shell-tabs.json") { return (200, hotTabs) }
+            return (404, Data())
+        }
+
+        let store = makeStore()
+        XCTAssertEqual(store.resolveFile(relativePath: "api-static/shell-tabs.json")?.data, builtinTabs)
+
+        let outcome = await store.refreshIfNeeded(force: true)
+        XCTAssertEqual(outcome, .readyToSwap("bundle-tabs-v2"))
+        _ = store.commitPendingSwap()
+        XCTAssertEqual(store.resolveFile(relativePath: "api-static/shell-tabs.json")?.data, hotTabs)
+    }
 }

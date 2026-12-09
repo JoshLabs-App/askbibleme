@@ -25,7 +25,7 @@
 
 ## 2. >800 行源码文件精确行号目录（严禁整读，按 `L<N>` 直达）
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1619 行）
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1625 行）
 - `L81` — `class NativeMediaBridge`
 - `L206` — `fun configureWebView`
 - `L338` — `fun loadInlinePack`
@@ -63,31 +63,31 @@
 - `L895` — `fun playDay`
 - `L930` — `fun clock`
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/data/AppPackStore.kt`（共 860 行）
-- `L28` — `object AppPackStore`
-- `L76` — `fun rootDir`
-- `L77` — `fun activeJsonFile`
-- `L78` — `fun bundlesDir`
-- `L79` — `fun stagingDir`
-- `L80` — `fun pendingJsonFile`
-- `L82` — `fun addReadyToSwapListener`
-- `L88` — `fun removeReadyToSwapListener`
-- `L92` — `fun notifyReadyToSwap`
-- `L103` — `fun currentBuiltinId`
-- `L117` — `fun ensureBuiltinFreshness`
-- `L139` — `fun isBadBundleId`
-- `L147` — `fun markBadBundleId`
-- `L161` — `fun getChannel`
-- `L167` — `fun setChannel`
-- `L174` — `fun needsBootHealthCheck`
-- `L179` — `fun markCurrentBundleHealthy`
-- `L204` — `fun promotePendingOnBoot`
-- `L210` — `fun loadBuiltinManifest`
-- `L217` — `fun activeSnapshot`
-- `L267` — `fun hasAvailablePack`
-- `L278` — `fun openFile`
-- `L301` — `fun loadShellTabsConfig`
-- `L315` — `fun pendingBundleId`
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/data/AppPackStore.kt`（共 888 行）
+- `L31` — `object AppPackStore`
+- `L79` — `fun rootDir`
+- `L80` — `fun activeJsonFile`
+- `L81` — `fun bundlesDir`
+- `L82` — `fun stagingDir`
+- `L83` — `fun pendingJsonFile`
+- `L85` — `fun addReadyToSwapListener`
+- `L91` — `fun removeReadyToSwapListener`
+- `L95` — `fun notifyReadyToSwap`
+- `L106` — `fun currentBuiltinId`
+- `L120` — `fun ensureBuiltinFreshness`
+- `L142` — `fun isBadBundleId`
+- `L150` — `fun markBadBundleId`
+- `L164` — `fun getChannel`
+- `L170` — `fun setChannel`
+- `L177` — `fun needsBootHealthCheck`
+- `L182` — `fun markCurrentBundleHealthy`
+- `L207` — `fun promotePendingOnBoot`
+- `L213` — `fun loadBuiltinManifest`
+- `L220` — `fun activeSnapshot`
+- `L270` — `fun hasAvailablePack`
+- `L281` — `fun openFile`
+- `L304` — `fun loadShellTabsConfig`
+- `L318` — `fun pendingBundleId`
 
 ### `apps/askbible-ios/AskBible/Read/DevotionalView.swift`（共 843 行）
 - `L5` — `struct DevotionalCard`

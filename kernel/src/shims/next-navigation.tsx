@@ -100,9 +100,12 @@ function readBrowserLocation(): LocationSnapshot {
     __ASKBIBLE_INIT__?: { route?: string };
     __ASKBIBLE_INIT_STATE__?: { route?: string };
   };
-  const initNative = winAny.__ASKBIBLE_INIT__?.route ?? winAny.__ASKBIBLE_INIT_STATE__?.route;
   let rawPath = window.location.pathname || "/";
   let rawSearch = window.location.search || "";
+  const queryRoute = new URLSearchParams(rawSearch).get("route")?.trim();
+  const safeQueryRoute =
+    queryRoute && queryRoute.startsWith("/") && !queryRoute.startsWith("//") ? queryRoute : undefined;
+  const initNative = winAny.__ASKBIBLE_INIT__?.route ?? winAny.__ASKBIBLE_INIT_STATE__?.route ?? safeQueryRoute;
 
   if (
     isNativeShell() &&
@@ -354,10 +357,26 @@ export function useKernelLocationSnapshot(): LocationSnapshot {
         emitSnapshot(latest);
       }
     }
+    const onStateChanged = (ev: Event) => {
+      if (!isNativeShell()) return;
+      const curPath = window.location.pathname || "/";
+      if (curPath !== "/" && curPath !== "/index.html" && curPath !== "/app/index.html") return;
+      const detail = (ev as CustomEvent<{ route?: unknown }>).detail;
+      const nextRoute = typeof detail?.route === "string" ? detail.route.trim() : "";
+      if (!nextRoute.startsWith("/") || nextRoute.startsWith("//")) return;
+      const u = new URL(nextRoute, "https://xd.askbible.me");
+      const nextPath = toInternalAppPath(u.pathname);
+      const nextSearch = u.search || "";
+      if (nextPath && (nextPath !== currentSnapshot.pathname || nextSearch !== currentSnapshot.search)) {
+        emitSnapshot({ pathname: nextPath, search: nextSearch });
+      }
+    };
+    window.addEventListener("askbible:shell.stateChanged", onStateChanged);
     return () => {
       externalListeners.delete(listener);
       window.removeEventListener("popstate", onPop);
       offTab();
+      window.removeEventListener("askbible:shell.stateChanged", onStateChanged);
     };
   }, []);
   return snap;

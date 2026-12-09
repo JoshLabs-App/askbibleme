@@ -13,10 +13,13 @@ import java.net.URL
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
+import java.util.concurrent.Callable
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
 
 /**
@@ -461,81 +464,106 @@ object AppPackStore {
             return RefreshResult(reachable = true, bundleId = manifest.bundleId, downloadedFiles = 0, reusedFiles = 0, readyToSwap = false)
         }
 
-        var reusedCount = 0
-        var downloadedCount = 0
-        val activeDir = currentSnap?.bundleDir
-
         val plan = AppPackManifestRules.planIncrementalFiles(manifest) { relPath, entry ->
             val stagedFile = File(stagedBundleDir, relPath)
             verifyFile(stagedFile, entry)
         }
 
-        reusedCount += plan.reusablePaths.size
+        val reusedAtomic = AtomicInteger(plan.reusablePaths.size)
+        val downloadedAtomic = AtomicInteger(0)
+        val failedPathRef = AtomicReference<String?>(null)
+        val activeDir = currentSnap?.bundleDir
 
-        for (relPath in plan.downloadPaths) {
-            val entry = manifest.files[relPath] ?: continue
-            val destFile = File(stagedBundleDir, relPath)
-            destFile.parentFile?.mkdirs()
-
-            // 1. 先尝试从当前活跃沙盒包 0 流量复用（size + sha256 命中即本地拷贝）
-            val activeCandidate = activeDir?.let { File(it, relPath) }
-            if (activeCandidate != null && verifyFile(activeCandidate, entry)) {
-                val copied = runCatching {
-                    copyAtomically(activeCandidate, destFile)
-                    verifyFile(destFile, entry)
-                }.getOrDefault(false)
-                if (copied) {
-                    reusedCount += 1
-                    continue
-                }
+        if (plan.downloadPaths.isNotEmpty()) {
+            // 预先建好各子目录，避免多线程并发 mkdirs 竞态
+            for (relPath in plan.downloadPaths) {
+                File(stagedBundleDir, relPath).parentFile?.mkdirs()
             }
+            val workerCount = minOf(6, plan.downloadPaths.size)
+            val pool = Executors.newFixedThreadPool(workerCount)
+            try {
+                val tasks = plan.downloadPaths.map { relPath ->
+                    Callable {
+                        if (failedPathRef.get() != null) return@Callable
+                        val entry = manifest.files[relPath] ?: return@Callable
+                        val destFile = File(stagedBundleDir, relPath)
 
-            // 2. 再尝试从内置 APK assets/app-pack 0 流量复用
-            val builtinBytes = runCatching {
-                appCtx.assets.open("$BUILTIN_ASSET_DIR/$relPath").use { it.readBytes() }
-            }.getOrNull()
-            if (builtinBytes != null &&
-                builtinBytes.size.toLong() == entry.size &&
-                sha256Hex(builtinBytes) == entry.sha256
-            ) {
-                val copied = runCatching {
-                    writeBytesAtomically(builtinBytes, destFile)
-                    true
-                }.getOrDefault(false)
-                if (copied) {
-                    reusedCount += 1
-                    continue
+                        // 1. 先尝试从当前活跃沙盒包 0 流量复用（size + sha256 命中即本地拷贝）
+                        val activeCandidate = activeDir?.let { File(it, relPath) }
+                        if (activeCandidate != null && verifyFile(activeCandidate, entry)) {
+                            val copied = runCatching {
+                                copyAtomically(activeCandidate, destFile)
+                                verifyFile(destFile, entry)
+                            }.getOrDefault(false)
+                            if (copied) {
+                                reusedAtomic.incrementAndGet()
+                                return@Callable
+                            }
+                        }
+
+                        // 2. 再尝试从内置 APK assets/app-pack 0 流量复用
+                        val builtinBytes = runCatching {
+                            appCtx.assets.open("$BUILTIN_ASSET_DIR/$relPath").use { it.readBytes() }
+                        }.getOrNull()
+                        if (builtinBytes != null &&
+                            builtinBytes.size.toLong() == entry.size &&
+                            sha256Hex(builtinBytes) == entry.sha256
+                        ) {
+                            val copied = runCatching {
+                                writeBytesAtomically(builtinBytes, destFile)
+                                true
+                            }.getOrDefault(false)
+                            if (copied) {
+                                reusedAtomic.incrementAndGet()
+                                return@Callable
+                            }
+                        }
+
+                        // 3. 仅下载变化的单文件（优先 mediaBase + 全部 r2.dev 候选域名 + 主站兜底）
+                        val urls = AppPackManifestRules.candidateAssetUrls(
+                            relativePath = relPath,
+                            mediaBases = listOf(Endpoints.mediaBase) + Endpoints.allHosts(Endpoints.Role.MEDIA),
+                            siteBases = listOf(Endpoints.siteBase) + Endpoints.allHosts(Endpoints.Role.SITE),
+                        )
+                        var fileReady = false
+                        for (url in urls) {
+                            val ok = runCatching {
+                                downloadAndVerifyFile(url, destFile, entry)
+                                true
+                            }.getOrDefault(false)
+                            if (ok) {
+                                fileReady = true
+                                downloadedAtomic.incrementAndGet()
+                                break
+                            }
+                        }
+                        if (!fileReady) {
+                            failedPathRef.compareAndSet(null, relPath)
+                        }
+                    }
                 }
+                pool.invokeAll(tasks).forEach { fut ->
+                    runCatching { fut.get() }.onFailure {
+                        failedPathRef.compareAndSet(null, "worker_error")
+                    }
+                }
+            } finally {
+                pool.shutdownNow()
             }
+        }
 
-            // 3. 仅下载变化的单文件（优先 mediaBase + 全部 r2.dev 候选域名 + 主站兜底）
-            val urls = AppPackManifestRules.candidateAssetUrls(
-                relativePath = relPath,
-                mediaBases = listOf(Endpoints.mediaBase) + Endpoints.allHosts(Endpoints.Role.MEDIA),
-                siteBases = listOf(Endpoints.siteBase) + Endpoints.allHosts(Endpoints.Role.SITE),
+        val reusedCount = reusedAtomic.get()
+        val downloadedCount = downloadedAtomic.get()
+        val firstFailed = failedPathRef.get()
+        if (firstFailed != null) {
+            sp.edit().putString(KEY_LAST_ERROR, "file_failed:$firstFailed").apply()
+            return RefreshResult(
+                reachable = true,
+                bundleId = manifest.bundleId,
+                downloadedFiles = downloadedCount,
+                reusedFiles = reusedCount,
+                readyToSwap = false,
             )
-            var fileReady = false
-            for (url in urls) {
-                val ok = runCatching {
-                    downloadAndVerifyFile(url, destFile, entry)
-                    true
-                }.getOrDefault(false)
-                if (ok) {
-                    fileReady = true
-                    downloadedCount += 1
-                    break
-                }
-            }
-            if (!fileReady) {
-                sp.edit().putString(KEY_LAST_ERROR, "file_failed:$relPath").apply()
-                return RefreshResult(
-                    reachable = true,
-                    bundleId = manifest.bundleId,
-                    downloadedFiles = downloadedCount,
-                    reusedFiles = reusedCount,
-                    readyToSwap = false,
-                )
-            }
         }
 
         // 所有文件均已入 staging 并通过校验，落盘清单与待切换标志

@@ -1487,6 +1487,7 @@ class NativeMediaBridge(
         val cleanPath = AppPackManifestRules.normalizeRelativePath(relativePath) ?: return notFound()
         val fileName = cleanPath.substringAfterLast('/')
         val ext = fileName.substringAfterLast('.', "")
+        val encoding = responseEncoding(ext)
 
         // 1. 优先读 D-47 `AppPackStore`（热更沙盒包 -> 内置 `assets/app-pack/`）
         AppPackStore.openFile(appContext, cleanPath)?.let { opened ->
@@ -1497,7 +1498,7 @@ class NativeMediaBridge(
             }
             return WebResourceResponse(
                 mimeType(ext),
-                "utf-8",
+                encoding,
                 200,
                 "OK",
                 responseHeaders(),
@@ -1510,7 +1511,7 @@ class NativeMediaBridge(
         if (packBytes != null) {
             return WebResourceResponse(
                 mimeType(ext),
-                "utf-8",
+                encoding,
                 200,
                 "OK",
                 responseHeaders(),
@@ -1524,18 +1525,18 @@ class NativeMediaBridge(
             val f = if (baseName == "info-edition") File(appContext.filesDir, "info-edition.sqlite")
             else TranslationDownloader.localFile(appContext, baseName)
             if (f.exists()) {
-                return WebResourceResponse(mimeType(ext), "utf-8", 200, "OK", responseHeaders(), f.inputStream())
+                return WebResourceResponse(mimeType(ext), encoding, 200, "OK", responseHeaders(), f.inputStream())
             }
         }
 
         val hotWeb = File(File(appContext.filesDir, "web-pack"), cleanPath)
         if (hotWeb.exists()) {
-            return WebResourceResponse(mimeType(ext), "utf-8", 200, "OK", responseHeaders(), hotWeb.inputStream())
+            return WebResourceResponse(mimeType(ext), encoding, 200, "OK", responseHeaders(), hotWeb.inputStream())
         }
 
         val assetHit = runCatching {
             val stream = appContext.assets.open(cleanPath)
-            WebResourceResponse(mimeType(ext), "utf-8", 200, "OK", responseHeaders(), stream)
+            WebResourceResponse(mimeType(ext), encoding, 200, "OK", responseHeaders(), stream)
         }.getOrNull()
         if (assetHit != null) return assetHit
 
@@ -1593,6 +1594,11 @@ class NativeMediaBridge(
         "Access-Control-Allow-Origin" to "*",
         "Cache-Control" to NativeBridgeContract.CACHE_CONTROL,
     )
+
+    private fun responseEncoding(ext: String): String? = when (ext.lowercase()) {
+        "html", "js", "mjs", "css", "json", "svg" -> "utf-8"
+        else -> null
+    }
 
     private fun mimeType(ext: String): String = when (ext.lowercase()) {
         "html" -> "text/html"

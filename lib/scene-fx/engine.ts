@@ -192,6 +192,13 @@ export function createSceneFxController(
     gl!.drawArrays(gl!.TRIANGLES, 0, 6);
 
     if (!readyNotified) {
+      const drawErr = gl!.getError();
+      if (drawErr !== gl!.NO_ERROR) {
+        stopLoop();
+        textureReady = false;
+        options.onFallback?.(`webgl_draw_err:${drawErr}`);
+        return;
+      }
       readyNotified = true;
       options.onReady?.();
     }
@@ -254,15 +261,23 @@ export function createSceneFxController(
     img.onload = () => {
       if (disposed || token !== loadToken) return;
       try {
+        while (gl!.getError() !== gl!.NO_ERROR) {
+          // 清理旧纹理或前序调用残留错误，避免误判
+        }
         imgWidth = img.naturalWidth || 1920;
         imgHeight = img.naturalHeight || 1080;
         gl!.activeTexture(gl!.TEXTURE0);
         gl!.bindTexture(gl!.TEXTURE_2D, mainTex);
         gl!.pixelStorei(gl!.UNPACK_FLIP_Y_WEBGL, 1);
         gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, img);
+        const texErr = gl!.getError();
+        if (texErr !== gl!.NO_ERROR) {
+          options.onFallback?.(`webgl_tex_err:${texErr}`);
+          return;
+        }
         textureReady = true;
         drawFrame();
-        startLoop();
+        if (textureReady) startLoop();
       } catch (err) {
         options.onFallback?.(err instanceof Error ? err.message : "webgl_tex_upload_failed");
       }

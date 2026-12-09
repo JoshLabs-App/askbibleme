@@ -2,6 +2,7 @@
 
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import type { SceneFxController, SceneFxPresetId } from "@/lib/scene-fx/types";
+import { useEndpointBase } from "@/lib/endpoints/use-endpoint-base";
 
 type Props = {
   stillSrc: string;
@@ -44,6 +45,7 @@ function AmbientSceneCanvasInner({
   reducedMotion = false,
   className = "",
 }: Props) {
+  const mediaBase = useEndpointBase("media");
   const hostRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const controllerRef = useRef<SceneFxController | null>(null);
@@ -51,6 +53,7 @@ function AmbientSceneCanvasInner({
   const [inViewport, setInViewport] = useState(true);
   const [canvasReady, setCanvasReady] = useState(false);
   const [fallback, setFallback] = useState(false);
+  const [imgFallbackStage, setImgFallbackStage] = useState<0 | 1 | 2>(0);
 
   const shouldAnimate =
     Boolean(stillSrc) && Boolean(presetId) && active && !reducedMotion && inViewport && !fallback;
@@ -71,6 +74,7 @@ function AmbientSceneCanvasInner({
 
   useEffect(() => {
     setFallback(false);
+    setImgFallbackStage(0);
     if (!controllerRef.current) {
       setCanvasReady(false);
     }
@@ -126,18 +130,31 @@ function AmbientSceneCanvasInner({
     };
   }, []);
 
-  const isCrossOriginStill = /^https?:\/\//i.test(stillSrc);
+  const normalizedBase = mediaBase.replace(/\/+$/, "");
+  const effectiveStillSrc =
+    imgFallbackStage === 2 && stillSrc.startsWith("/nature/") && normalizedBase
+      ? `${normalizedBase}${stillSrc}`
+      : stillSrc;
+  const isCrossOriginStill = /^https?:\/\//i.test(effectiveStillSrc);
+  const useImgCrossOrigin = isCrossOriginStill && imgFallbackStage === 0;
 
   return (
     <div ref={hostRef} className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
       {/* 0ms 首屏静图兜底层 */}
       {/* eslint-disable-next-line @next/next/no-img-element -- 首页全屏背景底图，需立即原生解码 */}
       <img
-        src={stillSrc}
+        src={effectiveStillSrc}
         alt=""
-        crossOrigin={isCrossOriginStill ? "anonymous" : undefined}
+        crossOrigin={useImgCrossOrigin ? "anonymous" : undefined}
         decoding="async"
         fetchPriority="high"
+        onError={() => {
+          if (isCrossOriginStill && imgFallbackStage === 0) {
+            setImgFallbackStage(1);
+          } else if (stillSrc.startsWith("/nature/") && imgFallbackStage < 2 && normalizedBase) {
+            setImgFallbackStage(2);
+          }
+        }}
         className={[className, "z-[1]"].filter(Boolean).join(" ")}
         style={{ maxWidth: "none" }}
         aria-hidden
@@ -166,13 +183,28 @@ function AmbientSceneCanvasInner({
  * 任何异常或上下文丢失静默退回静图，绝不影响主程序。
  */
 export function AmbientSceneCanvas(props: Props) {
+  const mediaBase = useEndpointBase("media");
+  const normalizedBase = mediaBase.replace(/\/+$/, "");
+  const [fallbackRemote, setFallbackRemote] = useState(false);
+  useEffect(() => {
+    setFallbackRemote(false);
+  }, [props.stillSrc]);
+  const fallbackSrc =
+    fallbackRemote && props.stillSrc.startsWith("/nature/") && normalizedBase
+      ? `${normalizedBase}${props.stillSrc}`
+      : props.stillSrc;
   const staticFallback = (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={props.stillSrc}
+      src={fallbackSrc}
       alt=""
       decoding="async"
       fetchPriority="high"
+      onError={() => {
+        if (!fallbackRemote && props.stillSrc.startsWith("/nature/") && normalizedBase) {
+          setFallbackRemote(true);
+        }
+      }}
       className={[props.className ?? "", "z-[1]"].filter(Boolean).join(" ")}
       style={{ maxWidth: "none" }}
       aria-hidden

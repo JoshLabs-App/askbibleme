@@ -4,6 +4,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { HomeSceneThumb } from "@/components/nature/HomeSceneThumb";
 import { homeSceneStripContentWidth, homeSceneStripScrollX } from "@/lib/nature/home-scene-strip-metrics";
+import { resolveNatureAssetUrl } from "@/lib/nature/resolve-nature-asset-url";
+import { useEndpointBase } from "@/lib/endpoints/use-endpoint-base";
 import type { NatureVideoEntry } from "@/lib/nature/types";
 
 type Props = {
@@ -28,6 +30,7 @@ export function NatureHomeSceneStrip({
   onSelectScene,
 }: Props) {
   const { t } = useLocale();
+  const mediaBase = useEndpointBase("media");
   const scrollRef = useRef<HTMLDivElement>(null);
   const [viewportWidth, setViewportWidth] = useState(0);
   const unnamed = t("nature.scenes.unnamedProduct");
@@ -79,7 +82,9 @@ export function NatureHomeSceneStrip({
           {scenes.map((v) => {
             const selected = v.id === activeVideoId;
             const title = sceneTitle(v, unnamed);
-            const thumb = v.thumbSrc?.trim() || v.previewFrameSrc?.trim() || "";
+            const thumb = resolveNatureAssetUrl(v.thumbSrc?.trim() || v.previewFrameSrc?.trim() || "", {
+              mediaBase,
+            });
             return (
               <HomeSceneThumb
                 key={v.id}

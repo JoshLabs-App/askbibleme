@@ -128,7 +128,9 @@ struct RootView: View {
     @State private var planQueueIndex = 0
     @State private var planFlowActive = false
     @State private var autoPlayPending = false
-    @State private var tab: ShellTab = .home
+    @State private var activeSlotId: String = "home"
+    @State private var packRevision: Int = 0
+    @State private var webReloadRevision: Int = 0
     /// 睡眠专辑放着时音乐页把按钮藏起来了，底栏一起藏（RN musicAutoHideChrome）
     @State private var musicChromeHidden = false
     /// 网页章页纯读模式（D-305 / O-61）：底栏跟着淡出
@@ -173,10 +175,27 @@ struct RootView: View {
     @State private var webViewWarmed = false
     @State private var lastKernelRoute = "/read/JHN/1"
 
-    /// 音源目标：章页开着就是那一章；否则是播放页在听的章；地图页尚未开章时回退上次阅读章或创世记 1 章
+    private var tabsConfig: ShellTabsConfig {
+        _ = packRevision
+        return ShellTabsConfig.current()
+    }
+
+    private var activeSlot: ShellSlotSpec {
+        let slots = tabsConfig.resolvedSlots()
+        return slots.first(where: { $0.id == activeSlotId }) ?? slots.first ?? ShellTabsConfig.defaultSlots[0]
+    }
+
+    private func slotId(forId id: String, fallbackMode: String? = nil, fallbackDock: String? = nil) -> String {
+        if let exact = tabsConfig.slot(forId: id) { return exact.id }
+        if let fallbackMode, let m = tabsConfig.firstSlot(mode: fallbackMode) { return m.id }
+        if let fallbackDock, let d = tabsConfig.firstSlot(dock: fallbackDock) { return d.id }
+        return tabsConfig.resolvedSlots().first?.id ?? id
+    }
+
+    /// 音源目标：章页开着就是那一章；否则是播放页在听的章；地图槽位尚未开章时回退上次阅读章或创世记 1 章
     private var audioTarget: (book: BookRef, chapter: Int)? {
         if let target = openedChapter ?? listenChapter { return target }
-        if tab == .panorama {
+        if activeSlot.mode == "native-map" {
             let pos = activity.lastPosition
             if let book = BibleCatalog.book(id: pos?.bookId ?? "GEN") ?? BibleCatalog.book(id: "GEN") {
                 return (book, max(1, pos?.chapter ?? 1))
@@ -374,7 +393,7 @@ struct RootView: View {
         focusKeyword = nil
         focusVerse = loc.verse
         openedChapter = (b, loc.chapter)
-        tab = .read
+        activeSlotId = slotId(forId: "read", fallbackDock: "scripture")
     }
 
     /// 轻提示：进 160ms · 停 1400ms · 出 220ms（RN ReadVerseBookmarkFeedback）
@@ -388,9 +407,9 @@ struct RootView: View {
         }
     }
 
-    /// 中央键：切到读经计划 Tab（主页级页面，底栏照常；Josh「中间计划与旁边的圣经，要直接就切换过来」）
+    /// 计划槽位切换辅助
     private func openToday() {
-        tab = .plan
+        activeSlotId = slotId(forId: "plan", fallbackDock: "plan")
         planFlowHost = .listen
     }
 
@@ -435,11 +454,17 @@ struct RootView: View {
         return ChapterAudioSource.resolve(translationId: store.translation.id, bookId: b.id, bookNumber: b.number, bookName: b.name, chapter: q[planActiveIndex].chapter) != nil
     }
     private var readDockActive: Bool {
-        if tab == .panorama {
+        if activeSlot.mode == "native-map" {
             return !showSearch && audioTarget != nil
         }
-        guard tab == .read, !(showSearch || showFavorites) || audio.isPlaying else { return false }
-        return openedChapter != nil || (audio.isPlaying && audioTarget != nil)
+        if activeSlot.dock == "scripture" {
+            guard !(showSearch || showFavorites) || audio.isPlaying else { return false }
+            return openedChapter != nil || (audio.isPlaying && audioTarget != nil)
+        }
+        if activeSlot.dock == "playing-only" && activeSlot.mode != "native-home" {
+            return !showSearch && audio.isPlaying && audioTarget != nil
+        }
+        return false
     }
     /// 计划播放页坞上的标题：当前队列项的「卷名 章」
     private var planDockTitle: String {
@@ -449,7 +474,7 @@ struct RootView: View {
         return "\(book.name(displayLocale)) \(q[planActiveIndex].chapter)"
     }
 
-    private var planDockActive: Bool { tab == .plan && planRoute == .play && !showSearch && !planPageQueue.isEmpty }
+    private var planDockActive: Bool { activeSlot.dock == "plan" && planRoute == .play && !showSearch && !planPageQueue.isEmpty }
 
     /// 日历上看的那天算「听过」（月历标黄）
     private func markPlanListened() {
@@ -479,7 +504,7 @@ struct RootView: View {
         focusVerse = nil; focusKeyword = nil
         if !(planPoolMatchesView && index == planQueueIndex) { planFlowActive = false; listenChapter = nil }
         searchReturnQuery = nil; openedChapter = (b, q[index].chapter)
-        tab = .read
+        activeSlotId = slotId(forId: "read", fallbackDock: "scripture")
     }
 
     /// 坞的播放键：播中就停；池对上本页就续播；否则从选中章起播
@@ -509,7 +534,7 @@ struct RootView: View {
 
     /// 只有首页本身露在最上面时才放开横屏；菜单、登录、引导、音乐页等一律竖屏
     private var homeLandscapeAllowed: Bool {
-        tab == .home && !showHomeMusic && !showMenu && authRoute == nil && !showWelcome
+        activeSlot.mode == "native-home" && !showHomeMusic && !showMenu && authRoute == nil && !showWelcome
             && !showTranslationPanel && shareCardPayload == nil
     }
     private var homeLandscapeActive: Bool { homeLandscapeAllowed && homeLandscape }
@@ -532,20 +557,26 @@ struct RootView: View {
                     openVerseByKey(key, fromHome: false)
                 }
             }
-            .modifier(ReaderPureObserver(hidden: $readerPureHidden, tabKey: "\(tab)"))
+            .modifier(ReaderPureObserver(hidden: $readerPureHidden, tabKey: activeSlotId))
             .task {
                 if (!webViewWarmed) {
                     try? await Task.sleep(nanoseconds: 1_000_000_000)
                     webViewWarmed = true
                 }
             }
-            .onChange(of: tab) { old, next in
-                if (old == .panorama || old == .plan || old == .read || old == .explore) {
-                    lastKernelRoute = resolvedKernelRoute(for: old)
+            .onReceive(NotificationCenter.default.publisher(for: AppPackStore.didSwapNotification)) { _ in
+                packRevision += 1
+            }
+            .onChange(of: activeSlotId) { oldId, nextId in
+                let slots = tabsConfig.resolvedSlots()
+                if let oldSlot = slots.first(where: { $0.id == oldId }),
+                   oldSlot.mode == "web" || oldSlot.mode == "native-map" {
+                    lastKernelRoute = resolvedKernelRoute(for: oldSlot)
                 }
-                if (next == .panorama || next == .plan || next == .read || next == .explore) {
+                if let nextSlot = slots.first(where: { $0.id == nextId }),
+                   nextSlot.mode == "web" || nextSlot.mode == "native-map" {
                     webViewWarmed = true
-                    lastKernelRoute = resolvedKernelRoute(for: next)
+                    lastKernelRoute = resolvedKernelRoute(for: nextSlot)
                 }
             }
             .onReceive(NotificationCenter.default.publisher(for: NSLocale.currentLocaleDidChangeNotification)) { _ in
@@ -597,6 +628,13 @@ struct RootView: View {
                 } else {
                     music.saveResume()
                     activity.noteBackground()
+                    // 漏洞 2 封口：iOS 切入后台时原生侧主动落盘待切热更包，并触发 WebView 安全重载与底栏重绘
+                    if phase == .background,
+                       AppPackStore.shared.status().pendingBundleId != nil,
+                       AppPackStore.shared.commitPendingSwap().swapped {
+                        packRevision += 1
+                        webReloadRevision += 1
+                    }
                 }
             }
             .onChange(of: auth.user?.id) { old, new in
@@ -688,28 +726,40 @@ struct RootView: View {
     }
 
     private var content: some View {
-        let devotionalDockActive = ((tab == .plan && planRoute == .play) || tab == .read)
+        let cfg = tabsConfig
+        let slots = cfg.resolvedSlots()
+        let curSlot = activeSlot
+        let devotionalDockActive = ((curSlot.dock == "plan" && planRoute == .play) || curSlot.dock == "scripture")
             && !showSearch && !showFavorites
             && devotional.currentKey.flatMap({ devotionals.days[$0] }) != nil
         return ZStack {
             AskTabShell(
-                selection: $tab,
+                slots: slots,
+                selectedSlotId: curSlot.id,
                 locale: appLocale,
+                showLabel: cfg.showLabel == true,
+                config: cfg,
                 dockActive: readDockActive || planDockActive || devotionalDockActive,
-                showTabBar: !(tab == .plan && planRoute != .play && !showSearch) && authRoute == nil && !(tab == .music && musicChromeHidden) && !homeLandscapeActive,
-                homeBarHidden: (tab == .home && homeChromeHidden) || (tab == .read && readerPureHidden),
+                showTabBar: !(curSlot.dock == "plan" && planRoute != .play && !showSearch) && authRoute == nil && !homeLandscapeActive,
+                homeBarHidden: (curSlot.mode == "native-home" && homeChromeHidden) || (curSlot.allowPureHide && readerPureHidden),
                 onWakeHomeChrome: { withAnimation(.easeInOut(duration: 0.3)) { homeChromeHidden = false; readerPureHidden = false } },
-                onEnterPlan: openToday,
-                onReselectRead: {
-                    if showSearch || showFavorites {
-                        showSearch = false
-                        showFavorites = false
-                    } else {
-                        catalogRequest += 1
+                onSelectSlot: { slot in
+                    if slot.id == curSlot.id, slot.reselect == "catalog" {
+                        if showSearch || showFavorites {
+                            showSearch = false
+                            showFavorites = false
+                        } else {
+                            catalogRequest += 1
+                        }
+                        return
+                    }
+                    activeSlotId = slot.id
+                    if slot.dock == "plan" {
+                        planFlowHost = .listen
                     }
                 }
-            ) { which in
-                screen(for: which)
+            ) { slotId in
+                screen(for: cfg.slot(forId: slotId) ?? curSlot)
             } dock: {
                 // 搜索 / 收藏页盖在上面时藏坞（RN 非章页只在播放中才出坞）
                 if devotionalDockActive, let key = devotional.currentKey, let day = devotionals.days[key] {
@@ -720,7 +770,7 @@ struct RootView: View {
                         days: devotionals.orderedDays,
                         onOpen: {
                             planRoute = .devotional(SolidJoys.dateForKey(key))
-                            tab = .plan
+                            activeSlotId = slotId(forId: "plan", fallbackDock: "plan")
                         }
                     )
                 } else if readDockActive || planDockActive {
@@ -740,7 +790,7 @@ struct RootView: View {
                         },
                         // D-322：左键开目录（与再点底栏「圣经」同一个书卷 / 章选择）
                         onOpenCatalog: {
-                            if tab != .read { tab = .read }
+                            activeSlotId = slotId(forId: "read", fallbackDock: "scripture")
                             catalogRequest += 1
                         }
                     )
@@ -767,12 +817,12 @@ struct RootView: View {
                     translationLabel: store.translation.label(appLocale),
                     syncDetail: auth.user == nil ? nil : syncDetailText,
                     onSetLocale: { applyLocaleChoice($0) },
-                    onOpenTranslations: { showMenu = false; tab = .read },
+                    onOpenTranslations: { showMenu = false; activeSlotId = slotId(forId: "read", fallbackDock: "scripture") },
                     onLogin: { showMenu = false; authRoute = .login },
                     onRegister: { showMenu = false; authRoute = .register },
                     onLogout: { showMenu = false; Task { if await sync.prepareSignOut() { auth.signOut() } } },
                     onFeedback: { showMenu = false; openSupportMail() },
-                    onOpenMusic: { showMenu = false; showHomeMusic = true; homeChromeHidden = false; tab = .home },
+                    onOpenMusic: { showMenu = false; showHomeMusic = true; homeChromeHidden = false; activeSlotId = slotId(forId: "home", fallbackMode: "native-home") },
                     reminderEnabled: reminder.enabled,
                     reminderTime: reminder.timeLabel,
                     onToggleReminder: {
@@ -869,11 +919,11 @@ struct RootView: View {
         .overlay(alignment: .top) {
             XPFloater().environmentObject(achievements).padding(.top, 90)
         }
-        .onChange(of: tab, initial: true) { _, t in achievements.quiet = t == .home }
+        .onChange(of: activeSlot.mode, initial: true) { _, mode in achievements.quiet = (mode == "native-home") }
         // 勋章 / 印章 / 升级的获得提示。首页一律不弹（首页静默，Josh 2026-10-02「保持首页不打扰」）——
         // 事件留在 ach.pending 里不消费，离开首页后照常补上；+XP 飘字在首页直接不进队列（AchievementStore.quiet）
         .overlay(alignment: .top) {
-            if tab != .home {
+            if activeSlot.mode != "native-home" {
                 EarnedToast().environmentObject(achievements).padding(.top, 8).padding(.horizontal, 16)
             }
         }
@@ -927,33 +977,27 @@ struct RootView: View {
         }
     }
 
-    private func resolvedKernelRoute(for which: ShellTab) -> String {
+    private func resolvedKernelRoute(for slot: ShellSlotSpec) -> String {
         let activeBookId = openedChapter?.book.id ?? activity.lastPosition?.bookId ?? "JHN"
         let activeChap = openedChapter?.chapter ?? activity.lastPosition?.chapter ?? 1
-        let cfg = ShellTabsConfig.current()
-        switch which {
-        case .panorama:
-            return cfg.resolvedRoute(for: .panorama, bookId: activeBookId, chapter: activeChap) ?? "/panorama"
-        case .plan:
-            return cfg.resolvedRoute(for: .plan, bookId: activeBookId, chapter: activeChap) ?? "/plan"
-        case .read:
-            return cfg.resolvedRoute(for: .read, bookId: activeBookId, chapter: activeChap) ?? "/read/\(activeBookId)/\(activeChap)"
-        case .explore:
-            if let slug = exploreArticle?.slug, !slug.isEmpty {
-                return "/explore/\(slug)"
-            }
-            return cfg.resolvedRoute(for: .explore, bookId: activeBookId, chapter: activeChap) ?? "/explore"
-        default:
-            return lastKernelRoute
+        if slot.id == "explore", let slug = exploreArticle?.slug, !slug.isEmpty {
+            return "/explore/\(slug)"
         }
+        if let configured = tabsConfig.resolvedRoute(for: slot, bookId: activeBookId, chapter: activeChap) {
+            return configured
+        }
+        if slot.mode == "native-map" { return "/panorama" }
+        if slot.dock == "plan" { return "/plan" }
+        if slot.dock == "scripture" { return "/read/\(activeBookId)/\(activeChap)" }
+        return lastKernelRoute
     }
 
     @ViewBuilder
-    private func screen(for which: ShellTab) -> some View {
-        let isWebTab = which == .panorama || which == .plan || which == .read || which == .explore
+    private func screen(for slot: ShellSlotSpec) -> some View {
+        let isWebTab = slot.mode == "web" || slot.mode == "native-map"
         let activeBookId = openedChapter?.book.id ?? activity.lastPosition?.bookId ?? "JHN"
         let activeChap = openedChapter?.chapter ?? activity.lastPosition?.chapter ?? 1
-        let kernelRoute = isWebTab ? resolvedKernelRoute(for: which) : lastKernelRoute
+        let kernelRoute = isWebTab ? resolvedKernelRoute(for: slot) : lastKernelRoute
         let bottomPad = Double(ShellMetrics.tabRowHeight + (readDockActive ? ShellMetrics.dockContentHeight : 0) + 20)
 
         ZStack {
@@ -964,8 +1008,10 @@ struct RootView: View {
                     locale: appLocale,
                     topInset: Double(nativeSafeTopInset),
                     bottomInset: bottomPad,
-                    suspendWebMedia: tab == .panorama && (audio.isPlaying || music.isPlaying || home.player.isPlaying || devotional.isPlaying),
+                    suspendWebMedia: slot.mode == "native-map" && (audio.isPlaying || music.isPlaying || home.player.isPlaying || devotional.isPlaying),
+                    reloadRevision: webReloadRevision,
                     extraState: [
+                        "tabId": slot.id,
                         "book": activeBookId,
                         "ch": activeChap,
                         "locateRequest": panoramaLocate,
@@ -982,7 +1028,7 @@ struct RootView: View {
                     scriptureStore: store,
                     onLoadChapterAudio: { bookId, ch, autoPlay in
                         if let b = BibleCatalog.book(id: bookId) {
-                            if tab == .plan, let idx = planPageQueue.firstIndex(where: { $0.bookId == b.id && $0.chapter == ch }) {
+                            if activeSlot.dock == "plan", let idx = planPageQueue.firstIndex(where: { $0.bookId == b.id && $0.chapter == ch }) {
                                 planFlowHost = .listen
                                 planQueue = planPageQueue
                                 planQueueIndex = idx
@@ -1004,33 +1050,33 @@ struct RootView: View {
                         if await sync.prepareSignOut() { auth.signOut() }
                     },
                     onOpenChapter: { bookId, ch in
-                        guard tab != .home, tab != .music else { return }
+                        guard activeSlot.mode != "native-home" else { return }
                         if let b = BibleCatalog.book(id: bookId) {
                             openedChapter = (b, ch)
                             activity.recordOpened(bookId: b.id, chapter: ch, bookName: b.name(displayLocale))
                             achievements.noteChapterOpened(bookId: b.id, chapter: ch)
                         }
-                        if tab == .plan || tab == .explore { tab = .read }
-                    },
-                    onSelectTab: { tabId in
-                        switch tabId {
-                        case "home": tab = .home
-                        case "panorama": tab = .panorama
-                        case "plan": tab = .plan
-                        case "read": tab = .read
-                        case "explore": tab = .explore
-                        default: break
+                        if activeSlot.dock != "scripture" && activeSlot.mode != "native-map" {
+                            activeSlotId = slotId(forId: "read", fallbackDock: "scripture")
                         }
                     },
-                    onBack: { tab = .home },
-                    onResumeReading: { tab = .read }
+                    onSelectTab: { targetId in
+                        if targetId == "music" {
+                            showHomeMusic = true
+                            activeSlotId = slotId(forId: "home", fallbackMode: "native-home")
+                        } else if let found = tabsConfig.slot(forId: targetId) {
+                            activeSlotId = found.id
+                        }
+                    },
+                    onBack: { activeSlotId = slotId(forId: "home", fallbackMode: "native-home") },
+                    onResumeReading: { activeSlotId = slotId(forId: "read", fallbackDock: "scripture") }
                 )
                 .opacity(isWebTab ? 1 : 0)
                 .allowsHitTesting(isWebTab)
                 .accessibilityHidden(!isWebTab)
             }
 
-            if which == .home {
+            if slot.mode == "native-home" {
             if showHomeMusic {
                 MusicView(player: music, sleepActive: audio.sleepDeadline != nil || music.sleepDeadline != nil || home.sleepDeadline != nil || ambient.sleepDeadline != nil, onSleepTimer: { showSleepSheet = true })
                     .overlay(alignment: .topLeading) {
@@ -1096,7 +1142,7 @@ struct RootView: View {
                     onLandscape: { homeLandscape = $0 }
                 )
             }
-            } else if which == .music {
+            } else if showHomeMusic {
                 MusicView(player: music,
                           sleepActive: audio.sleepDeadline != nil || music.sleepDeadline != nil || home.sleepDeadline != nil || ambient.sleepDeadline != nil,
                           onSleepTimer: { showSleepSheet = true },

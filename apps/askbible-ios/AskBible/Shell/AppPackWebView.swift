@@ -9,6 +9,7 @@ struct AppPackWebView: View {
     var topInset: Double = 48
     var bottomInset: Double = 92
     var suspendWebMedia: Bool = false
+    var reloadRevision: Int = 0
     var extraState: [String: Any] = [:]
     var appPackStore: AppPackStore = .shared
     var chapterAudio: ChapterAudioPlayer? = nil
@@ -51,6 +52,7 @@ struct AppPackWebView: View {
                     topInset: topInset,
                     bottomInset: bottomInset,
                     suspendWebMedia: suspendWebMedia,
+                    reloadRevision: reloadRevision,
                     extraState: extraState,
                     appPackStore: appPackStore,
                     chapterAudio: chapterAudio,
@@ -90,6 +92,7 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
     let topInset: Double
     let bottomInset: Double
     let suspendWebMedia: Bool
+    let reloadRevision: Int
     let extraState: [String: Any]
     let appPackStore: AppPackStore
     let chapterAudio: ChapterAudioPlayer?
@@ -148,6 +151,7 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
         ]
         coord.currentRoute = initialRoute
         coord.lastQueryItems = queryItems
+        coord.lastReloadRevision = reloadRevision
         coord.applyWebMediaSuspension(webView, suspended: suspendWebMedia)
         coord.bridge.loadAppPack(in: webView, route: initialRoute, queryItems: queryItems)
         return webView
@@ -169,6 +173,16 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
         ]
         webView.underPageBackgroundColor = underPageColor
         coord.applyWebMediaSuspension(webView, suspended: suspendWebMedia)
+
+        if coord.lastReloadRevision != reloadRevision {
+            coord.lastReloadRevision = reloadRevision
+            coord.lastStateJSON = encodeStateJSON()
+            coord.lastLocale = locale
+            coord.lastIsDark = isDark
+            coord.didFinishInitialLoad = false
+            coord.bridge.loadAppPack(in: webView, route: initialRoute, queryItems: coord.lastQueryItems)
+            return
+        }
 
         let stateJSON = encodeStateJSON()
         let changed = stateJSON != coord.lastStateJSON
@@ -264,6 +278,7 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
         var didFinishInitialLoad = false
         var currentRoute = "/"
         var lastQueryItems: [URLQueryItem] = []
+        var lastReloadRevision = 0
         private var crashReloadTimestamps: [TimeInterval] = []
         private var navRetryScheduled = false
         private var desiredSuspendWebMedia = false
@@ -468,10 +483,12 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
                 if (next && next.route && window.__lastNativeRoute !== next.route) {
                   window.__lastNativeRoute = next.route;
                   var r = String(next.route);
-                  var resolvedTab = 'read';
-                  if (r === '/panorama' || r === '/journey') resolvedTab = 'panorama';
-                  else if (r === '/plan' || r.indexOf('/read/plan') === 0) resolvedTab = 'plan';
-                  else if (r.indexOf('/explore') === 0 || r === '/ex-libris' || r === '/figures' || r === '/prayer') resolvedTab = 'explore';
+                  var resolvedTab = (next && next.tabId) ? String(next.tabId) : 'read';
+                  if (!next || !next.tabId) {
+                    if (r === '/panorama' || r === '/journey') resolvedTab = 'panorama';
+                    else if (r === '/plan' || r.indexOf('/read/plan') === 0) resolvedTab = 'plan';
+                    else if (r.indexOf('/explore') === 0 || r === '/ex-libris' || r === '/figures' || r === '/prayer') resolvedTab = 'explore';
+                  }
                   window.__askbibleEmit('shell.tabSelected', { tab: resolvedTab, route: next.route });
                 }
               }

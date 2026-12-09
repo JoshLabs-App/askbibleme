@@ -214,7 +214,18 @@ private data class ChapterData(
 private fun RootScreen() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var tab by remember { mutableStateOf(ShellTab.HOME) }
+    var reloadToken by remember { mutableIntStateOf(0) }
+    val tabsConfig = remember(reloadToken) { AppPackStore.loadShellTabsConfig(context) }
+    val slots = tabsConfig.resolvedSlots()
+    var activeSlotId by remember { mutableStateOf("home") }
+    var showMusicOverlay by remember { mutableStateOf(false) }
+    val activeSlot = tabsConfig.slotById(activeSlotId) ?: slots.first()
+    fun slotIdFor(id: String, fallbackMode: String? = null, fallbackDock: String? = null): String {
+        tabsConfig.slotById(id)?.let { return it.id }
+        fallbackMode?.let { m -> tabsConfig.firstSlotByMode(m)?.let { return it.id } }
+        fallbackDock?.let { d -> tabsConfig.firstSlotByDock(d)?.let { return it.id } }
+        return slots.first().id
+    }
     val tabState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     var panoramaLocate by remember { mutableIntStateOf(0) }
     var mapCosmicStage by remember { mutableStateOf(false) }
@@ -223,7 +234,6 @@ private fun RootScreen() {
     val translationPrefs = remember { TranslationPrefs(context) }
     // 下载型译本（KJV）的下载器；在线译本逐章抓取见 RemoteChapterStore
     val downloader = remember { TranslationDownloader(context) }
-    var reloadToken by remember { mutableIntStateOf(0) }
     var chromeBottomDp by remember { mutableStateOf(0) }
     val chromeDensity = androidx.compose.ui.platform.LocalDensity.current
     var pendingBackgroundReload by remember { mutableStateOf(false) }
@@ -508,8 +518,8 @@ private fun RootScreen() {
         loadChapterAudioNow(b, p.chapter, autoPlay = autoPlay)
     }
     val book = openedBook
-    // 音源目标：章页开着就是那一章；否则是播放页在听的章；地图页尚未开章时回退上次阅读章或创世记 1 章
-    val mapFallbackBook = if (tab == ShellTab.MAP && book == null && listenBook == null) {
+    // 音源目标：章页开着就是那一章；否则是播放页在听的章；地图槽位尚未开章时回退上次阅读章或创世记 1 章
+    val mapFallbackBook = if (activeSlot.mode == "native-map" && book == null && listenBook == null) {
         BibleCatalog.book(activity.lastPosition?.bookId ?: "GEN") ?: BibleCatalog.book("GEN")
     } else null
     val targetBook = book ?: listenBook ?: mapFallbackBook
@@ -602,11 +612,16 @@ private fun RootScreen() {
     // 首页金句跟当前读经版本走：内置译本读本机库，在线译本（含法语等）取该版本的正文
     LaunchedEffect(translation.id) { home.setSource(translation) }
     // 首页静默：停在首页时 +XP 这类飘字不进队列（Josh 2026-10-02「保持首页不打扰」）
-    LaunchedEffect(tab) { achievements.quiet = tab == ShellTab.HOME; if (tab != ShellTab.HOME) homeChromeHidden = false; me.askbible.native_.ui.ReaderChromeState.hidden.value = false }
+    LaunchedEffect(activeSlot.id, activeSlot.mode, showMusicOverlay) {
+        val isHome = activeSlot.mode == "native-home" && !showMusicOverlay
+        achievements.quiet = isHome
+        if (!isHome) homeChromeHidden = false
+        me.askbible.native_.ui.ReaderChromeState.hidden.value = false
+    }
     // 横屏观影（仅手机首页）：首页本身露在最上面时才放开转向；离开首页、开菜单 / 登录 / 引导等立刻锁回竖屏。
     // 平板不动（系统在大屏上本来就不按竖屏锁）。
     val isPhone = configuration.smallestScreenWidthDp < 600
-    val homeLandscapeAllowed = isPhone && tab == ShellTab.HOME && !showMenu && authRoute == null && !showWelcome &&
+    val homeLandscapeAllowed = isPhone && activeSlot.mode == "native-home" && !showMusicOverlay && !showMenu && authRoute == null && !showWelcome &&
         !showTranslationPanel && shareCardPayload == null && !showSleepSheet
     val homeLandscape = homeLandscapeAllowed && configuration.screenWidthDp > configuration.screenHeightDp
     LaunchedEffect(homeLandscapeAllowed, isPhone) {
@@ -616,7 +631,7 @@ private fun RootScreen() {
             else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
     }
     // 横着看时收起状态栏与导航栏；从边缘轻扫可临时叫出
-    LaunchedEffect(homeLandscape, tab, mapCosmicStage) {
+    LaunchedEffect(homeLandscape, activeSlot.mode, showMusicOverlay, mapCosmicStage) {
         val window = hostActivity(context)?.window ?: return@LaunchedEffect
         val bars = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
         if (homeLandscape) {
@@ -624,13 +639,13 @@ private fun RootScreen() {
             bars.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
         } else {
             bars.show(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-            val useLightIcons = tab == ShellTab.HOME || tab == ShellTab.MUSIC || (tab == ShellTab.MAP && mapCosmicStage)
+            val useLightIcons = activeSlot.mode == "native-home" || showMusicOverlay || (activeSlot.mode == "native-map" && mapCosmicStage)
             bars.isAppearanceLightStatusBars = !useLightIcons
         }
     }
-    // 每日灵修数据：第一次进计划页才下载（中文界面才有）
-    LaunchedEffect(tab, appLocale, auth.isAdmin) {
-        if (tab == ShellTab.PLAN && me.askbible.native_.data.SolidJoys.availableFor(appLocale, auth.isAdmin)) me.askbible.native_.data.SolidJoys.ensureLoaded(context, appLocale)
+    // 每日灵修数据：第一次进计划槽位才下载（中文界面才有）
+    LaunchedEffect(activeSlot.dock, appLocale, auth.isAdmin) {
+        if (activeSlot.dock == "plan" && me.askbible.native_.data.SolidJoys.availableFor(appLocale, auth.isAdmin)) me.askbible.native_.data.SolidJoys.ensureLoaded(context, appLocale)
     }
     // 切界面语言：探索页与首页左上菜单共用（RN applyLocaleWithTranslationPrefs：
     // 语言、主译本（自动）、副译本清空、首页金句译本与朗读一起换；之后手动改译本不再受语言影响）
@@ -744,13 +759,13 @@ private fun RootScreen() {
         homeChromeHidden = false
         planFlowActive = false; listenBook = null; chapterFromPlan = false; chapterFromHome = false; xrefReturnOrigin = null
         pickingBook = null; showSearch = false; showFavorites = false; searchReturnQuery = null
-        focusKeyword = null; focusVerse = loc.verse; chapter = loc.chapter; openedBook = b; tab = ShellTab.READ
+        focusKeyword = null; focusVerse = loc.verse; chapter = loc.chapter; openedBook = b; showMusicOverlay = false; activeSlotId = slotIdFor("read", fallbackDock = "scripture")
     }
 
     // 系统返回键按层级逐层收起：弹层 → 章页 → 回首页；到首页才真正退出。
     // Compose 弹层是普通 Box，不会自动接管返回键，不加这段整个 App 会直接被退出。
     val backHandled = shareCardPayload != null || highlighting || showReminderTime || confirmDeleteAccount || selectedVerses.isNotEmpty() || showMenu || authRoute != null || showSleepSheet || showSearch || showFavorites || actionVerse != null || xrefVerse != null || showTranslationPanel || exploreArticle != null ||
-        pickingBook != null || openedBook != null || (tab == ShellTab.PLAN && planRoute != "play") || tab != ShellTab.HOME
+        pickingBook != null || openedBook != null || (activeSlot.dock == "plan" && planRoute != "play") || showMusicOverlay || activeSlot.mode != "native-home"
     BackHandler(enabled = backHandled) {
         when {
             shareCardPayload != null -> shareCardPayload = null
@@ -768,35 +783,33 @@ private fun RootScreen() {
             showAchievements -> showAchievements = false
             showFavorites -> showFavorites = false
             exploreArticle != null -> exploreArticle = null
-            tab == ShellTab.MAP -> tab = if (openedBook != null) ShellTab.READ else ShellTab.HOME
-            tab == ShellTab.MUSIC -> tab = ShellTab.HOME
+            showMusicOverlay -> showMusicOverlay = false
+            activeSlot.mode == "native-map" -> activeSlotId = if (openedBook != null) slotIdFor("read", fallbackDock = "scripture") else slotIdFor("home", fallbackMode = "native-home")
             pickingBook != null -> pickingBook = null
             openedBook != null -> {
                 xrefReturnOrigin = null
                 openedBook = null
                 if (chapterFromHome) {
                     chapterFromHome = false
-                    tab = ShellTab.HOME
+                    activeSlotId = slotIdFor("home", fallbackMode = "native-home")
                 } else {
-                    if (chapterFromPlan) { chapterFromPlan = false; planFlowListen = true; tab = ShellTab.PLAN; if (!planFlowActive) listenBook = null }
+                    if (chapterFromPlan) { chapterFromPlan = false; planFlowListen = true; activeSlotId = slotIdFor("plan", fallbackDock = "plan"); if (!planFlowActive) listenBook = null }
                     else { audio.pause(); planFlowActive = false; listenBook = null }
                     searchReturnQuery?.let { q -> searchReturnQuery = null; searchPrefs.resumeQuery = q; showSearch = true }
                 }
             }
-            tab == ShellTab.PLAN && planRoute != "play" -> planRoute = if (planRoute == "detail") "plans" else "play"
-            else -> tab = ShellTab.HOME
+            activeSlot.dock == "plan" && planRoute != "play" -> planRoute = if (planRoute == "detail") "plans" else "play"
+            else -> activeSlotId = slotIdFor("home", fallbackMode = "native-home")
         }
     }
 
-    val onReadTab = tab == ShellTab.READ
-    val onMapTab = tab == ShellTab.MAP
-    // 搜索 / 收藏页盖在上面时藏坞（RN 非章页只在播放中才出坞）
-    // 章页与地图页常驻同一个播放坞不拆（无论播没播，位置不变）；首页 / 探索在播经时出同一个坞
+    val isScriptureDockSlot = activeSlot.dock == "scripture" && activeSlot.mode != "native-map"
+    val onMapTab = activeSlot.mode == "native-map"
     val scripturePlayingElsewhere = audio.isPlaying && targetBook != null &&
-        (tab == ShellTab.HOME || tab == ShellTab.EXPLORE) && !showSearch
-    val showDock = scripturePlayingElsewhere ||
+        activeSlot.dock == "playing-only" && !showSearch
+    val showDock = !showMusicOverlay && (scripturePlayingElsewhere ||
         (onMapTab && !showSearch && targetBook != null) ||
-        (onReadTab && (!(showSearch || showFavorites) || audio.isPlaying) && (book != null || (audio.isPlaying && targetBook != null)))
+        (isScriptureDockSlot && (!(showSearch || showFavorites) || audio.isPlaying) && (book != null || (audio.isPlaying && targetBook != null))))
 
     // 播放页（RN ReadPlanPlayScreen：本页队列 vs 全局播放池，谁在播就跟谁的游标）
     val planContentAhead = PlanPlay.contentAhead(planViewAhead, plans.prefs.ahead)
@@ -805,8 +818,8 @@ private fun RootScreen() {
     val planActiveIndex = if (planPoolMatchesView) planQueueIndex else planCursor
     val planActivePlaying = planPoolMatchesView && audio.isPlaying && targetBook != null &&
         planQueue.getOrNull(planQueueIndex) == PlanPointer(targetBook.id, targetChapter)
-    val onPlanTab = tab == ShellTab.PLAN
-    val showPlanDock = onPlanTab && planRoute == "play" && !showSearch && planPageQueue.isNotEmpty()
+    val onPlanTab = activeSlot.dock == "plan"
+    val showPlanDock = !showMusicOverlay && onPlanTab && planRoute == "play" && !showSearch && planPageQueue.isNotEmpty()
     // 灵修在播（或暂停在半路）时，计划页的坞换成灵修的（D-8）；× 关掉后恢复读经坞
     val showDevotionalDock = showPlanDock && devotional.currentKey != null
     // 播放页当前高亮那章有没有整章音源（UST 等无音源译本：播放键置灰，与章页一致；RN 朗读永远跟随正文译本、不跨译本回退）
@@ -839,7 +852,8 @@ private fun RootScreen() {
         focusVerse = null; focusKeyword = null
         if (!(planPoolMatchesView && index == planQueueIndex)) { planFlowActive = false; listenBook = null }
         chapter = q[index].chapter; searchReturnQuery = null; openedBook = b
-        tab = ShellTab.READ
+        showMusicOverlay = false
+        activeSlotId = slotIdFor("read", fallbackDock = "scripture")
     }
     // 坞的播放键：播中就停；池对上本页就续播；否则从选中章起播
     fun planTogglePlay() {
@@ -854,22 +868,18 @@ private fun RootScreen() {
         if (planFlowActive) skipPrev() else planCursor = (planCursor - 1).coerceIn(0, maxOf(0, planPageQueue.size - 1))
     }
 
-    val tabsConfig = remember(reloadToken) { AppPackStore.loadShellTabsConfig(context) }
     val activeBookId = openedBook?.id ?: activity.lastPosition?.bookId ?: "JHN"
     val activeChap = if (openedBook != null) chapter else (activity.lastPosition?.chapter ?: 1)
-    val mapConfiguredRoute = tabsConfig.resolveRoute("panorama", activeBookId, activeChap)
-    val mapUsesCustomWebRoute = mapConfiguredRoute != null && mapConfiguredRoute != "/panorama"
-    val isWebTab = tab == ShellTab.PLAN || tab == ShellTab.READ || tab == ShellTab.EXPLORE || (tab == ShellTab.MAP && mapUsesCustomWebRoute)
+    val isWebTab = !showMusicOverlay && activeSlot.mode == "web"
     var lastWebRoute by remember { mutableStateOf("/read/$activeBookId/$activeChap") }
-    val computedWebRoute = when (tab) {
-        ShellTab.MAP -> mapConfiguredRoute ?: "/panorama"
-        ShellTab.PLAN -> tabsConfig.resolveRoute("plan", activeBookId, activeChap) ?: "/plan"
-        // 与 iOS 一致：圣经 Tab 直接进当前章（没开过就进上次读到的那章），不落 /read 目录页
-        ShellTab.READ -> tabsConfig.resolveRoute("read", activeBookId, activeChap) ?: "/read/$activeBookId/$activeChap"
-        ShellTab.EXPLORE -> exploreArticle?.slug?.takeIf { it.isNotEmpty() }?.let { "/explore/$it" }
-            ?: tabsConfig.resolveRoute("explore", activeBookId, activeChap)
-            ?: "/explore"
-        else -> lastWebRoute
+    val computedWebRoute = when {
+        activeSlot.id == "explore" && !exploreArticle?.slug.isNullOrEmpty() -> "/explore/${exploreArticle!!.slug}"
+        else -> tabsConfig.resolveRoute(activeSlot, activeBookId, activeChap)
+            ?: when (activeSlot.dock) {
+                "plan" -> "/plan"
+                "scripture" -> "/read/$activeBookId/$activeChap"
+                else -> lastWebRoute
+            }
     }
     if (isWebTab && lastWebRoute != computedWebRoute) {
         LaunchedEffect(computedWebRoute) { lastWebRoute = computedWebRoute }
@@ -892,6 +902,7 @@ private fun RootScreen() {
                 androidx.compose.runtime.key(reloadToken) {
                     AppPackWebView(
                         initialRoute = computedWebRoute,
+                        tabId = activeSlot.id,
                         locale = appLocale,
                         currentBook = activeBookId,
                         currentChapter = activeChap,
@@ -926,27 +937,37 @@ private fun RootScreen() {
                                 activity.recordOpened(b.id, ch, b.name(displayLocale))
                                 achievements.noteChapterOpened(b.id, ch)
                             }
-                            if (tab != ShellTab.READ) tab = ShellTab.READ
-                        },
-                        onSelectTab = { tabId ->
-                            when (tabId) {
-                                "home" -> tab = ShellTab.HOME
-                                "panorama" -> tab = ShellTab.MAP
-                                "plan" -> tab = ShellTab.PLAN
-                                "read" -> tab = ShellTab.READ
-                                "explore" -> tab = ShellTab.EXPLORE
+                            if (activeSlot.dock != "scripture") {
+                                activeSlotId = slotIdFor("read", fallbackDock = "scripture")
                             }
                         },
-                        onBack = { tab = ShellTab.HOME },
+                        onSelectTab = { targetId ->
+                            if (targetId == "music") {
+                                showMusicOverlay = true
+                            } else {
+                                showMusicOverlay = false
+                                tabsConfig.slotById(targetId)?.let { activeSlotId = it.id }
+                            }
+                        },
+                        onBack = { showMusicOverlay = false; activeSlotId = slotIdFor("home", fallbackMode = "native-home") },
                     )
                 }
             }
         }
         if (!isWebTab) {
             Box(Modifier.fillMaxSize().zIndex(0f)) {
-                tabState.SaveableStateProvider(tab.name) {
-                    when (tab) {
-                ShellTab.HOME -> HomeScreen(
+                val screenKey = if (showMusicOverlay) "__music__" else activeSlot.id
+                tabState.SaveableStateProvider(screenKey) {
+                    if (showMusicOverlay) {
+                        MusicScreen(
+                            player = music,
+                            onChromeHidden = { musicChromeHidden = it },
+                            onBackHome = { musicChromeHidden = false; showMusicOverlay = false; activeSlotId = slotIdFor("home", fallbackMode = "native-home") },
+                            sleepActive = audio.sleepDeadlineMs != null || music.sleepDeadlineMs != null || home.sleepDeadlineMs != null || ambient.sleepDeadlineMs != null,
+                            onSleepTimer = { showSleepSheet = true },
+                        )
+                    } else when (activeSlot.mode) {
+                "native-home" -> HomeScreen(
                     verse = home.verse,
                     textScale = naturePrefs.textScale,
                     sceneId = naturePrefs.sceneId,
@@ -959,7 +980,7 @@ private fun RootScreen() {
                     selectedAlbum = music.album,
                     ambientVolume = ambient.volume, onAmbientVolume = { ambient.volume = it },
                     onChooseAlbum = { music.selectAlbum(it) },
-                    onOpenMusic = { homeChromeHidden = false; tab = ShellTab.MUSIC },
+                    onOpenMusic = { homeChromeHidden = false; showMusicOverlay = true },
                     onNextMusic = { music.next() },
                     sleepTimerMinutes = sleepTimerMinutes,
                     onSelectScene = { id ->
@@ -994,7 +1015,7 @@ private fun RootScreen() {
                         if (loc != null && b != null) {
                             planFlowActive = false; listenBook = null; chapterFromPlan = false; chapterFromHome = true; xrefReturnOrigin = null
                             pickingBook = null; showSearch = false; showFavorites = false; searchReturnQuery = null
-                            focusKeyword = null; focusVerse = loc.verse; chapter = loc.chapter; openedBook = b; tab = ShellTab.READ
+                            focusKeyword = null; focusVerse = loc.verse; chapter = loc.chapter; openedBook = b; activeSlotId = slotIdFor("read", fallbackDock = "scripture")
                         }
                     },
                     onBookmarkVerse = {
@@ -1010,14 +1031,7 @@ private fun RootScreen() {
                     onChromeHidden = { homeChromeHidden = it },
                     immersiveLandscape = homeLandscape,
                 )
-                ShellTab.MUSIC -> MusicScreen(
-                    player = music,
-                    onChromeHidden = { musicChromeHidden = it },
-                    onBackHome = { musicChromeHidden = false; tab = ShellTab.HOME },
-                    sleepActive = audio.sleepDeadlineMs != null || music.sleepDeadlineMs != null || home.sleepDeadlineMs != null || ambient.sleepDeadlineMs != null,
-                    onSleepTimer = { showSleepSheet = true },
-                )
-                ShellTab.MAP -> {
+                "native-map" -> {
                     // 地图跟随播放坞里的经文（播放 / 暂停都跟，D-320）；没有经文时跟阅读位置
                     val mapBookId = dockAudioPos?.first ?: openedBook?.id ?: activity.lastPosition?.bookId ?: "GEN"
                     val mapChap = dockAudioPos?.second ?: if (openedBook != null) chapter else (activity.lastPosition?.chapter ?: 1)
@@ -1050,13 +1064,13 @@ private fun RootScreen() {
                                 achievements.noteChapterOpened(b.id, ch)
                             }
                         },
-                        onGoToBible = { tab = ShellTab.READ },
-                        onBack = { tab = if (openedBook != null) ShellTab.READ else ShellTab.HOME },
+                        onGoToBible = { activeSlotId = slotIdFor("read", fallbackDock = "scripture") },
+                        onBack = { activeSlotId = if (openedBook != null) slotIdFor("read", fallbackDock = "scripture") else slotIdFor("home", fallbackMode = "native-home") },
                     )
                 }
                 else -> Unit
-            }
-        }
+                    }
+                }
             }
         }
 
@@ -1064,7 +1078,7 @@ private fun RootScreen() {
         // 其余羊皮页底栏透明，正文靠 parchmentFade 在底栏前渐隐 —— 之前整块铺一层会在坞顶露出一条硬边
         // 读经计划目录 / 详情 / 今日读经是独立子页，不放底栏（Josh「独立页下面无需放图标」，靠左上返回键回来；章页打开后照常）
         // 计划目录 / 详情是独立子页，不放底栏；播放页是主页级页面，底栏照常
-        val standalonePage = (onPlanTab && planRoute != "play" && !showSearch) || authRoute != null || (tab == ShellTab.MUSIC && musicChromeHidden) || homeLandscape
+        val standalonePage = (onPlanTab && planRoute != "play" && !showSearch) || authRoute != null || (showMusicOverlay && musicChromeHidden) || homeLandscape
         val anyDock = showDock || showPlanDock
         LaunchedEffect(standalonePage) { if (standalonePage) chromeBottomDp = 0 }
         if (!standalonePage) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
@@ -1087,13 +1101,13 @@ private fun RootScreen() {
                 PlaybackDock(
                     audio = audio,
                     available = if (planMode) planActiveAudioAvailable else audioUrl != null || audio.isPlaying,
-                    theme = if (tab == ShellTab.MAP && mapCosmicStage) Parchment.dark else me.askbible.native_.ui.LocalParchment.current,
+                    theme = if (activeSlot.mode == "native-map" && mapCosmicStage) Parchment.dark else me.askbible.native_.ui.LocalParchment.current,
                     onSkipNext = { if (planMode) planNext() else skipNext() },
                     onSkipPrev = { if (planMode) planPrev() else skipPrev() },
                     onToggle = if (planMode) ({ planTogglePlay() }) else null,
-                    // D-322：左键开目录（读经页/地图页直接弹出选章，不强跳走）
+                    // D-322：左键开目录（读经/地图槽位直接弹出选章，不强跳走）
                     onOpenCatalog = {
-                        if (tab != ShellTab.READ && tab != ShellTab.MAP) tab = ShellTab.READ
+                        if (activeSlot.dock != "scripture") activeSlotId = slotIdFor("read", fallbackDock = "scripture")
                         (openedBook ?: targetBook)?.let { pickingBook = it; pickerShowBooks = true }
                     },
                 )
@@ -1101,48 +1115,38 @@ private fun RootScreen() {
                 Spacer(Modifier.height(ShellMetrics.tabBarDockGap.dp))
             }
             // 首页闲置收起时底栏淡出（D-28）；淡出期间点那一带只是把界面叫回来，不切 Tab
-            val readerPureHidden = tab == ShellTab.READ && me.askbible.native_.ui.ReaderChromeState.hidden.value
-            val homeBarHidden = (tab == ShellTab.HOME && homeChromeHidden) || readerPureHidden
+            val readerPureHidden = activeSlot.allowPureHide && me.askbible.native_.ui.ReaderChromeState.hidden.value
+            val homeBarHidden = (activeSlot.mode == "native-home" && !showMusicOverlay && homeChromeHidden) || readerPureHidden
             val tabBarAlpha by androidx.compose.animation.core.animateFloatAsState(
                 if (homeBarHidden) 0f else 1f, androidx.compose.animation.core.tween(300), label = "homeTabBar")
             Box {
-            fun openExternalIfConfigured(tabKey: String): Boolean {
-                val url = tabsConfig.externalUrl(tabKey) ?: return false
-                runCatching {
-                    context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
-                }
-                return true
-            }
             ShellTabBar(
-                selected = tab,
+                slots = slots,
+                selectedSlotId = activeSlot.id,
                 locale = appLocale,
-                onSelect = { nextTab ->
-                    val tabKey = when (nextTab) {
-                        ShellTab.MAP -> "panorama"
-                        ShellTab.PLAN -> "plan"
-                        ShellTab.READ -> "read"
-                        ShellTab.EXPLORE -> "explore"
-                        else -> "home"
+                onSelectSlot = { nextSlot ->
+                    val extUrl = tabsConfig.externalUrl(nextSlot)
+                    if (nextSlot.mode == "external" || extUrl != null) {
+                        if (extUrl != null) {
+                            runCatching {
+                                context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(extUrl)))
+                            }
+                        }
+                        return@ShellTabBar
                     }
-                    if (nextTab != ShellTab.HOME && openExternalIfConfigured(tabKey)) return@ShellTabBar
-                    if (nextTab == ShellTab.READ && tab == ShellTab.READ && openedBook != null && !showSearch && !showFavorites) {
+                    showMusicOverlay = false
+                    if (nextSlot.id == activeSlot.id && nextSlot.reselect == "catalog" && openedBook != null && !showSearch && !showFavorites) {
                         pickerShowBooks = true
                         pickingBook = openedBook
                     } else {
-                        tab = nextTab
-                    }
-                },
-                // 中央键：切到读经计划 Tab（主页级页面，底栏照常；Josh「中间计划与旁边的圣经，要直接就切换过来」）
-                onCenterTap = {
-                    if (!openExternalIfConfigured("plan")) {
-                        tab = ShellTab.PLAN
-                        planFlowListen = true
+                        activeSlotId = nextSlot.id
+                        if (nextSlot.dock == "plan") planFlowListen = true
                     }
                 },
                 // 羊皮底由外层 bottomScrim 连坞带导航栏一起铺；这里不再铺第二层，
                 // 否则两层纹理错位会在 Tab 行底边露出一条横线
                 parchmentScrim = false,
-                cosmicDark = tab == ShellTab.MAP && mapCosmicStage,
+                cosmicDark = activeSlot.mode == "native-map" && mapCosmicStage,
                 tabsConfig = tabsConfig,
                 modifier = Modifier
                     .alpha(tabBarAlpha)
@@ -1174,7 +1178,7 @@ private fun RootScreen() {
             onLogin = { showMenu = false; authRoute = "login" },
             onRegister = { showMenu = false; authRoute = "register" },
             onLogout = { showMenu = false; scope.launch { syncEngine.prepareSignOut(); auth.signOut() } },
-            onOpenMusic = { showMenu = false; tab = ShellTab.MUSIC },
+            onOpenMusic = { showMenu = false; showMusicOverlay = true },
             onFeedback = { showMenu = false; openSupportMail(context) },
             reminderEnabled = reminderOn,
             reminderTime = reminderTime,
@@ -1470,7 +1474,7 @@ private fun RootScreen() {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 // 首页一律不弹（首页静默，Josh 2026-10-02「保持首页不打扰」）——事件留在 pending 里不消费，离开首页后照常补上；
                 // +XP 飘字在首页直接不进队列（AchievementStore.quiet）
-                if (tab != ShellTab.HOME) {
+                if (activeSlot.mode != "native-home" || showMusicOverlay) {
                     EarnedToast(achievements, appLocale, me.askbible.native_.ui.LocalParchment.current, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                 }
                 XPFloater(achievements, Modifier.padding(top = 60.dp))

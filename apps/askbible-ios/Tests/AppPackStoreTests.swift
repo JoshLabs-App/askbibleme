@@ -291,10 +291,30 @@ final class AppPackStoreTests: XCTestCase {
         _ = store.commitPendingSwap()
         XCTAssertTrue(store.needsBootHealthCheck())
 
-        XCTAssertTrue(store.markCurrentBundleHealthy())
+            XCTAssertTrue(store.markCurrentBundleHealthy())
         XCTAssertFalse(store.needsBootHealthCheck())
         XCTAssertFalse(store.rollbackUnhealthyActiveBundle(reason: "false_alarm"))
         XCTAssertEqual(store.status().activeBundleId, "bundle-2")
+
+        let swapExp = expectation(description: "didSwapNotification posted")
+        let token = NotificationCenter.default.addObserver(
+            forName: AppPackStore.didSwapNotification,
+            object: store,
+            queue: .main
+        ) { note in
+            if (note.userInfo?["bundleId"] as? String) == "bundle-3" {
+                swapExp.fulfill()
+            }
+        }
+        defer { NotificationCenter.default.removeObserver(token) }
+
+        let m3 = try makeManifestJSON(bundleId: "bundle-3", files: ["index.html": Data("<html>v3</html>".utf8)])
+        PackMockURLProtocol.responder = { req in
+            (req.url?.path.hasSuffix("/pack-manifest.json") == true) ? (200, m3) : (200, Data("<html>v3</html>".utf8))
+        }
+        _ = await store.refreshIfNeeded(force: true)
+        XCTAssertTrue(store.commitPendingSwap().swapped)
+        await fulfillment(of: [swapExp], timeout: 2.0)
     }
 
     func testSha256MismatchRejectedBuiltinUpgradeEvictsAndPreviewUsesPreviewManifest() async throws {

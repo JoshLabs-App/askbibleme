@@ -17,6 +17,7 @@ final class AppPackStore: @unchecked Sendable {
     static let checkInterval: TimeInterval = 30 * 60
     static let foregroundCooldown: TimeInterval = 0
     static let readyToSwapNotification = Notification.Name("askbible.apppack.readyToSwap")
+    static let didSwapNotification = Notification.Name("askbible.apppack.didSwap")
 
     private let rootDirectory: URL
     private let builtinDirectory: URL?
@@ -632,6 +633,14 @@ final class AppPackStore: @unchecked Sendable {
             )
             pendingBundleId = nil
             cachedFiles.removeAll()
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                NotificationCenter.default.post(
+                    name: Self.didSwapNotification,
+                    object: self,
+                    userInfo: ["bundleId": manifest.bundleId]
+                )
+            }
             return SwapResult(swapped: true, bundleId: manifest.bundleId, activatedAt: nextState.activatedAt, reason: nil)
         } catch {
             return SwapResult(swapped: false, bundleId: nil, activatedAt: nil, reason: error.localizedDescription)

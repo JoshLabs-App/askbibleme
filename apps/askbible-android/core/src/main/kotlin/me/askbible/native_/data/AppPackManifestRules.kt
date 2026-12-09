@@ -205,6 +205,20 @@ object AppPackManifestRules {
         ).distinct()
     }
 
+    const val MAX_SHELL_SLOTS = 7
+
+    data class ShellSlotSpec(
+        val slot: Int,
+        val id: String,
+        val mode: String = "web",
+        val route: String? = null,
+        val dock: String = "playing-only",
+        val reselect: String = "none",
+        val allowPureHide: Boolean = false,
+        val labels: Map<String, String> = emptyMap(),
+        val iconCodepoint: String? = null,
+    )
+
     data class ShellTabOverride(
         val route: String? = null,
         val labels: Map<String, String> = emptyMap(),
@@ -213,37 +227,70 @@ object AppPackManifestRules {
 
     data class ShellTabsConfig(
         val showLabel: Boolean = false,
+        val maxSlots: Int = MAX_SHELL_SLOTS,
+        val slots: List<ShellSlotSpec> = emptyList(),
         val tabs: Map<String, ShellTabOverride> = emptyMap(),
     ) {
-        fun glyphFor(tabId: String, fallback: String): String =
-            decodeMaterialCodepoint(tabs[tabId]?.iconCodepoint) ?: fallback
+        fun resolvedSlots(): List<ShellSlotSpec> {
+            val cap = maxSlots.coerceIn(1, MAX_SHELL_SLOTS)
+            if (slots.isNotEmpty()) {
+                return slots
+                    .filter { it.id.isNotBlank() }
+                    .sortedBy { if (it.slot > 0) it.slot else 99 }
+                    .take(cap)
+            }
+            if (tabs.isNotEmpty()) {
+                return DEFAULT_SLOTS.map { def ->
+                    val over = tabs[def.id] ?: return@map def
+                    def.copy(
+                        route = over.route ?: def.route,
+                        labels = if (over.labels.isNotEmpty()) over.labels else def.labels,
+                        iconCodepoint = over.iconCodepoint ?: def.iconCodepoint,
+                    )
+                }.take(cap)
+            }
+            return DEFAULT_SLOTS.take(cap)
+        }
 
-        fun labelFor(tabId: String, localeTag: String, fallback: String): String {
-            val map = tabs[tabId]?.labels ?: return fallback
-            val direct = map[localeTag]?.trim()
+        fun slotById(id: String): ShellSlotSpec? = resolvedSlots().firstOrNull { it.id == id }
+        fun firstSlotByMode(mode: String): ShellSlotSpec? = resolvedSlots().firstOrNull { it.mode == mode }
+        fun firstSlotByDock(dock: String): ShellSlotSpec? = resolvedSlots().firstOrNull { it.dock == dock }
+
+        fun glyphFor(slot: ShellSlotSpec, fallback: String): String =
+            decodeMaterialCodepoint(slot.iconCodepoint) ?: fallback
+
+        fun labelFor(slot: ShellSlotSpec, localeTag: String, fallback: String): String {
+            val direct = slot.labels[localeTag]?.trim()
             if (!direct.isNullOrEmpty()) return direct
             if (localeTag.equals("zh-TW", ignoreCase = true)) {
-                val zhCn = map["zh-CN"]?.trim()
+                val zhCn = slot.labels["zh-CN"]?.trim()
                 if (!zhCn.isNullOrEmpty()) return zhCn
             }
             return fallback
         }
 
-        fun resolveRoute(tabId: String, bookId: String, chapter: Int): String? {
-            val raw = tabs[tabId]?.route?.trim() ?: return null
+        fun resolveRoute(slot: ShellSlotSpec, bookId: String, chapter: Int): String? {
+            val raw = slot.route?.trim() ?: return null
             if (!raw.startsWith("/")) return null
             return raw
                 .replace("{book}", bookId)
                 .replace("{chapter}", maxOf(1, chapter).toString())
         }
 
-        fun externalUrl(tabId: String): String? {
-            val raw = tabs[tabId]?.route?.trim() ?: return null
+        fun externalUrl(slot: ShellSlotSpec): String? {
+            val raw = slot.route?.trim() ?: return null
             return if (raw.startsWith("https://") || raw.startsWith("http://")) raw else null
         }
 
         companion object {
-            val EMPTY = ShellTabsConfig()
+            val DEFAULT_SLOTS = listOf(
+                ShellSlotSpec(1, "home", mode = "native-home", dock = "playing-only", iconCodepoint = "e88a", labels = mapOf("zh-CN" to "首页", "zh-TW" to "首頁", "en" to "Home")),
+                ShellSlotSpec(2, "panorama", mode = "native-map", route = "/panorama", dock = "scripture", iconCodepoint = "e55b", labels = mapOf("zh-CN" to "地图", "zh-TW" to "地圖", "en" to "Atlas")),
+                ShellSlotSpec(3, "plan", mode = "web", route = "/plan", dock = "plan", iconCodepoint = "e8df", labels = mapOf("zh-CN" to "今日", "zh-TW" to "今日", "en" to "Today")),
+                ShellSlotSpec(4, "read", mode = "web", route = "/read/{book}/{chapter}", dock = "scripture", reselect = "catalog", allowPureHide = true, iconCodepoint = "ea19", labels = mapOf("zh-CN" to "圣经", "zh-TW" to "聖經", "en" to "Bible")),
+                ShellSlotSpec(5, "explore", mode = "web", route = "/explore", dock = "playing-only", iconCodepoint = "e87a", labels = mapOf("zh-CN" to "探索", "zh-TW" to "探索", "en" to "Explore")),
+            )
+            val EMPTY = ShellTabsConfig(slots = DEFAULT_SLOTS)
         }
     }
 
@@ -254,29 +301,64 @@ object AppPackManifestRules {
         return String(Character.toChars(code))
     }
 
+    private fun parseLabelsObj(obj: JSONObject?): Map<String, String> {
+        if (obj == null) return emptyMap()
+        val labels = LinkedHashMap<String, String>()
+        val keys = obj.keys()
+        while (keys.hasNext()) {
+            val lk = keys.next()
+            val lv = obj.optString(lk, "").trim()
+            if (lv.isNotEmpty()) labels[lk] = lv
+        }
+        return labels
+    }
+
     fun parseShellTabsJson(body: String): ShellTabsConfig = runCatching {
         val root = JSONObject(body)
         val showLabel = root.optBoolean("showLabel", false)
-        val tabsObj = root.optJSONObject("tabs") ?: return@runCatching ShellTabsConfig(showLabel = showLabel)
-        val tabs = LinkedHashMap<String, ShellTabOverride>(tabsObj.length())
-        val keys = tabsObj.keys()
-        while (keys.hasNext()) {
-            val key = keys.next().trim()
-            val obj = tabsObj.optJSONObject(key) ?: continue
-            val route = obj.optString("route", "").trim().ifEmpty { null }
-            val icon = obj.optString("iconCodepoint", "").trim().ifEmpty { null }
-            val labels = LinkedHashMap<String, String>()
-            obj.optJSONObject("label")?.let { labelObj ->
-                val lKeys = labelObj.keys()
-                while (lKeys.hasNext()) {
-                    val lk = lKeys.next()
-                    val lv = labelObj.optString(lk, "").trim()
-                    if (lv.isNotEmpty()) labels[lk] = lv
-                }
+        val maxSlots = root.optInt("maxSlots", MAX_SHELL_SLOTS).coerceIn(1, MAX_SHELL_SLOTS)
+
+        val slotsArr = root.optJSONArray("slots")
+        val slots = if (slotsArr != null && slotsArr.length() > 0) {
+            val list = ArrayList<ShellSlotSpec>(slotsArr.length())
+            for (i in 0 until slotsArr.length()) {
+                val obj = slotsArr.optJSONObject(i) ?: continue
+                val id = obj.optString("id", "").trim()
+                if (id.isEmpty()) continue
+                list.add(
+                    ShellSlotSpec(
+                        slot = obj.optInt("slot", i + 1),
+                        id = id,
+                        mode = obj.optString("mode", "web").trim().ifEmpty { "web" },
+                        route = obj.optString("route", "").trim().ifEmpty { null },
+                        dock = obj.optString("dock", "playing-only").trim().ifEmpty { "playing-only" },
+                        reselect = obj.optString("reselect", "none").trim().ifEmpty { "none" },
+                        allowPureHide = obj.optBoolean("allowPureHide", false),
+                        labels = parseLabelsObj(obj.optJSONObject("label")),
+                        iconCodepoint = obj.optString("iconCodepoint", "").trim().ifEmpty { null },
+                    ),
+                )
             }
-            tabs[key] = ShellTabOverride(route = route, labels = labels, iconCodepoint = icon)
+            list
+        } else {
+            emptyList()
         }
-        ShellTabsConfig(showLabel = showLabel, tabs = tabs)
+
+        val tabsObj = root.optJSONObject("tabs")
+        val tabs = LinkedHashMap<String, ShellTabOverride>()
+        if (tabsObj != null) {
+            val keys = tabsObj.keys()
+            while (keys.hasNext()) {
+                val key = keys.next().trim()
+                val obj = tabsObj.optJSONObject(key) ?: continue
+                tabs[key] = ShellTabOverride(
+                    route = obj.optString("route", "").trim().ifEmpty { null },
+                    labels = parseLabelsObj(obj.optJSONObject("label")),
+                    iconCodepoint = obj.optString("iconCodepoint", "").trim().ifEmpty { null },
+                )
+            }
+        }
+        ShellTabsConfig(showLabel = showLabel, maxSlots = maxSlots, slots = slots, tabs = tabs)
     }.getOrElse { ShellTabsConfig.EMPTY }
 }
 

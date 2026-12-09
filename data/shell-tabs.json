@@ -1,30 +1,61 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
+  "maxSlots": 7,
   "showLabel": false,
-  "tabs": {
-    "home": {
-      "label": { "zh-CN": "首页", "zh-TW": "首頁", "en": "Home" },
-      "iconCodepoint": "e88a"
+  "slots": [
+    {
+      "slot": 1,
+      "id": "home",
+      "mode": "native-home",
+      "dock": "playing-only",
+      "reselect": "none",
+      "allowPureHide": false,
+      "iconCodepoint": "e88a",
+      "label": { "zh-CN": "首页", "zh-TW": "首頁", "en": "Home" }
     },
-    "panorama": {
+    {
+      "slot": 2,
+      "id": "panorama",
+      "mode": "native-map",
       "route": "/panorama",
-      "label": { "zh-CN": "地图", "zh-TW": "地圖", "en": "Atlas" },
-      "iconCodepoint": "e55b"
+      "dock": "scripture",
+      "reselect": "none",
+      "allowPureHide": false,
+      "iconCodepoint": "e55b",
+      "label": { "zh-CN": "地图", "zh-TW": "地圖", "en": "Atlas" }
     },
-    "plan": {
+    {
+      "slot": 3,
+      "id": "plan",
+      "mode": "web",
       "route": "/plan",
-      "label": { "zh-CN": "今日", "zh-TW": "今日", "en": "Today" },
-      "iconCodepoint": "e8df"
+      "dock": "plan",
+      "reselect": "none",
+      "allowPureHide": false,
+      "iconCodepoint": "e8df",
+      "label": { "zh-CN": "今日", "zh-TW": "今日", "en": "Today" }
     },
-    "read": {
+    {
+      "slot": 4,
+      "id": "read",
+      "mode": "web",
       "route": "/read/{book}/{chapter}",
-      "label": { "zh-CN": "圣经", "zh-TW": "聖經", "en": "Bible" },
-      "iconCodepoint": "ea19"
+      "dock": "scripture",
+      "reselect": "catalog",
+      "allowPureHide": true,
+      "iconCodepoint": "ea19",
+      "label": { "zh-CN": "圣经", "zh-TW": "聖經", "en": "Bible" }
     },
-    "explore": {
+    {
+      "slot": 5,
+      "id": "explore",
+      "mode": "web",
       "route": "/explore",
-      "label": { "zh-CN": "探索", "zh-TW": "探索", "en": "Explore" },
-      "iconCodepoint": "e87a"
+      "dock": "playing-only",
+      "reselect": "none",
+      "allowPureHide": false,
+      "iconCodepoint": "e87a",
+      "label": { "zh-CN": "探索", "zh-TW": "探索", "en": "Explore" }
     }
-  }
+  ]
 }

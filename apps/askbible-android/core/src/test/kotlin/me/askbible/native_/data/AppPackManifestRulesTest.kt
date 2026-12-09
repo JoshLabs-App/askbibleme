@@ -149,36 +149,69 @@ class AppPackManifestRulesTest {
     fun parsesShellTabsConfigAndHandlesPlaceholdersExternalUrlsAndFallbacks() {
         val rawJson = """
             {
-              "schemaVersion": 1,
+              "schemaVersion": 2,
+              "maxSlots": 7,
               "showLabel": true,
-              "tabs": {
-                "read": {
-                  "route": "/read/{book}/{chapter}",
-                  "label": { "zh-CN": "读经", "en": "Scripture" },
-                  "iconCodepoint": "ea19"
+              "slots": [
+                {
+                  "slot": 1,
+                  "id": "home",
+                  "mode": "native-home",
+                  "dock": "playing-only",
+                  "iconCodepoint": "e88a",
+                  "label": { "zh-CN": "首页", "en": "Home" }
                 },
-                "explore": {
+                {
+                  "slot": 2,
+                  "id": "read",
+                  "mode": "web",
+                  "route": "/read/{book}/{chapter}",
+                  "dock": "scripture",
+                  "reselect": "catalog",
+                  "allowPureHide": true,
+                  "iconCodepoint": "ea19",
+                  "label": { "zh-CN": "读经", "en": "Scripture" }
+                },
+                {
+                  "slot": 3,
+                  "id": "custom3",
+                  "mode": "external",
                   "route": "https://kd.askbible.me/stories",
                   "label": { "zh-CN": "故事" },
                   "iconCodepoint": "not-hex"
-                }
-              }
+                },
+                { "slot": 4, "id": "s4", "route": "/explore" },
+                { "slot": 5, "id": "s5", "route": "/figures" },
+                { "slot": 6, "id": "s6", "route": "/about" },
+                { "slot": 7, "id": "s7", "route": "/prayer" },
+                { "slot": 8, "id": "s8", "route": "/overflow" }
+              ]
             }
         """.trimIndent()
 
         val cfg = AppPackManifestRules.parseShellTabsJson(rawJson)
         assertTrue(cfg.showLabel)
-        assertEquals("读经", cfg.labelFor("read", "zh-CN", "圣经"))
-        assertEquals("读经", cfg.labelFor("read", "zh-TW", "聖經"))
-        assertEquals("Scripture", cfg.labelFor("read", "en", "Bible"))
-        assertEquals("/read/JHN/3", cfg.resolveRoute("read", "JHN", 3))
-        assertEquals("\uEA19", cfg.glyphFor("read", "fallback"))
-        assertEquals("fallback", cfg.glyphFor("explore", "fallback"))
-        assertNull(cfg.resolveRoute("explore", "GEN", 1))
-        assertEquals("https://kd.askbible.me/stories", cfg.externalUrl("explore"))
+        val slots = cfg.resolvedSlots()
+        assertEquals(7, slots.size)
+        assertNull(cfg.slotById("s8"))
+
+        val readSlot = cfg.slotById("read")!!
+        assertEquals("catalog", readSlot.reselect)
+        assertTrue(readSlot.allowPureHide)
+        assertEquals("读经", cfg.labelFor(readSlot, "zh-CN", "圣经"))
+        assertEquals("读经", cfg.labelFor(readSlot, "zh-TW", "聖經"))
+        assertEquals("Scripture", cfg.labelFor(readSlot, "en", "Bible"))
+        assertEquals("/read/JHN/3", cfg.resolveRoute(readSlot, "JHN", 3))
+        assertEquals("\uEA19", cfg.glyphFor(readSlot, "fallback"))
+
+        val extSlot = cfg.slotById("custom3")!!
+        assertEquals("fallback", cfg.glyphFor(extSlot, "fallback"))
+        assertNull(cfg.resolveRoute(extSlot, "GEN", 1))
+        assertEquals("https://kd.askbible.me/stories", cfg.externalUrl(extSlot))
 
         val broken = AppPackManifestRules.parseShellTabsJson("{bad-json")
         assertFalse(broken.showLabel)
-        assertEquals("圣经", broken.labelFor("read", "zh-CN", "圣经"))
+        assertEquals(5, broken.resolvedSlots().size)
+        assertEquals("圣经", broken.labelFor(broken.slotById("read")!!, "zh-CN", "圣经"))
     }
 }

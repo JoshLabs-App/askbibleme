@@ -43,20 +43,35 @@ fun shellTabBarBottomInset(): Dp {
     return maxOf(nav, ShellMetrics.tabBarMinBottomInset.dp)
 }
 
+private fun defaultSlotGlyph(id: String): String = when (id) {
+    "home" -> MI.HOME
+    "panorama" -> MI.MAP
+    "plan" -> MI.TODAY
+    "read" -> MI.MENU_BOOK
+    else -> MI.EXPLORE
+}
+
+private fun defaultSlotLabel(id: String, locale: AppLocale): String = when (id) {
+    "home" -> AppLocale.pick("首页", "Home", locale)
+    "panorama" -> AppLocale.pick("地图", "Atlas", locale)
+    "plan" -> AppLocale.pick("今日", "Today", locale)
+    "read" -> AppLocale.pick("圣经", "Bible", locale)
+    else -> AppLocale.pick("探索", "Explore", locale)
+}
+
 /**
- * 底部五栏导航胶囊，与 iOS ShellTabBar 对齐：
- * 「首页 · 全景 · 今日 · 圣经 · 书房」等权对称图标 + 10.5sp 中文标签，选中态暖琥珀圆角胶囊。
+ * 中性 1–7 栏羊皮纸胶囊底栏（与 iOS ShellTabBar 对齐，由 `ShellTabsConfig.slots` 属性驱动，不写死业务语义）。
  */
 @Composable
 fun ShellTabBar(
-    selected: ShellTab,
+    slots: List<AppPackManifestRules.ShellSlotSpec>,
+    selectedSlotId: String,
     locale: AppLocale = AppLocale.current,
-    onSelect: (ShellTab) -> Unit,
+    onSelectSlot: (AppPackManifestRules.ShellSlotSpec) -> Unit,
     modifier: Modifier = Modifier,
     parchmentScrim: Boolean = false,
     cosmicDark: Boolean = false,
     tabsConfig: AppPackManifestRules.ShellTabsConfig = AppPackManifestRules.ShellTabsConfig.EMPTY,
-    onCenterTap: () -> Unit = {},
 ) {
     val theme = LocalParchment.current
     val dark = theme == Parchment.dark || cosmicDark
@@ -68,75 +83,45 @@ fun ShellTabBar(
     val pillBorder = if (cosmicDark) Brand.logo.toColor().copy(alpha = 0.22f) else theme.borderStrong.toColor()
     val activeInk = if (dark) Brand.logo.toColor() else Color(0xFFB55D08)
     val inactiveInk = if (dark) Color(0xFFE6DAC6).copy(alpha = 0.84f) else theme.ink.toColor().copy(alpha = 0.82f)
+    val count = maxOf(1, slots.size)
+    val iconSize = when {
+        count >= 7 -> 21f
+        count == 6 -> 23f
+        tabsConfig.showLabel -> 22f
+        else -> 27f
+    }
+    val rowPaddingH = if (count >= 6) 4.dp else 6.dp
+    val boxPaddingH = if (count >= 6) 10.dp else 16.dp
 
-    Box(modifier.fillMaxWidth().padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+    Box(modifier.fillMaxWidth().padding(horizontal = boxPaddingH), contentAlignment = Alignment.Center) {
         if (parchmentScrim) ParchmentBackground(fillScreen = false, modifier = Modifier.matchParentSize())
         Row(
             Modifier
-                .widthIn(max = ShellMetrics.tabRowMaxWidth.dp)
+                .widthIn(max = 420.dp)
                 .fillMaxWidth()
                 .height(58.dp)
                 .clip(CircleShape)
                 .background(pillBg)
                 .border(0.8.dp, pillBorder, CircleShape)
-                .padding(horizontal = 6.dp, vertical = 4.dp),
+                .padding(horizontal = rowPaddingH, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (count >= 6) 1.dp else 2.dp),
         ) {
-            TabPillItem(
-                glyph = tabsConfig.glyphFor("home", MI.HOME),
-                label = tabsConfig.labelFor("home", locale.tag, AppLocale.pick("首页", "Home", locale)),
-                showLabel = tabsConfig.showLabel,
-                active = selected == ShellTab.HOME || selected == ShellTab.MUSIC,
-                activeInk = activeInk,
-                inactiveInk = inactiveInk,
-                dark = dark,
-                modifier = Modifier.weight(1f),
-            ) { onSelect(ShellTab.HOME) }
-
-            TabPillItem(
-                glyph = tabsConfig.glyphFor("panorama", MI.MAP),
-                label = tabsConfig.labelFor("panorama", locale.tag, AppLocale.pick("地图", "Atlas", locale)),
-                showLabel = tabsConfig.showLabel,
-                active = selected == ShellTab.MAP,
-                activeInk = activeInk,
-                inactiveInk = inactiveInk,
-                dark = dark,
-                modifier = Modifier.weight(1f),
-            ) { onSelect(ShellTab.MAP) }
-
-            TabPillItem(
-                glyph = tabsConfig.glyphFor("plan", MI.TODAY),
-                label = tabsConfig.labelFor("plan", locale.tag, AppLocale.pick("今日", "Today", locale)),
-                showLabel = tabsConfig.showLabel,
-                active = selected == ShellTab.PLAN,
-                activeInk = activeInk,
-                inactiveInk = inactiveInk,
-                dark = dark,
-                modifier = Modifier.weight(1f),
-            ) { onCenterTap() }
-
-            TabPillItem(
-                glyph = tabsConfig.glyphFor("read", MI.MENU_BOOK),
-                label = tabsConfig.labelFor("read", locale.tag, AppLocale.pick("圣经", "Bible", locale)),
-                showLabel = tabsConfig.showLabel,
-                active = selected == ShellTab.READ,
-                activeInk = activeInk,
-                inactiveInk = inactiveInk,
-                dark = dark,
-                modifier = Modifier.weight(1f),
-            ) { onSelect(ShellTab.READ) }
-
-            TabPillItem(
-                glyph = tabsConfig.glyphFor("explore", MI.EXPLORE),
-                label = tabsConfig.labelFor("explore", locale.tag, AppLocale.pick("探索", "Explore", locale)),
-                showLabel = tabsConfig.showLabel,
-                active = selected == ShellTab.EXPLORE,
-                activeInk = activeInk,
-                inactiveInk = inactiveInk,
-                dark = dark,
-                modifier = Modifier.weight(1f),
-            ) { onSelect(ShellTab.EXPLORE) }
+            for (slot in slots) {
+                val glyph = tabsConfig.glyphFor(slot, defaultSlotGlyph(slot.id))
+                val label = tabsConfig.labelFor(slot, locale.tag, defaultSlotLabel(slot.id, locale))
+                TabPillItem(
+                    glyph = glyph,
+                    label = label,
+                    iconSize = iconSize,
+                    showLabel = tabsConfig.showLabel,
+                    active = selectedSlotId == slot.id,
+                    activeInk = activeInk,
+                    inactiveInk = inactiveInk,
+                    dark = dark,
+                    modifier = Modifier.weight(1f),
+                ) { onSelectSlot(slot) }
+            }
         }
     }
 }
@@ -145,6 +130,7 @@ fun ShellTabBar(
 private fun TabPillItem(
     glyph: String,
     label: String,
+    iconSize: Float,
     showLabel: Boolean,
     active: Boolean,
     activeInk: Color,
@@ -165,7 +151,7 @@ private fun TabPillItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        MaterialIcon(glyph, if (showLabel) 22f else 27f, tint)
+        MaterialIcon(glyph, iconSize, tint)
         if (showLabel) {
             Text(
                 text = label,

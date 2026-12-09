@@ -39,8 +39,58 @@ enum ShellTab: String, CaseIterable, Identifiable {
     }
 }
 
-/// D-355 底栏 5 槽位软配置（随 `v4/app-pack` `api-static/shell-tabs.json` 0ms 热更，无需发版即可改名、换图标或改目标页/外链）。
+/// D-355 中性底栏槽位模型（支持 1–7 栏；顺序、图标、名称、模式与交互行为全部由 `api-static/shell-tabs.json` 热更配置驱动，缺省回退默认值）。
+struct ShellSlotSpec: Codable, Identifiable, Equatable {
+    let slot: Int
+    let id: String
+    let mode: String
+    let route: String?
+    let dock: String
+    let reselect: String
+    let allowPureHide: Bool
+    let iconCodepoint: String?
+    let label: [String: String]?
+
+    init(
+        slot: Int,
+        id: String,
+        mode: String = "web",
+        route: String? = nil,
+        dock: String = "playing-only",
+        reselect: String = "none",
+        allowPureHide: Bool = false,
+        iconCodepoint: String? = nil,
+        label: [String: String]? = nil
+    ) {
+        self.slot = slot
+        self.id = id
+        self.mode = mode
+        self.route = route
+        self.dock = dock
+        self.reselect = reselect
+        self.allowPureHide = allowPureHide
+        self.iconCodepoint = iconCodepoint
+        self.label = label
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.slot = (try? c.decode(Int.self, forKey: .slot)) ?? 0
+        self.id = (try? c.decode(String.self, forKey: .id)) ?? ""
+        self.mode = (try? c.decode(String.self, forKey: .mode)) ?? "web"
+        self.route = try? c.decode(String.self, forKey: .route)
+        self.dock = (try? c.decode(String.self, forKey: .dock)) ?? "playing-only"
+        self.reselect = (try? c.decode(String.self, forKey: .reselect)) ?? "none"
+        self.allowPureHide = (try? c.decode(Bool.self, forKey: .allowPureHide)) ?? false
+        self.iconCodepoint = try? c.decode(String.self, forKey: .iconCodepoint)
+        self.label = try? c.decode([String: String].self, forKey: .label)
+    }
+}
+
+/// D-355 底栏 1–7 槽位软配置（随 `v4/app-pack` `api-static/shell-tabs.json` 0ms 热更，无需发版即可增删、调序、改名、换图标或改目标页/外链）。
 struct ShellTabsConfig: Codable {
+    static let maxSupportedSlots = 7
+
     struct TabOverride: Codable {
         let route: String?
         let label: [String: String]?
@@ -48,10 +98,20 @@ struct ShellTabsConfig: Codable {
     }
 
     let schemaVersion: Int?
+    let maxSlots: Int?
     let showLabel: Bool?
+    let slots: [ShellSlotSpec]?
     let tabs: [String: TabOverride]?
 
-    static let empty = ShellTabsConfig(schemaVersion: 1, showLabel: false, tabs: [:])
+    static let defaultSlots: [ShellSlotSpec] = [
+        ShellSlotSpec(slot: 1, id: "home", mode: "native-home", dock: "playing-only", reselect: "none", allowPureHide: false, iconCodepoint: "e88a", label: ["zh-CN": "首页", "zh-TW": "首頁", "en": "Home"]),
+        ShellSlotSpec(slot: 2, id: "panorama", mode: "native-map", route: "/panorama", dock: "scripture", reselect: "none", allowPureHide: false, iconCodepoint: "e55b", label: ["zh-CN": "地图", "zh-TW": "地圖", "en": "Atlas"]),
+        ShellSlotSpec(slot: 3, id: "plan", mode: "web", route: "/plan", dock: "plan", reselect: "none", allowPureHide: false, iconCodepoint: "e8df", label: ["zh-CN": "今日", "zh-TW": "今日", "en": "Today"]),
+        ShellSlotSpec(slot: 4, id: "read", mode: "web", route: "/read/{book}/{chapter}", dock: "scripture", reselect: "catalog", allowPureHide: true, iconCodepoint: "ea19", label: ["zh-CN": "圣经", "zh-TW": "聖經", "en": "Bible"]),
+        ShellSlotSpec(slot: 5, id: "explore", mode: "web", route: "/explore", dock: "playing-only", reselect: "none", allowPureHide: false, iconCodepoint: "e87a", label: ["zh-CN": "探索", "zh-TW": "探索", "en": "Explore"]),
+    ]
+
+    static let empty = ShellTabsConfig(schemaVersion: 2, maxSlots: maxSupportedSlots, showLabel: false, slots: defaultSlots, tabs: nil)
 
     private static let cacheLock = NSLock()
     private static var cachedBundleId: String?
@@ -82,22 +142,62 @@ struct ShellTabsConfig: Codable {
         return parsed
     }
 
-    private func entry(for tab: ShellTab) -> TabOverride? {
-        tabs?[tab.rawValue]
-    }
-
-    func glyph(for tab: ShellTab) -> String {
-        guard let hex = entry(for: tab)?.iconCodepoint?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !hex.isEmpty,
-              let code = UInt32(hex, radix: 16),
-              let scalar = UnicodeScalar(code) else {
-            return tab.glyph
+    func resolvedSlots() -> [ShellSlotSpec] {
+        let cap = max(1, min(Self.maxSupportedSlots, maxSlots ?? Self.maxSupportedSlots))
+        if let rawSlots = slots, !rawSlots.isEmpty {
+            let valid = rawSlots.filter { !$0.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+            if !valid.isEmpty {
+                let sorted = valid.sorted { a, b in
+                    (a.slot > 0 ? a.slot : 99) < (b.slot > 0 ? b.slot : 99)
+                }
+                return Array(sorted.prefix(cap))
+            }
         }
-        return String(scalar)
+        if let tabs, !tabs.isEmpty {
+            return Array(Self.defaultSlots.map { def in
+                guard let over = tabs[def.id] else { return def }
+                return ShellSlotSpec(
+                    slot: def.slot,
+                    id: def.id,
+                    mode: def.mode,
+                    route: over.route ?? def.route,
+                    dock: def.dock,
+                    reselect: def.reselect,
+                    allowPureHide: def.allowPureHide,
+                    iconCodepoint: over.iconCodepoint ?? def.iconCodepoint,
+                    label: over.label ?? def.label
+                )
+            }.prefix(cap))
+        }
+        return Array(Self.defaultSlots.prefix(cap))
     }
 
-    func label(for tab: ShellTab, locale: AppLocale) -> String {
-        if let map = entry(for: tab)?.label {
+    func slot(forId id: String) -> ShellSlotSpec? {
+        let list = resolvedSlots()
+        return list.first(where: { $0.id == id })
+    }
+
+    func firstSlot(mode: String) -> ShellSlotSpec? {
+        resolvedSlots().first(where: { $0.mode == mode })
+    }
+
+    func firstSlot(dock: String) -> ShellSlotSpec? {
+        resolvedSlots().first(where: { $0.dock == dock })
+    }
+
+    func glyph(for slot: ShellSlotSpec) -> String {
+        if let hex = slot.iconCodepoint?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !hex.isEmpty,
+           let code = UInt32(hex, radix: 16),
+           let scalar = UnicodeScalar(code) {
+            return String(scalar)
+        }
+        if let legacy = ShellTab(rawValue: slot.id) { return legacy.glyph }
+        return MI.explore
+    }
+
+    func label(for slot: ShellSlotSpec, locale: AppLocale) -> String {
+        if let map = slot.label {
             if let hit = map[locale.rawValue]?.trimmingCharacters(in: .whitespacesAndNewlines), !hit.isEmpty {
                 return hit
             }
@@ -105,11 +205,12 @@ struct ShellTabsConfig: Codable {
                 return hit
             }
         }
-        return tab.label(locale)
+        if let legacy = ShellTab(rawValue: slot.id) { return legacy.label(locale) }
+        return slot.id
     }
 
-    func resolvedRoute(for tab: ShellTab, bookId: String, chapter: Int) -> String? {
-        guard let raw = entry(for: tab)?.route?.trimmingCharacters(in: .whitespacesAndNewlines),
+    func resolvedRoute(for slot: ShellSlotSpec, bookId: String, chapter: Int) -> String? {
+        guard let raw = slot.route?.trimmingCharacters(in: .whitespacesAndNewlines),
               raw.hasPrefix("/") else {
             return nil
         }
@@ -118,8 +219,8 @@ struct ShellTabsConfig: Codable {
             .replacingOccurrences(of: "{chapter}", with: String(max(1, chapter)))
     }
 
-    func externalURL(for tab: ShellTab) -> URL? {
-        guard let raw = entry(for: tab)?.route?.trimmingCharacters(in: .whitespacesAndNewlines),
+    func externalURL(for slot: ShellSlotSpec) -> URL? {
+        guard let raw = slot.route?.trimmingCharacters(in: .whitespacesAndNewlines),
               raw.hasPrefix("https://") || raw.hasPrefix("http://") else {
             return nil
         }
@@ -127,50 +228,34 @@ struct ShellTabsConfig: Codable {
     }
 }
 
-/// 五栏对称羊皮纸胶囊底栏：首页 · 全景 · 今日 · 圣经 · 探索（全端对齐）。
+/// 中性 1–7 栏羊皮纸胶囊底栏（由 `ShellTabsConfig.slots` 属性驱动，彻底不写死业务语义）。
 struct ShellTabBar: View {
     @Environment(\.parchment) private var theme
-    @Binding var selection: ShellTab
+    let slots: [ShellSlotSpec]
+    let selectedSlotId: String
     var locale: AppLocale = .zhCN
-    var onCenterTap: () -> Void = {}
-    var onReselectRead: () -> Void = {}
-
-    private func selectOrOpen(_ tab: ShellTab, config: ShellTabsConfig, fallback: () -> Void) {
-        if let url = config.externalURL(for: tab) {
-            UIApplication.shared.open(url)
-        } else {
-            fallback()
-        }
-    }
+    var showLabel: Bool = false
+    var config: ShellTabsConfig = .empty
+    var onSelectSlot: (ShellSlotSpec) -> Void = { _ in }
 
     var body: some View {
-        let config = ShellTabsConfig.current()
-        HStack(spacing: 4) {
-            tabPill(.home, config: config, active: selection == .home || selection == .music) {
-                selection = .home
-            }
-            tabPill(.panorama, config: config, active: selection == .panorama) {
-                selectOrOpen(.panorama, config: config) { selection = .panorama }
-            }
-            tabPill(.plan, config: config, active: selection == .plan) {
-                selectOrOpen(.plan, config: config) { onCenterTap() }
-            }
-            tabPill(.read, config: config, active: selection == .read) {
-                selectOrOpen(.read, config: config) {
-                    if selection == .read {
-                        onReselectRead()
+        let count = max(1, slots.count)
+        let iconSize: CGFloat = count >= 7 ? 21 : (count == 6 ? 23 : (showLabel ? 22 : 27))
+        let spacing: CGFloat = count >= 6 ? 2 : 4
+        HStack(spacing: spacing) {
+            ForEach(slots) { slot in
+                tabPill(slot, active: selectedSlotId == slot.id, iconSize: iconSize) {
+                    if let url = config.externalURL(for: slot) {
+                        UIApplication.shared.open(url)
                     } else {
-                        selection = .read
+                        onSelectSlot(slot)
                     }
                 }
             }
-            tabPill(.explore, config: config, active: selection == .explore) {
-                selectOrOpen(.explore, config: config) { selection = .explore }
-            }
         }
-        .padding(.horizontal, 6)
+        .padding(.horizontal, count >= 6 ? 4 : 6)
         .padding(.vertical, 4)
-        .frame(maxWidth: 400)
+        .frame(maxWidth: 420)
         .background(
             Capsule()
                 .fill(theme.isDark
@@ -182,20 +267,19 @@ struct ShellTabBar: View {
                 .strokeBorder(theme.border, lineWidth: 0.75)
         )
         .shadow(color: .black.opacity(0.14), radius: 10, x: 0, y: 4)
-        .padding(.horizontal, 14)
+        .padding(.horizontal, count >= 6 ? 10 : 14)
         .frame(maxWidth: .infinity)
     }
 
-    private func tabPill(_ tab: ShellTab, config: ShellTabsConfig, active: Bool, action: @escaping () -> Void) -> some View {
+    private func tabPill(_ slot: ShellSlotSpec, active: Bool, iconSize: CGFloat, action: @escaping () -> Void) -> some View {
         let activeColor = theme.isDark ? Brand.logo : Color(red: 181 / 255, green: 93 / 255, blue: 8 / 255)
         let inactiveColor = theme.ink.opacity(0.76)
         let tint = active ? activeColor : inactiveColor
-        let title = config.label(for: tab, locale: locale)
-        let showTitle = config.showLabel == true
+        let title = config.label(for: slot, locale: locale)
         return Button(action: action) {
             VStack(spacing: 1) {
-                MaterialIcon(glyph: config.glyph(for: tab), size: showTitle ? 22 : 27, color: tint)
-                if showTitle {
+                MaterialIcon(glyph: config.glyph(for: slot), size: iconSize, color: tint)
+                if showLabel {
                     Text(title)
                         .font(.system(size: 10, weight: active ? .semibold : .medium))
                         .foregroundStyle(tint)
@@ -231,15 +315,17 @@ extension EnvironmentValues {
 
 struct AskTabShell<Screen: View, Dock: View>: View {
     @Environment(\.parchment) private var theme
-    @Binding var selection: ShellTab
+    let slots: [ShellSlotSpec]
+    let selectedSlotId: String
     var locale: AppLocale
+    var showLabel: Bool = false
+    var config: ShellTabsConfig = .empty
     var dockActive: Bool = false
     var showTabBar: Bool = true
     var homeBarHidden: Bool = false
     var onWakeHomeChrome: () -> Void = {}
-    var onEnterPlan: () -> Void = {}
-    var onReselectRead: () -> Void = {}
-    @ViewBuilder var screen: (ShellTab) -> Screen
+    var onSelectSlot: (ShellSlotSpec) -> Void = { _ in }
+    @ViewBuilder var screen: (String) -> Screen
     @ViewBuilder var dock: () -> Dock
 
     var body: some View {
@@ -247,7 +333,7 @@ struct AskTabShell<Screen: View, Dock: View>: View {
             let bottomPad = max(geo.safeAreaInsets.bottom, ShellMetrics.tabBarMinBottomInset)
             let topPad = max(geo.safeAreaInsets.top, 44)
             ZStack(alignment: .bottom) {
-                screen(selection)
+                screen(selectedSlotId)
                     .environment(\.nativeSafeTopInset, topPad)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
 
@@ -259,10 +345,12 @@ struct AskTabShell<Screen: View, Dock: View>: View {
                         }
                         ZStack {
                             ShellTabBar(
-                                selection: $selection,
+                                slots: slots,
+                                selectedSlotId: selectedSlotId,
                                 locale: locale,
-                                onCenterTap: onEnterPlan,
-                                onReselectRead: onReselectRead
+                                showLabel: showLabel,
+                                config: config,
+                                onSelectSlot: onSelectSlot
                             )
                             .frame(height: ShellMetrics.tabRowHeight)
                             .opacity(homeBarHidden ? 0 : 1)

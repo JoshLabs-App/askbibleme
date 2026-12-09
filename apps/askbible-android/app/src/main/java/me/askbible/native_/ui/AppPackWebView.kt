@@ -57,6 +57,7 @@ import kotlin.math.roundToInt
 fun AppPackWebView(
     initialRoute: String,
     modifier: Modifier = Modifier,
+    tabId: String = "",
     locale: AppLocale = AppLocale.current,
     theme: Parchment = LocalParchment.current,
     currentBook: String? = null,
@@ -120,6 +121,7 @@ fun AppPackWebView(
     val authUserName = authStore?.user?.name ?: ""
     val stateJson = remember(
         normalizedRoute,
+        tabId,
         locale,
         theme.isDark,
         currentBook,
@@ -133,6 +135,7 @@ fun AppPackWebView(
     ) {
         JSONObject().apply {
             put("route", normalizedRoute)
+            if (tabId.isNotEmpty()) put("tabId", tabId)
             put("locale", locale.tag)
             put("theme", if (theme.isDark) "dark" else "light")
             put("dark", theme.isDark)

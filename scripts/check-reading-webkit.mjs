@@ -619,10 +619,16 @@ async function verifyNativePackAndDataContracts() {
     if (item.requireCors && !res.headers.get("access-control-allow-origin")) {
       throw new Error(`[原生数据契约] ${item.path} 缺少 Access-Control-Allow-Origin（原生 WebView 会拦截）`);
     }
+    let parsedJson;
     try {
-      await res.json();
+      parsedJson = await res.json();
     } catch {
       throw new Error(`[原生数据契约] ${item.path} 不是合法 JSON`);
+    }
+    if (item.path === "/api-static/shell-tabs.json") {
+      if (!Array.isArray(parsedJson?.slots) || parsedJson.slots.length < 1 || parsedJson.slots.length > 7) {
+        throw new Error(`[原生数据契约] ${item.path} 缺少有效 slots[] (1..7 栏)`);
+      }
     }
   }
 

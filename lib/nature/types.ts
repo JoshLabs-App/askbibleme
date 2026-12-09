@@ -29,6 +29,10 @@ export type NatureVideoEntry = {
   thumbSrc?: string;
   /** 首帧预览图（16:9 友好 JPEG，上传/回填时生成）；预览条只显示此图不预拉视频 */
   previewFrameSrc?: string;
+  /** 独立微动效引擎的高清静图底图（1080p WebP） */
+  stillSrc?: string;
+  /** 独立微动效预设 id（配置此项后首页走极轻 WebGL 微动层，不再下载/解码 MP4） */
+  fxPresetId?: string;
   /** 该片前台叠加的环境声（可多轨） */
   mix?: NatureVideoMixLayer[];
 };

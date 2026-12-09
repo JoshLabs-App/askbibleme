@@ -145,6 +145,13 @@ function collectVideoEntries(
       previewRaw.startsWith("/nature/preview-posters/") && previewRaw.length <= MAX_SRC_LEN
         ? previewRaw
         : undefined;
+    const stillRaw = typeof o.stillSrc === "string" ? o.stillSrc.trim() : "";
+    const stillSrc =
+      stillRaw.startsWith("/nature/stills/") && stillRaw.length <= MAX_SRC_LEN
+        ? stillRaw
+        : undefined;
+    const fxRaw = typeof o.fxPresetId === "string" ? o.fxPresetId.trim() : "";
+    const fxPresetId = /^[a-z0-9-]{1,64}$/.test(fxRaw) ? fxRaw : undefined;
     const mix = collectMixLayers(o.mix, validClipIds, mode);
     const category = parseNatureSceneCategory(o.category);
     const src1080Raw = typeof o.src1080 === "string" ? o.src1080.trim() : "";
@@ -172,6 +179,8 @@ function collectVideoEntries(
       ...(title ? { title } : {}),
       ...(thumbSrc ? { thumbSrc } : {}),
       ...(previewFrameSrc ? { previewFrameSrc } : {}),
+      ...(stillSrc ? { stillSrc } : {}),
+      ...(fxPresetId ? { fxPresetId } : {}),
       ...(mix ? { mix } : {}),
       ...(src1080 ? { src1080 } : {}),
       ...(src4k ? { src4k } : {}),

@@ -107,6 +107,14 @@ export function NatureScenesPickerPage({ initial, afterSelectHomePath = "/" }: P
       if (!next || prepareSceneId) return;
 
       const row = settings.videos.find((v) => v.id.trim() === next);
+      const hasSceneFx = Boolean(row?.fxPresetId?.trim() && (row?.stillSrc?.trim() || row?.previewFrameSrc?.trim()));
+      if (hasSceneFx) {
+        writeNatureHomeActiveSceneId(next);
+        setActiveVideoId(next);
+        router.push(afterSelectHomePath);
+        return;
+      }
+
       const videoSrc = row ? resolveNatureVideoSrcForEntry(row).trim() : "";
       if (!videoSrc) return;
 

@@ -1,11 +1,153 @@
 "use client";
 
-import type { CSSProperties, KeyboardEvent, PointerEvent, Ref } from "react";
+import { useEffect, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type Ref, type RefObject } from "react";
 import type { useRouter } from "next/navigation";
 import type { useLocale } from "@/components/i18n/LocaleProvider";
 import { HomeVerseRotator } from "@/components/home/HomeVerseRotator";
+import { AmbientSceneCanvas } from "@/components/nature/AmbientSceneCanvas";
+import { NATURE_BG_COVER_MEDIA } from "@/components/nature/nature-video-experience-constants";
 import { NatureVideoLoadProgress } from "@/components/nature/NatureVideoLoadProgress";
 import type { DEFAULT_NATURE_HOME_VERSE_APPEARANCE } from "@/lib/home/nature-home-verse-appearance-prefs";
+
+export function usePrefersReducedMotion(): boolean {
+  const [prefers, setPrefers] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setPrefers(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  return prefers;
+}
+
+/** 首页背景视觉层：有独立微动效预设时走黑盒 <AmbientSceneCanvas />，否则走原视频 + 静图 */
+export function NatureStageVisualLayer({
+  useSceneFx,
+  fxPresetId,
+  posterUrl,
+  posterOnlyLowPower,
+  liveVideoEnabled,
+  prefersReducedMotion,
+  showNatureVideoDecoder,
+  videoRef,
+  activeSceneId,
+  videoSrc,
+  playbackVideoSrc,
+  hasStillIntro,
+  introSessionRevealed,
+  posterSrc,
+  introRevealed,
+  shellAudioBlocksVideo,
+  maybeRevealIntroFromBuffer,
+  onVideoPlaying,
+  clearPlaybackWaitHint,
+  onTimeUpdatePollIntroReveal,
+  schedulePlaybackWaitHint,
+  setVideoBroken,
+}: {
+  useSceneFx: boolean;
+  fxPresetId: string | undefined;
+  posterUrl: string;
+  posterOnlyLowPower: boolean;
+  liveVideoEnabled: boolean;
+  prefersReducedMotion: boolean;
+  showNatureVideoDecoder: boolean;
+  videoRef: RefObject<HTMLVideoElement | null>;
+  activeSceneId: string | undefined;
+  videoSrc: string;
+  playbackVideoSrc: string;
+  hasStillIntro: boolean;
+  introSessionRevealed: boolean;
+  posterSrc: string | undefined;
+  introRevealed: boolean;
+  shellAudioBlocksVideo: boolean;
+  maybeRevealIntroFromBuffer: () => void;
+  onVideoPlaying: () => void;
+  clearPlaybackWaitHint: () => void;
+  onTimeUpdatePollIntroReveal: () => void;
+  schedulePlaybackWaitHint: () => void;
+  setVideoBroken: (broken: boolean) => void;
+}) {
+  return (
+    <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden bg-canvas">
+      {useSceneFx ? (
+        <AmbientSceneCanvas
+          stillSrc={posterUrl}
+          presetId={fxPresetId ?? ""}
+          active={!posterOnlyLowPower && liveVideoEnabled}
+          reducedMotion={posterOnlyLowPower || prefersReducedMotion}
+          className={NATURE_BG_COVER_MEDIA}
+        />
+      ) : (
+        <>
+          {showNatureVideoDecoder ? (
+            <video
+              ref={videoRef}
+              key={`${activeSceneId ?? videoSrc}`}
+              className={[
+                NATURE_BG_COVER_MEDIA,
+                "z-[1] border-0 outline-none",
+                "transition-opacity duration-700 ease-out motion-reduce:transition-none",
+                introRevealed ? "opacity-100" : "opacity-0",
+              ].join(" ")}
+              style={{ maxWidth: "none" }}
+              src={playbackVideoSrc}
+              poster={hasStillIntro && !introSessionRevealed ? undefined : posterSrc?.trim() || undefined}
+              muted
+              playsInline
+              loop
+              autoPlay
+              preload="metadata"
+              aria-hidden
+              onCanPlay={maybeRevealIntroFromBuffer}
+              onCanPlayThrough={maybeRevealIntroFromBuffer}
+              onLoadedData={maybeRevealIntroFromBuffer}
+              onProgress={maybeRevealIntroFromBuffer}
+              onPlaying={() => {
+                onVideoPlaying();
+                clearPlaybackWaitHint();
+                maybeRevealIntroFromBuffer();
+              }}
+              onTimeUpdate={onTimeUpdatePollIntroReveal}
+              onWaiting={() => {
+                if (introRevealed) schedulePlaybackWaitHint();
+              }}
+              onStalled={() => {
+                if (introRevealed) schedulePlaybackWaitHint();
+              }}
+              onError={() => {
+                setVideoBroken(true);
+              }}
+            />
+          ) : null}
+          {hasStillIntro ? (
+            // eslint-disable-next-line @next/next/no-img-element -- 与视频同构图的静图叠层，需原生解码与缓存
+            <img
+              src={posterUrl}
+              alt=""
+              decoding="async"
+              fetchPriority="high"
+              className={[
+                NATURE_BG_COVER_MEDIA,
+                "z-[2] pointer-events-none transition-opacity duration-700 ease-out motion-reduce:transition-none",
+                posterOnlyLowPower ||
+                shellAudioBlocksVideo ||
+                !introRevealed ||
+                !showNatureVideoDecoder
+                  ? "opacity-100"
+                  : "opacity-0",
+              ].join(" ")}
+              style={{ maxWidth: "none" }}
+              aria-hidden
+            />
+          ) : null}
+        </>
+      )}
+    </div>
+  );
+}
 
 /** 视频区底部状态提示（解码失败 / 下载进度 / 加载慢 / 省电静图）；从 NatureVideoExperience 原样搬出 */
 export function NatureVideoStatusHint({

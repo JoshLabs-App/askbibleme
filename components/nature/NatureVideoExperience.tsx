@@ -58,8 +58,10 @@ import {
 } from "@/components/nature/useNatureVideoExperienceEffects";
 import {
   createNatureBackdropGestureHandlers,
+  NatureStageVisualLayer,
   NatureVerseFitBox,
   NatureVideoStatusHint,
+  usePrefersReducedMotion,
 } from "@/components/nature/NatureVideoExperienceParts";
 
 
@@ -230,17 +232,20 @@ export function NatureVideoExperience({ initial, settingsRevision, shellRoot = "
     return (want ? s.videos.find((v) => v.id === want) : undefined) ?? s.videos[0];
   }, [playbackSettings]);
 
-  const { videoSrc, posterSrc, previewStillSrc } = useMemo(
+  const { videoSrc, posterSrc, previewStillSrc, fxPresetId } = useMemo(
     () => resolveNaturePlayback(playbackSettings),
     [playbackSettings],
   );
   const stillImageUrl = (posterSrc?.trim() || previewStillSrc?.trim() || "").trim();
   const posterUrl = stillImageUrl;
   const hasStillIntro = posterUrl.length > 0;
+  /** 配齐独立微动效预设且有高清静图时，走黑盒 <AmbientSceneCanvas />，彻底绕开 MP4 下载与解码 */
+  const useSceneFx = Boolean(fxPresetId && hasStillIntro);
+  const prefersReducedMotion = usePrefersReducedMotion();
   /** 仅场景 id 变化时重置流式策略；切换场景不再因海报 URL 重播静图 */
   const sceneIntroKey = activeNatureRow?.id?.trim() ?? "";
   /** 配置里是否有主片地址（与解码是否成功无关） */
-  const hasConfiguredVideoSrc = Boolean(videoSrc.trim());
+  const hasConfiguredVideoSrc = Boolean(videoSrc.trim()) && !useSceneFx;
   /** 可挂载 `<video>` 且不处于解码错误态 */
   const hasPlayableVideo = hasConfiguredVideoSrc && !videoBroken;
   /**
@@ -261,7 +266,7 @@ export function NatureVideoExperience({ initial, settingsRevision, shellRoot = "
   const posterOnlyLowPower = mediaPolicy.lowBatteryStatic && hasStillIntro;
 
   const wantsFullVideoFetch =
-    hasStillIntro && hasConfiguredVideoSrc && !posterOnlyLowPower && !videoBroken;
+    !useSceneFx && hasStillIntro && hasConfiguredVideoSrc && !posterOnlyLowPower && !videoBroken;
   const fullFetchEligible = wantsFullVideoFetch && canNatureHomeFullVideoFetch(videoSrc, mediaPolicy);
   const {
     objectUrl: fullFetchObjectUrl,
@@ -488,7 +493,7 @@ export function NatureVideoExperience({ initial, settingsRevision, shellRoot = "
   ]);
 
   useEffect(() => {
-    if (!hasStillIntro || introRevealed || !posterUrl || posterOnlyLowPower) {
+    if (useSceneFx || !hasStillIntro || introRevealed || !posterUrl || posterOnlyLowPower) {
       setShowSlowIntroHint(false);
       return;
     }
@@ -503,6 +508,7 @@ export function NatureVideoExperience({ initial, settingsRevision, shellRoot = "
       setShowSlowIntroHint(false);
     };
   }, [
+    useSceneFx,
     hasStillIntro,
     introRevealed,
     posterUrl,
@@ -650,69 +656,30 @@ export function NatureVideoExperience({ initial, settingsRevision, shellRoot = "
             className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-b from-sky-300/25 via-teal-950/15 to-transparent"
             aria-hidden
           />
-          <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden bg-canvas">
-            {showNatureVideoDecoder ? (
-              <video
-                ref={videoRef}
-                key={`${activeNatureRow?.id ?? videoSrc}`}
-                className={[
-                  NATURE_BG_COVER_MEDIA,
-                  "z-[1] border-0 outline-none",
-                  "transition-opacity duration-700 ease-out motion-reduce:transition-none",
-                  introRevealed ? "opacity-100" : "opacity-0",
-                ].join(" ")}
-                style={{ maxWidth: "none" }}
-                src={playbackVideoSrc}
-                poster={hasStillIntro && !introSessionRevealedRef.current ? undefined : posterSrc?.trim() || undefined}
-                muted
-                playsInline
-                loop
-                autoPlay
-                preload="metadata"
-                aria-hidden
-                onCanPlay={maybeRevealIntroFromBuffer}
-                onCanPlayThrough={maybeRevealIntroFromBuffer}
-                onLoadedData={maybeRevealIntroFromBuffer}
-                onProgress={maybeRevealIntroFromBuffer}
-                onPlaying={() => {
-                  onVideoPlaying();
-                  clearPlaybackWaitHint();
-                  maybeRevealIntroFromBuffer();
-                }}
-                onTimeUpdate={onTimeUpdatePollIntroReveal}
-                onWaiting={() => {
-                  if (introRevealed) schedulePlaybackWaitHint();
-                }}
-                onStalled={() => {
-                  if (introRevealed) schedulePlaybackWaitHint();
-                }}
-                onError={() => {
-                  setVideoBroken(true);
-                }}
-              />
-            ) : null}
-            {hasStillIntro ? (
-              // eslint-disable-next-line @next/next/no-img-element -- 与视频同构图的静图叠层，需原生解码与缓存
-              <img
-                src={posterUrl}
-                alt=""
-                decoding="async"
-                fetchPriority="high"
-                className={[
-                  NATURE_BG_COVER_MEDIA,
-                  "z-[2] pointer-events-none transition-opacity duration-700 ease-out motion-reduce:transition-none",
-                  posterOnlyLowPower ||
-                  shellAudioBlocksVideo ||
-                  !introRevealed ||
-                  !showNatureVideoDecoder
-                    ? "opacity-100"
-                    : "opacity-0",
-                ].join(" ")}
-                style={{ maxWidth: "none" }}
-                aria-hidden
-              />
-            ) : null}
-          </div>
+          <NatureStageVisualLayer
+            useSceneFx={useSceneFx}
+            fxPresetId={fxPresetId}
+            posterUrl={posterUrl}
+            posterOnlyLowPower={posterOnlyLowPower}
+            liveVideoEnabled={liveVideoEnabled}
+            prefersReducedMotion={prefersReducedMotion}
+            showNatureVideoDecoder={showNatureVideoDecoder}
+            videoRef={videoRef}
+            activeSceneId={activeNatureRow?.id}
+            videoSrc={videoSrc}
+            playbackVideoSrc={playbackVideoSrc}
+            hasStillIntro={hasStillIntro}
+            introSessionRevealed={introSessionRevealedRef.current}
+            posterSrc={posterSrc}
+            introRevealed={introRevealed}
+            shellAudioBlocksVideo={shellAudioBlocksVideo}
+            maybeRevealIntroFromBuffer={maybeRevealIntroFromBuffer}
+            onVideoPlaying={onVideoPlaying}
+            clearPlaybackWaitHint={clearPlaybackWaitHint}
+            onTimeUpdatePollIntroReveal={onTimeUpdatePollIntroReveal}
+            schedulePlaybackWaitHint={schedulePlaybackWaitHint}
+            setVideoBroken={setVideoBroken}
+          />
           <NatureVideoStatusHint
             t={t}
             videoBroken={videoBroken}

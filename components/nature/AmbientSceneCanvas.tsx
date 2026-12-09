@@ -47,6 +47,7 @@ function AmbientSceneCanvasInner({
   const hostRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const controllerRef = useRef<SceneFxController | null>(null);
+  const mountedRef = useRef(true);
   const [inViewport, setInViewport] = useState(true);
   const [canvasReady, setCanvasReady] = useState(false);
   const [fallback, setFallback] = useState(false);
@@ -94,21 +95,21 @@ function AmbientSceneCanvasInner({
     let cancelled = false;
     void import("@/lib/scene-fx/engine")
       .then(({ createSceneFxController }) => {
-        if (cancelled || !canvasRef.current) return;
+        if (cancelled || !mountedRef.current || !canvasRef.current) return;
         const ctrl = createSceneFxController(canvasRef.current, {
           stillSrc,
           presetId: presetId as SceneFxPresetId,
           onReady: () => {
-            if (!cancelled) setCanvasReady(true);
+            if (mountedRef.current) setCanvasReady(true);
           },
           onFallback: () => {
-            if (!cancelled) setFallback(true);
+            if (mountedRef.current) setFallback(true);
           },
         });
         controllerRef.current = ctrl;
       })
       .catch(() => {
-        if (!cancelled) setFallback(true);
+        if (!cancelled && mountedRef.current) setFallback(true);
       });
 
     return () => {
@@ -117,7 +118,9 @@ function AmbientSceneCanvasInner({
   }, [shouldAnimate, stillSrc, presetId]);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       controllerRef.current?.destroy();
       controllerRef.current = null;
     };

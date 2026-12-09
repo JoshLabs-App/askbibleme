@@ -281,3 +281,7 @@ play scripture …/GEN-2.mp3 q=0 -> audible=[SCRIPTURE]
 - 若用户明确要求“快一点、少解释”，优先遵守本节的执行节奏，但不得突破产品边界与高风险确认要求。
 
 **网页只在本机构建并直发 Cloudflare Workers（2026-11-17 用户确认）**：Agent 在本机完成生产构建（`scripts/deploy-direct.sh`，内部使用 `cf build` 与 `cf deploy --prebuilt`），直发 Cloudflare Worker `askbible-web`。禁止云端自动构建、`--remote` 回退和通过 Git 自动构建发布。服务端运行时密钥通过 Cloudflare Worker Secrets（`wrangler secret`）管理。
+
+## Open Web 全开放标准（2026-12-09 永久固化）
+
+- **全放行、全公开、全可引用、全可嵌入**：`askbible.me`（含辅助域）公开内容一律按 Open Web（SEO & AI-Crawler Friendly + CORS-Open Public Read + Frame-Friendly Embeddable）建设——严禁设 `noindex`、`X-Frame-Options` 或限制性 `frame-ancestors`；公开数据、`.md` 直出、`robots.txt`、`llms.txt`、`sitemap.xml`、`/api/oembed`、`/mcp` 放行 `CORS *`；支持 `?embed=1` 纯净嵌入；仅登录确认页（`email-link-confirm-page.js`）与同步/后台隔离。

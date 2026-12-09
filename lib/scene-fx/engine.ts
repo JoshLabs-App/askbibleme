@@ -230,6 +230,8 @@ export function createSceneFxController(
 
   function loadScene(stillSrc: string, presetId: SceneFxPresetId) {
     if (disposed) return;
+    readyNotified = false;
+    textureReady = false;
     const preset = getSceneFxPreset(presetId);
     if (!preset) {
       options.onFallback?.(`unknown_preset:${presetId}`);
@@ -298,7 +300,10 @@ export function createSceneFxController(
     },
     updateScene(stillSrc: string, presetId: SceneFxPresetId) {
       if (disposed) return;
-      if (stillSrc === currentStillSrc && presetId === currentPresetId) return;
+      if (stillSrc === currentStillSrc && presetId === currentPresetId) {
+        if (textureReady) options.onReady?.();
+        return;
+      }
       currentStillSrc = stillSrc;
       currentPresetId = presetId;
       loadScene(stillSrc, presetId);

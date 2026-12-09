@@ -25,31 +25,31 @@
 
 ## 2. >800 行源码文件精确行号目录（严禁整读，按 `L<N>` 直达）
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1529 行）
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1619 行）
 - `L81` — `class NativeMediaBridge`
-- `L205` — `fun configureWebView`
-- `L326` — `fun loadInlinePack`
-- `L354` — `fun loadLocalPack`
-- `L363` — `fun beginWatchdogIfHotPack`
-- `L387` — `fun cancelWatchdog`
-- `L392` — `fun release`
-- `L401` — `fun emit`
-- `L410` — `fun emitKeyboardHeight`
-- `L426` — `fun emitAudioState`
-- `L432` — `fun emitTabSelected`
-- `L438` — `fun emitBackPressed`
-- `L442` — `fun emitPackReadyToSwap`
-- `L449` — `fun callBridge`
-- `L727` — `fun resolveBridgeOk`
-- `L738` — `fun resolveBridgeErr`
-- `L751` — `fun postMessage`
-- `L791` — `fun markBootHealthy`
-- `L798` — `fun handleBootFailed`
-- `L818` — `fun handleAudioIntent`
-- `L953` — `fun buildAudioStateJson`
-- `L1002` — `fun triggerHaptic`
-- `L1035` — `fun readSessionJson`
-- `L1058` — `fun userToJson`
+- `L206` — `fun configureWebView`
+- `L338` — `fun loadInlinePack`
+- `L366` — `fun loadLocalPack`
+- `L375` — `fun beginWatchdogIfHotPack`
+- `L399` — `fun cancelWatchdog`
+- `L404` — `fun release`
+- `L413` — `fun emit`
+- `L422` — `fun emitKeyboardHeight`
+- `L438` — `fun emitAudioState`
+- `L444` — `fun emitTabSelected`
+- `L450` — `fun emitBackPressed`
+- `L454` — `fun emitPackReadyToSwap`
+- `L461` — `fun callBridge`
+- `L764` — `fun resolveBridgeOk`
+- `L775` — `fun resolveBridgeErr`
+- `L788` — `fun postMessage`
+- `L828` — `fun markBootHealthy`
+- `L835` — `fun handleBootFailed`
+- `L855` — `fun handleAudioIntent`
+- `L996` — `fun parseChapterQueue`
+- `L1016` — `fun buildAudioStateJson`
+- `L1065` — `fun triggerHaptic`
+- `L1098` — `fun readSessionJson`
 
 ### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/DevotionalScreen.kt`（共 933 行）
 - `L75` — `fun zh`

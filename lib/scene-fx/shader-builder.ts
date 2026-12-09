@@ -217,7 +217,7 @@ vec2 coverUv(vec2 glUv, vec2 canvasRes, vec2 imgRes) {
     return vec2(screenUv.x, (screenUv.y - 0.5) * scale + 0.5);
   }
   float scale = canvasAspect / imgAspect;
-  return vec2((screenUv.x - 0.5) * scale + 0.5, screenUv.y);
+  return vec2(screenUv.x * scale, screenUv.y);
 }
 
 vec3 sampleImg(vec2 imgUv) {
@@ -420,17 +420,25 @@ vec3 sampleImg(vec2 imgUv) {
     });
   }
 
-  // 室外斜细雨丝（仅玻璃窗外）
+  // 室外双层错速斜细雨丝（仅玻璃窗外，无玻璃雨滴）
   if (preset.rainStreaks) {
     const r = preset.rainStreaks;
     const guard = preset.glassMask ? "* glassMask" : "";
     mainLines.push(`  {
-    vec2 rainSt = imgUv * vec2(60.0, 14.0) + vec2(-imgUv.y * ${f(r.slant)} - t * 1.45, -t * ${f(r.speed)});
-    vec2 rId = floor(rainSt);
-    vec2 rGv = fract(rainSt) - 0.5;
-    float rRnd = hash21(rId);
-    float rStreak = step(0.81, rRnd) * smoothstep(0.08, 0.01, abs(rGv.x - (rRnd - 0.5) * 0.5)) * smoothstep(0.45, 0.05, abs(rGv.y));
-    col += ${v3(r.color)} * rStreak ${guard} * ${f(r.alpha)} * u_intensity;
+    vec2 rainSt1 = imgUv * vec2(62.0, 11.0) + vec2(-imgUv.y * ${f(r.slant)} - t * 1.45, -t * ${f(r.speed)});
+    vec2 rId1 = floor(rainSt1);
+    vec2 rGv1 = fract(rainSt1) - 0.5;
+    float rRnd1 = hash21(rId1);
+    float rStreak1 = step(0.76, rRnd1) * smoothstep(0.11, 0.015, abs(rGv1.x - (rRnd1 - 0.5) * 0.45)) * smoothstep(0.46, 0.06, abs(rGv1.y));
+
+    vec2 rainSt2 = imgUv * vec2(96.0, 16.0) + vec2(-imgUv.y * ${f(r.slant * 0.85)} - t * 0.95, -t * ${f(r.speed * 0.68)}) + vec2(3.7, 1.9);
+    vec2 rId2 = floor(rainSt2);
+    vec2 rGv2 = fract(rainSt2) - 0.5;
+    float rRnd2 = hash21(rId2 + 11.3);
+    float rStreak2 = step(0.78, rRnd2) * smoothstep(0.12, 0.02, abs(rGv2.x - (rRnd2 - 0.5) * 0.45)) * smoothstep(0.46, 0.08, abs(rGv2.y));
+
+    float rainMix = rStreak1 + rStreak2 * 0.58;
+    col += ${v3(r.color)} * rainMix ${guard} * ${f(r.alpha)} * u_intensity;
   }`);
   }
 

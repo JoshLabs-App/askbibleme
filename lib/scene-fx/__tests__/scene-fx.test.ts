@@ -55,6 +55,7 @@ describe("lib/scene-fx 独立微动效模块", () => {
       const glsl = buildFragmentShader(SCENE_FX_PRESETS[id]);
       expect(glsl).toContain("uniform sampler2D u_noise;");
       expect(glsl).toContain("vec2 coverUv(");
+      expect(glsl).toContain("return vec2(screenUv.x * scale, screenUv.y);");
       expect(glsl).toContain("gl_FragColor =");
       expect(glsl).not.toContain("rainDropLayer");
       expect(glsl).not.toContain("evalGlassRain");

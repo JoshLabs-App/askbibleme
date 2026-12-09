@@ -69,8 +69,10 @@ function AmbientSceneCanvasInner({
   }, []);
 
   useEffect(() => {
-    setCanvasReady(false);
     setFallback(false);
+    if (!controllerRef.current) {
+      setCanvasReady(false);
+    }
   }, [stillSrc, presetId]);
 
   useEffect(() => {
@@ -83,6 +85,7 @@ function AmbientSceneCanvasInner({
     if (!canvas) return;
 
     if (controllerRef.current) {
+      setCanvasReady(false);
       controllerRef.current.updateScene(stillSrc, presetId as SceneFxPresetId);
       controllerRef.current.setActive(true);
       return;

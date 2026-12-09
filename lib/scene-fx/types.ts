@@ -57,6 +57,9 @@ export type WaterSpec = {
 export type SkySpec = {
   /** 分段山脊保护线（按 x 升序），仅对线以上生效 */
   ridgeLine: readonly NormPoint[];
+  /** 可选水平生效范围（例如室内窗户仅右侧有天空） */
+  xMin?: number;
+  xMax?: number;
   /** 原图白云 Flow-Map 流速 */
   flowSpeed: number;
   /** 原图白云最大漂移幅度 */
@@ -84,6 +87,8 @@ export type MistLayerSpec = {
   scaleX: number;
   scaleY: number;
   alpha: number;
+  /** 可选对底图该雾/云海区域施加双相位缓慢平流幅度 */
+  flowDrift?: number;
   color: RgbVec3;
 };
 
@@ -101,6 +106,8 @@ export type SunRaysSpec = {
   dirRad: number;
   spreadRad: number;
   alpha: number;
+  /** 可选对底图该雾/云海区域施加双相位缓慢平流幅度 */
+  flowDrift?: number;
   color: RgbVec3;
 };
 
@@ -108,6 +115,8 @@ export type DustSpec = {
   xMin: number;
   yMax: number;
   alpha: number;
+  /** 可选对底图该雾/云海区域施加双相位缓慢平流幅度 */
+  flowDrift?: number;
   color: RgbVec3;
 };
 

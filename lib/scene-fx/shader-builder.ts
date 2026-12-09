@@ -333,8 +333,12 @@ vec3 sampleImg(vec2 imgUv) {
   // 天空流云 + 飞鸟
   if (preset.sky) {
     const sky = preset.sky;
+    const xBoundExpr =
+      sky.xMin !== undefined || sky.xMax !== undefined
+        ? ` * smoothstep(${f(sky.xMin ?? 0)}, ${f((sky.xMin ?? 0) + 0.025)}, imgUv.x) * smoothstep(${f(sky.xMax ?? 1)}, ${f((sky.xMax ?? 1) - 0.025)}, imgUv.x)`
+        : "";
     mainLines.push(`  float ry = ridgeY(imgUv.x);
-  float skyMask = smoothstep(ry, ry - 0.032, imgUv.y);
+  float skyMask = smoothstep(ry, ry - 0.032, imgUv.y)${xBoundExpr};
   if (skyMask > 0.002) {
     float lumaSky = dot(col, vec3(0.299, 0.587, 0.114));
     float cloudDetect = smoothstep(0.56, 0.84, lumaSky) * smoothstep(0.36, 0.06, col.b - col.r);
@@ -393,13 +397,23 @@ vec3 sampleImg(vec2 imgUv) {
   if (preset.mist?.length) {
     const maskExpr = preset.glassMask ? "* glassMask" : "";
     preset.mist.forEach((m, idx) => {
+      const flowBlock =
+        m.flowDrift && m.flowDrift > 0.0005
+          ? `
+      float mPh0 = fract(t * 0.065 + ${f(idx * 0.27)});
+      float mPh1 = fract(t * 0.065 + ${f(idx * 0.27)} + 0.5);
+      float mFMix = abs(2.0 * mPh0 - 1.0);
+      vec2 mDrift = vec2(${f(-(m.speedX >= 0 ? 1 : -1) * m.flowDrift)}, ${f(-(m.speedY >= 0 ? 1 : -1) * m.flowDrift * 0.14)});
+      vec3 mFlowCol = mix(sampleImg(imgUv - mDrift * mPh0), sampleImg(imgUv - mDrift * mPh1), mFMix);
+      col = mix(col, mFlowCol, mBand * 0.85 * clamp(u_intensity, 0.0, 1.0));`
+          : "";
       mainLines.push(`  {
     float mBand = smoothstep(${f(m.xMin)}, ${f(m.xMin + 0.08)}, imgUv.x) * smoothstep(${f(m.xMax)}, ${f(m.xMax - 0.08)}, imgUv.x)
                 * smoothstep(${f(m.yMin)}, ${f(m.yMin + 0.08)}, imgUv.y) * smoothstep(${f(m.yMax)}, ${f(m.yMax - 0.10)}, imgUv.y) ${maskExpr};
-    if (mBand > 0.005) {
-      vec2 mUv = vec2(imgUv.x * ${f(m.scaleX * 0.18)} + t * ${f(m.speedX * 0.18)}, imgUv.y * ${f(m.scaleY * 0.18)} + t * ${f(m.speedY * 0.18)}) + vec2(${f(idx * 0.37)}, ${f(idx * 0.21)});
+    if (mBand > 0.005) {${flowBlock}
+      vec2 mUv = vec2(imgUv.x * ${f(m.scaleX * 0.18)} + t * ${f(m.speedX * 0.45)}, imgUv.y * ${f(m.scaleY * 0.18)} + t * ${f(m.speedY * 0.45)}) + vec2(${f(idx * 0.37)}, ${f(idx * 0.21)});
       float mVal = fastFbm(mUv);
-      float mDen = smoothstep(0.42, 0.78, mVal) * mBand * ${f(m.alpha)} * u_intensity;
+      float mDen = smoothstep(0.38, 0.74, mVal) * mBand * ${f(m.alpha)} * u_intensity;
       col = mix(col, ${v3(m.color)}, clamp(mDen, 0.0, ${f(m.alpha * 1.25)}));
     }
   }`);

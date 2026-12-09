@@ -102,14 +102,23 @@ internal fun buildKandaoSeamlessUrl(
     topOffsetDp: Int,
     bottomOffsetDp: Int,
     initialTab: String? = null,
+    customBaseUrl: String? = null,
 ): String {
     val normBook = bookUsfm.trim().uppercase().ifEmpty { "GEN" }
     val safeCh = maxOf(1, chapter)
     val targetBook = USFM_TO_KANDAO_ID[normBook] ?: normBook
-    return Uri.Builder()
-        .scheme("https")
-        .authority(KANDAO_HOST)
-        .appendPath("")
+    val parsedCustom = customBaseUrl?.trim()?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
+        ?.let { runCatching { Uri.parse(it) }.getOrNull() }
+        ?.takeIf { !it.host.isNullOrBlank() }
+    val builder = if (parsedCustom != null) {
+        parsedCustom.buildUpon()
+    } else {
+        Uri.Builder()
+            .scheme("https")
+            .authority(KANDAO_HOST)
+            .appendPath("")
+    }
+    return builder
         .appendQueryParameter("book", targetBook)
         .appendQueryParameter("ch", safeCh.toString())
         .appendQueryParameter("embed", "1")
@@ -240,6 +249,7 @@ fun MapAtlasWebView(
     shellPlaying: Boolean = false,
     shellVerse: Int? = null,
     chromeBottomDp: Int = 0,
+    customBaseUrl: String? = null,
     locale: AppLocale = AppLocale.current,
     theme: Parchment = LocalParchment.current,
     authStore: MemberAuthStore? = null,
@@ -268,7 +278,12 @@ fun MapAtlasWebView(
     val bottomClearanceDp = maxOf(baseBottomDp, chromeBottomDp + 8)
 
     val initialBottomDp = maxOf(baseBottomDp, chromeBottomDp).coerceIn(72, 320)
-    val initialUrl = remember(locale.tag) {
+    val allowedHost = remember(customBaseUrl) {
+        customBaseUrl?.trim()?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
+            ?.let { runCatching { Uri.parse(it).host?.lowercase() }.getOrNull() }
+            ?: KANDAO_HOST
+    }
+    val initialUrl = remember(locale.tag, customBaseUrl) {
         buildKandaoSeamlessUrl(
             bookUsfm = bookId,
             chapter = chapter,
@@ -276,6 +291,7 @@ fun MapAtlasWebView(
             topOffsetDp = topSafeDp,
             bottomOffsetDp = initialBottomDp,
             initialTab = "read",
+            customBaseUrl = customBaseUrl,
         )
     }
 
@@ -559,7 +575,7 @@ fun MapAtlasWebView(
                                 val uri = request?.url ?: return false
                                 if (!request.isForMainFrame) return false
                                 val host = uri.host?.lowercase() ?: ""
-                                if (host == KANDAO_HOST) return false
+                                if (host == KANDAO_HOST || host == allowedHost) return false
                                 bridge.openExternalUrl(uri.toString())
                                 return true
                             }

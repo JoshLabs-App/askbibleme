@@ -508,11 +508,11 @@ object AppPackStore {
                 }
             }
 
-            // 3. 仅下载变化的单文件
+            // 3. 仅下载变化的单文件（优先 mediaBase + 全部 r2.dev 候选域名 + 主站兜底）
             val urls = AppPackManifestRules.candidateAssetUrls(
                 relativePath = relPath,
-                mediaBase = Endpoints.mediaBase,
-                siteBase = Endpoints.siteBase,
+                mediaBases = listOf(Endpoints.mediaBase) + Endpoints.allHosts(Endpoints.Role.MEDIA),
+                siteBases = listOf(Endpoints.siteBase) + Endpoints.allHosts(Endpoints.Role.SITE),
             )
             var fileReady = false
             for (url in urls) {
@@ -596,6 +596,11 @@ object AppPackStore {
                 AppPackManifestRules.parseManifestJson(stagedManifestFile.readText(Charsets.UTF_8))
             }.getOrNull()
             if (manifest == null || manifest.bundleId != pending.bundleId) {
+                deleteRecursively(stagedDir)
+                pendingFile.delete()
+                return null
+            }
+            if (!AppPackManifestRules.isCompatibleProtocol(manifest) || isBadBundleId(appCtx, manifest.bundleId)) {
                 deleteRecursively(stagedDir)
                 pendingFile.delete()
                 return null
@@ -744,8 +749,8 @@ object AppPackStore {
     private fun fetchManifest(appCtx: Context): AppPackManifestRules.PackManifest? {
         val bust = System.currentTimeMillis() / 1000L
         val candidates = AppPackManifestRules.candidateManifestUrls(
-            mediaBase = Endpoints.mediaBase,
-            siteBase = Endpoints.siteBase,
+            mediaBases = listOf(Endpoints.mediaBase) + Endpoints.allHosts(Endpoints.Role.MEDIA),
+            siteBases = listOf(Endpoints.siteBase) + Endpoints.allHosts(Endpoints.Role.SITE),
             channel = getChannel(appCtx),
         )
         for (raw in candidates) {

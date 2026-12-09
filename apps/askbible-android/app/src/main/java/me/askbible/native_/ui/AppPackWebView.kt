@@ -405,7 +405,14 @@ private fun buildKernelSyncScript(stateJson: String, isDark: Boolean, localeTag:
               window.__askbibleEmit('shell.localeChanged', { locale: $quotedLocale });
               if (next && next.route && window.__lastNativeRoute !== next.route) {
                 window.__lastNativeRoute = next.route;
-                window.__askbibleEmit('shell.tabSelected', { tab: 'read', route: next.route });
+                var r = String(next.route);
+                var resolvedTab = (next && next.tabId) ? String(next.tabId) : 'read';
+                if (!next || !next.tabId) {
+                  if (r === '/panorama' || r === '/journey') resolvedTab = 'panorama';
+                  else if (r === '/plan' || r.indexOf('/read/plan') === 0) resolvedTab = 'plan';
+                  else if (r.indexOf('/explore') === 0 || r === '/ex-libris' || r === '/figures' || r === '/prayer') resolvedTab = 'explore';
+                }
+                window.__askbibleEmit('shell.tabSelected', { tab: resolvedTab, route: next.route });
               }
             }
           } catch (e) {}

@@ -411,4 +411,53 @@ final class AppPackStoreTests: XCTestCase {
         _ = store.commitPendingSwap()
         XCTAssertEqual(store.resolveFile(relativePath: "api-static/shell-tabs.json")?.data, hotTabs)
     }
+
+    func testSvgPathParserShellDrawerLinksAndCommitSwapRejectsQuarantined() async throws {
+        XCTAssertNotNil(ShellSvgPathParser.parse("M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5"))
+        XCTAssertNotNil(ShellSvgPathParser.parse("M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z"))
+        XCTAssertNil(ShellSvgPathParser.parse(nil))
+        XCTAssertNil(ShellSvgPathParser.parse(""))
+        XCTAssertNil(ShellSvgPathParser.parse("not-an-svg-path"))
+
+        let jsonTabs = """
+        {
+          "schemaVersion": 2,
+          "maxSlots": 7,
+          "showLabel": false,
+          "drawerLinks": [
+            { "id": "about", "route": "/about", "section": "support", "label": { "zh-CN": "关于我们", "en": "About" } },
+            { "id": "ext", "route": "https://askbible.me", "section": "reading", "label": { "en": "Portal" } }
+          ],
+          "slots": [
+            { "slot": 1, "id": "home", "mode": "native-home", "iconSvgPath": "M3 12l9-9 9 9v9h-6v-6H9v6H3z", "iconSvgFill": false },
+            { "slot": 2, "id": "extra6", "mode": "web", "route": "/explore/figures", "iconSvgPath": "M12 2L15 9H22L16 14L18 21L12 17L6 21L8 14L2 9H9Z", "iconSvgFill": true }
+          ]
+        }
+        """
+        let decoded = try JSONDecoder().decode(ShellTabsConfig.self, from: Data(jsonTabs.utf8))
+        XCTAssertEqual(decoded.resolvedSlots().count, 2)
+        XCTAssertEqual(decoded.resolvedSlots()[1].iconSvgFill, true)
+        XCTAssertEqual(decoded.resolvedDrawerLinks().count, 2)
+        XCTAssertEqual(decoded.resolvedDrawerLinks()[0].label(for: .zhTW), "关于我们")
+        XCTAssertNotNil(decoded.resolvedDrawerLinks()[1].externalURL)
+
+        _ = try writePack(dir: builtinDir, bundleId: "builtin-1", files: ["index.html": Data("<html>builtin</html>".utf8)])
+        let badFiles = ["index.html": Data("<html>bad-staged</html>".utf8)]
+        let badManifest = try makeManifestJSON(bundleId: "bundle-quarantined", files: badFiles)
+        PackMockURLProtocol.responder = { req in
+            (req.url?.path.hasSuffix("/pack-manifest.json") == true) ? (200, badManifest) : (200, badFiles["index.html"]!)
+        }
+        let store = makeStore()
+        let badOutcome = await store.refreshIfNeeded(force: true)
+        XCTAssertEqual(badOutcome, .readyToSwap("bundle-quarantined"))
+        XCTAssertTrue(store.commitPendingSwap().swapped)
+        XCTAssertTrue(store.rollbackUnhealthyActiveBundle(reason: "test_quarantine"))
+
+        // If staged manifest manually appears later for an already-quarantined bundle, commitPendingSwap refuses it
+        let stagingDir = rootDir.appendingPathComponent("staging", isDirectory: true)
+        _ = try writePack(dir: stagingDir, bundleId: "bundle-quarantined", files: badFiles)
+        let res = store.commitPendingSwap()
+        XCTAssertFalse(res.swapped)
+        XCTAssertEqual(res.reason, "incompatible_or_quarantined")
+    }
 }

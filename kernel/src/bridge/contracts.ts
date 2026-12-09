@@ -154,7 +154,7 @@ export interface AudioStateSnapshot {
 /* 3. 导航壳联动 (shell)                                                      */
 /* -------------------------------------------------------------------------- */
 
-export type ShellTabId = "home" | "panorama" | "plan" | "read" | "explore";
+export type ShellTabId = "home" | "panorama" | "plan" | "read" | "explore" | (string & {});
 
 export type ThemeMode = "light" | "dark" | "system";
 
@@ -263,6 +263,10 @@ export interface AskBibleBridgeMethodMap {
   "pack.bootHealthy": {
     args: { mounted?: boolean; route?: string } | undefined;
     result: { ok: boolean; verified?: boolean; bundleId?: string };
+  };
+  "pack.bootFailed": {
+    args: { reason?: string; route?: string } | undefined;
+    result: { ok: boolean; reason?: string };
   };
   "pack.setChannel": {
     args: { channel: "stable" | "preview" };

@@ -189,20 +189,28 @@ object AppPackManifestRules {
         return IncrementalPlan(reusablePaths = reusable, downloadPaths = download)
     }
 
-    fun candidateManifestUrls(mediaBase: String, siteBase: String, channel: String = "stable"): List<String> {
+    fun candidateManifestUrls(mediaBase: String, siteBase: String, channel: String = "stable"): List<String> =
+        candidateManifestUrls(listOf(mediaBase), listOf(siteBase), channel)
+
+    fun candidateManifestUrls(mediaBases: List<String>, siteBases: List<String>, channel: String = "stable"): List<String> {
         val manifestFile = if (channel == "preview") "pack-manifest-preview.json" else "pack-manifest.json"
-        return listOf(
-            mediaBase.trimEnd('/') + "/$PACK_TRACK_PATH/$manifestFile",
-            siteBase.trimEnd('/') + "/$PACK_TRACK_PATH/$manifestFile",
-        ).distinct()
+        return (mediaBases + siteBases)
+            .map { it.trim().trimEnd('/') }
+            .filter { it.isNotEmpty() }
+            .map { "$it/$PACK_TRACK_PATH/$manifestFile" }
+            .distinct()
     }
 
-    fun candidateAssetUrls(relativePath: String, mediaBase: String, siteBase: String): List<String> {
+    fun candidateAssetUrls(relativePath: String, mediaBase: String, siteBase: String): List<String> =
+        candidateAssetUrls(relativePath, listOf(mediaBase), listOf(siteBase))
+
+    fun candidateAssetUrls(relativePath: String, mediaBases: List<String>, siteBases: List<String>): List<String> {
         val clean = normalizeRelativePath(relativePath) ?: return emptyList()
-        return listOf(
-            mediaBase.trimEnd('/') + "/$PACK_TRACK_PATH/$clean",
-            siteBase.trimEnd('/') + "/$PACK_TRACK_PATH/$clean",
-        ).distinct()
+        return (mediaBases + siteBases)
+            .map { it.trim().trimEnd('/') }
+            .filter { it.isNotEmpty() }
+            .map { "$it/$PACK_TRACK_PATH/$clean" }
+            .distinct()
     }
 
     const val MAX_SHELL_SLOTS = 7
@@ -217,7 +225,31 @@ object AppPackManifestRules {
         val allowPureHide: Boolean = false,
         val labels: Map<String, String> = emptyMap(),
         val iconCodepoint: String? = null,
+        val iconSvgPath: String? = null,
+        val iconSvgFill: Boolean = false,
     )
+
+    data class ShellDrawerLink(
+        val id: String,
+        val route: String,
+        val section: String = "support",
+        val labels: Map<String, String> = emptyMap(),
+    ) {
+        fun labelFor(localeTag: String): String {
+            val direct = labels[localeTag]?.trim()
+            if (!direct.isNullOrEmpty()) return direct
+            if (localeTag.equals("zh-TW", ignoreCase = true)) {
+                val zhCn = labels["zh-CN"]?.trim()
+                if (!zhCn.isNullOrEmpty()) return zhCn
+            }
+            return id
+        }
+
+        fun externalUrl(): String? {
+            val raw = route.trim()
+            return if (raw.startsWith("https://") || raw.startsWith("http://")) raw else null
+        }
+    }
 
     data class ShellTabOverride(
         val route: String? = null,
@@ -229,6 +261,7 @@ object AppPackManifestRules {
         val showLabel: Boolean = false,
         val maxSlots: Int = MAX_SHELL_SLOTS,
         val slots: List<ShellSlotSpec> = emptyList(),
+        val drawerLinks: List<ShellDrawerLink> = emptyList(),
         val tabs: Map<String, ShellTabOverride> = emptyMap(),
     ) {
         fun resolvedSlots(): List<ShellSlotSpec> {
@@ -336,10 +369,34 @@ object AppPackManifestRules {
                         allowPureHide = obj.optBoolean("allowPureHide", false),
                         labels = parseLabelsObj(obj.optJSONObject("label")),
                         iconCodepoint = obj.optString("iconCodepoint", "").trim().ifEmpty { null },
+                        iconSvgPath = obj.optString("iconSvgPath", "").trim().ifEmpty { null },
+                        iconSvgFill = obj.optBoolean("iconSvgFill", false),
                     ),
                 )
             }
             list
+        } else {
+            emptyList()
+        }
+
+        val drawerArr = root.optJSONArray("drawerLinks")
+        val drawerLinks = if (drawerArr != null && drawerArr.length() > 0) {
+            val dList = ArrayList<ShellDrawerLink>(drawerArr.length())
+            for (i in 0 until drawerArr.length()) {
+                val obj = drawerArr.optJSONObject(i) ?: continue
+                val id = obj.optString("id", "").trim()
+                val route = obj.optString("route", "").trim()
+                if (id.isEmpty() || route.isEmpty()) continue
+                dList.add(
+                    ShellDrawerLink(
+                        id = id,
+                        route = route,
+                        section = obj.optString("section", "support").trim().ifEmpty { "support" },
+                        labels = parseLabelsObj(obj.optJSONObject("label")),
+                    ),
+                )
+            }
+            dList
         } else {
             emptyList()
         }
@@ -358,7 +415,7 @@ object AppPackManifestRules {
                 )
             }
         }
-        ShellTabsConfig(showLabel = showLabel, maxSlots = maxSlots, slots = slots, tabs = tabs)
+        ShellTabsConfig(showLabel = showLabel, maxSlots = maxSlots, slots = slots, drawerLinks = drawerLinks, tabs = tabs)
     }.getOrElse { ShellTabsConfig.EMPTY }
 }
 

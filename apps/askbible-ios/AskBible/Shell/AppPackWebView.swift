@@ -179,7 +179,7 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
             coord.lastStateJSON = encodeStateJSON()
             coord.lastLocale = locale
             coord.lastIsDark = isDark
-            coord.didFinishInitialLoad = false
+            coord.resetBootHealthForReload()
             coord.bridge.loadAppPack(in: webView, route: initialRoute, queryItems: coord.lastQueryItems)
             return
         }
@@ -317,6 +317,14 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
                 self?.bootWatchdogTask?.cancel()
                 self?.bootWatchdogTask = nil
             }
+            bridge.dispatcher.onBootFailed = { [weak self] reason in
+                guard let self, !self.didReceiveBootHealthy else { return }
+                guard self.appPackStore.needsBootHealthCheck(),
+                      self.appPackStore.rollbackUnhealthyActiveBundle(reason: "boot_failed:\(reason)"),
+                      let webView = self.webView else { return }
+                self.resetBootHealthForReload()
+                self.bridge.loadAppPack(in: webView, route: self.currentRoute, queryItems: self.lastQueryItems)
+            }
 
             if appPackStore !== AppPackStore.shared {
                 customStoreObserver = NotificationCenter.default.addObserver(
@@ -396,6 +404,13 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
             scheduleBootWatchdogIfNeeded(for: webView)
         }
 
+        func resetBootHealthForReload() {
+            didFinishInitialLoad = false
+            didReceiveBootHealthy = false
+            bootWatchdogTask?.cancel()
+            bootWatchdogTask = nil
+        }
+
         private func scheduleBootWatchdogIfNeeded(for webView: WKWebView) {
             bootWatchdogTask?.cancel()
             bootWatchdogTask = nil
@@ -405,7 +420,7 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
                 guard !Task.isCancelled, let self, let webView else { return }
                 guard !self.didReceiveBootHealthy, self.appPackStore.needsBootHealthCheck() else { return }
                 if self.appPackStore.rollbackUnhealthyActiveBundle(reason: "boot_watchdog_timeout") {
-                    self.didFinishInitialLoad = false
+                    self.resetBootHealthForReload()
                     self.lastSuspendedWebMedia = nil
                     self.bridge.loadAppPack(in: webView, route: self.currentRoute, queryItems: self.lastQueryItems)
                 }
@@ -421,7 +436,7 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
         }
 
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-            didFinishInitialLoad = false
+            resetBootHealthForReload()
             lastSuspendedWebMedia = nil
             let now = Date().timeIntervalSince1970
             crashReloadTimestamps = crashReloadTimestamps.filter { now - $0 < 30 }
@@ -442,7 +457,7 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
             let failingURL = nsErr.userInfo[NSURLErrorFailingURLErrorKey] as? URL ?? webView.url
             guard failingURL?.scheme?.lowercased() == LocalPackURLSchemeHandler.scheme, !navRetryScheduled else { return }
             navRetryScheduled = true
-            didFinishInitialLoad = false
+            resetBootHealthForReload()
             lastSuspendedWebMedia = nil
             Task { @MainActor [weak self, weak webView] in
                 try? await Task.sleep(nanoseconds: 500_000_000)

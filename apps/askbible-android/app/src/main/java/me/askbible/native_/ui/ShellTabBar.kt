@@ -1,5 +1,6 @@
 package me.askbible.native_.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -13,15 +14,24 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Fill
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -112,6 +122,8 @@ fun ShellTabBar(
                 val label = tabsConfig.labelFor(slot, locale.tag, defaultSlotLabel(slot.id, locale))
                 TabPillItem(
                     glyph = glyph,
+                    iconSvgPath = slot.iconSvgPath,
+                    iconSvgFill = slot.iconSvgFill,
                     label = label,
                     iconSize = iconSize,
                     showLabel = tabsConfig.showLabel,
@@ -129,6 +141,8 @@ fun ShellTabBar(
 @Composable
 private fun TabPillItem(
     glyph: String,
+    iconSvgPath: String?,
+    iconSvgFill: Boolean,
     label: String,
     iconSize: Float,
     showLabel: Boolean,
@@ -141,6 +155,10 @@ private fun TabPillItem(
 ) {
     val activeFill = if (dark) Brand.logo.toColor().copy(alpha = 0.16f) else Color(0x2EB55D08)
     val tint = if (active) activeInk else inactiveInk
+    val parsedSvgPath = remember(iconSvgPath) {
+        val d = iconSvgPath?.trim().orEmpty()
+        if (d.isEmpty()) null else runCatching { PathParser().parsePathString(d).toPath() }.getOrNull()?.takeIf { !it.isEmpty }
+    }
     Column(
         modifier
             .height(50.dp)
@@ -151,7 +169,20 @@ private fun TabPillItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        MaterialIcon(glyph, iconSize, tint)
+        if (parsedSvgPath != null) {
+            Canvas(Modifier.size(iconSize.dp)) {
+                val factor = size.minDimension / 24f
+                scale(scale = factor, pivot = Offset.Zero) {
+                    drawPath(
+                        path = parsedSvgPath,
+                        color = tint,
+                        style = if (iconSvgFill) Fill else Stroke(width = 1.85f, cap = StrokeCap.Round, join = StrokeJoin.Round),
+                    )
+                }
+            }
+        } else {
+            MaterialIcon(glyph, iconSize, tint)
+        }
         if (showLabel) {
             Text(
                 text = label,

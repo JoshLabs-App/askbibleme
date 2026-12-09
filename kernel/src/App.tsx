@@ -301,6 +301,9 @@ function isDynamicChunkError(err: unknown): boolean {
   );
 }
 
+let bootHealthySent = false;
+let bootFatalDetected = false;
+
 class KernelRouteErrorBoundary extends Component<
   { routeKey: string; children: ReactNode },
   { hasError: boolean; errorKey: string }
@@ -313,7 +316,17 @@ class KernelRouteErrorBoundary extends Component<
 
   componentDidCatch(err: unknown) {
     if (isDynamicChunkError(err)) {
-      tryAutoChunkReload();
+      if (tryAutoChunkReload()) return;
+    }
+    if (!bootHealthySent && isNativeShell()) {
+      bootFatalDetected = true;
+      const reason = err instanceof Error ? err.message : String(err || "react_render_error");
+      void platformBridge
+        .call("pack.bootFailed", {
+          reason: reason.slice(0, 120),
+          route: window.location.pathname || "/",
+        })
+        .catch(() => {});
     }
   }
 
@@ -330,6 +343,7 @@ class KernelRouteErrorBoundary extends Component<
     return (
       <div
         role="alert"
+        data-kernel-error-boundary="1"
         className="flex min-h-[70dvh] flex-col items-center justify-center gap-3 px-6 text-center text-[var(--ab-c-bark-800)]"
       >
         <p className="m-0 text-[16px] font-semibold">
@@ -364,13 +378,32 @@ export function App() {
       route: window.location.pathname + window.location.search,
     }));
     const stopUpdater = startSilentUpdater();
-    if (isNativeShell()) {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
+    let healthTimer: number | null = null;
+    if (isNativeShell() && !bootHealthySent) {
+      let attempts = 0;
+      const verifyDomAndReport = () => {
+        if (bootHealthySent || bootFatalDetected) return;
+        if (document.querySelector('[data-kernel-error-boundary="1"]')) {
+          bootFatalDetected = true;
+          return;
+        }
+        const rootEl = document.getElementById("root");
+        const hasVisibleText = (rootEl?.innerText?.trim().length ?? 0) > 0;
+        const hasVisibleContent = Boolean(rootEl?.querySelector("main, article, section, canvas, iframe, svg, img, video, button"));
+        if (hasVisibleText || hasVisibleContent) {
+          bootHealthySent = true;
           void platformBridge
             .call("pack.bootHealthy", { mounted: true, route: window.location.pathname || "/" })
             .catch(() => {});
-        });
+          return;
+        }
+        attempts += 1;
+        if (attempts < 45) {
+          healthTimer = window.setTimeout(verifyDomAndReport, 120);
+        }
+      };
+      requestAnimationFrame(() => {
+        healthTimer = window.setTimeout(verifyDomAndReport, 80);
       });
     }
     const stopAgent = registerKernelAgentBridge({
@@ -380,6 +413,7 @@ export function App() {
       setTranslationId: (id: string) => localStorage.setItem("selah-read-primary-translation", id),
     });
     return () => {
+      if (healthTimer !== null) window.clearTimeout(healthTimer);
       stopUpdater();
       stopAgent();
     };

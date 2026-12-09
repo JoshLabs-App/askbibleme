@@ -67,6 +67,7 @@ const BRIDGE_GROUPS = [
       { id: "pack.readyToSwap", kind: "symbol" },
       { id: "pack.commitSwap", kind: "symbol" },
       { id: "pack.bootHealthy", kind: "symbol" },
+      { id: "pack.bootFailed", kind: "symbol" },
       { id: "pack.setChannel", kind: "symbol" },
     ],
   },

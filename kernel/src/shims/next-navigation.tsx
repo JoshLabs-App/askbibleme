@@ -10,6 +10,19 @@ import {
 import type { ShellTabId } from "../bridge/contracts";
 import { isNativeShell, platformBridge } from "../bridge/platform-adapter";
 import { withPaperTransition } from "../utils/view-transition";
+import shellTabsData from "../../../data/shell-tabs.json";
+
+type ConfiguredShellSlot = { id: string; route?: string; mode?: string };
+const CONFIGURED_SHELL_SLOTS: ConfiguredShellSlot[] = Array.isArray(
+  (shellTabsData as { slots?: ConfiguredShellSlot[] }).slots,
+)
+  ? (shellTabsData as { slots: ConfiguredShellSlot[] }).slots
+  : [];
+
+function slotRoutePrefix(rawRoute: string): string {
+  const clean = rawRoute.split("?")[0]?.replace(/\/\{[^}]+\}/g, "").replace(/\/+$/, "") || "/";
+  return clean || "/";
+}
 
 export class ReadonlyURLSearchParams extends URLSearchParams {}
 
@@ -131,6 +144,18 @@ function emitSnapshot(next: LocationSnapshot) {
 function resolveTabForPath(pathname: string): ShellTabId | null {
   if (pathname === "/panorama" || pathname === "/journey") return "panorama";
   if (pathname.startsWith("/read/plan") || pathname === "/plan") return "plan";
+  let matchedSlotId: ShellTabId | null = null;
+  let bestPrefixLen = -1;
+  for (const slot of CONFIGURED_SHELL_SLOTS) {
+    if (!slot.route || !slot.route.startsWith("/")) continue;
+    const prefix = slotRoutePrefix(slot.route);
+    if (prefix === "/") continue;
+    if ((pathname === prefix || pathname.startsWith(`${prefix}/`)) && prefix.length > bestPrefixLen) {
+      matchedSlotId = slot.id;
+      bestPrefixLen = prefix.length;
+    }
+  }
+  if (matchedSlotId) return matchedSlotId;
   if (pathname.startsWith("/read")) return "read";
   if (pathname.startsWith("/explore") || pathname === "/ex-libris" || pathname === "/figures" || pathname === "/prayer") {
     return "explore";
@@ -144,7 +169,7 @@ function resolveTabForPath(pathname: string): ShellTabId | null {
     pathname === "/scenes" ||
     pathname === "/relax"
   ) {
-    return "home";
+    return CONFIGURED_SHELL_SLOTS.find((s) => s.mode === "native-home")?.id ?? "home";
   }
   // 独立内页（如 /login, /register, /settings, /about, /feedback, /privacy, /install）保持当前宿主 Tab，不强制跳回原生首页销毁 WebView
   return null;
@@ -216,6 +241,12 @@ export function navigateSpa(href: string, opts?: { replace?: boolean; scroll?: b
 }
 
 function resolveTabDefaultRoute(tab: ShellTabId): string {
+  const configured = CONFIGURED_SHELL_SLOTS.find(
+    (s) => s.id === tab && typeof s.route === "string" && s.route.startsWith("/"),
+  );
+  if (configured?.route) {
+    return slotRoutePrefix(configured.route);
+  }
   switch (tab) {
     case "panorama":
       return "/panorama";

@@ -214,4 +214,41 @@ class AppPackManifestRulesTest {
         assertEquals(5, broken.resolvedSlots().size)
         assertEquals("圣经", broken.labelFor(broken.slotById("read")!!, "zh-CN", "圣经"))
     }
+
+    @Test
+    fun parsesSvgIconFieldsDrawerLinksAndMultiDomainR2Urls() {
+        val rawJson = """
+            {
+              "schemaVersion": 2,
+              "maxSlots": 7,
+              "drawerLinks": [
+                { "id": "about", "route": "/about", "section": "support", "label": { "zh-CN": "关于寻到", "en": "About" } },
+                { "id": "bad", "route": "" }
+              ],
+              "slots": [
+                { "slot": 1, "id": "home", "mode": "native-home", "iconSvgPath": "M3 12l9-9 9 9", "iconSvgFill": true }
+              ]
+            }
+        """.trimIndent()
+        val cfg = AppPackManifestRules.parseShellTabsJson(rawJson)
+        assertEquals("M3 12l9-9 9 9", cfg.slots.first().iconSvgPath)
+        assertTrue(cfg.slots.first().iconSvgFill)
+        assertEquals(1, cfg.drawerLinks.size)
+        assertEquals("关于寻到", cfg.drawerLinks.first().labelFor("zh-TW"))
+        assertNull(cfg.drawerLinks.first().externalUrl())
+
+        val manifests = AppPackManifestRules.candidateManifestUrls(
+            mediaBases = listOf("https://media.askbible.me/", "https://pub-r2.r2.dev/"),
+            siteBases = listOf("https://askbible.me/"),
+            channel = "stable",
+        )
+        assertEquals(
+            listOf(
+                "https://media.askbible.me/v4/app-pack/pack-manifest.json",
+                "https://pub-r2.r2.dev/v4/app-pack/pack-manifest.json",
+                "https://askbible.me/v4/app-pack/pack-manifest.json",
+            ),
+            manifests,
+        )
+    }
 }

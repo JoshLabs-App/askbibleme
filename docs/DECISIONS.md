@@ -436,7 +436,7 @@
      - `pack-manifest.json` 新增 `shellProtocolVersion: 1`，双端原生壳仅加载 `<= supportedShellProtocolVersion` 的包，未来原生桥接不兼容升级时旧壳安全跳过。
      - 修复安卓 `AppPackStore.kt` / `MainActivity.kt` 中「下载完立刻原地切换并删旧目录」的同款致命缺陷：仅在冷启动或 `ON_STOP` 切后台时切换，且保留 `previousBundleId` 目录供在途懒分包兜底，并补齐与 iOS 对等的 `verified=false` + `pack.bootHealthy` 看门狗自动回滚与 `pack.setChannel`。
   3. **固定全壳防回归检查流程**：每次 `npm run ship` 在上传前自动执行 `check:contracts`（校验协议版本、v4 轨道、v3 冻结锁、双端 26 项契约）与升级版 `check:shell`（WebKit 原生壳 3 视口：首页 + 地图 `/panorama` iframe + 计划/读经/探索 15 路由 + 原生只读数据 CORS + v4/v3 隔离校验）。
-  4. **底栏中性 1–7 槽位软配置（`data/shell-tabs.json` → `api-static/shell-tabs.json`，`schemaVersion: 2`）**：以有序 `slots[]`（最多 7 栏、默认启用 5 栏）替代硬编码业务语义，双端 0ms 读取并由每个槽位自行声明 `mode` / `dock` / `reselect` / `allowPureHide` / 名称 / 图标码位 / 路由或外链，WebView 透传 `tabId`；并补齐 iOS `scenePhase == .background` 原生后台切包与 `didSwapNotification` 立即重绘底栏。
+  4. **底栏中性 1–7 槽位软配置（`data/shell-tabs.json` → `api-static/shell-tabs.json`，`schemaVersion: 2`）**：以有序 `slots[]`（最多 7 栏、默认启用 5 栏）替代硬编码业务语义，双端 0ms 读取并由每个槽位自行声明 `mode` / `dock` / `reselect` / `allowPureHide` / 名称 / 图标码位 / `iconSvgPath` 矢量路径 / 路由或外链，配合 `drawerLinks[]` 支持抽屉菜单入口免发版扩展；WebView 显式透传 `tabId` 并在 `next-navigation.tsx` 同源读取配置；补齐 iOS 后台切包、即时底栏重绘、切包重置看门狗、Web 真实 DOM 渲染确认与 `pack.bootFailed` 立即熔断、双端晋升黑名单/协议二次复核及 `r2.dev` 多域名热更容灾。
 - **为什么**：JOSHUA「发一次苹果安卓版，就不需要再发第二次了，以后所有的更新都是网页端实时更新，不会因为内容改了而手机打不开」。
 - **日期**：2026-12-09
 

@@ -253,11 +253,17 @@ final class AppPackStore: @unchecked Sendable {
 
         if let staged = Self.readManifest(at: stagingDir.appendingPathComponent(Self.manifestFileName)),
            Self.verifyDirectory(stagingDir, matches: staged) {
-            do {
-                _ = try promoteStagingToActiveLocked(manifest: staged, builtinId: builtinId, backupPrefix: ".boot-backup-")
+            if !Self.isCompatibleProtocol(staged) || quarantinedBundleIdsLocked(builtinId: builtinId).contains(staged.bundleId) {
+                try? fm.removeItem(at: stagingDir)
                 pendingBundleId = nil
-            } catch {
-                pendingBundleId = staged.bundleId
+                lastError = "rejected_boot_swap:\(staged.bundleId)"
+            } else {
+                do {
+                    _ = try promoteStagingToActiveLocked(manifest: staged, builtinId: builtinId, backupPrefix: ".boot-backup-")
+                    pendingBundleId = nil
+                } catch {
+                    pendingBundleId = staged.bundleId
+                }
             }
         } else {
             pendingBundleId = nil
@@ -624,11 +630,19 @@ final class AppPackStore: @unchecked Sendable {
               Self.verifyDirectory(stagingDir, matches: manifest) else {
             return SwapResult(swapped: false, bundleId: nil, activatedAt: nil, reason: "no_valid_staging")
         }
+        let builtinId = currentBuiltinIdLocked()
+        guard Self.isCompatibleProtocol(manifest),
+              !quarantinedBundleIdsLocked(builtinId: builtinId).contains(manifest.bundleId) else {
+            try? FileManager.default.removeItem(at: stagingDir)
+            pendingBundleId = nil
+            lastError = "rejected_swap:\(manifest.bundleId)"
+            return SwapResult(swapped: false, bundleId: nil, activatedAt: nil, reason: "incompatible_or_quarantined")
+        }
 
         do {
             let nextState = try promoteStagingToActiveLocked(
                 manifest: manifest,
-                builtinId: currentBuiltinIdLocked(),
+                builtinId: builtinId,
                 backupPrefix: ".active-backup-"
             )
             pendingBundleId = nil
@@ -683,6 +697,15 @@ final class AppPackStore: @unchecked Sendable {
 
     private func candidateBaseURLs() -> [URL] {
         if let manifestBaseURLsOverride, !manifestBaseURLsOverride.isEmpty { return manifestBaseURLsOverride }
-        return [Endpoints.mediaBase + "/\(Self.packTrackPath)/", Endpoints.siteBase + "/\(Self.packTrackPath)/"].compactMap(URL.init(string:))
+        var seen = Set<String>()
+        var urls: [URL] = []
+        for raw in Endpoints.allHosts(.media) + Endpoints.allHosts(.site) {
+            let clean = raw.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+            guard !clean.isEmpty,
+                  let url = URL(string: "\(clean)/\(Self.packTrackPath)/"),
+                  seen.insert(url.absoluteString).inserted else { continue }
+            urls.append(url)
+        }
+        return urls
     }
 }

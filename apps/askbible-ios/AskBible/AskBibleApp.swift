@@ -129,6 +129,7 @@ struct RootView: View {
     @State private var planFlowActive = false
     @State private var autoPlayPending = false
     @State private var activeSlotId: String = "home"
+    @State private var drawerOverrideRoute: String? = nil
     @State private var packRevision: Int = 0
     @State private var webReloadRevision: Int = 0
     /// 睡眠专辑放着时音乐页把按钮藏起来了，底栏一起藏（RN musicAutoHideChrome）
@@ -744,6 +745,7 @@ struct RootView: View {
                 homeBarHidden: (curSlot.mode == "native-home" && homeChromeHidden) || (curSlot.allowPureHide && readerPureHidden),
                 onWakeHomeChrome: { withAnimation(.easeInOut(duration: 0.3)) { homeChromeHidden = false; readerPureHidden = false } },
                 onSelectSlot: { slot in
+                    drawerOverrideRoute = nil
                     if slot.id == curSlot.id, slot.reselect == "catalog" {
                         if showSearch || showFavorites {
                             showSearch = false
@@ -836,6 +838,18 @@ struct RootView: View {
                     updateDetail: checkingUpdates ? SiteCopy.t("native.updateChecking", appLocale) : updateStatusDetail,
                     onCheckUpdates: { checkUpdatesManually() },
                     onDeleteAccount: { showMenu = false; confirmDeleteAccount = true },
+                    drawerLinks: cfg.resolvedDrawerLinks(),
+                    onOpenDrawerLink: { link in
+                        showMenu = false
+                        if let url = link.externalURL {
+                            UIApplication.shared.open(url)
+                        } else {
+                            drawerOverrideRoute = link.route
+                            if let webSlot = cfg.firstSlot(mode: "web") {
+                                activeSlotId = webSlot.id
+                            }
+                        }
+                    },
                     onClose: { showMenu = false })
                 .zIndex(20)
             }
@@ -978,6 +992,9 @@ struct RootView: View {
     }
 
     private func resolvedKernelRoute(for slot: ShellSlotSpec) -> String {
+        if let override = drawerOverrideRoute, slot.mode == "web" {
+            return override
+        }
         let activeBookId = openedChapter?.book.id ?? activity.lastPosition?.bookId ?? "JHN"
         let activeChap = openedChapter?.chapter ?? activity.lastPosition?.chapter ?? 1
         if slot.id == "explore", let slug = exploreArticle?.slug, !slug.isEmpty {
@@ -1061,6 +1078,7 @@ struct RootView: View {
                         }
                     },
                     onSelectTab: { targetId in
+                        drawerOverrideRoute = nil
                         if targetId == "music" {
                             showHomeMusic = true
                             activeSlotId = slotId(forId: "home", fallbackMode: "native-home")

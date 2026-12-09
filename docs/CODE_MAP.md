@@ -25,7 +25,7 @@
 
 ## 2. >800 行源码文件精确行号目录（严禁整读，按 `L<N>` 直达）
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1497 行）
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`（共 1516 行）
 - `L142` — `object VerseDeepLinkBus`
 - `L144` — `fun deliver`
 - `L152` — `class MainActivity`
@@ -34,19 +34,19 @@
 - `L186` — `fun onNewIntent`
 - `L193` — `fun hostActivity`
 - `L214` — `fun RootScreen`
-- `L223` — `fun slotIdFor`
-- `L460` — `fun loadChapterAudioNow`
-- `L498` — `fun openPlanChapter`
-- `L508` — `fun listenPlanChapter`
-- `L830` — `fun markPlanListened`
-- `L836` — `fun planPlay`
-- `L847` — `fun planRead`
-- `L859` — `fun planTogglePlay`
-- `L864` — `fun planNext`
-- `L867` — `fun planPrev`
-- `L1494` — `fun copyText`
+- `L224` — `fun slotIdFor`
+- `L461` — `fun loadChapterAudioNow`
+- `L499` — `fun openPlanChapter`
+- `L509` — `fun listenPlanChapter`
+- `L831` — `fun markPlanListened`
+- `L837` — `fun planPlay`
+- `L848` — `fun planRead`
+- `L860` — `fun planTogglePlay`
+- `L865` — `fun planNext`
+- `L868` — `fun planPrev`
+- `L1513` — `fun copyText`
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1409 行）
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt`（共 1432 行）
 - `L78` — `class NativeMediaBridge`
 - `L202` — `fun configureWebView`
 - `L323` — `fun loadInlinePack`
@@ -61,42 +61,42 @@
 - `L435` — `fun emitBackPressed`
 - `L439` — `fun emitPackReadyToSwap`
 - `L446` — `fun callBridge`
-- `L686` — `fun resolveBridgeOk`
-- `L697` — `fun resolveBridgeErr`
-- `L710` — `fun postMessage`
-- `L750` — `fun markBootHealthy`
-- `L759` — `fun handleAudioIntent`
-- `L833` — `fun buildAudioStateJson`
-- `L882` — `fun triggerHaptic`
-- `L915` — `fun readSessionJson`
-- `L938` — `fun userToJson`
-- `L947` — `fun shareImageOrText`
+- `L691` — `fun resolveBridgeOk`
+- `L702` — `fun resolveBridgeErr`
+- `L715` — `fun postMessage`
+- `L755` — `fun markBootHealthy`
+- `L762` — `fun handleBootFailed`
+- `L782` — `fun handleAudioIntent`
+- `L856` — `fun buildAudioStateJson`
+- `L905` — `fun triggerHaptic`
+- `L938` — `fun readSessionJson`
+- `L961` — `fun userToJson`
 
-### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1169 行）
+### `apps/askbible-ios/AskBible/AskBibleApp.swift`（共 1187 行）
 - `L4` — `struct AskBibleApp`
 - `L17` — `struct RootView`
 - `L72` — `func openSupportMail`
 - `L77` — `func applyLocaleChoice`
-- `L188` — `func slotId`
-- `L221` — `func loadChapterAudioNow`
-- `L270` — `func skipToPrevChapter`
-- `L297` — `func skipToNextChapter`
-- `L338` — `func setSleepTimerAll`
-- `L349` — `func toggleBookmark`
-- `L357` — `func copyVerse`
-- `L363` — `func chapterHighlights`
-- `L372` — `func shareVerse`
-- `L381` — `func openVerseByKey`
-- `L400` — `func showToast`
-- `L411` — `func openToday`
-- `L416` — `func openPlanChapter`
-- `L426` — `func listenPlanChapter`
-- `L480` — `func markPlanListened`
-- `L487` — `func planPlay`
-- `L499` — `func planRead`
-- `L511` — `func planTogglePlay`
-- `L517` — `func planPrev`
-- `L522` — `func planNext`
+- `L189` — `func slotId`
+- `L222` — `func loadChapterAudioNow`
+- `L271` — `func skipToPrevChapter`
+- `L298` — `func skipToNextChapter`
+- `L339` — `func setSleepTimerAll`
+- `L350` — `func toggleBookmark`
+- `L358` — `func copyVerse`
+- `L364` — `func chapterHighlights`
+- `L373` — `func shareVerse`
+- `L382` — `func openVerseByKey`
+- `L401` — `func showToast`
+- `L412` — `func openToday`
+- `L417` — `func openPlanChapter`
+- `L427` — `func listenPlanChapter`
+- `L481` — `func markPlanListened`
+- `L488` — `func planPlay`
+- `L500` — `func planRead`
+- `L512` — `func planTogglePlay`
+- `L518` — `func planPrev`
+- `L523` — `func planNext`
 
 ### `apps/askbible-android/app/src/main/java/me/askbible/native_/ui/DevotionalScreen.kt`（共 933 行）
 - `L75` — `fun zh`
@@ -110,7 +110,7 @@
 - `L895` — `fun playDay`
 - `L930` — `fun clock`
 
-### `apps/askbible-android/app/src/main/java/me/askbible/native_/data/AppPackStore.kt`（共 855 行）
+### `apps/askbible-android/app/src/main/java/me/askbible/native_/data/AppPackStore.kt`（共 860 行）
 - `L28` — `object AppPackStore`
 - `L76` — `fun rootDir`
 - `L77` — `fun activeJsonFile`
@@ -308,7 +308,7 @@
 | `tools/carry-previous-edge-assets.mjs` | 82 | O-44：发布时把线上「上一版」的 assets/ 一并带进 dist-edge-assets/assets/。 |
 | `tools/chapter-audio-check.mjs` | 112 | 整章朗读音源自检。 |
 | `tools/check-app-size.mjs` | 134 | App 安装包与随包资源体积硬门禁（tools/check-app-size.mjs） |
-| `tools/check-contracts.mjs` | 440 | D-47 三端 NativeBridge 双向契约与热更协议静态门禁（tools/check-contracts.mjs） |
+| `tools/check-contracts.mjs` | 441 | D-47 三端 NativeBridge 双向契约与热更协议静态门禁（tools/check-contracts.mjs） |
 | `tools/check-page-titles.mjs` | 54 | 页面标题门禁（D-270）：<h1> 只准挂 .ab-page-title / .ab-doc-title 或既有语义类， |
 | `tools/endpoints-live-check.mjs` | 58 | 防封换线的联网自检（docs/anti-block-endpoints.md）。要联网，所以不进 check:native。 |
 | `tools/endpoints-sync.mjs` | 91 | 防封换线的候选域表（docs/anti-block-endpoints.md、DECISIONS D-20）。 |

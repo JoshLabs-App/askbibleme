@@ -73,6 +73,8 @@ fun NavDrawer(
     updateDetail: String? = null,
     onCheckUpdates: () -> Unit = {},
     onDeleteAccount: () -> Unit = {},
+    drawerLinks: List<me.askbible.native_.data.AppPackManifestRules.ShellDrawerLink> = emptyList(),
+    onOpenDrawerLink: (me.askbible.native_.data.AppPackManifestRules.ShellDrawerLink) -> Unit = {},
     onClose: () -> Unit,
     theme: Parchment = LocalParchment.current,
 ) {
@@ -130,6 +132,8 @@ fun NavDrawer(
                         Modifier.weight(1f).verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
+                        val readingLinks = drawerLinks.filter { it.section == "reading" }
+                        val supportLinks = drawerLinks.filter { it.section != "reading" }
                         // 分组一：阅读与陪伴
                         SheetGroupTitle(AppLocale.pick("阅读与陪伴", "Reading & Companion", locale), theme)
                         SheetCard(theme) {
@@ -184,6 +188,10 @@ fun NavDrawer(
                                     fontWeight = FontWeight.SemiBold,
                                 )
                             }
+                            for (link in readingLinks) {
+                                SheetHairline(theme)
+                                SheetRow(link.labelFor(locale.tag), null, theme, { onOpenDrawerLink(link) }, showChevron = true)
+                            }
                         }
 
                         // 分组二：账号与云端同步
@@ -222,6 +230,10 @@ fun NavDrawer(
                             SheetRow(SiteCopy.t("native.checkForUpdates", locale), updateDetail ?: appVersionWithTimeLabel(versionLabel), theme, onCheckUpdates)
                             SheetHairline(theme)
                             SheetRow(SiteCopy.t("native.sendFeedback", locale), SUPPORT_EMAIL, theme, onFeedback)
+                            for (link in supportLinks) {
+                                SheetHairline(theme)
+                                SheetRow(link.labelFor(locale.tag), null, theme, { onOpenDrawerLink(link) }, showChevron = true)
+                            }
                             if (userName != null) {
                                 SheetHairline(theme)
                                 Text(

@@ -30,6 +30,7 @@ final class AskBibleBridgeDispatcher {
     var onOpenAuth: (() -> Void)?
     var onSignOut: (() async -> Void)?
     var onBootHealthy: (() -> Void)?
+    var onBootFailed: ((String) -> Void)?
 
     var cancellables: Set<AnyCancellable> = []
     var audioEmitScheduled = false
@@ -154,6 +155,11 @@ final class AskBibleBridgeDispatcher {
             onBootHealthy?()
             let status = AppPackStore.shared.status()
             return ["ok": true, "verified": true, "bundleId": status.activeBundleId ?? ""]
+
+        case "shell.bootFailed", "pack.bootFailed":
+            let reason = (params["reason"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "kernel_boot_failed"
+            onBootFailed?(reason)
+            return ["ok": true, "reason": reason]
 
         case "pack.setChannel":
             let raw = (params["channel"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? "stable"

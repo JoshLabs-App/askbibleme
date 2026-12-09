@@ -511,6 +511,11 @@ class NativeMediaBridge(
                 markBootHealthy()
                 resolveBridgeOk(callId, JSONObject().put("ok", true))
             }
+            "shell.bootFailed", "pack.bootFailed" -> mainHandler.post {
+                val reason = params.optString("reason", "kernel_boot_failed").trim().ifEmpty { "kernel_boot_failed" }
+                handleBootFailed(reason)
+                resolveBridgeOk(callId, JSONObject().put("ok", true).put("reason", reason))
+            }
             "pack.setChannel" -> bridgeScope.launch {
                 val raw = params.optString("channel", "stable")
                 AppPackStore.setChannel(appContext, raw)
@@ -752,6 +757,24 @@ class NativeMediaBridge(
         AppPackStore.markCurrentBundleHealthy(appContext)
         cancelWatchdog()
         onBootHealthy?.invoke()
+    }
+
+    private fun handleBootFailed(reason: String) {
+        if (bootHealthyReceived) return
+        val isHotAppPack = AppPackStore.needsBootHealthCheck(appContext)
+        val isHotWebPack = PackStore.loadWebPackFiles(appContext)?.isHotPack == true
+        if (!isHotAppPack && !isHotWebPack) return
+        Log.w(TAG_PACK, "Kernel reported bootFailed ($reason); rolling back hot pack")
+        cancelWatchdog()
+        if (isHotAppPack) AppPackStore.rollbackHotAppPack(appContext)
+        if (isHotWebPack) PackStore.rollbackHotWebPack(appContext)
+        val wv = observedWebView?.get() ?: return
+        val initJson = watchdogInitStateJson
+        if (initJson != null) {
+            loadInlinePack(wv, initJson)
+        } else {
+            watchdogUrl?.let { wv.loadUrl(it) }
+        }
     }
 
     // ---- Group 2: 三路音频意图分发与状态快照 ----

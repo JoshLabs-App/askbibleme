@@ -218,6 +218,7 @@ private fun RootScreen() {
     val tabsConfig = remember(reloadToken) { AppPackStore.loadShellTabsConfig(context) }
     val slots = tabsConfig.resolvedSlots()
     var activeSlotId by remember { mutableStateOf("home") }
+    var drawerOverrideRoute by remember { mutableStateOf<String?>(null) }
     var showMusicOverlay by remember { mutableStateOf(false) }
     val activeSlot = tabsConfig.slotById(activeSlotId) ?: slots.first()
     fun slotIdFor(id: String, fallbackMode: String? = null, fallbackDock: String? = null): String {
@@ -873,6 +874,7 @@ private fun RootScreen() {
     val isWebTab = !showMusicOverlay && activeSlot.mode == "web"
     var lastWebRoute by remember { mutableStateOf("/read/$activeBookId/$activeChap") }
     val computedWebRoute = when {
+        drawerOverrideRoute != null && activeSlot.mode == "web" -> drawerOverrideRoute!!
         activeSlot.id == "explore" && !exploreArticle?.slug.isNullOrEmpty() -> "/explore/${exploreArticle!!.slug}"
         else -> tabsConfig.resolveRoute(activeSlot, activeBookId, activeChap)
             ?: when (activeSlot.dock) {
@@ -942,6 +944,7 @@ private fun RootScreen() {
                             }
                         },
                         onSelectTab = { targetId ->
+                            drawerOverrideRoute = null
                             if (targetId == "music") {
                                 showMusicOverlay = true
                             } else {
@@ -1041,6 +1044,7 @@ private fun RootScreen() {
                         shellPlaying = audio.isPlaying && dockAudioPos != null,
                         shellVerse = audio.activeVerse,
                         chromeBottomDp = chromeBottomDp,
+                        customBaseUrl = activeSlot.route?.takeIf { it.startsWith("https://") || it.startsWith("http://") },
                         locale = appLocale,
                         authStore = auth,
                         onNarrationStateChanged = { playing ->
@@ -1125,6 +1129,7 @@ private fun RootScreen() {
                 selectedSlotId = activeSlot.id,
                 locale = appLocale,
                 onSelectSlot = { nextSlot ->
+                    drawerOverrideRoute = null
                     val extUrl = tabsConfig.externalUrl(nextSlot)
                     if (nextSlot.mode == "external" || extUrl != null) {
                         if (extUrl != null) {
@@ -1256,6 +1261,20 @@ private fun RootScreen() {
                 }
             },
             onDeleteAccount = { showMenu = false; confirmDeleteAccount = true },
+            drawerLinks = tabsConfig.drawerLinks,
+            onOpenDrawerLink = { link ->
+                showMenu = false
+                val ext = link.externalUrl()
+                if (ext != null) {
+                    runCatching {
+                        context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(ext)))
+                    }
+                } else {
+                    drawerOverrideRoute = link.route
+                    showMusicOverlay = false
+                    tabsConfig.firstSlotByMode("web")?.let { activeSlotId = it.id }
+                }
+            },
             onClose = { showMenu = false },
         )
 

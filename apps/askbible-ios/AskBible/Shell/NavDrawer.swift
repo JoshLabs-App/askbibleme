@@ -29,6 +29,8 @@ struct NavDrawerView: View {
 
     /// 删除账户（只在登录后出；二次确认在壳里弹）
     var onDeleteAccount: () -> Void = {}
+    var drawerLinks: [ShellDrawerLink] = []
+    var onOpenDrawerLink: (ShellDrawerLink) -> Void = { _ in }
     var onClose: () -> Void = {}
 
     @Environment(\.parchment) private var theme
@@ -52,12 +54,18 @@ struct NavDrawerView: View {
                     header
                     ScrollView(showsIndicators: false) {
                         VStack(alignment: .leading, spacing: 14) {
+                            let readingLinks = drawerLinks.filter { ($0.section ?? "support") == "reading" }
+                            let supportLinks = drawerLinks.filter { ($0.section ?? "support") != "reading" }
                             settingsGroup(AppLocale.pick("阅读与陪伴", "Reading & Companion", locale)) {
                                 localeRow
                                 Divider().overlay(theme.border)
                                 menuRow(SiteCopy.t("native.bibleVersion", locale), detail: "\(translationLabel) \u{203A}", action: onOpenTranslations)
                                 Divider().overlay(theme.border)
                                 reminderRow
+                                ForEach(readingLinks) { link in
+                                    Divider().overlay(theme.border)
+                                    menuRow(link.label(for: locale), detail: "\u{203A}") { onOpenDrawerLink(link) }
+                                }
                             }
 
                             settingsGroup(AppLocale.pick("账号与云端同步", "Account & Sync", locale)) {
@@ -80,6 +88,10 @@ struct NavDrawerView: View {
                                 menuRow(SiteCopy.t("native.checkForUpdates", locale), detail: updateDetail ?? Self.versionWithTimeLabel, action: onCheckUpdates)
                                 Divider().overlay(theme.border)
                                 menuRow(SiteCopy.t("native.sendFeedback", locale), detail: Self.supportEmail, action: onFeedback)
+                                ForEach(supportLinks) { link in
+                                    Divider().overlay(theme.border)
+                                    menuRow(link.label(for: locale), detail: "\u{203A}") { onOpenDrawerLink(link) }
+                                }
                             }
 
                             if userName != nil {

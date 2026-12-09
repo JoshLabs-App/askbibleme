@@ -404,6 +404,10 @@ export function createWebFallbackBridge(
       return { ok: true, verified: true, bundleId };
     },
 
+    async "pack.bootFailed"(args) {
+      return { ok: true, reason: args?.reason || "kernel_boot_failed" };
+    },
+
     async "pack.setChannel"(args) {
       const downloadedTranslations = await repo.getDownloadedTranslationIds();
       return {

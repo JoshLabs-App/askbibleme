@@ -2,6 +2,7 @@
   "schemaVersion": 2,
   "maxSlots": 7,
   "showLabel": false,
+  "drawerLinks": [],
   "slots": [
     {
       "slot": 1,

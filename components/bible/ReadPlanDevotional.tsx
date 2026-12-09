@@ -12,6 +12,7 @@ import { IconPause, IconPlay } from "@/components/ui/MediaPlaybackIcons";
 import { SOLID_JOYS_CREDIT_AUTHOR, SOLID_JOYS_CREDIT_LINK, SOLID_JOYS_CREDIT_TRANSLATION_TW, SOLID_JOYS_CREDIT_TRANSLATION_ZH, SOLID_JOYS_TITLE_TW, SOLID_JOYS_TITLE_ZH, devotionalAudioUrl, devotionalAvailable, devotionalBrief, devotionalDateLabel, devotionalKey, devotionalMinutesLabel, devotionalMonth, groupDevotionalDaysByMonth, loadDevotional, loadDevotionalDays, readDevotionalAuto, writeDevotionalAuto, type DevotionalDay } from "@/lib/devotional/solid-joys";
 import { setPlanFlowActive } from "@/lib/read/plan-flow-session";
 import { writeReadingPlanAudioSession } from "@/lib/read/reading-plan-audio-session";
+import { pauseNativeShellAudioStreams } from "@/hooks/useShellScriptureNowPlaying";
 import { formatClock, shiftMdByDays } from "@/components/bible/ReadPlanDevotional-dock";
 export function ReadPlanDevotional({
   viewAhead,
@@ -160,6 +161,7 @@ export function ReadPlanDevotional({
               }
               setPlanFlowActive(false);
               writeReadingPlanAudioSession(null);
+              pauseNativeShellAudioStreams();
               shell.setPlaybackSrc(src, { autoPlay: true });
             }}
             className={[
@@ -285,6 +287,7 @@ export function ReadPlanDevotionalCatalog({
       }
       setPlanFlowActive(false);
       writeReadingPlanAudioSession(null);
+      pauseNativeShellAudioStreams();
       shell.setPlaybackSrc(src, { autoPlay: true });
     },
     [shell],

@@ -83,6 +83,7 @@ if [ -d "$ROOT/public/scripture" ] && [ -d "$ROOT/public/scripture/_search" ] &&
   [ -d "$ROOT/public/read/info-edition" ] && cp -cR "$ROOT/public/read/info-edition" public/read/info-edition
   [ -d "$ROOT/public/read/companion" ] && cp -cR "$ROOT/public/read/companion" public/read/companion
   [ -d "$ROOT/public/v2" ] && cp -cR "$ROOT/public/v2" public/v2
+  node scripts/sync-web-static-read-content.mjs
   node scripts/write-app-build-meta.mjs
   npm run gen:kernel-api
 else

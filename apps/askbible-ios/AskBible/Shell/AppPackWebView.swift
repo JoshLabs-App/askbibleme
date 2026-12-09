@@ -8,6 +8,7 @@ struct AppPackWebView: View {
     let locale: AppLocale
     var topInset: Double = 48
     var bottomInset: Double = 92
+    var suspendWebMedia: Bool = false
     var extraState: [String: Any] = [:]
     var appPackStore: AppPackStore = .shared
     var chapterAudio: ChapterAudioPlayer? = nil
@@ -49,6 +50,7 @@ struct AppPackWebView: View {
                     underPageColor: UIColor(theme.canvas),
                     topInset: topInset,
                     bottomInset: bottomInset,
+                    suspendWebMedia: suspendWebMedia,
                     extraState: extraState,
                     appPackStore: appPackStore,
                     chapterAudio: chapterAudio,
@@ -87,6 +89,7 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
     let underPageColor: UIColor
     let topInset: Double
     let bottomInset: Double
+    let suspendWebMedia: Bool
     let extraState: [String: Any]
     let appPackStore: AppPackStore
     let chapterAudio: ChapterAudioPlayer?
@@ -145,6 +148,7 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
         ]
         coord.currentRoute = initialRoute
         coord.lastQueryItems = queryItems
+        coord.applyWebMediaSuspension(webView, suspended: suspendWebMedia)
         coord.bridge.loadAppPack(in: webView, route: initialRoute, queryItems: queryItems)
         return webView
     }
@@ -164,6 +168,7 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
             URLQueryItem(name: "embedded", value: "1"),
         ]
         webView.underPageBackgroundColor = underPageColor
+        coord.applyWebMediaSuspension(webView, suspended: suspendWebMedia)
 
         let stateJSON = encodeStateJSON()
         let changed = stateJSON != coord.lastStateJSON
@@ -261,7 +266,16 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
         var lastQueryItems: [URLQueryItem] = []
         private var crashReloadTimestamps: [TimeInterval] = []
         private var navRetryScheduled = false
+        private var desiredSuspendWebMedia = false
+        private var lastSuspendedWebMedia: Bool?
         private var customStoreObserver: NSObjectProtocol?
+
+        func applyWebMediaSuspension(_ webView: WKWebView, suspended: Bool) {
+            desiredSuspendWebMedia = suspended
+            guard lastSuspendedWebMedia != suspended else { return }
+            lastSuspendedWebMedia = suspended
+            webView.setAllMediaPlaybackSuspended(suspended, completionHandler: nil)
+        }
 
         init(
             appPackStore: AppPackStore,
@@ -348,6 +362,8 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             didFinishInitialLoad = true
             navRetryScheduled = false
+            lastSuspendedWebMedia = nil
+            applyWebMediaSuspension(webView, suspended: desiredSuspendWebMedia)
             pushStateToWeb(webView, stateJSON: lastStateJSON, locale: lastLocale.rawValue, isDark: lastIsDark)
             bridge.dispatcher.emitAudioState()
             if let pendingBundleId = appPackStore.status().pendingBundleId, !pendingBundleId.isEmpty {
@@ -365,6 +381,7 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
 
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
             didFinishInitialLoad = false
+            lastSuspendedWebMedia = nil
             let now = Date().timeIntervalSince1970
             crashReloadTimestamps = crashReloadTimestamps.filter { now - $0 < 30 }
             guard crashReloadTimestamps.count < 3 else { return }
@@ -379,6 +396,7 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
             guard failingURL?.scheme?.lowercased() == LocalPackURLSchemeHandler.scheme, !navRetryScheduled else { return }
             navRetryScheduled = true
             didFinishInitialLoad = false
+            lastSuspendedWebMedia = nil
             Task { @MainActor [weak self, weak webView] in
                 try? await Task.sleep(nanoseconds: 500_000_000)
                 guard let self, let webView else { return }

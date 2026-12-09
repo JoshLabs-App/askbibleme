@@ -1,1 +1,0 @@
-import{t as a}from"./shell-i18n-CV4BYwr4.js";import{a0 as i,d as n}from"./run-member-reading-sync-web-DOGzkjN-.js";function p(r,t){if(t==="en")return i[r]??r;const e=n.find(o=>o.bookId===r)?.bookName??r;return t==="zh-TW"?a(e):e}export{p as g};

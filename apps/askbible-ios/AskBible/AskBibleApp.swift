@@ -45,6 +45,7 @@ struct RootView: View {
     // 界面语言：手动设置（探索页）优先，否则跟系统
     @State private var showHomeMusic = false
     @State private var panoramaLocate = 0
+    @State private var catalogRequest = 0
     @State private var deviceLocale = AppLocale.device
     @State private var localeOverride = AppLocale.storedOverride
     private var appLocale: AppLocale { localeOverride ?? deviceLocale }
@@ -703,9 +704,8 @@ struct RootView: View {
                     if showSearch || showFavorites {
                         showSearch = false
                         showFavorites = false
-                    } else if let opened = openedChapter {
-                        pickerStartInBooks = true
-                        openedBook = opened.book
+                    } else {
+                        catalogRequest += 1
                     }
                 }
             ) { which in
@@ -731,11 +731,17 @@ struct RootView: View {
                         available: planMode ? planActiveAudioAvailable : audioURL != nil,
                         onSkipNext: { if planMode { planNext() } else { skipToNextChapter() } },
                         onSkipPrev: { if planMode { planPrev() } else { skipToPrevChapter() } },
-                        onToggle: planMode ? planTogglePlay : nil,
-                        // D-322：左键开目录（与再点底栏「读经」同一个书卷 / 章选择）
+                        onToggle: planMode ? planTogglePlay : {
+                            if audio.loadedKey == nil, let target = audioTarget {
+                                loadChapterAudioNow(book: target.book, chapter: target.chapter, autoPlay: true)
+                            } else {
+                                audio.toggle()
+                            }
+                        },
+                        // D-322：左键开目录（与再点底栏「圣经」同一个书卷 / 章选择）
                         onOpenCatalog: {
                             if tab != .read { tab = .read }
-                            if let target = audioTarget { pickerStartInBooks = true; openedBook = target.book }
+                            catalogRequest += 1
                         }
                     )
                 }
@@ -954,10 +960,12 @@ struct RootView: View {
                     locale: appLocale,
                     topInset: Double(nativeSafeTopInset),
                     bottomInset: bottomPad,
+                    suspendWebMedia: tab == .panorama && (audio.isPlaying || music.isPlaying || home.player.isPlaying || devotional.isPlaying),
                     extraState: [
                         "book": activeBookId,
                         "ch": activeChap,
                         "locateRequest": panoramaLocate,
+                        "catalogRequest": catalogRequest,
                         "userId": auth.user?.id ?? "",
                         "userName": auth.user?.name ?? "",
                         "chromeBottom": Int(shellChromeBottom),
@@ -970,7 +978,16 @@ struct RootView: View {
                     scriptureStore: store,
                     onLoadChapterAudio: { bookId, ch, autoPlay in
                         if let b = BibleCatalog.book(id: bookId) {
-                            openedChapter = (b, ch)
+                            if tab == .plan, let idx = planPageQueue.firstIndex(where: { $0.bookId == b.id && $0.chapter == ch }) {
+                                planFlowHost = .listen
+                                planQueue = planPageQueue
+                                planQueueIndex = idx
+                                planCursor = idx
+                                planFlowActive = true
+                                listenChapter = (b, ch)
+                            } else {
+                                openedChapter = (b, ch)
+                            }
                             loadChapterAudioNow(book: b, chapter: ch, autoPlay: autoPlay)
                         }
                     },

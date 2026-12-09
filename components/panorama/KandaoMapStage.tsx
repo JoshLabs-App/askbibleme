@@ -5,7 +5,11 @@ import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
-import { useShellScriptureNowPlaying } from "@/hooks/useShellScriptureNowPlaying";
+import {
+  pauseNativeShellAudioStreams,
+  useNativeScripturePlayback,
+  useShellScriptureNowPlaying,
+} from "@/hooks/useShellScriptureNowPlaying";
 import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
 import { toZhTwText } from "@/lib/i18n/zh-tw-text";
 import {
@@ -145,6 +149,10 @@ export const KandaoMapStage = memo(function KandaoMapStage({
   const shell = useMusicShellPlayback();
   const shellRef = useRef(shell);
   shellRef.current = shell;
+  const nativeScripture = useNativeScripturePlayback();
+  const nativePlayingRef = useRef(false);
+  nativePlayingRef.current = nativeScripture.isPlaying;
+  const effectivePlaying = shell.playing || nativeScripture.isPlaying;
   /** 仅首次挂载或切换语言/reloadKey 时重建 iframe；同页面切换章节走 postMessage 无刷新平滑定位 */
   const mountedSrcRef = useRef<string | null>(null);
   const mountedKeyRef = useRef<string>("");
@@ -279,8 +287,8 @@ export const KandaoMapStage = memo(function KandaoMapStage({
     const win = iframeRef.current?.contentWindow;
     if (!win) return;
     const domain = target.embedUrl.startsWith("https://") ? new URL(target.embedUrl).origin : "https://kd.askbible.me";
-    win.postMessage({ type: "askbible:reading-audio", playing: shell.playing }, domain);
-  }, [frameState, shell.playing, target.embedUrl]);
+    win.postMessage({ type: "askbible:reading-audio", playing: effectivePlaying }, domain);
+  }, [effectivePlaying, frameState, target.embedUrl]);
 
   /**
    * 统一播放坞在播经时告诉地图（D-320 下一步 1）：地图隐藏自带播放条 / 朗读，节号跟外壳走点亮地名；
@@ -289,7 +297,7 @@ export const KandaoMapStage = memo(function KandaoMapStage({
   const shellNow = useShellScriptureNowPlaying({ translationId: "", needText: false });
   const shellNowRef = useRef(shellNow);
   shellNowRef.current = shellNow;
-  const shellActive = shell.playing && shellNow !== null;
+  const shellActive = effectivePlaying && shellNow !== null;
   /** 跳章跟随播放坞里的经文（播放或暂停都跟）；外壳接管底部播放坞（active 恒为 true，playing 区分播/停） */
   const navBook = shellNow ? resolveKandaoTarget(shellNow.bookId, shellNow.chapter, locale, refSource).book : null;
   const navKandaoId = shellNow ? navBook?.kandaoId || shellNow.bookId : null;
@@ -338,7 +346,7 @@ export const KandaoMapStage = memo(function KandaoMapStage({
       playing: shellActive,
       bookId: effectiveKandaoId,
       chapter: effectiveChapter,
-      verse: shellActive ? shellNow.verse : null,
+      verse: shellActive ? (shellNow.verse ?? 1) : null,
       bottomOffset: embedBottomOffset,
     };
     win.postMessage(playerMsg, domain);
@@ -354,8 +362,9 @@ export const KandaoMapStage = memo(function KandaoMapStage({
       if (!isKandaoMessageOrigin(ev.origin)) return;
       const raw = ev.data as { type?: string; bookId?: string; chapter?: number; tone?: string } | null;
       if (raw?.type === "kandao:narration") {
-        if ((raw as { playing?: boolean }).playing && shellRef.current.playing) {
-          shellRef.current.pausePlayback();
+        if ((raw as { playing?: boolean }).playing) {
+          if (shellRef.current.playing) shellRef.current.pausePlayback();
+          if (nativePlayingRef.current) pauseNativeShellAudioStreams();
         }
         return;
       }

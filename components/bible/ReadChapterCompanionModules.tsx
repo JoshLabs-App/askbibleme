@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createPortal, flushSync } from "react-dom";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
+import { pauseNativeShellAudioStreams } from "@/hooks/useShellScriptureNowPlaying";
 import { toZhTwText } from "@/lib/i18n/zh-tw-text";
 import { shellPlaybackUrlsEqual } from "@/lib/music-companion/shell-playback-storage";
 import { isKandaoMessageOrigin, parseKandaoOpenScriptureMessage, resolveKandaoTarget } from "@/lib/read/kandao-index";
@@ -189,6 +190,7 @@ export function ReadChapterCompanionModules({ bookId, chapter, mode = "inline" }
       pausePlayback();
       return;
     }
+    pauseNativeShellAudioStreams();
     registerCompanionSermonAudio(src, {
       title: zhText(lesson.t),
       speaker: zhText(lesson.s),

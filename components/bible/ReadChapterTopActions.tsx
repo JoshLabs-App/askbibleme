@@ -38,6 +38,28 @@ export function ReadChapterTopActions() {
   const [catalogOpen, setCatalogOpen] = useState(false);
   const leftGroupRef = useRef<HTMLDivElement>(null);
 
+  /** 原生壳播放坞「目录」键或再点底栏「圣经」键：递增 catalogRequest 打开选章抽屉 */
+  useEffect(() => {
+    const consume = (raw: unknown) => {
+      const req = typeof raw === "number" && Number.isFinite(raw) ? raw : 0;
+      if (req <= 0) return;
+      const win = window as unknown as { __abHandledCatalogReq?: number };
+      const prev = typeof win.__abHandledCatalogReq === "number" ? win.__abHandledCatalogReq : 0;
+      if (req > prev) {
+        win.__abHandledCatalogReq = req;
+        setCatalogOpen(true);
+      }
+    };
+    const init = (window as unknown as { __ASKBIBLE_INIT__?: { catalogRequest?: unknown } }).__ASKBIBLE_INIT__;
+    if (init) consume(init.catalogRequest);
+    const onState = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ catalogRequest?: unknown }>).detail;
+      consume(detail?.catalogRequest);
+    };
+    window.addEventListener("askbible:shell.stateChanged", onState);
+    return () => window.removeEventListener("askbible:shell.stateChanged", onState);
+  }, []);
+
   /** 顶部按钮跟着正文滚，停在最顶时关掉滚动区顶部渐隐，免得这排按钮被淡掉；一滚动渐隐就回来 */
   useEffect(() => {
     const scroller =

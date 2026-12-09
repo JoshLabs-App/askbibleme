@@ -86,9 +86,9 @@ final class ChapterAudioPlayer: ObservableObject {
     var onProgress: ((Double, Bool) -> Void)?
     private var timingDB = VerseTimingDatabase()
     private var timings: [VerseTiming] = []
-    private var loadedTranslationId: String = ""
-    private var loadedBookId: String = ""
-    private var loadedChapter: Int = 0
+    private(set) var loadedTranslationId: String = ""
+    private(set) var loadedBookId: String = ""
+    private(set) var loadedChapter: Int = 0
 
     /// 开播前先让别的播放器（音乐）停下：两个播放器不能同时出声
     var onWillPlay: (() -> Void)?

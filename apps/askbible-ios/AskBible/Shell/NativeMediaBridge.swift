@@ -225,7 +225,6 @@ final class NativeMediaBridge: NSObject, WKScriptMessageHandler {
     func makeWebViewConfiguration(appPackStore: AppPackStore = .shared) -> WKWebViewConfiguration {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
-        config.mediaTypesRequiringUserActionForPlayback = []
         config.setURLSchemeHandler(LocalPackURLSchemeHandler(appPackStore: appPackStore), forURLScheme: LocalPackURLSchemeHandler.scheme)
         let ucc = WKUserContentController()
         let proxy = WeakScriptMessageProxy(self)

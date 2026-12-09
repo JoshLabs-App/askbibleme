@@ -123,6 +123,15 @@ extension AskBibleBridgeDispatcher {
         if let activeVerse = chapterAudio?.activeVerse {
             scripture["activeVerse"] = activeVerse
         }
+        if let bookId = chapterAudio?.loadedBookId, !bookId.isEmpty {
+            scripture["bookId"] = bookId
+        }
+        if let chapter = chapterAudio?.loadedChapter, chapter >= 1 {
+            scripture["chapter"] = chapter
+        }
+        if let tid = chapterAudio?.loadedTranslationId, !tid.isEmpty {
+            scripture["translationId"] = tid
+        }
 
         let verse: [String: Any] = [
             "voiceOn": homeController?.voiceOn ?? false,

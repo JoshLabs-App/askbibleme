@@ -24,6 +24,10 @@ import { toZhTwText } from "@/lib/i18n/zh-tw-text";
 import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
 import { IconPause, IconPlay } from "@/components/ui/MediaPlaybackIcons";
 import { useReadHomeScripturePlaybackReady } from "@/hooks/useReadHomeScripturePlaybackReady";
+import {
+  controlNativeScripturePlayback,
+  useNativeScripturePlayback,
+} from "@/hooks/useShellScriptureNowPlaying";
 import { useReadingHabitStats } from "@/hooks/useReadingHabitStats";
 import { planTitleKey, useTodayReadingPlan } from "@/hooks/useTodayReadingPlan";
 import { getScriptureBookDisplayName } from "@/lib/bible/scripture-book-display-name";
@@ -113,6 +117,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
     playScriptureChapter,
     pauseScripturePlayback,
   } = useMusicShellPlayback();
+  const nativeScripture = useNativeScripturePlayback();
 
   const committedAhead = readAheadDays(plan.prefs);
   const contentAhead = resolvePlanPlayContentAhead(viewAhead, committedAhead);
@@ -157,16 +162,17 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
   }, [browsePayload?.day?.readings, locale, plan.payload?.day?.readings]);
 
   const scriptureActive = isCuvChapterAudioEffectiveSrc(effectiveSrc);
-  const isScripturePlaying = playing && scriptureActive;
-  const isPreparing = loading && scriptureActive;
+  const nativeBook = nativeScripture.available && nativeScripture.bookId ? nativeScripture.bookId : null;
+  const nativeCh = nativeScripture.available && nativeScripture.chapter >= 1 ? nativeScripture.chapter : null;
+  const isScripturePlaying = (playing && scriptureActive) || (nativeScripture.available && nativeScripture.isPlaying);
+  const isPreparing = (loading && scriptureActive) || (nativeScripture.available && nativeScripture.isLoading);
 
   const parsedPlaying = scriptureActive ? tryParseCuvChapterAudioEffectiveSrc(effectiveSrc.trim()) : null;
+  const matchBook = parsedPlaying?.bookId ?? nativeBook;
+  const matchChapter = parsedPlaying?.chapter ?? nativeCh;
   const playingIndex =
-    parsedPlaying != null
-      ? queue.findIndex(
-          (item) =>
-            item.bookId === parsedPlaying.bookId && item.chapter === parsedPlaying.chapter,
-        )
+    matchBook != null && matchChapter != null
+      ? queue.findIndex((item) => item.bookId === matchBook && item.chapter === matchChapter)
       : -1;
   const activeIndex = playingIndex >= 0 ? playingIndex : cursor;
 
@@ -291,6 +297,11 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
         markViewDateListened();
         const startAtSec = resumeStartSecRef.current > 0 ? resumeStartSecRef.current : undefined;
         resumeStartSecRef.current = 0;
+        if (nativeScripture.available && controlNativeScripturePlayback("play", { bookId: target.bookId, chapter: target.chapter })) {
+          syncPlanPlayAudioSession();
+          setCursor(index);
+          return true;
+        }
         await playScriptureChapter({
           bookId: target.bookId,
           chapter: target.chapter,
@@ -321,6 +332,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
       effectiveVoiceId,
       locale,
       markViewDateListened,
+      nativeScripture.available,
       playScriptureChapter,
       queue,
       syncPlanPlayAudioSession,
@@ -329,7 +341,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
 
   const onTogglePlay = useCallback(async () => {
     if (isScripturePlaying) {
-      pauseScripturePlayback();
+      if (!controlNativeScripturePlayback("pause")) pauseScripturePlayback();
       return;
     }
     if (queue.length === 0) return;
@@ -723,7 +735,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
                         disabled={busy}
                         onClick={() => {
                           if (rowPlaying) {
-                            pauseScripturePlayback();
+                            if (!controlNativeScripturePlayback("pause")) pauseScripturePlayback();
                           } else {
                             void playAtIndex(index);
                           }

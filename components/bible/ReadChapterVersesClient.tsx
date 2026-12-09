@@ -7,6 +7,7 @@ import { normalizeScriptureSearchQuery } from "@/lib/bible/scripture-search";
 import { useCuvChapterAudioVoice } from "@/components/bible/CuvChapterAudioVoiceContext";
 import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
 import { useReadChapterFollowSentence } from "@/hooks/useReadChapterFollowSentence";
+import { useNativeScripturePlayback } from "@/hooks/useShellScriptureNowPlaying";
 import { useReadPureTap } from "@/hooks/useReadPureTap";
 import type { LoadedChapterVerse } from "@/lib/bible/loaded-chapter-verse";
 import {
@@ -114,6 +115,7 @@ export function ReadChapterVersesClient({
   const [bookmarkFeedback, setBookmarkFeedback] = useState<string | null>(null);
   const { effectiveVoiceId } = useCuvChapterAudioVoice();
   const { effectiveSrc, playing, getPlaybackProgress, subscribePlaybackProgress } = useMusicShellPlayback();
+  const nativeScripture = useNativeScripturePlayback();
   const playVoice = effectiveVoiceId(bookId);
   const [resolvedChapterSrc, setResolvedChapterSrc] = useState<string | null>(null);
   const verseElRefs = useRef<(HTMLElement | null)[]>([]);
@@ -177,8 +179,8 @@ export function ReadChapterVersesClient({
 
   useEffect(() => {
     const mode = typography.chapterSegmentMode;
-    if (mode === "default") {
-      setResolvedSegments(segments ?? null);
+    if (mode === "default" && segments && segments.length > 0) {
+      setResolvedSegments(segments);
       return;
     }
     let cancelled = false;
@@ -290,18 +292,16 @@ export function ReadChapterVersesClient({
     return groups;
   }, [useParagraphFlowLayout, displayVerses, segmentMeta.headingByVerse, segmentMeta.paragraphStarts]);
 
+  const nativeMatchesThisChapter =
+    supported && nativeScripture.isPlaying && nativeScripture.bookId === bookId.toUpperCase() && nativeScripture.chapter === chapter;
   const audioMatchesThisChapter = (() => {
-    if (!supported || !playing || !effectiveSrc.trim()) return false;
+    if (!supported) return false;
+    if (nativeMatchesThisChapter) return true;
+    if (!playing || !effectiveSrc.trim()) return false;
     const parsed = tryParseCuvChapterAudioEffectiveSrc(effectiveSrc.trim());
-    if (parsed && parsed.bookId === bookId.toUpperCase() && parsed.chapter === chapter) {
-      return true;
-    }
+    if (parsed && parsed.bookId === bookId.toUpperCase() && parsed.chapter === chapter) return true;
     return Boolean(resolvedChapterSrc) && shellPlaybackUrlsEqual(resolvedChapterSrc!, effectiveSrc.trim());
   })();
-
-  // 播经跟读高亮：2026-09-19 重开，并从「整节铺底」改成「只铺当前这一句」。
-  // 老毛病的绕法写在 useReadChapterFollowSentence 的注释里（没时间轴就不亮 + key 收敛）。
-  // 自动滚到屏幕中间仍然不做 —— 那一条是另一个问题（滚屏抢手势）。
   const follow = useReadChapterFollowSentence({
     enabled: audioMatchesThisChapter,
     translationId: chapterAudioTranslationId,
@@ -309,15 +309,16 @@ export function ReadChapterVersesClient({
     bookId,
     chapter,
     verses: displayVerses,
-    getPlaybackProgress,
-    subscribePlaybackProgress,
+    getPlaybackProgress: nativeMatchesThisChapter ? nativeScripture.getProgress : getPlaybackProgress,
+    subscribePlaybackProgress: nativeMatchesThisChapter ? nativeScripture.subscribeProgress : subscribePlaybackProgress,
   });
+  const activeVerseForChapter = follow.verse ?? (nativeMatchesThisChapter ? nativeScripture.verse : null);
   const activeIndex = useMemo(() => {
-    if (follow.verse == null) return null;
-    const targetVerse = verseToPrimary.get(follow.verse) ?? follow.verse;
+    if (activeVerseForChapter == null) return null;
+    const targetVerse = verseToPrimary.get(activeVerseForChapter) ?? activeVerseForChapter;
     const i = displayVerses.findIndex((v) => v.verse === targetVerse);
     return i >= 0 ? i : null;
-  }, [follow.verse, displayVerses, verseToPrimary]);
+  }, [activeVerseForChapter, displayVerses, verseToPrimary]);
 
   useEffect(() => {
     void recordTodayReadingChapterFraction(bookId, chapter, 0.1);

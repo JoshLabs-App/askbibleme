@@ -101,7 +101,10 @@ describe("askbible-edge worker", () => {
     assert.match(humanHtml, /<meta name="description" content="一个让人重新进入圣经的安静入口/);
     assert.match(humanHtml, /<meta property="og:title" content="寻到 · AskBible · 安静地，回到经文">/);
     assert.match(humanHtml, /<meta property="og:url" content="https:\/\/xd\.askbible\.me\/">/);
+    assert.match(humanHtml, /<meta property="og:image" content="https:\/\/xd\.askbible\.me\/icons\/icon-512\.png">/);
+    assert.match(humanHtml, /<meta name="twitter:card" content="summary">/);
     assert.match(humanHtml, /<noscript data-edge-seo="1"><main><h1>/);
+    assert.ok(!humanHtml.includes("${PRODUCT_NAME}"));
   });
 
   it("resolves /web/read/JHN/10 and 301-redirects bare /read/JHN/10 to /web/read/JHN/10", async () => {
@@ -273,7 +276,11 @@ describe("askbible-edge worker", () => {
 
     const sitemapRes = await worker.fetch(new Request("https://xd.askbible.me/sitemap.xml"), env);
     assert.equal(sitemapRes.status, 200);
-    assert.match(await sitemapRes.text(), /<urlset/);
+    const sitemapText = await sitemapRes.text();
+    assert.match(sitemapText, /<urlset/);
+    assert.match(sitemapText, /<loc>https:\/\/xd\.askbible\.me\/web\/read\/PSA\/23<\/loc>/);
+    assert.match(sitemapText, /<loc>https:\/\/xd\.askbible\.me\/download<\/loc>/);
+    assert.ok(!sitemapText.includes("<loc>https://xd.askbible.me/read/PSA/23</loc>"));
 
     const wellKnownRes = await worker.fetch(new Request("https://xd.askbible.me/.well-known/mcp.json"), env);
     assert.equal(wellKnownRes.status, 200);
@@ -382,6 +389,14 @@ describe("askbible-edge worker", () => {
     assert.equal(oembed.height, 400);
     assert.match(oembed.title, /诗篇 23/);
     assert.match(oembed.html, /<iframe src="https:\/\/xd\.askbible\.me\/web\/read\/PSA\/23\?t=cuv-simp&amp;v=1-6&amp;embed=1&amp;bottomOffset=0"/);
+
+    const legacyOembedRes = await worker.fetch(
+      new Request("https://askbible.me/api/oembed?url=https%3A%2F%2Faskbible.me%2Fread%2FGEN%2F1&format=json"),
+      env,
+    );
+    assert.equal(legacyOembedRes.status, 200);
+    const legacyOembed = await legacyOembedRes.json();
+    assert.match(legacyOembed.html, /<iframe src="https:\/\/xd\.askbible\.me\/web\/read\/GEN\/1\?embed=1&amp;bottomOffset=0"/);
 
     const badUrlRes = await worker.fetch(new Request("https://askbible.me/api/oembed?url=not-a-url"), env);
     assert.equal(badUrlRes.status, 400);

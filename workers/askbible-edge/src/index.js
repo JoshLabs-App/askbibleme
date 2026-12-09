@@ -132,6 +132,7 @@ function injectPageMeta(html, meta, pathname, origin) {
   const desc = escapeHtml(meta.description);
   const url = escapeHtml(meta.url);
   const summary = escapeHtml(meta.summary);
+  const ogImage = escapeHtml(`${origin}/icons/icon-512.png`);
   const oembedHref = escapeHtml(`${origin}/api/oembed?url=${encodeURIComponent(meta.url)}&format=json`);
   const jsonLd = JSON.stringify(buildRouteJsonLd(pathname, origin)).replace(/<\//g, "<\\/");
 
@@ -145,6 +146,13 @@ function injectPageMeta(html, meta, pathname, origin) {
     `<meta property="og:title" content="${title}">`,
     `<meta property="og:description" content="${desc}">`,
     `<meta property="og:url" content="${url}">`,
+    `<meta property="og:image" content="${ogImage}">`,
+    `<meta property="og:image:width" content="512">`,
+    `<meta property="og:image:height" content="512">`,
+    `<meta name="twitter:card" content="summary">`,
+    `<meta name="twitter:title" content="${title}">`,
+    `<meta name="twitter:description" content="${desc}">`,
+    `<meta name="twitter:image" content="${ogImage}">`,
     `<link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs Context">`,
     `<link rel="mcp-server" href="/mcp" title="${PRODUCT_NAME} Remote MCP">`,
     `<script type="application/ld+json" data-edge-jsonld="1">${jsonLd}</script>`,
@@ -157,7 +165,8 @@ function injectPageMeta(html, meta, pathname, origin) {
     .replace(/<link\s+[^>]*rel=["']canonical["'][^>]*>/gi, "")
     .replace(/<link\s+[^>]*type=["']application\/json\+oembed["'][^>]*>/gi, "")
     .replace(/<meta\s+[^>]*name=["']description["'][^>]*>/gi, "")
-    .replace(/<meta\s+[^>]*property=["']og:(?:title|description|url|type|site_name)["'][^>]*>/gi, "")
+    .replace(/<meta\s+[^>]*property=["']og:(?:title|description|url|type|site_name|image(?::width|:height)?)["'][^>]*>/gi, "")
+    .replace(/<meta\s+[^>]*name=["']twitter:(?:card|title|description|image)["'][^>]*>/gi, "")
     .replace(/<script\s+type=["']application\/ld\+json["']\s+data-edge-jsonld=["']1["']>[\s\S]*?<\/script>/gi, "")
     .replace(/<noscript\s+data-edge-seo=["']1["']>[\s\S]*?<\/noscript>/gi, "");
 

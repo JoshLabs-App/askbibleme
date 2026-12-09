@@ -118,13 +118,18 @@ describe("AskBible AI discovery & Remote MCP engine", () => {
     expect(llmsFull).toContain("propose_reading_action");
 
     const sitemap = buildSitemapXml();
-    expect(sitemap).toContain("<loc>https://askbible.me/read/PSA/23</loc>");
+    expect(sitemap).toContain("<loc>https://askbible.me/web/read/PSA/23</loc>");
+    expect(sitemap).toContain("<loc>https://askbible.me/web</loc>");
+    expect(sitemap).toContain("<loc>https://askbible.me/download</loc>");
+    expect(sitemap).toContain("<loc>https://askbible.me/privacy</loc>");
+    expect(sitemap).not.toContain("<loc>https://askbible.me/read/PSA/23</loc>");
 
     const discovery = buildMcpDiscoveryJson();
     expect(discovery.endpoint).toBe("https://askbible.me/mcp");
 
     const jsonLd = buildRouteJsonLd("/read/JHN/10");
     expect(jsonLd["@type"]).toBe("Chapter");
+    expect(jsonLd.url).toBe("https://askbible.me/web/read/JHN/10");
 
     const md = formatChapterMarkdown({
       book: { id: "PSA", zh: "诗篇", en: "Psalms" },
@@ -145,6 +150,7 @@ describe("AskBible AI discovery & Remote MCP engine", () => {
       expect(oembedOk.payload.width).toBe(500);
       expect(oembedOk.payload.height).toBe(360);
       expect(oembedOk.payload.title).toContain("诗篇 23");
+      expect(oembedOk.payload.html).toContain("https://askbible.me/web/read/PSA/23?");
       expect(oembedOk.payload.html).toContain("embed=1&amp;bottomOffset=0");
     }
 

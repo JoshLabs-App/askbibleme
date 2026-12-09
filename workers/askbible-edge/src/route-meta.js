@@ -75,47 +75,47 @@ const STATIC_ROUTES = {
   "/": {
     title: `${PRODUCT_NAME} · 安静地，回到经文`,
     description: "一个让人重新进入圣经的安静入口。网页、iPhone、iPad、Android 都可以用。",
-    summary: "${PRODUCT_NAME} — 一个让人重新进入圣经的安静入口，提供正典六十六卷阅读、章节朗读、读经计划与救赎全景。",
+    summary: `${PRODUCT_NAME} — 一个让人重新进入圣经的安静入口，提供正典六十六卷阅读、章节朗读、读经计划与救赎全景。`,
   },
   "/web": {
     title: PRODUCT_NAME,
     description: "全屏自然影像与轮播经文，安静回到经文。",
-    summary: "${PRODUCT_NAME} 网页版入口 — 全屏自然影像、轮播金句与安静阅读体验。",
+    summary: `${PRODUCT_NAME} 网页版入口 — 全屏自然影像、轮播金句与安静阅读体验。`,
   },
   "/download": {
     title: `下载 | ${PRODUCT_NAME}`,
     description: "下载寻到（AskBible）iPhone、iPad 与 Android 客户端，或直接使用网页版。",
-    summary: "${PRODUCT_NAME} 下载页 — 获取 iOS 与 Android 安装包。",
+    summary: `${PRODUCT_NAME} 下载页 — 获取 iOS 与 Android 安装包。`,
   },
   "/app": {
     title: `下载 | ${PRODUCT_NAME}`,
     description: "下载寻到（AskBible）iPhone、iPad 与 Android 客户端。",
-    summary: "${PRODUCT_NAME} 下载页 — 获取 iOS 与 Android 安装包。",
+    summary: `${PRODUCT_NAME} 下载页 — 获取 iOS 与 Android 安装包。`,
   },
   "/privacy": {
     title: `隐私政策 | ${PRODUCT_NAME}`,
     description: "寻到（AskBible）隐私政策与数据说明。",
-    summary: "${PRODUCT_NAME} 隐私政策。",
+    summary: `${PRODUCT_NAME} 隐私政策。`,
   },
   "/terms": {
     title: `使用条款 | ${PRODUCT_NAME}`,
     description: "寻到（AskBible）使用条款。",
-    summary: "${PRODUCT_NAME} 使用条款。",
+    summary: `${PRODUCT_NAME} 使用条款。`,
   },
   "/support": {
     title: `支持与反馈 | ${PRODUCT_NAME}`,
     description: "联系寻到（AskBible）团队与使用支持。",
-    summary: "${PRODUCT_NAME} 支持与反馈。",
+    summary: `${PRODUCT_NAME} 支持与反馈。`,
   },
   "/nature": {
     title: `自然 | ${PRODUCT_NAME}`,
     description: "全屏自然影像与轮播经文。",
-    summary: "${PRODUCT_NAME} 自然静修页 — 全屏自然影像与每日金句。",
+    summary: `${PRODUCT_NAME} 自然静修页 — 全屏自然影像与每日金句。`,
   },
   "/read": {
     title: `圣经 | ${PRODUCT_NAME}`,
     description: "正典六十六卷目录、今日读经与安静的阅读入口。",
-    summary: "${PRODUCT_NAME} 圣经阅读 — 正典六十六卷目录、今日读经与双语对照阅读。",
+    summary: `${PRODUCT_NAME} 圣经阅读 — 正典六十六卷目录、今日读经与双语对照阅读。`,
   },
   "/panorama": {
     title: `救赎全景 | ${PRODUCT_NAME}`,
@@ -130,17 +130,17 @@ const STATIC_ROUTES = {
   "/plans": {
     title: `读经计划 | ${PRODUCT_NAME}`,
     description: "可选的一年通读、编年、分段等读经表；链到章节阅读。",
-    summary: "${PRODUCT_NAME} 读经计划 — 提供一年通读、编年与分段等读经节奏。",
+    summary: `${PRODUCT_NAME} 读经计划 — 提供一年通读、编年与分段等读经节奏。`,
   },
   "/read/plans": {
     title: `读经计划 | ${PRODUCT_NAME}`,
     description: "可选的一年通读、编年、分段等读经表；链到章节阅读。",
-    summary: "${PRODUCT_NAME} 读经计划 — 提供一年通读、编年与分段等读经节奏。",
+    summary: `${PRODUCT_NAME} 读经计划 — 提供一年通读、编年与分段等读经节奏。`,
   },
   "/explore": {
     title: `探索 | ${PRODUCT_NAME}`,
     description: "圣经人物馆、历代信经、祷告与经文等安静灵修入口。",
-    summary: "${PRODUCT_NAME} 探索 — 涵盖圣经人物馆、历代信经、窄门之路、祷告与经文等专题入口。",
+    summary: `${PRODUCT_NAME} 探索 — 涵盖圣经人物馆、历代信经、窄门之路、祷告与经文等专题入口。`,
   },
   "/figures": {
     title: `圣经人物库 | ${PRODUCT_NAME}`,
@@ -155,32 +155,32 @@ const STATIC_ROUTES = {
   "/music": {
     title: `音乐 | ${PRODUCT_NAME}`,
     description: "安静的纯音乐伴读空间，陪你回到经文。",
-    summary: "${PRODUCT_NAME} 音乐 — 安静纯音乐伴读，配合每日灵修与阅读。",
+    summary: `${PRODUCT_NAME} 音乐 — 安静纯音乐伴读，配合每日灵修与阅读。`,
   },
   "/scenes": {
     title: `场景 | ${PRODUCT_NAME}`,
     description: "选择自然首页背景场景；静态列表，选择保存在本机。",
-    summary: "${PRODUCT_NAME} 自然场景选择 — 自定义静修首页背景与自然声景。",
+    summary: `${PRODUCT_NAME} 自然场景选择 — 自定义静修首页背景与自然声景。`,
   },
   "/verse": {
     title: `金句 | ${PRODUCT_NAME}`,
     description: "每日金句与经文卡片分享。",
-    summary: "${PRODUCT_NAME} 金句 — 每日精选经文与静默聆听。",
+    summary: `${PRODUCT_NAME} 金句 — 每日精选经文与静默聆听。`,
   },
   "/read/search": {
     title: `经文搜索 | ${PRODUCT_NAME}`,
     description: "快速检索正典六十六卷圣经经文内容。",
-    summary: "${PRODUCT_NAME} 经文搜索 — 离线快速查找圣经经文与章节。",
+    summary: `${PRODUCT_NAME} 经文搜索 — 离线快速查找圣经经文与章节。`,
   },
   "/read/translations": {
     title: `圣经版本 | ${PRODUCT_NAME}`,
     description: "管理与下载离线圣经译本。",
-    summary: "${PRODUCT_NAME} 圣经版本 — 选择与缓存常用中文、英文圣经译本。",
+    summary: `${PRODUCT_NAME} 圣经版本 — 选择与缓存常用中文、英文圣经译本。`,
   },
   "/read/favorites": {
     title: `收藏 | ${PRODUCT_NAME}`,
     description: "已收藏的经文书签与章节记录。",
-    summary: "${PRODUCT_NAME} 收藏 — 回顾保存的经文书签与笔记。",
+    summary: `${PRODUCT_NAME} 收藏 — 回顾保存的经文书签与笔记。`,
   },
   "/explore/prayer": {
     title: `祷告与经文 | ${PRODUCT_NAME}`,
@@ -200,7 +200,7 @@ const STATIC_ROUTES = {
   "/explore/achievements": {
     title: `成就 | ${PRODUCT_NAME}`,
     description: "勋章、书卷印章与等级：看得见的读经积累。",
-    summary: "${PRODUCT_NAME} 读经成就 — 记录书卷印章与持续读经足迹。",
+    summary: `${PRODUCT_NAME} 读经成就 — 记录书卷印章与持续读经足迹。`,
   },
   "/explore/year-day-count": {
     title: `数算年日 | ${PRODUCT_NAME}`,

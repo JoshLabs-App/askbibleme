@@ -261,7 +261,7 @@
 | `tools/carry-previous-edge-assets.mjs` | 82 | O-44：发布时把线上「上一版」的 assets/ 一并带进 dist-edge-assets/assets/。 |
 | `tools/chapter-audio-check.mjs` | 112 | 整章朗读音源自检。 |
 | `tools/check-app-size.mjs` | 134 | App 安装包与随包资源体积硬门禁（tools/check-app-size.mjs） |
-| `tools/check-contracts.mjs` | 442 | D-47 三端 NativeBridge 双向契约与热更协议静态门禁（tools/check-contracts.mjs） |
+| `tools/check-contracts.mjs` | 443 | D-47 三端 NativeBridge 双向契约与热更协议静态门禁（tools/check-contracts.mjs） |
 | `tools/check-page-titles.mjs` | 54 | 页面标题门禁（D-270）：<h1> 只准挂 .ab-page-title / .ab-doc-title 或既有语义类， |
 | `tools/endpoints-live-check.mjs` | 58 | 防封换线的联网自检（docs/anti-block-endpoints.md）。要联网，所以不进 check:native。 |
 | `tools/endpoints-sync.mjs` | 91 | 防封换线的候选域表（docs/anti-block-endpoints.md、DECISIONS D-20）。 |
@@ -277,7 +277,7 @@
 | `tools/gen-music-catalog.mjs` | 136 | 从 RN 的 assets/content/music-companion.json 生成两端的音乐曲库（MusicCatalog.swift  |
 | `tools/gen-nature-scenes.mjs` | 95 | 首页自然场景素材 + 场景表： |
 | `tools/gen-reading-plans.mjs` | 182 | 读经计划目录 + 文案 → 两端静态表；日课表 JSON 原样拷进两端包。 |
-| `tools/gen-site-copy.mjs` | 159 | 原生两端共用的界面文案表 SiteCopy（简 / 英；繁体运行时由 ZhTw 转）。 |
+| `tools/gen-site-copy.mjs` | 158 | 原生两端共用的界面文案表 SiteCopy（简 / 英；繁体运行时由 ZhTw 转）。 |
 | `tools/gen-solid-joys.py` | 208 | 纯全喜乐（约翰·派博每日灵修，忠信福音事工中文版）：58 个 Word 稿 → 365 天的 JSON。 |
 | `tools/gen-translation-catalog.mts` | 148 | 译本目录 → 两端静态表。真源就是 RN 生产环境实际用的那份： |
 | `tools/optimize-ios-nature-posters.mjs` | 81 | 压缩 iOS Resources/nature/ 下的 4K 自然海报至移动高清尺寸（<= 1080px / 柔焦 <= 720px）， |

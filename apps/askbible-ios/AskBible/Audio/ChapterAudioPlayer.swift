@@ -74,6 +74,26 @@ final class ChapterAudioPlayer: ObservableObject {
     /// 不循环时一章播完：读经计划流靠它顺到下一章
     var onFinished: (() -> Void)?
 
+    struct QueuedChapter {
+        let url: URL
+        let key: String
+        let title: String
+        let translationId: String
+        let bookId: String
+        let chapter: Int
+    }
+
+    private(set) var pendingQueue: [QueuedChapter] = []
+
+    func setQueue(_ items: [QueuedChapter]) {
+        pendingQueue = items
+    }
+
+    func dequeueNext() -> QueuedChapter? {
+        guard !pendingQueue.isEmpty else { return nil }
+        return pendingQueue.removeFirst()
+    }
+
     var progress: Double {
         duration > 0 ? min(1, max(0, currentTime / duration)) : 0
     }

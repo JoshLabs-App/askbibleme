@@ -5,11 +5,30 @@
       {
         "appIDs": ["AJ2998VZH6.me.askbible"],
         "components": [
-          { "/": "/read/*" },
-          { "/": "/explore/*" },
-          { "/": "/music*" }
+          {
+            "/": "/api/*",
+            "exclude": true
+          },
+          {
+            "/": "/_next/*",
+            "exclude": true
+          },
+          {
+            "/": "/admin/*",
+            "exclude": true
+          },
+          {
+            "/": "/studio/*",
+            "exclude": true
+          },
+          {
+            "/": "/*"
+          }
         ]
       }
     ]
+  },
+  "webcredentials": {
+    "apps": ["AJ2998VZH6.me.askbible"]
   }
 }

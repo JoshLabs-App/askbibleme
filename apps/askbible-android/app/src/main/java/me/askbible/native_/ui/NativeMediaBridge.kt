@@ -119,6 +119,7 @@ class NativeMediaBridge(
     private var watchdogUrl: String? = null
     private var watchdogRunnable: Runnable? = null
     private var watchdogInitStateJson: String? = null
+    private val crashTimestamps = ArrayDeque<Long>()
     @Volatile
     private var bootHealthyReceived = false
 
@@ -312,6 +313,17 @@ class NativeMediaBridge(
             ): Boolean {
                 Log.w(TAG_PACK, "AppPack WebView render process gone (didCrash=${detail?.didCrash()})")
                 cancelWatchdog()
+                val now = System.currentTimeMillis()
+                while (crashTimestamps.isNotEmpty() && now - crashTimestamps.first() >= 30_000L) {
+                    crashTimestamps.removeFirst()
+                }
+                if (crashTimestamps.size >= 2 && AppPackStore.activeSnapshot(appContext)?.isHotPack == true) {
+                    Log.w(TAG_PACK, "Render crash loop detected on hot pack; rolling back")
+                    AppPackStore.rollbackHotAppPack(appContext)
+                    crashTimestamps.clear()
+                } else {
+                    crashTimestamps.addLast(now)
+                }
                 runCatching {
                     (view?.parent as? ViewGroup)?.removeView(view)
                     view?.destroy()
@@ -556,8 +568,30 @@ class NativeMediaBridge(
             }
             "pack.downloadTranslation" -> bridgeScope.launch {
                 val id = params.optString("id", "").trim()
-                if (id.isEmpty()) {
-                    resolveBridgeErr(callId, "missing_translation_id")
+                if (!TranslationDownloader.isValidId(id)) {
+                    resolveBridgeErr(callId, "invalid_translation_id:$id")
+                    return@launch
+                }
+                val customUrl = params.optString("downloadUrl", "").trim()
+                if (TranslationDownloader.isInstalled(appContext, id)) {
+                    resolveBridgeOk(callId, JSONObject().put("ok", true).put("id", id).put("installed", true))
+                    return@launch
+                }
+                if (customUrl.isNotEmpty()) {
+                    val parsed = runCatching { Uri.parse(customUrl) }.getOrNull()
+                    if (parsed == null || !parsed.scheme.equals("https", ignoreCase = true)) {
+                        resolveBridgeErr(callId, "invalid_download_url:$id")
+                        return@launch
+                    }
+                    runCatching {
+                        SQLiteDownload.install(
+                            url = Endpoints.rebasedMedia(customUrl),
+                            destination = TranslationDownloader.localFile(appContext, id),
+                        )
+                        resolveBridgeOk(callId, JSONObject().put("ok", true).put("id", id).put("installed", true))
+                    }.onFailure { err ->
+                        resolveBridgeErr(callId, err.message ?: "download_failed")
+                    }
                     return@launch
                 }
                 val t = ScriptureTranslation.find(id)
@@ -565,7 +599,7 @@ class NativeMediaBridge(
                     resolveBridgeErr(callId, "unknown_translation:$id")
                     return@launch
                 }
-                if (t.delivery == TranslationDelivery.BUNDLED || TranslationDownloader.isInstalled(appContext, t.id)) {
+                if (t.delivery == TranslationDelivery.BUNDLED) {
                     resolveBridgeOk(callId, JSONObject().put("ok", true).put("id", t.id).put("installed", true))
                     return@launch
                 }
@@ -657,7 +691,10 @@ class NativeMediaBridge(
                 val enabled = params.optBoolean("enabled", false)
                 val h = params.optInt("hour", ReadingReminder.hour(appContext))
                 val m = params.optInt("minute", ReadingReminder.minute(appContext))
-                val applied = ReadingReminder.apply(appContext, enabled, h, m)
+                val title = params.optString("title", "").trim().ifEmpty { null }
+                val body = params.optString("body", "").trim().ifEmpty { null }
+                val route = params.optString("route", "").trim().ifEmpty { null }
+                val applied = ReadingReminder.apply(appContext, enabled, h, m, title, body, route)
                 resolveBridgeOk(
                     callId,
                     JSONObject()
@@ -826,6 +863,12 @@ class NativeMediaBridge(
             "scripture" -> when (action) {
                 "play", "resume" -> {
                     val rawUrl = payload.optString("url", "").trim()
+                    val parsedQueue = parseChapterQueue(payload.optJSONArray("queue"))
+                    if (parsedQueue.isNotEmpty()) {
+                        chapterAudio?.setQueue(parsedQueue)
+                    } else if (rawUrl.isNotEmpty() || payload.optString("bookId", "").trim().isNotEmpty()) {
+                        chapterAudio?.setQueue(emptyList())
+                    }
                     val directUri = if (rawUrl.isNotEmpty()) runCatching { Uri.parse(rawUrl) }.getOrNull() else null
                     if (directUri != null && directUri.scheme.equals("https", ignoreCase = true)) {
                         val bookId = payload.optString("bookId", "").trim().uppercase()
@@ -948,6 +991,26 @@ class NativeMediaBridge(
         val snapshot = buildAudioStateJson()
         emit("audio.state", snapshot)
         return snapshot
+    }
+
+    private fun parseChapterQueue(arr: JSONArray?): List<ChapterAudioPlayer.QueuedChapter> {
+        if (arr == null || arr.length() == 0) return emptyList()
+        val out = ArrayList<ChapterAudioPlayer.QueuedChapter>(arr.length())
+        for (i in 0 until arr.length()) {
+            val item = arr.optJSONObject(i) ?: continue
+            val rawUrl = item.optString("url", "").trim()
+            val uri = if (rawUrl.isNotEmpty()) runCatching { Uri.parse(rawUrl) }.getOrNull() else null
+            if (uri == null || !uri.scheme.equals("https", ignoreCase = true)) continue
+            val bookId = item.optString("bookId", "").trim().uppercase()
+            val chapter = item.optInt("chapter", 0)
+            val tid = item.optString("translationId", "").trim()
+            val key = if (bookId.isNotEmpty() && chapter >= 1) "$tid.$bookId.$chapter" else rawUrl
+            val title = item.optString("title", "").trim().ifEmpty {
+                if (bookId.isNotEmpty()) "$bookId $chapter" else "AskBible"
+            }
+            out.add(ChapterAudioPlayer.QueuedChapter(rawUrl, key, title, tid, bookId, chapter))
+        }
+        return out
     }
 
     private fun buildAudioStateJson(): JSONObject {
@@ -1234,11 +1297,13 @@ class NativeMediaBridge(
 
     private fun handleLocalDbTranslations(): WebResourceResponse {
         val arr = JSONArray()
+        val seen = HashSet<String>()
         for (t in ScriptureTranslation.all) {
-            val installed = when (t.delivery) {
-                TranslationDelivery.BUNDLED -> true
-                TranslationDelivery.DOWNLOAD -> TranslationDownloader.isInstalled(appContext, t.id)
-                TranslationDelivery.ONLINE -> false
+            seen.add(t.id)
+            val installed = when {
+                t.delivery == TranslationDelivery.BUNDLED -> true
+                TranslationDownloader.isInstalled(appContext, t.id) -> true
+                else -> false
             }
             arr.put(
                 JSONObject()
@@ -1258,6 +1323,31 @@ class NativeMediaBridge(
                     .put("installed", installed)
                     .put("hasChapterAudio", t.hasChapterAudio)
                     .put("downloadUrl", t.downloadUrl),
+            )
+        }
+        // D-359：附带通过内核动态下载但不在静态枚举中的本地离线 SQLite 译本
+        TranslationDownloader.scripturalDirectory(appContext).listFiles()?.forEach { file ->
+            if (!file.isFile || !file.name.endsWith(".sqlite", ignoreCase = true)) return@forEach
+            val id = file.nameWithoutExtension
+            if (id.isEmpty() || !seen.add(id) || !SQLiteDownload.isComplete(file)) return@forEach
+            arr.put(
+                JSONObject()
+                    .put("id", id)
+                    .put("name", id)
+                    .put("shortName", id)
+                    .put("labelZh", id)
+                    .put("labelEn", id)
+                    .put("shortZh", id)
+                    .put("shortZhTw", id)
+                    .put("shortEn", id)
+                    .put("language", "und")
+                    .put("delivery", "download")
+                    .put("bundled", false)
+                    .put("downloaded", true)
+                    .put("isLocalText", true)
+                    .put("installed", true)
+                    .put("hasChapterAudio", false)
+                    .put("downloadUrl", ""),
             )
         }
         return jsonResponse(200, "OK", JSONObject().put("translations", arr))

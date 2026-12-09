@@ -14,8 +14,6 @@
 	</array>
 	<key>LSHasLocalizedDisplayName</key>
 	<true/>
-	<key>UIUserInterfaceStyle</key>
-	<string>Light</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

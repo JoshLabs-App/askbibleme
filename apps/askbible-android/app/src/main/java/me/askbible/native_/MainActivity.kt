@@ -32,10 +32,8 @@ import me.askbible.native_.audio.AmbientPlayer
 import me.askbible.native_.audio.AudioFastStart
 import me.askbible.native_.audio.AudioInterruptionMonitor
 import me.askbible.native_.audio.ChapterAudioPlayer
-import me.askbible.native_.audio.DevotionalPlayer
 import me.askbible.native_.audio.LoopMode
 import me.askbible.native_.audio.MusicPlayer
-import me.askbible.native_.data.AchievementStore
 import me.askbible.native_.data.AppLocale
 import me.askbible.native_.data.AppLocalePrefs
 import me.askbible.native_.data.AppPackStore
@@ -44,27 +42,18 @@ import me.askbible.native_.data.BookRef
 import me.askbible.native_.data.ChapterAudioSource
 import me.askbible.native_.data.EndpointsStore
 import me.askbible.native_.data.GoldenVerseAudioSource
-import me.askbible.native_.data.MedalXP
 import me.askbible.native_.data.MemberAuthStore
-import me.askbible.native_.data.MemberReadingSyncEngine
 import me.askbible.native_.data.PackStore
 import me.askbible.native_.data.ReadChrome
 import me.askbible.native_.data.ReadDisplayLocale
-import me.askbible.native_.data.ReadingActivityStore
 import me.askbible.native_.data.RemoteBookNames
 import me.askbible.native_.data.RemoteTranslations
-import me.askbible.native_.data.RnLegacyMigration
 import me.askbible.native_.data.ScriptureTranslation
-import me.askbible.native_.data.SearchPrefs
-import me.askbible.native_.data.SolidJoys
 import me.askbible.native_.data.TranslationDownloader
 import me.askbible.native_.data.TranslationPrefs
-import me.askbible.native_.data.VerseBookmarkStore
-import me.askbible.native_.data.VerseHighlightStore
 import me.askbible.native_.data.name
 import me.askbible.native_.home.HomeVerseController
 import me.askbible.native_.home.NatureHomePrefs
-import me.askbible.native_.home.ReadingPlanStore
 import me.askbible.native_.ui.AppAppearance
 import me.askbible.native_.ui.AppPackWebView
 import me.askbible.native_.ui.AppTextSizingHost
@@ -76,7 +65,6 @@ import me.askbible.native_.update.MigrateGate
 import me.askbible.native_.update.PlayUpdateGate
 import me.askbible.native_.update.RatePrompt
 import me.askbible.native_.update.UpdateGate
-import java.time.LocalDate
 import kotlin.math.roundToInt
 
 object VerseDeepLinkBus {
@@ -196,47 +184,16 @@ private fun RootScreen() {
     val translation by remember { mutableStateOf(translationPrefs.read().primary) }
 
     val auth = remember { MemberAuthStore(context) }
-
-    val bookmarks = remember { VerseBookmarkStore(context) }
-    val searchPrefs = remember { SearchPrefs(context) }
-    val highlights = remember { VerseHighlightStore(context) }
-    val plans = remember { ReadingPlanStore(context) }
-    val activity = remember { ReadingActivityStore(context) }
-    val achievements = remember { AchievementStore(context) }
     val naturePrefs = remember { NatureHomePrefs(context) }
 
-    LaunchedEffect(Unit) { achievements.attach(activity, plans, bookmarks, highlights) }
-    val syncEngine = remember {
-        MemberReadingSyncEngine(context).also {
-            it.attach(auth, plans, bookmarks, activity, searchPrefs, highlights, achievements)
-            RnLegacyMigration.runOnce(context, it)
-        }
-    }
-    LaunchedEffect(appLocale) { syncEngine.localeTag = { appLocale.tag } }
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) { RemoteTranslations.refresh() }
     }
     LaunchedEffect(Unit) {
-        activity.noteForeground()
-        activity.touchHabitDay()
-        activity.mergeRemoteHabit(plans.listenedDates)
         auth.verifyRemote()
-        syncEngine.flushNow("foreground")
     }
     LaunchedEffect(auth.user?.id) {
-        if (auth.user != null) syncEngine.flushNow("login")
         auth.refreshAdminFlag()
-    }
-    LaunchedEffect(plans.listenedDates) { activity.mergeRemoteHabit(plans.listenedDates) }
-    LaunchedEffect(Unit) {
-        var ticks = 0
-        while (true) {
-            kotlinx.coroutines.delay(15_000)
-            activity.flushUsageTick()
-            activity.touchHabitDay()
-            ticks += 1
-            if (ticks % 3 == 0) syncEngine.schedule("poll")
-        }
     }
 
     // 后台 ON_STOP 自动切包并安全重载 WebView，严禁运行中覆盖在途分包
@@ -260,32 +217,14 @@ private fun RootScreen() {
         }
     }
 
-    var lastListenTickAt by remember { mutableStateOf(-1.0) }
-    val listenTarget = remember { mutableStateOf<Pair<String, Int>?>(null) }
     var activeAudioBook by remember { mutableStateOf<BookRef?>(null) }
     var activeAudioChapter by remember { mutableIntStateOf(1) }
+    var activeAudioTranslation by remember { mutableStateOf(translation) }
 
-    val audio = remember {
-        ChapterAudioPlayer(context, scope).also { p ->
-            p.onProgress = { t, playing ->
-                activity.noteListenProgress(t, playing)
-                if (!playing || t.isNaN() || t.isInfinite() || t < 0) {
-                    lastListenTickAt = -1.0
-                } else if (lastListenTickAt < 0) {
-                    lastListenTickAt = t
-                } else if (t - lastListenTickAt >= MedalXP.listenTickSeconds) {
-                    lastListenTickAt = t
-                    listenTarget.value?.let { (bid, ch) -> achievements.noteListenTick(bid, ch) }
-                } else if (t < lastListenTickAt) {
-                    lastListenTickAt = t
-                }
-            }
-        }
-    }
+    val audio = remember { ChapterAudioPlayer(context, scope) }
     val music = remember { MusicPlayer(context, scope) }
     val home = remember { HomeVerseController(context, scope) }
     val ambient = remember { AmbientPlayer(context, scope) }
-    val devotional = remember { DevotionalPlayer(context, scope) }
 
     val resolveAudioJob = remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     val bgAudioJob = remember { kotlinx.coroutines.SupervisorJob() }
@@ -294,7 +233,7 @@ private fun RootScreen() {
     fun loadChapterAudioNow(b: BookRef, ch: Int, tr: ScriptureTranslation = translation, autoPlay: Boolean) {
         activeAudioBook = b
         activeAudioChapter = ch
-        listenTarget.value = b.id to ch
+        activeAudioTranslation = tr
         resolveAudioJob.value?.cancel()
         resolveAudioJob.value = null
         val url = ChapterAudioSource.resolve(tr.id, b.id, b.number, b.nameEn, ch) ?: return
@@ -330,19 +269,41 @@ private fun RootScreen() {
     }
 
     val skipNext: () -> Unit = {
-        val cur = activeAudioBook
-        val at = activeAudioChapter
-        if (cur != null) {
-            val nextCh = when {
-                at < cur.chapterCount -> at + 1
-                audio.loopMode == LoopMode.BOOK -> 1
-                else -> 0
+        val queued = audio.dequeueNext()
+        if (queued != null) {
+            if (queued.translationId.isNotEmpty()) {
+                ScriptureTranslation.find(queued.translationId)?.let { activeAudioTranslation = it }
             }
-            if (nextCh == at) {
-                audio.seekTo(0.0)
-                audio.resume()
-            } else if (nextCh > 0) {
-                loadChapterAudioNow(cur, nextCh, translation, autoPlay = true)
+            if (queued.bookId.isNotEmpty() && queued.chapter >= 1) {
+                BibleCatalog.book(queued.bookId)?.let { activeAudioBook = it }
+                activeAudioChapter = queued.chapter
+            }
+            audio.load(
+                queued.url,
+                queued.key,
+                queued.title,
+                queued.translationId,
+                queued.bookId,
+                queued.chapter,
+                resolved = true,
+                autoPlay = true,
+            )
+        } else {
+            val cur = activeAudioBook
+            val at = activeAudioChapter
+            val tr = activeAudioTranslation
+            if (cur != null) {
+                val nextCh = when {
+                    at < cur.chapterCount -> at + 1
+                    audio.loopMode == LoopMode.BOOK -> 1
+                    else -> 0
+                }
+                if (nextCh == at) {
+                    audio.seekTo(0.0)
+                    audio.resume()
+                } else if (nextCh > 0) {
+                    loadChapterAudioNow(cur, nextCh, tr, autoPlay = true)
+                }
             }
         }
     }
@@ -354,19 +315,17 @@ private fun RootScreen() {
         music.setSleepTimer(v)
         home.setSleepTimer(v)
         ambient.setSleepTimer(v)
-        devotional.setSleepTimer(v)
     }
 
     LaunchedEffect(translation.id) { home.setSource(translation) }
-    LaunchedEffect(audio.isPlaying, music.isPlaying, home.voiceOn, devotional.isPlaying) {
-        ambient.setDucked(audio.isPlaying || music.isPlaying || home.voiceOn || devotional.isPlaying)
+    LaunchedEffect(audio.isPlaying, music.isPlaying, home.voiceOn) {
+        ambient.setDucked(audio.isPlaying || music.isPlaying || home.voiceOn)
     }
 
     LaunchedEffect(Unit) {
         AudioInterruptionMonitor.addRecoverer {
-            if (!devotional.wantsPlayback) audio.recoverAfterInterruption()
-            if (!audio.wantsPlayback && !devotional.wantsPlayback) music.recoverAfterInterruption()
-            if (!audio.wantsPlayback) devotional.recoverAfterInterruption()
+            audio.recoverAfterInterruption()
+            if (!audio.wantsPlayback) music.recoverAfterInterruption()
         }
         AudioInterruptionMonitor.start(context)
     }
@@ -375,16 +334,10 @@ private fun RootScreen() {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             when (event) {
                 androidx.lifecycle.Lifecycle.Event.ON_RESUME -> {
-                    achievements.foreground = true
-                    activity.noteForeground()
-                    activity.touchHabitDay()
                     naturePrefs.rotateIfNewDay()
-                    syncEngine.flushInBackground("foreground")
                     AudioInterruptionMonitor.onForeground()
                 }
                 androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> {
-                    achievements.foreground = false
-                    activity.noteBackground()
                     music.saveResume()
                 }
                 else -> {}
@@ -395,21 +348,13 @@ private fun RootScreen() {
     }
 
     DisposableEffect(Unit) {
-        audio.onWillPlay = { devotional.stop(); music.setDucked(true); home.stopVoice() }
+        audio.onWillPlay = { music.setDucked(true); home.stopVoice() }
         audio.onStopped = { music.setDucked(false) }
         audio.onSkipNext = { currentSkipNext.value() }
-        audio.onFinished = {
-            currentSkipNext.value()
-            if (SolidJoys.availableFor(appLocale, auth.isAdmin)) {
-                val day = SolidJoys.day(LocalDate.now())
-                if (day?.audio != null) devotional.play(day.md, day.audio, "${day.dateLabel} ${day.title}")
-            }
-        }
-        music.onWillPlay = { devotional.pause(); music.setDucked(audio.isPlaying); if (home.voiceOn && ambient.isOn) ambient.stop() }
-        home.player.onWillPlay = { audio.pause(); devotional.stop(); if (music.isPlaying && ambient.isOn) ambient.stop() }
-        devotional.onWillPlay = { audio.pause(); home.stopVoice(); music.pause() }
-        devotional.onStopped = { music.setDucked(audio.isPlaying) }
-        ambient.onWillPlay = { if ((home.voiceOn || audio.isPlaying || devotional.isPlaying) && music.isPlaying) music.pause() }
+        audio.onFinished = { currentSkipNext.value() }
+        music.onWillPlay = { music.setDucked(audio.isPlaying); if (home.voiceOn && ambient.isOn) ambient.stop() }
+        home.player.onWillPlay = { audio.pause(); if (music.isPlaying && ambient.isOn) ambient.stop() }
+        ambient.onWillPlay = { if ((home.voiceOn || audio.isPlaying) && music.isPlaying) music.pause() }
         music.restorePlaybackIfNeeded()
         onDispose {
             resolveAudioJob.value?.cancel()
@@ -418,7 +363,6 @@ private fun RootScreen() {
             music.release()
             home.release()
             ambient.release()
-            devotional.release()
         }
     }
 
@@ -477,11 +421,12 @@ private fun RootScreen() {
                 authStore = auth,
                 translationDownloader = downloader,
                 onSetSleepTimer = { setSleepTimerAll(it) },
-                onPlayChapter = { bId, ch, _ ->
-                    BibleCatalog.book(bId)?.let { loadChapterAudioNow(it, ch, translation, autoPlay = true) }
+                onPlayChapter = { bId, ch, tid ->
+                    val tr = tid?.let { ScriptureTranslation.find(it) } ?: translation
+                    BibleCatalog.book(bId)?.let { loadChapterAudioNow(it, ch, tr, autoPlay = true) }
                 },
                 onAuthSignIn = null,
-                onAuthSignOut = { scope.launch { syncEngine.prepareSignOut(); auth.signOut() } },
+                onAuthSignOut = { scope.launch { auth.signOut() } },
                 onSetTheme = { mode ->
                     context.getSharedPreferences("askbible.appearance", android.content.Context.MODE_PRIVATE)
                         .edit().putString("mode", mode).apply()

@@ -405,6 +405,24 @@ export default {
     if ((request.method === "GET" || request.method === "HEAD") && pathname === "/.well-known/mcp.json") {
       return jsonResponse(buildMcpDiscoveryJson(publicOrigin), 200, MCP_CORS_HEADERS);
     }
+    if (
+      (request.method === "GET" || request.method === "HEAD") &&
+      (pathname === "/.well-known/apple-app-site-association" || pathname === "/.well-known/assetlinks.json")
+    ) {
+      if (!env.ASSETS || typeof env.ASSETS.fetch !== "function") {
+        return new Response("ASSETS binding unavailable", { status: 503 });
+      }
+      const assetRes = await env.ASSETS.fetch(new Request(`${url.origin}${pathname}`, { method: "GET" }));
+      if (!assetRes.ok) return new Response("Not Found", { status: 404 });
+      return new Response(request.method === "HEAD" ? null : assetRes.body, {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "public, max-age=3600",
+          ...PUBLIC_READ_CORS_HEADERS,
+        },
+      });
+    }
     if (pathname === "/mcp" || pathname === "/api/mcp" || (pathname === "/" && request.method === "POST")) {
       return handleMcpEndpoint(request, env, url, publicOrigin);
     }

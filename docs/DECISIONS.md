@@ -466,3 +466,14 @@
   5. **防封动态域名全链透传**：iOS `AppPackWebView` 与 Android `AppPackWebView` 向 `window.__ASKBIBLE_INIT__` 注入原生探测后的 `siteBase` / `mediaBase` / `apiBase`，`kernel/src/shims/native-api-shim.ts` 与 `lib/endpoints/index.ts` 动态跟随生效，主域受限时无需发原生版即可热切换。
 - **为什么**：JOSHUA 要求反审并堵死除商店政策/包配置/新系统底层能力外的一切逼迫重发原生版耦合点，且全线只保留邮箱登录。
 - **日期**：2026-12-09
+
+## D-359 终极不朽纯轻壳最后 6 项深层硬耦合补齐与闭环验证（2026-12-09）
+- **决定了什么**：
+  1. **停掉双端原生旧同步引擎（防双轨抢 revision）**：从 iOS `AskBibleApp.swift` 与 Android `MainActivity.kt` 的 `RootView` / `RootScreen` 中移除后台空转的 `MemberReadingSyncEngine` 挂载、15s 轮询及前后台同步触发，同步权 100% 归属静态内核 `MemberReadingSyncBridge`（保留底层文件仅防既有单测破坏）。
+  2. **听经自动连播解耦 + 清零安卓 `SolidJoys` 灵修残留**：`audio.intent(scripture)` 透传 `translationId` 与可选 `queue[]`，双端 `ChapterAudioPlayer` 新增有序连播队列 `dequeueNext()`，无队列时亦跟当前 `activeAudioTranslation` 解析下一章；同步清理 Android `MainActivity.kt` 中 `audio.onFinished` 的 `SolidJoys` 灵修强播逻辑。
+  3. **放开动态离线译本 SQLite 下载直读**：`pack.downloadTranslation` 支持内核直传 `id` + `downloadUrl`（校验 `[A-Za-z0-9._-]{1,64}` 与 `https://` 并走 `Endpoints.rebasedMedia` 原子落盘），双端 `/local-db/translations` 与 `LocalDBRouter` 直接扫描并打开本地已安装 `<id>.sqlite`，未来新增离线译本无需发版。
+  4. **每日提醒文案与跳转路由热更化**：`sys.setReminder` 支持透传可选 `title`、`body` 与安全站内 `route`；iOS 新增 `UNUserNotificationCenterDelegate`（`OrientationGate.swift`）点击通知派发内部路由，Android 通过 `askbible://open?route=` 直达；`ShellUserSheetContent.tsx` 调用时同步下发当前语种文案与 `/read`。
+  5. **解除主题与状态栏硬锁死**：移除 iOS `Info.plist` 的 `UIUserInterfaceStyle=Light`，双端 `ParchmentSchemeInjector` / `AppAppearance` 默认保持浅色（D-289 零视觉变化）但支持跟随 `shell.setTheme` 动态切换深/浅/跟随系统；`pureWebShell` 状态下不再强行覆写 HTML `dark` 类、`theme`、`lang` 与 `localStorage`。
+  6. **安卓 30s 崩溃熔断回滚 + Universal Links / App Links**：Android `NativeMediaBridge.onRenderProcessGone` 补齐与 iOS 对等的 30 秒内连续崩 2 次强制拉黑当前热更包并回滚机制；配置 iOS `applinks:askbible.me` / `www.askbible.me`、Android `autoVerify="true"` 与边缘直出的 `/.well-known/apple-app-site-association`、`assetlinks.json`。
+- **为什么**：JOSHUA 深度反审要求一次性堵死全部残余原生强耦合点，达到「发一次永久依靠网页热更」的终极工程标准。
+- **日期**：2026-12-09

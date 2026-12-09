@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "me.askbible",
+      "sha256_cert_fingerprints": [
+        "9A:4D:40:34:28:5A:42:9D:A9:99:CE:CF:80:17:59:C8:35:BA:45:D1:5B:2A:F0:AD:33:71:14:AD:D4:96:C0:49"
+      ]
+    }
+  }
+]

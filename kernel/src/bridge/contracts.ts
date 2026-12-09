@@ -135,6 +135,13 @@ export interface AudioIntentRequest {
     volume?: number;
     gain?: number;
     minutes?: number;
+    queue?: Array<{
+      url: string;
+      title?: string;
+      bookId?: string;
+      chapter?: number;
+      translationId?: string;
+    }>;
   };
   origin?: string;
 }
@@ -212,6 +219,9 @@ export interface ReminderConfig {
   enabled: boolean;
   hour: number;
   minute: number;
+  title?: string;
+  body?: string;
+  route?: string;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -263,7 +273,7 @@ export interface AskBibleBridgeMethodMap {
     };
   };
   "pack.downloadTranslation": {
-    args: { id: string };
+    args: { id: string; downloadUrl?: string };
     result: { ok: boolean; id: string; cachedCount?: number };
   };
   "pack.commitSwap": {

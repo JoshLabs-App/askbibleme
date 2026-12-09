@@ -76,6 +76,12 @@ extension AskBibleBridgeDispatcher {
         switch action {
         case "play", "resume":
             let rawUrl = (payload["url"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let parsedQueue = Self.parseChapterQueue(payload["queue"])
+            if !parsedQueue.isEmpty {
+                chapterAudio?.setQueue(parsedQueue)
+            } else if !rawUrl.isEmpty || ((payload["bookId"] as? String)?.isEmpty == false) {
+                chapterAudio?.setQueue([])
+            }
             if !rawUrl.isEmpty,
                let directURL = URL(string: rawUrl),
                directURL.scheme?.lowercased() == "https" {
@@ -98,7 +104,8 @@ extension AskBibleBridgeDispatcher {
             }
             if let bookId = payload["bookId"] as? String, !bookId.isEmpty,
                let chapter = (payload["chapter"] as? NSNumber)?.intValue, chapter >= 1 {
-                if let onLoadChapterAudio { onLoadChapterAudio(bookId, chapter, true) }
+                let tid = (payload["translationId"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+                if let onLoadChapterAudio { onLoadChapterAudio(bookId, chapter, tid, true) }
                 else { onOpenChapter?(bookId, chapter) }
             } else {
                 chapterAudio?.resume()
@@ -241,5 +248,31 @@ extension AskBibleBridgeDispatcher {
         homeController?.objectWillChange.sink { _ in scheduleEmit() }.store(in: &cancellables)
         homeController?.player.objectWillChange.sink { _ in scheduleEmit() }.store(in: &cancellables)
         ambientPlayer?.objectWillChange.sink { _ in scheduleEmit() }.store(in: &cancellables)
+    }
+
+    private static func parseChapterQueue(_ raw: Any?) -> [ChapterAudioPlayer.QueuedChapter] {
+        guard let list = raw as? [[String: Any]] else { return [] }
+        var out: [ChapterAudioPlayer.QueuedChapter] = []
+        for item in list {
+            let rawUrl = (item["url"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            guard !rawUrl.isEmpty,
+                  let url = URL(string: rawUrl),
+                  url.scheme?.lowercased() == "https" else { continue }
+            let bookId = ((item["bookId"] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+            let chapter = (item["chapter"] as? NSNumber)?.intValue ?? 0
+            let tid = (item["translationId"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let key = !bookId.isEmpty && chapter >= 1 ? "\(tid).\(bookId).\(chapter)" : rawUrl
+            let rawTitle = (item["title"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let title = rawTitle.isEmpty ? (bookId.isEmpty ? "AskBible" : "\(bookId) \(chapter)") : rawTitle
+            out.append(ChapterAudioPlayer.QueuedChapter(
+                url: url,
+                key: key,
+                title: title,
+                translationId: tid,
+                bookId: bookId,
+                chapter: chapter
+            ))
+        }
+        return out
     }
 }

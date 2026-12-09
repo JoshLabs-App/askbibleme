@@ -12,7 +12,30 @@ final class ReadingReminder: ObservableObject {
     private static let enabledKey = "askbible-reading-reminder-enabled-v1"
     private static let hourKey = "askbible-reading-reminder-hour-v1"
     private static let minuteKey = "askbible-reading-reminder-minute-v1"
+    private static let titleKey = "askbible-reading-reminder-title-v1"
+    private static let bodyKey = "askbible-reading-reminder-body-v1"
+    private static let routeKey = "askbible-reading-reminder-route-v1"
     private static let requestId = "askbible.reading-reminder.daily"
+
+    nonisolated static func safeInternalRoute(_ raw: String?) -> String? {
+        let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard trimmed.hasPrefix("/"), !trimmed.hasPrefix("//") else { return nil }
+        return trimmed
+    }
+
+    var customTitle: String? {
+        let v = defaults.string(forKey: Self.titleKey)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (v?.isEmpty == false) ? v : nil
+    }
+
+    var customBody: String? {
+        let v = defaults.string(forKey: Self.bodyKey)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (v?.isEmpty == false) ? v : nil
+    }
+
+    var customRoute: String? {
+        Self.safeInternalRoute(defaults.string(forKey: Self.routeKey))
+    }
 
     /// RN DEFAULT_NOTIFICATION_PREFS：默认开，07:00
     @Published private(set) var enabled: Bool
@@ -29,12 +52,29 @@ final class ReadingReminder: ObservableObject {
 
     var timeLabel: String { String(format: "%02d:%02d", hour, minute) }
 
-    /// 开关 + 改时间统一走这里：关就撤销，开就（申请权限后）重排
-    func apply(enabled nextEnabled: Bool, hour nextHour: Int, minute nextMinute: Int, locale: AppLocale) async {
+    /// 开关 + 改时间统一走这里：关就撤销，开就（申请权限后）重排；支持透传可选文案与点击路由
+    func apply(
+        enabled nextEnabled: Bool,
+        hour nextHour: Int,
+        minute nextMinute: Int,
+        locale: AppLocale,
+        title: String? = nil,
+        body: String? = nil,
+        route: String? = nil
+    ) async {
         hour = max(0, min(23, nextHour))
         minute = max(0, min(59, nextMinute))
         defaults.set(hour, forKey: Self.hourKey)
         defaults.set(minute, forKey: Self.minuteKey)
+        if let cleanTitle = title?.trimmingCharacters(in: .whitespacesAndNewlines), !cleanTitle.isEmpty {
+            defaults.set(cleanTitle, forKey: Self.titleKey)
+        }
+        if let cleanBody = body?.trimmingCharacters(in: .whitespacesAndNewlines), !cleanBody.isEmpty {
+            defaults.set(cleanBody, forKey: Self.bodyKey)
+        }
+        if let safeRoute = Self.safeInternalRoute(route) {
+            defaults.set(safeRoute, forKey: Self.routeKey)
+        }
 
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [Self.requestId])
@@ -55,9 +95,12 @@ final class ReadingReminder: ObservableObject {
         denied = false
 
         let content = UNMutableNotificationContent()
-        content.title = SiteCopy.t("native.reminderTitle", locale)
-        content.body = SiteCopy.t("native.reminderBody", locale)
+        content.title = customTitle ?? SiteCopy.t("native.reminderTitle", locale)
+        content.body = customBody ?? SiteCopy.t("native.reminderBody", locale)
         content.sound = .default
+        if let resolvedRoute = Self.safeInternalRoute(route) ?? customRoute {
+            content.userInfo = ["route": resolvedRoute]
+        }
         var components = DateComponents()
         components.hour = hour
         components.minute = minute

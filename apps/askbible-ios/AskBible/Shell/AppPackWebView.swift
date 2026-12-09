@@ -19,7 +19,7 @@ struct AppPackWebView: View {
     var ambientPlayer: AmbientPlayer? = nil
     var authStore: MemberAuthStore? = nil
     var scriptureStore: ScriptureStore? = nil
-    var onLoadChapterAudio: ((String, Int, Bool) -> Void)? = nil
+    var onLoadChapterAudio: ((String, Int, String?, Bool) -> Void)? = nil
     var onSetSleepTimer: ((Int) -> Void)? = nil
     var onSetTheme: ((String) -> Void)? = nil
     var onOpenAuth: (() -> Void)? = nil
@@ -104,7 +104,7 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
     let ambientPlayer: AmbientPlayer?
     let authStore: MemberAuthStore?
     let scriptureStore: ScriptureStore?
-    let onLoadChapterAudio: ((String, Int, Bool) -> Void)?
+    let onLoadChapterAudio: ((String, Int, String?, Bool) -> Void)?
     let onSetSleepTimer: ((Int) -> Void)?
     let onSetTheme: ((String) -> Void)?
     let onOpenAuth: (() -> Void)?
@@ -247,10 +247,12 @@ private struct AppPackWebViewRepresentable: UIViewRepresentable {
           var root = document.documentElement;
           var next = \(stateJSON);
           if (root) {
-            root.classList.toggle('dark', \(isDarkLiteral));
-            root.dataset.theme = '\(themeMode)';
-            root.lang = '\(safeLocale)';
-            root.style.colorScheme = '\(themeMode)';
+            if (!next.pureWebShell) {
+              root.classList.toggle('dark', \(isDarkLiteral));
+              root.dataset.theme = '\(themeMode)';
+              root.lang = '\(safeLocale)';
+              root.style.colorScheme = '\(themeMode)';
+            }
             if (typeof next.topInset === 'number') {
               root.style.setProperty('--askbible-top-inset', next.topInset + 'px');
             }

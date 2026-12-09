@@ -202,12 +202,31 @@ extension Parchment {
     var isDark: Bool { canvas == Parchment.dark.canvas }
 }
 
-/// 在根视图上挂一次：全端锁浅色（D-289），不再跟随系统深色，也不读旧的外观设置。
+/// 在根视图上挂一次：默认保持浅色，允许通过 `askbible.appearance`（`shell.setTheme`）切换 `light` / `dark` / `system`。
 struct ParchmentSchemeInjector: ViewModifier {
+    @Environment(\.colorScheme) private var systemColorScheme
+    @AppStorage("askbible.appearance") private var appearance: String = "light"
+
+    private var effectiveDark: Bool {
+        switch appearance.lowercased() {
+        case "dark": return true
+        case "system": return systemColorScheme == .dark
+        default: return false
+        }
+    }
+
+    private var overriddenScheme: ColorScheme? {
+        switch appearance.lowercased() {
+        case "dark": return .dark
+        case "system": return nil
+        default: return .light
+        }
+    }
+
     func body(content: Content) -> some View {
         content
-            .environment(\.parchment, .light)
-            .preferredColorScheme(.light)
+            .environment(\.parchment, effectiveDark ? .dark : .light)
+            .preferredColorScheme(overriddenScheme)
     }
 }
 

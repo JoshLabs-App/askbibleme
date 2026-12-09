@@ -177,7 +177,14 @@ export function ShellUserSheetContent({ onClose }: { onClose: () => void }) {
     if (!bridge?.call) return;
     setReminderState((prev) => ({ ...prev, enabled: nextEnabled, hour: nextHour, minute: nextMinute }));
     void bridge
-      .call("sys.setReminder", { enabled: nextEnabled, hour: nextHour, minute: nextMinute })
+      .call("sys.setReminder", {
+        enabled: nextEnabled,
+        hour: nextHour,
+        minute: nextMinute,
+        title: tx("读经提醒", "Reading reminder"),
+        body: tx("今天可以安静读一会儿经。", "Take a quiet moment to read today."),
+        route: "/read",
+      })
       .then((res) => {
         if (!res) return;
         setReminderState({

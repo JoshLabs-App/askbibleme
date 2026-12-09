@@ -46,6 +46,20 @@ function createMockEnv(syncCalls = []) {
     ["/scripture/cuv-simp/PSA.json", { body: JSON.stringify({ c: { "23": [[1, "耶和华是我的牧者，我必不至缺乏。"]] } }), type: "application/json" }],
     ["/api-static/explore-home.json", { body: "{}", type: "application/json" }],
     ["/api-static/bible-translations-catalog.json", { body: JSON.stringify({ version: 1, translations: [] }), type: "application/json" }],
+    [
+      "/.well-known/apple-app-site-association",
+      {
+        body: JSON.stringify({ applinks: { apps: [], details: [{ appIDs: ["AJ2998VZH6.me.askbible"], components: [{ "/": "/*" }] }] } }),
+        type: "application/octet-stream",
+      },
+    ],
+    [
+      "/.well-known/assetlinks.json",
+      {
+        body: JSON.stringify([{ relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app", package_name: "me.askbible", sha256_cert_fingerprints: ["9A:4D:40"] } }]),
+        type: "application/json",
+      },
+    ],
   ]);
 
   return {
@@ -290,6 +304,18 @@ describe("askbible-edge worker", () => {
     assert.equal(wellKnownRes.status, 200);
     const meta = await wellKnownRes.json();
     assert.equal(meta.endpoint, "https://xd.askbible.me/mcp");
+
+    const aasaRes = await worker.fetch(new Request("https://askbible.me/.well-known/apple-app-site-association"), env);
+    assert.equal(aasaRes.status, 200);
+    assert.match(aasaRes.headers.get("content-type") || "", /^application\/json/);
+    const aasa = await aasaRes.json();
+    assert.equal(aasa.applinks.details[0].appIDs[0], "AJ2998VZH6.me.askbible");
+
+    const assetlinksRes = await worker.fetch(new Request("https://askbible.me/.well-known/assetlinks.json"), env);
+    assert.equal(assetlinksRes.status, 200);
+    assert.match(assetlinksRes.headers.get("content-type") || "", /^application\/json/);
+    const assetlinks = await assetlinksRes.json();
+    assert.equal(assetlinks[0].target.package_name, "me.askbible");
 
     const mcpRes = await worker.fetch(
       new Request("https://askbible.me/mcp", {

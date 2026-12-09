@@ -378,12 +378,14 @@ private fun buildKernelSyncScript(stateJson: String, isDark: Boolean, localeTag:
         (function(){
           try {
             var root = document.documentElement;
+            var st = $stateJson;
             if (root) {
-              root.classList.toggle('dark', $isDark);
-              root.dataset.theme = $quotedMode;
-              root.lang = $quotedLocale;
-              root.style.colorScheme = $quotedMode;
-              var st = $stateJson;
+              if (!st.pureWebShell) {
+                root.classList.toggle('dark', $isDark);
+                root.dataset.theme = $quotedMode;
+                root.lang = $quotedLocale;
+                root.style.colorScheme = $quotedMode;
+              }
               if (typeof st.topInset === 'number') {
                 root.style.setProperty('--askbible-top-inset', st.topInset + 'px');
               }
@@ -407,7 +409,7 @@ private fun buildKernelSyncScript(stateJson: String, isDark: Boolean, localeTag:
                 delete root.dataset.pureWebShell;
               }
             }
-            if (window.localStorage) {
+            if (!st.pureWebShell && window.localStorage) {
               window.localStorage.setItem('askbible-theme-mode', $quotedMode);
               window.localStorage.setItem('askbible-locale', $quotedLocale);
             }

@@ -8,6 +8,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import me.askbible.native_.data.AppLocale
@@ -24,7 +25,16 @@ object ReadingReminder {
     private const val KEY_ENABLED = "askbible-reading-reminder-enabled-v1"
     private const val KEY_HOUR = "askbible-reading-reminder-hour-v1"
     private const val KEY_MINUTE = "askbible-reading-reminder-minute-v1"
+    private const val KEY_TITLE = "askbible-reading-reminder-title-v1"
+    private const val KEY_BODY = "askbible-reading-reminder-body-v1"
+    private const val KEY_ROUTE = "askbible-reading-reminder-route-v1"
     private const val CHANNEL_ID = "askbible-reading-reminder"
+
+    fun safeInternalRoute(raw: String?): String? {
+        val trimmed = raw?.trim() ?: return null
+        if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return null
+        return trimmed
+    }
     private const val NOTIFICATION_ID = 4101
     private const val REQUEST_CODE = 4101
 
@@ -45,10 +55,24 @@ object ReadingReminder {
      * 用 setExactAndAllowWhileIdle 的重复靠自己续，不用 setRepeating —— 后者在打盹模式下会漂）。
      * 返回 false 表示系统通知没开。
      */
-    fun apply(context: Context, enabled: Boolean, hour: Int, minute: Int): Boolean {
+    fun apply(
+        context: Context,
+        enabled: Boolean,
+        hour: Int,
+        minute: Int,
+        title: String? = null,
+        body: String? = null,
+        route: String? = null,
+    ): Boolean {
         val h = hour.coerceIn(0, 23)
         val m = minute.coerceIn(0, 59)
-        prefs(context).edit().putInt(KEY_HOUR, h).putInt(KEY_MINUTE, m).apply()
+        prefs(context).edit().apply {
+            putInt(KEY_HOUR, h)
+            putInt(KEY_MINUTE, m)
+            title?.trim()?.takeIf { it.isNotEmpty() }?.let { putString(KEY_TITLE, it) }
+            body?.trim()?.takeIf { it.isNotEmpty() }?.let { putString(KEY_BODY, it) }
+            safeInternalRoute(route)?.let { putString(KEY_ROUTE, it) }
+        }.apply()
         cancelAlarm(context)
         if (!enabled) {
             prefs(context).edit().putBoolean(KEY_ENABLED, false).apply()
@@ -110,13 +134,27 @@ object ReadingReminder {
     fun fire(context: Context) {
         ensureChannel(context)
         val locale = AppLocale.current
+        val sp = prefs(context)
+        val customTitle = sp.getString(KEY_TITLE, null)?.trim()?.takeIf { it.isNotEmpty() }
+        val customBody = sp.getString(KEY_BODY, null)?.trim()?.takeIf { it.isNotEmpty() }
+        val customRoute = safeInternalRoute(sp.getString(KEY_ROUTE, null))
+        val targetIntent = if (customRoute != null) {
+            Intent(
+                Intent.ACTION_VIEW,
+                Uri.parse("askbible://open?route=${Uri.encode(customRoute)}"),
+                context,
+                MainActivity::class.java,
+            )
+        } else {
+            Intent(context, MainActivity::class.java)
+        }
         val open = PendingIntent.getActivity(
-            context, 0, Intent(context, MainActivity::class.java),
+            context, 0, targetIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val n = Notification.Builder(context, CHANNEL_ID)
-            .setContentTitle(SiteCopy.t("native.reminderTitle", locale))
-            .setContentText(SiteCopy.t("native.reminderBody", locale))
+            .setContentTitle(customTitle ?: SiteCopy.t("native.reminderTitle", locale))
+            .setContentText(customBody ?: SiteCopy.t("native.reminderBody", locale))
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setAutoCancel(true)
             .setContentIntent(open)

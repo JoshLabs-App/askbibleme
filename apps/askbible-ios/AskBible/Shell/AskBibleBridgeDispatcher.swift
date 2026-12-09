@@ -25,7 +25,7 @@ final class AskBibleBridgeDispatcher {
     var onSetTheme: ((String) -> Void)?
     var onBack: (() -> Void)?
     var onOpenChapter: ((String, Int) -> Void)?
-    var onLoadChapterAudio: ((String, Int, Bool) -> Void)?
+    var onLoadChapterAudio: ((String, Int, String?, Bool) -> Void)?
     var onSetSleepTimer: ((Int) -> Void)?
     var onOpenAuth: (() -> Void)?
     var onSignOut: (() async -> Void)?
@@ -243,7 +243,18 @@ final class AskBibleBridgeDispatcher {
             let enabled = (params["enabled"] as? Bool) ?? false
             let hour = (params["hour"] as? NSNumber)?.intValue ?? ReadingReminder.shared.hour
             let minute = (params["minute"] as? NSNumber)?.intValue ?? ReadingReminder.shared.minute
-            await ReadingReminder.shared.apply(enabled: enabled, hour: hour, minute: minute, locale: AppLocale.current)
+            let title = params["title"] as? String
+            let body = params["body"] as? String
+            let route = params["route"] as? String
+            await ReadingReminder.shared.apply(
+                enabled: enabled,
+                hour: hour,
+                minute: minute,
+                locale: AppLocale.current,
+                title: title,
+                body: body,
+                route: route
+            )
             return [
                 "ok": !ReadingReminder.shared.denied,
                 "enabled": ReadingReminder.shared.enabled,
@@ -302,7 +313,17 @@ final class AskBibleBridgeDispatcher {
 
     private func handleDownloadTranslation(_ params: [String: Any]) async -> [String: Any] {
         let id = (params["id"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        guard !id.isEmpty, let t = ScriptureTranslation.find(id) else {
+        guard TranslationDownloader.isValidTranslationId(id) else {
+            return ["ok": false, "error": "invalid_translation_id", "id": id]
+        }
+        let downloader = scriptureStore?.downloader ?? TranslationDownloader()
+        let customUrl = (params["downloadUrl"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !customUrl.isEmpty {
+            let ok = await downloader.ensure(id: id, downloadUrl: customUrl)
+            if ok { LocalDBRouter.shared.invalidate(translationId: id) }
+            return ["ok": ok, "id": id, "installed": ok]
+        }
+        guard let t = ScriptureTranslation.find(id) else {
             return ["ok": false, "error": "translation_not_found", "id": id]
         }
         if t.delivery == .bundled || ScriptureDatabase.isInstalled(id) {
@@ -311,7 +332,6 @@ final class AskBibleBridgeDispatcher {
         guard t.delivery == .download else {
             return ["ok": false, "error": "translation_not_downloadable", "id": id]
         }
-        let downloader = scriptureStore?.downloader ?? TranslationDownloader()
         let ok = await downloader.ensure(t)
         if ok { LocalDBRouter.shared.invalidate(translationId: id) }
         return ["ok": ok, "id": id, "installed": ok]

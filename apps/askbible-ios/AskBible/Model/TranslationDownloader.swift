@@ -19,17 +19,32 @@ final class TranslationDownloader: ObservableObject {
         return Self.isInstalled(id) ? .done : .idle
     }
 
+    private static let safeIdPattern = try? NSRegularExpression(pattern: "^[A-Za-z0-9._-]{1,64}$")
+
+    static func isValidTranslationId(_ id: String) -> Bool {
+        let range = NSRange(id.startIndex..<id.endIndex, in: id)
+        return Self.safeIdPattern?.firstMatch(in: id, range: range) != nil
+    }
+
     /// 没装就下；已在下就等它
     func ensure(_ t: ScriptureTranslation) async -> Bool {
         // 目录里的下载地址写死了一条 media 线路，换到当前线路上
-        guard t.delivery == .download, let url = URL(string: Endpoints.rebasedMedia(t.downloadUrl)) else { return true }
-        if Self.isInstalled(t.id) { states[t.id] = .done; return true }
-        if let running = tasks[t.id] { await running.value; return Self.isInstalled(t.id) }
-        let task = Task { await self.download(t.id, from: url) }
-        tasks[t.id] = task
+        guard t.delivery == .download else { return true }
+        return await ensure(id: t.id, downloadUrl: t.downloadUrl)
+    }
+
+    /// D-359：支持内核动态传入任意合法译本 `id` + `downloadUrl` 下载离线 SQLite（新增译本免发版）。
+    func ensure(id: String, downloadUrl: String) async -> Bool {
+        guard Self.isValidTranslationId(id) else { return false }
+        if Self.isInstalled(id) { states[id] = .done; return true }
+        let rebased = Endpoints.rebasedMedia(downloadUrl.trimmingCharacters(in: .whitespacesAndNewlines))
+        guard let url = URL(string: rebased), url.scheme?.lowercased() == "https" else { return false }
+        if let running = tasks[id] { await running.value; return Self.isInstalled(id) }
+        let task = Task { await self.download(id, from: url) }
+        tasks[id] = task
         await task.value
-        tasks[t.id] = nil
-        return Self.isInstalled(t.id)
+        tasks[id] = nil
+        return Self.isInstalled(id)
     }
 
     private func download(_ id: String, from url: URL) async {

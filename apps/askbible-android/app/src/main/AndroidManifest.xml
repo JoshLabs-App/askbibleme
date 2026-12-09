@@ -52,6 +52,15 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="askbible" android:host="open" />
             </intent-filter>
+            <!-- Android App Links 通用网页唤起（https://askbible.me/...） -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="askbible.me" />
+                <data android:scheme="https" android:host="www.askbible.me" />
+                <data android:scheme="https" android:host="xd.askbible.me" />
+            </intent-filter>
         </activity>
         <!-- 前台媒体服务：Media3 MediaSessionService，任一会话开播就 startForeground，锁屏后进程不被冻结 -->
         <service

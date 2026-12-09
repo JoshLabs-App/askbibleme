@@ -205,7 +205,9 @@ final class LocalDBRouter: @unchecked Sendable {
     // MARK: - /local-db/translations
 
     private func handleTranslations() -> Response {
-        let items: [[String: Any]] = ScriptureTranslation.all.map { t in
+        var seen = Set<String>()
+        var items: [[String: Any]] = ScriptureTranslation.all.map { t in
+            seen.insert(t.id)
             let installed: Bool
             if let customDirectory {
                 let candidate = customDirectory.appendingPathComponent("\(t.id).sqlite")
@@ -232,6 +234,32 @@ final class LocalDBRouter: @unchecked Sendable {
                 "hasChapterAudio": t.hasChapterAudio,
                 "downloadUrl": t.downloadUrl,
             ]
+        }
+        // D-359：附带通过内核动态下载但不在静态枚举中的本地离线 SQLite 译本
+        if customDirectory == nil,
+           let files = try? FileManager.default.contentsOfDirectory(at: ScriptureDatabase.installedDirectory, includingPropertiesForKeys: nil) {
+            for fileURL in files where fileURL.pathExtension.lowercased() == "sqlite" {
+                let id = fileURL.deletingPathExtension().lastPathComponent
+                guard !id.isEmpty, !seen.contains(id) else { continue }
+                seen.insert(id)
+                items.append([
+                    "id": id,
+                    "name": id,
+                    "shortName": id,
+                    "labelZh": id,
+                    "labelEn": id,
+                    "shortZh": id,
+                    "shortZhTw": id,
+                    "shortEn": id,
+                    "language": "und",
+                    "delivery": "download",
+                    "bundled": false,
+                    "downloaded": true,
+                    "installed": true,
+                    "hasChapterAudio": false,
+                    "downloadUrl": "",
+                ])
+            }
         }
         return jsonResponse(statusCode: 200, payload: [
             "ok": true,
@@ -342,9 +370,11 @@ final class LocalDBRouter: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         if let cached = databases[translationId] { return cached }
-        if customDirectory == nil, let t = ScriptureTranslation.find(translationId) {
+        // D-359：若本地沙盒已安装 <id>.sqlite，直接打开，不再被静态目录的 delivery == .online 拦截
+        let localInstalled = customDirectory == nil && ScriptureDatabase.isInstalled(translationId)
+        if !localInstalled, customDirectory == nil, let t = ScriptureTranslation.find(translationId) {
             if t.delivery == .online { return nil }
-            if t.delivery == .download, !ScriptureDatabase.isInstalled(translationId) { return nil }
+            if t.delivery == .download { return nil }
         }
         guard let db = try? ScriptureDatabase(translationId: translationId, directory: customDirectory) else {
             return nil

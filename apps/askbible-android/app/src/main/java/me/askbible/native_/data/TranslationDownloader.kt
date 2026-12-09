@@ -45,7 +45,10 @@ class TranslationDownloader(private val context: Context) {
     }
 
     companion object {
-        fun localFile(context: Context, id: String) = File(File(context.filesDir, "scripture"), "$id.sqlite")
-        fun isInstalled(context: Context, id: String) = SQLiteDownload.isComplete(localFile(context, id))
+        private val SAFE_ID_RE = Regex("^[A-Za-z0-9._-]{1,64}$")
+        fun isValidId(id: String): Boolean = SAFE_ID_RE.matches(id)
+        fun scripturalDirectory(context: Context) = File(context.filesDir, "scripture")
+        fun localFile(context: Context, id: String) = File(scripturalDirectory(context), "$id.sqlite")
+        fun isInstalled(context: Context, id: String) = isValidId(id) && SQLiteDownload.isComplete(localFile(context, id))
     }
 }

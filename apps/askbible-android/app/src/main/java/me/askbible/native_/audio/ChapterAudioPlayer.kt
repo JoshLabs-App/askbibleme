@@ -63,6 +63,24 @@ class ChapterAudioPlayer(context: Context, private val scope: CoroutineScope) {
     /** 不循环时一章播完：读经计划流靠它顺到下一章 */
     var onFinished: (() -> Unit)? = null
 
+    data class QueuedChapter(
+        val url: String,
+        val key: String,
+        val title: String,
+        val translationId: String,
+        val bookId: String,
+        val chapter: Int,
+    )
+
+    private val pendingQueue = ArrayDeque<QueuedChapter>()
+
+    fun setQueue(items: List<QueuedChapter>) {
+        pendingQueue.clear()
+        pendingQueue.addAll(items)
+    }
+
+    fun dequeueNext(): QueuedChapter? = pendingQueue.removeFirstOrNull()
+
     /** 睡眠定时到期时刻（epoch ms）；null = 未设。到期只暂停不停止，与 RN 的 SleepTimerFired 一致。 */
     var sleepDeadlineMs by mutableStateOf<Long?>(null); private set
     private var sleepJob: Job? = null

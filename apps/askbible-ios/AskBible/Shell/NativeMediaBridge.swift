@@ -187,7 +187,7 @@ final class NativeMediaBridge: NSObject, WKScriptMessageHandler {
     var onOpenChapter: ((String, Int) -> Void)? {
         didSet { dispatcher.onOpenChapter = onOpenChapter }
     }
-    var onLoadChapterAudio: ((String, Int, Bool) -> Void)? {
+    var onLoadChapterAudio: ((String, Int, String?, Bool) -> Void)? {
         didSet { dispatcher.onLoadChapterAudio = onLoadChapterAudio }
     }
     var onSetTab: ((String) -> Void)? {

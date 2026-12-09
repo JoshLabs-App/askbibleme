@@ -27,19 +27,7 @@ struct RootView: View {
     @StateObject private var music = MusicPlayer()
     @StateObject private var home = HomeVerseController()
     @StateObject private var ambient = AmbientPlayer()
-    @StateObject private var plans = ReadingPlanStore()
-    @StateObject private var bookmarks = VerseBookmarkStore()
-    @StateObject private var searchPrefs = SearchPrefs()
-    @StateObject private var naturePrefs = NatureHomePrefs()
     @StateObject private var auth = MemberAuthStore()
-    @StateObject private var activity = ReadingActivityStore()
-    @StateObject private var sync = MemberReadingSyncEngine()
-    @StateObject private var highlights = VerseHighlightStore()
-    @StateObject private var achievements = AchievementStore()
-
-    private let usageTicker = Timer.publish(every: 15, on: .main, in: .common).autoconnect()
-    @State private var usageTicks = 0
-    @State private var lastListenTickAt: Double = -1
 
     @State private var deviceLocale = AppLocale.device
     @State private var localeOverride = AppLocale.storedOverride
@@ -56,6 +44,7 @@ struct RootView: View {
     @State private var initialKernelRoute: String = "/web"
     @State private var webReloadRevision: Int = 0
     @State private var activeAudioChapter: (book: BookRef, chapter: Int)?
+    @State private var activeAudioTranslationId: String?
 
     private static func safeInternalRoute(_ raw: String) -> String? {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -128,8 +117,8 @@ struct RootView: View {
     }
 
     /// 锁屏切入 `.background` 后 SwiftUI 停止刷新，由命令式直调驱动章节音轨装填与连播。
-    private func loadChapterAudioNow(book: BookRef, chapter: Int, autoPlay: Bool) {
-        let tr = store.translation
+    private func loadChapterAudioNow(book: BookRef, chapter: Int, translationId: String? = nil, autoPlay: Bool) {
+        let tr = translationId.flatMap { ScriptureTranslation.find($0) } ?? store.translation
         guard let url = ChapterAudioSource.resolve(
             translationId: tr.id,
             bookId: book.id,
@@ -139,8 +128,12 @@ struct RootView: View {
         ) else { return }
 
         activeAudioChapter = (book, chapter)
+        activeAudioTranslationId = tr.id
         let key = "\(tr.id).\(book.id).\(chapter)"
-        let title = ReadChrome.chapterTitle(bookName: bookLabel(book), chapter: chapter, locale: titleLocale)
+        let dispLoc = ReadDisplayLocale.resolve(appLocale: appLocale, translationLanguage: tr.language)
+        let titleLoc = ReadDisplayLocale.chrome(appLocale: appLocale, translationLanguage: tr.language)
+        let label = RemoteBookNames.name(tr, bookId: book.id) ?? book.name(dispLoc)
+        let title = ReadChrome.chapterTitle(bookName: label, chapter: chapter, locale: titleLoc)
         if ChapterAudioSource.isResolverURL(url) {
             let tid = tr.id
             let bookId = book.id
@@ -198,8 +191,26 @@ struct RootView: View {
     }
 
     private func skipToNextChapter() {
+        if let queued = audio.dequeueNext() {
+            if !queued.translationId.isEmpty { activeAudioTranslationId = queued.translationId }
+            if let b = BibleCatalog.book(id: queued.bookId), queued.chapter >= 1 {
+                activeAudioChapter = (b, queued.chapter)
+            }
+            audio.load(
+                url: queued.url,
+                key: queued.key,
+                title: queued.title,
+                translationId: queued.translationId,
+                bookId: queued.bookId,
+                chapter: queued.chapter,
+                resolved: true,
+                autoPlay: true
+            )
+            return
+        }
         guard let opened = activeAudioChapter else { return }
-        let count = store.chapterCount(translationId: store.translation.id, bookId: opened.book.id)
+        let tid = activeAudioTranslationId ?? (audio.loadedTranslationId.isEmpty ? store.translation.id : audio.loadedTranslationId)
+        let count = store.chapterCount(translationId: tid, bookId: opened.book.id)
         let limit = count > 0 ? count : opened.book.chapterCount
         let nextChapter: Int
         if opened.chapter < limit {
@@ -213,7 +224,7 @@ struct RootView: View {
             audio.seek(to: 0)
             audio.resume()
         } else {
-            loadChapterAudioNow(book: opened.book, chapter: nextChapter, autoPlay: true)
+            loadChapterAudioNow(book: opened.book, chapter: nextChapter, translationId: tid, autoPlay: true)
         }
     }
 
@@ -241,9 +252,9 @@ struct RootView: View {
                     ambientPlayer: ambient,
                     authStore: auth,
                     scriptureStore: store,
-                    onLoadChapterAudio: { bookId, ch, autoPlay in
+                    onLoadChapterAudio: { bookId, ch, translationId, autoPlay in
                         if let b = BibleCatalog.book(id: bookId) {
-                            loadChapterAudioNow(book: b, chapter: ch, autoPlay: autoPlay)
+                            loadChapterAudioNow(book: b, chapter: ch, translationId: translationId, autoPlay: autoPlay)
                         }
                     },
                     onSetSleepTimer: { mins in setSleepTimerAll(mins) },
@@ -252,13 +263,11 @@ struct RootView: View {
                     },
                     onOpenAuth: nil,
                     onSignOut: {
-                        if await sync.prepareSignOut() { auth.signOut() }
+                        auth.signOut()
                     },
                     onOpenChapter: { bookId, ch in
                         if let b = BibleCatalog.book(id: bookId) {
                             activeAudioChapter = (b, ch)
-                            activity.recordOpened(bookId: b.id, chapter: ch, bookName: b.name(displayLocale))
-                            achievements.noteChapterOpened(bookId: b.id, chapter: ch)
                         }
                     }
                 )
@@ -267,11 +276,24 @@ struct RootView: View {
         }
         .onAppear {
             OrientationGate.allowLandscape(true)
+            if let pendingRoute = OrientationAppDelegate.pendingNotificationRoute {
+                OrientationAppDelegate.pendingNotificationRoute = nil
+                if let safe = Self.safeInternalRoute(pendingRoute) {
+                    initialKernelRoute = safe
+                    webReloadRevision += 1
+                }
+            }
         }
         .environmentObject(store)
-        .environmentObject(achievements)
         .onOpenURL { url in
             handleIncomingDeepLink(url)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .askBibleReminderOpenRoute)) { note in
+            if let raw = note.userInfo?["route"] as? String, let safe = Self.safeInternalRoute(raw) {
+                OrientationAppDelegate.pendingNotificationRoute = nil
+                initialKernelRoute = safe
+                webReloadRevision += 1
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: AppPackStore.didSwapNotification)) { _ in
             music.reloadCatalogFromPack()
@@ -279,9 +301,6 @@ struct RootView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSLocale.currentLocaleDidChangeNotification)) { _ in
             deviceLocale = .device
             if localeOverride == nil { AppLocale.current = deviceLocale }
-        }
-        .onChange(of: localeOverride) { _, _ in
-            sync.localeTag = { [appLocale] in appLocale.rawValue }
         }
         .onChange(of: store.translation.id) { _, _ in
             Task {
@@ -305,27 +324,20 @@ struct RootView: View {
         .task {
             await Endpoints.refresh()
             await auth.verifyRemote()
-            await sync.flushNow(reason: "foreground")
             _ = await PackStore.refreshInstalledPacksIfNeeded(force: false)
             _ = await AppPackStore.shared.refreshIfNeeded(force: false)
         }
         .onChange(of: scenePhase) { _, phase in
-            achievements.foreground = (phase == .active)
             if phase == .active {
                 audio.recoverAfterInterruption()
                 music.recoverAfterInterruption()
-                activity.noteForeground()
-                activity.touchHabitDay()
-                naturePrefs.rotateIfNewDay()
                 Task {
                     await Endpoints.refresh()
-                    await sync.flushNow(reason: "foreground")
                     _ = await PackStore.refreshInstalledPacksIfNeeded(force: false)
                     _ = await AppPackStore.shared.refreshIfNeeded(force: false)
                 }
             } else {
                 music.saveResume()
-                activity.noteBackground()
                 if phase == .background,
                    AppPackStore.shared.status().pendingBundleId != nil,
                    AppPackStore.shared.commitPendingSwap().swapped {
@@ -333,51 +345,11 @@ struct RootView: View {
                 }
             }
         }
-        .onChange(of: auth.user?.id) { old, new in
-            if old != nil, old != new { sync.resetForAccountChange() }
-            if new != nil, old != new { Task { await sync.flushNow(reason: "login") } }
-        }
-        .onChange(of: plans.listenedDates) { _, dates in
-            activity.mergeRemoteHabit(Array(dates))
-        }
-        .onReceive(usageTicker) { _ in
-            guard scenePhase == .active else { return }
-            activity.flushUsageTick()
-            activity.touchHabitDay()
-            usageTicks += 1
-            if usageTicks % 3 == 0 { sync.schedule(reason: "poll") }
-        }
         .onAppear {
             AppPackStore.shared.startPeriodicChecks()
             RatePrompt.noteLaunch()
             Task { await store.refreshRemoteCatalog() }
             home.setSource(store.translation)
-            achievements.attach(activity: activity, plans: plans, bookmarks: bookmarks, highlights: highlights)
-            sync.attach(
-                auth: auth,
-                plans: plans,
-                bookmarks: bookmarks,
-                activity: activity,
-                search: searchPrefs,
-                highlights: highlights,
-                achievements: achievements
-            )
-            sync.localeTag = { [appLocale] in appLocale.rawValue }
-            activity.noteForeground()
-            activity.touchHabitDay()
-            activity.mergeRemoteHabit(Array(plans.listenedDates))
-            audio.onProgress = { [weak activity, weak achievements] t, playing in
-                activity?.noteListenProgress(positionSec: t, isPlaying: playing)
-                guard playing, t.isFinite, t >= 0 else { lastListenTickAt = -1; return }
-                if lastListenTickAt < 0 { lastListenTickAt = t; return }
-                if t - lastListenTickAt >= MedalXP.listenTickSeconds {
-                    lastListenTickAt = t
-                    if let target = activeAudioChapter {
-                        achievements?.noteListenTick(bookId: target.book.id, chapter: target.chapter)
-                    }
-                }
-                if t < lastListenTickAt { lastListenTickAt = t }
-            }
             audio.onSkipNext = skipToNextChapter
             audio.onFinished = { skipToNextChapter() }
             devotional.onWillPlay = { audio.pause(); home.stopVoice(); music.setDucked(true) }

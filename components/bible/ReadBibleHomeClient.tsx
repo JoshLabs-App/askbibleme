@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { BibleCatalogReadOutline } from "@/components/bible/BibleCatalogReadOutline";
 import { ReadBibleHomeVerseRotator } from "@/components/bible/ReadBibleHomeVerseRotator";
-import { ReadBibleTypographySettingsControl } from "@/components/bible/ReadBibleTypographySettingsControl";
+import { ReadHomeSettingsButton } from "@/components/bible/ReadHomeSettingsButton";
 import { useReadWideQuickPanels } from "@/components/bible/ReadWideQuickPanels";
 import { BibleStoryPanoramaSection } from "@/components/panorama/BibleStoryPanoramaSection";
 import { useLocale } from "@/components/i18n/LocaleProvider";
@@ -108,6 +108,7 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
             {pickCopy("救赎全景", "Story", locale)}
           </button>
         </div>
+        <ReadHomeSettingsButton />
       </header>
       {/* 大标题是上面的切换按钮；放在页头之后，位置等于大标题底边，上滑过大标题才出小标题；这个 h1 只给读屏和顶部小标题栏用（上滑后显示当前标签名，与今日同行一致） */}
       <h1
@@ -173,7 +174,6 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
           </Link>
         ) : null}
         <div className="flex shrink-0 items-center gap-2">
-          <ReadBibleTypographySettingsControl triggerVariant="translationPill" />
           {isWideScreen ? (
             <button
               type="button"

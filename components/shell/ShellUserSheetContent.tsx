@@ -107,13 +107,14 @@ function SfRefreshIcon() {
 /**
  * part：弹层里用 "all"（默认）；探索页拆成两段——"top" 放页顶（账户、字号、版本、语言、账户操作），
  * "bottom" 放页底（反馈、安装、检查更新、回主页）（JOSHUA 2026-12-10）。
+ * "prefs"：只有字号 / 译本 / 语言三项，放在圣经页右上角设置图标的小卡片里（JOSHUA 2026-12-10）。
  */
 export function ShellUserSheetContent({
   onClose,
   part = "all",
 }: {
   onClose: () => void;
-  part?: "all" | "top" | "bottom";
+  part?: "all" | "top" | "prefs" | "bottom";
 }) {
   const showTop = part !== "bottom";
   const showBottom = part !== "top";
@@ -406,9 +407,31 @@ export function ShellUserSheetContent({
     extra: tx("特大", "Extra"),
   };
 
-  // 探索页页顶极简版（JOSHUA 2026-12-10「上部，设置极简」）：一行账户 + 一行三个浅色小胶囊
-  if (part === "top") {
+  // 圣经页右上角设置卡片：字号（点按轮换）· 译本 · 语言
+  if (part === "prefs") {
     const nextSize = TEXT_SIZES[(TEXT_SIZES.indexOf(size) + 1) % TEXT_SIZES.length]!;
+    return (
+      <div className="shell-user-sheet__mini-pills">
+        <button
+          type="button"
+          className="shell-user-sheet__mini-pill"
+          onClick={() => setSize(nextSize)}
+          aria-label={tx("全局字号", "App text size")}
+        >
+          {tx("字号", "Text")} · {sizeLabels[size]}
+        </button>
+        <button type="button" className="shell-user-sheet__mini-pill" onClick={() => go(readTranslationsHref())}>
+          {versionLabel}
+        </button>
+        <button type="button" className="shell-user-sheet__mini-pill" onClick={() => setView("language")}>
+          {getLocalePickerLabel(locale)}
+        </button>
+      </div>
+    );
+  }
+
+  // 探索页页顶极简版（JOSHUA 2026-12-10「上部，设置极简」）：只一行账户
+  if (part === "top") {
     return (
       <div className="shell-user-sheet__mini">
         <button
@@ -427,22 +450,6 @@ export function ShellUserSheetContent({
           </span>
           {!user ? <span className="shell-user-sheet__mini-chevron" aria-hidden>›</span> : null}
         </button>
-        <div className="shell-user-sheet__mini-pills">
-          <button
-            type="button"
-            className="shell-user-sheet__mini-pill"
-            onClick={() => setSize(nextSize)}
-            aria-label={tx("全局字号", "App text size")}
-          >
-            {tx("字号", "Text")} · {sizeLabels[size]}
-          </button>
-          <button type="button" className="shell-user-sheet__mini-pill" onClick={() => go(readTranslationsHref())}>
-            {versionLabel}
-          </button>
-          <button type="button" className="shell-user-sheet__mini-pill" onClick={() => setView("language")}>
-            {getLocalePickerLabel(locale)}
-          </button>
-        </div>
       </div>
     );
   }

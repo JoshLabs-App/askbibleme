@@ -45,20 +45,25 @@ vec2 evalCupSteam(vec2 imgUv, vec2 cupCenter, float halfWidth, float riseHeight,
   float dy = cupCenter.y - imgUv.y;
   if (dy <= 0.0 || dy >= riseHeight) return vec2(0.0);
   float h = dy / riseHeight;
-  float rx = halfWidth * mix(0.65, 1.95, pow(h, 0.9));
+  float rx = halfWidth * mix(0.68, 2.05, pow(h, 0.88));
   float sway1 = sin(t * 0.38 + h * 3.2 + phase) * 0.0055 * h + 0.006 * h * h;
   float sway2 = sin(t * 0.29 - h * 2.6 + phase + 2.1) * 0.0045 * h - 0.004 * h * h;
+  float sway3 = sin(t * 0.33 + h * 2.2 + phase + 4.3) * 0.0050 * h + 0.002 * h * h;
   float dx1 = (imgUv.x - (cupCenter.x + sway1)) / rx;
-  float dx2 = (imgUv.x - (cupCenter.x + halfWidth * 0.22 + sway2)) / (rx * 1.15);
-  if (min(abs(dx1), abs(dx2)) >= 1.8) return vec2(0.0);
-  float env1 = exp(-dx1 * dx1 * 2.4);
-  float env2 = exp(-dx2 * dx2 * 2.0);
-  float vertEnv = smoothstep(0.0, 0.14, h) * pow(1.0 - h, 1.28);
+  float dx2 = (imgUv.x - (cupCenter.x + halfWidth * 0.24 + sway2)) / (rx * 1.15);
+  float dx3 = (imgUv.x - (cupCenter.x - halfWidth * 0.28 + sway3)) / (rx * 1.12);
+  if (min(min(abs(dx1), abs(dx2)), abs(dx3)) >= 1.85) return vec2(0.0);
+  float env1 = exp(-dx1 * dx1 * 2.2);
+  float env2 = exp(-dx2 * dx2 * 1.9);
+  float env3 = exp(-dx3 * dx3 * 1.9);
+  float vertEnv = smoothstep(0.0, 0.13, h) * pow(1.0 - h, 1.18);
   float n1 = texture2D(u_noise, vec2(dx1 * 0.12 + phase * 0.17, h * 0.26 - t * 0.042)).r;
   float n2 = texture2D(u_noise, vec2(dx2 * 0.10 + phase * 0.31 + 0.41, h * 0.22 - t * 0.032)).r;
-  float plume1 = env1 * smoothstep(0.24, 0.82, n1);
-  float plume2 = env2 * smoothstep(0.30, 0.85, n2) * 0.72;
-  float density = clamp(plume1 + plume2, 0.0, 1.0) * vertEnv;
+  float n3 = texture2D(u_noise, vec2(dx3 * 0.11 + phase * 0.23 + 0.73, h * 0.24 - t * 0.036)).r;
+  float plume1 = env1 * smoothstep(0.22, 0.80, n1);
+  float plume2 = env2 * smoothstep(0.26, 0.83, n2) * 0.75;
+  float plume3 = env3 * smoothstep(0.26, 0.84, n3) * 0.65;
+  float density = clamp(plume1 + plume2 + plume3, 0.0, 1.0) * vertEnv;
   return vec2(density, (n1 - 0.5) * env1 * vertEnv);
 }`;
 }
@@ -502,10 +507,10 @@ vec3 sampleImg(vec2 imgUv) {
     mainLines.push(`  if (totalSteam > 0.001) {
     vec3 normTint = steamTintAcc / max(0.0001, totalSteam);
     float bgLuma = dot(col, vec3(0.299, 0.587, 0.114));
-    float brightBg = smoothstep(0.55, 0.86, bgLuma);
-    float sAmt = clamp(totalSteam, 0.0, 0.42);
-    col = mix(col, col * vec3(0.84, 0.86, 0.88), brightBg * smoothstep(0.02, 0.26, sAmt) * 0.28);
-    float screenCap = mix(0.28, 0.42, brightBg);
+    float brightBg = smoothstep(0.52, 0.84, bgLuma);
+    float sAmt = clamp(totalSteam, 0.0, 0.62);
+    col = mix(col, col * vec3(0.80, 0.83, 0.86), brightBg * smoothstep(0.02, 0.28, sAmt) * 0.36);
+    float screenCap = mix(0.28, 0.62, brightBg);
     col = 1.0 - (1.0 - col) * (1.0 - normTint * clamp(sAmt, 0.0, screenCap));
   }`);
   }

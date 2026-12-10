@@ -32,7 +32,8 @@ import {
   readingPlannerHref,
 } from "@/lib/explore/reading-planner-routes";
 import { achCopy } from "@/lib/achievements/achievement-copy";
-import { openAskBibleSignIn } from "@/lib/auth/native-shell-auth";
+import { isNativeAppShellRuntime, openAskBibleSignIn } from "@/lib/auth/native-shell-auth";
+import { EmailLoginForm } from "@/components/auth/EmailLoginForm";
 
 type Props = {
   exploreModulesBundle: ExploreModulesBundle;
@@ -53,6 +54,7 @@ export function ExploreHomeContent({ exploreModulesBundle, featuredByLocale }: P
     initialFeaturedByLocale: featuredByLocale,
   });
   const [exploreDisplayName, setExploreDisplayName] = useState<string | null>(null);
+  const [loginOpen, setLoginOpen] = useState(false);
   const [nameEditorOpen, setNameEditorOpen] = useState(false);
 
   useEffect(() => {
@@ -79,10 +81,10 @@ export function ExploreHomeContent({ exploreModulesBundle, featuredByLocale }: P
         ? "探索 · 安靜進入神的話語"
         : "探索 · 安静进入神的话语"
     : locale === "en"
-      ? "Tap to sign in and sync notes & seals ›"
+      ? "Sign in · sync favorites, notes and progress ›"
       : locale === "zh-TW"
-        ? "點此登入，跨設備同步印記與摘錄 ›"
-        : "点此登录，跨设备同步印记与摘录 ›";
+        ? "登入 · 同步收藏、筆記與讀經進度 ›"
+        : "登录 · 同步收藏、笔记与读经进度 ›";
 
   const gridFeaturedArticles = liveFeaturedArticles.filter(
     (article) => !isReadingPlannerExploreSlug(article.slug),
@@ -93,7 +95,14 @@ export function ExploreHomeContent({ exploreModulesBundle, featuredByLocale }: P
       setNameEditorOpen(true);
       return;
     }
-    openAskBibleSignIn((href) => router.push(href), "/explore");
+    // 网页与新壳：就地展开邮箱登录（JOSHUA 2026-12-10「不要全页」）；旧原生壳仍走原生登录
+    const legacyNative =
+      isNativeAppShellRuntime() && document.documentElement.dataset.pureWebShell !== "1";
+    if (legacyNative) {
+      openAskBibleSignIn((href) => router.push(href), "/explore");
+      return;
+    }
+    setLoginOpen((v) => !v);
   }, [router, user]);
 
   const renderFeaturedArticleTile = (article: ExploreFeaturedArticleView) => {
@@ -128,19 +137,24 @@ export function ExploreHomeContent({ exploreModulesBundle, featuredByLocale }: P
           <h1 className="ab-page-title" data-compact-title={locale === "en" ? "Explore" : locale === "zh-TW" ? "探索" : "探索"}>
             {greetingTitle}
           </h1>
-          {/* 未登录时不再显示「点此登录」：下方登录卡已在大标题正下方 */}
-          {user ? (
-            <p className="mt-1 mb-0 text-[13px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-ink-secondary)]">
-              {greetingSubtitle}
-            </p>
-          ) : null}
+          <p
+            className={
+              user
+                ? "mt-1 mb-0 text-[13px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-ink-secondary)]"
+                : "mt-1 mb-0 text-[13px] text-[var(--ab-c-amber-800)] dark:text-[var(--ab-accent-ink)]"
+            }
+          >
+            {greetingSubtitle}
+          </p>
         </button>
       </div>
 
-      {/* 账户与设置放在探索页最上面（JOSHUA 2026-12-10「设置里面内容放出来在这个页」「这部分应该放最上面」）；与原头像弹层同一个组件 */}
-      <section className="explore-settings mx-auto mb-6 w-full max-w-[460px] px-0">
-        <ShellUserSheetContent onClose={() => {}} part="top" />
-      </section>
+      {/* 未登录：点大标题下那行，就地展开邮箱登录，不跳整页（JOSHUA 2026-12-10） */}
+      {!user && loginOpen ? (
+        <section className="explore-inline-login mx-auto mb-6 w-full max-w-[460px]">
+          <EmailLoginForm onSuccess={() => setLoginOpen(false)} />
+        </section>
+      ) : null}
 
       <ExploreReadingHabitStats />
 

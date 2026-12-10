@@ -105,8 +105,7 @@ function SfRefreshIcon() {
 }
 
 /**
- * part：弹层里用 "all"（默认）；探索页拆成两段——"top" 放页顶（账户、字号、版本、语言、账户操作），
- * "bottom" 放页底（反馈、安装、检查更新、回主页）（JOSHUA 2026-12-10）。
+ * part：弹层里用 "all"（默认）；"bottom" 放探索页页底（账户操作、反馈、安装、检查更新、回主页）（JOSHUA 2026-12-10）。
  * "prefs"：只有字号 / 译本 / 语言三项，放在圣经页右上角设置图标的小卡片里（JOSHUA 2026-12-10）。
  */
 export function ShellUserSheetContent({
@@ -114,10 +113,10 @@ export function ShellUserSheetContent({
   part = "all",
 }: {
   onClose: () => void;
-  part?: "all" | "top" | "prefs" | "bottom";
+  part?: "all" | "prefs" | "bottom";
 }) {
-  const showTop = part !== "bottom";
-  const showBottom = part !== "top";
+  const showTop = part === "all";
+  const showBottom = part !== "prefs";
   const router = useRouter();
   const pathname = usePathname() ?? "";
   const { locale, setLocale, t } = useLocale();
@@ -425,30 +424,6 @@ export function ShellUserSheetContent({
         </button>
         <button type="button" className="shell-user-sheet__mini-pill" onClick={() => setView("language")}>
           {getLocalePickerLabel(locale)}
-        </button>
-      </div>
-    );
-  }
-
-  // 探索页页顶极简版（JOSHUA 2026-12-10「上部，设置极简」）：只一行账户
-  if (part === "top") {
-    return (
-      <div className="shell-user-sheet__mini">
-        <button
-          type="button"
-          className="shell-user-sheet__mini-account"
-          onClick={user ? undefined : signIn}
-          disabled={!bootstrapped}
-          aria-disabled={user ? true : undefined}
-        >
-          <span className="shell-user-sheet__mini-avatar">
-            <ShellUserAvatarGlyph />
-          </span>
-          <span className="shell-user-sheet__mini-text">
-            <b>{user ? (user.name !== user.email ? user.name : user.email) : t("auth.drawerLogin")}</b>
-            <span>{user ? user.email : tx("同步收藏、笔记与读经进度", "Sync favorites, notes and reading progress")}</span>
-          </span>
-          {!user ? <span className="shell-user-sheet__mini-chevron" aria-hidden>›</span> : null}
         </button>
       </div>
     );

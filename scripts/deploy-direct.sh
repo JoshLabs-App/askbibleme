@@ -165,6 +165,8 @@ if [ -n "$LOCAL_VER" ] && [ "$LOCAL_VER" != "$ONLINE_VER" ]; then
   for rel in app/src/main/assets/nature app/src/main/assets/music local.properties; do
     [ -e "$ROOT/$AND_DIR/$rel" ] && cp -cRP "$ROOT/$AND_DIR/$rel" "$AND_DIR/$(dirname "$rel")/" 2>/dev/null || cp -RP "$ROOT/$AND_DIR/$rel" "$AND_DIR/$(dirname "$rel")/" 2>/dev/null || true
   done
+  # 1.0.103 曾因发布目录没有 assets/nature 打出缺背景视频的包：缺了直接停
+  [ -n "$(ls -A "$AND_DIR/app/src/main/assets/nature" 2>/dev/null)" ] || { echo "缺 assets/nature 背景视频（不进 git，需在 $ROOT/$AND_DIR 下备好），停止出安卓包" >&2; exit 1; }
   python3 "$HOME/bin/deploy_android.py" --config "$TMP/.android-deploy.json"
 else
   echo "安卓版本 ${LOCAL_VER:-?} 与线上相同，不重出安装包。"

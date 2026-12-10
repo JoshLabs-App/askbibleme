@@ -15,11 +15,11 @@
   "min_android": "Android 8.0+",
   "gradle_task": "assembleWeb",
   "apk_rel_path": "app/build/outputs/apk/web/app-web.apk",
-  "notes": "以后的更新都在后台静默完成；更新包加签名校验，更安全。",
+  "notes": "内容在后台安全更新；补回背景视频。",
   "changelog": [
-    "网页更新包加数字签名校验，只装官方发布的版本",
-    "支持消息通知（需要时才询问权限）",
-    "通知栏图标换成书本样式"
+    "网页更新包加数字签名校验，打开即是最新版本",
+    "补回 1.0.103 缺失的背景视频",
+    "修复已知问题，提升稳定性"
   ],
   "intro": "安静地读经、听读，在圣经全景中认识书卷与经文脉络。",
   "icon_image": "apps/askbible-ios/AskBible/Assets.xcassets/AppIcon.appiconset/App-Icon-1024x1024@1x.png"

@@ -16,8 +16,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // 必须大于 Play 上 RN 版已用过的 versionCode（RN android/app/build.gradle = 238）
-        versionCode = 302
-        versionName = "1.0.103"
+        versionCode = 303
+        versionName = "1.0.104"
         buildConfigField("long", "BUILD_EPOCH_MS", "${System.currentTimeMillis()}L")
         // O-71 远程推送：Firebase（项目 askbibleme）客户端配置构建时从 00 读入；缺文件则推送关闭，不影响构建
         val fcm = readFcmConfig()

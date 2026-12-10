@@ -362,7 +362,8 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
     shouldShowReadScriptureAudioDock({
       readChapterAudioAvailable,
       onChapterPage,
-      onMapPage,
+      // 圣经目录首页与地图页一样常驻播放坞（JOSHUA 2026-12-10）
+      onMapPage: onMapPage || /^\/(?:(?:zh-TW|en)\/)?read\/?$/.test(pathname),
       playing: scriptureActive,
       scripturePreparing: loading && (scriptureActive || onChapterPage),
     }));

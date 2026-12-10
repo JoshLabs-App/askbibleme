@@ -1,13 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { BibleCatalogReadOutline } from "@/components/bible/BibleCatalogReadOutline";
 import { ReadBibleHomeVerseRotator } from "@/components/bible/ReadBibleHomeVerseRotator";
 import { ReadTopRightActions } from "@/components/bible/ReadTopRightActions";
 import { BibleStoryPanoramaSection } from "@/components/panorama/BibleStoryPanoramaSection";
 import { useLocale } from "@/components/i18n/LocaleProvider";
-import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
 import { useTodayReadingPlan } from "@/hooks/useTodayReadingPlan";
 import { useReadHomeScripturePlaybackReady } from "@/hooks/useReadHomeScripturePlaybackReady";
 import { useReadBibleTranslationSettings } from "@/components/bible/ReadBibleTypographyProvider";
@@ -119,30 +117,7 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
         {t("pages.read.title")}
       </h1>
 
-      {/* 继续阅读：搜索、书签已挪到右上角，这一行只在有阅读记录时出现 */}
-      {lastRead ? (
-        <div className="read-home-search-float">
-          <Link
-            href={`/read/${encodeURIComponent(lastRead.bookId)}/${lastRead.chapter}`}
-            className="read-home-continue-half flex h-9 min-w-0 flex-1 items-center justify-between gap-2 rounded-full bg-[rgb(var(--ab-c-umber-500-rgb)/0.07)] px-4 no-underline transition hover:opacity-95 active:scale-[0.98]"
-          >
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="inline-block h-[6px] w-[6px] shrink-0 rounded-full bg-[rgb(var(--ab-c-amber-800-rgb)/0.6)]" aria-hidden />
-              <span className="truncate text-[13px] font-medium text-[var(--ab-c-umber-500)]">
-                {locale === "en"
-                  ? `Continue · ${lastRead.bookName} ${lastRead.chapter}`
-                  : pickCopy(`继续 · ${lastRead.bookName} ${lastRead.chapter}`, "", locale)}
-              </span>
-            </div>
-            <ShellMaterialIcon
-              name="chevron-right"
-              size={16}
-              color="currentColor"
-              className="shrink-0 text-[var(--ab-c-umber-500)]"
-            />
-          </Link>
-        </div>
-      ) : null}
+      {/* 「继续阅读」条已去掉：底部播放坞常驻，显示并可直接播上次读到的那一章（JOSHUA 2026-12-10） */}
 
       {activeTab === "panorama" ? (
         <BibleStoryPanoramaSection />

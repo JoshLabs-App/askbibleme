@@ -38,7 +38,10 @@ export function ReadScriptureAudioDockStrip({ placement }: Props) {
   const readChapterAudioAvailable = useReadChapterPageAudioAvailable();
   const chapterRoute = parseReadChapterPathname(pathname);
   const onChapterPage = chapterRoute !== null;
-  const onMapPage = /^\/(?:(?:zh-TW|en)\/)?(panorama|journey)(\/|$)/.test(pathname);
+  // 地图页与圣经目录首页：播放坞常驻，没在播时按「上次读到」那一章起播（JOSHUA 2026-12-10「这里也是有播放栏」）
+  const onMapPage =
+    /^\/(?:(?:zh-TW|en)\/)?(panorama|journey)(\/|$)/.test(pathname) ||
+    /^\/(?:(?:zh-TW|en)\/)?read\/?$/.test(pathname);
   const routeBookId = chapterRoute?.bookId ?? "";
   const routeChapter = chapterRoute?.chapter ?? 0;
 

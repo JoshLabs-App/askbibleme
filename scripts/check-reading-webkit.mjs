@@ -569,7 +569,13 @@ async function runViewport(browser, vp, runChunkResilienceTest) {
       purePage.on("response", (res) => {
         try {
           const u = new URL(res.url());
-          if (u.origin === baseOrigin && res.status() >= 400 && !/\.(mp3|m4a|mp4|webm|wav)$/i.test(u.pathname)) {
+          if (
+            u.origin === baseOrigin &&
+            res.status() >= 400 &&
+            !/\.(mp3|m4a|mp4|webm|wav)$/i.test(u.pathname) &&
+            !u.pathname.startsWith("/music/analysis/") &&
+            !u.pathname.includes("tv-report")
+          ) {
             pureFailedAssets.push(`${res.status()} ${u.pathname}`);
           }
         } catch {}

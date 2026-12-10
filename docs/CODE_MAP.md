@@ -102,7 +102,7 @@
 - `L790` — `struct DevotionalDock`
 - `L798` — `func neighbor`
 
-### `scripts/check-reading-webkit.mjs`（共 820 行）
+### `scripts/check-reading-webkit.mjs`（共 826 行）
 - `L19` — `const BASE`
 - `L20` — `const JSON_OUT`
 - `L21` — `const CHECK_LIVE_MAP`
@@ -114,9 +114,9 @@
 - `L205` — `function checkReadGeometry`
 - `L298` — `function isBenignWebkitPageError`
 - `L305` — `function runViewport`
-- `L676` — `function findWebkitExecutable`
-- `L699` — `function verifyNativePackAndDataContracts`
-- `L784` — `function main`
+- `L682` — `function findWebkitExecutable`
+- `L705` — `function verifyNativePackAndDataContracts`
+- `L790` — `function main`
 
 ---
 

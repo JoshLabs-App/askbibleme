@@ -4,6 +4,7 @@ import { useContext, useEffect, useMemo, useState, type ReactNode } from "react"
 import { usePathname, useRouter } from "next/navigation";
 import { AppTextSizeContext, type AppTextSize } from "@/components/app-shell/AppTextSizeProvider";
 import { useAskbibleUser } from "@/components/auth/AskbibleUserProvider";
+import { getReleaseLabel } from "@/lib/pwa/release-no";
 import { useReadBibleTranslationSettings } from "@/components/bible/ReadBibleTypographyProvider";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { ShellNavDrawerReadingSyncSection } from "@/components/shell/ShellNavDrawerReadingSyncSection";
@@ -77,14 +78,6 @@ function getNativeBridge(): NativeBridgeHandle | null {
   if (typeof window === "undefined") return null;
   const w = window as unknown as { AskBibleBridge?: NativeBridgeHandle };
   return w.AskBibleBridge && typeof w.AskBibleBridge.call === "function" ? w.AskBibleBridge : null;
-}
-
-function shortPackCode(raw: string | null | undefined): string {
-  const clean = String(raw ?? "").trim();
-  if (!clean) return "";
-  const parts = clean.split("-");
-  const tail = parts[parts.length - 1] || clean;
-  return tail.slice(0, 7);
 }
 
 function formatLocalUpdateTime(iso: string | null | undefined): string {
@@ -564,14 +557,17 @@ export function ShellUserSheetContent({
       <div className="shell-user-sheet__version-card">
         <div className="shell-user-sheet__version-meta">
           <span className="shell-user-sheet__version-title">
-            {versionMeta.appVersion
-              ? `${tx("版本", "Version")} ${versionMeta.appVersion}${versionMeta.versionCode > 0 ? ` (${versionMeta.versionCode})` : ""}${shortPackCode(versionMeta.bundleId) ? ` · ${shortPackCode(versionMeta.bundleId)}` : ""}`
-              : shortPackCode(versionMeta.bundleId)
-                ? `${tx("网页版", "Web")} · ${shortPackCode(versionMeta.bundleId)}`
-                : // 本机开发服务没有热更清单，明说是开发版，免得以为版本号丢了
-                  typeof window !== "undefined" && /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)
-                  ? tx("网页版 · 本机开发", "Web · local dev")
-                  : tx("网页版", "Web")}
+            {/* 只显示第几次发布的编号 V1001，不再露内部包号（JOSHUA 2026-12-10） */}
+            {(() => {
+              const rel = getReleaseLabel();
+              const isLocalDev =
+                typeof window !== "undefined" && /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname);
+              const tail = rel || (isLocalDev ? tx("本机开发", "local dev") : "");
+              const head = versionMeta.appVersion
+                ? `${tx("版本", "Version")} ${versionMeta.appVersion}`
+                : tx("网页版", "Web");
+              return tail ? `${head} · ${tail}` : head;
+            })()}
           </span>
           {formatLocalUpdateTime(versionMeta.updatedAt) ? (
             <span className="shell-user-sheet__version-time">

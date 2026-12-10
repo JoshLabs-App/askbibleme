@@ -462,3 +462,7 @@
 - **决定了什么**：① 新壳只认 `v4/app-pack/pack-manifest.signed.json`（ECDSA P-256，内置 primary < backup < cold 三把公钥按代际作废、`builtAt` 防回滚且拒收未来时间，私钥在 `00/projects/01AskBible/pack-signing/`；出包自动签、上传前验签、没签不准传；回滚须用旧代码重新出包）；旧单文件 `ui.web-pack` 热更通道两端停用。② iOS 通用链接加 `applinks:*.askbible.me`（归属由各子域 AASA 决定）；**安卓不加通配**——安卓按根域验证，会抢走查到 / 听到 / 诗歌的链接，保持 askbible.me / www / xd。③ 远程推送预埋：iOS APNs、安卓 FCM（Firebase 项目 askbibleme，新建 me.askbible / me.askbible.native 两个应用，配置在 `00/projects/01AskBible/firebase/`）；桥接 `push.register` / `push.getToken` / `sys.notificationPermission` / `shell.capabilities`，事件 `push.token`；推送 data `route` 点开直达，`action: "pack.check"` 静默推送让壳立即拉新包。④ 网页 `platformBridge.call` 遇到老壳不支持的方法自动退回网页实现。
 - **为什么**：JOSHUA「都按推荐加，做完再反审，多 AI 审查」；目标是这版之后不再发安装包（反审见 `docs/verification/2026-12-09-shell-final-audit.md`）。
 - **日期**：2026-12-09
+
+## D-365 版本号改成「第几次发布」V1001（2026-12-10）
+- **决定了什么**：JOSHUA「不要 deb3dc8 这种号，而是 V1001 这种，第几次，就写编号」。`deploy-direct.sh` 每次发布读线上 `pack-manifest.json` 的 `releaseNo` +1（没有就从 1001 起），注入 `ASKBIBLE_RELEASE_NO` → 内核常量 `__ASKBIBLE_RELEASE_NO__`（`lib/pwa/release-no.ts`）、清单 `releaseNo`、`app-build.json`。设置里只显示「网页版 · V1001」/「版本 1.0.102 · V1001」+ 更新时间，不再露内部包号。
+- **为什么**：哈希号看不懂、不能比大小。内部 `bundleId`（日期-哈希）不改，原生防回滚仍靠它和 `builtAt`。两个线程同时发布可能撞号，可接受。

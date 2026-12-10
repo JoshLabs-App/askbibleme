@@ -221,6 +221,8 @@ export default defineConfig({
   define: {
     __ASKBIBLE_BUNDLE_ID__: JSON.stringify(shortVersion),
     __ASKBIBLE_BUILT_AT__: JSON.stringify(new Date().toISOString()),
+    // 第几次发布（V1001 起，deploy-direct.sh 读线上上一次 +1）；本机开发为空（JOSHUA 2026-12-10「不要 deb3dc8 这种号，而是 V1001」）
+    __ASKBIBLE_RELEASE_NO__: JSON.stringify((process.env.ASKBIBLE_RELEASE_NO || "").trim()),
     "process.env.NODE_ENV": JSON.stringify(process.env.NODE_ENV || "production"),
     "process.env.NEXT_PUBLIC_APP_BUILD_ID": JSON.stringify(process.env.NEXT_PUBLIC_APP_BUILD_ID || shortVersion),
   },

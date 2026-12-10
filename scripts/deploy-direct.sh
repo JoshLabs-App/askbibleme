@@ -70,6 +70,11 @@ fi
 echo "1/4 本机构建静态数据与唯一静态内核 $REF @ $SHA …"
 STAMP="$(date -u +%Y%m%d)-${SHA:0:7}"
 export ASKBIBLE_BUNDLE_ID="$STAMP"
+# 第几次发布：线上上一次的 releaseNo + 1，从 1001 起（界面显示 V1001；JOSHUA 2026-12-10）
+PREV_RELEASE_NO="$(curl -fsS --max-time 15 https://askbible.me/pack-manifest.json 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const n=Number(JSON.parse(s).releaseNo);process.stdout.write(String(Number.isFinite(n)&&n>0?n:0))}catch{process.stdout.write("0")}})' || echo 0)"
+if [ "${PREV_RELEASE_NO:-0}" -ge 1001 ] 2>/dev/null; then ASKBIBLE_RELEASE_NO=$((PREV_RELEASE_NO + 1)); else ASKBIBLE_RELEASE_NO=1001; fi
+export ASKBIBLE_RELEASE_NO
+echo "本次发布编号 V$ASKBIBLE_RELEASE_NO"
 # D-364：热更清单 builtAt 用本次提交时间（临时目录是 git archive 导出的，没有 .git，只能这里传进去）
 export ASKBIBLE_PACK_BUILT_AT="$(git -C "$ROOT" log -1 --format=%cI "$SHA")"
 [ -n "$ASKBIBLE_PACK_BUILT_AT" ] || { echo "取不到提交时间（$SHA），停止发布" >&2; exit 1; }

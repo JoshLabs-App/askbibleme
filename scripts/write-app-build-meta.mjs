@@ -19,10 +19,12 @@ const id = isDev
   ? "development"
   : (process.env.NEXT_PUBLIC_APP_BUILD_ID?.trim() || crypto.randomUUID());
 const builtAt = new Date().toISOString();
+// 第几次发布（V1001 起，deploy-direct.sh 注入）
+const releaseNo = Number(process.env.ASKBIBLE_RELEASE_NO) > 0 ? Number(process.env.ASKBIBLE_RELEASE_NO) : undefined;
 
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
-fs.writeFileSync(outPath, `${JSON.stringify({ id, builtAt })}\n`, "utf8");
+fs.writeFileSync(outPath, `${JSON.stringify({ id, builtAt, releaseNo })}\n`, "utf8");
 const genOutPath = path.join(root, "lib", "generated", "app-build-meta.json");
 fs.mkdirSync(path.dirname(genOutPath), { recursive: true });
-fs.writeFileSync(genOutPath, `${JSON.stringify({ id, builtAt })}\n`, "utf8");
+fs.writeFileSync(genOutPath, `${JSON.stringify({ id, builtAt, releaseNo })}\n`, "utf8");
 console.log(`[write-app-build-meta] wrote ${outPath} id=${id} builtAt=${builtAt}`);

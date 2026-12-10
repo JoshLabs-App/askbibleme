@@ -315,7 +315,11 @@ export const KandaoMapStage = memo(function KandaoMapStage({
     if (!win) return;
     const domain = target.embedUrl.startsWith("https://") ? new URL(target.embedUrl).origin : "https://kd.askbible.me";
     win.postMessage({ type: "askbible:bottom-offset", bottomOffset: embedBottomOffset }, domain);
-  }, [embedBottomOffset, frameState, target.embedUrl]);
+    // 冷开预建的 kd iframe 地址不带 topOffset、接管后也不重载，所以运行中把安全区顶部也推过去，免得顶栏撞刘海（kd D-372）
+    if (embedTopOffset > 0) {
+      win.postMessage({ type: "askbible:top-offset", topOffset: embedTopOffset }, domain);
+    }
+  }, [embedBottomOffset, embedTopOffset, frameState, target.embedUrl]);
 
   useEffect(() => {
     if (frameState !== "ready" || !onMapPath) return;
@@ -348,6 +352,7 @@ export const KandaoMapStage = memo(function KandaoMapStage({
       chapter: effectiveChapter,
       verse: shellActive ? (shellNow.verse ?? 1) : null,
       bottomOffset: embedBottomOffset,
+      ...(embedTopOffset > 0 ? { topOffset: embedTopOffset } : {}),
     };
     win.postMessage(playerMsg, domain);
     const syncRetryTimer = window.setTimeout(() => win.postMessage(playerMsg, domain), 600);
@@ -355,7 +360,7 @@ export const KandaoMapStage = memo(function KandaoMapStage({
       window.clearTimeout(retryTimer);
       window.clearTimeout(syncRetryTimer);
     };
-  }, [defaultTab, embedBottomOffset, frameState, onMapPath, navKandaoId, navChapter, shellActive, shellNow?.verse, target.book?.kandaoId, target.bookId, target.chapter, target.embedUrl]);
+  }, [defaultTab, embedBottomOffset, embedTopOffset, frameState, onMapPath, navKandaoId, navChapter, shellActive, shellNow?.verse, target.book?.kandaoId, target.bookId, target.chapter, target.embedUrl]);
 
   useEffect(() => {
     const onMessage = (ev: MessageEvent) => {

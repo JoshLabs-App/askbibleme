@@ -130,6 +130,18 @@
               var f = document.createElement("iframe");
               f.id = "ab-kd-early"; f.title = "看到 · 3D 圣经地图"; f.allow = "fullscreen; autoplay";
               f.src = "https://kd.askbible.me/?book=" + encodeURIComponent(kdBook) + "&ch=" + kdCh + "&embed=1&ref=askbible-panorama&lang=" + encodeURIComponent(lang) + "&hud=0&seamless=1&tab=read&bottomOffset=68";
+              // 顶部安全区一起带上，否则冷开时 kd 顶栏退回 12px 撞刘海（kd D-372）：先取原生壳注入值，再量 env(safe-area-inset-top)
+              try {
+                var topInset = Number((window.__ASKBIBLE_INIT__ || {}).topInset) || 0;
+                if (!(topInset > 0)) {
+                  var probe = document.createElement("div");
+                  probe.style.cssText = "position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none";
+                  document.documentElement.appendChild(probe);
+                  topInset = probe.getBoundingClientRect().height || 0;
+                  probe.remove();
+                }
+                if (topInset > 0) f.src += "&topOffset=" + Math.min(120, Math.round(topInset));
+              } catch (e) {}
               f.setAttribute("style", "position:fixed;inset:0;width:100%;height:100dvh;border:0;z-index:10;background:#1C1410");
               f.onload = function () { f.setAttribute("data-frame-loaded", "1"); };
               // 地图舞台挂上后「看到」会发 kandao:stage-tone：以它为就绪信号，外壳再开始下载 / 执行（D-304）

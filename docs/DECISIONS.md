@@ -463,6 +463,6 @@
 - **为什么**：JOSHUA「都按推荐加，做完再反审，多 AI 审查」；目标是这版之后不再发安装包（反审见 `docs/verification/2026-12-09-shell-final-audit.md`）。
 - **日期**：2026-12-09
 
-## D-365 版本号改成「第几次发布」V1001（2026-12-10）
+## D-366 版本号改成「第几次发布」V1001（2026-12-10）
 - **决定了什么**：JOSHUA「不要 deb3dc8 这种号，而是 V1001 这种，第几次，就写编号」。`deploy-direct.sh` 每次发布读线上 `pack-manifest.json` 的 `releaseNo` +1（没有就从 1001 起），注入 `ASKBIBLE_RELEASE_NO` → 内核常量 `__ASKBIBLE_RELEASE_NO__`（`lib/pwa/release-no.ts`）、清单 `releaseNo`、`app-build.json`。设置里只显示「网页版 · V1001」/「版本 1.0.102 · V1001」+ 更新时间，不再露内部包号。
 - **为什么**：哈希号看不懂、不能比大小。内部 `bundleId`（日期-哈希）不改，原生防回滚仍靠它和 `builtAt`。两个线程同时发布可能撞号，可接受。

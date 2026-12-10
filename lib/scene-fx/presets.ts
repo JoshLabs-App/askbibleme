@@ -142,8 +142,9 @@ export const SCENE_FX_PRESETS: Record<SceneFxPresetId, SceneFxPreset> = {
       glint: false,
       occasionalRings: false,
     },
+    // 雨丝与杯口热气加强：原值在深色画面上几乎看不见（JOSHUA 2026-12-10「没看到咖啡杯有烟气，外面有雨」）
     rainStreaks: {
-      alpha: 0.068,
+      alpha: 0.15,
       speed: 5.5,
       slant: 2.4,
       color: [0.68, 0.78, 0.9],
@@ -174,10 +175,10 @@ export const SCENE_FX_PRESETS: Record<SceneFxPresetId, SceneFxPreset> = {
       {
         x: 0.168,
         y: 0.806,
-        halfWidth: 0.015,
-        riseHeight: 0.13,
+        halfWidth: 0.02,
+        riseHeight: 0.17,
         phase: 4.1,
-        strength: 0.14,
+        strength: 0.34,
         color: [0.94, 0.91, 0.86],
       },
     ],

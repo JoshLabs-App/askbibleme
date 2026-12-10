@@ -2,27 +2,14 @@
 .read-bible-home-root {
   position: relative;
   color: var(--ab-c-ink-900);
-  /* 给底部浮动搜索框让位，目录最后几行不被挡住 */
-  padding-bottom: 3.75rem;
 }
 
-/* 搜索与继续阅读（方案 A：左圆搜索 + 右长继续胶囊，对齐底栏 25rem 宽与羊皮实底质感） */
+/* 搜索与继续阅读：页头下方、标签条上方，随页面滚动（JOSHUA 2026-12-09 从底部浮动挪回上面） */
 .read-home-search-float {
-  position: fixed;
-  left: 50%;
-  bottom: calc(max(0.5rem, env(safe-area-inset-bottom, 0px)) + 58px + 0.5rem);
-  z-index: 29;
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  width: min(25rem, calc(100vw - 2rem));
-  transform: translateX(-50%);
-}
-
-/* App 里原生播放坞 + 底栏高度会变（有音频时多出播放坞）：按 App 实测推来的令牌避让，
-   否则搜索条被压在原生播放坞后面露出一角（JOSHUA 2026-12-05 截图） */
-html[data-native-shell="1"] .read-home-search-float {
-  bottom: calc(var(--ab-native-chrome-clear) + 0.5rem);
+  margin-bottom: 0.75rem;
 }
 
 .read-home-search-half {

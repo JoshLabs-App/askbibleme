@@ -91,16 +91,13 @@ export function BibleStoryPanoramaSection() {
   const { locale } = useLocale();
   const router = useRouter();
   const [lastPos, setLastPos] = useState<ReadLastPosition | null>(null);
-  const [activeAct, setActiveAct] = useState<number>(0);
+  // 六幕默认全部收起，点了才展开（JOSHUA 2026-12-09）
+  const [activeAct, setActiveAct] = useState<number>(-1);
   const [expandedCardKey, setExpandedCardKey] = useState<string | null>(null);
 
   useEffect(() => {
     const pos = readLastReadPosition();
     setLastPos(pos);
-    if (pos) {
-      const loc = findPanoramaLocation(pos.bookId, pos.chapter);
-      if (loc) setActiveAct(loc.actIndex);
-    }
   }, []);
 
   const openMapFor = (bookId: string, chapter: number) => {

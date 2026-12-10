@@ -17,3 +17,7 @@
 - 2026-12-02 邮件「确认登录」点开白屏已修：`workers/askbible-sync/src/email-link-confirm-page.js` 的 HTML 在模板字符串里，**内嵌脚本里的反斜杠要写成 `\\`**，否则正则 `\/` 变 `//` 注释整段脚本报错；回归测试在 `lib/member-reading-sync/email-link-login.test.ts`（用 `new Function` 解析脚本）。6 位码已删（D-295）：新客户端 `otp/send` 带 `link:true` 就不发码；不带的（旧版 App、兄弟 App、审核演示账号）照旧发码，别删服务端的验证码分支。原生端改动要等下一版发布才生效。
 - 2026-12-02 D-275：暗色模式看不清——组件手写深色字 / 浅色底没配暗色版，按逐页对比度扫描修完（全局 amber 兜底、书卷目录分区色、读经首页 inline 色走令牌、读经规划页、引导页）；金底「下一步」按钮字改深色，O-45 已关闭。抽屉 / 弹层及其二级面板都点开扫过并补修（章末导航、跳章书号、读经规划第二页、全景幕次卡）；全景橙底白字见 O-46。**新组件写 `text-amber-7xx/8xx` 或 inline 颜色时要自带暗色版。**
 - 2026-12-02 D-276（关 O-44）：发版不再白屏——`tools/carry-previous-edge-assets.mjs` 发布时按线上 `/pack-manifest.json` 把上一版 `assets/` 带进新产物（sha256 校验，失败只告警）；`kernel/index.html` 内联脚本在网页上遇 `/assets/` 加载失败或 `vite:preloadError` 时 1.5 秒后自动刷新，60 秒内最多 2 次，原生壳不启用。
+
+## 2026-12-10 从 HANDOFF 挪出
+- **2026-12-08 查重旧账还掉大半（D-331）**：基线 114 对 / 2555 行 → 71 对 / 1007 行，`scripts/dupes-baseline.json` 已收紧。新共用件清单见 D-331；**新代码先搜这些共用件再写**。安卓 Kotlin 改动（播放键 / SHA-256 / 底部卡片）已编译通过，随下一版 APK 生效。剩下的重复（import 清单、地图、Worker、Swift）留在基线，碰到那个文件时顺手合并。
+- **2026-12-08 宽屏读经（iPad / 电脑通用，D-327/D-329）**：≥1024 用宽屏读经器（原生壳也启用；iPad 四向转屏 `OrientationGate`）。右侧伴读独立栏默认打开（关闭记 `askbible.read.wide.companionPinned`），左边线 `ReadWideSidebarResizer` 拖宽（记 `companionWidth`，双击复原），模块为切换标签（`useCompanionSidebarTab`，记 `companionTab`），内容全展开，查到讲义 / 听到讲道栏内就地打开（`CompanionSheetPanel`）。宽屏关掉左右滑切页（`AppShellScrollArea` ≤1023 才生效）。手机端均不变。

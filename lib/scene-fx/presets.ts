@@ -8,6 +8,7 @@ import type { SceneFxPreset, SceneFxPresetId } from "./types";
  */
 export const SCENE_FX_PRESETS: Record<SceneFxPresetId, SceneFxPreset> = {
   "snow-lake": {
+    // 流云 / 雾气统一加速加浓，看得出在动（JOSHUA 2026-12-10「这些都没有动」）
     id: "snow-lake",
     targetFps: 24,
     sky: {
@@ -25,10 +26,10 @@ export const SCENE_FX_PRESETS: Record<SceneFxPresetId, SceneFxPreset> = {
         [0.88, 0.5],
         [1.0, 0.48],
       ],
-      flowSpeed: 0.082,
-      flowDrift: 0.042,
-      cloudAlpha: 0.42,
-      cloudVelocity: [-0.072, -0.088],
+      flowSpeed: 0.1312,
+      flowDrift: 0.0672,
+      cloudAlpha: 0.4,
+      cloudVelocity: [-0.1152, -0.1408],
       litColor: [1.0, 0.99, 0.975],
       shadowColor: [0.66, 0.79, 0.92],
       maxY: 0.58,
@@ -185,6 +186,7 @@ export const SCENE_FX_PRESETS: Record<SceneFxPresetId, SceneFxPreset> = {
   },
 
   "rain-window": {
+    // 流云 / 雾气统一加速加浓，看得出在动（JOSHUA 2026-12-10「这些都没有动」）
     id: "rain-window",
     targetFps: 24,
     glassMask: {
@@ -205,11 +207,11 @@ export const SCENE_FX_PRESETS: Record<SceneFxPresetId, SceneFxPreset> = {
         xMax: 1.0,
         yMin: 0.14,
         yMax: 0.76,
-        speedX: -0.048,
-        speedY: 0.01,
+        speedX: -0.0816,
+        speedY: 0.015,
         scaleX: 1.8,
         scaleY: 2.8,
-        alpha: 0.15,
+        alpha: 0.225,
         color: [0.76, 0.82, 0.85],
       },
     ],
@@ -314,6 +316,7 @@ export const SCENE_FX_PRESETS: Record<SceneFxPresetId, SceneFxPreset> = {
   },
 
   "layered-peaks": {
+    // 流云 / 雾气统一加速加浓，看得出在动（JOSHUA 2026-12-10「这些都没有动」）
     id: "layered-peaks",
     targetFps: 24,
     sky: {
@@ -327,10 +330,10 @@ export const SCENE_FX_PRESETS: Record<SceneFxPresetId, SceneFxPreset> = {
         [0.86, 0.53],
         [1, 0.56],
       ],
-      flowSpeed: 0.068,
-      flowDrift: 0.032,
-      cloudAlpha: 0.28,
-      cloudVelocity: [-0.052, -0.018],
+      flowSpeed: 0.1088,
+      flowDrift: 0.0512,
+      cloudAlpha: 0.4,
+      cloudVelocity: [-0.0832, -0.0288],
       litColor: [1.0, 0.88, 0.74],
       shadowColor: [0.68, 0.62, 0.78],
       maxY: 0.44,
@@ -342,12 +345,12 @@ export const SCENE_FX_PRESETS: Record<SceneFxPresetId, SceneFxPreset> = {
         xMax: 0.86,
         yMin: 0.58,
         yMax: 0.92,
-        speedX: -0.044,
-        speedY: 0.004,
+        speedX: -0.0748,
+        speedY: 0.006,
         scaleX: 1.5,
         scaleY: 3.2,
-        alpha: 0.2,
-        flowDrift: 0.014,
+        alpha: 0.3,
+        flowDrift: 0.0224,
         color: [0.88, 0.78, 0.76],
       },
     ],
@@ -366,6 +369,7 @@ export const SCENE_FX_PRESETS: Record<SceneFxPresetId, SceneFxPreset> = {
   },
 
   "morning-light": {
+    // 流云 / 雾气统一加速加浓，看得出在动（JOSHUA 2026-12-10「这些都没有动」）
     id: "morning-light",
     targetFps: 24,
     sky: {
@@ -380,10 +384,10 @@ export const SCENE_FX_PRESETS: Record<SceneFxPresetId, SceneFxPreset> = {
         [0.9, 0.49],
         [1, 0.55],
       ],
-      flowSpeed: 0.04,
-      flowDrift: 0.02,
-      cloudAlpha: 0.18,
-      cloudVelocity: [-0.028, -0.012],
+      flowSpeed: 0.064,
+      flowDrift: 0.032,
+      cloudAlpha: 0.261,
+      cloudVelocity: [-0.0448, -0.0192],
       litColor: [1.0, 0.97, 0.9],
       shadowColor: [0.78, 0.84, 0.92],
       maxY: 0.46,
@@ -395,11 +399,11 @@ export const SCENE_FX_PRESETS: Record<SceneFxPresetId, SceneFxPreset> = {
         xMax: 0.58,
         yMin: 0.64,
         yMax: 0.95,
-        speedX: -0.022,
-        speedY: -0.003,
+        speedX: -0.0374,
+        speedY: -0.0045,
         scaleX: 1.6,
         scaleY: 2.6,
-        alpha: 0.16,
+        alpha: 0.24,
         color: [0.96, 0.94, 0.9],
       },
     ],
@@ -439,6 +443,7 @@ export const SCENE_FX_PRESETS: Record<SceneFxPresetId, SceneFxPreset> = {
   },
 
   "misty-forest": {
+    // 流云 / 雾气统一加速加浓，看得出在动（JOSHUA 2026-12-10「这些都没有动」）
     id: "misty-forest",
     targetFps: 24,
     mist: [
@@ -447,11 +452,11 @@ export const SCENE_FX_PRESETS: Record<SceneFxPresetId, SceneFxPreset> = {
         xMax: 1.0,
         yMin: 0.36,
         yMax: 1.0,
-        speedX: -0.042,
-        speedY: 0.008,
+        speedX: -0.0714,
+        speedY: 0.012,
         scaleX: 3.2,
         scaleY: 1.7,
-        alpha: 0.28,
+        alpha: 0.38,
         warp: 0.22,
         contrast: [0.46, 0.84],
         blend: "screen",
@@ -464,11 +469,11 @@ export const SCENE_FX_PRESETS: Record<SceneFxPresetId, SceneFxPreset> = {
         xMax: 1.0,
         yMin: 0.0,
         yMax: 0.72,
-        speedX: -0.028,
-        speedY: 0.005,
+        speedX: -0.0476,
+        speedY: 0.0075,
         scaleX: 3.8,
         scaleY: 2.1,
-        alpha: 0.18,
+        alpha: 0.27,
         warp: 0.2,
         contrast: [0.5, 0.86],
         blend: "screen",
@@ -514,6 +519,7 @@ export const SCENE_FX_PRESETS: Record<SceneFxPresetId, SceneFxPreset> = {
   },
 
   "dusk-lake": {
+    // 流云 / 雾气统一加速加浓，看得出在动（JOSHUA 2026-12-10「这些都没有动」）
     id: "dusk-lake",
     targetFps: 24,
     sky: {
@@ -530,10 +536,10 @@ export const SCENE_FX_PRESETS: Record<SceneFxPresetId, SceneFxPreset> = {
         [0.79, 0.5],
         [1, 0.52],
       ],
-      flowSpeed: 0.044,
-      flowDrift: 0.022,
-      cloudAlpha: 0.16,
-      cloudVelocity: [-0.03, -0.022],
+      flowSpeed: 0.0704,
+      flowDrift: 0.0352,
+      cloudAlpha: 0.232,
+      cloudVelocity: [-0.048, -0.0352],
       litColor: [0.99, 0.84, 0.88],
       shadowColor: [0.56, 0.6, 0.78],
       maxY: 0.52,

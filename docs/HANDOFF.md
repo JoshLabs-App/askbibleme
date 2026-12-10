@@ -8,6 +8,7 @@
 ## 当前状态 / 下一步（2026-12-09）
 
 - **2026-12-09 最后一版壳（D-364）**：iOS 1.1.18 (161) / 安卓 1.0.103 (302) 起只认签名热更清单（`pack-manifest.signed.json`，私钥在 `00/projects/01AskBible/pack-signing/`，出包自动签；**回滚须用旧代码重新出包**，旧包原样上传会被防回滚拦下）；iOS `*.askbible.me` 通用链接；远程推送预埋（桥接 `push.register` / `push.getToken`，服务端发送还没做）。复审全文 `docs/verification/2026-12-09-shell-final-audit.md`；O-72 待定备用私钥是否离线。
+- **2026-12-10 D-363 圣经页 / 今日 / 探索统一**：目录十段分类色（`--ab-c-canon-*`，单一来源 `lib/read/canon-section-theme.ts`），分类块同今日卡片（白底细边圆角 16、顶部满栏色条）；「圣经目录 / 救赎全景」大标题切换；三页内容左右 16 与底部两栏同宽、标题上 83；救赎全景精简、六幕默认收起。连续调界面时只推送不发布，JOSHUA 说「调好了」再一次发。
 - **2026-12-09 D-360 首页对齐 iOS**：网页内核首页改「音乐（当前专辑）· 朗读 · 境况」三触点，删首页「下一首 / 选音乐」条，面板标题「境况」。D-357 起新壳首页都走网页，以后首页只改网页这一处。
 - **2026-12-09 底栏同心圆角**：外框与选中块两段弧不同心（左右 13px、上下 4px）。三端改为四周一样 4：网页 `app/globals.css` 四周 5（`padding-inline: 4px`+1px 边，选中块高 50），iOS `ShellTabBar.swift` / 安卓 `ShellTabBar.kt` 左右 4。网页已上线；原生随下一版。本机预览：Orca 右侧开 `localhost:4173/phone-frame.html`（12-09 按纯轻壳重写：只画机身 + 灵动岛 + 状态栏，载入前注入一次 `__ASKBIBLE_INIT__.pureWebShell`，底栏 / 首页由网页自己画；旧版每 600ms 重设导致顶部闪）；原生部分用 iOS 模拟器镜像（axe，Xcode 已精简无 Simulator.app）。
 - **2026-12-09 D-356 全信仰平台六域三层目录架构全面上线（[PLATFORM-DIRECTORY-SPEC.md](./PLATFORM-DIRECTORY-SPEC.md)）**：
@@ -15,7 +16,6 @@
   - 五款应用子域全面收敛至「`/` 说明页 + `/web` 网页版 App + `/download` + `/privacy`」契约，均保留原生 `PackStore` / 内嵌参数 / 历史短链直出：寻到 `xd.askbible.me`（`6579b052` / `2ee7d23e`）、查到 `cd.askbible.me`（`179531e7`）、听到 `td.askbible.me`（`9bc8d23`）、看到 `kd.askbible.me`（`799faaa`）、诗歌 `sg.askbible.me` + `tovcore.com`（`e48949bd4`）；同步 `sibling-apps.json` 至双端内置包与 R2，并通过 Playwright 单实例六域双视口（390px/1280px 零溢出、零报错）验收。
 - **2026-12-09 D-355「终极不死壳」双轨物理隔离（冻结 v3 / 新壳 v4）与全壳固定门禁**：永久冻结 `v3/app-pack/`（保护已上架旧 iPhone 不再因日常发版白屏）；双端新壳迁至 `v4/app-pack/` 并新增 `shellProtocolVersion: 1` 协议代际锁；同步修复安卓 `AppPackStore.kt` / `MainActivity.kt` 运行中删旧分包隐患并补齐 `previousBundleId` 兜底、看门狗 `verified` 自动回滚与 `pack.setChannel`；升级 `check-reading-webkit.mjs`（`npm run check:shell`）覆盖地图 iframe、15 个壳内路由、原生只读数据 CORS 及 `v4/v3` 隔离校验。
 - **2026-12-09 D-354 苹果端阅读防回归五层刚性约束**：`release-gate.mjs` 新增 WebKit 原生壳 3 视口（iPhone/iPad）黄金阅读+防遮挡门禁；iOS `AppPackStore` / `AppPackWebView` 新增 `pack.bootHealthy` 6s 看门狗自动回滚与坏包隔离；补齐 `AppPackStoreTests`（`npm run test:ios:pack`）、模拟器烟雾（`npm run verify:ios:smoke`）及 R2 `preview`/`stable` 两阶段灰度通道（`npm run ship:pack:preview` / `ship:pack:promote`）。
-- **2026-12-08 iPad 首页「境况」面板改手机尺寸浮动卡（D-353）**：`HomeView.swift` 已改、编译通过，未在 iPad 实机点验（本机无 iPad 模拟器），随下一版 iOS 发布。
 - **2026-12-08 查重旧账还掉大半（D-331）**：基线 114 对 / 2555 行 → 71 对 / 1007 行，`scripts/dupes-baseline.json` 已收紧。新共用件清单见 D-331；**新代码先搜这些共用件再写**。安卓 Kotlin 改动（播放键 / SHA-256 / 底部卡片）已编译通过，随下一版 APK 生效。剩下的重复（import 清单、地图、Worker、Swift）留在基线，碰到那个文件时顺手合并。
 - **2026-12-08 宽屏读经（iPad / 电脑通用，D-327/D-329）**：≥1024 用宽屏读经器（原生壳也启用；iPad 四向转屏 `OrientationGate`）。右侧伴读独立栏默认打开（关闭记 `askbible.read.wide.companionPinned`），左边线 `ReadWideSidebarResizer` 拖宽（记 `companionWidth`，双击复原），模块为切换标签（`useCompanionSidebarTab`，记 `companionTab`），内容全展开，查到讲义 / 听到讲道栏内就地打开（`CompanionSheetPanel`）。宽屏关掉左右滑切页（`AppShellScrollArea` ≤1023 才生效）。手机端均不变。
 

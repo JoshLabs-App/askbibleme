@@ -420,12 +420,12 @@ vec3 sampleImg(vec2 imgUv) {
         m.warp && m.warp > 0.001
           ? `
       vec2 mWarp = vec2(
-        fastFbm(mUv * 0.92 + vec2(t * 0.024 + ${f(idx * 0.17)}, -t * 0.018)),
-        fastFbm(mUv * 0.92 + vec2(0.47 - t * 0.019, 0.29 + t * 0.022 + ${f(idx * 0.23)}))
+        fastFbm(mUv * 0.92 + vec2(t * 0.008 + ${f(idx * 0.17)}, -t * 0.006)),
+        fastFbm(mUv * 0.92 + vec2(0.47 - t * 0.007, 0.29 + t * 0.008 + ${f(idx * 0.23)}))
       );
       float mVal1 = fastFbm(mUv + (mWarp - 0.5) * ${f(m.warp)});
-      float mVal2 = fastFbm(mUv * 1.65 - (mWarp - 0.5) * ${f(m.warp * 0.7)} + vec2(${f(idx * 0.19)}, -t * 0.015));
-      float mVal = mVal1 * 0.65 + mVal2 * 0.35;`
+      float mVal2 = fastFbm(mUv * 1.35 - (mWarp - 0.5) * ${f(m.warp * 0.6)} + vec2(${f(idx * 0.19)}, -t * 0.006));
+      float mVal = mVal1 * 0.82 + mVal2 * 0.18;`
           : `
       float mVal = fastFbm(mUv);`;
       const shadowBlock =

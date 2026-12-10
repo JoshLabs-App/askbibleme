@@ -141,7 +141,14 @@ export function BibleCatalogReadOutline({
   const { t, locale } = useLocale();
   const groups = groupSectionsByTestament(sections);
   const effectivePaginate = homeMode ? false : paginateByTestament;
-  const [summaryToggleOn, setSummaryToggleOn] = useState(false);
+  // 卷简介默认打开（JOSHUA 2026-12-09「这个还是默认打开」），点了关掉就记住
+  const [summaryToggleOn, setSummaryToggleOn] = useState(() => {
+    try {
+      return typeof window === "undefined" || window.localStorage.getItem("ab-catalog-summary") !== "0";
+    } catch {
+      return true;
+    }
+  });
   const effectiveShowBookSummary = homeMode ? summaryToggleOn : showBookSummary;
   const useHomeBookRows = homeMode || showBookSummary;
   const [activeTestament, setActiveTestament] = useState<"old" | "new">("new");
@@ -423,7 +430,14 @@ export function BibleCatalogReadOutline({
             aria-pressed={summaryToggleOn}
             aria-label={t("pages.read.catalogBookSummaryToggleA11y")}
             title={t("pages.read.catalogBookSummaryToggle")}
-            onClick={() => setSummaryToggleOn((on) => !on)}
+            onClick={() =>
+              setSummaryToggleOn((on) => {
+                try {
+                  window.localStorage.setItem("ab-catalog-summary", on ? "0" : "1");
+                } catch {}
+                return !on;
+              })
+            }
           >
             <ShellMaterialCommunityIcon
               name="notes"

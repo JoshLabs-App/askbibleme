@@ -227,7 +227,7 @@ function buildManifest(filesMap, customBundleId) {
     shellProtocolVersion: 1,
     bundleId: customBundleId || `${utcDate}-${contentHash.slice(0, 7)}`,
     builtAt,
-    // 第几次发布（显示给人看的版本号，如 1001 → V1001）；防回滚仍只比 bundleId / builtAt
+    // 第几次发布（显示给人看的版本号，如 1108 → V1108）；防回滚仍只比 bundleId / builtAt
     ...(Number(process.env.ASKBIBLE_RELEASE_NO) > 0 ? { releaseNo: Number(process.env.ASKBIBLE_RELEASE_NO) } : {}),
     entry: ENTRY_FILE,
     files,

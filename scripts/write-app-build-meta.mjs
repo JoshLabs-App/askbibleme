@@ -19,7 +19,7 @@ const id = isDev
   ? "development"
   : (process.env.NEXT_PUBLIC_APP_BUILD_ID?.trim() || crypto.randomUUID());
 const builtAt = new Date().toISOString();
-// 第几次发布（V1001 起，deploy-direct.sh 注入）
+// 第几次发布（V1108 起，deploy-direct.sh 注入）
 const releaseNo = Number(process.env.ASKBIBLE_RELEASE_NO) > 0 ? Number(process.env.ASKBIBLE_RELEASE_NO) : undefined;
 
 fs.mkdirSync(path.dirname(outPath), { recursive: true });

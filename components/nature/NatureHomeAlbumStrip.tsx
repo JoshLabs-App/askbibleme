@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { MusicAlbumGlyph } from "@/components/music/MusicAlbumGlyph";
@@ -27,6 +28,7 @@ type Props = {
 /** 短按播放，长按选择专辑；选专辑保持原来的播放/暂停意图。 */
 export function NatureHomeAlbumStrip({ goldenVersePlaying, goldenVersePreparing, onToggleGoldenVerse, onResumeVerseTransport, optionsOnly = false, onOptionsOpenChange, onOpenAmbience, ambienceActive = false }: Props) {
   const { locale } = useLocale();
+  const router = useRouter();
   const playback = useMusicShellPlayback();
   const playing = isShellMusicOnWeb(playback);
   const currentAlbum = resolveCurrentMusicAlbumWeb(playback);
@@ -74,8 +76,9 @@ export function NatureHomeAlbumStrip({ goldenVersePlaying, goldenVersePreparing,
             <MusicAlbumGlyph album={selected} size={22} active={playing} preferMusicNoteForCalm color="currentColor" />
           </span>
         </button>
-        <button type="button" className="nature-home-control-label nature-home-control-label--picker" aria-haspopup="true" aria-expanded={open}
-          aria-label={text("选择专辑", "Choose album")} onClick={() => setOpen(v => !v)}>
+        {/* 点专辑名进音乐页（JOSHUA 2026-12-10「点这里，要进入音乐界面里」）；长按上面的图标仍可就地换专辑 */}
+        <button type="button" className="nature-home-control-label nature-home-control-label--picker"
+          aria-label={text("打开音乐", "Open music")} onClick={() => router.push("/music")}>
           {albumLabel}<svg viewBox="0 0 10 6" width="8" height="5" aria-hidden><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
       </div>

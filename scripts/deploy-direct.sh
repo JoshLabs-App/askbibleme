@@ -70,6 +70,8 @@ fi
 echo "1/4 本机构建静态数据与唯一静态内核 $REF @ $SHA …"
 STAMP="$(date -u +%Y%m%d)-${SHA:0:7}"
 export ASKBIBLE_BUNDLE_ID="$STAMP"
+# D-364：热更清单 builtAt 用本次提交时间（临时目录是 git archive 导出的，没有 .git，只能这里传进去）
+export ASKBIBLE_PACK_BUILT_AT="$(git log -1 --format=%cI "$SHA")"
 # 若本地已生成过未变动的经文静态分片，APFS 0ms 瞬时克隆复用，免去每次重拆 69MB 经文与 22MB SQLite
 if [ -d "$ROOT/public/scripture" ] && [ -d "$ROOT/public/scripture/_search" ] && [ -d "$ROOT/public/xrefs" ] && [ -d "$ROOT/public/read/info-edition" ] && [ "$(uname -s)" = Darwin ]; then
   mkdir -p public/read public/data

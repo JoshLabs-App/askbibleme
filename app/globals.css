@@ -295,7 +295,7 @@ html.dark .home-bottom-nav--docked {
   background: linear-gradient(
     to bottom,
     transparent 0%,
-    color-mix(in srgb, var(--read-parchment-bg-canvas, var(--ab-bg)) 92%, transparent) 38%,
+    var(--read-parchment-bg-canvas, var(--ab-bg)) 20%,
     var(--read-parchment-bg-canvas, var(--ab-bg)) 100%
   );
 }
@@ -304,7 +304,7 @@ html.dark .home-bottom-nav--read-fade {
   background: linear-gradient(
     to bottom,
     transparent 0%,
-    color-mix(in srgb, var(--ab-c-ink-900) 92%, transparent) 38%,
+    var(--ab-c-ink-900) 20%,
     var(--ab-c-ink-900) 100%
   );
 }

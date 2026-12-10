@@ -353,6 +353,10 @@ html[data-nature-home-chrome-hidden] .nature-home-bottom-band,
 html[data-nature-home-chrome-hidden] .nature-home-tools-toggle {
   opacity: 0.55;
 }
+/* 面板打开时不压淡 */
+html[data-nature-home-chrome-hidden] .nature-home-bottom-band:has(.nature-home-adjustment, .nature-home-album-popup) {
+  opacity: 1;
+}
 
 html[data-nature-home-chrome-hidden] .home-bottom-nav__bar {
   opacity: 0;

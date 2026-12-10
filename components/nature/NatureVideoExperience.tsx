@@ -424,6 +424,11 @@ export function NatureVideoExperience({ initial, settingsRevision, shellRoot = "
     return () => document.documentElement.removeAttribute("data-nature-landscape-immersive");
   }, [landscapeImmersive]);
 
+  // 境况面板 / 选专辑弹层打开时界面一律显示，不压淡（JOSHUA 2026-12-09「怎么是半透明的」）
+  useEffect(() => {
+    if (sceneToolsOpen || albumOptionsOpen) setHomeChromeHidden(false);
+  }, [sceneToolsOpen, albumOptionsOpen]);
+
   useEffect(() => {
     if (homeChromeHidden) {
       document.documentElement.setAttribute("data-nature-home-chrome-hidden", "");

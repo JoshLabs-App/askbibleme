@@ -82,12 +82,44 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
 
   return (
     <div className="read-bible-home-root relative mx-auto flex w-full max-w-[460px] shrink-0 flex-col">
-      {/* 顶栏：圣经 + 译本排版胶囊 + 书签/笔记 */}
-      <header className="mb-3 flex items-center justify-between gap-2">
-        <h1 className="ab-page-title">
-          {t("pages.read.title")}
-        </h1>
-        <div className="flex items-center gap-2">
+      {/* 顶栏一行：目录/全景切换 + 译本胶囊 + 书签（JOSHUA 2026-12-09「上面的部分太多了，能够压缩」：去掉大标题，三行并两行） */}
+      <header className="mb-2 flex items-center justify-between gap-2">
+        <h1 className="sr-only">{t("pages.read.title")}</h1>
+        <div
+          role="tablist"
+          aria-label={pickCopy("切换圣经目录与救赎全景", "Switch Bible Catalog and Redemption Story", locale)}
+          className="grid min-w-0 flex-1 grid-cols-2 gap-1 rounded-full border border-[var(--ab-c-tan-200)] bg-ab-paper-50/75 p-[3px] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.75]"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "catalog"}
+            onClick={() => selectTab("catalog")}
+            className={[
+              "flex h-[32px] items-center justify-center rounded-full border-0 text-[13.5px] font-semibold transition",
+              activeTab === "catalog"
+                ? "bg-[var(--ab-c-amber-800)] text-[var(--ab-c-paper-50)] shadow-sm"
+                : "bg-transparent text-[var(--ab-c-umber-500)] hover:text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-sand-500)] dark:hover:text-[var(--ab-c-cream-100)]",
+            ].join(" ")}
+          >
+            {pickCopy("圣经目录", "Catalog", locale)}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "panorama"}
+            onClick={() => selectTab("panorama")}
+            className={[
+              "flex h-[32px] items-center justify-center rounded-full border-0 text-[13.5px] font-semibold transition",
+              activeTab === "panorama"
+                ? "bg-[var(--ab-c-amber-800)] text-[var(--ab-c-paper-50)] shadow-sm"
+                : "bg-transparent text-[var(--ab-c-umber-500)] hover:text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-sand-500)] dark:hover:text-[var(--ab-c-cream-100)]",
+            ].join(" ")}
+          >
+            {pickCopy("救赎全景", "Story", locale)}
+          </button>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
           <ReadBibleTypographySettingsControl triggerVariant="translationPill" />
           {isWideScreen ? (
             <button
@@ -119,8 +151,8 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
               onClick={() => openPanel("search")}
               aria-label={pickCopy("搜索经文，或输入如 约 3:16 直达", "Search verses or jump e.g. John 3:16", locale)}
               className={[
-                "flex h-[46px] items-center justify-center rounded-full border border-[rgb(var(--ab-c-umber-500-rgb)/0.24)] bg-[var(--ab-c-cream-200)] text-[var(--ab-c-bark-800)] shadow-sm transition hover:opacity-95 active:scale-[0.97]",
-                lastRead ? "w-[46px]" : "w-full gap-2.5 px-4 text-left text-[13.5px] font-medium",
+                "flex h-[40px] items-center justify-center rounded-full border border-[rgb(var(--ab-c-umber-500-rgb)/0.24)] bg-[var(--ab-c-cream-200)] text-[var(--ab-c-bark-800)] shadow-sm transition hover:opacity-95 active:scale-[0.97]",
+                lastRead ? "w-[40px]" : "w-full gap-2.5 px-4 text-left text-[13.5px] font-medium",
               ].join(" ")}
             >
               <ShellMaterialIcon name="search" size={20} color="currentColor" />
@@ -133,8 +165,8 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
               href="/read/search"
               aria-label={pickCopy("搜索经文，或输入如 约 3:16 直达", "Search verses or jump e.g. John 3:16", locale)}
               className={[
-                "flex h-[46px] items-center justify-center rounded-full border border-[rgb(var(--ab-c-umber-500-rgb)/0.24)] bg-[var(--ab-c-cream-200)] text-[var(--ab-c-bark-800)] no-underline shadow-sm transition hover:opacity-95 active:scale-[0.97]",
-                lastRead ? "w-[46px]" : "w-full gap-2.5 px-4 text-left text-[13.5px] font-medium",
+                "flex h-[40px] items-center justify-center rounded-full border border-[rgb(var(--ab-c-umber-500-rgb)/0.24)] bg-[var(--ab-c-cream-200)] text-[var(--ab-c-bark-800)] no-underline shadow-sm transition hover:opacity-95 active:scale-[0.97]",
+                lastRead ? "w-[40px]" : "w-full gap-2.5 px-4 text-left text-[13.5px] font-medium",
               ].join(" ")}
             >
               <ShellMaterialIcon name="search" size={20} color="currentColor" />
@@ -147,7 +179,7 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
         {lastRead ? (
           <Link
             href={`/read/${encodeURIComponent(lastRead.bookId)}/${lastRead.chapter}`}
-            className="read-home-continue-half flex h-[46px] min-w-0 flex-1 items-center justify-between gap-2 rounded-full border border-[rgb(var(--ab-c-umber-500-rgb)/0.24)] bg-[var(--ab-c-cream-200)] px-4 no-underline shadow-sm transition hover:opacity-95 active:scale-[0.98]"
+            className="read-home-continue-half flex h-[40px] min-w-0 flex-1 items-center justify-between gap-2 rounded-full border border-[rgb(var(--ab-c-umber-500-rgb)/0.24)] bg-[var(--ab-c-cream-200)] px-4 no-underline shadow-sm transition hover:opacity-95 active:scale-[0.98]"
           >
             <div className="flex min-w-0 items-center gap-2">
               <span className="inline-block h-[7px] w-[7px] shrink-0 rounded-full bg-[var(--ab-c-amber-800)]" aria-hidden />
@@ -167,41 +199,6 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
         ) : null}
       </div>
 
-      {/* 2 标签切换条：目录 / 全景 */}
-      <div
-        role="tablist"
-        aria-label={pickCopy("切换圣经目录与救赎全景", "Switch Bible Catalog and Redemption Story", locale)}
-        className="mb-3.5 grid grid-cols-2 gap-1 rounded-xl border border-[var(--ab-c-tan-200)] bg-ab-paper-50/75 p-1 dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.75]"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "catalog"}
-          onClick={() => selectTab("catalog")}
-          className={[
-            "flex h-9 items-center justify-center rounded-lg border-0 text-[13.5px] font-semibold transition",
-            activeTab === "catalog"
-              ? "bg-[var(--ab-c-amber-800)] text-[var(--ab-c-paper-50)] shadow-sm"
-              : "bg-transparent text-[var(--ab-c-umber-500)] hover:text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-sand-500)] dark:hover:text-[var(--ab-c-cream-100)]",
-          ].join(" ")}
-        >
-          {pickCopy("圣经目录", "Catalog", locale)}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "panorama"}
-          onClick={() => selectTab("panorama")}
-          className={[
-            "flex h-9 items-center justify-center rounded-lg border-0 text-[13.5px] font-semibold transition",
-            activeTab === "panorama"
-              ? "bg-[var(--ab-c-amber-800)] text-[var(--ab-c-paper-50)] shadow-sm"
-              : "bg-transparent text-[var(--ab-c-umber-500)] hover:text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-sand-500)] dark:hover:text-[var(--ab-c-cream-100)]",
-          ].join(" ")}
-        >
-          {pickCopy("救赎全景", "Story", locale)}
-        </button>
-      </div>
 
 
       {activeTab === "panorama" ? (

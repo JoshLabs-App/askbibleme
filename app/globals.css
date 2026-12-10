@@ -429,6 +429,23 @@ html[data-shell-bottom-tone="cosmic"] .home-bottom-nav__bar--parchment {
   border: 1px solid rgb(var(--ab-c-gold-rgb) / 0.22);
 }
 
+/* 地图页底栏变深色时，播放坞跟着变成同一种深底（JOSHUA 2026-12-10「播放栏是不是要跟着变」）：
+   在坞上把语义色令牌换成暗色版，坞里按钮、进度条、文字自动跟着变 */
+html[data-shell-bottom-tone="cosmic"] .read-scripture-dock {
+  --ab-ink: var(--ab-c-cream-100);
+  --ab-ink-secondary: var(--ab-c-tan-200);
+  --ab-ink-muted: rgb(var(--ab-c-tan-200-rgb) / 0.78);
+  --ab-surface-elevated: var(--ab-c-bark-850);
+  background: rgb(var(--ab-c-ink-900-rgb) / 0.94);
+  border-color: rgb(var(--ab-c-gold-rgb) / 0.22);
+  color: var(--ab-c-cream-100);
+  transition: background-color 0.4s ease, border-color 0.4s ease;
+}
+
+html[data-shell-bottom-tone="cosmic"] .read-scripture-dock__play--paused {
+  color: var(--ab-c-ink-900);
+}
+
 .home-bottom-nav__tab {
   position: relative;
   display: inline-flex;

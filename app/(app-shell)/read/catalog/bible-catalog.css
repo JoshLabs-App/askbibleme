@@ -1053,8 +1053,7 @@ button.bible-catalog-read-book--tap {
 
 .bc-home-book-row--compact {
   margin-bottom: 1px;
-  padding-top: 1px;
-  padding-bottom: 1px;
+  padding: 3px 2px 3px 8px;
 }
 
 .bc-home-book-row--compact .bc-home-book-badge {

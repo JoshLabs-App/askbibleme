@@ -603,9 +603,6 @@ export function BibleCatalogReadOutline({
                             aria-haspopup="dialog"
                             onClick={(e) => openSheet(book, e.currentTarget)}
                           >
-                            <span className="bc-home-book-badge" aria-hidden>
-                              {String(book.bookNumber).padStart(2, "0")}
-                            </span>
                             <span className="bc-home-book-main">
                               <span className="bc-home-book-name">{book.bookName}</span>
                               {effectiveShowBookSummary && book.summary ? (

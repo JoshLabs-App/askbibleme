@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
 import panoramaJson from "@/data/bible/panorama.json";
@@ -93,8 +93,6 @@ export function BibleStoryPanoramaSection() {
   const [lastPos, setLastPos] = useState<ReadLastPosition | null>(null);
   const [activeAct, setActiveAct] = useState<number>(0);
   const [expandedCardKey, setExpandedCardKey] = useState<string | null>(null);
-  const [finderOpen, setFinderOpen] = useState(false);
-  const [finderQuery, setFinderQuery] = useState("");
 
   useEffect(() => {
     const pos = readLastReadPosition();
@@ -116,20 +114,6 @@ export function BibleStoryPanoramaSection() {
   const heroAct = BIBLE_PANORAMA_ACTS[heroActIdx] ?? BIBLE_PANORAMA_ACTS[0]!;
   const heroSection = heroLoc?.section ?? heroAct.sections[0]!;
 
-  const filteredBooks = useMemo(() => {
-    const q = finderQuery.trim().toLowerCase();
-    if (!q) return scriptureBooks;
-    return scriptureBooks.filter((b) => {
-      const displayName = getScriptureBookDisplayName(b.bookId, locale).toLowerCase();
-      const intro = BOOK_INTRODUCTIONS[b.bookId];
-      return (
-        displayName.includes(q) ||
-        b.bookId.toLowerCase().includes(q) ||
-        (intro?.zh.toLowerCase().includes(q) ?? false) ||
-        (intro?.en.toLowerCase().includes(q) ?? false)
-      );
-    });
-  }, [finderQuery, locale]);
 
   return (
     <div className="w-full pb-28 text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-cream-200)]">
@@ -150,7 +134,7 @@ export function BibleStoryPanoramaSection() {
           <ActLineArt actIndex={heroActIdx} />
         </div>
 
-        {/* 接着阅读与上方「继续」重复，已去掉（JOSHUA 2026-12-09「救赎全景页，也是优化」）；只留两个弱化小入口 */}
+        {/* 接着阅读与上方「继续」重复，已去掉（JOSHUA 2026-12-09「救赎全景页，也是优化」）；只留弱化的 3D 地图；书卷速查与目录页 66 卷简介重复，已删 */}
         <div className="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
@@ -159,17 +143,6 @@ export function BibleStoryPanoramaSection() {
           >
             <ShellMaterialIcon name="map" size={15} color="currentColor" />
             <span>{pickCopy("3D 地图", "3D Map", locale)}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setFinderQuery("");
-              setFinderOpen(true);
-            }}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full border-0 bg-[rgb(var(--ab-c-umber-500-rgb)/0.08)] px-3 text-[12.5px] font-medium text-[var(--ab-c-umber-500)] transition hover:opacity-90 dark:text-[var(--ab-c-sand-500)]"
-          >
-            <ShellMaterialIcon name="search" size={15} color="currentColor" />
-            <span>{pickCopy("书卷速查", "66 Books", locale)}</span>
           </button>
         </div>
       </section>
@@ -387,71 +360,6 @@ export function BibleStoryPanoramaSection() {
           locale,
         )}
       </p>
-
-      {/* 66 卷速查弹层 */}
-      {finderOpen ? (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center"
-          onClick={() => setFinderOpen(false)}
-        >
-          <div
-            className="flex max-h-[82dvh] w-full max-w-[420px] flex-col rounded-2xl border border-[var(--ab-c-tan-200)] bg-[var(--ab-c-paper-50)] p-4 text-[var(--ab-c-bark-800)] shadow-xl dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800 dark:text-[var(--ab-c-cream-100)]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mb-3 flex shrink-0 items-center justify-between">
-              <h3 className="m-0 text-[18px] font-bold leading-snug">
-                {pickCopy("66 卷书都在写什么", "66 Books Overview", locale)}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setFinderOpen(false)}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-0 bg-transparent text-[var(--ab-c-umber-500)] dark:text-ab-sand-500"
-                aria-label="关闭"
-              >
-                <ShellMaterialIcon name="close" size={18} color="currentColor" />
-              </button>
-            </div>
-            <input
-              type="text"
-              inputMode="search"
-              enterKeyHint="search"
-              autoComplete="off"
-              value={finderQuery}
-              onChange={(e) => setFinderQuery(e.target.value)}
-              placeholder={pickCopy("搜书名或主题关键词…", "Search book or theme…", locale)}
-              className="mb-3 block h-[46px] min-h-[46px] w-full shrink-0 appearance-none rounded-xl border border-[var(--ab-c-tan-200)] bg-white/80 px-3.5 py-2.5 text-[16px] leading-[1.45] text-[var(--ab-c-bark-800)] outline-none placeholder:text-[var(--ab-c-umber-500)] dark:border-ab-bark-700 dark:bg-ab-bark-850 dark:text-[var(--ab-c-cream-100)] dark:placeholder:text-ab-sand-500"
-            />
-            <div className="min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
-              {filteredBooks.map((b) => {
-                const intro = BOOK_INTRODUCTIONS[b.bookId];
-                const bName = getScriptureBookDisplayName(b.bookId, locale);
-                return (
-                  <Link
-                    key={b.bookId}
-                    href={`/read/${encodeURIComponent(b.bookId)}/1`}
-                    onClick={() => setFinderOpen(false)}
-                    className="block rounded-xl border border-[var(--ab-c-tan-200)] bg-white/65 p-3 text-inherit no-underline transition hover:border-[var(--ab-c-amber-600)] dark:border-ab-bark-700 dark:bg-ab-bark-850"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[14.5px] font-bold">
-                        {String(b.bookNumber).padStart(2, "0")} · {bName}
-                      </span>
-                      <span className="text-[12px] font-semibold text-[var(--ab-c-amber-800)] dark:text-[var(--ab-c-gold)]">
-                        {pickCopy("进入阅读 ›", "Read ›", locale)}
-                      </span>
-                    </div>
-                    {intro ? (
-                      <p className="mt-1 mb-0 text-[13px] leading-relaxed text-ab-umber-700 dark:text-ab-tan-200">
-                        {pickCopy(intro.zh, intro.en, locale)}
-                      </p>
-                    ) : null}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      ) : null}
     </div>
   );
 }

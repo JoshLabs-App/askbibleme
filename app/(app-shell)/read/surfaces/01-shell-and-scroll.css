@@ -121,6 +121,14 @@ html[data-plan-play-dock="1"] .read-bible-parchment-scroll,
   );
 }
 
+/* 有播放坞的非读经章页（圣经目录、今日等）：内容在播放坞上沿柔和淡出，不再从播放坞后面和它与底栏之间的缝里硬露出来
+   （JOSHUA 2026-12-10「主图标内容扣面需要阴影过度过去」）。读经章页经文仍按原设计穿过播放坞。 */
+html[data-shell-scripture-dock="1"] .read-bible-parchment-scroll:not(:has(.read-chapter-header)),
+html[data-plan-play-dock="1"] .read-bible-parchment-scroll:not(:has(.read-chapter-header)) {
+  --read-parchment-edge-fade-bottom: 56px;
+  --read-parchment-edge-clear-bottom: max(0px, calc(var(--shell-bottom-dock-clearance, 0px) - 20px));
+}
+
 .read-bible-parchment-column--read-chapter {
   position: relative;
   --read-parchment-pad-top: calc(

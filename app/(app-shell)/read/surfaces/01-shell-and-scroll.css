@@ -72,8 +72,9 @@
   --read-parchment-pad-top: calc(
     0.75rem + var(--askbible-safe-top, env(safe-area-inset-top, 0px))
   );
-  --read-parchment-pad-x: max(1.25rem, calc(env(safe-area-inset-left, 0px) + 0.25rem));
-  --read-parchment-pad-x-end: max(1.25rem, calc(env(safe-area-inset-right, 0px) + 0.25rem));
+  /* 主页内容左右各 16，与底部媒体栏、主图标栏同宽（JOSHUA 2026-12-09「是不是要同宽」） */
+  --read-parchment-pad-x: max(1rem, calc(env(safe-area-inset-left, 0px) + 0.25rem));
+  --read-parchment-pad-x-end: max(1rem, calc(env(safe-area-inset-right, 0px) + 0.25rem));
   max-width: min(var(--read-parchment-column-max), 100%);
 }
 

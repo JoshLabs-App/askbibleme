@@ -51,7 +51,7 @@
   max-width: 408px;
   margin-inline: auto;
   flex: 1;
-  padding-inline: 2px;
+  padding-inline: 0;
   padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
 }
 

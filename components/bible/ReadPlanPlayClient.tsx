@@ -538,7 +538,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
 
   return (
     <div className="read-plan-play-screen relative flex min-h-0 flex-1 flex-col">
-      <div className="read-plan-play-screen__scroll mx-auto w-full max-w-[440px] flex-1 overflow-y-auto px-4 pb-6 pt-3">
+      <div className="read-plan-play-screen__scroll mx-auto w-full max-w-[440px] flex-1 overflow-y-auto px-0 pb-6 pt-3">
         <header className="read-plan-play-screen__top-bar mb-2.5 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="ab-page-title">

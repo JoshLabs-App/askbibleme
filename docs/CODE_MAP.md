@@ -102,6 +102,22 @@
 - `L790` — `struct DevotionalDock`
 - `L798` — `func neighbor`
 
+### `scripts/check-reading-webkit.mjs`（共 820 行）
+- `L19` — `const BASE`
+- `L20` — `const JSON_OUT`
+- `L21` — `const CHECK_LIVE_MAP`
+- `L22` — `const VIEWPORT_FILTER`
+- `L31` — `const VIEWPORTS`
+- `L42` — `function findPlaywright`
+- `L54` — `function buildNativeShellInitScript`
+- `L165` — `function assertNotBlankAndHealthy`
+- `L205` — `function checkReadGeometry`
+- `L298` — `function isBenignWebkitPageError`
+- `L305` — `function runViewport`
+- `L676` — `function findWebkitExecutable`
+- `L699` — `function verifyNativePackAndDataContracts`
+- `L784` — `function main`
+
 ---
 
 ## 3. Cloudflare Workers & D1 数据库全图

@@ -298,6 +298,16 @@ async function main() {
       path.join(cwd, "kernel", "public", "read", bgName),
     );
   }
+  for (const musicImg of [
+    "fish-shape.png",
+    "coffee-bean-shape.png",
+    "sleep-crescent-moon.png",
+  ]) {
+    copyFileIfChanged(
+      path.join(cwd, "public", "music", musicImg),
+      path.join(cwd, "kernel", "public", "music", musicImg),
+    );
+  }
   const kernelStillsDir = path.join(cwd, "kernel", "public", "nature", "stills");
   const activeNatureVideo =
     natureSettings.videos.find((v) => v.id.trim() === natureSettings.activeVideoId.trim()) ??

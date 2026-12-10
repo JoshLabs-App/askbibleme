@@ -593,7 +593,7 @@ async function runViewport(browser, vp, runChunkResilienceTest) {
         };
       }, { topInset: vp.topInset, bottomInset: pureBottomInset });
       try {
-        for (const pureRoute of ["/web", "/explore"]) {
+        for (const pureRoute of ["/web", "/music", "/explore"]) {
           await purePage.goto(`${BASE}${pureRoute}`, { waitUntil: "domcontentloaded", timeout: 20000 });
           await purePage.locator(".home-bottom-nav__bar").first().waitFor({ state: "visible", timeout: 15000 });
           await assertNotBlankAndHealthy(purePage, `${vp.name} pureWebShell:${pureRoute}`, pureErrors, pureFailedAssets);
@@ -633,6 +633,34 @@ async function runViewport(browser, vp, runChunkResilienceTest) {
             }
             if (!bgState.canvasOk) {
               throw new Error(`[${vp.name} pureWebShell:/web] 首页微动效 <canvas> 未挂载或尺寸异常 (${JSON.stringify(bgState)})`);
+            }
+          }
+          if (pureRoute === "/music") {
+            const musicCheck = await purePage.waitForFunction(() => {
+              const controls = document.querySelector(".music-home-controls");
+              const bar = document.querySelector(".home-bottom-nav__bar");
+              const imgs = Array.from(document.querySelectorAll(".music-home-fish-image"));
+              if (!controls || !bar) return null;
+              const ctrlRc = controls.getBoundingClientRect();
+              const barRc = bar.getBoundingClientRect();
+              const allImgsReady = imgs.length > 0 && imgs.every((im) => im instanceof HTMLImageElement && im.complete && im.naturalWidth > 0);
+              return {
+                fishCount: imgs.length,
+                brokenFish: imgs.filter((im) => !(im instanceof HTMLImageElement) || !im.complete || im.naturalWidth === 0).length,
+                allImgsReady,
+                controlsBottom: Math.round(ctrlRc.bottom),
+                navTop: Math.round(barRc.top),
+                overlapPx: Math.round(ctrlRc.bottom - barRc.top),
+              };
+            }, { timeout: 8000 }).then((h) => h.jsonValue()).catch(() => null);
+            if (!musicCheck) {
+              throw new Error(`[${vp.name} pureWebShell:/music] 音乐页控制栏或底栏未正常渲染`);
+            }
+            if (musicCheck.fishCount === 0 || musicCheck.brokenFish > 0) {
+              throw new Error(`[${vp.name} pureWebShell:/music] 音乐页鱼群贴图破图: ${JSON.stringify(musicCheck)}`);
+            }
+            if (musicCheck.overlapPx > 1) {
+              throw new Error(`[${vp.name} pureWebShell:/music] 音乐控制栏与底部主导航重叠 ${musicCheck.overlapPx}px: ${JSON.stringify(musicCheck)}`);
             }
           }
         }
@@ -727,6 +755,9 @@ async function verifyNativePackAndDataContracts() {
       const defaultStill = String((hit ?? videos[0])?.stillSrc || "").trim().replace(/^\/+/, "");
       if (!defaultStill || !v4Json?.files?.[defaultStill]) {
         throw new Error(`[v4/app-pack 首页底图契约] 默认场景底图 "${defaultStill}" 未打包进 v4/app-pack`);
+      }
+      if (!v4Json?.files?.["music/fish-shape.png"]) {
+        throw new Error(`[v4/app-pack 音乐贴图契约] music/fish-shape.png 未打包进 v4/app-pack`);
       }
     }
   }

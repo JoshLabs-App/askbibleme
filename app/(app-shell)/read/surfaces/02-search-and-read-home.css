@@ -147,7 +147,6 @@
 }
 
 .dark .read-scripture-search-scope {
-  border-color: color-mix(in srgb, var(--ab-c-cream-200) 18%, transparent);
   background: color-mix(in srgb, var(--ab-c-bark-850) 55%, transparent);
 }
 
@@ -156,8 +155,8 @@
 }
 
 .dark .read-scripture-search-scope-btn.is-active {
-  background: color-mix(in srgb, var(--ab-c-cream-100) 18%, transparent);
-  color: color-mix(in srgb, var(--ab-c-paper-50) 96%, transparent);
+  background: var(--ab-c-bark-700);
+  color: var(--ab-c-cream-100);
 }
 
 .dark .read-scripture-search-hit-ref {

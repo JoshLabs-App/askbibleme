@@ -273,35 +273,37 @@ html[data-plan-play-dock="1"] .read-bible-parchment-scroll:not(:has(.read-chapte
   color: color-mix(in srgb, var(--ab-c-umber-700) 88%, transparent);
 }
 
+/* 搜索范围：与设置里的字号切换同一款——整行浅底胶囊、无边框，选中白底深字（JOSHUA 2026-12-10「这里不好看」） */
 .read-scripture-search-scope {
   display: flex;
-  justify-content: center;
-  gap: 0.125rem;
-  width: fit-content;
-  max-width: 100%;
-  margin: 0 auto 0.875rem;
-  padding: 0.2rem;
-  border: 1px solid color-mix(in srgb, var(--ab-c-amber-800) 28%, transparent);
-  border-radius: 0.65rem;
-  background: color-mix(in srgb, var(--ab-c-paper-50) 88%, transparent);
+  gap: 2px;
+  width: 100%;
+  margin: 0 0 0.875rem;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(var(--ab-c-umber-500-rgb) / 0.07);
 }
 
 .read-scripture-search-scope-btn {
+  flex: 1 1 0;
+  min-height: 30px;
   border: 0;
-  border-radius: 0.5rem;
+  border-radius: 999px;
   background: transparent;
-  padding: 0.42rem 0.85rem;
+  padding: 0 0.5rem;
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.2;
-  color: color-mix(in srgb, var(--ab-c-umber-700) 88%, transparent);
+  color: var(--ab-c-umber-500);
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
 .read-scripture-search-scope-btn.is-active {
-  background: color-mix(in srgb, var(--ab-c-ink-900) 92%, transparent);
-  color: color-mix(in srgb, var(--ab-c-paper-50) 96%, transparent);
+  background: rgb(var(--ab-c-paper-50-rgb));
+  color: var(--ab-c-bark-800);
+  font-weight: 600;
 }
 
 .read-scripture-search-field {

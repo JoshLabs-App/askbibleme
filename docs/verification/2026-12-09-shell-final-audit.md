@@ -64,3 +64,10 @@ JOSHUA「都按推荐加，做完再反审，多 AI 审查」。已实施：清�
 
 **回滚怎么做**：防回滚线以后，不能再把旧包原样传上去；要回滚就用旧代码重新出包（builtAt 是新的）。
 **主钥泄露怎么做**：`ASKBIBLE_PACK_SIGNING_KEY_ID=backup` 出包发一次 stable，在线设备随即作废 primary；backup 也出事再用 cold。
+
+## 七、发布与真机验证（2026-12-10）
+
+- 网页：线上 `v4/app-pack/pack-manifest.signed.json` 三条线路（media / 主站 / r2.dev）都能验签；`builtAt` = 发布提交时间。
+- 安卓 1.0.103 (302)：官网 APK 11.9 MB。三星 S23 Ultra 实测：读到签名清单 → 验签 → 增量下载 79 个文件、复用 100 个 → 等静默切换；地图页加载、拖动、播放（播放器 started）正常，退出记录里没有崩溃（D-300 的 iframe 结构暂未复发）。
+- iOS 1.1.18 (161)：已上传，App Store Connect 处理完成。导出时 API 密钥报「Cloud signing permission error」，改为：用 API 给 `me.askbible` / `me.askbible.DailyVerse` 各建一个 IOS_APP_STORE 描述文件（证书 XTVB22V9Z3，即本机 Apple Distribution），写到 `~/Library/Developer/Xcode/UserData/Provisioning Profiles/`，再用 `signingStyle=manual` 的导出配置上传。新描述文件已含 `aps-environment=production` 和 `associated-domains=*`。
+- 发布过程中修掉一个时间戳问题：一开始清单 `builtAt` 用出包当下时间，APK 内置包比线上晚几分钟，新壳就把内容相同的线上包当成「更旧」跳过；改为提交时间后一致。

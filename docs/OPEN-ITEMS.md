@@ -7,6 +7,12 @@
 
 ## 待决
 
+### O-73 iOS 1.1.18 (161)「最后一版壳」要不要现在提审；安卓要不要同步上 Play（2026-12-10，接 D-364）
+
+- **现状**：iOS 1.1.18 (161) 已上传、处理完成（可在 TestFlight 装），未提交审核；安卓 1.0.103 只发了官网 APK，Play 上还是旧版。
+- **影响**：不提审 / 不上 Play，商店用户拿不到签名校验与推送能力，「最后一版」只覆盖了官网安卓用户。
+- **需要 JOSHUA 决定**：推荐**先在 TestFlight 自己装一下看首页和读经正常，再让代理提审**（`node scripts/submit-ios-app-store-review.mjs`）；Play 推荐同步上 production。
+
 ### O-72 热更签名备用私钥要不要离线另存（2026-12-09，接 D-364）
 
 - **现状**：三把签名私钥 primary / backup / cold 都在 `00/projects/01AskBible/pack-signing/`，00 会经 Syncthing 同步到 win。

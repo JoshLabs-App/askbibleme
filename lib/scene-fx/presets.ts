@@ -460,7 +460,6 @@ export const SCENE_FX_PRESETS: Record<SceneFxPresetId, SceneFxPreset> = {
         warp: 0.22,
         contrast: [0.46, 0.84],
         blend: "screen",
-        flowDrift: 0.008,
         color: [0.96, 1.0, 0.98],
         shadowColor: [0.48, 0.68, 0.62],
         shadowAlpha: 0.045,

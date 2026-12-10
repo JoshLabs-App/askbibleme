@@ -63,3 +63,14 @@
   color: inherit;
   text-align: start;
 }
+
+/* 搜索这一行整体弱化（JOSHUA 2026-12-09「这一行，一起弱化」）：译本胶囊、书签与搜索/继续同一种浅底无边框 */
+.read-home-search-float > div:last-child > div > button,
+.read-home-search-float > div:last-child > button,
+.read-home-search-float > div:last-child > a {
+  border-color: transparent;
+  background: rgb(var(--ab-c-umber-500-rgb) / 0.07);
+  box-shadow: none;
+  color: var(--ab-c-umber-500);
+  font-weight: 500;
+}

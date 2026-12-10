@@ -34,6 +34,7 @@ final class AppPackStoreTests: XCTestCase {
     private var defaultsSuite: String!
     private var defaults: UserDefaults!
     private var session: URLSession!
+    private let signingKey = P256.Signing.PrivateKey()
 
     override func setUp() {
         super.setUp()
@@ -52,6 +53,7 @@ final class AppPackStoreTests: XCTestCase {
         session = URLSession(configuration: cfg)
         PackMockURLProtocol.requestedPaths = []
         PackMockURLProtocol.responder = nil
+        AppPackStore.trustedPublicKeysOverride = ["primary": signingKey.publicKey]
     }
 
     override func tearDown() {
@@ -62,6 +64,7 @@ final class AppPackStoreTests: XCTestCase {
         }
         PackMockURLProtocol.responder = nil
         PackMockURLProtocol.requestedPaths = []
+        AppPackStore.trustedPublicKeysOverride = nil
         super.tearDown()
     }
 
@@ -106,7 +109,103 @@ final class AppPackStoreTests: XCTestCase {
             entry: "index.html",
             files: metaMap
         )
-        return try JSONEncoder().encode(manifest)
+        return try signedEnvelope(JSONEncoder().encode(manifest))
+    }
+
+    /// 和 tools/lib/pack-signing.mjs 一样的信封：payload 原文 + base64url(r||s)
+    private func signedEnvelope(_ payload: Data, key: P256.Signing.PrivateKey? = nil, keyId: String = "primary") throws -> Data {
+        let sig = try (key ?? signingKey).signature(for: payload).rawRepresentation
+        let b64url = sig.base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+        let env: [String: String] = [
+            "format": "askbible-pack-signed-v1",
+            "keyId": keyId,
+            "payload": String(decoding: payload, as: UTF8.self),
+            "signature": b64url,
+        ]
+        return try JSONSerialization.data(withJSONObject: env)
+    }
+
+    /// 跨端对拍：Node 用真私钥签的样本（shared-fixtures），iOS 用内置公钥必须验得过（安卓测试读同一份）。
+    func testNodeSignedFixtureVerifiesWithBuiltinKeys() throws {
+        AppPackStore.trustedPublicKeysOverride = nil
+        let fixture = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("shared-fixtures/pack-signed-sample.json")
+        let data = try Data(contentsOf: fixture)
+        let payload = try XCTUnwrap(AppPackStore.verifiedManifestPayload(from: data))
+        let manifest = try JSONDecoder().decode(AppPackStore.Manifest.self, from: payload)
+        XCTAssertEqual(manifest.bundleId, "fixture-中文-1")
+    }
+
+    func testStaleManifestOlderThanBuiltinIsNotInstalled() async throws {
+        // 内置包 00:00，线上清单 builtAt 更早 → 不装（防重放 / 防降级）
+        _ = try writePack(dir: builtinDir, bundleId: "builtin-1", files: ["index.html": Data("<html>builtin</html>".utf8)])
+        let oldHTML = Data("<html>old</html>".utf8)
+        let meta = ["index.html": AppPackStore.FileMeta(size: oldHTML.count, sha256: sha256(oldHTML))]
+        let raw = try JSONEncoder().encode(AppPackStore.Manifest(
+            schemaVersion: 1, bundleId: "bundle-old", builtAt: "2026-12-08T00:00:00Z", entry: "index.html", files: meta))
+        let env = try signedEnvelope(raw)
+        PackMockURLProtocol.responder = { req in
+            let p = req.url?.path ?? ""
+            if p.hasSuffix("/pack-manifest.signed.json") { return (200, env) }
+            if p.hasSuffix("/index.html") { return (200, oldHTML) }
+            return (404, Data())
+        }
+        let outcome = await makeStore().refreshIfNeeded(force: true)
+        XCTAssertEqual(outcome, .upToDate("builtin-1"))
+    }
+
+    func testFutureBuiltAtIsRejected() {
+        XCTAssertFalse(AppPackStore.isPlausibleBuiltAt("9999-01-01T00:00:00Z"))
+        XCTAssertFalse(AppPackStore.isPlausibleBuiltAt("garbage"))
+        XCTAssertTrue(AppPackStore.isPlausibleBuiltAt("2026-12-09T00:10:00Z", now: ISO8601DateFormatter().date(from: "2026-12-10T00:00:00Z")!))
+    }
+
+    func testBackupSignedManifestRetiresPrimaryKey() async throws {
+        _ = try writePack(dir: builtinDir, bundleId: "builtin-1", files: ["index.html": Data("<html>builtin</html>".utf8)])
+        let backupKey = P256.Signing.PrivateKey()
+        AppPackStore.trustedPublicKeysOverride = ["primary": signingKey.publicKey, "backup": backupKey.publicKey]
+        let html = Data("<html>v2</html>".utf8)
+        let meta = ["index.html": AppPackStore.FileMeta(size: html.count, sha256: sha256(html))]
+        func manifest(_ id: String) throws -> Data {
+            try JSONEncoder().encode(AppPackStore.Manifest(
+                schemaVersion: 1, bundleId: id, builtAt: "2026-12-09T00:10:00Z", entry: "index.html", files: meta))
+        }
+        var body = try signedEnvelope(manifest("bundle-backup"), key: backupKey, keyId: "backup")
+        PackMockURLProtocol.responder = { req in
+            let p = req.url?.path ?? ""
+            if p.hasSuffix("/pack-manifest.signed.json") { return (200, body) }
+            if p.hasSuffix("/index.html") { return (200, html) }
+            return (404, Data())
+        }
+        let store = makeStore()
+        let first = await store.refreshIfNeeded(force: true)
+        XCTAssertEqual(first, .readyToSwap("bundle-backup"))
+        // 见过 backup 之后，primary 签的清单（哪怕签名有效）一律拒收
+        body = try signedEnvelope(manifest("bundle-primary-after-leak"))
+        let second = await store.refreshIfNeeded(force: true)
+        XCTAssertEqual(second, .unreachable)
+    }
+
+    func testUnsignedOrForgedManifestIsRejected() async throws {
+        _ = try writePack(dir: builtinDir, bundleId: "builtin-1", files: ["index.html": Data("<html>builtin</html>".utf8)])
+        let evilHTML = Data("<html>evil</html>".utf8)
+        var meta: [String: AppPackStore.FileMeta] = [:]
+        meta["index.html"] = AppPackStore.FileMeta(size: evilHTML.count, sha256: sha256(evilHTML))
+        let raw = try JSONEncoder().encode(AppPackStore.Manifest(
+            schemaVersion: 1, bundleId: "bundle-evil", builtAt: "2026-12-09T00:00:00Z", entry: "index.html", files: meta))
+        let forged = try signedEnvelope(raw, key: P256.Signing.PrivateKey())
+        for body in [raw, forged] {
+            PackMockURLProtocol.responder = { req in
+                let p = req.url?.path ?? ""
+                if p.hasSuffix("/pack-manifest.signed.json") || p.hasSuffix("/pack-manifest.json") { return (200, body) }
+                if p.hasSuffix("/index.html") { return (200, evilHTML) }
+                return (404, Data())
+            }
+            let outcome = await makeStore().refreshIfNeeded(force: true)
+            XCTAssertEqual(outcome, .unreachable)
+        }
     }
 
     private func makeStore(builtinId: String = "1.1.17+1:builtin-1") -> AppPackStore {
@@ -149,7 +248,7 @@ final class AppPackStoreTests: XCTestCase {
 
         PackMockURLProtocol.responder = { req in
             let p = req.url?.path ?? ""
-            if p.hasSuffix("/pack-manifest.json") { return (200, remoteManifest) }
+            if p.hasSuffix("/pack-manifest.signed.json") { return (200, remoteManifest) }
             if p.hasSuffix("/index.html") { return (200, newHTML) }
             return (404, Data())
         }
@@ -172,7 +271,7 @@ final class AppPackStoreTests: XCTestCase {
         let m2 = try makeManifestJSON(bundleId: "bundle-2", files: v2Files)
         PackMockURLProtocol.responder = { req in
             let p = req.url?.path ?? ""
-            if p.hasSuffix("/pack-manifest.json") { return (200, m2) }
+            if p.hasSuffix("/pack-manifest.signed.json") { return (200, m2) }
             if p.hasSuffix("/index.html") { return (200, v2Files["index.html"]!) }
             if p.hasSuffix("/assets/old-chunk.js") { return (200, v2Files["assets/old-chunk.js"]!) }
             return (404, Data())
@@ -192,7 +291,7 @@ final class AppPackStoreTests: XCTestCase {
         let m3 = try makeManifestJSON(bundleId: "bundle-3", files: v3Files)
         PackMockURLProtocol.responder = { req in
             let p = req.url?.path ?? ""
-            if p.hasSuffix("/pack-manifest.json") { return (200, m3) }
+            if p.hasSuffix("/pack-manifest.signed.json") { return (200, m3) }
             if p.hasSuffix("/index.html") { return (200, v3Files["index.html"]!) }
             if p.hasSuffix("/assets/new-chunk.js") { return (200, v3Files["assets/new-chunk.js"]!) }
             return (404, Data())
@@ -212,7 +311,7 @@ final class AppPackStoreTests: XCTestCase {
         let v2Files = ["index.html": Data("<html>good-v2</html>".utf8)]
         let m2 = try makeManifestJSON(bundleId: "good-v2", files: v2Files)
         PackMockURLProtocol.responder = { req in
-            (req.url?.path.hasSuffix("/pack-manifest.json") == true) ? (200, m2) : (200, v2Files["index.html"]!)
+            (req.url?.path.hasSuffix("/pack-manifest.signed.json") == true) ? (200, m2) : (200, v2Files["index.html"]!)
         }
         let store = makeStore()
         _ = await store.refreshIfNeeded(force: true)
@@ -222,7 +321,7 @@ final class AppPackStoreTests: XCTestCase {
         let v3Files = ["index.html": Data("<html>broken-v3</html>".utf8)]
         let m3 = try makeManifestJSON(bundleId: "broken-v3", files: v3Files)
         PackMockURLProtocol.responder = { req in
-            (req.url?.path.hasSuffix("/pack-manifest.json") == true) ? (200, m3) : (200, v3Files["index.html"]!)
+            (req.url?.path.hasSuffix("/pack-manifest.signed.json") == true) ? (200, m3) : (200, v3Files["index.html"]!)
         }
         _ = await store.refreshIfNeeded(force: true)
         _ = store.commitPendingSwap()
@@ -243,7 +342,7 @@ final class AppPackStoreTests: XCTestCase {
         let badFiles = ["index.html": Data("<html>broken-v2</html>".utf8)]
         let badManifest = try makeManifestJSON(bundleId: "broken-v2", files: badFiles)
         PackMockURLProtocol.responder = { req in
-            (req.url?.path.hasSuffix("/pack-manifest.json") == true) ? (200, badManifest) : (200, badFiles["index.html"]!)
+            (req.url?.path.hasSuffix("/pack-manifest.signed.json") == true) ? (200, badManifest) : (200, badFiles["index.html"]!)
         }
 
         let store = makeStore()
@@ -263,7 +362,7 @@ final class AppPackStoreTests: XCTestCase {
         let badFiles = ["index.html": Data("<html>bad</html>".utf8)]
         let badManifest = try makeManifestJSON(bundleId: "bad-bundle", files: badFiles)
         PackMockURLProtocol.responder = { req in
-            (req.url?.path.hasSuffix("/pack-manifest.json") == true) ? (200, badManifest) : (200, badFiles["index.html"]!)
+            (req.url?.path.hasSuffix("/pack-manifest.signed.json") == true) ? (200, badManifest) : (200, badFiles["index.html"]!)
         }
 
         let store = makeStore()
@@ -283,7 +382,7 @@ final class AppPackStoreTests: XCTestCase {
         let v2Files = ["index.html": Data("<html>v2</html>".utf8)]
         let m2 = try makeManifestJSON(bundleId: "bundle-2", files: v2Files)
         PackMockURLProtocol.responder = { req in
-            (req.url?.path.hasSuffix("/pack-manifest.json") == true) ? (200, m2) : (200, v2Files["index.html"]!)
+            (req.url?.path.hasSuffix("/pack-manifest.signed.json") == true) ? (200, m2) : (200, v2Files["index.html"]!)
         }
 
         let store = makeStore()
@@ -310,7 +409,7 @@ final class AppPackStoreTests: XCTestCase {
 
         let m3 = try makeManifestJSON(bundleId: "bundle-3", files: ["index.html": Data("<html>v3</html>".utf8)])
         PackMockURLProtocol.responder = { req in
-            (req.url?.path.hasSuffix("/pack-manifest.json") == true) ? (200, m3) : (200, Data("<html>v3</html>".utf8))
+            (req.url?.path.hasSuffix("/pack-manifest.signed.json") == true) ? (200, m3) : (200, Data("<html>v3</html>".utf8))
         }
         _ = await store.refreshIfNeeded(force: true)
         XCTAssertTrue(store.commitPendingSwap().swapped)
@@ -324,7 +423,7 @@ final class AppPackStoreTests: XCTestCase {
         let realHTML = Data("<html>real</html>".utf8)
         let manifest = try makeManifestJSON(bundleId: "bundle-tampered", files: ["index.html": realHTML])
         PackMockURLProtocol.responder = { req in
-            if req.url?.path.hasSuffix("/pack-manifest.json") == true { return (200, manifest) }
+            if req.url?.path.hasSuffix("/pack-manifest.signed.json") == true { return (200, manifest) }
             return (200, Data("<html>corrupted-byte-mismatch!</html>".utf8))
         }
         let store = makeStore(builtinId: "1.1.17+1:builtin-1")
@@ -340,14 +439,14 @@ final class AppPackStoreTests: XCTestCase {
         let previewManifest = try makeManifestJSON(bundleId: "bundle-preview", files: ["index.html": previewHTML])
         PackMockURLProtocol.requestedPaths = []
         PackMockURLProtocol.responder = { req in
-            if req.url?.path.hasSuffix("/pack-manifest-preview.json") == true { return (200, previewManifest) }
+            if req.url?.path.hasSuffix("/pack-manifest-preview.signed.json") == true { return (200, previewManifest) }
             if req.url?.path.hasSuffix("/index.html") == true { return (200, previewHTML) }
             return (404, Data())
         }
         store.updateChannel = .preview
         let previewOutcome = await store.refreshIfNeeded(force: true)
         XCTAssertEqual(previewOutcome, .readyToSwap("bundle-preview"))
-        XCTAssertTrue(PackMockURLProtocol.requestedPaths.contains(where: { $0.hasSuffix("/pack-manifest-preview.json") }))
+        XCTAssertTrue(PackMockURLProtocol.requestedPaths.contains(where: { $0.hasSuffix("/pack-manifest-preview.signed.json") }))
         _ = store.commitPendingSwap()
         XCTAssertEqual(store.status().activeSource, "sandbox")
 
@@ -368,7 +467,7 @@ final class AppPackStoreTests: XCTestCase {
             shellProtocolVersion: 99
         )
         PackMockURLProtocol.responder = { req in
-            if req.url?.path.hasSuffix("/pack-manifest.json") == true { return (200, futureManifest) }
+            if req.url?.path.hasSuffix("/pack-manifest.signed.json") == true { return (200, futureManifest) }
             if req.url?.path.hasSuffix("/index.html") == true { return (200, futureHTML) }
             return (404, Data())
         }
@@ -397,7 +496,7 @@ final class AppPackStoreTests: XCTestCase {
         let hotManifest = try makeManifestJSON(bundleId: "bundle-tabs-v2", files: hotFiles)
         PackMockURLProtocol.responder = { req in
             let p = req.url?.path ?? ""
-            if p.hasSuffix("/pack-manifest.json") { return (200, hotManifest) }
+            if p.hasSuffix("/pack-manifest.signed.json") { return (200, hotManifest) }
             if p.hasSuffix("/index.html") { return (200, hotFiles["index.html"]!) }
             if p.hasSuffix("/api-static/shell-tabs.json") { return (200, hotTabs) }
             return (404, Data())
@@ -445,7 +544,7 @@ final class AppPackStoreTests: XCTestCase {
         let badFiles = ["index.html": Data("<html>bad-staged</html>".utf8)]
         let badManifest = try makeManifestJSON(bundleId: "bundle-quarantined", files: badFiles)
         PackMockURLProtocol.responder = { req in
-            (req.url?.path.hasSuffix("/pack-manifest.json") == true) ? (200, badManifest) : (200, badFiles["index.html"]!)
+            (req.url?.path.hasSuffix("/pack-manifest.signed.json") == true) ? (200, badManifest) : (200, badFiles["index.html"]!)
         }
         let store = makeStore()
         let badOutcome = await store.refreshIfNeeded(force: true)

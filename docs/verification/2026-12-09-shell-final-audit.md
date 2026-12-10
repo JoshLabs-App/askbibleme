@@ -39,3 +39,28 @@
 ## 五、可清理但这次不建议动
 
 原生旧界面（`HomeView`、`ShellTabBar`、`PlaybackDock*`、`DevotionalView`、安卓 `MapAtlasWebView`、iOS `AppUpdateChecker` 等）在纯壳下已不挂载，只占体积、不影响运行。作为「最后一版」，少改一行就少一分风险，建议保留；要删就单独一版先删、验完再当最终版。
+
+## 六、实施结果与多 AI 复审（2026-12-09，D-364）
+
+JOSHUA「都按推荐加，做完再反审，多 AI 审查」。已实施：清单签名（三把钥匙 primary < backup < cold）、旧 `ui.web-pack` 通道停用、iOS `applinks:*.askbible.me`、远程推送预埋（APNs / FCM）、静默推送 `pack.check` 立即拉新包、网页桥接自动回退。
+
+复审：Codex、Antigravity（Gemini）、独立 Claude 子代理三家只看代码各审一遍，共 ~30 条，去重后修了这些：
+
+| 问题（几家提到） | 处理 |
+|---|---|
+| 旧的合法签名清单可被重放降级（三家） | 两端只装 `builtAt` 不早于在用包 / 内置包的清单；上传与晋升也拦「比线上旧」的包 |
+| backup 换签后 primary 仍被信任，轮换形同虚设（三家） | 钥匙代际：壳见过更高代际签的 **stable** 清单后永久拒收低代际；新增第三把 cold 钥，可再轮换一次 |
+| 泄露的钥匙签一个「未来时间」包，把换钥后的正常包全挡住（Antigravity） | builtAt 晚于「现在 + 2 天」一律不信；换到更高代际时不套用旧防回滚线 |
+| preview 试新钥会误烧旧钥（Antigravity） | 只有 stable 通道提升代际 |
+| 边缘 Worker 漏了 preview 签名清单的不缓存规则（Antigravity） | 已补 |
+| 安卓推送令牌刷新时网页没开就丢、回调强引用 WebView、进程被推送拉起时 Firebase 没初始化（三家） | 令牌落盘、弱引用监听、服务 onCreate 先初始化、取令牌最多等 15 秒 |
+| iOS 静默推送没有 30 秒时限、等待令牌超时项累积、getToken 不绑定刷新事件 | 25 秒先交差、超时摘除、getToken 也绑定 |
+| 没私钥出包只警告 / 正式 APK 缺推送配置照样打包 | 两处都直接失败 |
+| 安卓 13+ 没问过权限时报 denied | 区分 `notDetermined` |
+
+不改的：JSON 重复键（只有持私钥的人能造）、安卓 `java.util.Base64`（minSdk 26 已满足）、通配 AASA 回退主域（苹果不回退，已逐个核对兄弟子域各有自己的 AASA）、preview 信封不绑通道（预览包也是自己出的正式构建）。
+
+测试：iOS `AppPackStoreTests` 16 个、安卓 `:core:test` 全过，含「Node 真私钥签 → 两端内置公钥验」跨端对拍样本 `shared-fixtures/pack-signed-sample.json`；`check-contracts` 核对三端公钥逐字一致、壳的方法清单与实际分发一致。
+
+**回滚怎么做**：防回滚线以后，不能再把旧包原样传上去；要回滚就用旧代码重新出包（builtAt 是新的）。
+**主钥泄露怎么做**：`ASKBIBLE_PACK_SIGNING_KEY_ID=backup` 出包发一次 stable，在线设备随即作废 primary；backup 也出事再用 cold。

@@ -7,7 +7,7 @@
 
 ## 当前状态 / 下一步（2026-12-09）
 
-- **2026-12-09 不死壳反审（O-71）**：要让本版 iOS / 安卓成为最后一次发版，壳里还差清单签名、`*.askbible.me` 通用链接、（可选）远程推送；安卓纯壳地图回到 iframe，发版前须三星真机复验。全文 `docs/verification/2026-12-09-shell-final-audit.md`，等 JOSHUA 定 O-71 再改原生。
+- **2026-12-09 最后一版壳（D-364）**：iOS 1.1.18 (161) / 安卓 1.0.103 (302) 起只认签名热更清单（`pack-manifest.signed.json`，私钥在 `00/projects/01AskBible/pack-signing/`，出包自动签；**回滚须用旧代码重新出包**，旧包原样上传会被防回滚拦下）；iOS `*.askbible.me` 通用链接；远程推送预埋（桥接 `push.register` / `push.getToken`，服务端发送还没做）。复审全文 `docs/verification/2026-12-09-shell-final-audit.md`；O-72 待定备用私钥是否离线。
 - **2026-12-09 D-360 首页对齐 iOS**：网页内核首页改「音乐（当前专辑）· 朗读 · 境况」三触点，删首页「下一首 / 选音乐」条，面板标题「境况」。D-357 起新壳首页都走网页，以后首页只改网页这一处。
 - **2026-12-09 底栏同心圆角**：外框与选中块两段弧不同心（左右 13px、上下 4px）。三端改为四周一样 4：网页 `app/globals.css` 四周 5（`padding-inline: 4px`+1px 边，选中块高 50），iOS `ShellTabBar.swift` / 安卓 `ShellTabBar.kt` 左右 4。网页已上线；原生随下一版。本机预览：Orca 右侧开 `localhost:4173/phone-frame.html`（12-09 按纯轻壳重写：只画机身 + 灵动岛 + 状态栏，载入前注入一次 `__ASKBIBLE_INIT__.pureWebShell`，底栏 / 首页由网页自己画；旧版每 600ms 重设导致顶部闪）；原生部分用 iOS 模拟器镜像（axe，Xcode 已精简无 Simulator.app）。
 - **2026-12-09 D-356 全信仰平台六域三层目录架构全面上线（[PLATFORM-DIRECTORY-SPEC.md](./PLATFORM-DIRECTORY-SPEC.md)）**：

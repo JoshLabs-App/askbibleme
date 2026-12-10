@@ -1,6 +1,7 @@
 import Combine
 import Foundation
 import UIKit
+import UserNotifications
 import WebKit
 import WidgetKit
 
@@ -13,6 +14,16 @@ import WidgetKit
 /// - sys：`auth.signIn`, `auth.getSession`, `auth.signOut`, `sys.setReminder`, `sys.syncWidget`, `sys.shareImage`
 @MainActor
 final class AskBibleBridgeDispatcher {
+    /// 本壳实现的全部桥接方法（`shell.capabilities` 回给网页做功能探测；新增方法记得加进来，check-contracts 会核对）。
+    static let bridgeMethods: [String] = [
+        "audio.intent", "audio.state", "shell.setTab", "shell.setChromeHidden", "shell.setTheme", "shell.haptic",
+        "shell.back", "shell.goBack", "bible.openChapter", "shell.openChapter", "reader.openChapter",
+        "shell.bootHealthy", "pack.bootHealthy", "shell.bootFailed", "pack.bootFailed", "pack.setChannel", "pack.status",
+        "pack.checkNow", "pack.downloadTranslation", "pack.commitSwap", "auth.signIn", "auth.setSession", "auth.getSession",
+        "auth.signOut", "sys.getReminder", "sys.setReminder", "sys.syncWidget", "sys.shareImage",
+        "push.register", "push.getToken", "sys.notificationPermission", "shell.capabilities",
+    ]
+
     weak var webView: WKWebView?
     weak var chapterAudio: ChapterAudioPlayer?
     weak var musicPlayer: MusicPlayer?
@@ -269,10 +280,49 @@ final class AskBibleBridgeDispatcher {
         case "sys.shareImage":
             return handleShareImage(params)
 
+        // O-71 远程推送预埋：壳只交令牌、点通知开 data.route；推什么由服务端 / 网页决定
+        case "push.register":
+            bindPushTokenEvents()
+            let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+            var out: [String: Any] = ["status": granted ? "granted" : "denied", "platform": "apns", "environment": PushRegistry.environment]
+            if let token = await PushRegistry.requestToken() { out["token"] = token }
+            return out
+
+        case "push.getToken":
+            bindPushTokenEvents()
+            let settings = await UNUserNotificationCenter.current().notificationSettings()
+            let permission: String
+            switch settings.authorizationStatus {
+            case .authorized, .provisional, .ephemeral: permission = "granted"
+            case .denied: permission = "denied"
+            default: permission = "notDetermined"
+            }
+            var out: [String: Any] = ["permission": permission, "platform": "apns", "environment": PushRegistry.environment]
+            let token = permission == "granted" ? await PushRegistry.requestToken() : PushRegistry.token
+            if let token { out["token"] = token }
+            return out
+
+        case "sys.notificationPermission":
+            if (params["request"] as? Bool) == true {
+                let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+                return ["granted": granted]
+            }
+            let st = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+            return ["granted": st == .authorized || st == .provisional || st == .ephemeral]
+
+        case "shell.capabilities":
+            return ["platform": "ios", "methods": Self.bridgeMethods]
+
         default:
             throw NSError(domain: "AskBibleBridge", code: 404, userInfo: [
                 NSLocalizedDescriptionKey: "unsupported_method:\(method)",
             ])
+        }
+    }
+
+    private func bindPushTokenEvents() {
+        PushRegistry.onToken = { [weak self] t in
+            self?.emit(event: "push.token", payload: ["token": t, "platform": "apns", "environment": PushRegistry.environment])
         }
     }
 

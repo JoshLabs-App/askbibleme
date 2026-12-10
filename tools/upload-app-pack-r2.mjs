@@ -12,6 +12,7 @@
  * - 先拉取线上 manifest，对 size + sha256 一致的文件 0ms 跳过；
  * - 8 路并发上传变更文件，最后原子写入目标清单，确保客户端绝不会拉到半截清单。
  */
+import { SIGNED_MANIFEST_FILENAME, SIGNED_PREVIEW_MANIFEST_FILENAME, verifyEnvelope } from "./lib/pack-signing.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -145,6 +146,23 @@ async function promotePreview(token) {
     throw new Error("缺少 CLOUDFLARE_API_TOKEN，无法写入 R2");
   }
   const raw = Buffer.from(JSON.stringify(doc, null, 2) + "\n", "utf8");
+  if (TRACK === "v4") {
+    // 新壳拒收比在用包更旧的清单：预览包若比线上 stable 还旧（期间 stable 发过热修），晋升了也没人装，直接拦下
+    const liveRes = await fetch(`${REMOTE_BASE}/${SIGNED_MANIFEST_FILENAME}?t=${Date.now()}`, { cache: "no-store" });
+    if (!liveRes.ok && liveRes.status !== 404) throw new Error(`读取线上签名清单失败 HTTP ${liveRes.status}`);
+    const livePayload = liveRes.ok ? verifyEnvelope(await liveRes.json()) : null;
+    if (livePayload && String(doc.builtAt) < String(JSON.parse(livePayload).builtAt)) {
+      throw new Error(`预览包 builtAt=${doc.builtAt} 比线上 stable 旧，拒绝晋升`);
+    }
+    // O-71：签名清单原样晋升（签名覆盖的是 payload 原文，复制不改字节即仍有效）
+    const signedRes = await fetch(`${REMOTE_BASE}/${SIGNED_PREVIEW_MANIFEST_FILENAME}?t=${Date.now()}`, { cache: "no-store" });
+    const signedRaw = signedRes.ok ? Buffer.from(await signedRes.arrayBuffer()) : null;
+    const payload = signedRaw ? verifyEnvelope(JSON.parse(signedRaw.toString("utf8"))) : null;
+    if (!payload || JSON.parse(payload).bundleId !== doc.bundleId) {
+      throw new Error(`线上 ${SIGNED_PREVIEW_MANIFEST_FILENAME} 缺失、验签失败或与预览清单不是同一个包，拒绝晋升`);
+    }
+    await putR2Object(token, `${REMOTE_PREFIX}/${SIGNED_MANIFEST_FILENAME}`, signedRaw, "application/json; charset=utf-8");
+  }
   await putR2Object(token, `${REMOTE_PREFIX}/pack-manifest.json`, raw, "application/json; charset=utf-8");
   console.log(`✅ 已将 ${REMOTE_PREFIX} preview (bundleId=${doc.bundleId}) 零重构秒切为全量 stable (pack-manifest.json)`);
 }
@@ -168,6 +186,27 @@ async function main() {
   }
   if (!localManifest?.entry || !localManifest?.files?.[localManifest.entry]) {
     throw new Error("本地 pack-manifest.json 缺少入口文件登记，禁止上传");
+  }
+  // O-71：v4 新壳只认签名清单，没签或签错的包一律不准上传
+  let signedRaw = null;
+  if (TRACK === "v4") {
+    const signedPath = path.join(DIST_DIR, SIGNED_MANIFEST_FILENAME);
+    if (!fs.existsSync(signedPath)) {
+      throw new Error(`缺少 ${SIGNED_MANIFEST_FILENAME}：本机没有签名私钥（00/projects/01AskBible/pack-signing/），禁止上传未签名热更包`);
+    }
+    signedRaw = fs.readFileSync(signedPath);
+    const payload = verifyEnvelope(JSON.parse(signedRaw.toString("utf8")));
+    if (payload === null || payload !== localManifestRaw.toString("utf8")) {
+      throw new Error(`${SIGNED_MANIFEST_FILENAME} 验签失败或与 pack-manifest.json 不一致，禁止上传`);
+    }
+    // 新壳会拒收比在用包更旧的清单（防回滚）；上传更旧的包等于白传，直接拦下——要回滚请用旧代码重新出包
+    const liveRes = await fetch(`${REMOTE_BASE}/${SIGNED_MANIFEST_FILENAME}?t=${Date.now()}`, { cache: "no-store" });
+    if (!liveRes.ok && liveRes.status !== 404) throw new Error(`读取线上签名清单失败 HTTP ${liveRes.status}`);
+    const livePayload = liveRes.ok ? verifyEnvelope(await liveRes.json()) : null;
+    const liveBuiltAt = livePayload ? JSON.parse(livePayload).builtAt : "";
+    if (liveBuiltAt && String(localManifest.builtAt) < String(liveBuiltAt)) {
+      throw new Error(`本地包 builtAt=${localManifest.builtAt} 比线上 ${liveBuiltAt} 旧，新壳会拒收，禁止上传`);
+    }
   }
   const localFiles = localManifest.files || {};
   const remoteFiles = await fetchRemoteFilesMap(CHANNEL);
@@ -203,6 +242,10 @@ async function main() {
   };
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, Math.max(1, toUpload.length)) }, worker));
 
+  if (signedRaw) {
+    const signedTarget = CHANNEL === "preview" ? SIGNED_PREVIEW_MANIFEST_FILENAME : SIGNED_MANIFEST_FILENAME;
+    await putR2Object(token, `${REMOTE_PREFIX}/${signedTarget}`, signedRaw, "application/json; charset=utf-8");
+  }
   await putR2Object(token, `${REMOTE_PREFIX}/${manifestTarget}`, localManifestRaw, "application/json; charset=utf-8");
   console.log(
     `✅ R2 热更包增量上传完成 (${CHANNEL}): r2://${BUCKET}/${REMOTE_PREFIX}/${manifestTarget} (上传 ${toUpload.length} 个变更文件 · 跳过 ${skipped} 个未变文件)`,

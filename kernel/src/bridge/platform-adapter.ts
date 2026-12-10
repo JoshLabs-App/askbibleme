@@ -70,9 +70,11 @@ if (typeof window !== "undefined") {
       if (ok) {
         pending.resolve(dataOrError);
       } else {
-        pending.reject(
-          new Error(typeof dataOrError === "string" ? dataOrError : "Native bridge error"),
-        );
+        const msg =
+          typeof dataOrError === "string"
+            ? dataOrError
+            : (dataOrError as { message?: string } | null)?.message || "Native bridge error";
+        pending.reject(new Error(msg));
       }
       return;
     }
@@ -141,6 +143,13 @@ function createNativeBridgeAdapter(): AskBibleBridge | null {
   return null;
 }
 
+let capabilitiesPromise: Promise<Set<string> | null> | null = null;
+
+function isUnsupportedMethodError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err ?? "");
+  return /unsupported_method|unknown_method/.test(msg);
+}
+
 const webFallback = createWebFallbackBridge(emitBridgeEvent, CURRENT_BUNDLE_ID, CURRENT_BUILT_AT);
 
 export const platformBridge = {
@@ -157,9 +166,32 @@ export const platformBridge = {
   ): Promise<AskBibleBridgeMethodMap[M]["result"]> {
     const native = createNativeBridgeAdapter();
     if (native) {
-      return native.call(method, ...(args as [never]));
+      try {
+        return await native.call(method, ...(args as [never]));
+      } catch (err) {
+        // O-71：壳是「最后一版」，网页以后新增的桥接方法老壳都没有——没有就退回网页实现，不让功能直接报错
+        if (isUnsupportedMethodError(err)) return webFallback.call(method, ...(args as [never]));
+        throw err;
+      }
     }
     return webFallback.call(method, ...(args as [never]));
+  },
+
+  /** 当前壳是否真正实现了某个方法（老壳没有 shell.capabilities 时只能返回 null = 不确定，调用时靠自动回退兜底） */
+  async supports(method: BridgeMethodName): Promise<boolean | null> {
+    if (!createNativeBridgeAdapter()) return true;
+    capabilitiesPromise ??= (async () => {
+      try {
+        const res = (await createNativeBridgeAdapter()!.call("shell.capabilities")) as { methods?: string[] };
+        return new Set(res?.methods ?? []);
+      } catch (err) {
+        // 老壳没有 shell.capabilities：缓存「不确定」，别每次都跨桥白问；其他临时失败不缓存，下次再问
+        if (!isUnsupportedMethodError(err)) capabilitiesPromise = null;
+        return null;
+      }
+    })();
+    const set = await capabilitiesPromise;
+    return set ? set.has(method) : null;
   },
 
   on<E extends BridgeEventName>(event: E, listener: Listener<E>): () => void {

@@ -559,6 +559,28 @@ export function createWebFallbackBridge(
       }
       return { ok: true, method: "clipboard" };
     },
+
+    // O-71：网页版没有远程推送（以后要做走 Web Push，再在这里接）
+    async "push.register"() {
+      return { status: "unsupported", platform: "web" };
+    },
+
+    async "push.getToken"() {
+      return { permission: "unsupported", platform: "web" };
+    },
+
+    async "sys.notificationPermission"(args) {
+      if (typeof Notification === "undefined") return { granted: false };
+      if (args?.request && Notification.permission === "default") {
+        const res = await Notification.requestPermission().catch(() => "denied" as NotificationPermission);
+        return { granted: res === "granted" };
+      }
+      return { granted: Notification.permission === "granted" };
+    },
+
+    async "shell.capabilities"() {
+      return { platform: "web", methods: Object.keys(handlers) };
+    },
   };
 
   return {

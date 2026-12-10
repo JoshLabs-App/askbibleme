@@ -117,6 +117,9 @@ class MainActivity : ComponentActivity() {
         EndpointsStore.attach(this)
         RemoteTranslations.attach(cacheDir)
         VerseDeepLinkBus.deliver(intent?.dataString)
+        deliverPushRoute(intent)
+        me.askbible.native_.push.Push.currentActivity = java.lang.ref.WeakReference(this)
+        me.askbible.native_.push.Push.ensureChannel(this)
         runCatching { AppPackStore.promotePendingOnBoot(this) }
         AppPackStore.startPeriodicPolling(this)
         RatePrompt.noteLaunch(this)
@@ -144,6 +147,27 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         VerseDeepLinkBus.deliver(intent.dataString)
+        deliverPushRoute(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        me.askbible.native_.push.Push.currentActivity = java.lang.ref.WeakReference(this)
+    }
+
+    @Deprecated("ComponentActivity 仍转发到这里；用于推送通知权限回调")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        me.askbible.native_.push.Push.onRequestPermissionsResult(this, requestCode)
+    }
+
+    /** 后台收到的推送由系统弹通知，点开时 data 以 extras 带进来（O-71）：只认站内路径 */
+    private fun deliverPushRoute(intent: Intent?) {
+        if (intent?.data != null) return
+        me.askbible.native_.push.Push.safeRoute(intent?.getStringExtra("route"))?.let {
+            VerseDeepLinkBus.pendingRoute = it
+            intent?.removeExtra("route") // 消费掉，Activity 重建时不重复跳
+        }
     }
 }
 

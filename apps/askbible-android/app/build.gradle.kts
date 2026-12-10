@@ -16,9 +16,25 @@ android {
         minSdk = 26
         targetSdk = 36
         // 必须大于 Play 上 RN 版已用过的 versionCode（RN android/app/build.gradle = 238）
-        versionCode = 301
-        versionName = "1.0.102"
+        versionCode = 302
+        versionName = "1.0.103"
         buildConfigField("long", "BUILD_EPOCH_MS", "${System.currentTimeMillis()}L")
+        // O-71 远程推送：Firebase（项目 askbibleme）客户端配置构建时从 00 读入；缺文件则推送关闭，不影响构建
+        val fcm = readFcmConfig()
+        // 「最后一版壳」：正式包缺推送配置就停下，免得打出一个永远收不到推送的包
+        val releasing = gradle.startParameter.taskNames.any { t ->
+            val n = t.lowercase()
+            !n.contains("debug") && !n.contains("test") && (n.contains("assemble") || n.contains("bundle") || n.contains("install") || n.startsWith(":app:a"))
+        }
+        val fcmRequired = listOf("apiKey", "projectId", "senderId", "me.askbible", "me.askbible.native")
+        if (releasing && fcmRequired.any { fcm[it].isNullOrBlank() }) {
+            throw GradleException("缺少 ~/Desktop/APP/00/projects/01AskBible/firebase/google-services.json（远程推送配置），正式包不能缺")
+        }
+        buildConfigField("String", "FCM_API_KEY", "\"${fcm["apiKey"] ?: ""}\"")
+        buildConfigField("String", "FCM_PROJECT_ID", "\"${fcm["projectId"] ?: ""}\"")
+        buildConfigField("String", "FCM_SENDER_ID", "\"${fcm["senderId"] ?: ""}\"")
+        buildConfigField("String", "FCM_APP_ID_MAIN", "\"${fcm["me.askbible"] ?: ""}\"")
+        buildConfigField("String", "FCM_APP_ID_NATIVE", "\"${fcm["me.askbible.native"] ?: ""}\"")
         ndk {
             abiFilters += "arm64-v8a"
         }
@@ -110,5 +126,27 @@ dependencies {
     implementation("com.google.android.play:app-update-ktx:2.1.0")
     // 商店版的应用内评价（站外版没有这个入口，跳 Play 商店页）
     implementation("com.google.android.play:review-ktx:2.0.2")
+    // O-71 远程推送预埋（只取令牌 + 点通知开路由，推送内容由服务端 / 网页决定）
+    implementation("com.google.firebase:firebase-messaging:24.1.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
+}
+
+/** 读 00 里的 google-services.json，取出推送需要的几项（不是密钥，但按规定只存 00）。 */
+fun readFcmConfig(): Map<String, String> {
+    val f = File(System.getProperty("user.home"), "Desktop/APP/00/projects/01AskBible/firebase/google-services.json")
+    if (!f.exists()) return emptyMap()
+    @Suppress("UNCHECKED_CAST")
+    val json = groovy.json.JsonSlurper().parse(f) as Map<String, Any?>
+    val info = json["project_info"] as Map<String, Any?>
+    val out = mutableMapOf(
+        "projectId" to info["project_id"].toString(),
+        "senderId" to info["project_number"].toString(),
+    )
+    for (c in json["client"] as List<Map<String, Any?>>) {
+        val ci = c["client_info"] as Map<String, Any?>
+        val pkg = (ci["android_client_info"] as Map<String, Any?>)["package_name"].toString()
+        out[pkg] = ci["mobilesdk_app_id"].toString()
+        if (pkg == "me.askbible") out["apiKey"] = ((c["api_key"] as List<Map<String, Any?>>)[0]["current_key"]).toString()
+    }
+    return out
 }

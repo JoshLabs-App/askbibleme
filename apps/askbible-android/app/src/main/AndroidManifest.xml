@@ -62,6 +62,20 @@
                 <data android:scheme="https" android:host="xd.askbible.me" />
             </intent-filter>
         </activity>
+        <!-- O-71 远程推送：只收令牌刷新与前台消息，内容与跳转由服务端 data.route 决定 -->
+        <service
+            android:name=".push.AskBibleMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="askbible.push" />
         <!-- 前台媒体服务：Media3 MediaSessionService，任一会话开播就 startForeground，锁屏后进程不被冻结 -->
         <service
             android:name=".audio.PlaybackService"

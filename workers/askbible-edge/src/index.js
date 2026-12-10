@@ -575,6 +575,8 @@ export default {
         pathname === "/pack-manifest.json" ||
         pathname === "/v4/app-pack/pack-manifest.json" ||
         pathname === "/v4/app-pack/pack-manifest-preview.json" ||
+        pathname === "/v4/app-pack/pack-manifest.signed.json" ||
+        pathname === "/v4/app-pack/pack-manifest-preview.signed.json" ||
         pathname === "/v3/app-pack/pack-manifest.json" ||
         pathname === "/v2/catalog.json" ||
         pathname === "/sw.js" ||

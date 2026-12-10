@@ -28,6 +28,7 @@ final class AppPackStore: @unchecked Sendable {
     private let lastCheckKey = "askbible.apppack.last-check"
     private let channelKey = "askbible.apppack.channel"
     private let quarantineKey = "askbible.apppack.quarantined-bundles"
+    private let keyGenerationKey = "askbible.apppack.min-key-generation"
     private let lock = NSLock()
 
     private var activeState: ActiveState?
@@ -95,7 +96,7 @@ final class AppPackStore: @unchecked Sendable {
     }
 
     func manifestFileNameForCurrentChannel() -> String {
-        updateChannel == .preview ? Self.previewManifestFileName : Self.manifestFileName
+        updateChannel == .preview ? Self.signedPreviewManifestFileName : Self.signedManifestFileName
     }
 
     func quarantinedBundleIds() -> [String] {
@@ -497,14 +498,20 @@ final class AppPackStore: @unchecked Sendable {
         let baseURLs = candidateBaseURLs()
         let manifestFile = manifestFileNameForCurrentChannel()
         var fetched: (manifest: Manifest, preferredBase: URL)?
+        var fetchedKeyGeneration = 1
+        let minKeyGeneration = max(1, defaults.integer(forKey: keyGenerationKey))
         for base in baseURLs {
             var req = URLRequest(url: base.appendingPathComponent(manifestFile), cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 12)
             req.setValue("application/json", forHTTPHeaderField: "Accept")
             guard let (data, resp) = try? await session.data(for: req),
                   let http = resp as? HTTPURLResponse, http.statusCode == 200,
-                  let manifest = try? JSONDecoder().decode(Manifest.self, from: data),
+                  let verified = Self.verifiedManifest(from: data, minKeyGeneration: minKeyGeneration),
+                  let manifest = try? JSONDecoder().decode(Manifest.self, from: verified.payload),
                   Self.isValidManifest(manifest) else { continue }
+            // 远超当前时间的 builtAt 视为伪造（防泄露的钥匙签一个「未来」包，把之后的正常包全挡在防回滚线外）
+            guard Self.isPlausibleBuiltAt(manifest.builtAt) else { continue }
             fetched = (manifest, base)
+            fetchedKeyGeneration = verified.keyGeneration
             break
         }
 
@@ -518,6 +525,18 @@ final class AppPackStore: @unchecked Sendable {
         let activeId = activeState?.bundleId ?? builtinManifest?.bundleId
         if !Self.isCompatibleProtocol(manifest) {
             lastError = "incompatible_protocol:\(manifest.shellProtocolVersion ?? 0)"
+            lock.unlock()
+            return .upToDate(activeId)
+        }
+        // 防回滚：比当前在用包（或内置包）更旧的清单一律不装——挡住重放旧的合法签名清单，也挡住新装 App 被线上旧包降级
+        // 换了更高代际的钥匙（作废泄露的旧钥）时不套用旧的防回滚线：旧钥可能签过「未来时间」的包
+        let rotatingKey = fetchedKeyGeneration > minKeyGeneration
+        if rotatingKey && updateChannelLocked() == .stable {
+            defaults.set(fetchedKeyGeneration, forKey: keyGenerationKey) // 只有 stable 通道才提升代际，preview 试新钥不会误烧旧钥
+        }
+        let floorBuiltAt = max(activeManifest?.builtAt ?? "", builtinManifest?.builtAt ?? "")
+        if !rotatingKey && manifest.builtAt < floorBuiltAt {
+            lastError = "stale_manifest:\(manifest.builtAt)<\(floorBuiltAt)"
             lock.unlock()
             return .upToDate(activeId)
         }

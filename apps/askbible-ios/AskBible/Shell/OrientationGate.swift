@@ -41,6 +41,46 @@ final class OrientationAppDelegate: NSObject, UIApplicationDelegate, UNUserNotif
         OrientationGate.mask
     }
 
+    // MARK: 远程推送（O-71 / D-364）：壳只交令牌、点通知开 data.route，推什么由服务端 / 网页决定
+
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        PushRegistry.deliver(deviceToken.map { String(format: "%02x", $0) }.joined())
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        PushRegistry.deliver(nil)
+    }
+
+    /// 静默推送（content-available）：`action = "pack.check"` 时立即拉一次网页热更包，用来催全量手机尽快换新版
+    func application(
+        _ application: UIApplication,
+        didReceiveRemoteNotification userInfo: [AnyHashable: Any],
+        fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void
+    ) {
+        guard (userInfo["action"] as? String) == "pack.check" else { completionHandler(.noData); return }
+        // 系统只给约 30 秒：25 秒还没下完就先交差（下载任务继续跑，没下完的下次进前台接着下），免得被系统降低静默推送频率
+        var done = false
+        let finish: (UIBackgroundFetchResult) -> Void = { result in
+            guard !done else { return }
+            done = true
+            completionHandler(result)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 25) { finish(.noData) }
+        Task { @MainActor in
+            let outcome = await AppPackStore.shared.refreshIfNeeded(force: true)
+            if case .readyToSwap = outcome { finish(.newData) } else { finish(.noData) }
+        }
+    }
+
+    /// App 在前台时照样弹横幅（推送和读经提醒都适用）
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler([.banner, .list, .sound])
+    }
+
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse,
@@ -58,5 +98,55 @@ final class OrientationAppDelegate: NSObject, UIApplicationDelegate, UNUserNotif
             }
         }
         completionHandler()
+    }
+}
+
+/// APNs 令牌中转：`push.register` / `push.getToken` 调 `requestToken()`，系统回调后交回网页。
+@MainActor
+enum PushRegistry {
+    private(set) static var token: String?
+    private static var waiters: [UUID: (String?) -> Void] = [:]
+    static var onToken: ((String) -> Void)?
+
+    /// 服务端按这个选 APNs 网关：Debug 包走 sandbox，TestFlight / App Store 走 production
+    static var environment: String {
+        #if DEBUG
+        return "sandbox"
+        #else
+        return "production"
+        #endif
+    }
+
+    nonisolated static func deliver(_ hex: String?) {
+        Task { @MainActor in
+            if let hex {
+                token = hex
+                onToken?(hex)
+            }
+            let pending = waiters.values
+            waiters.removeAll()
+            pending.forEach { $0(hex ?? token) }
+        }
+    }
+
+    /// 向系统登记远程推送并等令牌，最多 10 秒；没开推送能力 / 无网络时回 nil
+    static func requestToken() async -> String? {
+        await withCheckedContinuation { (cont: CheckedContinuation<String?, Never>) in
+            let id = UUID()
+            var finished = false
+            let finish: (String?) -> Void = { value in
+                guard !finished else { return }
+                finished = true
+                cont.resume(returning: value)
+            }
+            waiters[id] = finish
+            UIApplication.shared.registerForRemoteNotifications()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 10) {
+                MainActor.assumeIsolated {
+                    waiters.removeValue(forKey: id) // 超时也把自己摘掉，不累积
+                    finish(token)
+                }
+            }
+        }
     }
 }

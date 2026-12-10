@@ -15,9 +15,11 @@
   "min_android": "Android 8.0+",
   "gradle_task": "assembleWeb",
   "apk_rel_path": "app/build/outputs/apk/web/app-web.apk",
-  "notes": "底部导航栏选中块与外框圆角对齐，弧度更顺。",
+  "notes": "以后的更新都在后台静默完成；更新包加签名校验，更安全。",
   "changelog": [
-    "底部导航栏选中块与外框圆角同心，左右上下间距一致"
+    "网页更新包加数字签名校验，只装官方发布的版本",
+    "支持消息通知（需要时才询问权限）",
+    "通知栏图标换成书本样式"
   ],
   "intro": "安静地读经、听读，在圣经全景中认识书卷与经文脉络。",
   "icon_image": "apps/askbible-ios/AskBible/Assets.xcassets/AppIcon.appiconset/App-Icon-1024x1024@1x.png"

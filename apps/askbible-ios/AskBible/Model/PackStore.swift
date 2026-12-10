@@ -245,19 +245,10 @@ enum PackStore {
         if let cached = cachedWebPack { return cached }
 
         let fm = FileManager.default
+        // O-71：旧单文件网页胶囊的热更通道没有签名，已停用——只认随 App 内置的那份；以前下载过的热更胶囊直接删掉。
+        // 网页热更统一走带签名的 AppPackStore（pack-manifest.signed.json）。
         let hotURL = hotWebPackFileURL
-        if fm.fileExists(atPath: hotURL.path) {
-            if let data = try? Data(contentsOf: hotURL) {
-                let sha = sha256Hex(of: data)
-                if !isBadWebPackSha256(sha, defaults: defaults),
-                   let snap = parseWebPackSnapshot(from: data, isHotPack: true, sha256: sha) {
-                    cachedWebPack = snap
-                    return snap
-                }
-            }
-            // 热更包损坏或已进看门狗黑名单：立即清理并回退内置包
-            try? fm.removeItem(at: hotURL)
-        }
+        if fm.fileExists(atPath: hotURL.path) { try? fm.removeItem(at: hotURL) }
 
         if let builtinURL = Bundle.main.url(forResource: "web-pack", withExtension: "json"),
            let data = try? Data(contentsOf: builtinURL) {
@@ -353,36 +344,7 @@ enum PackStore {
         var updated = 0
         for pack in catalog.packs {
             if pack.id == webPackId || pack.kind == "web-pack" {
-                let targetSha = pack.sha256.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-                guard !targetSha.isEmpty, !isBadWebPackSha256(targetSha, defaults: defaults) else { continue }
-                let localSha = loadWebPackFiles(defaults: defaults)?.sha256
-                guard localSha != targetSha else { continue }
-
-                let rel = pack.path.hasPrefix("/") ? pack.path : "/" + pack.path
-                let sourceCandidates = [
-                    Endpoints.mediaBase + rel,
-                    Endpoints.siteBase + rel,
-                ]
-                for rawSource in sourceCandidates {
-                    guard let sourceURL = URL(string: rawSource) else { continue }
-                    do {
-                        let (tmp, resp) = try await URLSession.shared.download(from: sourceURL)
-                        guard let http = resp as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { continue }
-                        try installWebPackAtomically(
-                            from: tmp,
-                            to: hotWebPackFileURL,
-                            expectedSha256: targetSha,
-                            expectedSizeBytes: pack.sizeBytes,
-                            defaults: defaults
-                        )
-                        defaults.set(targetSha, forKey: shaPrefix + webPackId)
-                        updated += 1
-                        break
-                    } catch {
-                        // 失败则尝试下一条候选线，绝不破坏本地已有胶囊
-                    }
-                }
-                continue
+                continue // O-71：旧网页胶囊热更通道已停用（无签名），见 loadWebPackFiles
             }
 
             guard pack.path.hasSuffix(".sqlite") else { continue }

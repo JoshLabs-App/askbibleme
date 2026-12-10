@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// D-47 / D-355 `pack-manifest.json`、本地状态 `active.json` 与路径/哈希/协议代际校验纯模型。
@@ -38,6 +39,66 @@ extension AppPackStore {
             self.entry = entry
             self.files = files
         }
+    }
+
+    // MARK: 清单签名（O-71 / D-364）
+    // 新壳只认 `pack-manifest.signed.json`：{format, keyId, payload(清单原文), signature(base64url, P-256 r||s)}。
+    // 公钥与 tools/lib/pack-signing.mjs、安卓 AppPackSignature.kt 逐字一致；backup 用于主钥泄露时换签，不用发版。
+    static let signedManifestFileName = "pack-manifest.signed.json"
+    static let signedPreviewManifestFileName = "pack-manifest-preview.signed.json"
+    static let signedEnvelopeFormat = "askbible-pack-signed-v1"
+    static let trustedPackPublicKeys: [String: String] = [
+        "primary": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEHb5cEqLxE0KFkwqVO2q5ZCIuaWoCEyL1tbFrunCcIm/ZgXz8anEyCzB2BhBI1RSog61bN2KCzXJc5rZdDuOB+w==",
+        "cold": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE0Ke6qHk3fibQgIWMvZIQPlQewtWHCpKD2FCFQ9I9ohM3wBnyKX9ui+DMDGqI386Tt2l6YhuNWJro1RTtT4FAGA==",
+        "backup": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE7NWHA/E4qP4dFud2wTa0QYro2WoHaJlI3S37LQW9X/IxQTz0ooShJbVv2TS4D/SJsDzWIonWvVe/pmlIGfXv4w==",
+    ]
+    /// 仅单元测试注入临时公钥用
+    static var trustedPublicKeysOverride: [String: P256.Signing.PublicKey]?
+
+    private struct SignedEnvelope: Decodable {
+        let format: String
+        let keyId: String
+        let payload: String
+        let signature: String
+    }
+
+    private static func trustedPublicKey(_ keyId: String) -> P256.Signing.PublicKey? {
+        if let override = trustedPublicKeysOverride { return override[keyId] }
+        guard let b64 = trustedPackPublicKeys[keyId], let der = Data(base64Encoded: b64) else { return nil }
+        return try? P256.Signing.PublicKey(derRepresentation: der)
+    }
+
+    private static func base64URLDecode(_ raw: String) -> Data? {
+        var s = raw.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        while s.count % 4 != 0 { s += "=" }
+        return Data(base64Encoded: s)
+    }
+
+    /// 钥匙代际：一旦见过更高代际（backup）签的清单，就永久拒收低代际（primary）——主钥泄露后改用 backup 签即可把它作废，不用发版。
+    static let keyGenerations: [String: Int] = ["primary": 1, "backup": 2, "cold": 3]
+
+    /// 验签通过返回清单原文字节，否则 nil（任何字段缺失、未知 keyId、签名长度不对都算失败）。
+    static func verifiedManifestPayload(from data: Data) -> Data? {
+        verifiedManifest(from: data, minKeyGeneration: 1)?.payload
+    }
+
+    /// 验签 + 钥匙代际检查；返回清单原文与签名钥的代际
+    static func verifiedManifest(from data: Data, minKeyGeneration: Int) -> (payload: Data, keyGeneration: Int)? {
+        guard let env = try? JSONDecoder().decode(SignedEnvelope.self, from: data),
+              env.format == signedEnvelopeFormat,
+              let generation = keyGenerations[env.keyId], generation >= minKeyGeneration,
+              let key = trustedPublicKey(env.keyId),
+              let sigData = base64URLDecode(env.signature), sigData.count == 64,
+              let sig = try? P256.Signing.ECDSASignature(rawRepresentation: sigData) else { return nil }
+        let payload = Data(env.payload.utf8)
+        return key.isValidSignature(sig, for: payload) ? (payload, generation) : nil
+    }
+
+    /// builtAt 不得晚于「现在 + 2 天」（容忍时钟偏差）；解析不了的一律不信
+    static func isPlausibleBuiltAt(_ raw: String, now: Date = Date()) -> Bool {
+        let f = ISO8601DateFormatter()
+        guard let d = f.date(from: raw) else { return false }
+        return d.timeIntervalSince(now) < 2 * 24 * 3600
     }
 
     static func isCompatibleProtocol(_ manifest: Manifest) -> Bool {

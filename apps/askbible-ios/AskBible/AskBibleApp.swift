@@ -88,7 +88,8 @@ struct RootView: View {
             return
         }
 
-        if scheme == "https" && (host == "askbible.me" || host == "www.askbible.me" || host == "xd.askbible.me") {
+        // O-71：授权里是 *.askbible.me，哪个子域归 AskBible 由该子域的 AASA 决定（查到 / 听到 / 诗歌各归各的），能进到这里的都交给网页路由
+        if scheme == "https" && (host == "askbible.me" || host.hasSuffix(".askbible.me")) {
             let pathPart = url.path.isEmpty ? "/" : url.path
             let query = url.query.map { "?\($0)" } ?? ""
             if let safeRoute = Self.safeInternalRoute("\(pathPart)\(query)") {

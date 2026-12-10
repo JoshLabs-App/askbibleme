@@ -193,7 +193,8 @@ object AppPackManifestRules {
         candidateManifestUrls(listOf(mediaBase), listOf(siteBase), channel)
 
     fun candidateManifestUrls(mediaBases: List<String>, siteBases: List<String>, channel: String = "stable"): List<String> {
-        val manifestFile = if (channel == "preview") "pack-manifest-preview.json" else "pack-manifest.json"
+        // O-71：新壳只拉签名清单
+        val manifestFile = if (channel == "preview") "pack-manifest-preview.signed.json" else "pack-manifest.signed.json"
         return (mediaBases + siteBases)
             .map { it.trim().trimEnd('/') }
             .filter { it.isNotEmpty() }

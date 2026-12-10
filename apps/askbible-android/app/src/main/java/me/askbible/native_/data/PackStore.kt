@@ -102,20 +102,9 @@ object PackStore {
             cachedWebPack?.let { return it }
             val appCtx = context.applicationContext
             val hotFile = hotWebPackFile(appCtx)
-            if (hotFile.exists()) {
-                val bytes = runCatching { hotFile.readBytes() }.getOrNull()
-                if (bytes != null) {
-                    val sha = sha256Hex(bytes)
-                    if (!isBadWebPackSha256(appCtx, sha)) {
-                        val snap = parseWebPackSnapshot(bytes, isHotPack = true, sha256 = sha)
-                        if (snap != null) {
-                            cachedWebPack = snap
-                            return snap
-                        }
-                    }
-                }
-                hotFile.delete()
-            }
+            // O-71：旧单文件网页胶囊的热更通道没有签名，已停用——只认随 APK 内置的那份，以前下载过的直接删掉。
+            // 网页热更统一走带签名的 AppPackStore（pack-manifest.signed.json）。
+            if (hotFile.exists()) hotFile.delete()
 
             val builtinBytes = runCatching { appCtx.assets.open("web-pack.json").use { it.readBytes() } }.getOrNull()
             if (builtinBytes != null) {
@@ -263,35 +252,8 @@ object PackStore {
 
         var updatedCount = 0
         for (pack in packs) {
-            if (pack.id == WEB_PACK_ID || pack.kind == "web-pack") {
-                val targetSha = pack.sha256.trim().lowercase()
-                if (targetSha.isEmpty() || isBadWebPackSha256(context, targetSha)) continue
-                val localSha = loadWebPackFiles(context)?.sha256
-                if (localSha == targetSha) continue
-
-                val urls = PackCatalogRules.candidateDownloadUrls(
-                    path = pack.path,
-                    mediaBase = Endpoints.mediaBase,
-                    siteBase = Endpoints.siteBase,
-                )
-                for (url in urls) {
-                    val installed = runCatching {
-                        installWebPackAtomically(
-                            context = context,
-                            url = url,
-                            expectedSha256 = targetSha,
-                            expectedSizeBytes = pack.sizeBytes,
-                        )
-                        sp.edit().putString(KEY_SHA_PREFIX + WEB_PACK_ID, targetSha).apply()
-                        true
-                    }.getOrDefault(false)
-                    if (installed) {
-                        updatedCount += 1
-                        break
-                    }
-                }
-                continue
-            }
+            // O-71：旧网页胶囊热更通道已停用（无签名），见 loadWebPackFiles
+            if (pack.id == WEB_PACK_ID || pack.kind == "web-pack") continue
 
             if (!pack.path.endsWith(".sqlite")) continue
             val localKey = PackCatalogRules.localPackKey(pack)

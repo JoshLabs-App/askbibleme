@@ -72,12 +72,18 @@ import java.io.File
 import java.io.FileOutputStream
 import java.lang.ref.WeakReference
 
+/** 本壳实现的全部桥接方法（`shell.capabilities` 回给网页做功能探测；新增方法记得加进来，check-contracts 会核对）。 */
+private val BRIDGE_METHODS = listOf(
+    "audio.intent", "shell.setChromeHidden", "shell.setTab", "bible.openChapter", "shell.openChapter", "reader.openChapter", "shell.back", "shell.goBack", "shell.setTheme", "shell.haptic", "shell.bootHealthy", "pack.bootHealthy", "shell.bootFailed", "pack.bootFailed", "pack.setChannel", "pack.status", "pack.checkNow", "pack.downloadTranslation", "pack.commitSwap", "auth.signIn", "auth.setSession", "auth.getSession", "auth.signOut", "sys.getReminder", "sys.setReminder", "sys.syncWidget", "sys.shareImage", "sys.siblingStatus", "sys.siblingOpen", "sys.siblingInstall", "push.register", "push.getToken", "sys.notificationPermission", "shell.capabilities",
+)
+
 /**
  * 极薄原生底座桥（DECISIONS D-44 / D-47，与 iOS `NativeMediaBridge.swift` 对称）：
  * 1. `https://pack.askbible.local/` 同源离线资源加载器（优先读 D-47 `AppPackStore` 增量热更包，兼容 `PackStore` 单文件胶囊与内置 `assets/`），所有本地拦截响应强制附带 `Cache-Control: no-store, no-cache`；
  * 2. `/local-db/chapter`、`/local-db/search`、`/local-db/translations` 本地 SQLite 直查路由（复用 `ScriptureDatabase`）；
  * 3. `window.AskBibleBridge` 5 组最小双向契约（`audio` / `shell` / `pack` / `auth` / `sys`）与 `window.__askbibleEmit` 原生事件推送，并完整保留 `window.askbibleNative` 兼容旧胶囊。
  */
+
 class NativeMediaBridge(
     private val context: Context,
     private val chapterAudio: ChapterAudioPlayer? = null,
@@ -406,6 +412,11 @@ class NativeMediaBridge(
         AppPackStore.removeReadyToSwapListener(readyToSwapListener)
         observedWebView = null
         bridgeJob.cancel()
+    }
+
+    /** 推送令牌刷新监听：由本桥接强持有，Push 只弱引用（O-71） */
+    private val pushTokenListener: (String) -> Unit = { t ->
+        mainHandler.post { emit("push.token", JSONObject().put("token", t).put("platform", "fcm")) }
     }
 
     // ---- 原生向 JS 推送事件（`window.__askbibleEmit`） ----
@@ -756,6 +767,49 @@ class NativeMediaBridge(
                 }.onFailure { err ->
                     resolveBridgeErr(callId, err.message ?: "sibling_install_failed")
                 }
+            }
+            // O-71 远程推送预埋：壳只交令牌、点通知开路由；推什么由服务端 / 网页决定
+            "push.register" -> mainHandler.post {
+                val push = me.askbible.native_.push.Push
+                push.setTokenListener(pushTokenListener)
+                if (!push.ensureInit(appContext)) {
+                    resolveBridgeOk(callId, JSONObject().put("status", "unsupported").put("platform", "fcm"))
+                    return@post
+                }
+                push.requestPermission(appContext) { granted ->
+                    push.fetchToken(appContext) { token ->
+                        mainHandler.post {
+                            val out = JSONObject()
+                                .put("status", if (granted) "granted" else "denied")
+                                .put("platform", "fcm")
+                            if (token != null) out.put("token", token)
+                            resolveBridgeOk(callId, out)
+                        }
+                    }
+                }
+            }
+            "push.getToken" -> mainHandler.post {
+                val push = me.askbible.native_.push.Push
+                val permission = push.permissionState(appContext)
+                push.setTokenListener(pushTokenListener)
+                push.fetchToken(appContext) { token ->
+                    mainHandler.post {
+                        val out = JSONObject().put("permission", permission).put("platform", "fcm")
+                        if (token != null) out.put("token", token) else if (!push.ensureInit(appContext)) out.put("permission", "unsupported")
+                        resolveBridgeOk(callId, out)
+                    }
+                }
+            }
+            "sys.notificationPermission" -> mainHandler.post {
+                val push = me.askbible.native_.push.Push
+                if (params.optBoolean("request", false)) {
+                    push.requestPermission(appContext) { granted -> mainHandler.post { resolveBridgeOk(callId, JSONObject().put("granted", granted)) } }
+                } else {
+                    resolveBridgeOk(callId, JSONObject().put("granted", push.permissionGranted(appContext)))
+                }
+            }
+            "shell.capabilities" -> mainHandler.post {
+                resolveBridgeOk(callId, JSONObject().put("platform", "android").put("methods", org.json.JSONArray(BRIDGE_METHODS)))
             }
             else -> resolveBridgeErr(callId, "unknown_method:$method")
         }

@@ -46,11 +46,11 @@ class AppPackManifestRulesTest {
         val futureManifest = manifest.copy(shellProtocolVersion = 99)
         assertFalse(AppPackManifestRules.isCompatibleProtocol(futureManifest))
         assertEquals(
-            listOf("https://media.askbible.me/v4/app-pack/pack-manifest.json", "https://askbible.me/v4/app-pack/pack-manifest.json"),
+            listOf("https://media.askbible.me/v4/app-pack/pack-manifest.signed.json", "https://askbible.me/v4/app-pack/pack-manifest.signed.json"),
             AppPackManifestRules.candidateManifestUrls("https://media.askbible.me", "https://askbible.me"),
         )
         assertEquals(
-            listOf("https://media.askbible.me/v4/app-pack/pack-manifest-preview.json", "https://askbible.me/v4/app-pack/pack-manifest-preview.json"),
+            listOf("https://media.askbible.me/v4/app-pack/pack-manifest-preview.signed.json", "https://askbible.me/v4/app-pack/pack-manifest-preview.signed.json"),
             AppPackManifestRules.candidateManifestUrls("https://media.askbible.me", "https://askbible.me", channel = "preview"),
         )
 
@@ -244,9 +244,9 @@ class AppPackManifestRulesTest {
         )
         assertEquals(
             listOf(
-                "https://media.askbible.me/v4/app-pack/pack-manifest.json",
-                "https://pub-r2.r2.dev/v4/app-pack/pack-manifest.json",
-                "https://askbible.me/v4/app-pack/pack-manifest.json",
+                "https://media.askbible.me/v4/app-pack/pack-manifest.signed.json",
+                "https://pub-r2.r2.dev/v4/app-pack/pack-manifest.signed.json",
+                "https://askbible.me/v4/app-pack/pack-manifest.signed.json",
             ),
             manifests,
         )

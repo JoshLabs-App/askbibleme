@@ -31,6 +31,9 @@ import kotlin.concurrent.thread
 object AppPackStore {
     private const val TAG = "AskBiblePack"
     private const val PREFS = "app_pack_store"
+    private const val KEY_MIN_KEY_GENERATION = "min_key_generation"
+    @Volatile private var fetchedKeyGeneration = 1
+    @Volatile private var fetchedMinGeneration = 1
     private const val KEY_LAST_CHECK_MS = "last_check_ms"
     private const val KEY_LAST_ERROR = "last_error"
     private const val KEY_BAD_BUNDLES = "bad_bundle_ids"
@@ -425,6 +428,25 @@ object AppPackStore {
             )
         }
 
+        // 防回滚：比当前在用包（或内置包）更旧的清单一律不装——挡住重放旧的合法签名清单，也挡住新装 App 被线上旧包降级
+        // 换了更高代际的钥匙（作废泄露的旧钥）时不套用旧的防回滚线；只有 stable 通道才提升代际
+        val rotatingKey = fetchedKeyGeneration > fetchedMinGeneration
+        if (rotatingKey && getChannel(appCtx) == "stable") {
+            appCtx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_MIN_KEY_GENERATION, fetchedKeyGeneration).apply()
+        }
+        val floorBuiltAt = maxOf(activeSnapshot(appCtx)?.manifest?.builtAt ?: "", loadBuiltinManifest(appCtx)?.builtAt ?: "")
+        if (!rotatingKey && manifest.builtAt < floorBuiltAt) {
+            Log.w(TAG, "skip stale manifest builtAt=${manifest.builtAt} < $floorBuiltAt")
+            sp.edit().putString(KEY_LAST_ERROR, "stale_manifest:${manifest.builtAt}").apply()
+            return RefreshResult(
+                reachable = true,
+                bundleId = activeSnapshot(appCtx)?.manifest?.bundleId,
+                downloadedFiles = 0,
+                reusedFiles = 0,
+                readyToSwap = false,
+            )
+        }
+
         if (isBadBundleId(appCtx, manifest.bundleId)) {
             Log.w(TAG, "skip bad bundleId=${manifest.bundleId}")
             return RefreshResult(
@@ -798,7 +820,15 @@ object AppPackStore {
                 } finally {
                     conn.disconnect()
                 }
-                AppPackManifestRules.parseManifestJson(body)
+                // O-71：验签不过（含已作废的低代际钥匙）一律当作取不到，换下一条线
+                val sp = appCtx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                val minGen = maxOf(1, sp.getInt(KEY_MIN_KEY_GENERATION, 1))
+                AppPackSignature.verify(body, minGen)?.let { v ->
+                    AppPackManifestRules.parseManifestJson(v.payload)
+                        // 远超当前时间的 builtAt 视为伪造（防泄露的钥匙签「未来」包把之后的正常包全挡住）
+                        ?.takeIf { AppPackSignature.isPlausibleBuiltAt(it.builtAt) }
+                        ?.also { fetchedKeyGeneration = v.keyGeneration; fetchedMinGeneration = minGen }
+                }
             }.getOrNull()
             if (parsed != null) return parsed
         }

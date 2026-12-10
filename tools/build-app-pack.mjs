@@ -23,6 +23,7 @@
  */
 
 import { createHash } from "node:crypto";
+import { resolveSigningKey, signManifestText, SIGNED_MANIFEST_FILENAME } from "./lib/pack-signing.mjs";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,7 +38,7 @@ const NATIVE_SYNC_TARGETS = [
 const MANIFEST_FILENAME = "pack-manifest.json";
 const ENTRY_FILE = "index.html";
 const MAX_MAIN_JS_GZIP_BYTES = 160 * 1024;
-const IGNORED_FILENAMES = new Set([".DS_Store", "Thumbs.db", MANIFEST_FILENAME]);
+const IGNORED_FILENAMES = new Set([".DS_Store", "Thumbs.db", MANIFEST_FILENAME, SIGNED_MANIFEST_FILENAME]);
 
 function printUsage() {
   console.log(`用法:
@@ -416,7 +417,22 @@ function main() {
   if (!options.check) {
     const manifest = buildManifest(filesMap, options.bundleId);
     const manifestPath = path.join(options.dir, MANIFEST_FILENAME);
-    writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n", "utf8");
+    const manifestText = JSON.stringify(manifest, null, 2) + "\n";
+    writeFileSync(manifestPath, manifestText, "utf8");
+    // O-71：新壳只认签名清单。本机有私钥就签；没有（CI）就删掉旧签名，免得签名和清单对不上——上传脚本会拦下没签的包。
+    const signedPath = path.join(options.dir, SIGNED_MANIFEST_FILENAME);
+    const signingKey = resolveSigningKey();
+    if (signingKey) {
+      writeFileSync(signedPath, signManifestText(manifestText, signingKey), "utf8");
+      console.log(`🔏 已签名 ${SIGNED_MANIFEST_FILENAME} (keyId=${signingKey.keyId})`);
+    } else {
+      rmSync(signedPath, { force: true });
+      if (process.env.ASKBIBLE_ALLOW_UNSIGNED_PACK !== "1") {
+        console.error(`❌ 未找到热更包签名私钥（00/projects/01AskBible/pack-signing/），新壳不会接受没签名的包。只做本地试验可设 ASKBIBLE_ALLOW_UNSIGNED_PACK=1`);
+        process.exit(1);
+      }
+      console.warn(`⚠️ ASKBIBLE_ALLOW_UNSIGNED_PACK=1：未生成 ${SIGNED_MANIFEST_FILENAME}，此包不能上传`);
+    }
 
     const totalRawBytes = [...filesMap.values()].reduce((sum, rec) => sum + rec.size, 0);
     const jsReport = analyzeMainJsGzip(filesMap);

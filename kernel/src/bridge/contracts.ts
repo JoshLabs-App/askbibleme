@@ -335,6 +335,42 @@ export interface AskBibleBridgeMethodMap {
     args: { dataUrl?: string; text: string };
     result: { ok: boolean; method: "native" | "web-share" | "clipboard" };
   };
+  /**
+   * O-71 远程推送预埋：壳只负责申请权限 + 交出令牌（iOS APNs / 安卓 FCM），
+   * 令牌存哪、推什么、何时推全由网页 + 服务端决定。推送 data 带 `route`（站内路径）时点通知直达该页；
+   * data `action: "pack.check"` 的静默推送会让壳立即拉一次热更包。
+   */
+  "push.register": {
+    args: undefined;
+    result: PushRegistration;
+  };
+  "push.getToken": {
+    args: undefined;
+    result: {
+      permission: "granted" | "denied" | "notDetermined" | "unsupported";
+      token?: string;
+      platform: PushPlatform;
+      environment?: "sandbox" | "production";
+    };
+  };
+  "sys.notificationPermission": {
+    args: { request?: boolean } | undefined;
+    result: { granted: boolean };
+  };
+  /** 壳实际支持的方法清单（老壳没有这个方法时，platformBridge.supports 按「调用失败就退回网页实现」处理） */
+  "shell.capabilities": {
+    args: undefined;
+    result: { platform: PlatformKind; methods: string[] };
+  };
+}
+
+export type PushPlatform = "apns" | "fcm" | "web";
+
+export interface PushRegistration {
+  status: "granted" | "denied" | "unsupported";
+  token?: string;
+  platform: PushPlatform;
+  environment?: "sandbox" | "production";
 }
 
 export type BridgeMethodName = keyof AskBibleBridgeMethodMap;
@@ -345,6 +381,7 @@ export interface AskBibleBridgeEventMap {
   "shell.backPressed": { timestamp?: number };
   "shell.keyboardHeight": { height: number };
   "pack.readyToSwap": PackReadyToSwapPayload;
+  "push.token": { token: string; platform: PushPlatform; environment?: "sandbox" | "production" };
 }
 
 export type BridgeEventName = keyof AskBibleBridgeEventMap;

@@ -83,6 +83,11 @@ const BRIDGE_GROUPS = [
       { id: "sys.setReminder", kind: "symbol" },
       { id: "sys.syncWidget", kind: "symbol" },
       { id: "sys.shareImage", kind: "symbol" },
+      // O-71：远程推送预埋 + 能力探测
+      { id: "push.register", kind: "symbol" },
+      { id: "push.getToken", kind: "symbol" },
+      { id: "sys.notificationPermission", kind: "symbol" },
+      { id: "shell.capabilities", kind: "symbol" },
     ],
   },
 ];
@@ -363,6 +368,47 @@ function main() {
     failures.push(`[kernel/dist-pack/pack-manifest.json] 缺少字段: ${distManifest.missingKeys.join(", ")}`);
   } else if (distManifest.status === "parse_error") {
     failures.push("[kernel/dist-pack/pack-manifest.json] JSON 解析失败");
+  }
+
+  // O-71：热更包签名公钥三端逐字一致；壳的 capabilities 方法清单与实际分发的方法一致
+  {
+    const signingSrc = readFileSync(path.join(ROOT, "tools", "lib", "pack-signing.mjs"), "utf8");
+    const keys = [...signingSrc.matchAll(/"(MFkw[A-Za-z0-9+/=]+)"/g)].map((m) => m[1]);
+    const shellFiles = {
+      ios: "apps/askbible-ios/AskBible/Model/AppPackManifest.swift",
+      android: "apps/askbible-android/core/src/main/kotlin/me/askbible/native_/data/AppPackSignature.kt",
+    };
+    if (keys.length !== 3) failures.push(`[pack-signing] 应有 primary + backup + cold 三把公钥，实际 ${keys.length}`);
+    for (const [label, rel] of Object.entries(shellFiles)) {
+      const src = readFileSync(path.join(ROOT, rel), "utf8");
+      for (const k of keys) if (!src.includes(k)) failures.push(`[${label} 签名公钥] ${rel} 与 tools/lib/pack-signing.mjs 不一致`);
+    }
+    const dispatchers = [
+      {
+        label: "ios",
+        rel: "apps/askbible-ios/AskBible/Shell/AskBibleBridgeDispatcher.swift",
+        list: /static let bridgeMethods: \[String\] = \[([\s\S]*?)\]/,
+        cases: /^\s*case ((?:"[a-z]+\.[A-Za-z]+"(?:,\s*)?)+):/gm,
+      },
+      {
+        label: "android",
+        rel: "apps/askbible-android/app/src/main/java/me/askbible/native_/ui/NativeMediaBridge.kt",
+        list: /private val BRIDGE_METHODS = listOf\(([\s\S]*?)\)/,
+        cases: /^\s*((?:"[a-z]+\.[A-Za-z]+"(?:,\s*)?)+) ->/gm,
+      },
+    ];
+    for (const d of dispatchers) {
+      const src = readFileSync(path.join(ROOT, d.rel), "utf8");
+      const listed = new Set([...(src.match(d.list)?.[1] || "").matchAll(/"([^"]+)"/g)].map((m) => m[1]));
+      const handled = new Set();
+      for (const m of src.matchAll(d.cases)) for (const q of m[1].matchAll(/"([^"]+)"/g)) handled.add(q[1]);
+      const missing = [...handled].filter((x) => !listed.has(x));
+      const extra = [...listed].filter((x) => !handled.has(x));
+      if (listed.size === 0) failures.push(`[${d.label} capabilities] 找不到方法清单`);
+      if (missing.length || extra.length) {
+        failures.push(`[${d.label} capabilities] 方法清单与分发不一致：漏列 ${missing.join(",") || "-"}；多列 ${extra.join(",") || "-"}`);
+      }
+    }
   }
 
   // 校验 R2 上传脚本是否已开启 v3 冻结保护锁（防止日常发布覆写已上架旧版 iPhone 依赖的 v3 清单）

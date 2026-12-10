@@ -155,7 +155,7 @@ object ReadingReminder {
         val n = Notification.Builder(context, CHANNEL_ID)
             .setContentTitle(customTitle ?: SiteCopy.t("native.reminderTitle", locale))
             .setContentText(customBody ?: SiteCopy.t("native.reminderBody", locale))
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(me.askbible.native_.R.drawable.ic_notification)
             .setAutoCancel(true)
             .setContentIntent(open)
             .build()

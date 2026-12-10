@@ -48,14 +48,14 @@
   justify-content: center;
   background: rgb(var(--ab-c-ink-900-rgb) / 0.42);
   padding: 12px;
-  padding-top: max(24px, var(--askbible-safe-top, env(safe-area-inset-top, 0px)));
-  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  padding-top: max(24px, var(--askbible-safe-top));
+  padding-bottom: max(12px, var(--askbible-safe-bottom));
 }
 
 .member-reading-sync-sheet-card {
   width: 100%;
   max-width: 420px;
-  max-height: min(78vh, 560px);
+  max-height: min(78cqh, 560px);
   overflow: auto;
   border-radius: 14px;
   border: 1px solid rgb(var(--ab-c-amber-800-rgb) / 0.18);

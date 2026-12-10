@@ -3,7 +3,7 @@
   --bc-border: rgb(var(--brand-border-rgb));
   --bc-hover: color-mix(in srgb, rgb(var(--brand-ink-rgb)) 3.5%, transparent);
   --bc-muted: rgb(var(--brand-muted-rgb));
-  --bc-measure: clamp(12px, 2.8vw, 18px);
+  --bc-measure: clamp(12px, 2.8cqw, 18px);
   --bc-read-weak: color-mix(in srgb, rgb(var(--brand-muted-rgb)) 78%, rgb(var(--brand-canvas-rgb)) 22%);
   --bc-read-faint: color-mix(in srgb, rgb(var(--brand-muted-rgb)) 52%, rgb(var(--brand-canvas-rgb)) 48%);
   --bc-read-book: rgb(var(--brand-ink-rgb));
@@ -13,7 +13,7 @@
   --bc-read-col-gap: 0.22rem;
   --bc-read-stripe-w: 3px;
   --bc-read-poststripe-pad: 0.32rem;
-  padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(56px + var(--askbible-safe-bottom));
   background: transparent;
 }
 
@@ -63,8 +63,8 @@
 
 /* 目录版心：左右留白略增，宽屏略放宽，历史时期列更宽 */
 .read-bible-parchment-shell .read-bible-parchment-column.read-bible-parchment-column--catalog {
-  --read-parchment-pad-x: max(1.55rem, calc(env(safe-area-inset-left, 0px) + 0.55rem));
-  --read-parchment-pad-x-end: max(1.55rem, calc(env(safe-area-inset-right, 0px) + 0.55rem));
+  --read-parchment-pad-x: max(1.55rem, calc(var(--askbible-safe-left) + 0.55rem));
+  --read-parchment-pad-x-end: max(1.55rem, calc(var(--askbible-safe-right) + 0.55rem));
   max-width: min(var(--read-parchment-catalog-column-max, 31rem), 100%);
   margin-inline: auto;
 }
@@ -74,10 +74,10 @@
   margin-inline: auto;
 }
 
-@media (min-width: 768px) {
+@container app (min-width: 768px) {
   .read-bible-parchment-shell .read-bible-parchment-column.read-bible-parchment-column--catalog {
-    --read-parchment-pad-x: max(1.75rem, calc(env(safe-area-inset-left, 0px) + 0.55rem));
-    --read-parchment-pad-x-end: max(1.75rem, calc(env(safe-area-inset-right, 0px) + 0.55rem));
+    --read-parchment-pad-x: max(1.75rem, calc(var(--askbible-safe-left) + 0.55rem));
+    --read-parchment-pad-x-end: max(1.75rem, calc(var(--askbible-safe-right) + 0.55rem));
   }
 
   .bible-catalog-page--read.bible-catalog-on-parchment {
@@ -86,7 +86,7 @@
   }
 }
 
-@media (min-width: 1024px) {
+@container app (min-width: 1024px) {
   .bible-catalog-page--read.bible-catalog-on-parchment {
     --bc-read-golden-min: 3.65rem;
   }

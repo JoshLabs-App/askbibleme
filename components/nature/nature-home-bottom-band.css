@@ -10,7 +10,7 @@
   padding-top: 0.75rem;
   padding-inline: 0.875rem;
   padding-bottom: calc(
-    var(--nature-home-tab-bar-clearance, 4.5rem) + max(0.5rem, var(--askbible-safe-bottom, 0px), env(safe-area-inset-bottom, 0px))
+    var(--nature-home-tab-bar-clearance, 4.5rem) + max(0.5rem, var(--askbible-safe-bottom))
   );
   pointer-events: none;
 }
@@ -296,7 +296,7 @@
 }
 
 /* 与原生首页相同的两个固定声音按钮与上拉调整面板。 */
-.nature-home-bottom-band { padding-bottom: calc(var(--nature-home-tab-bar-clearance, 4.5rem) + max(0.5rem, var(--askbible-safe-bottom, 0px), env(safe-area-inset-bottom, 0px)) + 1.5rem); }
+.nature-home-bottom-band { padding-bottom: calc(var(--nature-home-tab-bar-clearance, 4.5rem) + max(0.5rem, var(--askbible-safe-bottom)) + 1.5rem); }
 .nature-home-sound-controls { position: relative; pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 /* 三触点与 iOS HomeView 同值：间距 34、每列最小 72 */
 .nature-home-album-strip { gap: 34px; height: auto; }
@@ -312,12 +312,12 @@
 /* 面板底色 / 纹理 / 边框统一用共用的 .parchment-control-sheet（羊皮卷），这里只管排版 */
 .nature-home-album-popup.parchment-control-sheet, .nature-home-adjustment.parchment-control-sheet { color: var(--ab-ink); border-radius: 22px; pointer-events: auto; }
 .nature-home-album-popup.parchment-control-sheet { position: absolute; }
-.nature-home-album-popup { position: absolute; bottom: calc(100% + 14px); left: 50%; transform: translateX(-50%); width: min(340px, 90vw); padding: 14px; text-align: center; }
+.nature-home-album-popup { position: absolute; bottom: calc(100% + 14px); left: 50%; transform: translateX(-50%); width: min(340px, 90cqw); padding: 14px; text-align: center; }
 .nature-home-album-popup > button { min-height: 40px; background: none; border: 0; color: inherit; }
 .nature-home-album-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 .nature-home-album-options button { min-height: 72px; border: 1px solid transparent; border-radius: 14px; background: transparent; color: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 12px; font-weight: 500; transition: background 0.15s ease, border-color 0.15s ease; }
 .nature-home-album-options button[aria-pressed=true] { background: rgb(var(--ab-c-amber-600-rgb) / 0.14); border-color: rgb(var(--ab-c-amber-600-rgb) / 0.34); color: var(--ab-accent-ink); }
-.nature-home-adjustment { width: min(100%, 520px); max-height: 64dvh; display: flex; flex-direction: column; overflow: hidden; }
+.nature-home-adjustment { width: min(100%, 520px); max-height: 64cqh; display: flex; flex-direction: column; overflow: hidden; }
 .nature-home-adjustment header { display: flex; justify-content: space-between; align-items: center; padding: 2px 8px 0 16px; touch-action: none; flex-shrink: 0; }
 .nature-home-adjustment header button { width: 40px; height: 40px; color: inherit; background: none; border: 0; font-size: 26px; }
 .nature-home-adjustment-scroll { overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 12px; display: flex; flex-direction: column; gap: 8px; }

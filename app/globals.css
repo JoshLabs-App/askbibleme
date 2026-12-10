@@ -80,17 +80,20 @@
     var(--askbible-top-inset, 0px),
     var(--app-shell-safe-top-effective, 0px)
   );
+  /* U-9（D-374）：业务 CSS 只用这四个安全区令牌，不写裸 env()；壳 / 手机框可注入 --askbible-*-inset 覆盖 */
+  --askbible-safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--askbible-bottom-inset, 0px));
+  --askbible-safe-left: env(safe-area-inset-left, 0px);
+  --askbible-safe-right: env(safe-area-inset-right, 0px);
 }
 
 /**
- * 壳层外框严格锁在当前可视视口高度（`100dvh`；不支持 `dvh` 的旧电视回退 `100vh`）。
+ * 壳层外框严格锁在容器高度（`100cqh` = 根容器 = 屏幕 / 手机框；旧内核由构建兜底回退 `100vh`）。
  * 禁止使用 `bottom: 0` + `min-height`：安卓浏览器地址栏/底栏展开时 `inset: 0` 会按 `100lvh` 撑高外框，
  * 导致内层羊皮卷滚动区底边伸入浏览器工具栏后方、章末内容被固定播放坞遮挡。
  */
 .app-shell-fixed-chrome-outer {
-  height: 100vh;
-  height: 100dvh;
-  max-height: 100dvh;
+  height: 100cqh;
+  max-height: 100cqh;
 }
 
 /** Google Material Icons（与 App `ShellMaterialIcon` 同 ligature 名） */
@@ -120,7 +123,17 @@
 html,
 body {
   height: 100%;
-  min-height: 100dvh;
+  min-height: 100cqh;
+}
+
+/**
+ * U-9「框就是视口」（D-374，照圣经世界 D-373）：根节点是唯一尺寸容器 `app`。
+ * 业务 CSS 断点写 `@container app (...)`、视口单位写 `cqh / cqw`：真机上容器 = 屏幕，
+ * 电脑手机框里容器 = 框。旧 WebView 不认容器查询的，由 `scripts/postcss-viewport-fallback.mjs` 构建时补 @media / vh 副本。
+ * 注意：容器查询管不到容器自身，@container 里的规则不能选 html / :root，要设变量写到 `html[...] body`。
+ */
+html {
+  container: app / size;
 }
 
 /** 与 body 同色：缝若仍落在根节点上，对比弱于纯白 UA 底。
@@ -225,8 +238,8 @@ select,
   overflow-y: auto;
   padding-left: 1rem;
   padding-right: 1rem;
-  padding-top: max(1rem, env(safe-area-inset-top));
-  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  padding-top: max(1rem, var(--askbible-safe-top));
+  padding-bottom: max(1rem, var(--askbible-safe-bottom));
 }
 
 /* 放松页 Calm 式呼吸光球（静音影像 + 独立音乐）：明显「由小到大」再回落，避免几乎看不出在动 */
@@ -274,7 +287,7 @@ select,
   background-color: var(--read-parchment-bg-canvas, var(--ab-bg));
   background-image: var(--read-parchment-bg-image);
   background-repeat: no-repeat;
-  background-size: 100vw 100dvh;
+  background-size: 100cqw 100cqh;
   background-position: bottom center;
   border-top: 1px solid var(--ab-read-control-border);
 }
@@ -494,7 +507,7 @@ html[data-shell-bottom-tone="cosmic"] .home-bottom-nav__tab--active {
 }
 
 /** 宽视口兜底：横屏沉浸标记误触时仍保留主导航（与 `useLandscapeNarrow` 上沿一致） */
-@media (min-width: 957px) {
+@container app (min-width: 957px) {
   html[data-nature-landscape-immersive] .home-bottom-nav,
   html[data-landscape-immersive] .home-bottom-nav {
     display: flex;

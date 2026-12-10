@@ -27,7 +27,7 @@
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   padding-bottom: max(
-    calc(5.75rem + env(safe-area-inset-bottom, 0px)),
+    calc(5.75rem + var(--askbible-safe-bottom)),
     calc(var(--shell-bottom-dock-clearance, 0px) + var(--read-parchment-edge-fade-bottom) + 1rem)
   );
   -webkit-mask-image: linear-gradient(
@@ -70,31 +70,31 @@
   --read-parchment-column-max: 28rem;
   /* 圣经首页顶部只留安全区 + 0.75rem（JOSHUA 2026-12-09「上面空太多」，原 3rem） */
   --read-parchment-pad-top: calc(
-    0.75rem + var(--askbible-safe-top, env(safe-area-inset-top, 0px))
+    0.75rem + var(--askbible-safe-top)
   );
   /* 主页内容左右各 16，与底部媒体栏、主图标栏同宽（JOSHUA 2026-12-09「是不是要同宽」） */
-  --read-parchment-pad-x: max(1rem, calc(env(safe-area-inset-left, 0px) + 0.25rem));
-  --read-parchment-pad-x-end: max(1rem, calc(env(safe-area-inset-right, 0px) + 0.25rem));
+  --read-parchment-pad-x: max(1rem, calc(var(--askbible-safe-left) + 0.25rem));
+  --read-parchment-pad-x-end: max(1rem, calc(var(--askbible-safe-right) + 0.25rem));
   max-width: min(var(--read-parchment-column-max), 100%);
 }
 
 /* 版心列：字族见 `.read-bible-typography`（与本列同元素叠加） */
 .read-bible-parchment-column {
-  --read-parchment-pad-x: max(1.4rem, calc(env(safe-area-inset-left, 0px) + 0.35rem));
-  --read-parchment-pad-x-end: max(1.4rem, calc(env(safe-area-inset-right, 0px) + 0.35rem));
+  --read-parchment-pad-x: max(1.4rem, calc(var(--askbible-safe-left) + 0.35rem));
+  --read-parchment-pad-x-end: max(1.4rem, calc(var(--askbible-safe-right) + 0.35rem));
   --read-parchment-pad-top: calc(
-    4.5rem + var(--askbible-safe-top, env(safe-area-inset-top, 0px))
+    4.5rem + var(--askbible-safe-top)
   );
-  --read-parchment-pad-bottom: calc(50px + env(safe-area-inset-bottom, 0px));
+  --read-parchment-pad-bottom: calc(50px + var(--askbible-safe-bottom));
   max-width: min(var(--read-parchment-column-max, 28rem), 100%);
   margin-inline: auto;
   padding: var(--read-parchment-pad-top) var(--read-parchment-pad-x) var(--read-parchment-pad-bottom);
 }
 
-@media (min-width: 768px) {
+@container app (min-width: 768px) {
   .read-bible-parchment-column {
-    --read-parchment-pad-x: max(1.75rem, calc(env(safe-area-inset-left, 0px) + 0.5rem));
-    --read-parchment-pad-x-end: max(1.75rem, calc(env(safe-area-inset-right, 0px) + 0.5rem));
+    --read-parchment-pad-x: max(1.75rem, calc(var(--askbible-safe-left) + 0.5rem));
+    --read-parchment-pad-x-end: max(1.75rem, calc(var(--askbible-safe-right) + 0.5rem));
   }
 }
 
@@ -105,7 +105,7 @@
   --read-parchment-edge-fade-bottom: 18px;
   --read-parchment-edge-clear-bottom: max(0px, calc(var(--shell-bottom-tabbar-clearance, 0px) - 18px));
   padding-bottom: max(
-    calc(11rem + env(safe-area-inset-bottom, 0px)),
+    calc(11rem + var(--askbible-safe-bottom)),
     calc(var(--shell-bottom-dock-clearance, 0px) + 1.5rem)
   );
 }
@@ -116,7 +116,7 @@ html[data-plan-play-dock="1"] .read-bible-parchment-scroll,
   --read-parchment-edge-fade-bottom: 18px;
   --read-parchment-edge-clear-bottom: max(0px, calc(var(--shell-bottom-tabbar-clearance, 0px) - 18px));
   padding-bottom: max(
-    calc(11rem + env(safe-area-inset-bottom, 0px)),
+    calc(11rem + var(--askbible-safe-bottom)),
     calc(var(--shell-bottom-dock-clearance, 0px) + 1.5rem)
   );
 }
@@ -132,7 +132,7 @@ html[data-plan-play-dock="1"] .read-bible-parchment-scroll:not(:has(.read-chapte
 .read-bible-parchment-column--read-chapter {
   position: relative;
   --read-parchment-pad-top: calc(
-    4.5rem + var(--askbible-safe-top, env(safe-area-inset-top, 0px))
+    4.5rem + var(--askbible-safe-top)
   );
 }
 
@@ -148,7 +148,7 @@ html[data-plan-play-dock="1"] .read-bible-parchment-scroll:not(:has(.read-chapte
 .read-chapter-title {
   margin: 0 auto;
   max-width: 100%;
-  font-size: var(--read-bible-chapter-title-font-size, clamp(1.375rem, 4.8vw, 1.6rem));
+  font-size: var(--read-bible-chapter-title-font-size, clamp(1.375rem, 4.8cqw, 1.6rem));
   /* 书名与章号跟正文同一字体（默认宋体；Aa 切黑体时一起换），D-305 */
   font-family: var(--read-scripture-font-family, var(--ab-font-serif));
   font-weight: 600;
@@ -225,7 +225,7 @@ html[data-plan-play-dock="1"] .read-bible-parchment-scroll:not(:has(.read-chapte
   display: none;
 }
 
-@media (min-width: 1024px) {
+@container app (min-width: 1024px) {
   .read-chapter-spread-after--web-extras {
     display: block;
   }

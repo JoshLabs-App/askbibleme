@@ -7,7 +7,7 @@
   object-position: left center;
 }
 
-@media (orientation: portrait) {
+@container app (orientation: portrait) {
   .nature-bg-cover-media {
     left: 0;
     transform: translate(0, -50%);

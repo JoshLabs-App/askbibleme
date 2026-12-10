@@ -4,7 +4,7 @@
 .read-chapter-jump-catalog-scroll--two-pane {
   display: flex;
   flex-direction: column;
-  height: min(600px, 66dvh);
+  height: min(600px, 66cqh);
   max-height: none;
   overflow: hidden;
   padding: 0;
@@ -196,5 +196,5 @@ html[data-native-shell="1"] .read-chapter-jump-panel--catalog {
 }
 
 html[data-native-shell="1"] .read-chapter-jump-catalog-scroll--two-pane {
-  height: min(560px, calc(88dvh - var(--ab-native-chrome-clear, 0px) - 7.5rem));
+  height: min(560px, calc(88cqh - var(--ab-native-chrome-clear, 0px) - 7.5rem));
 }

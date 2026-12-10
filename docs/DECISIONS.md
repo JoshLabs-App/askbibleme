@@ -457,3 +457,9 @@
 - **决定了什么**：`scripts/check-scene-motion.mjs`（`npm run check:motion`）用 esbuild 打包 `lib/scene-fx` 引擎、无头 Chrome 按原图比例渲染 9 个场景，2.5 秒抓 6 帧和第一帧比亮度，按预设声明的每个区域（流云 / 水波 / 热气 / 雨丝 / 雾）算运动覆盖率，低于下限（流云 5%、水 12%、热气 15%、雨 5%、雾 20%，约为首测最小值的一半）就拦。进发布门禁（`deploy-direct.sh` 构建前 `--only parity,dupes,viewport,motion`）。首测全过：最弱是云海流云 11.8%、雨夜雨丝 11%；故意把云海流云停掉降到 0.56% 被拦下。另把 Cabinet-X 的共用决定号查重 `~/bin/check-decision-ids.mjs` 接进 `pre-commit-fast.mjs`。
 - **为什么**：JOSHUA 12-10 连续 5 次指出「没看到云会动」「没看到咖啡杯有烟气」并说「要检查的」；规范 T-9 要求动效用程序证明在动。决定号 12-10 又撞（D-365→D-366）。下限只准收紧，放宽须 JOSHUA 同意。
 - **日期**：2026-12-10
+
+## D-374 U-9 存量 222 处整站改完：根容器 `app` + cq 单位 + 安全区令牌，基线清零（2026-12-10，关 O-74）
+- **决定了什么**：照圣经世界 D-373：`app/globals.css` 给 `html` 设 `container: app / size`；39 个 CSS 文件里宽高 `@media` 全改 `@container app (...)`，`vh/vw/vmin/dvh…` 全改 `cqh/cqw/cqmin`，裸 `env(safe-area-inset-*)` 全改令牌 `--askbible-safe-top|bottom|left|right`（`globals.css` 新增 bottom / left / right 三个令牌，bottom = max(env, 壳注入值)）。旧 WebView（Chromium < 105、Safari < 16）由新脚本 `scripts/postcss-viewport-fallback.mjs`（挂 `kernel/postcss.config.mjs`）构建时自动补 `@supports not (container-type: size)` 的 `@media` / vh 副本，源码只写一份。`scripts/viewport-css-baseline.json` 清到 0，一处不留（`prefers-reduced-motion` 这类非宽高 `@media` 不在门禁范围，照留）。
+- **为什么**：JOSHUA O-74「都按推荐做」。根容器在真机 = 屏幕，在电脑手机框（iframe）里 = 框，同一套规则。实测（构建产物，无头 Chrome）：9 个路由 390 / 1280 宽页面零横向溢出；1280 窗口里 390×844 手机框与直接 390 视口的底栏 / 壳 / main / 标题位置逐一相同。注意：`@container` 里的规则选不到容器自身（html / :root），要设变量得写到 `html[...] body`。
+- **日期**：2026-12-10（Tailwind `sm:/md:` 断点与 TSX 行内 vh 不在本次范围，见 O-76）
+

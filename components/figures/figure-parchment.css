@@ -30,7 +30,7 @@
 /* 页头：主标题与正文拉开层次，统一黑体 */
 .prayer-on-parchment .figure-parchment-page .explore-prose-title {
   font-family: inherit;
-  font-size: clamp(1.875rem, 6vw, 2.25rem);
+  font-size: clamp(1.875rem, 6cqw, 2.25rem);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.02em;

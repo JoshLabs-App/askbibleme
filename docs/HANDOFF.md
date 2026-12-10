@@ -7,6 +7,7 @@
 
 ## 当前状态 / 下一步（2026-12-09）
 
+- **2026-12-10 D-374 U-9 整站改完（关 O-74）**：根 `html { container: app / size }`，CSS 断点全写 `@container app (...)`、视口单位 `cqh/cqw`、安全区只用 `--askbible-safe-*` 令牌；旧 WebView 由 `scripts/postcss-viewport-fallback.mjs` 构建时补 `@media`/vh 副本。`viewport-css-baseline.json` 已为 0，**新 CSS 一处都不许再写 `@media` 宽高 / vh / 裸 env()**。Tailwind 断点与 TSX 行内 vh 未纳入，见 O-76。
 - **2026-12-10 D-367/D-368 新门禁**：`check:viewport`（U-9，CSS 不许新写 `@media`/`vh`/裸 `env()`，存量 222 处基线，整站改见 O-74）进提交钩子与发布门禁；`check:motion`（T-9，无头 Chrome 逐帧核对 9 个首页场景流云/水/热气/雨/雾在动）进发布门禁；决定号查重 `~/bin/check-decision-ids.mjs` 进提交钩子。
 - **2026-12-10 最后一版壳（D-364）多端已发**：安卓 1.0.104 (303) 官网 APK + Google Play production 已提交；iOS 1.1.18 (162) 已提审（WAITING_FOR_REVIEW，过审自动上架）。1.0.103 / iOS 161 因发布目录缺不进 git 的背景视频（安卓 `assets/nature/`、iOS `Resources/nature/`）作废重出，**出原生包前必须先从主目录拷这两个目录**（`deploy-direct.sh` 已加缺了就停）。新壳只认签名清单 `pack-manifest.signed.json`（私钥 `00/projects/01AskBible/pack-signing/`，出包自动签）；`builtAt` = 提交时间，**回滚用 git revert**。iOS 导出：API 密钥无云签名权限，用 API 建的上架描述文件 + 手动签名导出（见 `docs/verification/2026-12-09-shell-final-audit.md` 第七节）。远程推送只预埋了壳，服务端发送没做。之后改网页版面照常 `deploy-direct.sh`，不用再出安装包。
 - **2026-12-10 D-363/D-366 三页统一 + 版本号**：圣经目录十段分类色（卡片顶部满栏色条）、右上角与读经页共用 `ReadTopRightActions`（搜索·书签·Aa），全站字号/界面语言并进 Aa 卡；圣经页常驻播放坞（同地图页按上次读到起播）；有坞的非读经章页内容在坞上沿淡出；探索页登录就地展开 `EmailLoginForm`、设置底部居中、印鉴墙已删；版本号为第几次发布 V1108 起（`deploy-direct.sh` 读线上 releaseNo+1）。地图（kd）嵌入顶部避让：冷开 `#ab-kd-early` 带 topOffset + 运行中推 `askbible:top-offset`。连续调界面只推送，JOSHUA 说「调好了」再发。

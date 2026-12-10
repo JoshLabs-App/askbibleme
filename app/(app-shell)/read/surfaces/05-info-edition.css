@@ -1,6 +1,6 @@
 /* 信息版入口：默认不加载正文 */
 .read-chapter-info-edition-invite {
-  margin-top: clamp(2rem, 6vw, 2.75rem);
+  margin-top: clamp(2rem, 6cqw, 2.75rem);
   text-align: center;
 }
 
@@ -36,7 +36,7 @@
 
 /* V1 信息版（基础版）：与经文明确分为第二块内容 */
 .read-chapter-info-edition {
-  margin-top: clamp(1.25rem, 4vw, 1.75rem);
+  margin-top: clamp(1.25rem, 4cqw, 1.75rem);
   text-align: start;
 }
 

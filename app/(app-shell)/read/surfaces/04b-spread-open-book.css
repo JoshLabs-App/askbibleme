@@ -164,7 +164,7 @@
 
 .read-chapter-post-reading-editions-panel-title {
   font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", ui-serif, Georgia, serif;
-  font-size: clamp(1.15rem, 4.2vw, 1.35rem);
+  font-size: clamp(1.15rem, 4.2cqw, 1.35rem);
   font-weight: 700;
   letter-spacing: 0.1em;
   line-height: 1.2;
@@ -182,7 +182,7 @@
   margin: 0;
   max-width: 10.5rem;
   font-family: ui-sans-serif, system-ui, -apple-system, "PingFang SC", sans-serif;
-  font-size: clamp(0.6875rem, 3vw, 0.75rem);
+  font-size: clamp(0.6875rem, 3cqw, 0.75rem);
   line-height: 1.55;
   letter-spacing: 0.02em;
   color: color-mix(in srgb, var(--ab-c-bark-850) 78%, transparent);

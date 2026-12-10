@@ -7,12 +7,12 @@
   /* 卡片底：羊皮卷图按卡片宽高拉伸铺满（不用白底） */
   --post-reading-panel-bg: var(--read-parchment-bg-image);
   --post-reading-panel-bg-canvas: var(--read-parchment-bg-canvas, var(--ab-bg));
-  --post-reading-board-width: min(44rem, calc(100vw - var(--read-parchment-pad-x, 1.4rem) - var(--read-parchment-pad-x-end, 1.4rem)));
+  --post-reading-board-width: min(44rem, calc(100cqw - var(--read-parchment-pad-x, 1.4rem) - var(--read-parchment-pad-x-end, 1.4rem)));
   position: relative;
   left: 50%;
   width: var(--post-reading-board-width);
   max-width: var(--post-reading-board-width);
-  margin-top: clamp(2rem, 6vw, 2.75rem);
+  margin-top: clamp(2rem, 6cqw, 2.75rem);
   margin-inline: 0;
   transform: translateX(-50%);
   text-align: center;
@@ -25,7 +25,7 @@
 .read-chapter-post-reading-editions-heading-text {
   margin: 0 0 0.55rem;
   font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", ui-serif, Georgia, serif;
-  font-size: clamp(1.2rem, 4.5vw, 1.5rem);
+  font-size: clamp(1.2rem, 4.5cqw, 1.5rem);
   font-weight: 600;
   letter-spacing: 0.05em;
   line-height: 1.35;

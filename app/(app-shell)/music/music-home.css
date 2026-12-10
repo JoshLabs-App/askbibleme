@@ -43,8 +43,8 @@ html[data-music-home-shell="1"] [data-app-shell-scroll] {
   position: absolute;
   left: 50%;
   top: 28%;
-  width: min(92vw, 420px);
-  height: min(92vw, 420px);
+  width: min(92cqw, 420px);
+  height: min(92cqw, 420px);
   transform: translate(-50%, -50%);
   border-radius: 999px;
   background: radial-gradient(circle, var(--music-home-orb-a, rgba(16, 192, 223, 0.28)) 0%, transparent 68%);
@@ -55,8 +55,8 @@ html[data-music-home-shell="1"] [data-app-shell-scroll] {
 .music-home-backdrop .music-home-side-orb {
   position: absolute;
   top: 22%;
-  width: min(38vw, 180px);
-  height: min(38vw, 180px);
+  width: min(38cqw, 180px);
+  height: min(38cqw, 180px);
   border-radius: 999px;
   filter: blur(18px);
   opacity: 0.55;
@@ -135,13 +135,13 @@ html[data-music-home-shell="1"] [data-app-shell-scroll] {
     calc(var(--shell-bottom-tabbar-clearance, 0px) + 0.75rem),
     calc(
       var(--music-shell-bottom-clearance, 5rem) +
-        max(var(--askbible-safe-bottom, 0px), env(safe-area-inset-bottom, 0px))
+        var(--askbible-safe-bottom)
     )
   );
 }
 
 html[data-music-home-shell="1"][data-music-bottom-nav-hidden="1"] .music-home-foreground {
-  padding-bottom: max(0.75rem, var(--askbible-safe-bottom, 0px), env(safe-area-inset-bottom, 0px));
+  padding-bottom: max(0.75rem, var(--askbible-safe-bottom));
 }
 
 .music-home-upper {
@@ -163,8 +163,8 @@ html[data-music-home-shell="1"][data-music-bottom-nav-hidden="1"] .music-home-fo
 
 .music-home-back-btn {
   position: fixed;
-  top: calc(var(--askbible-safe-top, env(safe-area-inset-top, 0px)) + 0.75rem);
-  left: max(0.75rem, env(safe-area-inset-left, 0px));
+  top: calc(var(--askbible-safe-top) + 0.75rem);
+  left: max(0.75rem, var(--askbible-safe-left));
   z-index: 55;
   display: inline-flex;
   height: 2.25rem;
@@ -544,8 +544,8 @@ html[data-music-home-shell="1"][data-music-bottom-nav-hidden="1"] .music-home-fo
   position: absolute;
   left: 50%;
   top: 28%;
-  width: min(72vw, 320px);
-  height: min(72vw, 320px);
+  width: min(72cqw, 320px);
+  height: min(72cqw, 320px);
   transform: translate(-50%, -50%);
   border-radius: 999px;
   background: radial-gradient(circle, rgb(var(--ab-c-paper-50-rgb) / 0.28) 0%, transparent 68%);
@@ -908,7 +908,7 @@ html[data-music-home-shell="1"][data-music-bottom-nav-hidden="1"] .music-home-fo
 }
 
 .music-home-panel--landscape {
-  padding-bottom: max(0.75rem, var(--askbible-safe-bottom, 0px), env(safe-area-inset-bottom, 0px));
+  padding-bottom: max(0.75rem, var(--askbible-safe-bottom));
 }
 
 .music-home-panel--landscape .music-home-queue-wrap {
@@ -933,7 +933,7 @@ html[data-music-home-shell="1"][data-music-bottom-nav-hidden="1"] .music-home-fo
 .music-home-landscape-clock {
   position: fixed;
   inset-inline: 0;
-  bottom: max(0.625rem, env(safe-area-inset-bottom, 0px));
+  bottom: max(0.625rem, var(--askbible-safe-bottom));
   z-index: 4;
   display: flex;
   justify-content: center;
@@ -941,7 +941,7 @@ html[data-music-home-shell="1"][data-music-bottom-nav-hidden="1"] .music-home-fo
 }
 
 .music-home-landscape-clock-text {
-  font-size: clamp(2.5rem, 8vmin, 3.5rem);
+  font-size: clamp(2.5rem, 8cqmin, 3.5rem);
   font-variant-numeric: tabular-nums;
   color: rgb(var(--ab-c-white-rgb) / 0.92);
   text-shadow: 0 2px 10px rgb(var(--ab-c-black-rgb) / 0.45);
@@ -987,7 +987,7 @@ html[data-music-home-shell="1"][data-music-bottom-nav-hidden="1"] .music-home-fo
 .music-home-wide-clock {
   position: fixed;
   inset-inline: 0;
-  top: max(3.75rem, calc(var(--askbible-safe-top, env(safe-area-inset-top, 0px)) + 2.75rem));
+  top: max(3.75rem, calc(var(--askbible-safe-top) + 2.75rem));
   z-index: 5;
   display: flex;
   justify-content: center;
@@ -995,7 +995,7 @@ html[data-music-home-shell="1"][data-music-bottom-nav-hidden="1"] .music-home-fo
 }
 
 .music-home-wide-clock-text {
-  font-size: clamp(2rem, 3.6vw, 2.75rem);
+  font-size: clamp(2rem, 3.6cqw, 2.75rem);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
   color: rgb(var(--ab-c-white-rgb) / 0.9);
@@ -1008,7 +1008,7 @@ html[data-music-home-shell="1"][data-music-bottom-nav-hidden="1"] .music-home-fo
   text-shadow: 0 2px 10px rgba(4, 34, 62, 0.5);
 }
 
-@media (min-width: 768px) {
+@container app (min-width: 768px) {
   .music-home-foreground--wide {
     align-items: center;
   }

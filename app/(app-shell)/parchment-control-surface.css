@@ -143,7 +143,7 @@ html.dark[data-app-shell-safe-fill="parchment"] {
   background: rgb(var(--ab-c-ink-900-rgb) / 0.35);
 }
 
-@media (min-width: 640px) {
+@container app (min-width: 640px) {
   .parchment-control-modal-backdrop {
     justify-content: center;
   }

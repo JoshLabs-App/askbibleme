@@ -14,7 +14,7 @@
   padding-bottom: 0.3rem;
   border-bottom: 0;
   font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", ui-serif, Georgia, serif;
-  font-size: calc(clamp(1.05rem, 4.2vw, 1.125rem) * var(--read-bible-scale, 1));
+  font-size: calc(clamp(1.05rem, 4.2cqw, 1.125rem) * var(--read-bible-scale, 1));
   font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1.45;

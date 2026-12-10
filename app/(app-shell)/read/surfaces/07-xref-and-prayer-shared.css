@@ -83,9 +83,9 @@ button.read-chapter-verse-inline-num--xref {
   display: flex;
   flex-direction: column;
   width: min(100%, 28rem);
-  max-height: min(78vh, 28rem);
+  max-height: min(78cqh, 28rem);
   overflow: hidden;
-  margin: 0 0 max(0.75rem, env(safe-area-inset-bottom));
+  margin: 0 0 max(0.75rem, var(--askbible-safe-bottom));
   padding: 1rem 1.1rem 0;
   border-radius: 1rem 1rem 0.65rem 0.65rem;
   border: 1px solid var(--parchment-control-border, var(--ab-read-control-border));

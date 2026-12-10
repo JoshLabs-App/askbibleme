@@ -44,12 +44,12 @@
   position: relative;
   left: 50%;
   transform: translateX(-50%);
-  width: max(min(100%, 380px), min(80vw, 64rem));
-  max-width: 80vw;
-  font-size: clamp(14px, 1.6vmin + 0.4rem, 30px);
+  width: max(min(100%, 380px), min(80cqw, 64rem));
+  max-width: 80cqw;
+  font-size: clamp(14px, 1.6cqmin + 0.4rem, 30px);
 }
 
-@media (max-width: 520px) {
+@container app (max-width: 520px) {
   .read-bible-read-home-verse {
     width: min(100%, 380px);
     max-width: none;

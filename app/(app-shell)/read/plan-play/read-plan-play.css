@@ -1,9 +1,9 @@
 .read-plan-play-screen {
-  min-height: calc(100dvh - var(--home-bottom-nav-slot, 4.5rem));
+  min-height: calc(100cqh - var(--home-bottom-nav-slot, 4.5rem));
 }
 
 .read-plan-play-screen__scroll {
-  padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(2rem + var(--askbible-safe-bottom));
 }
 
 .read-plan-play-screen__dock {

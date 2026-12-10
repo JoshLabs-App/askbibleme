@@ -106,13 +106,13 @@
 }
 
 .read-chapter-jump-panel--catalog {
-  max-height: min(88dvh, 720px);
+  max-height: min(88cqh, 720px);
 }
 
 .read-chapter-jump-panel--catalog .read-chapter-jump-title {
   flex: 1;
   min-width: 0;
-  font-size: clamp(1.35rem, 4.8vw, 1.5rem);
+  font-size: clamp(1.35rem, 4.8cqw, 1.5rem);
   font-weight: 700;
   line-height: 1.25;
   text-align: center;
@@ -152,7 +152,7 @@
 .read-chapter-jump-catalog-scroll {
   flex: 1;
   min-height: 0;
-  max-height: min(460px, 52dvh);
+  max-height: min(460px, 52cqh);
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;

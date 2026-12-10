@@ -17,10 +17,10 @@
   align-items: center;
   gap: 0.75rem;
   /* 52px 是按钮行本身；iPad App / 刘海屏顶部留白另外加上，否则按钮被挤下去压进伴读栏 */
-  height: calc(52px + var(--askbible-safe-top, env(safe-area-inset-top, 0px)));
+  height: calc(52px + var(--askbible-safe-top));
   flex-shrink: 0;
-  padding-inline: clamp(0.85rem, 2vw, 1.5rem);
-  padding-top: var(--askbible-safe-top, env(safe-area-inset-top, 0px));
+  padding-inline: clamp(0.85rem, 2cqw, 1.5rem);
+  padding-top: var(--askbible-safe-top);
   border-bottom: 1px solid transparent;
   background: transparent;
   transition:
@@ -201,7 +201,7 @@ html.dark .read-wide-sidebar {
 /* 伴读栏：独立一栏，左边线可拖宽（--read-wide-right-width 由 ReadWideQuickPanels / ReadWideSidebarResizer 写入） */
 .read-wide-sidebar--right {
   position: relative;
-  width: var(--read-wide-right-width, clamp(320px, 34vw, 400px));
+  width: var(--read-wide-right-width, clamp(320px, 34cqw, 400px));
   border-left: 1px solid var(--ab-hairline);
 }
 
@@ -249,7 +249,7 @@ html[data-read-wide-resizing="1"] iframe {
 }
 
 /* 1024px - 1279px：侧栏作为滑出抽屉浮层，不挤压正文黄金宽度 */
-@media (min-width: 1024px) and (max-width: 1279px) {
+@container app (min-width: 1024px) and (max-width: 1279px) {
   .read-wide-sidebar-backdrop {
     display: block;
     position: absolute;
@@ -277,7 +277,7 @@ html[data-read-wide-resizing="1"] iframe {
 
   .read-wide-sidebar--left {
     left: 0;
-    width: min(296px, 82vw);
+    width: min(296px, 82cqw);
   }
 
   /* 右侧伴读栏不做浮层：回到并排常驻，不盖经文、不加遮罩 */
@@ -588,8 +588,8 @@ html.dark .read-wide-seg-btn.is-active {
   width: 100%;
   --read-parchment-edge-fade-top: 18px;
   --read-parchment-edge-fade-bottom: 24px;
-  --read-parchment-edge-clear-bottom: env(safe-area-inset-bottom, 0px);
-  padding-inline: clamp(3rem, 5.5vw, 5rem);
+  --read-parchment-edge-clear-bottom: var(--askbible-safe-bottom);
+  padding-inline: clamp(3rem, 5.5cqw, 5rem);
   padding-top: 0;
   padding-bottom: max(
     9.5rem,
@@ -603,7 +603,7 @@ html.dark .read-wide-seg-btn.is-active {
   width: 100%;
   max-width: 42.5rem;
   margin-inline: auto;
-  padding-top: clamp(1.5rem, 4.2vh, 2.75rem);
+  padding-top: clamp(1.5rem, 4.2cqh, 2.75rem);
   padding-bottom: 2.5rem;
   transition: max-width 180ms var(--ab-ease);
 }
@@ -618,7 +618,7 @@ html.dark .read-wide-seg-btn.is-active {
 }
 
 .read-wide-canvas .read-chapter-title {
-  font-size: var(--read-bible-chapter-title-font-size, clamp(1.6rem, 2.3vw, 1.95rem));
+  font-size: var(--read-bible-chapter-title-font-size, clamp(1.6rem, 2.3cqw, 1.95rem));
 }
 
 .read-wide-canvas .read-chapter-end-nav {
@@ -649,11 +649,11 @@ html.dark .read-wide-seg-btn.is-active {
 }
 
 .read-wide-edge-nav--prev {
-  left: clamp(0.45rem, 1.4vw, 1.25rem);
+  left: clamp(0.45rem, 1.4cqw, 1.25rem);
 }
 
 .read-wide-edge-nav--next {
-  right: clamp(0.45rem, 1.4vw, 1.25rem);
+  right: clamp(0.45rem, 1.4cqw, 1.25rem);
 }
 
 .read-wide-edge-nav:hover {
@@ -662,14 +662,14 @@ html.dark .read-wide-seg-btn.is-active {
   background: var(--ab-read-control-fill);
 }
 
-@media (max-width: 1120px) {
+@container app (max-width: 1120px) {
   .read-wide-edge-nav {
     display: none;
   }
 }
 
 /* 双侧栏同时打开且视口不足 1560px 时隐藏边缘箭头，防止贴近正文 */
-@media (max-width: 1560px) {
+@container app (max-width: 1560px) {
   .read-wide-sidebar--left ~ .read-wide-stage .read-wide-edge-nav {
     display: none;
   }
@@ -699,7 +699,7 @@ html.dark .read-wide-seg-btn.is-active {
 html[data-read-wide-chapter="1"] .home-bottom-nav--wide-reader {
   padding-left: calc(1rem + var(--read-wide-left-inset, 0px));
   padding-right: calc(1rem + var(--read-wide-right-inset, 0px));
-  padding-bottom: max(0.85rem, env(safe-area-inset-bottom, 0px));
+  padding-bottom: max(0.85rem, var(--askbible-safe-bottom));
   transition:
     padding-left 180ms var(--ab-ease),
     padding-right 180ms var(--ab-ease);

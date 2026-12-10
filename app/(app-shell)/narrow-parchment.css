@@ -1,33 +1,17 @@
 /* 静态信息页：羊皮卷全页默认底，版心始终手机窄栏居中 */
-html[data-app-shell-safe-fill="parchment"]:has(.narrow-parchment-root) {
+/* 读经 chrome 的宽屏断点写在 body 上（@container 不能选根节点，D-374），这里同时盖住 html 与 body */
+html[data-app-shell-safe-fill="parchment"]:has(.narrow-parchment-root),
+html[data-app-shell-safe-fill="parchment"]:has(.narrow-parchment-root) body {
   --read-parchment-column-max: min(28rem, 100%);
-}
-
-@media (min-width: 768px) {
-  html[data-app-shell-safe-fill="parchment"]:has(.narrow-parchment-root) {
-    --read-parchment-column-max: min(28rem, 100%);
-  }
-}
-
-@media (min-width: 768px) and (orientation: landscape) {
-  html[data-app-shell-safe-fill="parchment"]:has(.narrow-parchment-root) {
-    --read-parchment-column-max: min(28rem, 100%);
-  }
-}
-
-@media (min-width: 1024px) {
-  html[data-app-shell-safe-fill="parchment"]:has(.narrow-parchment-root) {
-    --read-parchment-column-max: min(28rem, 100%);
-  }
 }
 
 .read-bible-parchment-column--narrow {
   --read-parchment-pad-top: calc(
-    3.25rem + var(--askbible-safe-top, env(safe-area-inset-top, 0px))
+    3.25rem + var(--askbible-safe-top)
   );
-  --read-parchment-pad-x: max(1.25rem, calc(env(safe-area-inset-left, 0px) + 0.25rem));
-  --read-parchment-pad-x-end: max(1.25rem, calc(env(safe-area-inset-right, 0px) + 0.25rem));
-  padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  --read-parchment-pad-x: max(1.25rem, calc(var(--askbible-safe-left) + 0.25rem));
+  --read-parchment-pad-x-end: max(1.25rem, calc(var(--askbible-safe-right) + 0.25rem));
+  padding-bottom: calc(5.75rem + var(--askbible-safe-bottom));
 }
 
 .narrow-parchment-root {

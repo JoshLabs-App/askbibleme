@@ -1,10 +1,10 @@
 /* 宽屏跳转目录：旧约 | 新约 | 章次 三栏 */
-@media (min-width: 768px) {
+@container app (min-width: 768px) {
   .read-chapter-jump-root--catalog-wide .read-chapter-jump-panel--catalog-wide {
     top: 50%;
     bottom: auto;
     width: min(56rem, calc(100% - 2rem));
-    max-height: min(85dvh, 680px);
+    max-height: min(85cqh, 680px);
     transform: translate(-50%, calc(-50% + 105%));
   }
 
@@ -17,7 +17,7 @@
     flex-direction: column;
     flex: 1;
     min-height: 0;
-    max-height: min(520px, 58dvh);
+    max-height: min(520px, 58cqh);
     overflow: hidden;
     padding: 0;
   }

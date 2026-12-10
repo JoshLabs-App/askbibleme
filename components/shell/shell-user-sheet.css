@@ -9,12 +9,12 @@
 .shell-user-sheet {
   position: absolute;
   inset: auto 0 0 0;
-  max-height: calc(100dvh - var(--askbible-safe-top, env(safe-area-inset-top, 0px)) - 1rem);
+  max-height: calc(100cqh - var(--askbible-safe-top) - 1rem);
   overflow-y: auto;
   overscroll-behavior: contain;
   margin: 0 auto;
   max-width: 32rem;
-  padding: 0.5rem 1rem calc(var(--ab-native-chrome-clear, calc(max(1.25rem, env(safe-area-inset-bottom, 0px)) - 0.75rem)) + 0.75rem);
+  padding: 0.5rem 1rem calc(var(--ab-native-chrome-clear, calc(max(1.25rem, var(--askbible-safe-bottom)) - 0.75rem)) + 0.75rem);
   border-radius: 22px 22px 0 0;
   background: var(--ab-surface);
   color: var(--ab-ink);

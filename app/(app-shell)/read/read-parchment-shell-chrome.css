@@ -11,38 +11,38 @@ html[data-app-shell-safe-fill="parchment"] {
   --read-parchment-catalog-column-max: 31rem;
 }
 
-@media (min-width: 768px) {
-  html[data-app-shell-safe-fill="parchment"] {
+@container app (min-width: 768px) {
+  html[data-app-shell-safe-fill="parchment"] body {
     --read-parchment-column-max: 36rem;
     --read-parchment-catalog-column-max: 40rem;
   }
 }
 
-@media (min-width: 768px) and (orientation: landscape) {
-  html[data-app-shell-safe-fill="parchment"] {
-    --read-parchment-column-max: min(44rem, 88vw);
-    --read-parchment-catalog-column-max: min(48rem, 90vw);
+@container app (min-width: 768px) and (orientation: landscape) {
+  html[data-app-shell-safe-fill="parchment"] body {
+    --read-parchment-column-max: min(44rem, 88cqw);
+    --read-parchment-catalog-column-max: min(48rem, 90cqw);
   }
 }
 
-@media (min-width: 1024px) {
-  html[data-app-shell-safe-fill="parchment"] {
+@container app (min-width: 1024px) {
+  html[data-app-shell-safe-fill="parchment"] body {
     --read-parchment-column-max: 40rem;
     --read-parchment-catalog-column-max: 44rem;
   }
 }
 
-@media (min-width: 1024px) and (orientation: landscape) {
-  html[data-app-shell-safe-fill="parchment"] {
-    --read-parchment-column-max: min(50rem, 82vw);
-    --read-parchment-catalog-column-max: min(54rem, 84vw);
+@container app (min-width: 1024px) and (orientation: landscape) {
+  html[data-app-shell-safe-fill="parchment"] body {
+    --read-parchment-column-max: min(50rem, 82cqw);
+    --read-parchment-catalog-column-max: min(54rem, 84cqw);
   }
 }
 
-@media (min-width: 1280px) and (orientation: landscape) {
-  html[data-app-shell-safe-fill="parchment"] {
-    --read-parchment-column-max: min(56rem, 78vw);
-    --read-parchment-catalog-column-max: min(58rem, 80vw);
+@container app (min-width: 1280px) and (orientation: landscape) {
+  html[data-app-shell-safe-fill="parchment"] body {
+    --read-parchment-column-max: min(56rem, 78cqw);
+    --read-parchment-catalog-column-max: min(58rem, 80cqw);
   }
 }
 
@@ -64,9 +64,9 @@ html[data-app-shell-safe-fill="parchment"]::before {
 }
 
 html[data-read-parchment-samsung="1"][data-app-shell-safe-fill="parchment"]::before {
-  top: calc(-1 * var(--askbible-safe-top, env(safe-area-inset-top, 0px)));
-  height: calc(100dvh + var(--askbible-safe-top, env(safe-area-inset-top, 0px)));
-  min-height: 100lvh;
+  top: calc(-1 * var(--askbible-safe-top));
+  height: calc(100cqh + var(--askbible-safe-top));
+  min-height: 100cqh;
 }
 
 html.dark[data-app-shell-safe-fill="parchment"]::before {

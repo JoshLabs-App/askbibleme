@@ -83,7 +83,7 @@
   /* 页面标题唯一规格（D-270）：主 Tab / 栏目页用 page，说明类长文页用 doc */
   --ab-title-page-size: 26px;
   --ab-title-page-weight: 700;
-  --ab-title-doc-size: clamp(1.35rem, 4.5vw, 1.75rem);
+  --ab-title-doc-size: clamp(1.35rem, 4.5cqw, 1.75rem);
   --ab-title-doc-weight: 500;
 }
 

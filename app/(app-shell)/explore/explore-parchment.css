@@ -52,7 +52,7 @@
   margin-inline: auto;
   flex: 1;
   padding-inline: 0;
-  padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(5.75rem + var(--askbible-safe-bottom));
 }
 
 /*
@@ -295,7 +295,7 @@
 
 .prayer-on-parchment .explore-prose-page .explore-prose-title {
   font-family: var(--font-serif, ui-serif, Georgia, serif);
-  font-size: clamp(1.45rem, 4vw, 1.9rem);
+  font-size: clamp(1.45rem, 4cqw, 1.9rem);
   font-weight: 600;
   line-height: 1.32;
   letter-spacing: 0.01em;
@@ -330,7 +330,7 @@
 .prayer-on-parchment .explore-prose-page .explore-prose-h1 {
   margin: 0 0 1rem;
   font-family: var(--font-serif, ui-serif, Georgia, serif);
-  font-size: clamp(1.35rem, 3.5vw, 1.75rem);
+  font-size: clamp(1.35rem, 3.5cqw, 1.75rem);
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: 0.01em;

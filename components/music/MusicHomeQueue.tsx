@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 const QUEUE_VIEWPORT_HEIGHT = 124; // 对齐 .music-home-queue-wrap height: 7.75rem
 const QUEUE_ROW_HEIGHT = 40;
 const QUEUE_PADDING_Y = 42; // 对齐 .music-home-queue padding: 2.625rem 0
-const QUEUE_FADE_BAND = 38;
+const QUEUE_FADE_BAND = 30;
 const QUEUE_RECENTER_IDLE_MS = 5000;
 
 function clamp01(v: number): number {
@@ -105,11 +105,15 @@ export function MusicHomeQueue({ tracks, activeIdx, albumKey, onSelect }: Props)
   const scrollActiveToCenter = useCallback(
     (animated: boolean, force = false) => {
       if (tracks.length === 0 || blockHeight <= 0) return;
-      const middleOffset = loopEnabled ? blockHeight : 0;
-      const rowCenter = QUEUE_PADDING_Y + middleOffset + activeIdx * QUEUE_ROW_HEIGHT + QUEUE_ROW_HEIGHT / 2;
-      const targetY = Math.max(0, rowCenter - QUEUE_VIEWPORT_HEIGHT / 2);
       const el = scrollRef.current;
       if (!el) return;
+      const middleDisplayIdx = (loopEnabled ? tracks.length : 0) + activeIdx;
+      const rowEl = el.children.item(middleDisplayIdx) as HTMLElement | null;
+      const viewportH = el.clientHeight || QUEUE_VIEWPORT_HEIGHT;
+      const rowCenter = rowEl
+        ? rowEl.offsetTop + rowEl.offsetHeight / 2
+        : QUEUE_PADDING_Y + (loopEnabled ? blockHeight : 0) + activeIdx * QUEUE_ROW_HEIGHT + QUEUE_ROW_HEIGHT / 2;
+      const targetY = Math.max(0, rowCenter - viewportH / 2);
       if (!force && Math.abs(targetY - el.scrollTop) < 1) return;
       if (animated) {
         animateScrollTo(targetY);

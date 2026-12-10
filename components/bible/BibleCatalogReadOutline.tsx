@@ -507,9 +507,6 @@ export function BibleCatalogReadOutline({
                 </p>
               ) : null}
               {group.sections.map((section) => {
-                const plainSection =
-                  useHomeBookRows &&
-                  (section.sectionId === "canon-torah" || section.sectionId === "canon-gospels");
                 const sectionTheme = canonSectionTheme(section.sectionId, group.testament);
                 return (
                 <section
@@ -519,7 +516,6 @@ export function BibleCatalogReadOutline({
                     "bible-catalog-read-block",
                     useHomeBookRows ? "bc-home-section-block" : "",
                     homeMode ? "bc-home-section-block--stripe" : "",
-                    plainSection ? "bc-home-section-block--plain" : "",
                     jumpCatalog ? "bc-jump-section-block" : "",
                   ]
                     .filter(Boolean)
@@ -529,7 +525,10 @@ export function BibleCatalogReadOutline({
                     jumpCatalog
                       ? ({ ["--bc-jump-accent" as string]: sectionTheme.accent } as React.CSSProperties)
                       : homeMode
-                        ? ({ ["--bc-section-accent" as string]: sectionTheme.accent } as React.CSSProperties)
+                        ? ({
+                            ["--bc-section-accent" as string]: sectionTheme.accent,
+                            ["--bc-section-bg" as string]: sectionTheme.bgTint,
+                          } as React.CSSProperties)
                         : undefined
                   }
                 >

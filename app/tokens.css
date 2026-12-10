@@ -60,6 +60,16 @@
   --ab-c-tan-150: #ECD9B9;
   --ab-c-tan-200: #D8C8B4;
   --ab-c-white: #FFFFFF;
+  --ab-c-canon-torah: #C0504D;
+  --ab-c-canon-history: #B47A0C;
+  --ab-c-canon-wisdom: #2A8582;
+  --ab-c-canon-major-prophets: #4E7D35;
+  --ab-c-canon-minor-prophets: #3D6EA6;
+  --ab-c-canon-gospels: #7B4FA0;
+  --ab-c-canon-church-history: #D0651C;
+  --ab-c-canon-pauline: #8C5A2E;
+  --ab-c-canon-general-epistles: #B04A82;
+  --ab-c-canon-apocalyptic: #45458F;
   --ab-c-ink-900-rgb: 28 20 16;
   --ab-c-cream-200-rgb: 237 226 207;
   --ab-c-cream-100-rgb: 244 235 225;
@@ -79,6 +89,16 @@
   --ab-c-tan-150-rgb: 236 217 185;
   --ab-c-tan-200-rgb: 216 200 180;
   --ab-c-white-rgb: 255 255 255;
+  --ab-c-canon-torah-rgb: 192 80 77;
+  --ab-c-canon-history-rgb: 180 122 12;
+  --ab-c-canon-wisdom-rgb: 42 133 130;
+  --ab-c-canon-major-prophets-rgb: 78 125 53;
+  --ab-c-canon-minor-prophets-rgb: 61 110 166;
+  --ab-c-canon-gospels-rgb: 123 79 160;
+  --ab-c-canon-church-history-rgb: 208 101 28;
+  --ab-c-canon-pauline-rgb: 140 90 46;
+  --ab-c-canon-general-epistles-rgb: 176 74 130;
+  --ab-c-canon-apocalyptic-rgb: 69 69 143;
 }
 
 html.dark {

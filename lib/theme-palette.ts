@@ -127,6 +127,17 @@ const STATIC_PALETTE_TOKENS: Record<string, string> = {
   "--ab-c-tan-150": "#ECD9B9",
   "--ab-c-tan-200": "#D8C8B4",
   "--ab-c-white": "#FFFFFF",
+  // 圣经目录十段分类色（D-363，JOSHUA 2026-12-09「不同的分类，色彩还是要明显不一样」）：只给正典分段用，别处不用
+  "--ab-c-canon-torah": "#C0504D",
+  "--ab-c-canon-history": "#B47A0C",
+  "--ab-c-canon-wisdom": "#2A8582",
+  "--ab-c-canon-major-prophets": "#4E7D35",
+  "--ab-c-canon-minor-prophets": "#3D6EA6",
+  "--ab-c-canon-gospels": "#7B4FA0",
+  "--ab-c-canon-church-history": "#D0651C",
+  "--ab-c-canon-pauline": "#8C5A2E",
+  "--ab-c-canon-general-epistles": "#B04A82",
+  "--ab-c-canon-apocalyptic": "#45458F",
 };
 
 /**

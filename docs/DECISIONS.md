@@ -77,12 +77,6 @@
      - 手动触发时强制绕过 6 小时静默节流与已跳过版本抑制（`force = true`），同时检查客户端新版本与离线内容包更新：有新客户端版本则直接拉起升级流程；内容包有更新则立即热更并刷新当前章；已是最新则在行内与羊皮轻提示回显当前最新版本号。
 - **日期**：2026-11-20
 
-## D-47 去掉底部「版本戳 · 定位 · 1:1 手机模型」工具栏（2026-11-29）
-
-- **决定了什么**：撤掉 2026-11-21 一期治理标配里的底部胶囊工具栏（`AskBibleBottomUtilityBar` 版本号戳、`AskBibleCodeProbe` `Alt+Shift+C` 定位探针及其编译期 `data-ab-src` 注入插件、`MobileModelStage` 桌面 ⇄ 390×844 手机模型）。网页首页底部导航和官网页脚都不再挂这条栏。后台静默热更新（`AppUpdateNotifier` / `isPageSafeForSilentReload`）和左侧抽屉的版本号、「检查更新」（D-46）照旧保留。
-- **为什么**：JOSHUA 2026-11-29「全面查所有的软件，都不要这个1:1 定位 版本号，只有X需要」——这条栏只在 Cabinet-X 保留，全局规则（`~/Desktop/APP/AGENTS.md`、`CLAUDE.md`）已同步改为「仅 Cabinet-X」。官网首屏的展示用手机框（D-15 / D-22）是另一回事，不受影响。
-- **日期**：2026-11-29
-
 ## D-49 读后两版去重换芯：左卡「陪你探索」换芯查到精修个人版，右卡「查找资料」去重纯留背景画面（2026-12-01）
 
 - **决定了什么**（JOSHUA「可以的，按你的建议全部做」）：
@@ -476,4 +470,9 @@
   5. **解除主题与状态栏硬锁死**：移除 iOS `Info.plist` 的 `UIUserInterfaceStyle=Light`，双端 `ParchmentSchemeInjector` / `AppAppearance` 默认保持浅色（D-289 零视觉变化）但支持跟随 `shell.setTheme` 动态切换深/浅/跟随系统；`pureWebShell` 状态下不再强行覆写 HTML `dark` 类、`theme`、`lang` 与 `localStorage`。
   6. **安卓 30s 崩溃熔断回滚 + Universal Links / App Links**：Android `NativeMediaBridge.onRenderProcessGone` 补齐与 iOS 对等的 30 秒内连续崩 2 次强制拉黑当前热更包并回滚机制；配置 iOS `applinks:askbible.me` / `www.askbible.me`、Android `autoVerify="true"` 与边缘直出的 `/.well-known/apple-app-site-association`、`assetlinks.json`。
 - **为什么**：JOSHUA 深度反审要求一次性堵死全部残余原生强耦合点，达到「发一次永久依靠网页热更」的终极工程标准。
+- **日期**：2026-12-09
+
+## D-360 首页以 iOS 为准：网页内核首页改成「音乐（当前专辑）· 朗读 · 境况」三触点（2026-12-09）
+- **决定了什么**：网页首页（D-357 起 iOS / 安卓新壳也用它）对齐 iOS `HomeView`：单排三触点，间距 34、每列最小 72；音乐键文字显示当前专辑（如「安静」）+ 小箭头，点文字选专辑，点图标播放 / 暂停，长按也能选专辑；新增「境况」键打开原「调整」面板（面板标题同步改为「境况」）。删掉首页的「下一首 / 选音乐」快捷条（iOS 没有；切歌、选曲在音乐页照旧）。改在 `components/nature/NatureHomeAlbumStrip.tsx`、`NatureHomeBottomBand.tsx`、`nature-home-bottom-band.css`，图标 `IconSliders`。
+- **为什么**：JOSHUA「苹果的首页是 安静 朗读 境况，为什么网页版与安卓不一样，没有对齐，没有一个版本」。D-357 把首页交给网页内核后，网页首页没按 iOS 样子改过，安卓新壳因此跟着不一样。
 - **日期**：2026-12-09

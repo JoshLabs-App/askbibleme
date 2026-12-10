@@ -71,9 +71,9 @@ export function NatureHomeBottomBand({
       }
     >
       {sceneToolsOpen ? (
-        <section className="nature-home-adjustment" role="dialog" aria-label={text("调整", "Adjust")} aria-modal="false" data-shell-swipe-nav-exclude>
+        <section className="nature-home-adjustment" role="dialog" aria-label={text("境况", "Ambience")} aria-modal="false" data-shell-swipe-nav-exclude>
           <header onPointerDown={e => { if ((e.target as Element).closest("button")) return; headerY.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerUp={e => { if ((e.target as Element).closest("button")) return; if (e.clientY - headerY.current > 40) onSceneToolsOpenChange(false); }}>
-            <strong>{text("调整", "Adjust")}</strong><button type="button" className="inline-flex items-center justify-center" aria-label={text("关闭调整", "Close adjustments")} onClick={() => onSceneToolsOpenChange(false)}><IconClose className="h-5 w-5" /></button>
+            <strong>{text("境况", "Ambience")}</strong><button type="button" className="inline-flex items-center justify-center" aria-label={text("关闭境况", "Close ambience")} onClick={() => onSceneToolsOpenChange(false)}><IconClose className="h-5 w-5" /></button>
           </header>
           <div className="nature-home-adjustment-scroll">
           <label className="nature-home-adjustment-switch">{text("环境音", "Ambient sound")}<input type="checkbox" checked={!!activeAmbientSlotId} onChange={() => onToggleAmbientSlot(activeAmbientSlotId || SCENE_DEFAULT_AMBIENT[activeVideoId] || "scene-water")} /></label>
@@ -105,6 +105,8 @@ export function NatureHomeBottomBand({
         onToggleGoldenVerse={() => void verse.toggle()}
         onPauseVerseTransport={verse.pauseVerseTransport}
         onResumeVerseTransport={() => void verse.resumeVerseTransport()}
+        onOpenAmbience={() => onSceneToolsOpenChange(true)}
+        ambienceActive={!!activeAmbientSlotId}
       /></div>
       <audio
         ref={verse.audioRef}

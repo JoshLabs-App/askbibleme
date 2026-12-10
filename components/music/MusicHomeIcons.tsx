@@ -376,6 +376,18 @@ function IconClose({ className = "h-5 w-5", style }: IconProps) {
   );
 }
 
+/** SF `slider.horizontal.3` 风格「境况」调节图标（对齐 iOS 首页） */
+function IconSliders({ className = "h-6 w-6", style }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" strokeLinecap="round" className={className} style={style} aria-hidden>
+      <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth={1.7} strokeOpacity={0.55} />
+      <circle cx="15" cy="7" r="2.3" fill="currentColor" />
+      <circle cx="8.5" cy="12" r="2.3" fill="currentColor" />
+      <circle cx="13" cy="17" r="2.3" fill="currentColor" />
+    </svg>
+  );
+}
+
 export {
   IconChevronLeft,
   IconClose,
@@ -385,6 +397,7 @@ export {
   IconRepeatOne,
   IconSkipNext,
   IconSkipPrev,
+  IconSliders,
   IconSpeakerWave,
   IconTimer,
 };

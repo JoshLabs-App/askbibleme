@@ -1614,3 +1614,12 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
   - **结论 4，依赖冲突**：现有 vitest 2.x 要 vite 5，与 vinext 要的 vite 8 冲突（试验用 `--legacy-peer-deps`）；`vinext init` 还会把 react 升到 ^19.3.1 并加 `"type": "module"`，正式迁移要单独评估这两项对 App 页面的影响。
   - **没有部署预览 Worker**：本机 workerd 的结果已足够，不再往 Cloudflare 账号里新增资源（该 token 能列出 Workers，权限够，但部署校验先卡在 ISR 缓存适配器上）。
   - **下一步（要 JOSHUA 定）**：①是否接受迁移的真实工作量（见 3b，把一批 fs 接口改成无 fs）；②运行时数据放哪（内联进 Worker 要付费档 / 放 R2 或静态资源改成异步读）；③缓存方案（KV 数据缓存等，新增资源）。三项定了再动，否则线上继续用 Vercel，读经页的优化已经生效。
+
+
+<!-- 2026-12-09 从 DECISIONS.md 挪出 -->
+## D-47 去掉底部「版本戳 · 定位 · 1:1 手机模型」工具栏（2026-11-29）
+
+- **决定了什么**：撤掉 2026-11-21 一期治理标配里的底部胶囊工具栏（`AskBibleBottomUtilityBar` 版本号戳、`AskBibleCodeProbe` `Alt+Shift+C` 定位探针及其编译期 `data-ab-src` 注入插件、`MobileModelStage` 桌面 ⇄ 390×844 手机模型）。网页首页底部导航和官网页脚都不再挂这条栏。后台静默热更新（`AppUpdateNotifier` / `isPageSafeForSilentReload`）和左侧抽屉的版本号、「检查更新」（D-46）照旧保留。
+- **为什么**：JOSHUA 2026-11-29「全面查所有的软件，都不要这个1:1 定位 版本号，只有X需要」——这条栏只在 Cabinet-X 保留，全局规则（`~/Desktop/APP/AGENTS.md`、`CLAUDE.md`）已同步改为「仅 Cabinet-X」。官网首屏的展示用手机框（D-15 / D-22）是另一回事，不受影响。
+- **日期**：2026-11-29
+

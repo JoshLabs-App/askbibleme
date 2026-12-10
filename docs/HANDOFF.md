@@ -7,6 +7,7 @@
 
 ## 当前状态 / 下一步（2026-12-09）
 
+- **2026-12-09 D-360 首页对齐 iOS**：网页内核首页改「音乐（当前专辑）· 朗读 · 境况」三触点，删首页「下一首 / 选音乐」条，面板标题「境况」。D-357 起新壳首页都走网页，以后首页只改网页这一处。
 - **2026-12-09 底栏同心圆角**：外框与选中块两段弧不同心（左右 13px、上下 4px）。三端改为四周一样 4：网页 `app/globals.css` `padding-inline: 3px`（+1px 边），iOS `ShellTabBar.swift` / 安卓 `ShellTabBar.kt` 左右 4。网页已上线；原生随下一版。本机预览：Orca 右侧开 `localhost:4173` 设 390×844；原生部分用 iOS 模拟器镜像（axe，Xcode 已精简无 Simulator.app）。
 - **2026-12-09 D-356 全信仰平台六域三层目录架构全面上线（[PLATFORM-DIRECTORY-SPEC.md](./PLATFORM-DIRECTORY-SPEC.md)）**：
   - `https://askbible.me/`（`www.askbible.me` 301 → 根域，`workers/askbible-hub/`）：统一信仰平台门面页，Service Binding 保活老端 `v3/v4`、`pack-manifest.json`、`/api/*` 与 `.md` 200 直出，人类老网页 301 → `xd.askbible.me`。

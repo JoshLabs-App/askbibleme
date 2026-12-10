@@ -31,40 +31,8 @@ export function MusicHomeAlbumIconGlyph({
 
   switch (kind) {
     case "calm":
-      return (
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={className}
-          style={mergedStyle}
-          aria-hidden
-        >
-          <path
-            d="M12 4.2c1.85 2.05 2.75 4.4 2.75 6.85 0 2.15-.95 4.1-2.75 5.3-1.8-1.2-2.75-3.15-2.75-5.3 0-2.45.9-4.8 2.75-6.85Z"
-            fill={active ? "currentColor" : "none"}
-            fillOpacity={active ? 0.22 : undefined}
-            stroke="currentColor"
-            strokeWidth={1.75}
-          />
-          <path
-            d="M9.6 15.8C6.65 15.1 4.4 12.95 3.6 9.85c2.7.25 4.95 1.3 6.35 3.05"
-            fill={active ? "currentColor" : "none"}
-            fillOpacity={active ? 0.16 : undefined}
-            stroke="currentColor"
-            strokeWidth={1.75}
-          />
-          <path
-            d="M14.4 15.8c2.95-.7 5.2-2.85 6-5.95-2.7.25-4.95 1.3-6.35 3.05"
-            fill={active ? "currentColor" : "none"}
-            fillOpacity={active ? 0.16 : undefined}
-            stroke="currentColor"
-            strokeWidth={1.75}
-          />
-          <path d="M5.5 19.2c2.1.7 4.25 1 6.5 1s4.4-.3 6.5-1" stroke="currentColor" strokeWidth={1.75} />
-        </svg>
-      );
+      // 「安静」专辑全站统一用音符（JOSHUA 2026-12-10「这个还是换成音符图标」），不再用莲花
+      return <IconMusicNote className={className} style={mergedStyle} />;
     case "coffee":
       if (variant === "stage") {
         return (

@@ -13,12 +13,12 @@
 | **圣经阅读 · 双语对照 · 译本与搜经** | 章页阅读：`app/(app-shell)/read/[bookId]/[chapter]/page.tsx`<br>经文渲染：`components/bible/ReadChapterVersesClient.tsx`<br>目录大纲：`components/bible/BibleCatalogReadOutline.tsx` | 译本选择：`lib/bible/pick-translation-for-locale.ts`<br>章节音频：`lib/bible/read-chapter-audio.ts`<br>静态分包：`scripts/build-static-scripture.ts` | `npm run check:scripture-data`<br>`npm run check:book-catalog` |
 | **读经计划 · 今日跟读 · 灵修（Solid Joys）** | 计划总览：`app/(app-shell)/read/plans/page.tsx`<br>跟读播放：`components/bible/ReadPlanPlayClient.tsx`<br>灵修视图：`components/bible/ReadPlanDevotional.tsx` | 计划队列：`lib/read/reading-plan-chapter-queue.ts`<br>灵修交接：`lib/devotional/solid-joys.ts`<br>跟读时间轴：`tools/build-verse-timings-db.mjs` | `npm run check:reading-plan`<br>`npm run check:verse-timings` |
 | **自然首页 · 金句轮播 · 羊皮卷五栏壳层（D-45）** | 首页/自然页：`components/nature/NatureVideoExperience.tsx`<br>金句轮播：`components/home/HomeVerseRotator.tsx` | 场景生成：`tools/gen-nature-scenes.mjs`<br>金句池：`lib/daily-verse/*` · `lib/golden-verses/*` | `npm run check:endpoints` |
-| **探索 · 人物馆 · 历史信经 · 去游戏化藏书票** | 探索入口：`app/(app-shell)/explore/page.tsx`<br>人物馆：`app/(app-shell)/explore/figures/page.tsx`<br>藏书票：`app/(app-shell)/explore/achievements/page.tsx` | 人物数据：`lib/figures/*` · `lib/legacy-figure-preview.ts`<br>信经链接：`lib/explore/historical-creeds-scripture-links.mjs`<br>藏书票生成：`tools/gen-medals.mjs` | `npm run check:medals`<br>`npm run check:explore-articles` |
+| **探索 · 人物馆 · 历史信经** | 探索入口：`app/(app-shell)/explore/page.tsx`<br>人物馆：`app/(app-shell)/explore/figures/page.tsx` | 人物数据：`lib/figures/*` · `lib/legacy-figure-preview.ts`<br>信经链接：`lib/explore/historical-creeds-scripture-links.mjs`<br>藏书票生成：`tools/gen-medals.mjs` | `npm run check:medals`<br>`npm run check:explore-articles` |
 | **账号认证（只留邮箱：确认链接 + 6 位码，D-51）& 读经云同步（D-44）** | 登录页：`app/(narrow-auth)/login/page.tsx`<br>用户态：`components/auth/AskbibleUserProvider.tsx`<br>Web 代理：`app/api/sync/[...path]/route.ts` | 同步 Worker：`workers/askbible-sync/src/index.js`<br>邮件确认登录：`workers/askbible-sync/src/email-link-login.js`<br>单点合并：`workers/askbible-sync/src/merge.js`<br>Web 本地同步：`lib/member-reading-sync/*` | `lib/askbible-web-auth-client.test.ts` |
 | **唯一纯静态内核 & 边缘薄 SEO（D-50）** | 静态内核：`kernel/src/App.tsx` · `kernel/src/routes/*` · `kernel/src/shims/*`<br>单色图标：`components/shell/sf-vector-glyphs.tsx` | 边缘托管：`workers/askbible-edge/src/index.js`<br>静态载荷：`scripts/gen-kernel-static-api.ts`<br>热更清单：`tools/build-app-pack.mjs` · `tools/check-contracts.mjs` | `npm run check:contracts`<br>`npm run test:edge` |
 | **双端极薄原生壳 & 离线包热更（D-44 / D-46）** | Android：`apps/askbible-android/app/src/main/java/me/askbible/native_/MainActivity.kt`<br>iOS：`apps/askbible-ios/AskBible/AskBibleApp.swift` | 离线包构建：`tools/build-web-pack.mjs`<br>多域名选线：`tools/endpoints-sync.mjs`（`data/endpoints.json`）<br>CF 直发：`scripts/deploy-direct.sh` | `npm run check:native`<br>`npm run check:web-pack` |
 
-- **`components/*` 模块分布**：`components/about/`(2) · `components/achievements/`(6) · `components/app-shell/`(11) · `components/auth/`(4) · `components/bible/`(69) · `components/calm/`(1) · `components/content-correction/`(1) · `components/explore/`(26) · `components/feedback/`(1) · `components/figures/`(0) · `components/home/`(12) · `components/i18n/`(1) · `components/install/`(3) · `components/legacy/`(3) · `components/legal/`(1) · `components/media/`(1) · `components/member/`(2) · `components/music/`(18) · `components/nature/`(18) · `components/onboarding/`(1) · `components/panorama/`(3) · `components/pwa/`(1) · `components/relax/`(1) · `components/scripture/`(2) · `components/shell/`(18) · `components/site/`(5) · `components/tv/`(0) · `components/tvscreen/`(2) · `components/ui/`(3) · `components/verse/`(8)
+- **`components/*` 模块分布**：`components/about/`(2) · `components/achievements/`(3) · `components/app-shell/`(11) · `components/auth/`(4) · `components/bible/`(69) · `components/calm/`(1) · `components/content-correction/`(1) · `components/explore/`(26) · `components/feedback/`(1) · `components/figures/`(0) · `components/home/`(12) · `components/i18n/`(1) · `components/install/`(3) · `components/legacy/`(3) · `components/legal/`(1) · `components/media/`(1) · `components/member/`(2) · `components/music/`(18) · `components/nature/`(18) · `components/onboarding/`(1) · `components/panorama/`(3) · `components/pwa/`(1) · `components/relax/`(1) · `components/scripture/`(2) · `components/shell/`(18) · `components/site/`(5) · `components/tv/`(0) · `components/tvscreen/`(2) · `components/ui/`(3) · `components/verse/`(8)
 - **`lib/*` 模块分布**：`lib/__tests__/`(1) · `lib/achievements/`(4) · `lib/admin/`(6) · `lib/ai/`(11) · `lib/auth/`(7) · `lib/bible/`(154) · `lib/content-corrections/`(2) · `lib/daily-verse/`(2) · `lib/devotional/`(2) · `lib/dom/`(4) · `lib/endpoints/`(3) · `lib/explore/`(96) · `lib/feedback/`(1) · `lib/figures/`(3) · `lib/generated/`(0) · `lib/golden-verses/`(2) · `lib/home/`(13) · `lib/home-listening/`(3) · `lib/home-prayer-pools/`(17) · `lib/http/`(2) · `lib/i18n/`(9) · `lib/media/`(4) · `lib/member-reading-sync/`(17) · `lib/music/`(16) · `lib/music-companion/`(10) · `lib/nature/`(26) · `lib/onboarding/`(2) · `lib/prayer/`(1) · `lib/pwa/`(6) · `lib/read/`(86) · `lib/relax/`(3) · `lib/resource-pack/`(1) · `lib/scene-fx/`(7) · `lib/scripture/`(7) · `lib/shell/`(15) · `lib/ui/`(2) · `lib/verse/`(3)
 
 ---
@@ -102,7 +102,7 @@
 - `L790` — `struct DevotionalDock`
 - `L798` — `func neighbor`
 
-### `scripts/check-reading-webkit.mjs`（共 826 行）
+### `scripts/check-reading-webkit.mjs`（共 825 行）
 - `L19` — `const BASE`
 - `L20` — `const JSON_OUT`
 - `L21` — `const CHECK_LIVE_MAP`
@@ -114,9 +114,9 @@
 - `L205` — `function checkReadGeometry`
 - `L298` — `function isBenignWebkitPageError`
 - `L305` — `function runViewport`
-- `L682` — `function findWebkitExecutable`
-- `L705` — `function verifyNativePackAndDataContracts`
-- `L790` — `function main`
+- `L681` — `function findWebkitExecutable`
+- `L704` — `function verifyNativePackAndDataContracts`
+- `L789` — `function main`
 
 ---
 
@@ -165,7 +165,7 @@
 
 ## 4. Next.js / vinext 页面路由与 API 路由全表
 
-### A. App Router 页面入口（共 46 个页面）
+### A. App Router 页面入口（共 45 个页面）
 | URL 路径（含路由组） | 页面源文件 |
 | :--- | :--- |
 | `/about` (app-shell) | `app/(app-shell)/(narrow-parchment)/about/page.tsx` |
@@ -176,7 +176,6 @@
 | `/dev/legacy-articles/[slug]` (app-shell) | `app/(app-shell)/dev/legacy-articles/[slug]/page.tsx` |
 | `/dev/legacy-articles` (app-shell) | `app/(app-shell)/dev/legacy-articles/page.tsx` |
 | `/explore/[stagedEntry]` (app-shell) | `app/(app-shell)/explore/[stagedEntry]/page.tsx` |
-| `/explore/achievements` (app-shell) | `app/(app-shell)/explore/achievements/page.tsx` |
 | `/explore/articles/[slug]` (app-shell) | `app/(app-shell)/explore/articles/[slug]/page.tsx` |
 | `/explore/figures/[slug]` (app-shell) | `app/(app-shell)/explore/figures/[slug]/page.tsx` |
 | `/explore/figures/article/[slug]` (app-shell) | `app/(app-shell)/explore/figures/article/[slug]/page.tsx` |

@@ -21,7 +21,6 @@ import { useRouter, useSearchParams } from "../shims/next-navigation";
 
 // 每个探索子页的界面与专属样式按需加载，人物/地图/音乐互不拖累首包（D-304）
 const AboutPage = lazy(() => import("@/components/about/AboutPage").then((m) => ({ default: m.AboutPage })));
-const AchievementsView = lazy(() => import("@/components/achievements/AchievementsView").then((m) => ({ default: m.AchievementsView })));
 const ExploreArticleScriptureContent = lazy(() => import("@/components/explore/ExploreArticleScriptureContent").then((m) => ({ default: m.ExploreArticleScriptureContent })));
 const ExploreFigureDetailClient = lazy(() =>
   import("./lazy-figures").then((m) => ({ default: m.ExploreFigureDetailClient })),
@@ -231,14 +230,6 @@ export function ExploreHomeRoute() {
         exploreModulesBundle={data?.exploreModulesBundle ?? EMPTY_EXPLORE_MODULES_BUNDLE}
         featuredByLocale={data?.featuredByLocale ?? emptyFeatured}
       />
-    </ExploreParchmentChrome>
-  );
-}
-
-export function AchievementsRoute() {
-  return (
-    <ExploreParchmentChrome>
-      <AchievementsView />
     </ExploreParchmentChrome>
   );
 }

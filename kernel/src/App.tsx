@@ -89,9 +89,6 @@ const PanoramaRoute = lazy(() =>
 const ExploreHomeRoute = lazy(() =>
   import("./routes/ShellExploreRoutes").then((m) => ({ default: m.ExploreHomeRoute })),
 );
-const AchievementsRoute = lazy(() =>
-  import("./routes/ShellExploreRoutes").then((m) => ({ default: m.AchievementsRoute })),
-);
 const ExploreFiguresRoute = lazy(() =>
   import("./routes/ShellExploreRoutes").then((m) => ({ default: m.ExploreFiguresRoute })),
 );
@@ -211,11 +208,9 @@ function resolveKernelRoute(pathname: string): ResolvedRoute {
   }
 
   // Explore routes
-  if (clean === "/explore") {
+  // 印鉴墙已删（JOSHUA 2026-12-10），旧链接 /explore/achievements、/ex-libris 落回探索首页
+  if (clean === "/explore" || clean === "/explore/achievements" || clean === "/ex-libris") {
     return { shell: true, node: <ExploreHomeRoute />, params: {} };
-  }
-  if (clean === "/explore/achievements" || clean === "/ex-libris") {
-    return { shell: true, node: <AchievementsRoute />, params: {} };
   }
   if (clean === "/explore/figures" || clean === "/figures") {
     return { shell: true, node: <ExploreFiguresRoute />, params: {} };

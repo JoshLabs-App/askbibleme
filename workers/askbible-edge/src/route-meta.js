@@ -197,11 +197,6 @@ const STATIC_ROUTES = {
     description: "沿着主耶稣指出的窄路，按主题慢读经文。",
     summary: "窄门之路 — 按主题慢读主耶稣的教导与核心经文。",
   },
-  "/explore/achievements": {
-    title: `成就 | ${PRODUCT_NAME}`,
-    description: "勋章、书卷印章与等级：看得见的读经积累。",
-    summary: `${PRODUCT_NAME} 读经成就 — 记录书卷印章与持续读经足迹。`,
-  },
   "/explore/year-day-count": {
     title: `数算年日 | ${PRODUCT_NAME}`,
     description: "以生日为起点，在百年横轴上看自己已走过的日子。",

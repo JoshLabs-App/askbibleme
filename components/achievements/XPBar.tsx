@@ -44,14 +44,14 @@ function pickCopy(zh: string, en: string, locale: string): string {
  * 去游戏化「手抄本藏书票」（对齐 iOS / Android XPBar）：
  * 只展示「安静相伴(天) | 已读章节」（JOSHUA 2026-12-10 去掉书卷火漆印与印鉴预览）。
  */
-export function XPBar({ compact = false }: { compact?: boolean }) {
+export function XPBar() {
   const { locale } = useLocale();
   const snap = useAchievementSnapshot();
   const { snapshot: habit } = useReadingHabitStats();
   const calmDays = Math.max(habit.readDays ?? 0, habit.streakDays ?? 0);
 
   return (
-    <div className="flex flex-col" style={{ gap: compact ? 10 : 14 }}>
+    <div className="flex flex-col" style={{ gap: 14 }}>
       <div className="flex items-center">
         <div className="flex flex-1 flex-col items-center gap-0.5">
           <span className="text-[22px] font-bold tabular-nums text-[var(--ab-c-amber-800)] dark:text-[var(--ab-c-amber-300)]">{calmDays}</span>

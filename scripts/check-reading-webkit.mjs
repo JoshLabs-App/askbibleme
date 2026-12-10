@@ -486,7 +486,6 @@ async function runViewport(browser, vp, runChunkResilienceTest) {
           "/explore/narrow-gate",
           "/explore/praise-worship",
           "/explore/year-day-count",
-          "/explore/achievements",
         ];
 
     for (const route of shellRoutes) {

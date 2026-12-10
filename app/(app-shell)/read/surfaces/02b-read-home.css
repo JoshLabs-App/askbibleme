@@ -2,6 +2,8 @@
 .read-bible-home-root {
   position: relative;
   color: var(--ab-c-ink-900);
+  /* 与「今日同行」「探索」同一套页边：标题左 36、上 83（JOSHUA 2026-12-09「应该是非常一致的，对齐的」） */
+  padding: 12px 16px 0;
 }
 
 /* 搜索与继续阅读：页头下方、标签条上方，随页面滚动（JOSHUA 2026-12-09 从底部浮动挪回上面） */

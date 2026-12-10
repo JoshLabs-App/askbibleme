@@ -557,7 +557,7 @@ export function ReadPlanPlayClient({ readingPlanRegistry }: Props) {
           </div>
           <Link
             href="/read/plans"
-            className="mt-0.5 inline-flex shrink-0 items-center rounded-full border border-[var(--ab-c-tan-200)] bg-ab-paper-50/90 px-3 py-1 text-[12px] font-semibold text-ab-umber-500 no-underline transition hover:bg-[var(--ab-c-cream-200)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800 dark:text-ab-tan-200"
+            className="mt-0.5 inline-flex h-8 shrink-0 items-center rounded-full border-0 bg-[rgb(var(--ab-c-umber-500-rgb)/0.07)] px-3 text-[12.5px] font-medium text-[var(--ab-c-umber-500)] no-underline transition hover:opacity-90 dark:bg-ab-bark-800 dark:text-ab-tan-200"
           >
             {pickPlanCopy("换计划", "Plans", locale)}
           </Link>

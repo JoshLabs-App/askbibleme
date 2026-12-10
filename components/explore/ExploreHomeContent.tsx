@@ -118,7 +118,7 @@ export function ExploreHomeContent({ exploreModulesBundle, featuredByLocale }: P
 
   return (
     <div className="explore-home">
-      <div className="mx-auto mb-5 flex w-full max-w-[460px] items-start justify-between gap-3 px-4 pt-3">
+      <div className="mx-auto mb-5 flex w-full max-w-[460px] items-start justify-between gap-3 px-[14px] pt-3">
         <button
           type="button"
           className="block min-w-0 border-0 bg-transparent p-0 text-left"

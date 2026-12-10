@@ -2,6 +2,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { homedir } from 'node:os';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 
@@ -58,6 +59,24 @@ const boundRes = spawnSync(process.execPath, [resolve(rootDir, 'scripts/check-bo
 });
 if ((boundRes.status ?? 1) !== 0) {
   process.exit(boundRes.status ?? 1);
+}
+
+// U-9：CSS 不许新写按电脑窗口算的 @media / vh / 裸 env()（存量基线 scripts/viewport-css-baseline.json）
+const viewportRes = spawnSync(process.execPath, [resolve(rootDir, 'scripts/check-viewport-css.mjs')], {
+  cwd: rootDir,
+  stdio: ['ignore', 'ignore', 'inherit'],
+});
+if ((viewportRes.status ?? 1) !== 0) {
+  process.exit(viewportRes.status ?? 1);
+}
+
+// G-2：决定号查重（Cabinet-X 做的共用脚本，只查本次新增的 DECISIONS 标题）
+const decisionIdScript = resolve(homedir(), 'bin/check-decision-ids.mjs');
+if (existsSync(decisionIdScript)) {
+  const decRes = spawnSync(process.execPath, [decisionIdScript], { cwd: rootDir, stdio: 'inherit' });
+  if ((decRes.status ?? 1) !== 0) {
+    process.exit(decRes.status ?? 1);
+  }
 }
 
 const sizeRes = spawnSync(process.execPath, [resolve(rootDir, 'tools/check-app-size.mjs')], {

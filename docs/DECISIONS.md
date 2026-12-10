@@ -42,25 +42,6 @@
 - **为什么**：查到没有自有后台，复用 askbible-sync 才能用上邮件确认登录 + 三选一配对；同步数据结构与 AskBible 读经文档不同，独立表不混用、不走 `mergeSyncBlobs`。
 - **验证**：`lib/member-reading-sync/email-link-login.test.ts` 新增 2 例；Worker 版本 c1bafb07。
 
-## D-49 读后两版去重换芯：左卡「陪你探索」换芯查到精修个人版，右卡「查找资料」去重纯留背景画面（2026-12-01）
-
-- **决定了什么**（JOSHUA「可以的，按你的建议全部做」）：
-  1. **维持章末「陪你探索 / 查找资料」左右书脊卡结构不变，彻底消除两卡间约 60% 的说教重复**。
-  2. **左卡中文「陪你探索」（`role_356f0ffb`，1,189 章）换芯升级**：由 `tools/rebuild-post-reading-editions.mjs` 从二次净源后的 `01查到` 1,189 课提纯生成个人安静研读版（本章脉络 + 精选 5–6 道核心观察/解释/神学综合题及参考线索 + 1–2 道具体应用题 + 全章主旨收束），剥离全部组长控场词与虚拟打样故事；Web 端 `ReadChapterInfoEditionBlock.tsx` 在 `zh-TW` 下自动经 `toZhTwText` 转繁体展示；同步刷新 `data/companion/companion-index.json`。
-  3. **右卡中英文「查找资料」（`info_edition_v1` / `info_edition_v1_en`，2,378 章）减半瘦身**：剥离与左卡撞车的「神学解释 / 关键主题 / 今日默想」三大段，纯留「本章概览 + 历史背景 + 经文画面（Key Images）+ 相关经文 + 经文回应」；同步更新 `validateInfoEditionOutput` 校验契约。
-  4. **原生端免发版静默热更接入**：在 `scripts/build-cf-static-assets.mjs` 的 `v2/catalog.json` 中登记 `companion.info-edition`（`bible/info-edition.sqlite`），同步上传 R2，使已上架 iOS / Android 客户端通过 `PackStore` SHA-256 巡检自动静默换新。
-- **日期**：2026-12-01
-
-## D-50 五端唯一纯静态内核、现代精装书排版、听经温和跟读与边缘薄 SEO 一步到位收口（2026-12-01）
-
-- **决定了什么**（JOSHUA 明确拍板「路线 B（一步到位版）：本轮直接完成纯静态内核构建 + 一次性替换 iOS/Android 业务页 + 云端边缘 SEO 切换」并纳入「听经温和跟读」）：
-  1. **唯一纯静态 Vite 内核（`kernel/`，380ms 构建，首屏主 JS gzip ~16.7 KB）**：统一承载首页自然视频与每日金句、电视 10 英尺安静模式（`/tv`）、救赎全景（`/panorama`）、读经计划与月历及今日灵修（`/plan`）、全功能圣经阅读器（`/read/:book/:chapter`）、探索与人物馆方案 A 及藏书票（`/explore`、`/figures`、`/ex-libris`）与设置（`/settings`）。
-  2. **精装书级现代排版与零白闪体验**：实装中文标点挤压（`text-spacing-trim: space-first`）、行首引号悬挂（`hanging-punctuation: first allow-end`）、防孤字（`text-wrap: pretty`）、标题匀称断行（`text-wrap: balance`）及 **CSS Subgrid 双语对照节级顶边对齐**；接入空闲帧邻章（$N\pm1$）同步内存预热 + 原生 `View Transitions API` 140ms 纸页过渡，切章 `0ms` 零白闪；接入 `verse-timings` 逐节时间戳实现听经「纸上温和跟读」（极淡羊皮暖衬底 + 柔和居中，用户手滑屏幕立即让出控制权不抢手）。
-  3. **Web 全离线引擎与单色 SF 矢量图标**：浏览器后台 Web Worker 挂载 **OPFS + SQLite WASM**（`/opfs-sqlite-worker.js`），与原生端共用同源 `.sqlite` 库；全内核清退重型图标字体，统一收敛至单一内联单色 SVG 库（`kernel/src/components/SfIcons.tsx`），由 `tools/check-contracts.mjs` 静态门禁硬拦截野生色值与系统 Emoji。
-  4. **iOS / Android 10% 原生轻壳一步到位接管**：双端（`AskBibleApp.swift`、`MainActivity.kt`）将全景、读经计划、圣经阅读、探索四大业务域统一挂载至常驻热实例 `AppPackWebView`（补齐 `/local-db/xrefs`、`/local-db/info-edition`、`/local-db/verse-timings` 原生 SQLite 直查路由，保留三星防黑屏实底遮罩与 48px 防挤压输入行高），归档退役双端 24 个重复业务页面与无用 Studio。
-  5. **正式站切换边缘薄 SEO Worker（`workers/askbible-edge` -> `askbible-web`）**：卸载生产端 Next.js/`vinext` SSR 运行时，由极轻边缘 Worker 对所有请求统一注入 `<title>` / `og:*` / JSON-LD 与静态摘要，保留 Remote MCP、`/api/sync/*` Service Binding 与旧客户端兼容路由，同步推送 `v3/app-pack/` 至 R2 供移动端静默无感热更。
-- **日期**：2026-12-01
-
 ## D-269 图标恢复原版造型；章末两卡去插画（2026-12-01）
 - **决定了什么**：① 全站图标换回 1.0.68 之前的原版造型——`ShellMaterialIcon` 用 Google Material Icons 实心版、`ShellMaterialCommunityIcon` 用 MDI，路径从两套字体导出到 `components/shell/original-icon-glyphs.ts`（单色内联 SVG，不加载字体；未收录的名字才回落 `sf-vector-glyphs`；导出脚本 `tools/export-original-icon-glyphs.py`）。取代 D-50 第 3 条里「统一手画 SF 图标」的部分。② 章末「继续阅读与思考」两卡去掉插画，只留图标（指南针 / 书架）+ 标题 + 简介，与原生 App 旧版主题图标卡一致；D-49 的两卡结构不变。
 - **为什么**：JOSHUA「这几个图标不好看，原来的图标还好看」「其他页面的图标也换回原来的」「这2个图我们APP已经没有用了，现在保持多端都是对齐的」。原生壳已统一加载同一份 app-pack，改网页即五端对齐。
@@ -466,3 +447,13 @@
 ## D-366 版本号改成「第几次发布」V1001（2026-12-10）
 - **决定了什么**：JOSHUA「不要 deb3dc8 这种号，而是 V1001 这种，第几次，就写编号」。`deploy-direct.sh` 每次发布读线上 `pack-manifest.json` 的 `releaseNo` +1（没有就从 1108 起：JOSHUA「就从1108开始」，取开工以来提交总数），注入 `ASKBIBLE_RELEASE_NO` → 内核常量 `__ASKBIBLE_RELEASE_NO__`（`lib/pwa/release-no.ts`）、清单 `releaseNo`、`app-build.json`。设置里只显示「网页版 · V1001」/「版本 1.0.102 · V1001」+ 更新时间，不再露内部包号。
 - **为什么**：哈希号看不懂、不能比大小。内部 `bundleId`（日期-哈希）不改，原生防回滚仍靠它和 `builtAt`。两个线程同时发布可能撞号，可接受。
+
+## D-367 U-9 视口门禁：CSS 不许新写 @media / vh / 裸 env()，存量登基线（2026-12-10）
+- **决定了什么**：照圣经世界 D-373 的规则加 `scripts/check-viewport-css.mjs`（`npm run check:viewport`），扫 `app/ components/ kernel/src/ lib/` 的 CSS：宽高 `@media` → 写 `@container`；`vh/vw/dvh…` → 写 `cqh/cqw`（没有容器时等同 `svh`，以后套上框容器自动跟框走）；裸 `env(safe-area-inset-*)` → 用 `--askbible-safe-top|bottom` 令牌（令牌文件 `app/globals.css`、`kernel/src/tokens/*` 除外）。存量 222 处按文件登 `scripts/viewport-css-baseline.json`，只拦新增，改掉后 `--update` 只准往下收。接进提交前钩子、`npm run check`、发布门禁（`release-gate --only viewport`）。整站改造见 O-74。
+- **为什么**：JOSHUA 12-09～10 多次问「网页版与安卓为什么不一样，不是同一份吗」；根因是 `@media`/`vh`/安全区按电脑窗口算（D-373 查明）。存量太多，一次改全站风险大，先止血。
+- **日期**：2026-12-10（规范 U-9，每日复盘 12-10 第 5 节，JOSHUA「修」）
+
+## D-368 T-9 首页场景动效逐帧核对进发布门禁；决定号查重进提交前钩子（2026-12-10）
+- **决定了什么**：`scripts/check-scene-motion.mjs`（`npm run check:motion`）用 esbuild 打包 `lib/scene-fx` 引擎、无头 Chrome 按原图比例渲染 9 个场景，2.5 秒抓 6 帧和第一帧比亮度，按预设声明的每个区域（流云 / 水波 / 热气 / 雨丝 / 雾）算运动覆盖率，低于下限（流云 5%、水 12%、热气 15%、雨 5%、雾 20%，约为首测最小值的一半）就拦。进发布门禁（`deploy-direct.sh` 构建前 `--only parity,dupes,viewport,motion`）。首测全过：最弱是云海流云 11.8%、雨夜雨丝 11%；故意把云海流云停掉降到 0.56% 被拦下。另把 Cabinet-X 的共用决定号查重 `~/bin/check-decision-ids.mjs` 接进 `pre-commit-fast.mjs`。
+- **为什么**：JOSHUA 12-10 连续 5 次指出「没看到云会动」「没看到咖啡杯有烟气」并说「要检查的」；规范 T-9 要求动效用程序证明在动。决定号 12-10 又撞（D-365→D-366）。下限只准收紧，放宽须 JOSHUA 同意。
+- **日期**：2026-12-10

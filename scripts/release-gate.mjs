@@ -44,8 +44,8 @@ if (argv[0] === '--relax') {
 const BASE = (arg('--base', '') || '').replace(/\/$/, '');
 const REPO = arg('--repo', join(HERE, '..'));
 const RUNS = arg('--runs', '3');
-const ONLY = new Set((arg('--only', 'ratchet,parity,dupes,weight,overflow,reading,speed')).split(','));
-if (!BASE && [...ONLY].some((x) => !['ratchet', 'parity', 'dupes'].includes(x))) { console.error('缺 --base'); process.exit(2); }
+const ONLY = new Set((arg('--only', 'ratchet,parity,dupes,viewport,motion,weight,overflow,reading,speed')).split(','));
+if (!BASE && [...ONLY].some((x) => !['ratchet', 'parity', 'dupes', 'viewport', 'motion'].includes(x))) { console.error('缺 --base'); process.exit(2); }
 
 const fails = [];   // { kind, item, got, limit, hint }
 const lines = [];
@@ -106,6 +106,20 @@ if (ONLY.has('dupes')) {
   const out = (r.stdout || '').trim();
   if (r.status !== 0) fails.push({ kind: '查重', item: '新增重复代码', got: '见下', limit: '不新增', hint: '\n' + out.split('\n').filter((l) => l.startsWith('  ')).join('\n') });
   log(out.split('\n')[0] || '[查重] 没有输出');
+}
+
+// ---------- U-9：电脑手机框与真机同一套排版（只拦新增，存量见 viewport-css-baseline.json） ----------
+if (ONLY.has('viewport')) {
+  const r = spawnSync(process.execPath, [join(HERE, 'check-viewport-css.mjs')], { cwd: REPO, encoding: 'utf8' });
+  if (r.status !== 0) fails.push({ kind: '排版', item: 'U-9 新增 @media / vh / 裸 env()', got: '见下', limit: '不新增', hint: '\n' + (r.stderr || '').trim() });
+  log((r.stdout || '').trim().split('\n')[0] || '[视口] 未通过');
+}
+
+// ---------- T-9：首页场景动效逐帧核对「真的在动」 ----------
+if (ONLY.has('motion')) {
+  const r = spawnSync(process.execPath, [join(HERE, 'check-scene-motion.mjs'), '--repo', REPO], { cwd: REPO, encoding: 'utf8', timeout: 5 * 60 * 1000 });
+  if (r.status !== 0) fails.push({ kind: '动效', item: '首页场景动效', got: '有区域没在动', limit: '各区域运动覆盖达标', hint: ((r.stderr || '') + '\n' + (r.stdout || '')).trim().split('\n').slice(-6).join(' ') });
+  log((r.stdout || '').trim().split('\n').at(-1) || '[动效] 未通过');
 }
 
 // ---------- 2. 首屏体积 ----------

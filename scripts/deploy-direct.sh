@@ -56,8 +56,8 @@ else
   cp -a "$REAL_KERNEL_NM" kernel/node_modules
 fi
 
-# 门禁：多端一致 + 查重（在本次发布的同一份代码上查，先于构建，快速失败）
-node scripts/release-gate.mjs --repo "$TMP" --only parity,dupes
+# 门禁：多端一致 + 查重 + U-9 视口 + T-9 场景动效（在本次发布的同一份代码上查，先于构建，快速失败）
+node scripts/release-gate.mjs --repo "$TMP" --only parity,dupes,viewport,motion
 
 export NEXT_PUBLIC_APP_BUILD_ID="$SHA"
 export NODE_ENV=production

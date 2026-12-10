@@ -1660,3 +1660,24 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
   5. **清退纯历史死重**：退役的 `apps/askbible-mobile`（2.4GB Expo 老工程）及 EAS / Maestro / Render 废弃脚本归档清理。
 - **为什么**：此前三端各自手写总计近 15 万行代码、22 个对拍脚本仍防不住状态与合并分叉（如重点标记擦除复活），且每次排版小改都要双端重新打包提审；按「薄原生媒体壳 + 本地离线同源包 + 单一边缘合并」切分，才能真正做到轻、小、快、物理防出错。
 - **日期**：2026-11-20
+
+<!-- 2026-12-10 从主文件原样挪出（主文件超 90KB） -->
+
+### D-49 读后两版去重换芯：左卡「陪你探索」换芯查到精修个人版，右卡「查找资料」去重纯留背景画面（2026-12-01）
+
+- **决定了什么**（JOSHUA「可以的，按你的建议全部做」）：
+  1. **维持章末「陪你探索 / 查找资料」左右书脊卡结构不变，彻底消除两卡间约 60% 的说教重复**。
+  2. **左卡中文「陪你探索」（`role_356f0ffb`，1,189 章）换芯升级**：由 `tools/rebuild-post-reading-editions.mjs` 从二次净源后的 `01查到` 1,189 课提纯生成个人安静研读版（本章脉络 + 精选 5–6 道核心观察/解释/神学综合题及参考线索 + 1–2 道具体应用题 + 全章主旨收束），剥离全部组长控场词与虚拟打样故事；Web 端 `ReadChapterInfoEditionBlock.tsx` 在 `zh-TW` 下自动经 `toZhTwText` 转繁体展示；同步刷新 `data/companion/companion-index.json`。
+  3. **右卡中英文「查找资料」（`info_edition_v1` / `info_edition_v1_en`，2,378 章）减半瘦身**：剥离与左卡撞车的「神学解释 / 关键主题 / 今日默想」三大段，纯留「本章概览 + 历史背景 + 经文画面（Key Images）+ 相关经文 + 经文回应」；同步更新 `validateInfoEditionOutput` 校验契约。
+  4. **原生端免发版静默热更接入**：在 `scripts/build-cf-static-assets.mjs` 的 `v2/catalog.json` 中登记 `companion.info-edition`（`bible/info-edition.sqlite`），同步上传 R2，使已上架 iOS / Android 客户端通过 `PackStore` SHA-256 巡检自动静默换新。
+- **日期**：2026-12-01
+
+### D-50 五端唯一纯静态内核、现代精装书排版、听经温和跟读与边缘薄 SEO 一步到位收口（2026-12-01）
+
+- **决定了什么**（JOSHUA 明确拍板「路线 B（一步到位版）：本轮直接完成纯静态内核构建 + 一次性替换 iOS/Android 业务页 + 云端边缘 SEO 切换」并纳入「听经温和跟读」）：
+  1. **唯一纯静态 Vite 内核（`kernel/`，380ms 构建，首屏主 JS gzip ~16.7 KB）**：统一承载首页自然视频与每日金句、电视 10 英尺安静模式（`/tv`）、救赎全景（`/panorama`）、读经计划与月历及今日灵修（`/plan`）、全功能圣经阅读器（`/read/:book/:chapter`）、探索与人物馆方案 A 及藏书票（`/explore`、`/figures`、`/ex-libris`）与设置（`/settings`）。
+  2. **精装书级现代排版与零白闪体验**：实装中文标点挤压（`text-spacing-trim: space-first`）、行首引号悬挂（`hanging-punctuation: first allow-end`）、防孤字（`text-wrap: pretty`）、标题匀称断行（`text-wrap: balance`）及 **CSS Subgrid 双语对照节级顶边对齐**；接入空闲帧邻章（$N\pm1$）同步内存预热 + 原生 `View Transitions API` 140ms 纸页过渡，切章 `0ms` 零白闪；接入 `verse-timings` 逐节时间戳实现听经「纸上温和跟读」（极淡羊皮暖衬底 + 柔和居中，用户手滑屏幕立即让出控制权不抢手）。
+  3. **Web 全离线引擎与单色 SF 矢量图标**：浏览器后台 Web Worker 挂载 **OPFS + SQLite WASM**（`/opfs-sqlite-worker.js`），与原生端共用同源 `.sqlite` 库；全内核清退重型图标字体，统一收敛至单一内联单色 SVG 库（`kernel/src/components/SfIcons.tsx`），由 `tools/check-contracts.mjs` 静态门禁硬拦截野生色值与系统 Emoji。
+  4. **iOS / Android 10% 原生轻壳一步到位接管**：双端（`AskBibleApp.swift`、`MainActivity.kt`）将全景、读经计划、圣经阅读、探索四大业务域统一挂载至常驻热实例 `AppPackWebView`（补齐 `/local-db/xrefs`、`/local-db/info-edition`、`/local-db/verse-timings` 原生 SQLite 直查路由，保留三星防黑屏实底遮罩与 48px 防挤压输入行高），归档退役双端 24 个重复业务页面与无用 Studio。
+  5. **正式站切换边缘薄 SEO Worker（`workers/askbible-edge` -> `askbible-web`）**：卸载生产端 Next.js/`vinext` SSR 运行时，由极轻边缘 Worker 对所有请求统一注入 `<title>` / `og:*` / JSON-LD 与静态摘要，保留 Remote MCP、`/api/sync/*` Service Binding 与旧客户端兼容路由，同步推送 `v3/app-pack/` 至 R2 供移动端静默无感热更。
+- **日期**：2026-12-01

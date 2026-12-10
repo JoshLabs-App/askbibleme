@@ -10,7 +10,7 @@
       "audio.start": 500,
       "search.result": 300,
       "map.open": 3000,
-      "map.frame.p95": 20
+      "map.frame.p95": 34
     },
     "mac": {
       "open.home": 2000,
@@ -53,5 +53,13 @@
   "debt": {
     "_说明": "已知欠账：线上本来就超标准的项。门禁按 cap 拦（只许变好、不许变差），同时照常报「仍欠账」；修好后删掉这一条。新增欠账或调高 cap 都算放宽，须 JOSHUA 同意。"
   },
-  "relaxLog": []
+  "relaxLog": [
+    {
+      "item": "speed.mid-android-4g.map.frame.p95",
+      "from": 20,
+      "to": 34,
+      "date": "2026-12-09",
+      "quote": "这项上限放宽到 34ms"
+    }
+  ]
 }

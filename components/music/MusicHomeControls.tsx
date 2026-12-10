@@ -8,12 +8,28 @@ import {
   IconSkipPrev,
   IconTimer,
 } from "@/components/music/MusicHomeIcons";
+import { IconPause, IconPlay } from "@/components/ui/MediaPlaybackIcons";
 import type { useLocale } from "@/components/i18n/LocaleProvider";
 import type { MusicRepeatMode } from "@/components/music/music-home-helpers";
+
+function cycleRepeatMode(mode: MusicRepeatMode): MusicRepeatMode {
+  if (mode === "all") return "one";
+  if (mode === "one") return "off";
+  return "all";
+}
+
+function repeatAriaLabel(mode: MusicRepeatMode): string {
+  if (mode === "one") return "单曲循环已开启，点按关闭循环";
+  if (mode === "all") return "列表循环已开启，点按切为单曲循环";
+  return "循环已关闭，点按开启列表循环";
+}
 
 export function MusicHomeControls({
   t,
   landscapeNarrow,
+  playing,
+  canPlay,
+  onTogglePlay,
   musicRepeatMode,
   setMusicRepeatMode,
   sleepTimerMinutes,
@@ -24,6 +40,9 @@ export function MusicHomeControls({
 }: {
   t: ReturnType<typeof useLocale>["t"];
   landscapeNarrow: boolean;
+  playing: boolean;
+  canPlay: boolean;
+  onTogglePlay: () => void;
   musicRepeatMode: MusicRepeatMode;
   setMusicRepeatMode: Dispatch<SetStateAction<MusicRepeatMode>>;
   sleepTimerMinutes: number;
@@ -32,6 +51,9 @@ export function MusicHomeControls({
   onPrev: () => void;
   onNext: () => void;
 }) {
+  const repeatOn = musicRepeatMode !== "off";
+  const timerOn = sleepTimerMinutes > 0;
+
   return (
     <div
       className={[
@@ -43,55 +65,70 @@ export function MusicHomeControls({
     >
       <button
         type="button"
-        className="music-home-icon-btn"
+        className={[
+          "music-home-icon-btn",
+          repeatOn ? "music-home-icon-btn--on" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        aria-pressed={repeatOn}
+        aria-label={repeatAriaLabel(musicRepeatMode)}
+        onClick={() => setMusicRepeatMode(cycleRepeatMode)}
+      >
+        {musicRepeatMode === "one" ? <IconRepeatOne /> : <IconRepeatAll />}
+        {repeatOn ? <span className="music-home-btn-dot" aria-hidden /> : null}
+      </button>
+
+      <button
+        type="button"
+        className="music-home-icon-btn music-home-icon-btn--skip"
         aria-label={t("music.home.prevTrack")}
         onClick={onPrev}
       >
-        <IconSkipPrev />
+        <IconSkipPrev className="h-[26px] w-[26px]" />
       </button>
+
       <button
         type="button"
         className={[
           "music-home-icon-btn",
-          musicRepeatMode === "one" ? "music-home-icon-btn--on" : "",
+          "music-home-icon-btn--play",
+          playing ? "music-home-icon-btn--on" : "",
         ]
           .filter(Boolean)
           .join(" ")}
-        aria-pressed={musicRepeatMode === "one"}
-        aria-label={musicRepeatMode === "one" ? "单曲循环已开启" : "单曲循环已关闭"}
-        onClick={() =>
-          setMusicRepeatMode((mode) => (mode === "one" ? "off" : "one"))
-        }
+        aria-label={playing ? t("playback.pauseMusic") : t("playback.playMusic")}
+        aria-pressed={playing}
+        disabled={!canPlay}
+        onClick={onTogglePlay}
       >
-        <IconRepeatOne />
+        {playing ? (
+          <IconPause className="music-home-pause-glyph" />
+        ) : (
+          <IconPlay className="music-home-play-glyph" />
+        )}
       </button>
+
       <button
         type="button"
-        className={[
-          "music-home-icon-btn",
-          musicRepeatMode === "all" ? "music-home-icon-btn--on" : "",
-        ]
-          .filter(Boolean)
-          .join(" ")}
-        aria-pressed={musicRepeatMode === "all"}
-        aria-label={musicRepeatMode === "all" ? "全部循环已开启" : "全部循环已关闭"}
-        onClick={() =>
-          setMusicRepeatMode((mode) => (mode === "all" ? "off" : "all"))
-        }
+        className="music-home-icon-btn music-home-icon-btn--skip"
+        aria-label={t("music.home.nextTrack")}
+        onClick={onNext}
       >
-        <IconRepeatAll />
+        <IconSkipNext className="h-[26px] w-[26px]" />
       </button>
+
       <button
         type="button"
         className={[
           "music-home-icon-btn music-home-timer-btn",
-          sleepTimerMinutes > 0 ? "music-home-icon-btn--on" : "",
+          timerOn ? "music-home-icon-btn--on" : "",
         ]
           .filter(Boolean)
           .join(" ")}
-        aria-pressed={sleepTimerMinutes > 0}
+        aria-pressed={timerOn}
         aria-label={
-          sleepTimerMinutes > 0
+          timerOn
             ? `睡眠定时 ${sleepTimerMinutes} 分钟，点按切换`
             : t("music.sleepTimer.watchAria")
         }
@@ -101,14 +138,7 @@ export function MusicHomeControls({
         {sleepTimerBadge ? (
           <span className="music-home-timer-badge">{sleepTimerBadge}</span>
         ) : null}
-      </button>
-      <button
-        type="button"
-        className="music-home-icon-btn"
-        aria-label={t("music.home.nextTrack")}
-        onClick={onNext}
-      >
-        <IconSkipNext />
+        {timerOn ? <span className="music-home-btn-dot" aria-hidden /> : null}
       </button>
     </div>
   );

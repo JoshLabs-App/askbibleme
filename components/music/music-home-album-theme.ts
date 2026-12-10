@@ -1,10 +1,10 @@
 export const MUSIC_HOME_DEFAULT_ALBUM = "安静";
 
 export const MUSIC_HOME_ALBUM_SWATCH: Record<string, string> = {
-  安静: "#10C0DF",
-  下午茶: "#f0ddca",
-  专注: "#7f97be",
-  睡眠: "#c8dcff",
+  安静: "#8EEBFF",
+  下午茶: "#F3DFC8",
+  专注: "#A9C3EE",
+  睡眠: "#B8D2F8",
 };
 
 export type MusicHomeAlbumIcon = "calm" | "coffee" | "work" | "sleep" | "album";

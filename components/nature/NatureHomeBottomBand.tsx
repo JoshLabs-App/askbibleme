@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 import { useRef } from "react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { IconClose } from "@/components/music/MusicHomeIcons";
 import { SCENE_DEFAULT_AMBIENT } from "@/lib/nature/ambient-scene-slots";
 import { NatureHomeAmbientIconStrip } from "@/components/nature/NatureHomeAmbientIconStrip";
 import { NatureHomeAlbumStrip } from "@/components/nature/NatureHomeAlbumStrip";
@@ -72,7 +73,7 @@ export function NatureHomeBottomBand({
       {sceneToolsOpen ? (
         <section className="nature-home-adjustment" role="dialog" aria-label={text("调整", "Adjust")} aria-modal="false" data-shell-swipe-nav-exclude>
           <header onPointerDown={e => { if ((e.target as Element).closest("button")) return; headerY.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerUp={e => { if ((e.target as Element).closest("button")) return; if (e.clientY - headerY.current > 40) onSceneToolsOpenChange(false); }}>
-            <strong>{text("调整", "Adjust")}</strong><button type="button" aria-label={text("关闭调整", "Close adjustments")} onClick={() => onSceneToolsOpenChange(false)}>×</button>
+            <strong>{text("调整", "Adjust")}</strong><button type="button" className="inline-flex items-center justify-center" aria-label={text("关闭调整", "Close adjustments")} onClick={() => onSceneToolsOpenChange(false)}><IconClose className="h-5 w-5" /></button>
           </header>
           <div className="nature-home-adjustment-scroll">
           <label className="nature-home-adjustment-switch">{text("环境音", "Ambient sound")}<input type="checkbox" checked={!!activeAmbientSlotId} onChange={() => onToggleAmbientSlot(activeAmbientSlotId || SCENE_DEFAULT_AMBIENT[activeVideoId] || "scene-water")} /></label>

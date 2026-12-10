@@ -12,7 +12,7 @@ import {
   useMusicShellPlayback,
   useMusicShellPlaybackProgress,
 } from "@/components/music/MusicShellPlaybackContext";
-import { IconPause, IconPlay } from "@/components/ui/MediaPlaybackIcons";
+import { IconChevronLeft } from "@/components/music/MusicHomeIcons";
 import {
   MUSIC_HOME_DEFAULT_ALBUM,
   musicHomeAlbumCssKey,
@@ -576,7 +576,19 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
 
       {!inTemplateChrome ? <AppShellTopBar tone="onDark" landscapeImmersive={landscapeNarrow} /> : null}
 
-      {<Link href={WEB_APP_HOME_PATH} aria-label={locale === "en" ? "Home" : "首页"} style={{position:"fixed",top:"calc(var(--askbible-safe-top, env(safe-area-inset-top, 0px)) + 12px)",left:0,zIndex:55,width:136,height:56,display:"flex",alignItems:"center",paddingLeft:16,color:"white",fontSize:17,textShadow:"0 1px 6px #0008"}}>‹ {locale === "en" ? "Home" : "首页"}</Link>}
+      <Link
+        href={WEB_APP_HOME_PATH}
+        aria-label={locale === "en" ? "Home" : locale === "zh-TW" ? "首頁" : "首页"}
+        className={[
+          "music-home-back-btn",
+          !chromeVisible ? "music-home-back-btn--hidden" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      >
+        <IconChevronLeft className="h-[18px] w-[18px]" />
+        <span>{locale === "en" ? "Home" : locale === "zh-TW" ? "首頁" : "首页"}</span>
+      </Link>
       <div
         className={[
           `music-home-backdrop music-home-backdrop--${albumCssKey}`,
@@ -665,6 +677,15 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
             .join(" ")}
           onPointerDown={landscapeNarrow ? undefined : resetUiAutoHide}
         >
+          <div
+            className={[
+              "music-home-bottom-scrim",
+              !chromeVisible ? "music-home-bottom-scrim--hidden" : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+            aria-hidden
+          />
           <div className="music-home-upper">
             <MusicHomeVisuals
               album={album}
@@ -686,85 +707,65 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
               .join(" ")}
             onPointerDown={landscapeNarrow ? resetUiAutoHide : undefined}
           >
-            {tracksWithSrc.length > 0 ? (
-              <div className={!chromeVisible ? "music-home-chrome-hidden" : undefined}>
+            <div className={!chromeVisible ? "music-home-chrome-hidden" : undefined}>
+              <MusicHomeAlbumRow
+                albumNames={albumNames}
+                album={album}
+                albumCounts={albumCounts}
+                selectAlbum={selectAlbum}
+              />
+
+              {tracksWithSrc.length > 0 ? (
                 <MusicHomeQueue
                   tracks={queueRows}
                   activeIdx={resolvedTrackIdx}
                   albumKey={album}
                   onSelect={selectTrack}
                 />
-              </div>
-            ) : (
-              <p className="music-home-empty">该专辑暂无曲目</p>
-            )}
+              ) : (
+                <p className="music-home-empty">该专辑暂无曲目</p>
+              )}
 
-            <div className={!chromeVisible ? "music-home-chrome-hidden" : undefined}>
-            <MusicHomeAlbumRow
-              albumNames={albumNames}
-              album={album}
-              albumCounts={albumCounts}
-              selectAlbum={selectAlbum}
-            />
-
-            {selectedTrackTitle ? (
-              <p className="music-home-selected-track" aria-live="polite">
-                当前选中：<span>{selectedTrackTitle}</span>
-              </p>
-            ) : null}
-
-            {audioSrc ? (
-              <div className="music-home-transport">
-                <p className="music-home-time-line">
-                  {formatTime(position)}
-                  <span className="music-home-time-sep"> / </span>
-                  {formatTime(duration)}
+              {selectedTrackTitle ? (
+                <p className="sr-only" aria-live="polite">
+                  {selectedTrackTitle}
                 </p>
-                <MusicHomeProgressBar
-                  progress={progressRatio}
-                  disabled={!duration}
-                  ariaLabel={t("music.home.progress")}
-                  onSeekStart={() => setSeekDragging(true)}
-                  onSeekPreview={setSeekPreview}
-                  onSeekRatio={(r) => {
-                    setSeekPreview(r);
-                    seekRatio(r);
-                    setSeekDragging(false);
-                  }}
-                />
-                <button
-                  type="button"
-                  className={[
-                    "music-home-icon-btn",
-                    "music-home-icon-btn--play",
-                    playing ? "music-home-icon-btn--on" : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
-                  aria-label={playing ? t("playback.pauseMusic") : t("playback.playMusic")}
-                  aria-pressed={playing}
-                  disabled={!canPlay}
-                  onClick={() => void togglePlayMusic()}
-                >
-                  {playing ? (
-                    <IconPause className="music-home-play-icon" />
-                  ) : (
-                    <IconPlay className="music-home-play-icon" />
-                  )}
-                </button>
-                <MusicHomeControls
-                  t={t}
-                  landscapeNarrow={landscapeNarrow}
-                  musicRepeatMode={musicRepeatMode}
-                  setMusicRepeatMode={setMusicRepeatMode}
-                  sleepTimerMinutes={sleepTimerMinutes}
-                  sleepTimerBadge={sleepTimerBadge}
-                  cycleSleepTimer={cycleSleepTimer}
-                  onPrev={onPrev}
-                  onNext={onNext}
-                />
-              </div>
-            ) : null}
+              ) : null}
+
+              {audioSrc ? (
+                <div className="music-home-transport">
+                  <MusicHomeProgressBar
+                    progress={progressRatio}
+                    disabled={!duration}
+                    ariaLabel={t("music.home.progress")}
+                    onSeekStart={() => setSeekDragging(true)}
+                    onSeekPreview={setSeekPreview}
+                    onSeekRatio={(r) => {
+                      setSeekPreview(r);
+                      seekRatio(r);
+                      setSeekDragging(false);
+                    }}
+                  />
+                  <div className="music-home-time-row">
+                    <span>{formatTime(position)}</span>
+                    <span>{formatTime(duration)}</span>
+                  </div>
+                  <MusicHomeControls
+                    t={t}
+                    landscapeNarrow={landscapeNarrow}
+                    playing={playing}
+                    canPlay={canPlay}
+                    onTogglePlay={() => void togglePlayMusic()}
+                    musicRepeatMode={musicRepeatMode}
+                    setMusicRepeatMode={setMusicRepeatMode}
+                    sleepTimerMinutes={sleepTimerMinutes}
+                    sleepTimerBadge={sleepTimerBadge}
+                    cycleSleepTimer={cycleSleepTimer}
+                    onPrev={onPrev}
+                    onNext={onNext}
+                  />
+                </div>
+              ) : null}
             </div>
           </div>
         </div>

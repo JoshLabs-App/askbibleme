@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-const QUEUE_VIEWPORT_HEIGHT = 168;
+const QUEUE_VIEWPORT_HEIGHT = 124; // 对齐 .music-home-queue-wrap height: 7.75rem
 const QUEUE_ROW_HEIGHT = 40;
-const QUEUE_FADE_BAND = 46;
+const QUEUE_PADDING_Y = 42; // 对齐 .music-home-queue padding: 2.625rem 0
+const QUEUE_FADE_BAND = 38;
 const QUEUE_RECENTER_IDLE_MS = 5000;
 
 function clamp01(v: number): number {
@@ -14,18 +15,18 @@ function clamp01(v: number): number {
 }
 
 function rowOpacityByScroll(rowIndex: number, scrollY: number, active: boolean): number {
-  const rowCenter = rowIndex * QUEUE_ROW_HEIGHT + QUEUE_ROW_HEIGHT / 2 - scrollY;
+  const rowCenter = QUEUE_PADDING_Y + rowIndex * QUEUE_ROW_HEIGHT + QUEUE_ROW_HEIGHT / 2 - scrollY;
   if (rowCenter <= 0 || rowCenter >= QUEUE_VIEWPORT_HEIGHT) return 0;
   const topFade = clamp01(rowCenter / QUEUE_FADE_BAND);
   const bottomFade = clamp01((QUEUE_VIEWPORT_HEIGHT - rowCenter) / QUEUE_FADE_BAND);
   const edgeFade = Math.min(topFade, bottomFade);
   const base = Math.pow(edgeFade, 1.05);
   if (active) return Math.min(1, base * 0.96 + 0.04);
-  return Math.max(0, base * 0.92);
+  return Math.max(0, base * 0.88 + 0.08 * edgeFade);
 }
 
 function rowScaleByScroll(rowIndex: number, scrollY: number, active: boolean): number {
-  const rowCenter = rowIndex * QUEUE_ROW_HEIGHT + QUEUE_ROW_HEIGHT / 2 - scrollY;
+  const rowCenter = QUEUE_PADDING_Y + rowIndex * QUEUE_ROW_HEIGHT + QUEUE_ROW_HEIGHT / 2 - scrollY;
   const center = QUEUE_VIEWPORT_HEIGHT / 2;
   const nearCenter = 1 - clamp01(Math.abs(rowCenter - center) / Math.max(1, center * 0.85));
   const base = 1 + nearCenter * 0.08;
@@ -102,14 +103,14 @@ export function MusicHomeQueue({ tracks, activeIdx, albumKey, onSelect }: Props)
   }, [commitScrollY]);
 
   const scrollActiveToCenter = useCallback(
-    (animated: boolean) => {
+    (animated: boolean, force = false) => {
       if (tracks.length === 0 || blockHeight <= 0) return;
       const middleOffset = loopEnabled ? blockHeight : 0;
-      const rowCenter = middleOffset + activeIdx * QUEUE_ROW_HEIGHT + QUEUE_ROW_HEIGHT / 2;
+      const rowCenter = QUEUE_PADDING_Y + middleOffset + activeIdx * QUEUE_ROW_HEIGHT + QUEUE_ROW_HEIGHT / 2;
       const targetY = Math.max(0, rowCenter - QUEUE_VIEWPORT_HEIGHT / 2);
-      if (Math.abs(targetY - scrollYRef.current) < 1) return;
       const el = scrollRef.current;
       if (!el) return;
+      if (!force && Math.abs(targetY - el.scrollTop) < 1) return;
       if (animated) {
         animateScrollTo(targetY);
       } else {
@@ -162,31 +163,11 @@ export function MusicHomeQueue({ tracks, activeIdx, albumKey, onSelect }: Props)
   }, [scrollY]);
 
   useEffect(() => {
-    if (!loopEnabled || blockHeight <= 0) {
-      scrollYRef.current = 0;
-      setScrollY(0);
-      return;
-    }
-    const y = blockHeight;
-    requestAnimationFrame(() => {
-      const el = scrollRef.current;
-      if (!el) return;
-      if (Math.abs(el.scrollTop - y) < 1) {
-        commitScrollY(y);
-        return;
-      }
-      programmaticScrollRef.current = true;
-      el.scrollTop = y;
-      commitScrollY(y);
-      requestAnimationFrame(() => {
-        programmaticScrollRef.current = false;
-      });
+    const raf = requestAnimationFrame(() => {
+      scrollActiveToCenter(false, true);
     });
-  }, [albumKey, blockHeight, commitScrollY, loopEnabled]);
-
-  useEffect(() => {
-    scrollActiveToCenter(false);
-  }, [activeIdx, scrollActiveToCenter]);
+    return () => cancelAnimationFrame(raf);
+  }, [albumKey, activeIdx, scrollActiveToCenter]);
 
   useEffect(() => {
     return () => {
@@ -199,6 +180,7 @@ export function MusicHomeQueue({ tracks, activeIdx, albumKey, onSelect }: Props)
 
   return (
     <div className="music-home-queue-wrap">
+      <div className="music-home-queue-focus-band" aria-hidden />
       <div ref={scrollRef} className="music-home-queue" onScroll={onScroll}>
         {displayTracks.map((tr, displayIdx) => {
           const idx = loopEnabled ? displayIdx % tracks.length : displayIdx;

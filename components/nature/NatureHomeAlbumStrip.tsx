@@ -6,8 +6,8 @@ import { inferTrackAlbumFromCompanionTrack, normalizeMusicAlbumLabel } from "@/l
 import { advanceAlbumShuffleBag } from "@/lib/music/music-shuffle-bag";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { MusicAlbumGlyph } from "@/components/music/MusicAlbumGlyph";
+import { IconMusicList, IconSkipNext, IconSpeakerWave } from "@/components/music/MusicHomeIcons";
 import { useMusicShellPlayback } from "@/components/music/MusicShellPlaybackContext";
-import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
 import { isShellMusicOnWeb, resolveCurrentMusicAlbumWeb, startHomeAlbumPlaybackWeb } from "@/lib/home/home-nature-album-playback";
 import { musicAlbumShortLabelEn } from "@/lib/music/music-album-catalog-ui";
 import { toZhTwText } from "@/lib/i18n/zh-tw-text";
@@ -52,7 +52,7 @@ export function NatureHomeAlbumStrip({ goldenVersePlaying, goldenVersePreparing,
   };
   const options = <div className="nature-home-album-options" aria-label={text("音乐专辑", "Music albums")}>
     {ALBUMS.map(album => <button type="button" key={album} aria-pressed={selected === album} onClick={() => choose(album)}>
-      <MusicAlbumGlyph album={album} size={28} color={selected === album ? "var(--brand-logo-background)" : "currentColor"} />
+      <MusicAlbumGlyph album={album} size={24} active={selected === album} color={selected === album ? "var(--ab-accent-ink)" : "currentColor"} />
       <span>{text(album, musicAlbumShortLabelEn(album))}</span>
     </button>)}
   </div>;
@@ -68,16 +68,20 @@ export function NatureHomeAlbumStrip({ goldenVersePlaying, goldenVersePreparing,
         onContextMenu={e => { e.preventDefault(); cancel(); held.current = true; setOpen(true); }}
         onKeyDown={e => { if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); setOpen(true); } }}
         onClick={() => { if (held.current) { held.current = false; return; } if (playing) playback.pausePlayback(); else startHomeAlbumPlaybackWeb(playback, selected, {duckForVerse:goldenVersePlaying}); if (goldenVersePlaying) onResumeVerseTransport?.(); }}>
-        <MusicAlbumGlyph album={selected} size={28} color={playing ? "var(--brand-logo-background)" : "white"} />
-        <span>{text("音乐", "Music")}</span>
+        <span className={["nature-home-control-orb", playing ? "nature-home-control-orb--active" : ""].filter(Boolean).join(" ")}>
+          <MusicAlbumGlyph album={selected} size={24} active={playing} preferMusicNoteForCalm color="currentColor" />
+        </span>
+        <span className="nature-home-control-label">{text("音乐", "Music")}</span>
       </button>
       <button type="button" className="nature-home-album-strip__btn" aria-label={text("朗读", "Read aloud")} aria-pressed={goldenVersePlaying} onClick={onToggleGoldenVerse}>
-        {goldenVersePreparing ? <span className="nature-home-verse-spinner" /> : <ShellMaterialIcon name="volume-up" size={28} color={goldenVersePlaying ? "var(--brand-logo-background)" : "white"} legibilityShadow />}
-        <span>{text("朗读", "Read aloud")}</span>
+        <span className={["nature-home-control-orb", goldenVersePlaying ? "nature-home-control-orb--active" : ""].filter(Boolean).join(" ")}>
+          {goldenVersePreparing ? <span className="nature-home-verse-spinner" /> : <IconSpeakerWave active={goldenVersePlaying} className="h-6 w-6" />}
+        </span>
+        <span className="nature-home-control-label">{text("朗读", "Read aloud")}</span>
       </button>
     </div>
-    <div className="flex items-center justify-center gap-6 text-[13px] text-white/85">
-      <button type="button" className="inline-flex min-h-11 items-center gap-1.5"
+    <div className="nature-home-quick-bar">
+      <button type="button" className="nature-home-quick-bar__item"
         onClick={() => {
           const activeAlbum = normalizeMusicAlbumLabel(currentAlbum || selected);
           const queue = (playback.musicStore?.audioTracks ?? []).filter(
@@ -91,12 +95,13 @@ export function NatureHomeAlbumStrip({ goldenVersePlaying, goldenVersePreparing,
           const next = nextId ? queue.find((track) => track.id === nextId) : queue[0];
           if (next?.src) playback.setPlaybackSrc(next.src, { autoPlay: playing });
         }}>
-        <ShellMaterialIcon name="skip-next" size={20} color="white" legibilityShadow />
-        {text("下一首", "Next track")}
+        <IconSkipNext className="h-[15px] w-[15px]" />
+        <span>{text("下一首", "Next track")}</span>
       </button>
-      <Link href="/music" className="inline-flex min-h-11 items-center gap-1.5">
-        <ShellMaterialIcon name="queue-music" size={20} color="white" legibilityShadow />
-        {text("选音乐", "Choose music")}
+      <span className="nature-home-quick-bar__sep" aria-hidden />
+      <Link href="/music" className="nature-home-quick-bar__item">
+        <IconMusicList className="h-[15px] w-[15px]" />
+        <span>{text("选音乐", "Choose music")}</span>
       </Link>
     </div>
   </div>;

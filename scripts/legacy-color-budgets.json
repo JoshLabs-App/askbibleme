@@ -17,8 +17,6 @@
   "components/explore/reading-planner/UnifiedReadingWelcomeFlow.tsx": 1,
   "components/install/AppInstallGuidePage.tsx": 1,
   "components/music/music-home-album-theme.ts": 4,
-  "components/music/MusicHomeClient.tsx": 1,
-  "components/nature/nature-home-bottom-band.css": 1,
   "components/nature/NatureGoldenVerseAudioControl.tsx": 1,
   "components/onboarding/OnboardingDevotionIntro.tsx": 1,
   "components/site/site-home.css": 2,

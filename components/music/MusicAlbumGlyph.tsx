@@ -1,35 +1,47 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { ShellMaterialCommunityIcon } from "@/components/shell/ShellMaterialCommunityIcon";
-import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
-import {
-  musicAlbumIconIsCommunity,
-  musicAlbumIconName,
-} from "@/lib/music/music-album-catalog-ui";
+import { IconMusicNote, MusicHomeAlbumIconGlyph } from "@/components/music/MusicHomeIcons";
+import { musicHomeAlbumIcon } from "@/components/music/music-home-album-theme";
+import { normalizeMusicAlbumLabel } from "@/lib/music/album-playback";
 
 type Props = {
   album: string;
   size: number;
-  color: string;
+  color?: string;
+  active?: boolean;
+  preferMusicNoteForCalm?: boolean;
   className?: string;
   style?: CSSProperties;
 };
 
-export function MusicAlbumGlyph({ album, size, color, className, style }: Props) {
-  const name = musicAlbumIconName(album);
-  if (musicAlbumIconIsCommunity(album)) {
-    return (
-      <ShellMaterialCommunityIcon
-        name={name}
-        size={size}
-        color={color}
-        className={className}
-        style={style}
-      />
-    );
+export function MusicAlbumGlyph({
+  album,
+  size,
+  color,
+  active = false,
+  preferMusicNoteForCalm = false,
+  className = "",
+  style,
+}: Props) {
+  const normalized = normalizeMusicAlbumLabel(album);
+  const glyphStyle: CSSProperties = {
+    width: size,
+    height: size,
+    ...(color ? { color } : {}),
+    ...style,
+  };
+
+  if (preferMusicNoteForCalm && normalized === "安静") {
+    return <IconMusicNote className={`shrink-0 ${className}`.trim()} style={glyphStyle} />;
   }
+
   return (
-    <ShellMaterialIcon name={name} size={size} color={color} className={className} style={style} />
+    <MusicHomeAlbumIconGlyph
+      kind={musicHomeAlbumIcon(normalized)}
+      active={active}
+      className={`shrink-0 ${className}`.trim()}
+      style={glyphStyle}
+    />
   );
 }

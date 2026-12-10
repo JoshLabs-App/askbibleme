@@ -140,7 +140,7 @@ export function ExploreHomeContent({ exploreModulesBundle, featuredByLocale }: P
       {/* 账户与设置放在探索页最上面（JOSHUA 2026-12-10「设置里面内容放出来在这个页」「这部分应该放最上面」）；与原头像弹层同一个组件 */}
       <section className="explore-settings mx-auto mb-6 w-full max-w-[460px] px-0">
         <div className="explore-settings__card">
-          <ShellUserSheetContent onClose={() => {}} />
+          <ShellUserSheetContent onClose={() => {}} part="top" />
         </div>
       </section>
 
@@ -168,6 +168,11 @@ export function ExploreHomeContent({ exploreModulesBundle, featuredByLocale }: P
       <div className="mx-auto mt-8 w-full max-w-[460px] px-0">
         <ExploreSiblingAppsCard />
       </div>
+
+      {/* 反馈、安装、检查更新、回主页放页底，无底色（JOSHUA 2026-12-10「这部分放最下面，不需要底色」） */}
+      <section className="explore-settings-foot mx-auto mt-6 w-full max-w-[460px] px-0">
+        <ShellUserSheetContent onClose={() => {}} part="bottom" />
+      </section>
 
 
       {user ? (

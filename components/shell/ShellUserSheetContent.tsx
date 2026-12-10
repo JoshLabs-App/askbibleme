@@ -104,7 +104,19 @@ function SfRefreshIcon() {
   );
 }
 
-export function ShellUserSheetContent({ onClose }: { onClose: () => void }) {
+/**
+ * part：弹层里用 "all"（默认）；探索页拆成两段——"top" 放页顶（账户、字号、版本、语言、账户操作），
+ * "bottom" 放页底（反馈、安装、检查更新、回主页）（JOSHUA 2026-12-10）。
+ */
+export function ShellUserSheetContent({
+  onClose,
+  part = "all",
+}: {
+  onClose: () => void;
+  part?: "all" | "top" | "bottom";
+}) {
+  const showTop = part !== "bottom";
+  const showBottom = part !== "top";
   const router = useRouter();
   const pathname = usePathname() ?? "";
   const { locale, setLocale, t } = useLocale();
@@ -380,6 +392,13 @@ export function ShellUserSheetContent({ onClose }: { onClose: () => void }) {
     );
   }
 
+  const feedbackTile = (
+    <Tile label={t("feedback.menuAction")} value={tx("写给我们", "Write to us")} onClick={() => go("/feedback")} />
+  );
+  const installTile = !inNativeShell ? (
+    <Tile label={tx("安装", "Install")} value={t("install.menuAction")} onClick={() => go("/install")} />
+  ) : null;
+
   const sizeLabels: Record<AppTextSize, string> = {
     system: tx("跟随系统", "System"),
     standard: tx("标准", "Standard"),
@@ -389,6 +408,8 @@ export function ShellUserSheetContent({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="shell-user-sheet__body">
+      {showTop ? (
+      <>
       <button
         type="button"
         className="shell-user-sheet__account"
@@ -426,14 +447,19 @@ export function ShellUserSheetContent({ onClose }: { onClose: () => void }) {
         ))}
       </div>
 
-      <div className="shell-user-sheet__tiles">
-        <Tile label={tx("圣经版本", "Bible version")} value={versionLabel} onClick={() => go(readTranslationsHref())} />
-        <Tile label={tx("语言", "Language")} value={getLocalePickerLabel(locale)} onClick={() => setView("language")} />
-        <Tile label={t("feedback.menuAction")} value={tx("写给我们", "Write to us")} onClick={() => go("/feedback")} />
-        {!inNativeShell ? (
-          <Tile label={tx("安装", "Install")} value={t("install.menuAction")} onClick={() => go("/install")} />
-        ) : null}
-      </div>
+      {part === "all" ? (
+        <div className="shell-user-sheet__tiles">
+          <Tile label={tx("圣经版本", "Bible version")} value={versionLabel} onClick={() => go(readTranslationsHref())} />
+          <Tile label={tx("语言", "Language")} value={getLocalePickerLabel(locale)} onClick={() => setView("language")} />
+          {feedbackTile}
+          {installTile}
+        </div>
+      ) : (
+        <div className="shell-user-sheet__tiles">
+          <Tile label={tx("圣经版本", "Bible version")} value={versionLabel} onClick={() => go(readTranslationsHref())} />
+          <Tile label={tx("语言", "Language")} value={getLocalePickerLabel(locale)} onClick={() => setView("language")} />
+        </div>
+      )}
 
       {bootstrapped && user ? (
         <div className="shell-user-sheet__list">
@@ -501,6 +527,17 @@ export function ShellUserSheetContent({ onClose }: { onClose: () => void }) {
         </div>
       ) : null}
 
+      </>
+      ) : null}
+
+      {showBottom ? (
+      <>
+      {part === "bottom" ? (
+        <div className="shell-user-sheet__tiles">
+          {feedbackTile}
+          {installTile}
+        </div>
+      ) : null}
       <div className="shell-user-sheet__version-card">
         <div className="shell-user-sheet__version-meta">
           <span className="shell-user-sheet__version-title">
@@ -531,6 +568,8 @@ export function ShellUserSheetContent({ onClose }: { onClose: () => void }) {
         <button type="button" className="shell-user-sheet__link" onClick={() => go("/")}>
           {tx("回主页", "Back to homepage")} · askbible.me
         </button>
+      ) : null}
+      </>
       ) : null}
     </div>
   );

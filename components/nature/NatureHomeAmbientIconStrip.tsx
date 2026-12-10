@@ -16,9 +16,11 @@ type Props = {
   settings: NatureSettingsV2;
   activeSlotId: NatureAmbientSceneSlotId | "";
   onToggleSlot: (slotId: NatureAmbientSceneSlotId) => void;
+  /** sheet：放在羊皮卷面板里（深色图标）；默认 image：叠在画面上（白色图标） */
+  tone?: "image" | "sheet";
 };
 
-export function NatureHomeAmbientIconStrip({ settings, activeSlotId, onToggleSlot }: Props) {
+export function NatureHomeAmbientIconStrip({ settings, activeSlotId, onToggleSlot, tone = "image" }: Props) {
   const { locale } = useLocale();
   const enabledIds = useMemo(
     () => new Set((settings.ambientClips ?? []).map((clip) => clip.id.trim()).filter(Boolean)),
@@ -36,7 +38,7 @@ export function NatureHomeAmbientIconStrip({ settings, activeSlotId, onToggleSlo
         {NATURE_AMBIENT_SCENE_SLOTS.map((slot) => {
           const enabled = enabledIds.has(slot.id);
           const selected = activeSlotId === slot.id;
-          const iconColor = ambientIconColor(selected, enabled);
+          const iconColor = ambientIconColor(selected, enabled, tone);
           const label =
             locale === "en" ? slot.labelEn : locale === "zh-TW" ? toZhTwText(slot.label) : slot.label;
           return (

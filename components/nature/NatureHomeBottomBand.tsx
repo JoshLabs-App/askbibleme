@@ -8,6 +8,7 @@ import { SCENE_DEFAULT_AMBIENT } from "@/lib/nature/ambient-scene-slots";
 import { NatureHomeAmbientIconStrip } from "@/components/nature/NatureHomeAmbientIconStrip";
 import { NatureHomeAlbumStrip } from "@/components/nature/NatureHomeAlbumStrip";
 import { NatureHomeSceneStrip } from "@/components/nature/NatureHomeSceneStrip";
+import { IosSettingsSwitch } from "@/components/ui/IosSettingsSwitch";
 import { NatureHomeVerseScaleTimerControl } from "@/components/nature/NatureHomeVerseScaleTimerControl";
 import { useNatureGoldenVerseTransport } from "@/components/nature/NatureGoldenVerseAudioControl";
 import "@/components/nature/nature-home-bottom-band.css";
@@ -71,21 +72,21 @@ export function NatureHomeBottomBand({
       }
     >
       {sceneToolsOpen ? (
-        <section className="nature-home-adjustment" role="dialog" aria-label={text("境况", "Ambience")} aria-modal="false" data-shell-swipe-nav-exclude>
+        <section className="nature-home-adjustment parchment-control-sheet" role="dialog" aria-label={text("境况", "Ambience")} aria-modal="false" data-shell-swipe-nav-exclude>
           <header onPointerDown={e => { if ((e.target as Element).closest("button")) return; headerY.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerUp={e => { if ((e.target as Element).closest("button")) return; if (e.clientY - headerY.current > 40) onSceneToolsOpenChange(false); }}>
             <strong>{text("境况", "Ambience")}</strong><button type="button" className="inline-flex items-center justify-center" aria-label={text("关闭境况", "Close ambience")} onClick={() => onSceneToolsOpenChange(false)}><IconClose className="h-5 w-5" /></button>
           </header>
           <div className="nature-home-adjustment-scroll">
-          <label className="nature-home-adjustment-switch">{text("环境音", "Ambient sound")}<input type="checkbox" checked={!!activeAmbientSlotId} onChange={() => onToggleAmbientSlot(activeAmbientSlotId || SCENE_DEFAULT_AMBIENT[activeVideoId] || "scene-water")} /></label>
-          <NatureHomeAmbientIconStrip
-            settings={settings}
-            activeSlotId={activeAmbientSlotId}
-            onToggleSlot={onToggleAmbientSlot}
-          />
-          <label className="nature-home-volume">{text("音量", "Volume")}<input type="range" min="0" max="1" step="0.05" value={ambientVolume} onChange={e => onAmbientVolumeChange(Number(e.target.value))} /></label>
-          <h3>{text("音乐专辑", "Music albums")}</h3>
-          <NatureHomeAlbumStrip optionsOnly goldenVersePlaying={verse.active} onToggleGoldenVerse={() => void verse.toggle()} onResumeVerseTransport={() => void verse.resumeVerseTransport()} />
-          <h3>{text("场景", "Scenes")}</h3>
+          <div className="nature-home-adjustment-row">
+            <span>{text("环境音", "Ambient sound")}</span>
+            <IosSettingsSwitch checked={!!activeAmbientSlotId} aria-label={text("环境音", "Ambient sound")}
+              onChange={() => onToggleAmbientSlot(activeAmbientSlotId || SCENE_DEFAULT_AMBIENT[activeVideoId] || "scene-water")} />
+          </div>
+          <NatureHomeAmbientIconStrip tone="sheet" settings={settings} activeSlotId={activeAmbientSlotId} onToggleSlot={onToggleAmbientSlot} />
+          {activeAmbientSlotId ? (
+            <label className="nature-home-volume">{text("音量", "Volume")}<input type="range" min="0" max="1" step="0.05" value={ambientVolume} onChange={e => onAmbientVolumeChange(Number(e.target.value))} /></label>
+          ) : null}
+          <h3>{text("画面", "Picture")}</h3>
           <NatureHomeSceneStrip
             scenes={scenes}
             activeVideoId={activeVideoId}

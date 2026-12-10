@@ -4,7 +4,12 @@ import {
 } from "@/lib/shell/shell-chrome-icons";
 
 /** 与 App `HomeNatureScreen` `ambientIconColor` 一致 */
-export function ambientIconColor(selected: boolean, enabled: boolean): string {
+export function ambientIconColor(selected: boolean, enabled: boolean, tone: "image" | "sheet" = "image"): string {
+  if (tone === "sheet") {
+    // 羊皮卷面板上：深棕可读，选中用强调色
+    if (!enabled) return "rgb(var(--ab-c-bark-700-rgb) / 0.28)";
+    return selected ? "var(--ab-accent-ink)" : "var(--ab-c-bark-700)";
+  }
   if (!enabled) return "rgba(255, 255, 255, 0.15)";
   return selected ? "rgba(255, 255, 255, 1)" : "rgba(255, 255, 255, 0.3)";
 }

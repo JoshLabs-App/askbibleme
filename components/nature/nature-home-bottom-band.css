@@ -336,7 +336,9 @@
 .nature-home-control-glyph--active { color: var(--ab-c-gold); }
 .nature-home-album-strip__btn:active:not(:disabled) .nature-home-control-glyph { transform: scale(0.92); }
 .nature-home-control-label { font-size: 12px; font-weight: 500; line-height: 1.25; letter-spacing: 0.02em; text-shadow: 0 1px 6px rgb(var(--ab-c-black-rgb) / 0.45); }
-.nature-home-album-popup, .nature-home-adjustment { background: var(--ab-c-cream-100); color: var(--ab-c-bark-700); border-radius: 22px; box-shadow: 0 4px 24px rgb(var(--ab-c-black-rgb) / 0.2); pointer-events: auto; }
+/* 面板底色 / 纹理 / 边框统一用共用的 .parchment-control-sheet（羊皮卷），这里只管排版 */
+.nature-home-album-popup.parchment-control-sheet, .nature-home-adjustment.parchment-control-sheet { color: var(--ab-ink); border-radius: 22px; pointer-events: auto; }
+.nature-home-album-popup.parchment-control-sheet { position: absolute; }
 .nature-home-album-popup { position: absolute; bottom: calc(100% + 14px); left: 50%; transform: translateX(-50%); width: min(340px, 90vw); padding: 14px; text-align: center; }
 .nature-home-album-popup > button { min-height: 40px; background: none; border: 0; color: inherit; }
 .nature-home-album-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
@@ -347,13 +349,11 @@
 .nature-home-adjustment header button { width: 48px; height: 48px; color: inherit; background: none; border: 0; font-size: 26px; }
 .nature-home-adjustment-scroll { overflow-y: auto; overscroll-behavior: contain; padding: 0 20px 24px; display: flex; flex-direction: column; gap: 18px; }
 .nature-home-adjustment h3 { font-size: 14px; margin: 0; }
-.nature-home-adjustment-switch, .nature-home-volume { display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 14px; }
-.nature-home-adjustment-switch input { width: 24px; height: 24px; accent-color: var(--ab-c-amber-300); }
+.nature-home-adjustment-row, .nature-home-volume { display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 14px; }
 .nature-home-volume input { flex: 1; accent-color: var(--ab-c-amber-300); min-width: 0; }
 .nature-home-adjustment .nature-home-ambient-scroll-wrap { overflow-x: auto; }
 .nature-home-adjustment .nature-home-ambient-row { justify-content: flex-start; padding-inline: 0; gap: 8px; }
 .nature-home-adjustment .nature-home-ambient-chip { width: 44px; height: 44px; }
-.nature-home-adjustment .nature-home-ambient-chip:not([aria-pressed=true]) { color: var(--ab-c-umber-500) !important; }
 .nature-home-adjustment .nature-home-scale-timer-row { padding-block: 8px; }
 .nature-home-adjustment .nature-home-scale-timer-row svg { color: var(--ab-c-umber-500); }
 .nature-home-adjustment .nature-home-scale-timer-btn { width: 44px; height: 44px; }

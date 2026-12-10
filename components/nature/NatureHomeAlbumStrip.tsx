@@ -60,7 +60,7 @@ export function NatureHomeAlbumStrip({ goldenVersePlaying, goldenVersePreparing,
   const albumLabel = text(selected, musicAlbumShortLabelEn(selected));
   // 与 iOS HomeView 同一套：单排三触点 音乐（文字是当前专辑，点文字选专辑）· 朗读 · 境况
   return <div className="nature-home-sound-controls" data-shell-swipe-nav-exclude>
-    {open && <div className="nature-home-album-popup">{options}<button type="button" onClick={() => setOpen(false)}>{text("关闭", "Close")}</button></div>}
+    {open && <div className="nature-home-album-popup parchment-control-sheet">{options}<button type="button" onClick={() => setOpen(false)}>{text("关闭", "Close")}</button></div>}
     <div className="nature-home-album-strip">
       <div className="nature-home-album-strip__btn">
         <button type="button" className="nature-home-control-hit" aria-label={`${text("音乐", "Music")} · ${albumLabel}`} aria-pressed={playing}

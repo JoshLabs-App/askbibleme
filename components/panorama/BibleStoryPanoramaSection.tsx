@@ -115,7 +115,6 @@ export function BibleStoryPanoramaSection() {
   const heroActIdx = heroLoc?.actIndex ?? 0;
   const heroAct = BIBLE_PANORAMA_ACTS[heroActIdx] ?? BIBLE_PANORAMA_ACTS[0]!;
   const heroSection = heroLoc?.section ?? heroAct.sections[0]!;
-  const currentBookName = getScriptureBookDisplayName(currentBookId, locale);
 
   const filteredBooks = useMemo(() => {
     const q = finderQuery.trim().toLowerCase();
@@ -134,29 +133,8 @@ export function BibleStoryPanoramaSection() {
 
   return (
     <div className="w-full pb-28 text-[var(--ab-c-bark-800)] dark:text-[var(--ab-c-cream-200)]">
-      <div className="mb-3.5 flex items-center justify-between gap-2">
-        <p className="m-0 min-w-0 flex-1 text-[13px] leading-relaxed text-[var(--ab-c-umber-500)] dark:text-[var(--ab-c-sand-500)]">
-          {pickCopy(
-            "在完整的救赎故事中，读懂每一卷书在写什么",
-            "Understand every book within one redemptive story",
-            locale,
-          )}
-        </p>
-        <button
-          type="button"
-          onClick={() => {
-            setFinderQuery("");
-            setFinderOpen(true);
-          }}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--ab-c-tan-200)] bg-ab-paper-50/90 px-3 py-1.5 text-[12.5px] font-semibold text-[var(--ab-c-amber-800)] shadow-sm transition hover:bg-[var(--ab-c-cream-200)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.90] dark:text-[var(--ab-c-gold)]"
-        >
-          <ShellMaterialIcon name="search" size={14} color="currentColor" />
-          <span>{pickCopy("书卷速查", "66 Books", locale)}</span>
-        </button>
-      </div>
-
       {/* 置顶：你正在这一幕 */}
-      <section className="mb-5 rounded-[var(--ab-radius-card)] border border-[var(--ab-c-tan-200)] bg-ab-paper-50/90 p-4 shadow-sm dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.90]">
+      <section className="mb-4 rounded-[var(--ab-radius-card)] bg-ab-paper-50/80 p-4 dark:bg-ab-bark-800/[0.90]">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <span className="inline-block rounded-full bg-[var(--ab-c-amber-800)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--ab-c-paper-50)]">
@@ -172,68 +150,49 @@ export function BibleStoryPanoramaSection() {
           <ActLineArt actIndex={heroActIdx} />
         </div>
 
-        <div className="mt-3.5 flex flex-wrap gap-2">
-          <Link
-            href={`/read/${encodeURIComponent(currentBookId)}/${currentChapter}`}
-            className="flex h-11 min-w-0 flex-1 items-center justify-between rounded-xl bg-[var(--ab-c-amber-800)] px-4 text-[14.5px] font-semibold text-[var(--ab-c-paper-50)] no-underline transition hover:opacity-95"
-          >
-            <span className="truncate">
-              {lastPos
-                ? pickCopy(
-                    `接着阅读 · ${currentBookName} 第 ${currentChapter} 章`,
-                    `Continue · ${currentBookName} ${currentChapter}`,
-                    locale,
-                  )
-                : pickCopy("从起初进入 · 创世记 第 1 章", "Begin from Genesis 1", locale)}
-            </span>
-            <span aria-hidden>›</span>
-          </Link>
+        {/* 接着阅读与上方「继续」重复，已去掉（JOSHUA 2026-12-09「救赎全景页，也是优化」）；只留两个弱化小入口 */}
+        <div className="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => openMapFor(currentBookId, currentChapter)}
-            className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-[var(--ab-c-tan-200)] bg-transparent px-3.5 text-[13.5px] font-semibold text-[var(--ab-c-amber-800)] transition hover:bg-[var(--ab-c-cream-200)] dark:border-[var(--ab-c-bark-700)] dark:text-[var(--ab-c-gold)]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border-0 bg-[rgb(var(--ab-c-umber-500-rgb)/0.08)] px-3 text-[12.5px] font-medium text-[var(--ab-c-umber-500)] transition hover:opacity-90 dark:text-[var(--ab-c-sand-500)]"
           >
-            <ShellMaterialIcon name="map" size={16} color="currentColor" />
+            <ShellMaterialIcon name="map" size={15} color="currentColor" />
             <span>{pickCopy("3D 地图", "3D Map", locale)}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setFinderQuery("");
+              setFinderOpen(true);
+            }}
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border-0 bg-[rgb(var(--ab-c-umber-500-rgb)/0.08)] px-3 text-[12.5px] font-medium text-[var(--ab-c-umber-500)] transition hover:opacity-90 dark:text-[var(--ab-c-sand-500)]"
+          >
+            <ShellMaterialIcon name="search" size={15} color="currentColor" />
+            <span>{pickCopy("书卷速查", "66 Books", locale)}</span>
           </button>
         </div>
       </section>
 
-      {/* 纵向金线六幕时间轴 */}
-      <div className="space-y-3">
+      {/* 六幕（编号 壹–陆 已标顺序，去掉左侧金线圆点，避免双重标记） */}
+      <div className="space-y-2">
         {BIBLE_PANORAMA_ACTS.map((act, index) => {
           const expanded = activeAct === index;
           const badge = locale === "en" ? String(index + 1) : (ACT_NUMERALS_ZH[index] ?? String(index + 1));
           return (
             <div key={act.en} className="relative flex items-start gap-3">
-              {index < BIBLE_PANORAMA_ACTS.length - 1 ? (
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute bottom-[-14px] left-[5px] top-6 w-[1.5px] bg-ab-amber-600/35"
-                />
-              ) : null}
-              <span
-                aria-hidden
-                className={[
-                  "mt-4 h-[11px] w-[11px] shrink-0 rounded-full",
-                  expanded
-                    ? "bg-[var(--ab-c-amber-600)]"
-                    : "border-[1.6px] border-[var(--ab-c-amber-600)] bg-ab-cream-200 dark:bg-ab-ink-900",
-                ].join(" ")}
-              />
-
               <div
                 className={[
-                  "min-w-0 flex-1 rounded-2xl border transition",
+                  "min-w-0 flex-1 rounded-2xl transition",
                   expanded
-                    ? "border-ab-amber-600/45 bg-ab-paper-50/95 dark:bg-ab-bark-800"
-                    : "border-[var(--ab-c-tan-200)] bg-ab-paper-50/65 dark:border-ab-bark-700 dark:bg-ab-bark-800/[0.65]",
+                    ? "bg-ab-paper-50/90 dark:bg-ab-bark-800"
+                    : "bg-[rgb(var(--ab-c-umber-500-rgb)/0.07)] dark:bg-ab-bark-800/[0.65]",
                 ].join(" ")}
               >
                 <button
                   type="button"
                   onClick={() => setActiveAct(expanded ? -1 : index)}
-                  className="flex w-full items-center gap-2.5 border-0 bg-transparent px-3.5 py-3.5 text-left text-inherit"
+                  className="flex w-full items-center gap-2.5 border-0 bg-transparent px-3.5 py-3 text-left text-inherit"
                 >
                   <span
                     className={[

@@ -525,10 +525,7 @@ export function BibleCatalogReadOutline({
                     jumpCatalog
                       ? ({ ["--bc-jump-accent" as string]: sectionTheme.accent } as React.CSSProperties)
                       : homeMode
-                        ? ({
-                            ["--bc-section-accent" as string]: sectionTheme.accent,
-                            ["--bc-section-bg" as string]: sectionTheme.bgTint,
-                          } as React.CSSProperties)
+                        ? ({ ["--bc-section-accent" as string]: sectionTheme.accent } as React.CSSProperties)
                         : undefined
                   }
                 >

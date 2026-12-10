@@ -1039,3 +1039,21 @@ html[data-music-home-shell="1"][data-music-bottom-nav-hidden="1"] .music-home-fo
     margin-inline: auto;
   }
 }
+
+/* 图标放大一档，与底栏主图标（27）看齐（JOSHUA 2026-12-10「这里图标要大点吗」） */
+.music-home-album-btn > svg {
+  width: 28px;
+  height: 28px;
+}
+.music-home-controls .music-home-icon-btn > svg {
+  width: 26px;
+  height: 26px;
+}
+.music-home-controls .music-home-icon-btn--skip > svg {
+  width: 30px;
+  height: 30px;
+}
+.music-home-controls .music-home-icon-btn > svg.music-home-play-glyph {
+  width: 30px;
+  height: 30px;
+}

@@ -151,11 +151,11 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
               onClick={() => openPanel("search")}
               aria-label={pickCopy("搜索经文，或输入如 约 3:16 直达", "Search verses or jump e.g. John 3:16", locale)}
               className={[
-                "flex h-[40px] items-center justify-center rounded-full border border-[rgb(var(--ab-c-umber-500-rgb)/0.24)] bg-[var(--ab-c-cream-200)] text-[var(--ab-c-bark-800)] shadow-sm transition hover:opacity-95 active:scale-[0.97]",
-                lastRead ? "w-[40px]" : "w-full gap-2.5 px-4 text-left text-[13.5px] font-medium",
+                "flex h-[34px] items-center justify-center rounded-full bg-[rgb(var(--ab-c-umber-500-rgb)/0.07)] text-[var(--ab-c-umber-500)] transition hover:opacity-95 active:scale-[0.97]",
+                lastRead ? "w-[34px]" : "w-full gap-2.5 px-4 text-left text-[13.5px] font-medium",
               ].join(" ")}
             >
-              <ShellMaterialIcon name="search" size={20} color="currentColor" />
+              <ShellMaterialIcon name="search" size={18} color="currentColor" />
               {!lastRead ? (
                 <span className="truncate">{pickCopy("搜索经文", "Search", locale)}</span>
               ) : null}
@@ -165,11 +165,11 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
               href="/read/search"
               aria-label={pickCopy("搜索经文，或输入如 约 3:16 直达", "Search verses or jump e.g. John 3:16", locale)}
               className={[
-                "flex h-[40px] items-center justify-center rounded-full border border-[rgb(var(--ab-c-umber-500-rgb)/0.24)] bg-[var(--ab-c-cream-200)] text-[var(--ab-c-bark-800)] no-underline shadow-sm transition hover:opacity-95 active:scale-[0.97]",
-                lastRead ? "w-[40px]" : "w-full gap-2.5 px-4 text-left text-[13.5px] font-medium",
+                "flex h-[34px] items-center justify-center rounded-full bg-[rgb(var(--ab-c-umber-500-rgb)/0.07)] text-[var(--ab-c-umber-500)] no-underline transition hover:opacity-95 active:scale-[0.97]",
+                lastRead ? "w-[34px]" : "w-full gap-2.5 px-4 text-left text-[13.5px] font-medium",
               ].join(" ")}
             >
-              <ShellMaterialIcon name="search" size={20} color="currentColor" />
+              <ShellMaterialIcon name="search" size={18} color="currentColor" />
               {!lastRead ? (
                 <span className="truncate">{pickCopy("搜索经文", "Search", locale)}</span>
               ) : null}
@@ -179,11 +179,11 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
         {lastRead ? (
           <Link
             href={`/read/${encodeURIComponent(lastRead.bookId)}/${lastRead.chapter}`}
-            className="read-home-continue-half flex h-[40px] min-w-0 flex-1 items-center justify-between gap-2 rounded-full border border-[rgb(var(--ab-c-umber-500-rgb)/0.24)] bg-[var(--ab-c-cream-200)] px-4 no-underline shadow-sm transition hover:opacity-95 active:scale-[0.98]"
+            className="read-home-continue-half flex h-[34px] min-w-0 flex-1 items-center justify-between gap-2 rounded-full bg-[rgb(var(--ab-c-umber-500-rgb)/0.07)] px-4 no-underline transition hover:opacity-95 active:scale-[0.98]"
           >
             <div className="flex min-w-0 items-center gap-2">
-              <span className="inline-block h-[7px] w-[7px] shrink-0 rounded-full bg-[var(--ab-c-amber-800)]" aria-hidden />
-              <span className="truncate text-[13.5px] font-semibold text-[var(--ab-c-bark-800)]">
+              <span className="inline-block h-[6px] w-[6px] shrink-0 rounded-full bg-[rgb(var(--ab-c-amber-800-rgb)/0.6)]" aria-hidden />
+              <span className="truncate text-[13px] font-medium text-[var(--ab-c-umber-500)]">
                 {locale === "en"
                   ? `Continue · ${lastRead.bookName} ${lastRead.chapter}`
                   : pickCopy(`继续 · ${lastRead.bookName} ${lastRead.chapter}`, "", locale)}
@@ -193,7 +193,7 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
               name="chevron-right"
               size={16}
               color="currentColor"
-              className="shrink-0 text-[var(--ab-c-amber-800)]"
+              className="shrink-0 text-[var(--ab-c-umber-500)]"
             />
           </Link>
         ) : null}

@@ -45,21 +45,21 @@ vec2 evalCupSteam(vec2 imgUv, vec2 cupCenter, float halfWidth, float riseHeight,
   float dy = cupCenter.y - imgUv.y;
   if (dy <= 0.0 || dy >= riseHeight) return vec2(0.0);
   float h = dy / riseHeight;
-  float rx = halfWidth * mix(0.74, 2.35, pow(h, 0.85));
-  float sway = sin(t * 0.52 + h * 4.2 + phase) * 0.0085 * h + 0.011 * pow(h, 1.25);
-  float dx = imgUv.x - (cupCenter.x + sway);
-  float radialNorm = abs(dx) / rx;
-  if (radialNorm >= 1.25) return vec2(0.0);
-  float horizEnv = smoothstep(1.15, 0.14, radialNorm);
-  float vertEnv = smoothstep(0.0, 0.14, h) * smoothstep(1.0, 0.24, h);
-  vec2 p = vec2(dx / max(0.01, halfWidth) * 0.14, h * 0.24);
-  vec2 q = vec2(
-    fastFbm(vec2(p.x + phase * 0.13, p.y - t * 0.045)),
-    fastFbm(vec2(p.x + 0.52, p.y - t * 0.038 + phase * 0.11))
-  );
-  float wisps = fastFbm(p + (q - 0.5) * 0.36 - vec2(0.0, t * 0.062));
-  float filament = smoothstep(0.38, 0.78, wisps);
-  return vec2(filament * horizEnv * vertEnv, (q.x - 0.5) * horizEnv * vertEnv);
+  float rx = halfWidth * mix(0.65, 1.95, pow(h, 0.9));
+  float sway1 = sin(t * 0.38 + h * 3.2 + phase) * 0.0055 * h + 0.006 * h * h;
+  float sway2 = sin(t * 0.29 - h * 2.6 + phase + 2.1) * 0.0045 * h - 0.004 * h * h;
+  float dx1 = (imgUv.x - (cupCenter.x + sway1)) / rx;
+  float dx2 = (imgUv.x - (cupCenter.x + halfWidth * 0.22 + sway2)) / (rx * 1.15);
+  if (min(abs(dx1), abs(dx2)) >= 1.8) return vec2(0.0);
+  float env1 = exp(-dx1 * dx1 * 2.4);
+  float env2 = exp(-dx2 * dx2 * 2.0);
+  float vertEnv = smoothstep(0.0, 0.16, h) * pow(1.0 - h, 1.65);
+  float n1 = texture2D(u_noise, vec2(dx1 * 0.12 + phase * 0.17, h * 0.26 - t * 0.042)).r;
+  float n2 = texture2D(u_noise, vec2(dx2 * 0.10 + phase * 0.31 + 0.41, h * 0.22 - t * 0.032)).r;
+  float plume1 = env1 * smoothstep(0.22, 0.88, n1);
+  float plume2 = env2 * smoothstep(0.28, 0.90, n2) * 0.65;
+  float density = clamp(plume1 + plume2, 0.0, 1.0) * vertEnv;
+  return vec2(density, (n1 - 0.5) * env1 * vertEnv);
 }`;
 }
 
@@ -271,7 +271,7 @@ vec3 sampleImg(vec2 imgUv) {
     float amt = stRes.x * ${f(s.strength)} * u_intensity;
     totalSteam += amt;
     steamTintAcc += ${v3(s.color)} * amt;
-    steamRefr += stRes.y * 0.0012 * u_intensity;
+    steamRefr += stRes.y * 0.0005 * u_intensity;
   }`);
     });
     mainLines.push(`  sampleUv += vec2(steamRefr, -abs(steamRefr) * 0.45);`);
@@ -458,19 +458,23 @@ vec3 sampleImg(vec2 imgUv) {
     const r = preset.rainStreaks;
     const guard = preset.glassMask ? "* glassMask" : "";
     mainLines.push(`  {
-    vec2 rainSt1 = imgUv * vec2(62.0, 11.0) + vec2(-imgUv.y * ${f(r.slant)} - t * 1.45, -t * ${f(r.speed)});
+    vec2 rainSt1 = imgUv * vec2(185.0, 14.0) + vec2(-imgUv.y * ${f(r.slant * 2.2)} - t * 2.2, -t * ${f(r.speed)});
     vec2 rId1 = floor(rainSt1);
     vec2 rGv1 = fract(rainSt1) - 0.5;
     float rRnd1 = hash21(rId1);
-    float rStreak1 = step(0.76, rRnd1) * smoothstep(0.11, 0.015, abs(rGv1.x - (rRnd1 - 0.5) * 0.45)) * smoothstep(0.46, 0.06, abs(rGv1.y));
+    float rOff1 = (hash21(rId1 + 4.7) - 0.5) * 0.58;
+    float rLen1 = mix(0.22, 0.44, hash21(rId1 + 9.1));
+    float rStreak1 = step(0.84, rRnd1) * smoothstep(0.085, 0.012, abs(rGv1.x - rOff1)) * smoothstep(rLen1, 0.02, abs(rGv1.y));
 
-    vec2 rainSt2 = imgUv * vec2(96.0, 16.0) + vec2(-imgUv.y * ${f(r.slant * 0.85)} - t * 0.95, -t * ${f(r.speed * 0.68)}) + vec2(3.7, 1.9);
+    vec2 rainSt2 = imgUv * vec2(275.0, 20.0) + vec2(-imgUv.y * ${f(r.slant * 1.9)} - t * 1.4, -t * ${f(r.speed * 0.72)}) + vec2(3.7, 1.9);
     vec2 rId2 = floor(rainSt2);
     vec2 rGv2 = fract(rainSt2) - 0.5;
     float rRnd2 = hash21(rId2 + 11.3);
-    float rStreak2 = step(0.78, rRnd2) * smoothstep(0.12, 0.02, abs(rGv2.x - (rRnd2 - 0.5) * 0.45)) * smoothstep(0.46, 0.08, abs(rGv2.y));
+    float rOff2 = (hash21(rId2 + 17.9) - 0.5) * 0.58;
+    float rLen2 = mix(0.18, 0.38, hash21(rId2 + 23.4));
+    float rStreak2 = step(0.86, rRnd2) * smoothstep(0.09, 0.012, abs(rGv2.x - rOff2)) * smoothstep(rLen2, 0.02, abs(rGv2.y));
 
-    float rainMix = rStreak1 + rStreak2 * 0.58;
+    float rainMix = rStreak1 * 0.85 + rStreak2 * 0.45;
     col += ${v3(r.color)} * rainMix ${guard} * ${f(r.alpha)} * u_intensity;
   }`);
   }
@@ -497,7 +501,7 @@ vec3 sampleImg(vec2 imgUv) {
   if (preset.steam?.length) {
     mainLines.push(`  if (totalSteam > 0.001) {
     vec3 normTint = steamTintAcc / max(0.0001, totalSteam);
-    col = 1.0 - (1.0 - col) * (1.0 - normTint * clamp(totalSteam, 0.0, 0.65));
+    col = 1.0 - (1.0 - col) * (1.0 - normTint * clamp(totalSteam, 0.0, 0.28));
   }`);
   }
 

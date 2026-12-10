@@ -9,3 +9,11 @@
 - 2026-12-01 全面检查（D-270）：设置只留左上抽屉（去 `ScriptureChrome` 齿轮）；页面标题统一 `.ab-page-title` / `.ab-doc-title`（令牌 `--ab-title-*`）；原生 `/local-db/xrefs`、`/local-db/info-edition` 参数改 `b/c`；原生壳外链交系统打开（已编译未发版，O-39）；听到安卓下载死链已换（含 R2 `sibling-apps/apps.json`）。
 - 2026-12-01 D-271：二级页统一壳层返回键（`ShellSecondaryBackButton` + `shellSecondaryBackHref`）、卡片圆角令牌 `--ab-radius-card`、全站去 Emoji（门禁扩到 components/app）、`npm run check:titles` 标题门禁。
 - 2026-12-01 D-272：固定色板 `--ab-c-*`（`lib/theme-palette.ts` → `app/tokens.css`），手抄色值 2145 → 1600；D-273 第 2 步（RGB 通道令牌 + Tailwind `ab-*` 颜色名）→ 1239；剩余见 O-42，O-43（29 处失效透明度类）2026-12-02 已按原设计生效上线；D-277 长尾聚类新增 53 个色板令牌 → 607。 D-278 删 5 个无引用旧文件 + 金句阴影收 3 色 → 487；D-279 数据配色单列 + 删 12 套未用主题预设 → 界面写死 227 处、数据配色 106 处（O-42/O-47/O-48 已关）。 配色改为从界面反推核心色（D-280）；D-282 / D-286 全站并成 18 个核心色（固定色板 + Tailwind 自带色阶改指核心色，见 `TAILWIND_NAMED_TO_CORE`）；**新组件只准用这 18 色或功能色**，神的话语藏青色按 JOSHUA 决定保留（O-49 已关）。
+
+
+## 2026-12-09 从 HANDOFF 挪出（2026-12-02 条目）
+
+- 2026-12-02 D-274：App 内章末「陪你探索 / 查到 / 听到」内容空白＝垫片把 `/read/info-edition/`、`/read/companion/`、`/verse-timings/` 转到 askbible.me，但 Worker 没给这些路径 CORS 头，被 WebView 拦。Worker 改为统一清单 `CORS_PUBLIC_READ_PREFIXES`，`edge.test.mjs` 与垫片转发清单对拍。**以后垫片新增转发路径，Worker 清单同步加。**
+- 2026-12-02 邮件「确认登录」点开白屏已修：`workers/askbible-sync/src/email-link-confirm-page.js` 的 HTML 在模板字符串里，**内嵌脚本里的反斜杠要写成 `\\`**，否则正则 `\/` 变 `//` 注释整段脚本报错；回归测试在 `lib/member-reading-sync/email-link-login.test.ts`（用 `new Function` 解析脚本）。6 位码已删（D-295）：新客户端 `otp/send` 带 `link:true` 就不发码；不带的（旧版 App、兄弟 App、审核演示账号）照旧发码，别删服务端的验证码分支。原生端改动要等下一版发布才生效。
+- 2026-12-02 D-275：暗色模式看不清——组件手写深色字 / 浅色底没配暗色版，按逐页对比度扫描修完（全局 amber 兜底、书卷目录分区色、读经首页 inline 色走令牌、读经规划页、引导页）；金底「下一步」按钮字改深色，O-45 已关闭。抽屉 / 弹层及其二级面板都点开扫过并补修（章末导航、跳章书号、读经规划第二页、全景幕次卡）；全景橙底白字见 O-46。**新组件写 `text-amber-7xx/8xx` 或 inline 颜色时要自带暗色版。**
+- 2026-12-02 D-276（关 O-44）：发版不再白屏——`tools/carry-previous-edge-assets.mjs` 发布时按线上 `/pack-manifest.json` 把上一版 `assets/` 带进新产物（sha256 校验，失败只告警）；`kernel/index.html` 内联脚本在网页上遇 `/assets/` 加载失败或 `vite:preloadError` 时 1.5 秒后自动刷新，60 秒内最多 2 次，原生壳不启用。

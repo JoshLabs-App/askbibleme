@@ -7,6 +7,7 @@
 
 ## 当前状态 / 下一步（2026-12-09）
 
+- **2026-12-09 底栏同心圆角**：外框与选中块两段弧不同心（左右 13px、上下 4px）。三端改为四周一样 4：网页 `app/globals.css` `padding-inline: 3px`（+1px 边），iOS `ShellTabBar.swift` / 安卓 `ShellTabBar.kt` 左右 4。网页已上线；原生随下一版。本机预览：Orca 右侧开 `localhost:4173` 设 390×844；原生部分用 iOS 模拟器镜像（axe，Xcode 已精简无 Simulator.app）。
 - **2026-12-09 D-356 全信仰平台六域三层目录架构全面上线（[PLATFORM-DIRECTORY-SPEC.md](./PLATFORM-DIRECTORY-SPEC.md)）**：
   - `https://askbible.me/`（`www.askbible.me` 301 → 根域，`workers/askbible-hub/`）：统一信仰平台门面页，Service Binding 保活老端 `v3/v4`、`pack-manifest.json`、`/api/*` 与 `.md` 200 直出，人类老网页 301 → `xd.askbible.me`。
   - 五款应用子域全面收敛至「`/` 说明页 + `/web` 网页版 App + `/download` + `/privacy`」契约，均保留原生 `PackStore` / 内嵌参数 / 历史短链直出：寻到 `xd.askbible.me`（`6579b052` / `2ee7d23e`）、查到 `cd.askbible.me`（`179531e7`）、听到 `td.askbible.me`（`9bc8d23`）、看到 `kd.askbible.me`（`799faaa`）、诗歌 `sg.askbible.me` + `tovcore.com`（`e48949bd4`）；同步 `sibling-apps.json` 至双端内置包与 R2，并通过 Playwright 单实例六域双视口（390px/1280px 零溢出、零报错）验收。
@@ -30,10 +31,6 @@
 - 登录只留邮箱：邮件「确认登录」+ 确认页三选一配对数字 + 原窗口轮询，6 位码兜底（D-51、D-268）。askbible-sync 也给查到（app=chadao）、看到（app=kandao）、听到（app=tingdao）、诗歌（app=tovcore）、Selah（app=selah）用。
 - 已发：Worker 707f0b7d、网页 90d076f2、安卓 1.0.72 (270) Play production、iOS 1.1.13 (153) 已提审。
 - 已发安卓 1.0.72 (270)：Play production + 官网 APK（外链交系统打开）。
-- 2026-12-02 D-274：App 内章末「陪你探索 / 查到 / 听到」内容空白＝垫片把 `/read/info-edition/`、`/read/companion/`、`/verse-timings/` 转到 askbible.me，但 Worker 没给这些路径 CORS 头，被 WebView 拦。Worker 改为统一清单 `CORS_PUBLIC_READ_PREFIXES`，`edge.test.mjs` 与垫片转发清单对拍。**以后垫片新增转发路径，Worker 清单同步加。**
-- 2026-12-02 邮件「确认登录」点开白屏已修：`workers/askbible-sync/src/email-link-confirm-page.js` 的 HTML 在模板字符串里，**内嵌脚本里的反斜杠要写成 `\\`**，否则正则 `\/` 变 `//` 注释整段脚本报错；回归测试在 `lib/member-reading-sync/email-link-login.test.ts`（用 `new Function` 解析脚本）。6 位码已删（D-295）：新客户端 `otp/send` 带 `link:true` 就不发码；不带的（旧版 App、兄弟 App、审核演示账号）照旧发码，别删服务端的验证码分支。原生端改动要等下一版发布才生效。
-- 2026-12-02 D-275：暗色模式看不清——组件手写深色字 / 浅色底没配暗色版，按逐页对比度扫描修完（全局 amber 兜底、书卷目录分区色、读经首页 inline 色走令牌、读经规划页、引导页）；金底「下一步」按钮字改深色，O-45 已关闭。抽屉 / 弹层及其二级面板都点开扫过并补修（章末导航、跳章书号、读经规划第二页、全景幕次卡）；全景橙底白字见 O-46。**新组件写 `text-amber-7xx/8xx` 或 inline 颜色时要自带暗色版。**
-- 2026-12-02 D-276（关 O-44）：发版不再白屏——`tools/carry-previous-edge-assets.mjs` 发布时按线上 `/pack-manifest.json` 把上一版 `assets/` 带进新产物（sha256 校验，失败只告警）；`kernel/index.html` 内联脚本在网页上遇 `/assets/` 加载失败或 `vite:preloadError` 时 1.5 秒后自动刷新，60 秒内最多 2 次，原生壳不启用。
 - 2026-12-02 D-281：读经正文行距 1.5 → 1.8（段落连排 + 逐节两种），段间距 0.9rem。本地手机外壳 `http://localhost:4173/phone-frame.html`（`npm run dev` 后打开；文件 `kernel/phone-frame.html` 写在 `.git/info/exclude`，不进 git / 构建）：按 iOS 壳模拟 59px 顶部留白、原生胶囊 Tab 栏、`data-native-shell=1`；顶上「样稿」按钮往页面注入临时 CSS 做对比，选定后改真源。
 - 2026-12-02 D-283：播放栏三端以 iPhone 为准对齐——网页已上线；安卓两处数字已改未发版（O-50，随下一版 APK）。外壳 `phone-frame.html` 开章时画原生播放坞（实际高 118）。
 - 2026-12-02 D-284：iPhone 底栏图标由 SF Symbols 改 Material（与安卓同一套），已构建未发版（O-50）；网页「探索」已改指南针，三端底栏图标一致（O-51 已关）。外壳图标改用 App 真实字体，资源在 `kernel/phone-frame-assets/`（同样只在本机、不进 git）。

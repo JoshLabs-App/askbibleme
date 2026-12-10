@@ -588,7 +588,8 @@ struct ShellTabBar: View {
                 }
             }
         }
-        .padding(.horizontal, count >= 6 ? 4 : 6)
+        // 同心圆角：选中块四周离外框一样 4pt，外框与选中块两段弧同圆心（JOSHUA 2026-12-09）
+        .padding(.horizontal, 4)
         .padding(.vertical, 4)
         .frame(maxWidth: 420)
         .background(

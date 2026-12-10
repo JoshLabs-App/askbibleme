@@ -517,8 +517,9 @@ html[data-shell-bottom-tone="cosmic"] .home-bottom-nav__tab--active {
   background: rgb(var(--ab-c-white-rgb) / 0.35);
 }
 
-/* Text-size preferences must not enlarge the fixed navigation geometry (对齐安卓 ShellTabBar.kt: maxWidth 400 / paddingH 12 / tabH 52 / fab 60). */
-.home-bottom-nav__bar { width: min(100%, 400px); height: 60px; gap: 0; padding-inline: 12px; }
+/* Text-size preferences must not enlarge the fixed navigation geometry (maxWidth 400 / tabH 52 / fab 60).
+   同心圆角：选中块四周离外框都是 4px（1px 边 + 3px 内距，竖向 (58-52)/2=3），外框半径 30 与选中块半径 26 同圆心（JOSHUA 2026-12-09 两段弧度不一样）。 */
+.home-bottom-nav__bar { width: min(100%, 400px); height: 60px; gap: 0; padding-inline: 3px; }
 .home-bottom-nav__tab { flex: 1 1 0; width: auto; height: 52px; }
 
 /*

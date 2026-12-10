@@ -100,7 +100,8 @@ fun ShellTabBar(
         tabsConfig.showLabel -> 22f
         else -> 27f
     }
-    val rowPaddingH = if (count >= 6) 4.dp else 6.dp
+    // 同心圆角：左右与上下一样 4dp，外框与选中块两段弧同圆心（JOSHUA 2026-12-09）
+    val rowPaddingH = 4.dp
     val boxPaddingH = if (count >= 6) 10.dp else 16.dp
 
     Box(modifier.fillMaxWidth().padding(horizontal = boxPaddingH), contentAlignment = Alignment.Center) {

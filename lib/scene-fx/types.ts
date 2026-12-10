@@ -89,6 +89,15 @@ export type MistLayerSpec = {
   alpha: number;
   /** 可选对底图该雾/云海区域施加双相位缓慢平流幅度 */
   flowDrift?: number;
+  /** 烟雾域扭曲强度（0 表示关闭；0.25~0.45 呈现丝缕卷涌烟雾） */
+  warp?: number;
+  /** 雾团显影阈值 [low, high]，默认 [0.38, 0.74] */
+  contrast?: readonly [number, number];
+  /** 混合模式，默认 "mix"；"screen" 更通透发亮 */
+  blend?: "mix" | "screen";
+  /** 可选雾谷微影色与强度，用于在浅色底图上拉开烟雾纵深层次 */
+  shadowColor?: RgbVec3;
+  shadowAlpha?: number;
   color: RgbVec3;
 };
 

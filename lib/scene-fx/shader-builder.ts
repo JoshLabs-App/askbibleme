@@ -401,6 +401,11 @@ vec3 sampleImg(vec2 imgUv) {
   if (preset.mist?.length) {
     const maskExpr = preset.glassMask ? "* glassMask" : "";
     preset.mist.forEach((m, idx) => {
+      const leftExpr = m.xMin <= 0.001 ? "1.0" : `smoothstep(${f(m.xMin)}, ${f(m.xMin + 0.08)}, imgUv.x)`;
+      const rightExpr = m.xMax >= 0.999 ? "1.0" : `smoothstep(${f(m.xMax)}, ${f(m.xMax - 0.08)}, imgUv.x)`;
+      const topExpr = m.yMin <= 0.001 ? "1.0" : `smoothstep(${f(m.yMin)}, ${f(m.yMin + 0.08)}, imgUv.y)`;
+      const bottomExpr = m.yMax >= 0.999 ? "1.0" : `smoothstep(${f(m.yMax)}, ${f(m.yMax - 0.1)}, imgUv.y)`;
+      const [cLow, cHigh] = m.contrast ?? [0.38, 0.74];
       const flowBlock =
         m.flowDrift && m.flowDrift > 0.0005
           ? `
@@ -411,14 +416,38 @@ vec3 sampleImg(vec2 imgUv) {
       vec3 mFlowCol = mix(sampleImg(imgUv - mDrift * mPh0), sampleImg(imgUv - mDrift * mPh1), mFMix);
       col = mix(col, mFlowCol, mBand * 0.85 * clamp(u_intensity, 0.0, 1.0));`
           : "";
+      const warpBlock =
+        m.warp && m.warp > 0.001
+          ? `
+      vec2 mWarp = vec2(
+        fastFbm(mUv * 0.92 + vec2(t * 0.024 + ${f(idx * 0.17)}, -t * 0.018)),
+        fastFbm(mUv * 0.92 + vec2(0.47 - t * 0.019, 0.29 + t * 0.022 + ${f(idx * 0.23)}))
+      );
+      float mVal1 = fastFbm(mUv + (mWarp - 0.5) * ${f(m.warp)});
+      float mVal2 = fastFbm(mUv * 1.65 - (mWarp - 0.5) * ${f(m.warp * 0.7)} + vec2(${f(idx * 0.19)}, -t * 0.015));
+      float mVal = mVal1 * 0.65 + mVal2 * 0.35;`
+          : `
+      float mVal = fastFbm(mUv);`;
+      const shadowBlock =
+        m.shadowColor && m.shadowAlpha && m.shadowAlpha > 0.001
+          ? `
+      float mShade = smoothstep(${f(cHigh)}, ${f(cLow)}, mVal) * mBand * ${f(m.shadowAlpha)} * u_intensity;
+      col = mix(col, ${v3(m.shadowColor)}, clamp(mShade, 0.0, ${f(m.shadowAlpha * 1.2)}));`
+          : "";
+      const blendBlock =
+        m.blend === "screen"
+          ? `
+      float mDen = clamp(mShape * mBand * ${f(m.alpha)} * u_intensity, 0.0, ${f(Math.min(0.85, m.alpha * 1.25))});
+      col = 1.0 - (1.0 - col) * (1.0 - ${v3(m.color)} * mDen);`
+          : `
+      float mDen = mShape * mBand * ${f(m.alpha)} * u_intensity;
+      col = mix(col, ${v3(m.color)}, clamp(mDen, 0.0, ${f(m.alpha * 1.25)}));`;
+
       mainLines.push(`  {
-    float mBand = smoothstep(${f(m.xMin)}, ${f(m.xMin + 0.08)}, imgUv.x) * smoothstep(${f(m.xMax)}, ${f(m.xMax - 0.08)}, imgUv.x)
-                * smoothstep(${f(m.yMin)}, ${f(m.yMin + 0.08)}, imgUv.y) * smoothstep(${f(m.yMax)}, ${f(m.yMax - 0.10)}, imgUv.y) ${maskExpr};
+    float mBand = ${leftExpr} * ${rightExpr} * ${topExpr} * ${bottomExpr} ${maskExpr};
     if (mBand > 0.005) {${flowBlock}
-      vec2 mUv = vec2(imgUv.x * ${f(m.scaleX * 0.18)} + t * ${f(m.speedX * 0.45)}, imgUv.y * ${f(m.scaleY * 0.18)} + t * ${f(m.speedY * 0.45)}) + vec2(${f(idx * 0.37)}, ${f(idx * 0.21)});
-      float mVal = fastFbm(mUv);
-      float mDen = smoothstep(0.38, 0.74, mVal) * mBand * ${f(m.alpha)} * u_intensity;
-      col = mix(col, ${v3(m.color)}, clamp(mDen, 0.0, ${f(m.alpha * 1.25)}));
+      vec2 mUv = vec2(imgUv.x * ${f(m.scaleX * 0.18)} + t * ${f(m.speedX * 0.45)}, imgUv.y * ${f(m.scaleY * 0.18)} + t * ${f(m.speedY * 0.45)}) + vec2(${f(idx * 0.37)}, ${f(idx * 0.21)});${warpBlock}
+      float mShape = smoothstep(${f(cLow)}, ${f(cHigh)}, mVal);${shadowBlock}${blendBlock}
     }
   }`);
     });

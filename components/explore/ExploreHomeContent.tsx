@@ -128,17 +128,21 @@ export function ExploreHomeContent({ exploreModulesBundle, featuredByLocale }: P
           <h1 className="ab-page-title" data-compact-title={locale === "en" ? "Explore" : locale === "zh-TW" ? "探索" : "探索"}>
             {greetingTitle}
           </h1>
-          <p
-            className={
-              user
-                ? "mt-1 mb-0 text-[13px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-ink-secondary)]"
-                : "mt-1 mb-0 text-[13px] text-[var(--ab-c-amber-800)] dark:text-[var(--ab-accent-ink)]"
-            }
-          >
-            {greetingSubtitle}
-          </p>
+          {/* 未登录时不再显示「点此登录」：下方登录卡已在大标题正下方 */}
+          {user ? (
+            <p className="mt-1 mb-0 text-[13px] text-[var(--ab-c-umber-500)] dark:text-[var(--ab-ink-secondary)]">
+              {greetingSubtitle}
+            </p>
+          ) : null}
         </button>
       </div>
+
+      {/* 账户与设置放在探索页最上面（JOSHUA 2026-12-10「设置里面内容放出来在这个页」「这部分应该放最上面」）；与原头像弹层同一个组件 */}
+      <section className="explore-settings mx-auto mb-6 w-full max-w-[460px] px-0">
+        <div className="explore-settings__card">
+          <ShellUserSheetContent onClose={() => {}} />
+        </div>
+      </section>
 
       <ExploreReadingHabitStats />
 
@@ -165,13 +169,6 @@ export function ExploreHomeContent({ exploreModulesBundle, featuredByLocale }: P
         <ExploreSiblingAppsCard />
       </div>
 
-      {/* 设置直接放在探索页（JOSHUA 2026-12-10「设置里面内容放出来在这个页」）；与头像弹层同一个组件 */}
-      <section className="explore-settings mx-auto mt-8 w-full max-w-[460px] px-0">
-        <h2 className="explore-settings__title">{locale === "en" ? "Settings" : "设置"}</h2>
-        <div className="explore-settings__card">
-          <ShellUserSheetContent onClose={() => {}} />
-        </div>
-      </section>
 
       {user ? (
         <ExploreGreetingNameModal

@@ -360,3 +360,18 @@
   text-overflow: ellipsis;
   cursor: pointer;
 }
+
+/* 嵌在阅读设置卡（Aa）里：两颗并排，样式同卡里其它按钮 */
+.read-bible-settings-sheet .shell-user-sheet__mini-pills {
+  flex-direction: row;
+  gap: 6px;
+}
+.read-bible-settings-sheet .shell-user-sheet__mini-pill {
+  flex: 1 1 0;
+  height: 32px;
+  border: 1px solid var(--ab-read-control-border);
+  border-radius: 8px;
+  background: var(--ab-read-control-fill);
+  color: var(--ab-ink);
+  text-align: center;
+}

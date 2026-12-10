@@ -1,5 +1,6 @@
 "use client";
 
+import { ShellUserSheetContent } from "@/components/shell/ShellUserSheetContent";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ReadChapterAudioVoiceSettingsFields } from "@/components/bible/ReadChapterAudioVoiceSettingsFields";
@@ -590,6 +591,14 @@ export function ReadBibleTypographySettingsControl({
                     </button>
                   ))}
                 </div>
+              </div>
+
+              {/* 界面：全站字号 + 界面语言（原圣经页右上角设置图标的内容，JOSHUA 2026-12-10「合并进这个里面来」） */}
+              <div>
+                <p className="read-bible-settings-field-label !mt-0">
+                  {locale === "en" ? "App" : locale === "zh-TW" ? "介面" : "界面"}
+                </p>
+                <ShellUserSheetContent part="prefs" onClose={() => setOpen(false)} />
               </div>
             </div>
           </div>

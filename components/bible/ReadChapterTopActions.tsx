@@ -1,14 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ReadBibleTypographySettingsControl } from "@/components/bible/ReadBibleTypographySettingsControl";
+import { ReadTopRightActions, readTopPillIconBtn } from "@/components/bible/ReadTopRightActions";
 import { ReadChapterCatalogQuickPicker } from "@/components/bible/ReadChapterCatalogQuickPicker";
-import { useReadWideQuickPanels } from "@/components/bible/ReadWideQuickPanels";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { goBackFromReadChapter } from "@/lib/read/read-chapter-back";
-import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
 import { getScriptureBookDisplayName } from "@/lib/bible/scripture-book-display-name";
 import { parseReadChapterPathname } from "@/lib/read/resolve-chapter-page-scripture-play-target";
 
@@ -26,15 +23,13 @@ function IconBack() {
   );
 }
 
-const pillIconBtn =
-  "inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.92] text-[var(--ab-c-bark-800)] shadow-sm backdrop-blur-sm transition hover:bg-[var(--ab-c-cream-200)] active:scale-[0.97] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92] dark:text-[var(--ab-c-cream-200)]";
+const pillIconBtn = readTopPillIconBtn;
 
 /** 读经章零遮挡顶栏 — 取消右侧竖排 5 球遮字浮条，收纳为顶部温润羊皮纸胶囊（对齐 iOS/Android ChapterView）。 */
 export function ReadChapterTopActions() {
   const { t, locale } = useLocale();
   const router = useRouter();
   const pathname = usePathname() ?? "";
-  const { isWideScreen, openPanel } = useReadWideQuickPanels();
   const [catalogOpen, setCatalogOpen] = useState(false);
   const leftGroupRef = useRef<HTMLDivElement>(null);
 
@@ -131,47 +126,7 @@ export function ReadChapterTopActions() {
           right: "max(0.75rem, env(safe-area-inset-right, 0px))",
         }}
       >
-        {isWideScreen ? (
-          <button
-            type="button"
-            className={`${pillIconBtn} pointer-events-auto`}
-            aria-label={t("pages.read.chapterChromeSearch")}
-            onClick={() => openPanel("search")}
-          >
-            <ShellMaterialIcon name="search" size={18} color="currentColor" />
-          </button>
-        ) : (
-          <Link
-            href={searchHref}
-            className={`${pillIconBtn} pointer-events-auto no-underline`}
-            aria-label={t("pages.read.chapterChromeSearch")}
-          >
-            <ShellMaterialIcon name="search" size={18} color="currentColor" />
-          </Link>
-        )}
-
-        {isWideScreen ? (
-          <button
-            type="button"
-            className={`${pillIconBtn} pointer-events-auto`}
-            aria-label={t("pages.read.chapterChromeFavorites")}
-            onClick={() => openPanel("favorites")}
-          >
-            <ShellMaterialIcon name="bookmark-border" size={18} color="currentColor" />
-          </button>
-        ) : (
-          <Link
-            href="/read/favorites"
-            className={`${pillIconBtn} pointer-events-auto no-underline`}
-            aria-label={t("pages.read.chapterChromeFavorites")}
-          >
-            <ShellMaterialIcon name="bookmark-border" size={18} color="currentColor" />
-          </Link>
-        )}
-
-        <div className="pointer-events-auto">
-          <ReadBibleTypographySettingsControl triggerVariant="aaPill" />
-        </div>
+        <ReadTopRightActions searchHref={searchHref} />
       </div>
 
       {route ? (

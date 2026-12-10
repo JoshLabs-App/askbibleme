@@ -4,8 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { BibleCatalogReadOutline } from "@/components/bible/BibleCatalogReadOutline";
 import { ReadBibleHomeVerseRotator } from "@/components/bible/ReadBibleHomeVerseRotator";
-import { ReadHomeSettingsButton } from "@/components/bible/ReadHomeSettingsButton";
-import { useReadWideQuickPanels } from "@/components/bible/ReadWideQuickPanels";
+import { ReadTopRightActions } from "@/components/bible/ReadTopRightActions";
 import { BibleStoryPanoramaSection } from "@/components/panorama/BibleStoryPanoramaSection";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { ShellMaterialIcon } from "@/components/shell/ShellMaterialIcon";
@@ -35,7 +34,6 @@ const READ_HOME_TAB_STORAGE_KEY = "askbible-read-home-tab-v1";
 /** `/read` 圣经主页 — 零遮挡顶栏 + 「目录 / 全景」2 标签页切换 + 直达搜索框 + 继续阅读书签条。 */
 export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) {
   const { locale, t } = useLocale();
-  const { isWideScreen, openPanel } = useReadWideQuickPanels();
   const catalogSections = useMemo(
     () => getScriptureCanonCatalogSectionsClient(locale),
     [locale],
@@ -108,7 +106,10 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
             {pickCopy("救赎全景", "Story", locale)}
           </button>
         </div>
-        <ReadHomeSettingsButton />
+        {/* 右上角与读经页同一组「搜索 · 书签 · Aa」（JOSHUA 2026-12-10） */}
+        <div className="read-home-top-actions">
+          <ReadTopRightActions />
+        </div>
       </header>
       {/* 大标题是上面的切换按钮；放在页头之后，位置等于大标题底边，上滑过大标题才出小标题；这个 h1 只给读屏和顶部小标题栏用（上滑后显示当前标签名，与今日同行一致） */}
       <h1
@@ -118,41 +119,9 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
         {t("pages.read.title")}
       </h1>
 
-      {/* 搜索与继续阅读：放在页头下、标签条上方，随页面滚动（JOSHUA 2026-12-09「这2个还是放在上面」） */}
-      <div className="read-home-search-float">
-        <div className={lastRead ? "read-home-search-half" : "read-home-search-half read-home-search-half--full"}>
-          {isWideScreen ? (
-            <button
-              type="button"
-              onClick={() => openPanel("search")}
-              aria-label={pickCopy("搜索经文，或输入如 约 3:16 直达", "Search verses or jump e.g. John 3:16", locale)}
-              className={[
-                "flex h-9 items-center justify-center rounded-full bg-[rgb(var(--ab-c-umber-500-rgb)/0.07)] text-[var(--ab-c-umber-500)] transition hover:opacity-95 active:scale-[0.97]",
-                lastRead ? "w-9" : "w-full gap-2.5 px-4 text-left text-[13.5px] font-medium",
-              ].join(" ")}
-            >
-              <ShellMaterialIcon name="search" size={18} color="currentColor" />
-              {!lastRead ? (
-                <span className="truncate">{pickCopy("搜索经文", "Search", locale)}</span>
-              ) : null}
-            </button>
-          ) : (
-            <Link
-              href="/read/search"
-              aria-label={pickCopy("搜索经文，或输入如 约 3:16 直达", "Search verses or jump e.g. John 3:16", locale)}
-              className={[
-                "flex h-9 items-center justify-center rounded-full bg-[rgb(var(--ab-c-umber-500-rgb)/0.07)] text-[var(--ab-c-umber-500)] no-underline transition hover:opacity-95 active:scale-[0.97]",
-                lastRead ? "w-9" : "w-full gap-2.5 px-4 text-left text-[13.5px] font-medium",
-              ].join(" ")}
-            >
-              <ShellMaterialIcon name="search" size={18} color="currentColor" />
-              {!lastRead ? (
-                <span className="truncate">{pickCopy("搜索经文", "Search", locale)}</span>
-              ) : null}
-            </Link>
-          )}
-        </div>
-        {lastRead ? (
+      {/* 继续阅读：搜索、书签已挪到右上角，这一行只在有阅读记录时出现 */}
+      {lastRead ? (
+        <div className="read-home-search-float">
           <Link
             href={`/read/${encodeURIComponent(lastRead.bookId)}/${lastRead.chapter}`}
             className="read-home-continue-half flex h-9 min-w-0 flex-1 items-center justify-between gap-2 rounded-full bg-[rgb(var(--ab-c-umber-500-rgb)/0.07)] px-4 no-underline transition hover:opacity-95 active:scale-[0.98]"
@@ -172,30 +141,8 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
               className="shrink-0 text-[var(--ab-c-umber-500)]"
             />
           </Link>
-        ) : null}
-        <div className="flex shrink-0 items-center gap-2">
-          {isWideScreen ? (
-            <button
-              type="button"
-              aria-label={t("pages.read.chapterChromeFavorites")}
-              onClick={() => openPanel("favorites")}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.92] text-ab-bark-700 shadow-sm transition hover:bg-[var(--ab-c-cream-200)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92] dark:text-[var(--ab-c-cream-200)]"
-            >
-              <ShellMaterialIcon name="bookmark-border" size={19} color="currentColor" />
-            </button>
-          ) : (
-            <Link
-              href="/read/favorites"
-              aria-label={t("pages.read.chapterChromeFavorites")}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--ab-c-tan-200)] bg-ab-paper-50/[0.92] text-ab-bark-700 no-underline shadow-sm transition hover:bg-[var(--ab-c-cream-200)] dark:border-[var(--ab-c-bark-700)] dark:bg-ab-bark-800/[0.92] dark:text-[var(--ab-c-cream-200)]"
-            >
-              <ShellMaterialIcon name="bookmark-border" size={19} color="currentColor" />
-            </Link>
-          )}
         </div>
-      </div>
-
-
+      ) : null}
 
       {activeTab === "panorama" ? (
         <BibleStoryPanoramaSection />

@@ -99,7 +99,7 @@ function SfRefreshIcon() {
 
 /**
  * part：弹层里用 "all"（默认）；"bottom" 放探索页页底（账户操作、反馈、安装、检查更新、回主页）（JOSHUA 2026-12-10）。
- * "prefs"：只有字号 / 译本 / 语言三项，放在圣经页右上角设置图标的小卡片里（JOSHUA 2026-12-10）。
+ * "prefs"：全站字号 + 界面语言，嵌在阅读设置卡（Aa）最下面（JOSHUA 2026-12-10）。
  */
 export function ShellUserSheetContent({
   onClose,
@@ -399,7 +399,7 @@ export function ShellUserSheetContent({
     extra: tx("特大", "Extra"),
   };
 
-  // 圣经页右上角设置卡片：字号（点按轮换）· 译本 · 语言
+  // 阅读设置卡（Aa）最下面「界面」一行：全站字号（点按轮换）· 界面语言（JOSHUA 2026-12-10 合并进 Aa）
   if (part === "prefs") {
     const nextSize = TEXT_SIZES[(TEXT_SIZES.indexOf(size) + 1) % TEXT_SIZES.length]!;
     return (
@@ -410,10 +410,7 @@ export function ShellUserSheetContent({
           onClick={() => setSize(nextSize)}
           aria-label={tx("全局字号", "App text size")}
         >
-          {tx("字号", "Text")} · {sizeLabels[size]}
-        </button>
-        <button type="button" className="shell-user-sheet__mini-pill" onClick={() => go(readTranslationsHref())}>
-          {versionLabel}
+          {tx("全站字号", "App text")} · {sizeLabels[size]}
         </button>
         <button type="button" className="shell-user-sheet__mini-pill" onClick={() => setView("language")}>
           {getLocalePickerLabel(locale)}

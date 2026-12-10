@@ -222,9 +222,10 @@ function IconMusicNote({ className = "h-6 w-6", style }: IconProps) {
 /** SF `speaker.wave.2` 风格朗读扬声器 */
 function IconSpeakerWave({
   active = false,
+  solid = false,
   className = "h-6 w-6",
   style,
-}: IconProps & { active?: boolean }) {
+}: IconProps & { active?: boolean; /** 实心喇叭（对齐 iOS speaker.wave.2.fill） */ solid?: boolean }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -237,8 +238,8 @@ function IconSpeakerWave({
     >
       <path
         d="M4.2 10.1a1.3 1.3 0 0 1 1.3-1.3h2.3l4.1-3.3a.85.85 0 0 1 1.4.66v11.68a.85.85 0 0 1-1.4.66L7.8 15.2H5.5a1.3 1.3 0 0 1-1.3-1.3v-3.8Z"
-        fill={active ? "currentColor" : "none"}
-        fillOpacity={active ? 0.24 : undefined}
+        fill={active || solid ? "currentColor" : "none"}
+        fillOpacity={solid ? 1 : active ? 0.24 : undefined}
         stroke="currentColor"
         strokeWidth={1.75}
       />

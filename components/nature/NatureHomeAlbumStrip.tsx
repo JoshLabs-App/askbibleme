@@ -71,7 +71,7 @@ export function NatureHomeAlbumStrip({ goldenVersePlaying, goldenVersePreparing,
           onKeyDown={e => { if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); setOpen(true); } }}
           onClick={() => { if (held.current) { held.current = false; return; } if (playing) playback.pausePlayback(); else startHomeAlbumPlaybackWeb(playback, selected, {duckForVerse:goldenVersePlaying}); if (goldenVersePlaying) onResumeVerseTransport?.(); }}>
           <span className={["nature-home-control-glyph", playing ? "nature-home-control-glyph--active" : ""].filter(Boolean).join(" ")}>
-            <MusicAlbumGlyph album={selected} size={28} active={playing} preferMusicNoteForCalm color="currentColor" />
+            <MusicAlbumGlyph album={selected} size={22} active={playing} color="currentColor" />
           </span>
         </button>
         <button type="button" className="nature-home-control-label nature-home-control-label--picker" aria-haspopup="true" aria-expanded={open}
@@ -81,13 +81,13 @@ export function NatureHomeAlbumStrip({ goldenVersePlaying, goldenVersePreparing,
       </div>
       <button type="button" className="nature-home-album-strip__btn" aria-label={text("朗读", "Read aloud")} aria-pressed={goldenVersePlaying} onClick={onToggleGoldenVerse}>
         <span className={["nature-home-control-glyph", goldenVersePlaying ? "nature-home-control-glyph--active" : ""].filter(Boolean).join(" ")}>
-          {goldenVersePreparing ? <span className="nature-home-verse-spinner" /> : <IconSpeakerWave active={goldenVersePlaying} className="h-7 w-7" />}
+          {goldenVersePreparing ? <span className="nature-home-verse-spinner" /> : <IconSpeakerWave solid className="h-[22px] w-[22px]" />}
         </span>
         <span className="nature-home-control-label">{text("朗读", "Read aloud")}</span>
       </button>
       <button type="button" className="nature-home-album-strip__btn" aria-label={text("境况", "Ambience")} aria-pressed={ambienceActive} onClick={onOpenAmbience}>
         <span className={["nature-home-control-glyph", ambienceActive ? "nature-home-control-glyph--active" : ""].filter(Boolean).join(" ")}>
-          <IconSliders className="h-7 w-7" />
+          <IconSliders className="h-[22px] w-[22px]" />
         </span>
         <span className="nature-home-control-label">{text("境况", "Ambience")}</span>
       </button>

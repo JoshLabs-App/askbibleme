@@ -24,6 +24,7 @@
 
 import { createHash } from "node:crypto";
 import { resolveSigningKey, signManifestText, SIGNED_MANIFEST_FILENAME } from "./lib/pack-signing.mjs";
+import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -215,7 +216,9 @@ function buildManifest(filesMap, customBundleId) {
   }
 
   const contentHash = hasher.digest("hex");
-  const now = new Date();
+  // builtAt 用代码提交时间（D-364）：同一份代码不管出几次包（网页发布、APK、iOS 各出一次）时间戳都一样，
+  // 新壳的防回滚线才不会把内容相同的线上包误判成「更旧」。要回滚请 git revert 出新提交，别直接重发旧提交。
+  const now = commitTime() || new Date();
   const utcDate = now.toISOString().slice(0, 10).replaceAll("-", "");
   const builtAt = now.toISOString().replace(/\.\d{3}Z$/, "Z");
 
@@ -459,3 +462,14 @@ function main() {
 }
 
 main();
+
+function commitTime() {
+  if (process.env.ASKBIBLE_PACK_BUILT_AT) return new Date(process.env.ASKBIBLE_PACK_BUILT_AT);
+  try {
+    const iso = execFileSync("git", ["log", "-1", "--format=%cI"], { cwd: ROOT, encoding: "utf8" }).trim();
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? null : d;
+  } catch {
+    return null;
+  }
+}

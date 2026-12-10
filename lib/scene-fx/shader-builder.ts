@@ -296,7 +296,7 @@ vec3 sampleImg(vec2 imgUv) {
     waterDepth = clamp((imgUv.y - sy) / max(0.001, 1.0 - sy), 0.0, 1.0);
     float windAngle = sin(t * 0.035) * 0.85;
     float gust = fastFbm(vec2(imgUv.x * 0.28 - t * 0.006 * cos(windAngle), waterDepth * 0.40 - t * 0.006 * sin(windAngle * 0.5 + 0.5)));
-    waterWind = mix(0.22, 1.0, smoothstep(0.32, 0.72, gust)) * (0.78 + 0.22 * sin(t * 0.16));
+    waterWind = mix(0.45, 1.0, smoothstep(0.32, 0.72, gust)) * (0.78 + 0.22 * sin(t * 0.16));
     float py = pow(waterDepth, 0.48) * 15.0;
     vec2 xpy = vec2(imgUv.x, py);
     float h0 = lakeHeight(xpy, t);
@@ -321,7 +321,8 @@ vec3 sampleImg(vec2 imgUv) {
       ringSpark = max(0.0, rWave) * 0.03;
     }`);
       }
-      mainLines.push(`    float pAmp = pow(waterDepth, 1.08) * waterWind * waterMask * u_intensity;
+      mainLines.push(`    // 近岸也要有水动（JOSHUA 2026-12-10「左边下面会没有水动的感觉」）：原 pow(depth,1.08) 近岸几乎为 0，改成近岸至少四成
+    float pAmp = mix(0.4, 1.0, pow(waterDepth, 0.7)) * waterWind * waterMask * u_intensity;
     vec2 dUv = imgUv + vec2((gradX * ${f(w.ampX)} + ringGradX * 0.0018) * pAmp, (waterGradY * ${f(w.ampY)} + ringGradY * 0.0007) * pAmp);
     dUv.y = max(sy + 0.001, dUv.y);
     sampleUv = mix(sampleUv, dUv, waterMask);

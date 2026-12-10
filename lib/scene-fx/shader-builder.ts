@@ -53,11 +53,11 @@ vec2 evalCupSteam(vec2 imgUv, vec2 cupCenter, float halfWidth, float riseHeight,
   if (min(abs(dx1), abs(dx2)) >= 1.8) return vec2(0.0);
   float env1 = exp(-dx1 * dx1 * 2.4);
   float env2 = exp(-dx2 * dx2 * 2.0);
-  float vertEnv = smoothstep(0.0, 0.16, h) * pow(1.0 - h, 1.65);
+  float vertEnv = smoothstep(0.0, 0.14, h) * pow(1.0 - h, 1.28);
   float n1 = texture2D(u_noise, vec2(dx1 * 0.12 + phase * 0.17, h * 0.26 - t * 0.042)).r;
   float n2 = texture2D(u_noise, vec2(dx2 * 0.10 + phase * 0.31 + 0.41, h * 0.22 - t * 0.032)).r;
-  float plume1 = env1 * smoothstep(0.22, 0.88, n1);
-  float plume2 = env2 * smoothstep(0.28, 0.90, n2) * 0.65;
+  float plume1 = env1 * smoothstep(0.24, 0.82, n1);
+  float plume2 = env2 * smoothstep(0.30, 0.85, n2) * 0.72;
   float density = clamp(plume1 + plume2, 0.0, 1.0) * vertEnv;
   return vec2(density, (n1 - 0.5) * env1 * vertEnv);
 }`;
@@ -497,11 +497,16 @@ vec3 sampleImg(vec2 imgUv) {
   }`);
   }
 
-  // 室内热气 Screen 叠加
+  // 室内热气：暗背景维持极柔滤色，亮色背景叠加轻微体积散射衬托
   if (preset.steam?.length) {
     mainLines.push(`  if (totalSteam > 0.001) {
     vec3 normTint = steamTintAcc / max(0.0001, totalSteam);
-    col = 1.0 - (1.0 - col) * (1.0 - normTint * clamp(totalSteam, 0.0, 0.28));
+    float bgLuma = dot(col, vec3(0.299, 0.587, 0.114));
+    float brightBg = smoothstep(0.55, 0.86, bgLuma);
+    float sAmt = clamp(totalSteam, 0.0, 0.42);
+    col = mix(col, col * vec3(0.84, 0.86, 0.88), brightBg * smoothstep(0.02, 0.26, sAmt) * 0.28);
+    float screenCap = mix(0.28, 0.42, brightBg);
+    col = 1.0 - (1.0 - col) * (1.0 - normTint * clamp(sAmt, 0.0, screenCap));
   }`);
   }
 

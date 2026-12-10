@@ -84,7 +84,6 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
     <div className="read-bible-home-root relative mx-auto flex w-full max-w-[460px] shrink-0 flex-col">
       {/* 顶栏：目录/全景切换；第二行：搜索 · 继续 · 译本胶囊 · 书签（JOSHUA 2026-12-09「上面的部分太多了，能够压缩」：去掉大标题，三行并两行） */}
       <header className="mb-2.5 flex items-center">
-        <h1 className="sr-only">{t("pages.read.title")}</h1>
         <div
           role="tablist"
           aria-label={pickCopy("切换圣经目录与救赎全景", "Switch Bible Catalog and Redemption Story", locale)}
@@ -110,6 +109,13 @@ export function ReadBibleHomeClient({ readingPlanRegistry, homeVerses }: Props) 
           </button>
         </div>
       </header>
+      {/* 大标题是上面的切换按钮；放在页头之后，位置等于大标题底边，上滑过大标题才出小标题；这个 h1 只给读屏和顶部小标题栏用（上滑后显示当前标签名，与今日同行一致） */}
+      <h1
+        className="ab-page-title h-0 overflow-hidden"
+        data-compact-title={activeTab === "panorama" ? pickCopy("救赎全景", "Story", locale) : pickCopy("圣经目录", "Catalog", locale)}
+      >
+        {t("pages.read.title")}
+      </h1>
 
       {/* 搜索与继续阅读：放在页头下、标签条上方，随页面滚动（JOSHUA 2026-12-09「这2个还是放在上面」） */}
       <div className="read-home-search-float">

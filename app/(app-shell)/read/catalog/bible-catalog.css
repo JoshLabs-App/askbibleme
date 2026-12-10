@@ -996,11 +996,12 @@ button.bible-catalog-read-book--tap {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  /* 弱化（JOSHUA 2026-12-09「不要太挡」）：小图标、浅色、选中不加底 */
+  width: 28px;
+  height: 28px;
   margin-bottom: 4px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 999px;
   background: transparent;
   cursor: pointer;
 }
@@ -1010,7 +1011,7 @@ button.bible-catalog-read-book--tap {
 }
 
 .bc-home-summary-toggle[aria-pressed="true"] {
-  background: rgb(var(--ab-c-umber-500-rgb) / 0.1);
+  background: transparent;
 }
 
 .bible-catalog-read-outline--home-columns {

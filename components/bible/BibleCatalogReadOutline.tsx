@@ -441,8 +441,8 @@ export function BibleCatalogReadOutline({
           >
             <ShellMaterialCommunityIcon
               name="notes"
-              size={22}
-              color={summaryToggleOn ? "var(--bc-read-book)" : "var(--bc-read-faint)"}
+              size={16}
+              color={summaryToggleOn ? "rgb(var(--ab-c-umber-500-rgb) / 0.75)" : "rgb(var(--ab-c-umber-500-rgb) / 0.4)"}
             />
           </button>
           <div className="bc-home-testament-header-side bible-catalog-read-testament--new">

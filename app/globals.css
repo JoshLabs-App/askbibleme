@@ -291,6 +291,24 @@ html.dark .home-bottom-nav--docked {
   border-top-color: var(--ab-read-control-border);
 }
 
+.home-bottom-nav--read-fade {
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--read-parchment-bg-canvas, var(--ab-bg)) 92%, transparent) 38%,
+    var(--read-parchment-bg-canvas, var(--ab-bg)) 100%
+  );
+}
+
+html.dark .home-bottom-nav--read-fade {
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--ab-c-ink-900) 92%, transparent) 38%,
+    var(--ab-c-ink-900) 100%
+  );
+}
+
 .read-scripture-dock__track {
   background-color: color-mix(in srgb, var(--ab-ink-secondary) 22%, transparent);
 }

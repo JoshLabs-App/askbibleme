@@ -4,7 +4,7 @@ export const MUSIC_HOME_ALBUM_SWATCH: Record<string, string> = {
   安静: "#10C0DF",
   下午茶: "#f0ddca",
   专注: "#7f97be",
-  睡眠: "#0a1736",
+  睡眠: "#c8dcff",
 };
 
 export type MusicHomeAlbumIcon = "calm" | "coffee" | "work" | "sleep" | "album";

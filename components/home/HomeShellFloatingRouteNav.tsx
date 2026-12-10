@@ -564,6 +564,7 @@ export function HomeShellFloatingRouteNav({ placement, shellRoot = "" }: Props) 
       ? [
           "home-bottom-nav pointer-events-none fixed inset-x-0 bottom-0 z-30 flex flex-col items-center justify-end gap-1.5 px-4 pb-[max(0.5rem,var(--askbible-safe-bottom,0px),env(safe-area-inset-bottom,0px))] pt-0",
           hideBottomBarForWideChapter ? "home-bottom-nav--wide-reader" : "",
+          showFullScriptureDock && readChapterRoute !== null ? "home-bottom-nav--read-fade" : "",
         ]
           .filter(Boolean)
           .join(" ")

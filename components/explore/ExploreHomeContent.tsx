@@ -139,9 +139,7 @@ export function ExploreHomeContent({ exploreModulesBundle, featuredByLocale }: P
 
       {/* 账户与设置放在探索页最上面（JOSHUA 2026-12-10「设置里面内容放出来在这个页」「这部分应该放最上面」）；与原头像弹层同一个组件 */}
       <section className="explore-settings mx-auto mb-6 w-full max-w-[460px] px-0">
-        <div className="explore-settings__card">
-          <ShellUserSheetContent onClose={() => {}} part="top" />
-        </div>
+        <ShellUserSheetContent onClose={() => {}} part="top" />
       </section>
 
       <ExploreReadingHabitStats />

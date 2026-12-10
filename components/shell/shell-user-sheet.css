@@ -337,3 +337,98 @@
   font-size: 13px;
   font-weight: 600;
 }
+
+/* 探索页页顶极简设置（part="top"，JOSHUA 2026-12-10「上部，设置极简」）：
+   一行账户（无卡片）+ 一行三个浅底小胶囊（字号点按轮换 · 译本 · 语言） */
+.shell-user-sheet__mini {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.shell-user-sheet__mini-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.shell-user-sheet__mini-account[aria-disabled="true"] {
+  cursor: default;
+}
+
+.shell-user-sheet__mini-avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgb(var(--ab-c-umber-500-rgb) / 0.12);
+  color: var(--ab-c-umber-500);
+}
+
+.shell-user-sheet__mini-avatar svg {
+  width: 18px;
+  height: 18px;
+}
+
+.shell-user-sheet__mini-text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.shell-user-sheet__mini-text b {
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ab-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell-user-sheet__mini-text span {
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--ab-ink-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell-user-sheet__mini-chevron {
+  flex: none;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ab-ink-muted);
+}
+
+.shell-user-sheet__mini-pills {
+  display: flex;
+  gap: 8px;
+}
+
+.shell-user-sheet__mini-pill {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(var(--ab-c-umber-500-rgb) / 0.07);
+  color: var(--ab-c-umber-500);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}

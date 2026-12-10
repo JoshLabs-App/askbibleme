@@ -406,6 +406,47 @@ export function ShellUserSheetContent({
     extra: tx("特大", "Extra"),
   };
 
+  // 探索页页顶极简版（JOSHUA 2026-12-10「上部，设置极简」）：一行账户 + 一行三个浅色小胶囊
+  if (part === "top") {
+    const nextSize = TEXT_SIZES[(TEXT_SIZES.indexOf(size) + 1) % TEXT_SIZES.length]!;
+    return (
+      <div className="shell-user-sheet__mini">
+        <button
+          type="button"
+          className="shell-user-sheet__mini-account"
+          onClick={user ? undefined : signIn}
+          disabled={!bootstrapped}
+          aria-disabled={user ? true : undefined}
+        >
+          <span className="shell-user-sheet__mini-avatar">
+            <ShellUserAvatarGlyph />
+          </span>
+          <span className="shell-user-sheet__mini-text">
+            <b>{user ? (user.name !== user.email ? user.name : user.email) : t("auth.drawerLogin")}</b>
+            <span>{user ? user.email : tx("同步收藏、笔记与读经进度", "Sync favorites, notes and reading progress")}</span>
+          </span>
+          {!user ? <span className="shell-user-sheet__mini-chevron" aria-hidden>›</span> : null}
+        </button>
+        <div className="shell-user-sheet__mini-pills">
+          <button
+            type="button"
+            className="shell-user-sheet__mini-pill"
+            onClick={() => setSize(nextSize)}
+            aria-label={tx("全局字号", "App text size")}
+          >
+            {tx("字号", "Text")} · {sizeLabels[size]}
+          </button>
+          <button type="button" className="shell-user-sheet__mini-pill" onClick={() => go(readTranslationsHref())}>
+            {versionLabel}
+          </button>
+          <button type="button" className="shell-user-sheet__mini-pill" onClick={() => setView("language")}>
+            {getLocalePickerLabel(locale)}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="shell-user-sheet__body">
       {showTop ? (
@@ -461,6 +502,11 @@ export function ShellUserSheetContent({
         </div>
       )}
 
+      </>
+      ) : null}
+
+      {showBottom ? (
+      <>
       {bootstrapped && user ? (
         <div className="shell-user-sheet__list">
           <ShellNavDrawerReadingSyncSection />
@@ -527,11 +573,6 @@ export function ShellUserSheetContent({
         </div>
       ) : null}
 
-      </>
-      ) : null}
-
-      {showBottom ? (
-      <>
       {part === "bottom" ? (
         <div className="shell-user-sheet__tiles">
           {feedbackTile}

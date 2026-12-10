@@ -1,48 +1,6 @@
 /* 用户菜单底部弹卡（D-291，O-55 方案 B，components/shell/ShellUserSheetContent.tsx）
    只用语义令牌，浅深色自动跟随。 */
 
-.shell-user-avatar-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  cursor: pointer;
-}
-
-.shell-user-avatar-btn > * {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  background: var(--ab-logo-gold);
-  color: var(--ab-surface);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ab-logo-gold) 30%, transparent);
-}
-
-/* 大标题行里：与两行大标题顶部对齐，略往右收（D-294） */
-.shell-user-avatar-btn--title-row {
-  flex: none;
-  margin: -2px -6px 0 0;
-}
-
-/* 顶部小标题栏里：小一号 */
-.shell-user-avatar-btn--compact > * {
-  width: 30px;
-  height: 30px;
-  box-shadow: none;
-}
-
-.shell-user-avatar-btn > svg {
-  padding: 7px;
-}
-
 .shell-user-avatar-initial {
   font-size: 15px;
   font-weight: 700;

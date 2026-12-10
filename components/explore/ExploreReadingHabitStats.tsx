@@ -10,7 +10,7 @@ import { ExploreRecentChapters } from "@/components/explore/ExploreRecentChapter
  */
 export function ExploreReadingHabitStats() {
   return (
-    <div className="mx-auto w-full max-w-[460px] space-y-6 px-4">
+    <div className="mx-auto w-full max-w-[460px] space-y-6 px-0">
       <AchievementLevelCard />
       <UnifiedNotesSection limit={6} />
       <ExploreRecentChapters />

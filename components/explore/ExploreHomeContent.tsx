@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ShellUserAvatarButton } from "@/components/shell/ShellUserSheetContent";
+import { ShellUserSheetContent } from "@/components/shell/ShellUserSheetContent";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ExploreGreetingNameModal } from "@/components/explore/ExploreGreetingNameModal";
@@ -138,13 +138,11 @@ export function ExploreHomeContent({ exploreModulesBundle, featuredByLocale }: P
             {greetingSubtitle}
           </p>
         </button>
-        {/* 账户与设置：iPhone App Store 式，头像在大标题行右侧，滑走后出现在顶部小标题栏右侧（D-294） */}
-        <ShellUserAvatarButton className="shell-user-avatar-btn--title-row" />
       </div>
 
       <ExploreReadingHabitStats />
 
-      <section className="explore-page-section px-4">
+      <section className="explore-page-section px-0">
         <div
           className={[
             "explore-icon-grid",
@@ -163,9 +161,17 @@ export function ExploreHomeContent({ exploreModulesBundle, featuredByLocale }: P
         </div>
       </section>
 
-      <div className="mx-auto mt-8 w-full max-w-[460px] px-4">
+      <div className="mx-auto mt-8 w-full max-w-[460px] px-0">
         <ExploreSiblingAppsCard />
       </div>
+
+      {/* 设置直接放在探索页（JOSHUA 2026-12-10「设置里面内容放出来在这个页」）；与头像弹层同一个组件 */}
+      <section className="explore-settings mx-auto mt-8 w-full max-w-[460px] px-0">
+        <h2 className="explore-settings__title">{locale === "en" ? "Settings" : "设置"}</h2>
+        <div className="explore-settings__card">
+          <ShellUserSheetContent onClose={() => {}} />
+        </div>
+      </section>
 
       {user ? (
         <ExploreGreetingNameModal

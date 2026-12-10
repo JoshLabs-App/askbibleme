@@ -567,3 +567,27 @@
 .dark .prayer-on-parchment .explore-prose-page .explore-prose-ref {
   color: color-mix(in srgb, var(--ab-c-cream-100) 58%, transparent);
 }
+
+/* 探索页内嵌设置（JOSHUA 2026-12-10）：标题同「摘录与印记」，卡片同今日同行（白底细边圆角 16） */
+.prayer-on-parchment .explore-settings__title {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ab-c-bark-800);
+}
+
+html.dark .prayer-on-parchment .explore-settings__title {
+  color: var(--ab-c-cream-100);
+}
+
+.prayer-on-parchment .explore-settings__card {
+  border: 1px solid var(--ab-c-tan-200);
+  border-radius: 16px;
+  background: rgb(var(--ab-c-paper-50-rgb) / 0.85);
+  padding: 12px;
+}
+
+html.dark .prayer-on-parchment .explore-settings__card {
+  border-color: var(--ab-c-bark-700);
+  background: rgb(var(--ab-c-bark-800-rgb) / 0.85);
+}

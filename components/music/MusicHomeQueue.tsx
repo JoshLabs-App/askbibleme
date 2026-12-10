@@ -184,7 +184,6 @@ export function MusicHomeQueue({ tracks, activeIdx, albumKey, onSelect }: Props)
 
   return (
     <div className="music-home-queue-wrap">
-      <div className="music-home-queue-focus-band" aria-hidden />
       <div ref={scrollRef} className="music-home-queue" onScroll={onScroll}>
         {displayTracks.map((tr, displayIdx) => {
           const idx = loopEnabled ? displayIdx % tracks.length : displayIdx;

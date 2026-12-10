@@ -68,14 +68,14 @@ export function NatureHomeAlbumStrip({ goldenVersePlaying, goldenVersePreparing,
         onContextMenu={e => { e.preventDefault(); cancel(); held.current = true; setOpen(true); }}
         onKeyDown={e => { if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); setOpen(true); } }}
         onClick={() => { if (held.current) { held.current = false; return; } if (playing) playback.pausePlayback(); else startHomeAlbumPlaybackWeb(playback, selected, {duckForVerse:goldenVersePlaying}); if (goldenVersePlaying) onResumeVerseTransport?.(); }}>
-        <span className={["nature-home-control-orb", playing ? "nature-home-control-orb--active" : ""].filter(Boolean).join(" ")}>
-          <MusicAlbumGlyph album={selected} size={24} active={playing} preferMusicNoteForCalm color="currentColor" />
+        <span className={["nature-home-control-glyph", playing ? "nature-home-control-glyph--active" : ""].filter(Boolean).join(" ")}>
+          <MusicAlbumGlyph album={selected} size={28} active={playing} preferMusicNoteForCalm color="currentColor" />
         </span>
         <span className="nature-home-control-label">{text("音乐", "Music")}</span>
       </button>
       <button type="button" className="nature-home-album-strip__btn" aria-label={text("朗读", "Read aloud")} aria-pressed={goldenVersePlaying} onClick={onToggleGoldenVerse}>
-        <span className={["nature-home-control-orb", goldenVersePlaying ? "nature-home-control-orb--active" : ""].filter(Boolean).join(" ")}>
-          {goldenVersePreparing ? <span className="nature-home-verse-spinner" /> : <IconSpeakerWave active={goldenVersePlaying} className="h-6 w-6" />}
+        <span className={["nature-home-control-glyph", goldenVersePlaying ? "nature-home-control-glyph--active" : ""].filter(Boolean).join(" ")}>
+          {goldenVersePreparing ? <span className="nature-home-verse-spinner" /> : <IconSpeakerWave active={goldenVersePlaying} className="h-7 w-7" />}
         </span>
         <span className="nature-home-control-label">{text("朗读", "Read aloud")}</span>
       </button>
@@ -95,12 +95,12 @@ export function NatureHomeAlbumStrip({ goldenVersePlaying, goldenVersePreparing,
           const next = nextId ? queue.find((track) => track.id === nextId) : queue[0];
           if (next?.src) playback.setPlaybackSrc(next.src, { autoPlay: playing });
         }}>
-        <IconSkipNext className="h-[15px] w-[15px]" />
+        <IconSkipNext className="h-[17px] w-[17px]" />
         <span>{text("下一首", "Next track")}</span>
       </button>
       <span className="nature-home-quick-bar__sep" aria-hidden />
       <Link href="/music" className="nature-home-quick-bar__item">
-        <IconMusicList className="h-[15px] w-[15px]" />
+        <IconMusicList className="h-[17px] w-[17px]" />
         <span>{text("选音乐", "Choose music")}</span>
       </Link>
     </div>

@@ -11,9 +11,6 @@ const FOLLOW_WHITE_COFFEE_BEAN_INDICES = [1, 2, 3] as const;
 const COFFEE_CUP_ICON_SIZE = 88;
 const COFFEE_ORBIT_VISIBLE_PADDING = 4;
 const COFFEE_ORBIT_MIN_RADIUS = 34;
-const FOCUS_ORB_CENTER_Y_RATIO = 0.382;
-const BREATH_RING_WRAP_HEIGHT = 190;
-const BREATH_RING_WRAP_MARGIN_BOTTOM = 6;
 const FISH_BASE_W = 40;
 const FISH_BASE_H = 14;
 
@@ -28,15 +25,34 @@ function coffeePseudoRandom01(seed: number): number {
   return x - Math.floor(x);
 }
 
-function musicVisualCenterY(
-  containerHeight: number,
-  centered: boolean,
+function computeCoffeeOrbitRadii(
+  width: number,
+  height: number,
   viewportHeight: number,
   viewportTop: number,
-): number {
-  if (centered) return containerHeight / 2;
-  const focusCenterYOnScreen = viewportHeight * FOCUS_ORB_CENTER_Y_RATIO;
-  return focusCenterYOnScreen - viewportTop;
+): CoffeeOrbitRadii {
+  const cx = width * 0.5;
+  const cy = height * 0.5;
+  const cyOnScreen = viewportTop + cy;
+  const maxVisibleOrbitRadius = Math.max(
+    COFFEE_ORBIT_MIN_RADIUS + 16,
+    Math.min(
+      cx - COFFEE_ORBIT_VISIBLE_PADDING,
+      width - cx - COFFEE_ORBIT_VISIBLE_PADDING,
+      cyOnScreen - COFFEE_ORBIT_VISIBLE_PADDING,
+      viewportHeight - cyOnScreen - COFFEE_ORBIT_VISIBLE_PADDING,
+    ),
+  );
+  const cupOuterRadius = COFFEE_CUP_ICON_SIZE * 0.56;
+  const centerKeepOutRadius = cupOuterRadius + 32;
+  const desiredOrbitInnerRadius = centerKeepOutRadius + 8;
+  const desiredOrbitOuterRadius = desiredOrbitInnerRadius + 880;
+  const inner = Math.max(
+    COFFEE_ORBIT_MIN_RADIUS,
+    Math.min(desiredOrbitInnerRadius, maxVisibleOrbitRadius - 12),
+  );
+  const outer = Math.max(inner + 12, Math.min(desiredOrbitOuterRadius, maxVisibleOrbitRadius));
+  return { inner, outer };
 }
 
 function cubicInOut(t: number): number {
@@ -74,37 +90,6 @@ type CoffeeOrbitRadii = {
   inner: number;
   outer: number;
 };
-
-function computeCoffeeOrbitRadii(
-  width: number,
-  height: number,
-  viewportHeight: number,
-  viewportTop: number,
-  centered: boolean,
-): CoffeeOrbitRadii {
-  const cx = width * 0.5;
-  const cy = musicVisualCenterY(height, centered, viewportHeight, viewportTop);
-  const cyOnScreen = viewportTop + cy;
-  const maxVisibleOrbitRadius = Math.max(
-    COFFEE_ORBIT_MIN_RADIUS + 16,
-    Math.min(
-      cx - COFFEE_ORBIT_VISIBLE_PADDING,
-      width - cx - COFFEE_ORBIT_VISIBLE_PADDING,
-      cyOnScreen - COFFEE_ORBIT_VISIBLE_PADDING,
-      viewportHeight - cyOnScreen - COFFEE_ORBIT_VISIBLE_PADDING,
-    ),
-  );
-  const cupOuterRadius = COFFEE_CUP_ICON_SIZE * 0.56;
-  const centerKeepOutRadius = cupOuterRadius + 32;
-  const desiredOrbitInnerRadius = centerKeepOutRadius + 8;
-  const desiredOrbitOuterRadius = desiredOrbitInnerRadius + 880;
-  const inner = Math.max(
-    COFFEE_ORBIT_MIN_RADIUS,
-    Math.min(desiredOrbitInnerRadius, maxVisibleOrbitRadius - 12),
-  );
-  const outer = Math.max(inner + 12, Math.min(desiredOrbitOuterRadius, maxVisibleOrbitRadius));
-  return { inner, outer };
-}
 
 type CoffeeBeanLayout = {
   i: number;
@@ -236,7 +221,6 @@ function coffeeBeanTransform(
 function CalmVisual({ centered = false }: { centered?: boolean }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
-  const [viewport, setViewport] = useState({ height: 0, top: 0 });
   const [motionMs, setMotionMs] = useState(0);
 
   useEffect(() => {
@@ -245,7 +229,6 @@ function CalmVisual({ centered = false }: { centered?: boolean }) {
       if (!el) return;
       const rect = el.getBoundingClientRect();
       setSize({ width: rect.width, height: rect.height });
-      setViewport({ height: window.innerHeight, top: rect.top });
     };
     sync();
     const ro = new ResizeObserver(sync);
@@ -265,16 +248,6 @@ function CalmVisual({ centered = false }: { centered?: boolean }) {
     return () => window.clearInterval(timer);
   }, []);
 
-  const cx = size.width * 0.5;
-  // 宽屏时呼吸圆由底部对齐的 ring-wrap 决定位置；鱼群必须使用同一个圆心，
-  // 不能使用舞台自身的几何中心，否则舞台高度变化时鱼群会向上偏移。
-  const cy = centered
-    ? size.height - BREATH_RING_WRAP_HEIGHT / 2
-    : musicVisualCenterY(size.height, centered, viewport.height, viewport.top);
-  const baseY = size.height - (BREATH_RING_WRAP_MARGIN_BOTTOM + BREATH_RING_WRAP_HEIGHT / 2);
-  const targetY = musicVisualCenterY(size.height, centered, viewport.height, viewport.top);
-  const ringTranslateY = centered ? 0 : targetY - baseY;
-
   const orbitTurns = motionMs / 42000;
   const shimmerPhase = (motionMs % 8200) / 8200;
 
@@ -282,7 +255,7 @@ function CalmVisual({ centered = false }: { centered?: boolean }) {
     <div ref={stageRef} className="music-home-calm-stage" aria-hidden>
       {size.width > 0 ? (
         <div className="music-home-fish-layer">
-          <div className="music-home-fish-orbit-group" style={{ left: cx, top: cy }}>
+          <div className="music-home-fish-orbit-group">
             {Array.from({ length: FISH_COUNT }, (_, i) => {
               const ring = Math.floor(i / 12);
               const slot = i % 12;
@@ -344,7 +317,6 @@ function CalmVisual({ centered = false }: { centered?: boolean }) {
         ]
           .filter(Boolean)
           .join(" ")}
-        style={ringTranslateY !== 0 ? { transform: `translateY(${ringTranslateY}px)` } : undefined}
       >
         <span className="music-home-breath-glow" />
         <span className="music-home-breath-circle" />
@@ -408,18 +380,12 @@ function CoffeeVisual({
   const orbitRadii = useMemo(
     () =>
       size.width > 0
-        ? computeCoffeeOrbitRadii(size.width, size.height, viewport.height, viewport.top, centered)
+        ? computeCoffeeOrbitRadii(size.width, size.height, viewport.height, viewport.top)
         : { inner: COFFEE_ORBIT_MIN_RADIUS, outer: COFFEE_ORBIT_MIN_RADIUS + 12 },
-    [centered, size.height, size.width, viewport.height, viewport.top],
+    [size.height, size.width, viewport.height, viewport.top],
   );
 
   const beanLayouts = useMemo(() => buildCoffeeBeanLayouts(orbitRadii), [orbitRadii]);
-
-  const cx = size.width * 0.5;
-  const cy = musicVisualCenterY(size.height, centered, viewport.height, viewport.top);
-  const baseY = size.height - (BREATH_RING_WRAP_MARGIN_BOTTOM + BREATH_RING_WRAP_HEIGHT / 2);
-  const targetY = musicVisualCenterY(size.height, centered, viewport.height, viewport.top);
-  const coffeeTranslateY = centered ? 0 : targetY - baseY;
 
   const leaderLayout = beanLayouts[WHITE_COFFEE_BEAN_INDEX];
   const leaderOrbitV = leaderLayout ? orbitPhase01(animMs, leaderLayout.orbitDurationMs) : 0;
@@ -433,7 +399,7 @@ function CoffeeVisual({
     <div ref={stageRef} className="music-home-coffee-stage" aria-hidden>
       {size.width > 0 ? (
         <div className="music-home-coffee-bean-layer">
-          <div className="music-home-coffee-orbit-group" style={{ left: cx, top: cy }}>
+          <div className="music-home-coffee-orbit-group">
             {beanLayouts.map((bean) => (
               <div
                 key={`coffee-bean-${bean.i}`}
@@ -472,7 +438,6 @@ function CoffeeVisual({
         ]
           .filter(Boolean)
           .join(" ")}
-        style={coffeeTranslateY !== 0 ? { transform: `translateY(${coffeeTranslateY}px)` } : undefined}
       >
         <span className="music-home-coffee-glow" style={{ opacity: active ? cupGlowOpacity : 0.16 }} />
         <MusicHomeAlbumIconGlyph

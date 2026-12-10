@@ -677,15 +677,6 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
             .join(" ")}
           onPointerDown={landscapeNarrow ? undefined : resetUiAutoHide}
         >
-          <div
-            className={[
-              "music-home-bottom-scrim",
-              !chromeVisible ? "music-home-bottom-scrim--hidden" : "",
-            ]
-              .filter(Boolean)
-              .join(" ")}
-            aria-hidden
-          />
           <div className="music-home-upper">
             <MusicHomeVisuals
               album={album}
@@ -708,13 +699,6 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
             onPointerDown={landscapeNarrow ? resetUiAutoHide : undefined}
           >
             <div className={!chromeVisible ? "music-home-chrome-hidden" : undefined}>
-              <MusicHomeAlbumRow
-                albumNames={albumNames}
-                album={album}
-                albumCounts={albumCounts}
-                selectAlbum={selectAlbum}
-              />
-
               {tracksWithSrc.length > 0 ? (
                 <MusicHomeQueue
                   tracks={queueRows}
@@ -725,6 +709,13 @@ export function MusicHomeClient({ initialStore, layout = "standalone" }: Props) 
               ) : (
                 <p className="music-home-empty">该专辑暂无曲目</p>
               )}
+
+              <MusicHomeAlbumRow
+                albumNames={albumNames}
+                album={album}
+                albumCounts={albumCounts}
+                selectAlbum={selectAlbum}
+              />
 
               {selectedTrackTitle ? (
                 <p className="sr-only" aria-live="polite">

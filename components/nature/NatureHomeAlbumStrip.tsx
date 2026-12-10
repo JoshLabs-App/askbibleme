@@ -71,7 +71,7 @@ export function NatureHomeAlbumStrip({ goldenVersePlaying, goldenVersePreparing,
           onKeyDown={e => { if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); setOpen(true); } }}
           onClick={() => { if (held.current) { held.current = false; return; } if (playing) playback.pausePlayback(); else startHomeAlbumPlaybackWeb(playback, selected, {duckForVerse:goldenVersePlaying}); if (goldenVersePlaying) onResumeVerseTransport?.(); }}>
           <span className={["nature-home-control-glyph", playing ? "nature-home-control-glyph--active" : ""].filter(Boolean).join(" ")}>
-            <MusicAlbumGlyph album={selected} size={22} active={playing} color="currentColor" />
+            <MusicAlbumGlyph album={selected} size={22} active={playing} preferMusicNoteForCalm color="currentColor" />
           </span>
         </button>
         <button type="button" className="nature-home-control-label nature-home-control-label--picker" aria-haspopup="true" aria-expanded={open}

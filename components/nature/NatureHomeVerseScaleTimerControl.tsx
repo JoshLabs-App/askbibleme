@@ -13,7 +13,6 @@ import { cycleShellSleepTimerMinutes } from "@/lib/music/shell-sleep-timer";
 
 const IDLE = "currentColor";
 const LOGO_COLOR = "var(--brand-logo-background)";
-const ICON_SIZE = 26;
 
 type Props = {
   prefsVersion: number;
@@ -22,7 +21,8 @@ type Props = {
 
 /** 首页底栏展开时：字号 −/+ 与睡眠定时（对齐 App `HomeVerseScaleTimerControl`） */
 export function NatureHomeVerseScaleTimerControl({ prefsVersion, onPrefsChanged }: Props) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const text = (zh: string, en: string) => (locale === "en" ? en : locale === "zh-TW" ? zh.replace("经文字号", "經文字號").replace("定时停止", "定時停止").replace("分钟", "分鐘").replace("关闭", "關閉") : zh);
   const { sleepTimerMinutes, setSleepTimerMinutes } = useMusicShellPlayback();
   const [scaleIndex, setScaleIndex] = useState(readNatureHomeTextScaleStepIndex());
   const atMin = scaleIndex <= 0;
@@ -41,48 +41,46 @@ export function NatureHomeVerseScaleTimerControl({ prefsVersion, onPrefsChanged 
     onPrefsChanged();
   };
 
+  const pct = Math.round((NATURE_HOME_TEXT_SCALE_STEPS[scaleIndex] ?? 1) * 100);
   return (
-    <div className="nature-home-scale-timer-row" data-shell-swipe-nav-exclude>
-      <button
-        type="button"
-        disabled={atMin}
-        aria-label={t("nature.textScaleSmallerAria")}
-        className={["nature-home-scale-timer-btn", atMin ? "nature-home-scale-timer-btn--disabled" : ""]
-          .filter(Boolean)
-          .join(" ")}
-        onClick={() => bumpScale(-1)}
-      >
-        <ShellMaterialIcon name="remove" size={ICON_SIZE} color={IDLE} />
-      </button>
-      <button
-        type="button"
-        disabled={atMax}
-        aria-label={t("nature.textScaleLargerAria")}
-        className={["nature-home-scale-timer-btn", atMax ? "nature-home-scale-timer-btn--disabled" : ""]
-          .filter(Boolean)
-          .join(" ")}
-        onClick={() => bumpScale(1)}
-      >
-        <ShellMaterialIcon name="add" size={ICON_SIZE} color={IDLE} />
-      </button>
-      <button
-        type="button"
-        aria-pressed={timerOn}
-        aria-label={
-          timerOn
-            ? t("music.sleepTimer.watchAria") + ` ${sleepTimerMinutes}`
-            : t("nature.homeSettings.sleepSection")
-        }
-        className="nature-home-scale-timer-btn nature-home-scale-timer-btn--timer"
-        onClick={() => setSleepTimerMinutes(cycleShellSleepTimerMinutes(sleepTimerMinutes))}
-      >
-        <ShellMaterialIcon name="timer" size={ICON_SIZE} color={timerOn ? LOGO_COLOR : IDLE} />
-        {timerOn ? (
-          <span className="nature-home-scale-timer-badge" aria-hidden>
-            {String(sleepTimerMinutes)}
-          </span>
-        ) : null}
-      </button>
+    <div className="nature-home-scale-timer-rows" data-shell-swipe-nav-exclude>
+      <div className="nature-home-adjustment-row">
+        <span>{text("经文字号", "Verse size")}</span>
+        <span className="nature-home-stepper">
+          <button
+            type="button"
+            disabled={atMin}
+            aria-label={t("nature.textScaleSmallerAria")}
+            className={["nature-home-scale-timer-btn", atMin ? "nature-home-scale-timer-btn--disabled" : ""].filter(Boolean).join(" ")}
+            onClick={() => bumpScale(-1)}
+          >
+            <ShellMaterialIcon name="remove" size={22} color={IDLE} />
+          </button>
+          <span className="nature-home-stepper__value">{pct}%</span>
+          <button
+            type="button"
+            disabled={atMax}
+            aria-label={t("nature.textScaleLargerAria")}
+            className={["nature-home-scale-timer-btn", atMax ? "nature-home-scale-timer-btn--disabled" : ""].filter(Boolean).join(" ")}
+            onClick={() => bumpScale(1)}
+          >
+            <ShellMaterialIcon name="add" size={22} color={IDLE} />
+          </button>
+        </span>
+      </div>
+      <div className="nature-home-adjustment-row">
+        <span>{text("定时停止", "Sleep timer")}</span>
+        <button
+          type="button"
+          aria-pressed={timerOn}
+          aria-label={timerOn ? t("music.sleepTimer.watchAria") + ` ${sleepTimerMinutes}` : t("nature.homeSettings.sleepSection")}
+          className={["nature-home-timer-pill", timerOn ? "nature-home-timer-pill--on" : ""].filter(Boolean).join(" ")}
+          onClick={() => setSleepTimerMinutes(cycleShellSleepTimerMinutes(sleepTimerMinutes))}
+        >
+          <ShellMaterialIcon name="timer" size={18} color={timerOn ? LOGO_COLOR : IDLE} />
+          <span>{timerOn ? text(`${sleepTimerMinutes} 分钟`, `${sleepTimerMinutes} min`) : text("关闭", "Off")}</span>
+        </button>
+      </div>
     </div>
   );
 }

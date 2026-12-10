@@ -32,8 +32,8 @@ export function NatureHomeAmbientIconStrip({ settings, activeSlotId, onToggleSlo
   return (
     <div className="nature-home-ambient-scroll-wrap" data-shell-swipe-nav-exclude>
       <div
-        className="nature-home-ambient-row"
-        style={{ minWidth: `max(${rowMinWidth}px, 100%)` }}
+        className={tone === "sheet" ? "nature-home-ambient-row nature-home-ambient-row--grid" : "nature-home-ambient-row"}
+        style={tone === "sheet" ? undefined : { minWidth: `max(${rowMinWidth}px, 100%)` }}
       >
         {NATURE_AMBIENT_SCENE_SLOTS.map((slot) => {
           const enabled = enabledIds.has(slot.id);
@@ -69,6 +69,7 @@ export function NatureHomeAmbientIconStrip({ settings, activeSlotId, onToggleSlo
                 color={iconColor}
                 className="nature-home-ambient-chip__icon"
               />
+              {tone === "sheet" ? <span className="nature-home-ambient-chip__label">{label}</span> : null}
             </button>
           );
         })}

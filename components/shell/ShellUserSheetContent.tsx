@@ -566,7 +566,12 @@ export function ShellUserSheetContent({
           <span className="shell-user-sheet__version-title">
             {versionMeta.appVersion
               ? `${tx("版本", "Version")} ${versionMeta.appVersion}${versionMeta.versionCode > 0 ? ` (${versionMeta.versionCode})` : ""}${shortPackCode(versionMeta.bundleId) ? ` · ${shortPackCode(versionMeta.bundleId)}` : ""}`
-              : `${tx("网页版", "Web")}${shortPackCode(versionMeta.bundleId) ? ` · ${shortPackCode(versionMeta.bundleId)}` : ""}`}
+              : shortPackCode(versionMeta.bundleId)
+                ? `${tx("网页版", "Web")} · ${shortPackCode(versionMeta.bundleId)}`
+                : // 本机开发服务没有热更清单，明说是开发版，免得以为版本号丢了
+                  typeof window !== "undefined" && /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)
+                  ? tx("网页版 · 本机开发", "Web · local dev")
+                  : tx("网页版", "Web")}
           </span>
           {formatLocalUpdateTime(versionMeta.updatedAt) ? (
             <span className="shell-user-sheet__version-time">

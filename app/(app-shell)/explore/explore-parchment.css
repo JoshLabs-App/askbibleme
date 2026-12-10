@@ -568,18 +568,52 @@
   color: color-mix(in srgb, var(--ab-c-cream-100) 58%, transparent);
 }
 
-/* 页底：反馈 / 安装 / 检查更新 / 回主页，无底色（JOSHUA 2026-12-10「这部分放最下面，不需要底色」） */
-.explore-settings-foot .shell-user-sheet__body { gap: 0.25rem; }
-.explore-settings-foot .shell-user-sheet__tile,
-.explore-settings-foot .shell-user-sheet__version-card {
-  background: transparent;
-  padding-inline: 0.25rem;
+/* 页底：反馈 / 安装 / 检查更新 / 回主页——居中一列、无底色、小字对齐（JOSHUA 2026-12-10「这样很乱，排版应该收中间一点，也对齐」） */
+.explore-settings-foot .shell-user-sheet__body {
+  align-items: center;
+  gap: 10px;
+  text-align: center;
 }
-.explore-settings-foot .shell-user-sheet__tile b { font-size: 13.5px; font-weight: 500; }
-.explore-settings-foot .shell-user-sheet__version-title { font-weight: 500; }
+.explore-settings-foot .shell-user-sheet__tiles {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+}
+.explore-settings-foot .shell-user-sheet__tile {
+  flex-direction: row;
+  align-items: center;
+  padding: 4px 12px;
+  background: transparent;
+  border-radius: 999px;
+}
+.explore-settings-foot .shell-user-sheet__tile + .shell-user-sheet__tile {
+  border-left: 1px solid rgb(var(--ab-c-umber-500-rgb) / 0.25);
+  border-radius: 0;
+}
+.explore-settings-foot .shell-user-sheet__tile small { display: none; }
+.explore-settings-foot .shell-user-sheet__tile b {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ab-c-umber-500);
+}
+.explore-settings-foot .shell-user-sheet__version-card {
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  background: transparent;
+}
+.explore-settings-foot .shell-user-sheet__version-meta { align-items: center; }
+.explore-settings-foot .shell-user-sheet__version-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ab-ink-muted);
+}
 .explore-settings-foot .shell-user-sheet__update-btn {
   border: 0;
   background: rgb(var(--ab-c-umber-500-rgb) / 0.07);
   color: var(--ab-c-umber-500);
   font-weight: 500;
 }
+.explore-settings-foot .shell-user-sheet__link { font-size: 12px; }
+.explore-settings-foot .shell-user-sheet__list { width: 100%; }

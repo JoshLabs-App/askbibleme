@@ -1,0 +1,47 @@
+[
+  {
+    "verse": 1,
+    "start": 0.3,
+    "end": 0.6
+  },
+  {
+    "verse": 2,
+    "start": 0.6,
+    "end": 0.9
+  },
+  {
+    "verse": 3,
+    "start": 0.9,
+    "end": 1.2
+  },
+  {
+    "verse": 4,
+    "start": 1.2,
+    "end": 1.48
+  },
+  {
+    "verse": 5,
+    "start": 1.48,
+    "end": 1.8
+  },
+  {
+    "verse": 6,
+    "start": 1.8,
+    "end": 2.1
+  },
+  {
+    "verse": 7,
+    "start": 2.1,
+    "end": 2.4
+  },
+  {
+    "verse": 8,
+    "start": 2.4,
+    "end": 2.7
+  },
+  {
+    "verse": 9,
+    "start": 2.7,
+    "end": 6.41
+  }
+]

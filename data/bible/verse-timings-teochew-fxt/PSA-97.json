@@ -1,0 +1,62 @@
+[
+  {
+    "verse": 1,
+    "start": 0.44,
+    "end": 0.67
+  },
+  {
+    "verse": 2,
+    "start": 0.67,
+    "end": 0.97
+  },
+  {
+    "verse": 3,
+    "start": 0.97,
+    "end": 1.27
+  },
+  {
+    "verse": 4,
+    "start": 1.27,
+    "end": 1.57
+  },
+  {
+    "verse": 5,
+    "start": 1.57,
+    "end": 1.87
+  },
+  {
+    "verse": 6,
+    "start": 1.87,
+    "end": 2.17
+  },
+  {
+    "verse": 7,
+    "start": 2.17,
+    "end": 2.47
+  },
+  {
+    "verse": 8,
+    "start": 2.47,
+    "end": 2.77
+  },
+  {
+    "verse": 9,
+    "start": 2.77,
+    "end": 3.07
+  },
+  {
+    "verse": 10,
+    "start": 3.07,
+    "end": 3.37
+  },
+  {
+    "verse": 11,
+    "start": 3.37,
+    "end": 3.67
+  },
+  {
+    "verse": 12,
+    "start": 3.67,
+    "end": 3.97
+  }
+]

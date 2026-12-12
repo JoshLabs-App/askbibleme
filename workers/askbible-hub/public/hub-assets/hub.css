@@ -249,9 +249,19 @@ a {
 }
 
 .hub-cur-tag {
-  margin: 10px 0 0;
-  font-size: 15px;
+  max-width: 22em;
+  margin: 10px auto 0;
+  font-size: 14.5px;
+  line-height: 1.75;
   color: var(--hub-muted);
+  text-wrap: balance;
+}
+
+@media (min-width: 900px) {
+  .hub-cur-tag {
+    max-width: 15em;
+    margin-right: 0;
+  }
 }
 
 .hub-cur-intro {

@@ -25,16 +25,6 @@
 - **老用户**：账号按邮箱匹配（`users.email` 唯一，发码时统一转小写；线上 29 个账号无大写、无重复），用同一邮箱登录仍是原账号。只用过 Apple 匿名中转邮箱的 3 人见 O-38。
 - **日期**：2026-12-01
 
-### D-52 askbible-sync 承接查到账号层：独立同步表 + Apple audience（2026-12-01）
-- **决定**：查到（JOSHUA 选方案 A，查到 D-46）不再直连 Supabase，登录 / 资料 / 注销走 askbible-sync；新增 `GET|PUT /v1/sync/chadao`（表 `chadao_sync_docs`，客户端合并后整份写回、最后写入为准，2MB 上限），账号注销同批删除；`APPLE_AUDIENCES` 加 `app.joshlabs.chadao`。
-- **为什么**：查到没有自有后台，复用 askbible-sync 才能用上邮件确认登录 + 三选一配对；同步数据结构与 AskBible 读经文档不同，独立表不混用、不走 `mergeSyncBlobs`。
-- **验证**：`lib/member-reading-sync/email-link-login.test.ts` 新增 2 例；Worker 版本 c1bafb07。
-
-## D-269 图标恢复原版造型；章末两卡去插画（2026-12-01）
-- **决定了什么**：① 全站图标换回 1.0.68 之前的原版造型——`ShellMaterialIcon` 用 Google Material Icons 实心版、`ShellMaterialCommunityIcon` 用 MDI，路径从两套字体导出到 `components/shell/original-icon-glyphs.ts`（单色内联 SVG，不加载字体；未收录的名字才回落 `sf-vector-glyphs`；导出脚本 `tools/export-original-icon-glyphs.py`）。取代 D-50 第 3 条里「统一手画 SF 图标」的部分。② 章末「继续阅读与思考」两卡去掉插画，只留图标（指南针 / 书架）+ 标题 + 简介，与原生 App 旧版主题图标卡一致；D-49 的两卡结构不变。
-- **为什么**：JOSHUA「这几个图标不好看，原来的图标还好看」「其他页面的图标也换回原来的」「这2个图我们APP已经没有用了，现在保持多端都是对齐的」。原生壳已统一加载同一份 app-pack，改网页即五端对齐。
-- **日期**：2026-12-01
-
 ## D-270 设置只留一处、页面标题统一令牌、原生壳外链交给系统（2026-12-01）
 - **决定了什么**：① 去掉 `ScriptureChrome` 右上齿轮（删 `hideTypographyControl`），探索 / 目录 / 搜索 / 收藏 / 计划 / 隐私等页的设置只留左上抽屉一处（抽屉已有字号、圣经版本、语言、金句停顿）；章节页 `Aa` 胶囊与读经首页译本胶囊保留，它们是阅读现场的专用设置。② 页面标题只准用两档：`.ab-page-title`（主 Tab / 栏目页，26px/700 衬线）与 `.ab-doc-title`（关于 / 反馈 / 隐私 / 信经等说明页），规格只在 `kernel/src/tokens/tokens.css` 的 `--ab-title-*`，类在 `kernel/src/tokens/page-titles.css`；13 个页面 h1 已改挂类名。③ iOS `AppPackWebView` 补 `decidePolicyFor` + `createWebViewWith`，Android `WebViewClient` 补 `shouldOverrideUrlLoading`：主框架导航只要不是自身容器（iOS `askbible-pack://`、Android `pack.askbible.local`）或 about/blob/data，一律交给系统打开（含 JS 赋值 `location.href`、`_blank`、`intent://`、`tingdao:`/`chadao:`）；子框架（视频嵌入）照常。④ 原生 `/local-db/xrefs`、`/local-db/info-edition` 网页端参数改为 `b/c`（与 `/local-db/chapter` 一致），xrefs 兼容原生返回的数组格式；回归测试 `lib/read/local-db-params.native.test.ts`。⑤ 听到安卓下载死链 `my-class-media.joshlabs.app` 换 `td-media.askbible.me`（代码、原生内置 json、R2 `sibling-apps/apps.json` 同步）。
 - **为什么**：JOSHUA「探索里面的设置不应该在左右上角都有」「保持统一的一套 UI，各页面去调用风格与配色」「检查听到、查到、陪你探索能不能打开」。审查实测：原生壳里外链在 iOS 点了没反应、在安卓会把 App 自己的页面换掉；章末「陪你探索」与交叉引用在原生壳一律 400，只能联网兜底，离线为空。
@@ -461,4 +451,10 @@
 - **决定了什么**：① 网页 SW（`kernel/public/sw.js`）对 `/api-static/`、`/data/` 及其他非哈希的 `.json/.webmanifest/.html/.js` 改为网络优先（离线才用缓存）；原来 `/api-static/` 是「先给旧缓存、后台取新」，`/endpoints.json` 等是缓存优先永不更新。② 新增 `npm run check:upgrade`（`scripts/check-sw-upgrade.mjs`，只用 SW 源文件在 Chromium 里模拟老用户：缓存旧版 → 服务器换新版 → 重开第 1 次必须拿到新内容），`deploy-direct.sh` 构建前跑。③ 新增 `npm run check:pack`（`scripts/check-pack-live.mjs`，用安卓 HttpURLConnection 真实请求头 `Accept: text/html, …`、Dalvik UA 逐文件核对 media / askbible / xd 三个域名的 v4 热更包 sha），`deploy-direct.sh` 部署后跑（stable 通道，要求 bundleId = 本次）。两个脚本是通用版，查到 / 唱到 / 看到同一份。
 - **为什么**：听到 12-12 真机查实 Cloudflare 网页分析（RUM）对 `Accept: text/html` 的请求往 HTML 末尾插统计脚本、邮箱混淆改写 mailto，安卓壳 sha 不符整包拒收；curl 默认请求头测不出。核查寻到：v4 新轨三个域名 176 个文件全部一致（包文件走 `application/octet-stream`，不被改写）；但根目录 `/pack-manifest.json`（旧网页用）里的 `index.html` 在 xd 被插脚本、在 askbible.me 根已是总站页——新旧原生壳都不读这条，暂不处理。旧 SW 门禁对改前版本报 4 处卡旧、改后全过。
 - **补充（同日，发布后门禁当场查出）**：`media.askbible.me` 的 R2 对象没有 Cache-Control，Cloudflare 边缘把 `v4/app-pack/sw.js` 按默认规则缓存成旧版（4922/5876 字节），新包上线后 media 上这一个文件 sha 不符；安卓壳会换 askbible.me 重下，所以不致拒收，但属隐患。`tools/upload-app-pack-r2.mjs` 改为上传时写缓存头：清单 `no-store`，带哈希的 `assets/*` 长期 `immutable`，其余 `max-age=0, must-revalidate`，全部 `no-transform`。令牌无清缓存权限，这次的旧缓存等边缘过期自愈（O-78 一并请 JOSHUA 加「Cache Purge」权限）。
+- **日期**：2026-12-12
+
+### D-378 读经跟读：正在读的那句自动居中；纯读模式不藏播放坞（2026-12-12）
+
+- **决定了什么**：① 播经跟读时，正在读的那一句（`.read-chapter-verse-audio-follow`）每换一句就平滑滚到可读区中间（`hooks/useReadFollowAutoCenter.ts`，复用 `scrollReadChapterVerseIntoView`，新增 `focusEls` 按句居中、`minDeltaPx` 防逐句微抖）。用户手滑后让位 6 秒（原 12 秒），到点自动回到正在读的那句。② D-305 纯读模式（轻点经文）只淡出顶栏、底栏、节号，**播放坞不再淡出**。
+- **为什么**：JOSHUA 12-12 真机截图：高亮停在屏幕上方不跟着走；播放栏「自己没了」。查实跟读高亮 2026-09 重开时只做了高亮、没接自动滚动；播放栏是轻点经文进了纯读模式，CSS 把 `.read-scripture-dock` 一起淡出。当前原生壳都不消费 `shell.setChromeHidden`（纯网页壳由网页画坞），只改网页，走热更新。
 - **日期**：2026-12-12

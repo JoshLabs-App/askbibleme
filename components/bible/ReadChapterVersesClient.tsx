@@ -19,6 +19,7 @@ import { resolveChapterAudioPlayableSrc, translationSupportsChapterAudio } from 
 import { shellPlaybackUrlsEqual } from "@/lib/music-companion/shell-playback-storage";
 import { tryParseCuvChapterAudioEffectiveSrc } from "@/lib/bible/parse-cuv-chapter-audio-src";
 import { scrollReadChapterVerseIntoView } from "@/lib/read/scroll-read-chapter-verse-into-view";
+import { useReadFollowAutoCenter } from "@/hooks/useReadFollowAutoCenter";
 import { fetchStaticChapterSegments } from "@/lib/read/static-chapter-segments-client";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { ReadVerseBookmarkFeedback } from "@/components/bible/ReadVerseBookmarkFeedback";
@@ -319,6 +320,10 @@ export function ReadChapterVersesClient({
     const i = displayVerses.findIndex((v) => v.verse === targetVerse);
     return i >= 0 ? i : null;
   }, [activeVerseForChapter, displayVerses, verseToPrimary]);
+
+  // 跟读时正在读的那句自动滚到中间（D-378）；跟读期间章页播放坞常驻，按有坞留白
+  const followKey = activeVerseForChapter == null ? null : `${activeVerseForChapter}:${follow.sentence?.start ?? -1}`;
+  useReadFollowAutoCenter({ followKey, activeIndex, verseElRefs, audioDockVisible: true });
 
   useEffect(() => {
     void recordTodayReadingChapterFraction(bookId, chapter, 0.1);

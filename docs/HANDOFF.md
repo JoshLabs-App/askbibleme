@@ -7,6 +7,7 @@
 
 ## 当前状态 / 下一步（2026-12-09）
 
+- **2026-12-12 D-378 跟读居中 + 播放坞常驻**：播经时正在读的那句自动滚到中间（手滑让位 6 秒）；轻点经文的纯读模式不再藏播放坞。草稿 PR 待 JOSHUA 真机看后再发。
 - **2026-12-12 D-377 热更防 Cloudflare 改写**：SW 配置网络优先；`deploy-direct.sh` 构建前 `check:upgrade`、部署后 `check:pack`（安卓真实请求头逐文件核 sha）；R2 上传写缓存头。三星已收新包（O-79 关），Cloudflare 后台待点见 O-78。
 - **2026-12-10 D-374 U-9 整站改完（关 O-74）**：根 `html { container: app / size }`，CSS 断点全写 `@container app (...)`、视口单位 `cqh/cqw`、安全区只用 `--askbible-safe-*` 令牌；旧 WebView 由 `scripts/postcss-viewport-fallback.mjs` 构建时补 `@media`/vh 副本。`viewport-css-baseline.json` 已为 0，**新 CSS 一处都不许再写 `@media` 宽高 / vh / 裸 env()**。Tailwind 断点与 TSX 行内 vh 未纳入，见 O-76。
 - **2026-12-10 D-367/D-368 新门禁**：`check:viewport`（U-9，CSS 不许新写 `@media`/`vh`/裸 `env()`，存量 222 处基线，整站改见 O-74）进提交钩子与发布门禁；`check:motion`（T-9，无头 Chrome 逐帧核对 9 个首页场景流云/水/热气/雨/雾在动）进发布门禁；决定号查重 `~/bin/check-decision-ids.mjs` 进提交钩子。
@@ -35,7 +36,6 @@
 - 登录只留邮箱：邮件「确认登录」+ 确认页三选一配对数字 + 原窗口轮询，6 位码兜底（D-51、D-268）。askbible-sync 也给查到（app=chadao）、看到（app=kandao）、听到（app=tingdao）、诗歌（app=tovcore）、Selah（app=selah）用。
 - 已发：Worker 707f0b7d、网页 90d076f2、安卓 1.0.72 (270) Play production、iOS 1.1.13 (153) 已提审。
 - 已发安卓 1.0.72 (270)：Play production + 官网 APK（外链交系统打开）。
-- 2026-12-02 D-281：读经正文行距 1.5 → 1.8（段落连排 + 逐节两种），段间距 0.9rem。本地手机外壳 `http://localhost:4173/phone-frame.html`（`npm run dev` 后打开；文件 `kernel/phone-frame.html` 写在 `.git/info/exclude`，不进 git / 构建）：按 iOS 壳模拟 59px 顶部留白、原生胶囊 Tab 栏、`data-native-shell=1`；顶上「样稿」按钮往页面注入临时 CSS 做对比，选定后改真源。
 - 2026-12-02 D-288（关 O-54）：章末「讲道伴听」标题通栏、文稿改右上图标，正在播的那篇就地展开控制条（拖动 / 语速 / ±15·30 秒），网页组件，三端同时生效，已上线。
 - 2026-12-02 D-290：左上用户菜单只放探索页；App「今日」（`/plan`）去掉回退键、顶部空白收紧到与其他一级页一致。菜单已改成探索页右上头像 + 底部弹卡（D-291，O-55 已关）。
 - 2026-12-02 D-289：全端锁浅色，暗色停用（iOS / 安卓抽屉「外观」选择器删除）；网页已上线，原生随下一版（O-50）。`.dark` / `dark:` 旧写法留着不生效，**新组件不用再写暗色版**。

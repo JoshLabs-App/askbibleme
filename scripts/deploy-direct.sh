@@ -80,6 +80,9 @@ echo "本次发布编号 V$ASKBIBLE_RELEASE_NO"
 # D-364：热更清单 builtAt 用本次提交时间（临时目录是 git archive 导出的，没有 .git，只能这里传进去）
 export ASKBIBLE_PACK_BUILT_AT="$(git -C "$ROOT" log -1 --format=%cI "$SHA")"
 [ -n "$ASKBIBLE_PACK_BUILT_AT" ] || { echo "取不到提交时间（$SHA），停止发布" >&2; exit 1; }
+# 听到讲道每次发布都按线上已发布的听到目录现取（D-380）：不再依赖有人先在 Mac 上手动重建并提交索引；
+# 取不到或比已提交的少了讲道章节就保留已提交的索引，不让上游出错把讲道冲掉。
+node scripts/gen-companion-index.mjs --remote --keep-on-fail
 # 若本地已生成过未变动的经文静态分片，APFS 0ms 瞬时克隆复用，免去每次重拆 69MB 经文与 22MB SQLite
 if [ -d "$ROOT/public/scripture" ] && [ -d "$ROOT/public/scripture/_search" ] && [ -d "$ROOT/public/xrefs" ] && [ -d "$ROOT/public/read/info-edition" ] && [ "$(uname -s)" = Darwin ]; then
   mkdir -p public/read public/data
@@ -100,6 +103,8 @@ if [ -d "$ROOT/public/scripture" ] && [ -d "$ROOT/public/scripture/_search" ] &&
 else
   npm run prebuild
 fi
+# 发布前数据一致性（D-380）：1189 章齐全、新约每章有讲道、音频都是 https、66 卷分片与索引逐章一致
+node scripts/check-companion-data.mjs --require-shards
 (cd kernel && npm run build)
 node tools/build-app-pack.mjs --bundle-id "$STAMP"
 node tools/build-app-pack.mjs --check
@@ -161,6 +166,9 @@ done
 if [ "$PACK_CHANNEL" = stable ]; then
   EXPECT_BUNDLE_ID="$STAMP" npm run -s check:pack
 fi
+
+# 发布后核对（D-380）：线上 66 卷伴读分片与本次索引一致，原生壳跨域取数（含 304 回源）都带跨域头
+node scripts/check-companion-data.mjs --live https://askbible.me --rev "$SHA"
 
 # D-308 安卓安装包随发布自动上线：build.gradle 的 versionName 比线上 version.json 新时，
 # 用本次发布的同一份代码打包上传（deploy_android.py），版本没变就跳过（网页改动靠应用内后台更新，不用重出安装包）。

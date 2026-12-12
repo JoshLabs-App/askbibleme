@@ -26,6 +26,7 @@
     "gen:site-copy": "node tools/gen-site-copy.mjs",
     "check:site-copy": "node tools/gen-site-copy.mjs --check",
     "check:boundaries": "node scripts/check-boundaries.mjs",
+    "check:companion": "node scripts/check-companion-data.mjs",
     "check:dupes": "node scripts/check-dupes.mjs",
     "check:viewport": "node scripts/check-viewport-css.mjs",
     "check:motion": "node scripts/check-scene-motion.mjs",

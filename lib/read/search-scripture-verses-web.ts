@@ -21,6 +21,7 @@ import {
   type StaticScriptureBookFile,
   type StaticScriptureSearchFile,
 } from "@/lib/bible/static-scripture-shape";
+import { isNativePackRuntime } from "@/lib/read/native-pack-runtime";
 
 /**
  * 全端经文搜索客户端：
@@ -50,16 +51,6 @@ function resolveDataTranslationId(translationId: string): string {
   return LOCAL_SUBSTITUTE_TRANSLATION_IDS[tid] ?? tid;
 }
 
-function isNativePackRuntime(): boolean {
-  if (typeof window === "undefined") return false;
-  const proto = window.location.protocol;
-  const host = window.location.hostname;
-  return (
-    Boolean((window as unknown as { __ASKBIBLE_NATIVE_SHELL__?: boolean }).__ASKBIBLE_NATIVE_SHELL__) ||
-    proto === "askbible-pack:" ||
-    host === "appassets.androidplatform.net"
-  );
-}
 
 export function isScriptureSearchIndexWarm(translationId: string): boolean {
   if (isNativePackRuntime()) return true;

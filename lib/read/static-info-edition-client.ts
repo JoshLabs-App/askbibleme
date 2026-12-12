@@ -9,6 +9,7 @@ import {
   type InfoEditionReaderVariant,
 } from "@/lib/bible/info-edition-v1-publish";
 import type { InfoEditionV1PublishedChapter } from "@/lib/bible/info-edition-v1-published-types";
+import { isNativePackRuntime } from "@/lib/read/native-pack-runtime";
 
 const PUBLISHED_URL = "/read/info-edition-v1-published.json";
 const ROLES_URL = "/read/generation-roles.json";
@@ -120,16 +121,6 @@ type BookShardChapter = {
 
 const bookShardCache = new Map<string, Promise<Record<string, BookShardChapter> | null>>();
 
-function isNativePackRuntime(): boolean {
-  if (typeof window === "undefined") return false;
-  const proto = window.location.protocol;
-  const host = window.location.hostname;
-  return (
-    Boolean((window as unknown as { __ASKBIBLE_NATIVE_SHELL__?: boolean }).__ASKBIBLE_NATIVE_SHELL__) ||
-    proto === "askbible-pack:" ||
-    host === "appassets.androidplatform.net"
-  );
-}
 
 function loadBookShard(bookId: string): Promise<Record<string, BookShardChapter> | null> {
   const norm = bookId.trim().toUpperCase();

@@ -450,3 +450,9 @@
 - **为什么**：JOSHUA 要「从源头真正解决」。推断的根因：WebView 缓存未命中时带 If-None-Match 复验，Workers 静态资源回 304 却没有跨域头；12-02 加跨域头（D-274）之前缓存进 WebView 的分片内容和 ETag 一直没变，于是每次复验都 304、都缺头、都被当跨域失败，安卓里整卷伴读一直空；404 缺头也被当成网络错误。同时分片边缘缓存一天、索引只在 Mac 手动重建，听到新加的讲道要很久才进阅读页。
 - **仍需 Mac / 权限**：发布照旧只在 Mac 跑 `scripts/deploy-direct.sh`（AGENTS.md 规定）；安卓 / iOS 安装包内置的那份索引要等下次打包才更新（远程分片已是最新，内置份只作取不到时的后备）。
 - **日期**：2026-12-12
+
+### D-381 新安卓壳（pack.askbible.local）读经正文 / 讲解 / 串珠 / 搜索重新走自带本地库（2026-12-12）
+
+- **决定了什么**：`lib/read/read-chapter-client.ts`、`static-info-edition-client.ts`、`search-scripture-verses-web.ts` 三处各自的「是不是原生壳」判断合成一份 `lib/read/native-pack-runtime.ts`，补上安卓现用的 `pack.askbible.local`（旧的 `appassets.androidplatform.net` 留着兼容）。
+- **为什么**：三处只认旧安卓域名，安卓壳换到 `pack.askbible.local` 后被当成网页：读经正文、讲解 / 发现、串珠、搜索都绕开安装包自带的本地 SQLite（`/local-db/*`，安卓桥早已支持），改去网上拉分片，离线时读经页取不到，联网时也受 D-380 那个缺跨域头问题影响。本地取不到时仍按原样回退到网上分片，不会更差。
+- **日期**：2026-12-12

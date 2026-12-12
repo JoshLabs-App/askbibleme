@@ -22,11 +22,11 @@
       privacy: "隐私政策",
       contact: "联系我们",
       apps: {
-        xd: { short: "寻到", tag: "安静读经、章节朗读、读经计划、人物馆与救赎全景。提供网页版、iPhone、iPad 与 Android。" },
-        td: { short: "听到", tag: "按圣经书卷编排的中文查经与主日讲道，可边听边看文字稿，支持后台与锁屏连播。" },
-        cd: { short: "查到", tag: "给小组长与个人使用的归纳法查经工具，一章一课：观察、解释、神学综合与应用。" },
-        kd: { short: "看到", tag: "真实 3D 圣地高程、全圣经 32 条历史路线与 7 大时代微缩实景，跟着经文走进现场。" },
-        sg: { short: "诗歌", tag: "像电影评级一样看一首诗歌的神学；精选电台、歌谱、专辑与主日诗歌推荐（兼容 tovcore.com）。" },
+        xd: { short: "寻到", name: "寻到 · AskBible", tag: "安静读经、章节朗读、读经计划、人物馆与救赎全景。提供网页版、iPhone、iPad 与 Android。" },
+        td: { short: "听到", name: "听到 · Tingdao", tag: "按圣经书卷编排的中文查经与主日讲道，可边听边看文字稿，支持后台与锁屏连播。" },
+        cd: { short: "查到", name: "查到 · ChaDao", tag: "给小组长与个人使用的归纳法查经工具，一章一课：观察、解释、神学综合与应用。" },
+        kd: { short: "看到", name: "看到 · SeeBible", tag: "真实 3D 圣地高程、全圣经 32 条历史路线与 7 大时代微缩实景，跟着经文走进现场。" },
+        sg: { short: "诗歌", name: "诗歌 · TovCore", tag: "像电影评级一样看一首诗歌的神学；精选电台、歌谱、专辑与主日诗歌推荐（兼容 tovcore.com）。" },
       },
     },
     "zh-TW": {
@@ -42,11 +42,11 @@
       privacy: "隱私政策",
       contact: "聯繫我們",
       apps: {
-        xd: { short: "尋到", tag: "安靜讀經、章節朗讀、讀經計畫、人物館與救贖全景。提供網頁版、iPhone、iPad 與 Android。" },
-        td: { short: "聽到", tag: "按聖經書卷編排的中文查經與主日講道，可邊聽邊看文字稿，支援背景與鎖屏連播。" },
-        cd: { short: "查到", tag: "給小組長與個人使用的歸納法查經工具，一章一課：觀察、解釋、神學綜合與應用。" },
-        kd: { short: "看到", tag: "真實 3D 聖地高程、全聖經 32 條歷史路線與 7 大時代微縮實景，跟著經文走進現場。" },
-        sg: { short: "詩歌", tag: "像電影評級一樣看一首詩歌的神學；精選電台、歌譜、專輯與主日詩歌推薦（相容 tovcore.com）。" },
+        xd: { short: "尋到", name: "尋到 · AskBible", tag: "安靜讀經、章節朗讀、讀經計畫、人物館與救贖全景。提供網頁版、iPhone、iPad 與 Android。" },
+        td: { short: "聽到", name: "聽到 · Tingdao", tag: "按聖經書卷編排的中文查經與主日講道，可邊聽邊看文字稿，支援背景與鎖屏連播。" },
+        cd: { short: "查到", name: "查到 · ChaDao", tag: "給小組長與個人使用的歸納法查經工具，一章一課：觀察、解釋、神學綜合與應用。" },
+        kd: { short: "看到", name: "看到 · SeeBible", tag: "真實 3D 聖地高程、全聖經 32 條歷史路線與 7 大時代微縮實景，跟著經文走進現場。" },
+        sg: { short: "詩歌", name: "詩歌 · TovCore", tag: "像電影評級一樣看一首詩歌的神學；精選電台、歌譜、專輯與主日詩歌推薦（相容 tovcore.com）。" },
       },
     },
     en: {
@@ -62,11 +62,11 @@
       privacy: "Privacy",
       contact: "Contact",
       apps: {
-        xd: { short: "AskBible", tag: "Quiet Bible reading, chapter audio, reading plans, biblical figures, and panorama across Web, iOS, and Android." },
-        td: { short: "Tingdao", tag: "Chinese Bible studies and Sunday sermons organized by book, with synchronized transcripts and background audio." },
-        cd: { short: "Chadao", tag: "Inductive Bible study guides chapter by chapter: observation, interpretation, theology, and application." },
-        kd: { short: "SeeBible", tag: "Real 3D biblical terrain, 32 historical routes, and miniature dioramas across 7 eras of Scripture." },
-        sg: { short: "TovCore", tag: "Worship songs reviewed for theological soundness, with radio, chords, and curated playlists (also at tovcore.com)." },
+        xd: { short: "AskBible", name: "AskBible · Quiet Scripture", tag: "Quiet Bible reading, chapter audio, reading plans, biblical figures, and panorama across Web, iOS, and Android." },
+        td: { short: "Tingdao", name: "Tingdao · Chinese Sermons", tag: "Chinese Bible studies and Sunday sermons organized by book, with synchronized transcripts and background audio." },
+        cd: { short: "Chadao", name: "Chadao · Group Bible Study", tag: "Inductive Bible study guides chapter by chapter: observation, interpretation, theology, and application." },
+        kd: { short: "SeeBible", name: "SeeBible · 3D Bible Atlas", tag: "Real 3D biblical terrain, 32 historical routes, and miniature dioramas across 7 eras of Scripture." },
+        sg: { short: "TovCore", name: "TovCore · Worship Theology", tag: "Worship songs reviewed for theological soundness, with radio, chords, and curated playlists (also at tovcore.com)." },
       },
     },
   };
@@ -148,17 +148,13 @@
 
   function renderCurrent() {
     if (!screen) return;
-    var t = COPY[locale].apps[current];
-    document.getElementById("hub-cur-name").textContent = t.short;
-    document.getElementById("hub-cur-tag").textContent = t.tag;
-    document.getElementById("hub-cur-intro").href = APPS[current].intro;
     renderActions();
   }
 
   function select(id, live) {
     current = id;
     var a = APPS[id];
-    document.querySelectorAll(".hub-pick").forEach(function (b) {
+    document.querySelectorAll(".hub-pick, .hub-item").forEach(function (b) {
       b.setAttribute("aria-current", b.getAttribute("data-app") === id ? "true" : "false");
     });
     document.documentElement.style.setProperty("--hub-app-accent", a.accent);
@@ -203,6 +199,15 @@
     b.addEventListener("click", function () {
       var id = b.getAttribute("data-app");
       if (id !== current) select(id, true);
+    });
+  });
+
+  document.querySelectorAll(".hub-item").forEach(function (item) {
+    item.querySelector(".hub-item-pick").addEventListener("click", function () {
+      var id = item.getAttribute("data-app");
+      if (id !== current) select(id, true);
+      // 手机宽时列表在手机框下面，点了把手机框滚回视野
+      if (window.innerWidth < 900) screen.scrollIntoView({ behavior: "smooth", block: "center" });
     });
   });
 

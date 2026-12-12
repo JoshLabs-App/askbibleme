@@ -14,7 +14,7 @@
     <meta property="og:image" content="https://askbible.me/hub-assets/icon-askbible.png" />
     <link rel="icon" href="/hub-assets/icon-askbible.png" type="image/png" />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs Context" />
-    <link rel="stylesheet" href="/hub-assets/hub.css?v=20261211d" />
+    <link rel="stylesheet" href="/hub-assets/hub.css?v=20261211e" />
   </head>
   <body>
     <div class="hub-wrap">
@@ -63,22 +63,73 @@
           </button>
         </nav>
 
-        <section class="hub-stage" aria-live="polite">
-          <div class="hub-info">
-            <h2 class="hub-cur-name" id="hub-cur-name">寻到</h2>
-            <p class="hub-cur-tag" id="hub-cur-tag">安静读经、章节朗读、读经计划、人物馆与救赎全景。提供网页版、iPhone、iPad 与 Android。</p>
-            <a class="hub-cur-intro" id="hub-cur-intro" href="https://xd.askbible.me/"><span data-i18n="enterIntro">项目说明</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></a>
-          </div>
-          <div class="hub-glow">
-            <div class="hub-phone">
-              <a class="hub-screen" id="hub-screen" href="https://xd.askbible.me/web">
-                <img id="hub-poster" src="/hub-assets/screen-xd.webp" width="390" height="844" alt="" decoding="async" />
-              </a>
+        <section class="hub-stage">
+          <ul class="hub-items hub-items--left" aria-label="Applications">
+            <li class="hub-item" data-app="xd" aria-current="true">
+              <button type="button" class="hub-item-pick">
+                <img class="hub-item-icon" src="/hub-assets/icon-askbible.png" width="44" height="44" alt="" />
+                <span class="hub-item-copy">
+                  <span class="hub-item-name" data-app-id="xd" data-app-field="name">寻到 · AskBible</span>
+                  <span class="hub-item-desc" data-app-id="xd" data-app-field="tag">安静读经、章节朗读、读经计划、人物馆与救赎全景。提供网页版、iPhone、iPad 与 Android。</span>
+                </span>
+              </button>
+              <a class="hub-item-intro" href="https://xd.askbible.me/" data-i18n="enterIntro">项目说明</a>
+            </li>
+            <li class="hub-item" data-app="td" aria-current="false">
+              <button type="button" class="hub-item-pick">
+                <img class="hub-item-icon" src="/hub-assets/icon-tingdao.png" width="44" height="44" alt="" />
+                <span class="hub-item-copy">
+                  <span class="hub-item-name" data-app-id="td" data-app-field="name">听到 · Tingdao</span>
+                  <span class="hub-item-desc" data-app-id="td" data-app-field="tag">按圣经书卷编排的中文查经与主日讲道，可边听边看文字稿，支持后台与锁屏连播。</span>
+                </span>
+              </button>
+              <a class="hub-item-intro" href="https://td.askbible.me/" data-i18n="enterIntro">项目说明</a>
+            </li>
+            <li class="hub-item" data-app="cd" aria-current="false">
+              <button type="button" class="hub-item-pick">
+                <img class="hub-item-icon" src="/hub-assets/icon-chadao.png" width="44" height="44" alt="" />
+                <span class="hub-item-copy">
+                  <span class="hub-item-name" data-app-id="cd" data-app-field="name">查到 · ChaDao</span>
+                  <span class="hub-item-desc" data-app-id="cd" data-app-field="tag">给小组长与个人使用的归纳法查经工具，一章一课：观察、解释、神学综合与应用。</span>
+                </span>
+              </button>
+              <a class="hub-item-intro" href="https://cd.askbible.me/" data-i18n="enterIntro">项目说明</a>
+            </li>
+          </ul>
+          <div class="hub-center">
+            <div class="hub-glow">
+              <div class="hub-phone">
+                <a class="hub-screen" id="hub-screen" href="https://xd.askbible.me/web">
+                  <img id="hub-poster" src="/hub-assets/screen-xd.webp" width="390" height="844" alt="" decoding="async" />
+                </a>
+              </div>
+            </div>
+            <div class="hub-actions" id="hub-actions">
+              <a class="hub-btn-primary" href="https://xd.askbible.me/web"><span data-i18n="web">网页版</span></a>
             </div>
           </div>
-          <div class="hub-actions" id="hub-actions">
-            <a class="hub-btn-primary" href="https://xd.askbible.me/web"><span data-i18n="web">网页版</span></a>
-          </div>
+          <ul class="hub-items hub-items--right" aria-label="Applications">
+            <li class="hub-item" data-app="kd" aria-current="false">
+              <button type="button" class="hub-item-pick">
+                <img class="hub-item-icon" src="/hub-assets/icon-kandao.png" width="44" height="44" alt="" />
+                <span class="hub-item-copy">
+                  <span class="hub-item-name" data-app-id="kd" data-app-field="name">看到 · SeeBible</span>
+                  <span class="hub-item-desc" data-app-id="kd" data-app-field="tag">真实 3D 圣地高程、全圣经 32 条历史路线与 7 大时代微缩实景，跟着经文走进现场。</span>
+                </span>
+              </button>
+              <a class="hub-item-intro" href="https://kd.askbible.me/" data-i18n="enterIntro">项目说明</a>
+            </li>
+            <li class="hub-item" data-app="sg" aria-current="false">
+              <button type="button" class="hub-item-pick">
+                <img class="hub-item-icon" src="/hub-assets/icon-tovcore.png" width="44" height="44" alt="" />
+                <span class="hub-item-copy">
+                  <span class="hub-item-name" data-app-id="sg" data-app-field="name">诗歌 · TovCore</span>
+                  <span class="hub-item-desc" data-app-id="sg" data-app-field="tag">像电影评级一样看一首诗歌的神学；精选电台、歌谱、专辑与主日诗歌推荐（兼容 tovcore.com）。</span>
+                </span>
+              </button>
+              <a class="hub-item-intro" href="https://sg.askbible.me/" data-i18n="enterIntro">项目说明</a>
+            </li>
+          </ul>
         </section>
 
         <section class="hub-passport">
@@ -96,6 +147,6 @@
         <span>© AskBible.me</span>
       </footer>
     </div>
-    <script src="/hub-assets/hub.js?v=20261211d"></script>
+    <script src="/hub-assets/hub.js?v=20261211e"></script>
   </body>
 </html>

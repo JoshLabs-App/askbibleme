@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  __resetBookCompanionCacheForTest,
   getCompanionModulesPrefsSnapshot,
   getCompanionSermonMeta,
   isCompanionSermonAudio,
+  loadBookCompanionChapter,
   registerCompanionSermonAudio,
   toggleCompanionModule,
   writeCompanionModulesPrefs,
@@ -91,5 +93,57 @@ describe("companion-modules-prefs", () => {
       bookId: "JHN",
       chapter: 5,
     });
+  });
+});
+
+describe("loadBookCompanionChapter (D-379)", () => {
+  const remoteShard = {
+    "2": { cd: { t: "圣灵浇灌", qs: ["q"] }, td: { bk: "b", total: 1, ls: [{ k: "r", t: "remote", s: "s", u: "https://x/r.m4a" }] } },
+  };
+  const localEntry = { cd: { t: "圣灵浇灌", qs: ["q"] }, td: { bk: "b", total: 1, ls: [{ k: "l", t: "local", s: "s", u: "https://x/l.m4a" }] } };
+
+  function stubRuntime(hostname: string, shard: () => Promise<Response>) {
+    vi.stubGlobal("window", { ...createMockWindow(), location: { protocol: "https:", hostname } });
+    vi.stubGlobal("document", { documentElement: { dataset: {} } });
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.startsWith("/local-db/info-edition")) return new Response(JSON.stringify({ companion: localEntry }));
+      return shard();
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    return fetchMock;
+  }
+
+  beforeEach(() => {
+    __resetBookCompanionCacheForTest();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("native shell falls back to the bundled index when the remote shard fails", async () => {
+    stubRuntime("pack.askbible.local", async () => {
+      throw new TypeError("network");
+    });
+    const entry = await loadBookCompanionChapter("act", 2);
+    expect(entry?.td?.ls[0]?.t).toBe("local");
+  });
+
+  it("does not remember a failed shard, so the next chapter retries remote", async () => {
+    let fail = true;
+    const fetchMock = stubRuntime("xd.askbible.me", async () =>
+      fail ? new Response("nf", { status: 404 }) : new Response(JSON.stringify(remoteShard)),
+    );
+    expect(await loadBookCompanionChapter("ACT", 2)).toBeNull();
+    fail = false;
+    expect((await loadBookCompanionChapter("ACT", 2))?.td?.ls[0]?.t).toBe("remote");
+    await loadBookCompanionChapter("ACT", 2);
+    const shardCalls = fetchMock.mock.calls.filter(([u]) => String(u).startsWith("/read/companion/"));
+    expect(shardCalls).toHaveLength(2);
+  });
+
+  it("prefers the remote shard in the native shell when it loads", async () => {
+    stubRuntime("pack.askbible.local", async () => new Response(JSON.stringify(remoteShard)));
+    expect((await loadBookCompanionChapter("ACT", 2))?.td?.ls[0]?.t).toBe("remote");
   });
 });

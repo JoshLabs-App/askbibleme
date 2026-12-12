@@ -1693,3 +1693,31 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
 - **决定了什么**（JOSHUA 2026-12-08）：凡宽屏（≥1024，iPad 横竖屏、电脑网页通用）读经页，右侧伴读是与经文并排的独立一栏，默认打开；左边线可左右拖动调宽（300 ~ 屏宽 62%，经文栏至少留 420），松手记住，双击恢复默认。栏内各模块（发现 / 讲解 / 查到提问 / 听到讲道）直接全部展开，不先露一部分再点「展开更多」；查到完整讲义、听到讲道在栏内就地打开。作废当天上午做的「展开讲义时自动拉宽到半屏」。
 - **为什么**：大屏空间够，边读经文边对照伴读是主要用法；先折叠再点开是手机思路。栏宽由人决定，不由程序猜。
 - **日期**：2026-12-08
+
+<!-- 2026-12-12 自 DECISIONS.md 挪入（仍有效）：D-269~D-273 -->
+
+## D-269 图标恢复原版造型；章末两卡去插画（2026-12-01）
+- **决定了什么**：① 全站图标换回 1.0.68 之前的原版造型——`ShellMaterialIcon` 用 Google Material Icons 实心版、`ShellMaterialCommunityIcon` 用 MDI，路径从两套字体导出到 `components/shell/original-icon-glyphs.ts`（单色内联 SVG，不加载字体；未收录的名字才回落 `sf-vector-glyphs`；导出脚本 `tools/export-original-icon-glyphs.py`）。取代 D-50 第 3 条里「统一手画 SF 图标」的部分。② 章末「继续阅读与思考」两卡去掉插画，只留图标（指南针 / 书架）+ 标题 + 简介，与原生 App 旧版主题图标卡一致；D-49 的两卡结构不变。
+- **为什么**：JOSHUA「这几个图标不好看，原来的图标还好看」「其他页面的图标也换回原来的」「这2个图我们APP已经没有用了，现在保持多端都是对齐的」。原生壳已统一加载同一份 app-pack，改网页即五端对齐。
+- **日期**：2026-12-01
+
+## D-270 设置只留一处、页面标题统一令牌、原生壳外链交给系统（2026-12-01）
+- **决定了什么**：① 去掉 `ScriptureChrome` 右上齿轮（删 `hideTypographyControl`），探索 / 目录 / 搜索 / 收藏 / 计划 / 隐私等页的设置只留左上抽屉一处（抽屉已有字号、圣经版本、语言、金句停顿）；章节页 `Aa` 胶囊与读经首页译本胶囊保留，它们是阅读现场的专用设置。② 页面标题只准用两档：`.ab-page-title`（主 Tab / 栏目页，26px/700 衬线）与 `.ab-doc-title`（关于 / 反馈 / 隐私 / 信经等说明页），规格只在 `kernel/src/tokens/tokens.css` 的 `--ab-title-*`，类在 `kernel/src/tokens/page-titles.css`；13 个页面 h1 已改挂类名。③ iOS `AppPackWebView` 补 `decidePolicyFor` + `createWebViewWith`，Android `WebViewClient` 补 `shouldOverrideUrlLoading`：主框架导航只要不是自身容器（iOS `askbible-pack://`、Android `pack.askbible.local`）或 about/blob/data，一律交给系统打开（含 JS 赋值 `location.href`、`_blank`、`intent://`、`tingdao:`/`chadao:`）；子框架（视频嵌入）照常。④ 原生 `/local-db/xrefs`、`/local-db/info-edition` 网页端参数改为 `b/c`（与 `/local-db/chapter` 一致），xrefs 兼容原生返回的数组格式；回归测试 `lib/read/local-db-params.native.test.ts`。⑤ 听到安卓下载死链 `my-class-media.joshlabs.app` 换 `td-media.askbible.me`（代码、原生内置 json、R2 `sibling-apps/apps.json` 同步）。
+- **为什么**：JOSHUA「探索里面的设置不应该在左右上角都有」「保持统一的一套 UI，各页面去调用风格与配色」「检查听到、查到、陪你探索能不能打开」。审查实测：原生壳里外链在 iOS 点了没反应、在安卓会把 App 自己的页面换掉；章末「陪你探索」与交叉引用在原生壳一律 400，只能联网兜底，离线为空。
+- **日期**：2026-12-01
+
+## D-271 二级页统一返回键、卡片圆角令牌、全站去 Emoji 图标（2026-12-01）
+- **决定了什么**（JOSHUA「全部你决定」，按推荐直接做，未出样稿）：① 底栏五个一级页（首页 / 全景 / 今日 / 圣经 / 探索）及关于、反馈等左上显示菜单；`/panorama`、`/read/plan-play` 补进一级页名单。其余二级页一律在同一位置显示壳层返回键 `ShellSecondaryBackButton`（44px，`arrow_back_ios_new` 单色图标），目标由 `shellSecondaryBackHref()` 按路径固定算出（/explore/* → /explore，/read/plans/:id → /read/plans，/read/* → /read 等），不用 history.back()，深链冷启动也能回对栏目。章节页、选译本浮层、/verse、/tv、/welcome 自带顶栏不加。删掉印鉴墙、收藏、探索占位页各自画的 `‹ ←` 返回键。② 卡片唯一圆角 `--ab-radius-card: 18px`，原 18/20px 的内容卡片改用令牌（App 图标方块不动）。③ 关于 / 反馈 / 隐私三页正文与卡片底色改用主题令牌，深色模式不再深底深字。④ 关于页、欢迎页、读经完成、今日勾选、全景、经文搜索里的 Emoji 与裸符号（📖🕯🌱🍃📅🎉✨☑☐✓✦⌕♡）全部换成单色 MDI 图标或语义色点；`tools/check-contracts.mjs` 的图标门禁从只扫 `kernel/src` 扩到 `components/`、`app/`。⑤ 新增 `tools/check-page-titles.mjs`（`npm run check:titles`，已进 `npm run check`）：`<h1>` 禁写死字号 / 颜色，存量 9 个文件冻结只减不增。
+- **为什么**：二级页原来有的有返回、有的没有，且用裸 Unicode 字符；圆角各页 12–20px 不一；原图标门禁漏扫业务组件，导致 Emoji 残留。
+- **日期**：2026-12-01
+
+## D-272 固定色板令牌收编手抄色值（第 1 步，2026-12-01）
+- **决定了什么**（JOSHUA「开始做第 1 步」）：`lib/theme-palette.ts` 新增 `STATIC_PALETTE_TOKENS`（23 个 `--ab-c-*`，明暗主题同值，生成进 `app/tokens.css` 的 `:root`），把存量文件里用了 10 次以上的 23 个色值，在**安全写法**里机械替换成 `var(--ab-c-*)`：Tailwind 任意值类（`text-[#C1660B]` → `text-[var(--ab-c-ember)]`，不带 `/透明度` 的）和 CSS 声明。共 545 处 / 35 个文件，写死色值 2145 → 1600，冻结水位线同步下调。替换前后 15 个页面 × 明暗两套逐元素比对计算色值，确认零视觉变化。
+- **没动的**：JS 字符串里的色值（可能进 canvas / 图片导出 / 计算，`var()` 会失效）、`rgba(…, 透明度)`、带 `/透明度` 的类，以及只用几次的长尾色——留给第 2 步逐页处理（O-42）。
+- **为什么**：调色板本身只有一二十个颜色，却被各页手抄两千多遍；先集中到一处，以后改色只改令牌。
+- **日期**：2026-12-01
+
+## D-273 固定色板第 2 步：近似色与带透明度写法收编（2026-12-01）
+- **决定了什么**（JOSHUA「开始做」）：色板加 RGB 通道令牌 `--ab-c-*-rgb` 与 Tailwind 颜色名 `ab-*`（`text-ab-ember`、`bg-ab-paper-50/90`、`border-ab-parch-400/[0.5]`，都由 `lib/theme-palette.ts` 生成，`tailwind.config.ts` 引用同一份）。存量文件里与色板色差 ΔE < 2（肉眼不可辨）的颜色，在 Tailwind 类、CSS 声明（`rgba(…, a)` → `rgb(var(--ab-c-*-rgb) / a)`）、内联 `style` 色值里替换为色板，361 处 / 52 文件，写死色值 1600 → 1239。分享卡片画布文件、JS 常量与数据表不动。
+- **没动的**：Tailwind 不认的透明度档位（`/12 /14 /16 /18 /88 /92`）现存 29 个类本来就不生效，保持原样，见 O-43。
+- **日期**：2026-12-01

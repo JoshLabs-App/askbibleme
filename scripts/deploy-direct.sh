@@ -91,7 +91,8 @@ if [ -d "$ROOT/public/scripture" ] && [ -d "$ROOT/public/scripture/_search" ] &&
   [ -d "$ROOT/public/data/static-bundles" ] && cp -cR "$ROOT/public/data/static-bundles" public/data/static-bundles
   [ -d "$ROOT/public/data/resource-packs" ] && cp -cR "$ROOT/public/data/resource-packs" public/data/resource-packs
   [ -d "$ROOT/public/read/info-edition" ] && cp -cR "$ROOT/public/read/info-edition" public/read/info-edition
-  [ -d "$ROOT/public/read/companion" ] && cp -cR "$ROOT/public/read/companion" public/read/companion
+  # 伴读分片（查到 / 听到讲道）每次按已提交的 data/companion/companion-index.json 现拆，不拷本机旧目录：本机没有或过期时线上会缺卷（D-379）
+  node scripts/gen-companion-index.mjs --emit-public
   [ -d "$ROOT/public/v2" ] && cp -cR "$ROOT/public/v2" public/v2
   node scripts/sync-web-static-read-content.mjs
   node scripts/write-app-build-meta.mjs

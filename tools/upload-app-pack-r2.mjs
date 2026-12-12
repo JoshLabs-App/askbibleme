@@ -97,6 +97,14 @@ async function fetchRemoteFilesMap(channel) {
   return files;
 }
 
+// D-377：R2 对象原来不带 Cache-Control，Cloudflare 边缘按默认规则把 sw.js 等非哈希文件缓存几小时，
+// 新包上线后 media 域名仍给旧文件、sha 不符（2026-12-12 发布后 check:pack 查实）。一律 no-transform 防改写。
+function cacheControlFor(objectKey) {
+  if (/pack-manifest[^/]*\.json$/.test(objectKey)) return "no-store, no-cache, must-revalidate, no-transform";
+  if (/\/assets\/[^/]+-[A-Za-z0-9_-]{8,}\.[a-z0-9]+$/.test(objectKey)) return "public, max-age=31536000, immutable, no-transform";
+  return "public, max-age=0, must-revalidate, no-transform";
+}
+
 async function putR2Object(token, objectKey, buf, contentType) {
   const url = `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/r2/buckets/${BUCKET}/objects/${objectKey}`;
   for (let pass = 1; pass <= 3; pass++) {
@@ -106,6 +114,7 @@ async function putR2Object(token, objectKey, buf, contentType) {
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": contentType,
+          "Cache-Control": cacheControlFor(objectKey),
         },
         body: buf,
       });

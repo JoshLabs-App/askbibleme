@@ -17,7 +17,7 @@
 
 - **现状**：邮箱混淆已于 2026-12-12 用 API 在 askbible.me、tovcore.com 两个区域关掉（令牌有这项权限）。网页分析（RUM）自动注入还开着：xd / cd / sg / td 等子域及 tovcore.com 对 `Accept: text/html` 请求会被插 `static.cloudflareinsights.com` 脚本；令牌读 Web Analytics 与配置规则都报「Authentication error」，改不了。各项目靠包文件 `no-transform` / 二进制返回绕开，`check:pack` 门禁兜底。
 - **影响**：以后哪个 App 的热更包新增 HTML 而忘了加 `no-transform`，安卓就整包拒收（发布时 `check:pack` 会拦下）。
-- **需要 JOSHUA 决定**：推荐二选一——① 后台点：Cloudflare 首页左栏「Analytics & Logs → Web Analytics」→ 逐个站点（xd.askbible.me、cd.askbible.me、td.askbible.me、sg.askbible.me、kd.askbible.me、tovcore.com，若显示为 askbible.me 一个站则点它）→「Manage site」→ 把「Automatic setup / Enable」关掉（或在「Advanced options」排除 `*/v2/*`、`*/v3/*`、`*/v4/*`、`/pack-manifest.json` 所在路径）；② 或在「My Profile → API Tokens」编辑现用令牌，加「Account · Account Analytics / Web Analytics: Edit」与「Zone · Config Rules: Edit」（区域选 askbible.me、tovcore.com），我来用 API 关并加只对热更路径生效的规则。
+- **需要 JOSHUA 决定**：推荐二选一——① 后台点：Cloudflare 首页左栏「Analytics & Logs → Web Analytics」→ 逐个站点（xd.askbible.me、cd.askbible.me、td.askbible.me、sg.askbible.me、kd.askbible.me、tovcore.com，若显示为 askbible.me 一个站则点它）→「Manage site」→ 把「Automatic setup / Enable」关掉（或在「Advanced options」排除 `*/v2/*`、`*/v3/*`、`*/v4/*`、`/pack-manifest.json` 所在路径）；② 或在「My Profile → API Tokens」编辑现用令牌，加「Account · Account Analytics / Web Analytics: Edit」「Zone · Config Rules: Edit」与「Zone · Cache Purge: Purge」（区域选 askbible.me、tovcore.com），我来用 API 关并加只对热更路径生效的规则。
 ### O-76 Tailwind 断点（`sm:/md:` 约 189 处）与 TSX 行内 vh（约 68 处）还按电脑窗口算（2026-12-10，接 D-374）
 - **现状**：D-374 已把 CSS 文件里的 222 处全改完、基线清零；但 TSX 里的 Tailwind 宽度断点（编译成 `@media`）和行内样式 `vh/vw` 不在 `check:viewport` 扫描范围，仍按电脑窗口算。
 - **影响**：真机和独立打开的网页不受影响（视口 = 屏幕）；只有「电脑大窗口里的手机框」若不是 iframe 时会差。现有手机框是 iframe，实测与 390 真宽一致，所以眼下看不出差别。

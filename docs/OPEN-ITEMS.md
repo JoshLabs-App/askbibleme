@@ -13,12 +13,11 @@
 - **影响**：这台手机收不到 12-10 下午那版网页改动；同型号其他用户可能一样。
 - **需要 JOSHUA 决定**：无需决定。D-377 发布会出新 bundleId，我当场连真机看新包是否被收下；若再被回滚，按日志里的 `Watchdog timeout` / `bootFailed` 原因修（推荐：三星冷启超 6 秒就放宽看门狗到 12 秒）。
 
-### O-78 Cloudflare 后台关掉子域的网页分析自动注入与邮箱混淆（2026-12-12，接 D-377 / 听到 D-318）
+### O-78 Cloudflare 后台关掉子域的网页分析自动注入（2026-12-12，接 D-377 / 听到 D-318）
 
-- **现状**：xd / cd / sg / td 等子域对 `Accept: text/html` 请求会被插 `static.cloudflareinsights.com` 统计脚本，邮箱混淆也开着；现有 API 令牌无改配置规则的权限，各项目只能逐个给包文件加 `no-transform` / 二进制返回绕开。
-- **影响**：以后哪个 App 的热更包新增 HTML 而忘了加 `no-transform`，安卓就整包拒收（`check:pack` 门禁能在发布当时拦下）。
-- **需要 JOSHUA 决定**：推荐在 Cloudflare 后台 askbible.me 区域：① 「Analytics & Logs → Web Analytics」里对 askbible.me 各子域把自动注入（Automatic setup / RUM）改为关闭或「排除路径」；② 「Scrape Shield → Email Address Obfuscation」关掉。或者给令牌加「Zone → Config Rules: Edit」权限，我来加只对热更路径生效的规则。
-
+- **现状**：邮箱混淆已于 2026-12-12 用 API 在 askbible.me、tovcore.com 两个区域关掉（令牌有这项权限）。网页分析（RUM）自动注入还开着：xd / cd / sg / td 等子域及 tovcore.com 对 `Accept: text/html` 请求会被插 `static.cloudflareinsights.com` 脚本；令牌读 Web Analytics 与配置规则都报「Authentication error」，改不了。各项目靠包文件 `no-transform` / 二进制返回绕开，`check:pack` 门禁兜底。
+- **影响**：以后哪个 App 的热更包新增 HTML 而忘了加 `no-transform`，安卓就整包拒收（发布时 `check:pack` 会拦下）。
+- **需要 JOSHUA 决定**：推荐二选一——① 后台点：Cloudflare 首页左栏「Analytics & Logs → Web Analytics」→ 逐个站点（xd.askbible.me、cd.askbible.me、td.askbible.me、sg.askbible.me、kd.askbible.me、tovcore.com，若显示为 askbible.me 一个站则点它）→「Manage site」→ 把「Automatic setup / Enable」关掉（或在「Advanced options」排除 `*/v2/*`、`*/v3/*`、`*/v4/*`、`/pack-manifest.json` 所在路径）；② 或在「My Profile → API Tokens」编辑现用令牌，加「Account · Account Analytics / Web Analytics: Edit」与「Zone · Config Rules: Edit」（区域选 askbible.me、tovcore.com），我来用 API 关并加只对热更路径生效的规则。
 ### O-76 Tailwind 断点（`sm:/md:` 约 189 处）与 TSX 行内 vh（约 68 处）还按电脑窗口算（2026-12-10，接 D-374）
 - **现状**：D-374 已把 CSS 文件里的 222 处全改完、基线清零；但 TSX 里的 Tailwind 宽度断点（编译成 `@media`）和行内样式 `vh/vw` 不在 `check:viewport` 扫描范围，仍按电脑窗口算。
 - **影响**：真机和独立打开的网页不受影响（视口 = 屏幕）；只有「电脑大窗口里的手机框」若不是 iframe 时会差。现有手机框是 iframe，实测与 390 真宽一致，所以眼下看不出差别。

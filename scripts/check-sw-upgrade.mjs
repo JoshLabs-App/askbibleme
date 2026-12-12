@@ -72,8 +72,9 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': MIME.html, 'Cache-Control': 'no-cache' });
     return res.end('<!doctype html><meta charset="utf-8"><title>sw probe</title>');
   }
-  const ext = u.pathname.split('.').pop();
-  const isNav = (req.headers.accept || '').includes('text/html');
+  const last = u.pathname.split('/').pop();
+  const ext = last.includes('.') ? last.split('.').pop() : '';
+  const isNav = (req.headers.accept || '').includes('text/html') || !ext || ext === 'html';
   res.writeHead(200, { 'Content-Type': MIME[ext] || (isNav ? MIME.html : 'application/octet-stream'), 'Cache-Control': 'public, max-age=0, must-revalidate' });
   res.end(body(u.pathname + u.search, version));
 });

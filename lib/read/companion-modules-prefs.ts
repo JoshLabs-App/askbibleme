@@ -203,12 +203,28 @@ async function loadNativeCompanionChapter(
 /** 远程分片最多等这么久，过了就用本地索引，不让章末卡一直空着 */
 const SHARD_TIMEOUT_MS = 6000;
 
+/**
+ * 分片地址带上本次发布的构建号（D-380）：边缘缓存一天、浏览器 / WebView 缓存一小时，
+ * 不带版本号时新发布的讲道最长要一天才出现，WebView 里早年缺跨域头的旧缓存也会一直被复用。
+ */
+function companionShardUrl(normBook: string): string {
+  let rev = "";
+  try {
+    // 必须写成完整的 process.env.NEXT_PUBLIC_APP_BUILD_ID：内核构建时按原文整体替换成发布号
+    rev = String(process.env.NEXT_PUBLIC_APP_BUILD_ID || "").trim();
+  } catch {
+    rev = "";
+  }
+  const base = `/read/companion/${encodeURIComponent(normBook)}.json`;
+  return rev ? `${base}?v=${encodeURIComponent(rev)}` : base;
+}
+
 function loadBookCompanionShard(normBook: string): Promise<Record<string, CompanionChapterEntry> | null> {
   const hit = bookCompanionCache.get(normBook);
   if (hit) return hit;
   const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), SHARD_TIMEOUT_MS) : null;
-  const pending = fetch(`/read/companion/${encodeURIComponent(normBook)}.json`, {
+  const pending = fetch(companionShardUrl(normBook), {
     cache: "default",
     ...(controller ? { signal: controller.signal } : {}),
   })

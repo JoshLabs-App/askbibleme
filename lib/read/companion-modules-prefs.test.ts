@@ -142,6 +142,15 @@ describe("loadBookCompanionChapter (D-379)", () => {
     expect(shardCalls).toHaveLength(2);
   });
 
+  it("adds the release build id to the shard url so a new release skips stale caches (D-380)", async () => {
+    vi.stubEnv("NEXT_PUBLIC_APP_BUILD_ID", "20261212-abc1234");
+    const fetchMock = stubRuntime("xd.askbible.me", async () => new Response(JSON.stringify(remoteShard)));
+    await loadBookCompanionChapter("ACT", 2);
+    vi.unstubAllEnvs();
+    const shardCall = fetchMock.mock.calls.find(([u]) => String(u).startsWith("/read/companion/"));
+    expect(shardCall?.[0]).toBe("/read/companion/ACT.json?v=20261212-abc1234");
+  });
+
   it("prefers the remote shard in the native shell when it loads", async () => {
     stubRuntime("pack.askbible.local", async () => new Response(JSON.stringify(remoteShard)));
     expect((await loadBookCompanionChapter("ACT", 2))?.td?.ls[0]?.t).toBe("remote");

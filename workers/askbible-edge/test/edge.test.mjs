@@ -68,6 +68,9 @@ function createMockEnv(syncCalls = []) {
         const pathname = new URL(req.url).pathname;
         const entry = assetMap.get(pathname);
         if (!entry) return new Response("Not Found", { status: 404 });
+        if (req.headers.get("if-none-match") === '"etag-1"') {
+          return new Response(null, { status: 304, headers: { ETag: '"etag-1"' } });
+        }
         return new Response(entry.body, {
           status: 200,
           headers: { "Content-Type": entry.type },
@@ -247,6 +250,27 @@ describe("askbible-edge worker", () => {
       const covered = [...src.matchAll(/^\s+"(\/[^"]+)",$/gm)].some((m) => prefix.startsWith(m[1]));
       assert.ok(covered, `CORS_PUBLIC_READ_PREFIXES 缺 ${prefix}`);
     }
+  });
+
+  it("keeps CORS on 304 revalidation and 404 for native-forwarded read paths (D-380)", async () => {
+    const env = createMockEnv();
+    // 原生壳 WebView 带旧 ETag 回源：304 若不带跨域头，浏览器合并进旧缓存后仍判跨域失败，整卷伴读空白
+    const notModified = await worker.fetch(
+      new Request("https://askbible.me/read/companion/JHN.json", {
+        headers: { "If-None-Match": '"etag-1"', Origin: "https://pack.askbible.local" },
+      }),
+      env,
+    );
+    assert.equal(notModified.status, 304);
+    assert.equal(notModified.headers.get("Access-Control-Allow-Origin"), "*");
+    assert.equal(await notModified.text(), "");
+    // 缺卷时要让前端看到真实的 404，而不是被浏览器报成网络错误
+    const missing = await worker.fetch(
+      new Request("https://askbible.me/read/companion/XYZ.json", { headers: { Origin: "https://pack.askbible.local" } }),
+      env,
+    );
+    assert.equal(missing.status, 404);
+    assert.equal(missing.headers.get("Access-Control-Allow-Origin"), "*");
   });
 
   it("proxies /api/sync/* and /api/auth/* to ASKBIBLE_SYNC binding", async () => {

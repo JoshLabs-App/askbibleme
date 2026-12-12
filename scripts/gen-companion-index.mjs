@@ -11,6 +11,9 @@
  *   node scripts/gen-companion-index.mjs                # 生成 data/companion/companion-index.json（并同步安卓 assets）
  *   node scripts/gen-companion-index.mjs --emit-public  # 拆分 66 卷至 public/read/companion/*.json
  *   node scripts/gen-companion-index.mjs --check        # 校验索引完整性
+ *   node scripts/gen-companion-index.mjs --remote       # 听到讲道改从线上已发布的目录取（td.askbible.me），查到题目沿用已提交索引
+ *                                                       # 不需要 Mac 上的同级仓库：定时同步任务和发布时都用它（D-380）
+ *   加 --keep-on-fail：线上目录取不到 / 结果比现有索引少了讲道章节时不报错，原样保留已提交的索引
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -19,6 +22,11 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const OUT_FILE = path.join(ROOT, "data", "companion", "companion-index.json");
+const IOS_RESOURCE_FILE = path.join(ROOT, "apps", "askbible-ios", "AskBible", "Resources", "companion-index.json");
+const REMOTE_TD_CATALOG_ZH = "https://td.askbible.me/data/v2/catalog-zh.json";
+const REMOTE_TD_CATALOG_EN = "https://td.askbible.me/data/v2/catalog-en.json";
+const REMOTE = process.argv.includes("--remote");
+const KEEP_ON_FAIL = process.argv.includes("--keep-on-fail");
 const ANDROID_ASSET_FILE = path.join(
   ROOT,
   "apps",
@@ -183,7 +191,42 @@ if (process.argv.includes("--emit-public")) {
   process.exit(0);
 }
 
-if (!fs.existsSync(CHADAO_INDEX) || !fs.existsSync(TINGDAO_CATALOG_ZH)) {
+function countTdChapters(chaptersObj) {
+  let n = 0;
+  for (const val of Object.values(chaptersObj || {})) if (val?.td?.ls?.length) n++;
+  return n;
+}
+
+function keepCommittedOrExit(reason) {
+  if (KEEP_ON_FAIL && fs.existsSync(OUT_FILE)) {
+    console.warn(`[companion-index] ⚠️ ${reason}；保留已提交的 companion-index.json 不变`);
+    checkExistingIndex();
+    process.exit(0);
+  }
+  console.error(`[companion-index] ${reason}`);
+  process.exit(1);
+}
+
+async function fetchJson(url) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 60000);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal, headers: { Accept: "application/json" } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+let committedIndex = null;
+if (REMOTE) {
+  if (!fs.existsSync(OUT_FILE)) {
+    console.error("[companion-index] --remote 需要已提交的 companion-index.json（查到题目沿用它）");
+    process.exit(1);
+  }
+  committedIndex = JSON.parse(fs.readFileSync(OUT_FILE, "utf8"));
+} else if (!fs.existsSync(CHADAO_INDEX) || !fs.existsSync(TINGDAO_CATALOG_ZH)) {
   if (fs.existsSync(OUT_FILE)) {
     console.log("[companion-index] 同级源仓库不在当前构建目录，直接复用已提交的 companion-index.json");
     checkExistingIndex();
@@ -193,11 +236,30 @@ if (!fs.existsSync(CHADAO_INDEX) || !fs.existsSync(TINGDAO_CATALOG_ZH)) {
   process.exit(1);
 }
 
-const chadaoList = JSON.parse(fs.readFileSync(CHADAO_INDEX, "utf8"));
-const tingdaoZh = JSON.parse(fs.readFileSync(TINGDAO_CATALOG_ZH, "utf8"));
-const tingdaoEn = fs.existsSync(TINGDAO_CATALOG_EN)
-  ? JSON.parse(fs.readFileSync(TINGDAO_CATALOG_EN, "utf8"))
-  : null;
+let chadaoList = [];
+let tingdaoZh;
+let tingdaoEn = null;
+if (REMOTE) {
+  try {
+    tingdaoZh = await fetchJson(REMOTE_TD_CATALOG_ZH);
+  } catch (err) {
+    keepCommittedOrExit(`取不到线上听到目录 ${REMOTE_TD_CATALOG_ZH}（${err?.message || err}）`);
+  }
+  if (!Array.isArray(tingdaoZh?.books) || tingdaoZh.books.length === 0) {
+    keepCommittedOrExit("线上听到目录没有书卷数据");
+  }
+  try {
+    tingdaoEn = await fetchJson(REMOTE_TD_CATALOG_EN);
+  } catch (err) {
+    keepCommittedOrExit(`取不到线上听到英文目录 ${REMOTE_TD_CATALOG_EN}（${err?.message || err}）`);
+  }
+} else {
+  chadaoList = JSON.parse(fs.readFileSync(CHADAO_INDEX, "utf8"));
+  tingdaoZh = JSON.parse(fs.readFileSync(TINGDAO_CATALOG_ZH, "utf8"));
+  tingdaoEn = fs.existsSync(TINGDAO_CATALOG_EN)
+    ? JSON.parse(fs.readFileSync(TINGDAO_CATALOG_EN, "utf8"))
+    : null;
+}
 
 const lessonsByKey = new Map();
 for (const book of tingdaoZh.books || []) {
@@ -236,9 +298,15 @@ function loadChadaoObservationQs() {
   }
   return out;
 }
-const chadaoObservationQs = loadChadaoObservationQs();
+const chadaoObservationQs = REMOTE ? new Map() : loadChadaoObservationQs();
 
 const chapters = {};
+if (REMOTE) {
+  // 查到题目（含课件原文的完整观察题）只在 Mac 同级仓库里有，线上 lessons-index 是截断版：沿用已提交索引的 cd
+  for (const [key, val] of Object.entries(committedIndex?.chapters || {})) {
+    chapters[key] = { cd: val?.cd || { t: "", qs: [] } };
+  }
+}
 for (const row of chadaoList) {
   const key = `${String(row.b).toUpperCase()}.${Number(row.c)}`;
   const qs =
@@ -392,13 +460,23 @@ const output = {
   chapters,
 };
 
+// 防止上游目录出错把讲道冲掉：新结果的讲道章数比已提交的少，就不覆盖（D-380）
+if (fs.existsSync(OUT_FILE) && !process.argv.includes("--allow-shrink")) {
+  const prevTd = countTdChapters(JSON.parse(fs.readFileSync(OUT_FILE, "utf8"))?.chapters);
+  if (tdMatchedChapters < prevTd) {
+    keepCommittedOrExit(`新生成的讲道只覆盖 ${tdMatchedChapters} 章，少于已提交的 ${prevTd} 章（确认无误可加 --allow-shrink）`);
+  }
+}
+
 fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
 const serialized = `${JSON.stringify(output)}\n`;
+const prevSerialized = fs.existsSync(OUT_FILE) ? fs.readFileSync(OUT_FILE, "utf8") : "";
 fs.writeFileSync(OUT_FILE, serialized, "utf8");
-if (fs.existsSync(path.dirname(ANDROID_ASSET_FILE))) {
-  fs.writeFileSync(ANDROID_ASSET_FILE, serialized, "utf8");
+// 两端 App 自带的离线兜底索引与仓库同一份（安卓 assets、iOS Resources）
+for (const nativeFile of [ANDROID_ASSET_FILE, IOS_RESOURCE_FILE]) {
+  if (fs.existsSync(path.dirname(nativeFile))) fs.writeFileSync(nativeFile, serialized, "utf8");
 }
 const kb = (Buffer.byteLength(serialized, "utf8") / 1024).toFixed(1);
 console.log(
-  `[companion-index] 已生成 ${OUT_FILE} (${kb} KB, 查到 ${Object.keys(chapters).length} 章, 听到直接覆盖 ${tdMatchedChapters} 章, 已同步安卓 assets)`,
+  `[companion-index] 已生成 ${OUT_FILE} (${kb} KB, 查到 ${Object.keys(chapters).length} 章, 听到直接覆盖 ${tdMatchedChapters} 章${REMOTE ? "，讲道取自线上听到目录" : ""}, 已同步安卓 / iOS 自带索引)${prevSerialized === serialized ? "，内容无变化" : "，内容有更新"}`,
 );

@@ -27,6 +27,9 @@ jobs:
       - name: 校验代码地图同步
         run: node scripts/gen-code-map.mjs --check
 
+      - name: 校验讲道 / 查经伴读数据一致（D-380）
+        run: npm run check:companion
+
       - name: 校验单一系统色彩总表与零野生色值门禁
         run: npm run check:colors
 

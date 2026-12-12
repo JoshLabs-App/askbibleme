@@ -604,7 +604,17 @@ export default {
         }
 
         const assetRes = await env.ASSETS.fetch(request);
-        if (!assetRes.ok) return assetRes;
+        if (!assetRes.ok) {
+          // 304 / 404 也必须带跨域头（D-380）：原生壳从 pack 源跨域取这些数据，
+          // 缺头时浏览器把 304 合并进旧缓存后照样判跨域失败，或把 404 报成网络错误，章末伴读整卷空白。
+          const errHeaders = new Headers(assetRes.headers);
+          errHeaders.set("Access-Control-Allow-Origin", "*");
+          return new Response(assetRes.status === 304 || request.method === "HEAD" ? null : assetRes.body, {
+            status: assetRes.status,
+            statusText: assetRes.statusText,
+            headers: errHeaders,
+          });
+        }
 
         const headers = new Headers(assetRes.headers);
         headers.set("Access-Control-Allow-Origin", "*");

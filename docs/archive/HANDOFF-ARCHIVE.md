@@ -21,3 +21,7 @@
 ## 2026-12-10 从 HANDOFF 挪出
 - **2026-12-08 查重旧账还掉大半（D-331）**：基线 114 对 / 2555 行 → 71 对 / 1007 行，`scripts/dupes-baseline.json` 已收紧。新共用件清单见 D-331；**新代码先搜这些共用件再写**。安卓 Kotlin 改动（播放键 / SHA-256 / 底部卡片）已编译通过，随下一版 APK 生效。剩下的重复（import 清单、地图、Worker、Swift）留在基线，碰到那个文件时顺手合并。
 - **2026-12-08 宽屏读经（iPad / 电脑通用，D-327/D-329）**：≥1024 用宽屏读经器（原生壳也启用；iPad 四向转屏 `OrientationGate`）。右侧伴读独立栏默认打开（关闭记 `askbible.read.wide.companionPinned`），左边线 `ReadWideSidebarResizer` 拖宽（记 `companionWidth`，双击复原），模块为切换标签（`useCompanionSidebarTab`，记 `companionTab`），内容全展开，查到讲义 / 听到讲道栏内就地打开（`CompanionSheetPanel`）。宽屏关掉左右滑切页（`AppShellScrollArea` ≤1023 才生效）。手机端均不变。
+
+<!-- 2026-12-11 从 HANDOFF 当前状态挪出 -->
+- 2026-12-04 D-300：修复三星安卓真机地图页（`ShellTab.MAP`）无法点击操作、偶发 `SIGKILL` 闪退及无法播放音频问题——新增安卓原生顶层 `MapAtlasWebView` 直连 `kd.askbible.me` 无缝舞台（消除 `pack.askbible.local` 套跨域 `iframe` 引发的 Chromium OOPIF 吞点击与 Adreno-GSL 共享纹理崩溃），开启 `mediaPlaybackRequiresUserGesture = false` 并打通原生三路音频互斥/压低联动、SSO 同步与深空底栏自适应；同时修复 `KandaoMapStage` 原生壳 `topOffset/bottomOffset` 误传 `0` 导致顶栏压状态栏、底部整排播放按钮被原生底栏遮挡的问题（安卓 `1.0.81 (279)` + 热更已发）。
+- 2026-12-04 D-299：五款圣经应用（AskBible + 看到 + 查到 + 听到 + 诗歌 TovCore）统一通行证与共享读经计划已打通上线——`askbible-sync` 新增 `.askbible.me` 根域共享 Cookie（`GET /v1/auth/sso`）、60 秒单次免登票据（`POST /v1/auth/sso/ticket|exchange` + `/authorize`）及权威读经计划 `GET /v1/sync/reading/summary` / `POST /v1/sync/reading/complete-chapter`；AskBible 与看到双向自动打卡，查到与听到首页只读展示今日读经计划；五款 iOS 应用已接 `AJ2998VZH6.me.askbible.shared` 共享钥匙串（随下一版 iOS 提审生效）。

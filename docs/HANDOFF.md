@@ -7,6 +7,7 @@
 
 ## 当前状态 / 下一步（2026-12-09）
 
+- **2026-12-11 D-376 潮恩堂潮州话新旧约逐节对齐（不接网站、不部署）**：时间轴 `data/bible/verse-timings-teochew-chaoen/`，训练集在本机 `00AIMODEL/teochew-tts/chaoen/verses/`（训练用 25998 节 72.3h）。缺 6 段、两片对不上待人耳听，见 O-78 与 `scripts/teochew-chaoen/README.md`。
 - **2026-12-10 D-374 U-9 整站改完（关 O-74）**：根 `html { container: app / size }`，CSS 断点全写 `@container app (...)`、视口单位 `cqh/cqw`、安全区只用 `--askbible-safe-*` 令牌；旧 WebView 由 `scripts/postcss-viewport-fallback.mjs` 构建时补 `@media`/vh 副本。`viewport-css-baseline.json` 已为 0，**新 CSS 一处都不许再写 `@media` 宽高 / vh / 裸 env()**。Tailwind 断点与 TSX 行内 vh 未纳入，见 O-76。
 - **2026-12-10 D-367/D-368 新门禁**：`check:viewport`（U-9，CSS 不许新写 `@media`/`vh`/裸 `env()`，存量 222 处基线，整站改见 O-74）进提交钩子与发布门禁；`check:motion`（T-9，无头 Chrome 逐帧核对 9 个首页场景流云/水/热气/雨/雾在动）进发布门禁；决定号查重 `~/bin/check-decision-ids.mjs` 进提交钩子。
 - **2026-12-10 最后一版壳（D-364）多端已发**：安卓 1.0.104 (303) 官网 APK + Google Play production 已提交；iOS 1.1.18 (162) 已提审（WAITING_FOR_REVIEW，过审自动上架）。1.0.103 / iOS 161 因发布目录缺不进 git 的背景视频（安卓 `assets/nature/`、iOS `Resources/nature/`）作废重出，**出原生包前必须先从主目录拷这两个目录**（`deploy-direct.sh` 已加缺了就停）。新壳只认签名清单 `pack-manifest.signed.json`（私钥 `00/projects/01AskBible/pack-signing/`，出包自动签）；`builtAt` = 提交时间，**回滚用 git revert**。iOS 导出：API 密钥无云签名权限，用 API 建的上架描述文件 + 手动签名导出（见 `docs/verification/2026-12-09-shell-final-audit.md` 第七节）。远程推送只预埋了壳，服务端发送没做。之后改网页版面照常 `deploy-direct.sh`，不用再出安装包。
@@ -28,8 +29,6 @@
 3. **已做（2026-12-05）**：原生坞照 D-322 改完（安卓 1.0.88 随本次发布出包；iOS 已编译通过，JOSHUA 定「先不提交」审核，见 O-62，未在模拟器实点）。网页灵修坞已本机实播：起播、前一天 / 后一天、倍速、目录都正常。
 - 2026-12-05 D-303：开工先读 `docs/OWNERSHIP.md`（目录归属 + 依赖方向）；`npm run check:boundaries` 已进提交钩子和发布门禁，基线已清零（0 条），之后任何新违规直接拦下。
 - 2026-12-05 播放器统一（D-309）：灵修并入读经播放坞，三端各只有一个播放坞（网页 `ReadScripturePlaybackDock` / 安卓 `PlaybackDock(DockAudio)` / iOS `PlaybackDockView`），新音频场景只传状态 + `header` 插槽，**不准另写播放条**。安卓 1.0.86 随发布自动出包；iOS 1.1.16 (156) 已提审（2026-12-05，上次 bb737bd4 那次其实没传上去）。
-- 2026-12-04 D-300：修复三星安卓真机地图页（`ShellTab.MAP`）无法点击操作、偶发 `SIGKILL` 闪退及无法播放音频问题——新增安卓原生顶层 `MapAtlasWebView` 直连 `kd.askbible.me` 无缝舞台（消除 `pack.askbible.local` 套跨域 `iframe` 引发的 Chromium OOPIF 吞点击与 Adreno-GSL 共享纹理崩溃），开启 `mediaPlaybackRequiresUserGesture = false` 并打通原生三路音频互斥/压低联动、SSO 同步与深空底栏自适应；同时修复 `KandaoMapStage` 原生壳 `topOffset/bottomOffset` 误传 `0` 导致顶栏压状态栏、底部整排播放按钮被原生底栏遮挡的问题（安卓 `1.0.81 (279)` + 热更已发）。
-- 2026-12-04 D-299：五款圣经应用（AskBible + 看到 + 查到 + 听到 + 诗歌 TovCore）统一通行证与共享读经计划已打通上线——`askbible-sync` 新增 `.askbible.me` 根域共享 Cookie（`GET /v1/auth/sso`）、60 秒单次免登票据（`POST /v1/auth/sso/ticket|exchange` + `/authorize`）及权威读经计划 `GET /v1/sync/reading/summary` / `POST /v1/sync/reading/complete-chapter`；AskBible 与看到双向自动打卡，查到与听到首页只读展示今日读经计划；五款 iOS 应用已接 `AJ2998VZH6.me.askbible.shared` 共享钥匙串（随下一版 iOS 提审生效）。
 - 登录只留邮箱：邮件「确认登录」+ 确认页三选一配对数字 + 原窗口轮询，6 位码兜底（D-51、D-268）。askbible-sync 也给查到（app=chadao）、看到（app=kandao）、听到（app=tingdao）、诗歌（app=tovcore）、Selah（app=selah）用。
 - 已发：Worker 707f0b7d、网页 90d076f2、安卓 1.0.72 (270) Play production、iOS 1.1.13 (153) 已提审。
 - 已发安卓 1.0.72 (270)：Play production + 官网 APK（外链交系统打开）。

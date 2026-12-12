@@ -1681,3 +1681,13 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
   4. **iOS / Android 10% 原生轻壳一步到位接管**：双端（`AskBibleApp.swift`、`MainActivity.kt`）将全景、读经计划、圣经阅读、探索四大业务域统一挂载至常驻热实例 `AppPackWebView`（补齐 `/local-db/xrefs`、`/local-db/info-edition`、`/local-db/verse-timings` 原生 SQLite 直查路由，保留三星防黑屏实底遮罩与 48px 防挤压输入行高），归档退役双端 24 个重复业务页面与无用 Studio。
   5. **正式站切换边缘薄 SEO Worker（`workers/askbible-edge` -> `askbible-web`）**：卸载生产端 Next.js/`vinext` SSR 运行时，由极轻边缘 Worker 对所有请求统一注入 `<title>` / `og:*` / JSON-LD 与静态摘要，保留 Remote MCP、`/api/sync/*` Service Binding 与旧客户端兼容路由，同步推送 `v3/app-pack/` 至 R2 供移动端静默无感热更。
 - **日期**：2026-12-01
+
+## D-269 图标恢复原版造型；章末两卡去插画（2026-12-01）
+- **决定了什么**：① 全站图标换回 1.0.68 之前的原版造型——`ShellMaterialIcon` 用 Google Material Icons 实心版、`ShellMaterialCommunityIcon` 用 MDI，路径从两套字体导出到 `components/shell/original-icon-glyphs.ts`（单色内联 SVG，不加载字体；未收录的名字才回落 `sf-vector-glyphs`；导出脚本 `tools/export-original-icon-glyphs.py`）。取代 D-50 第 3 条里「统一手画 SF 图标」的部分。② 章末「继续阅读与思考」两卡去掉插画，只留图标（指南针 / 书架）+ 标题 + 简介，与原生 App 旧版主题图标卡一致；D-49 的两卡结构不变。
+- **为什么**：JOSHUA「这几个图标不好看，原来的图标还好看」「其他页面的图标也换回原来的」「这2个图我们APP已经没有用了，现在保持多端都是对齐的」。原生壳已统一加载同一份 app-pack，改网页即五端对齐。
+- **日期**：2026-12-01
+
+## D-270 设置只留一处、页面标题统一令牌、原生壳外链交给系统（2026-12-01）
+- **决定了什么**：① 去掉 `ScriptureChrome` 右上齿轮（删 `hideTypographyControl`），探索 / 目录 / 搜索 / 收藏 / 计划 / 隐私等页的设置只留左上抽屉一处（抽屉已有字号、圣经版本、语言、金句停顿）；章节页 `Aa` 胶囊与读经首页译本胶囊保留，它们是阅读现场的专用设置。② 页面标题只准用两档：`.ab-page-title`（主 Tab / 栏目页，26px/700 衬线）与 `.ab-doc-title`（关于 / 反馈 / 隐私 / 信经等说明页），规格只在 `kernel/src/tokens/tokens.css` 的 `--ab-title-*`，类在 `kernel/src/tokens/page-titles.css`；13 个页面 h1 已改挂类名。③ iOS `AppPackWebView` 补 `decidePolicyFor` + `createWebViewWith`，Android `WebViewClient` 补 `shouldOverrideUrlLoading`：主框架导航只要不是自身容器（iOS `askbible-pack://`、Android `pack.askbible.local`）或 about/blob/data，一律交给系统打开（含 JS 赋值 `location.href`、`_blank`、`intent://`、`tingdao:`/`chadao:`）；子框架（视频嵌入）照常。④ 原生 `/local-db/xrefs`、`/local-db/info-edition` 网页端参数改为 `b/c`（与 `/local-db/chapter` 一致），xrefs 兼容原生返回的数组格式；回归测试 `lib/read/local-db-params.native.test.ts`。⑤ 听到安卓下载死链 `my-class-media.joshlabs.app` 换 `td-media.askbible.me`（代码、原生内置 json、R2 `sibling-apps/apps.json` 同步）。
+- **为什么**：JOSHUA「探索里面的设置不应该在左右上角都有」「保持统一的一套 UI，各页面去调用风格与配色」「检查听到、查到、陪你探索能不能打开」。审查实测：原生壳里外链在 iOS 点了没反应、在安卓会把 App 自己的页面换掉；章末「陪你探索」与交叉引用在原生壳一律 400，只能联网兜底，离线为空。
+- **日期**：2026-12-01

@@ -42,16 +42,6 @@
 - **为什么**：查到没有自有后台，复用 askbible-sync 才能用上邮件确认登录 + 三选一配对；同步数据结构与 AskBible 读经文档不同，独立表不混用、不走 `mergeSyncBlobs`。
 - **验证**：`lib/member-reading-sync/email-link-login.test.ts` 新增 2 例；Worker 版本 c1bafb07。
 
-## D-269 图标恢复原版造型；章末两卡去插画（2026-12-01）
-- **决定了什么**：① 全站图标换回 1.0.68 之前的原版造型——`ShellMaterialIcon` 用 Google Material Icons 实心版、`ShellMaterialCommunityIcon` 用 MDI，路径从两套字体导出到 `components/shell/original-icon-glyphs.ts`（单色内联 SVG，不加载字体；未收录的名字才回落 `sf-vector-glyphs`；导出脚本 `tools/export-original-icon-glyphs.py`）。取代 D-50 第 3 条里「统一手画 SF 图标」的部分。② 章末「继续阅读与思考」两卡去掉插画，只留图标（指南针 / 书架）+ 标题 + 简介，与原生 App 旧版主题图标卡一致；D-49 的两卡结构不变。
-- **为什么**：JOSHUA「这几个图标不好看，原来的图标还好看」「其他页面的图标也换回原来的」「这2个图我们APP已经没有用了，现在保持多端都是对齐的」。原生壳已统一加载同一份 app-pack，改网页即五端对齐。
-- **日期**：2026-12-01
-
-## D-270 设置只留一处、页面标题统一令牌、原生壳外链交给系统（2026-12-01）
-- **决定了什么**：① 去掉 `ScriptureChrome` 右上齿轮（删 `hideTypographyControl`），探索 / 目录 / 搜索 / 收藏 / 计划 / 隐私等页的设置只留左上抽屉一处（抽屉已有字号、圣经版本、语言、金句停顿）；章节页 `Aa` 胶囊与读经首页译本胶囊保留，它们是阅读现场的专用设置。② 页面标题只准用两档：`.ab-page-title`（主 Tab / 栏目页，26px/700 衬线）与 `.ab-doc-title`（关于 / 反馈 / 隐私 / 信经等说明页），规格只在 `kernel/src/tokens/tokens.css` 的 `--ab-title-*`，类在 `kernel/src/tokens/page-titles.css`；13 个页面 h1 已改挂类名。③ iOS `AppPackWebView` 补 `decidePolicyFor` + `createWebViewWith`，Android `WebViewClient` 补 `shouldOverrideUrlLoading`：主框架导航只要不是自身容器（iOS `askbible-pack://`、Android `pack.askbible.local`）或 about/blob/data，一律交给系统打开（含 JS 赋值 `location.href`、`_blank`、`intent://`、`tingdao:`/`chadao:`）；子框架（视频嵌入）照常。④ 原生 `/local-db/xrefs`、`/local-db/info-edition` 网页端参数改为 `b/c`（与 `/local-db/chapter` 一致），xrefs 兼容原生返回的数组格式；回归测试 `lib/read/local-db-params.native.test.ts`。⑤ 听到安卓下载死链 `my-class-media.joshlabs.app` 换 `td-media.askbible.me`（代码、原生内置 json、R2 `sibling-apps/apps.json` 同步）。
-- **为什么**：JOSHUA「探索里面的设置不应该在左右上角都有」「保持统一的一套 UI，各页面去调用风格与配色」「检查听到、查到、陪你探索能不能打开」。审查实测：原生壳里外链在 iOS 点了没反应、在安卓会把 App 自己的页面换掉；章末「陪你探索」与交叉引用在原生壳一律 400，只能联网兜底，离线为空。
-- **日期**：2026-12-01
-
 ## D-271 二级页统一返回键、卡片圆角令牌、全站去 Emoji 图标（2026-12-01）
 - **决定了什么**（JOSHUA「全部你决定」，按推荐直接做，未出样稿）：① 底栏五个一级页（首页 / 全景 / 今日 / 圣经 / 探索）及关于、反馈等左上显示菜单；`/panorama`、`/read/plan-play` 补进一级页名单。其余二级页一律在同一位置显示壳层返回键 `ShellSecondaryBackButton`（44px，`arrow_back_ios_new` 单色图标），目标由 `shellSecondaryBackHref()` 按路径固定算出（/explore/* → /explore，/read/plans/:id → /read/plans，/read/* → /read 等），不用 history.back()，深链冷启动也能回对栏目。章节页、选译本浮层、/verse、/tv、/welcome 自带顶栏不加。删掉印鉴墙、收藏、探索占位页各自画的 `‹ ←` 返回键。② 卡片唯一圆角 `--ab-radius-card: 18px`，原 18/20px 的内容卡片改用令牌（App 图标方块不动）。③ 关于 / 反馈 / 隐私三页正文与卡片底色改用主题令牌，深色模式不再深底深字。④ 关于页、欢迎页、读经完成、今日勾选、全景、经文搜索里的 Emoji 与裸符号（📖🕯🌱🍃📅🎉✨☑☐✓✦⌕♡）全部换成单色 MDI 图标或语义色点；`tools/check-contracts.mjs` 的图标门禁从只扫 `kernel/src` 扩到 `components/`、`app/`。⑤ 新增 `tools/check-page-titles.mjs`（`npm run check:titles`，已进 `npm run check`）：`<h1>` 禁写死字号 / 颜色，存量 9 个文件冻结只减不增。
 - **为什么**：二级页原来有的有返回、有的没有，且用裸 Unicode 字符；圆角各页 12–20px 不一；原图标门禁漏扫业务组件，导致 Emoji 残留。
@@ -468,3 +458,9 @@
 - **决定了什么**：YouTube「复兴堂潮语崇拜」66 卷（92.27h）切成 1189 章，用 `scripts/whisper-verse-align.py` 同一方法（stable-ts small + 和合本字符映射）逐节对齐，产出 `data/bible/verse-timings-teochew-fxt/`（格式同 teochew-nt）和本机 TTS 训练集（31100 节 24kHz flac，训练用 29615 节 82.7h）。视频说明里的章节标记有错（倒退 / 越界 / 语速离群），丢掉后相邻章合成一个单元对齐。3 个录音含文本外内容的单元改用整段转写定位，标低置信。
 - **为什么**：turbo 转写每节音频对照前/后节文字：随机样本 stable-ts 99%（85/86）正确，停顿+字数 DP 只有 95%，分歧单元里分别是 98% / 69%，所以不换方法，DP 只做对照。对齐放在 DELL（RTX 3050），Mac 当晚在训练 TTS，不跟它抢内存。
 - **日期**：2026-12-11（接不接入网站见 O-77；做法和坑见 `scripts/teochew-fxt/README.md`）
+
+## D-376 潮恩堂潮州话新旧约（洪鸿骧 2007）：标题不可信，经文范围按首尾听写串接重定，整片强制对齐，抽查 100%（2026-12-11）
+- **决定了什么**：111 个视频（85.70h）按「首尾听写 → 和合本定位 → 按片号串接」定范围，每片整段 stable-ts small 对齐（失败的一片用整片转写锚点切段），产出 `data/bible/verse-timings-teochew-chaoen/`（1095 章）和本机训练集（28938 节 79.2h，训练用 25998 节 72.3h，speaker=`chaoen`）。重复上传 2 片、对不上和合本 2 片不进产出；可疑阈值「词概率 <0.25」。
+- **为什么**：视频标题有同名和起止写错，说明里没有章节时间，只能靠音频定范围；译本经听写比对确认是和合本（与复兴堂基线相似度相当）。抽查未标可疑节 105/105 正确；词概率分档抽查显示 <0.2 基本对不上、0.25–0.3 与正常节相当。重活全放 DELL，Mac 在训练 CosyVoice3。
+- **日期**：2026-12-11（接不接入网站见 O-78；缺的范围和做法见 `scripts/teochew-chaoen/README.md`）
+

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { isNativeAppShellRuntime } from "@/lib/auth/native-shell-auth";
 import { shellPlaybackUrlsEqual } from "@/lib/music-companion/shell-playback-storage";
 
 export type CompanionModuleKey = "guide" | "info" | "chadao" | "tingdao" | "kandao";
@@ -172,21 +173,75 @@ export function useCompanionSidebarTab(): CompanionModuleKey {
 
 const bookCompanionCache = new Map<string, Promise<Record<string, CompanionChapterEntry> | null>>();
 
+function hasCompanionContent(entry: CompanionChapterEntry | null | undefined): entry is CompanionChapterEntry {
+  return Boolean(entry && (entry.cd?.qs?.length || entry.td?.ls?.length));
+}
+
+/**
+ * 原生壳（iOS askbible-pack: / 安卓 pack.askbible.local）安装包里自带整份伴读索引，
+ * `/local-db/info-edition?b=&c=` 直接带回本章 `companion`，离线 0 网络。
+ * 以前章末卡只走远程按卷分片：那一次取数失败（断网、跨域、线上缺分片）整卷就一直空着，
+ * 安卓上使徒行传章末「听到讲道」只剩外跳按钮就是这样（D-379）。
+ * 远程分片随热更更新、比安装包里的新，所以仍以远程为准，远程取不到才用本地。
+ */
+async function loadNativeCompanionChapter(
+  bookId: string,
+  chapter: number,
+): Promise<CompanionChapterEntry | null> {
+  if (!isNativeAppShellRuntime()) return null;
+  try {
+    const qs = new URLSearchParams({ b: bookId, c: String(chapter) });
+    const res = await fetch(`/local-db/info-edition?${qs.toString()}`, { cache: "no-store" });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { companion?: CompanionChapterEntry | null };
+    return hasCompanionContent(body.companion) ? body.companion : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 远程分片最多等这么久，过了就用本地索引，不让章末卡一直空着 */
+const SHARD_TIMEOUT_MS = 6000;
+
+function loadBookCompanionShard(normBook: string): Promise<Record<string, CompanionChapterEntry> | null> {
+  const hit = bookCompanionCache.get(normBook);
+  if (hit) return hit;
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), SHARD_TIMEOUT_MS) : null;
+  const pending = fetch(`/read/companion/${encodeURIComponent(normBook)}.json`, {
+    cache: "default",
+    ...(controller ? { signal: controller.signal } : {}),
+  })
+    .then((res) => (res.ok ? (res.json() as Promise<Record<string, CompanionChapterEntry>>) : null))
+    .then((map) => (map && typeof map === "object" ? map : null))
+    .catch(() => null)
+    .then((map) => {
+      if (timer) clearTimeout(timer);
+      // 失败不记住：下次翻章 / 重开章页再取，不让一次失败把整卷讲道卡永久清空
+      if (!map) bookCompanionCache.delete(normBook);
+      return map;
+    });
+  bookCompanionCache.set(normBook, pending);
+  return pending;
+}
+
 export async function loadBookCompanionChapter(
   bookId: string,
   chapter: number,
 ): Promise<CompanionChapterEntry | null> {
   const normBook = String(bookId || "").trim().toUpperCase();
   if (!normBook || !Number.isInteger(chapter) || chapter < 1) return null;
-  let pending = bookCompanionCache.get(normBook);
-  if (!pending) {
-    pending = fetch(`/read/companion/${encodeURIComponent(normBook)}.json`, { cache: "default" })
-      .then((res) => (res.ok ? (res.json() as Promise<Record<string, CompanionChapterEntry>>) : null))
-      .catch(() => null);
-    bookCompanionCache.set(normBook, pending);
-  }
-  const bookMap = await pending;
-  return bookMap?.[String(chapter)] ?? null;
+  // 两路同时起：远程分片为准（热更随时更新），远程失败 / 超时再用原生壳本地索引
+  const localPromise = loadNativeCompanionChapter(normBook, chapter);
+  const bookMap = await loadBookCompanionShard(normBook);
+  const remote = bookMap?.[String(chapter)];
+  if (bookMap) return remote ?? (await localPromise);
+  return localPromise;
+}
+
+/** 仅测试用：清掉按卷缓存 */
+export function __resetBookCompanionCacheForTest(): void {
+  bookCompanionCache.clear();
 }
 
 type CompanionSermonMeta = {

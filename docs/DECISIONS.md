@@ -30,32 +30,6 @@
 - **为什么**：查到没有自有后台，复用 askbible-sync 才能用上邮件确认登录 + 三选一配对；同步数据结构与 AskBible 读经文档不同，独立表不混用、不走 `mergeSyncBlobs`。
 - **验证**：`lib/member-reading-sync/email-link-login.test.ts` 新增 2 例；Worker 版本 c1bafb07。
 
-## D-269 图标恢复原版造型；章末两卡去插画（2026-12-01）
-- **决定了什么**：① 全站图标换回 1.0.68 之前的原版造型——`ShellMaterialIcon` 用 Google Material Icons 实心版、`ShellMaterialCommunityIcon` 用 MDI，路径从两套字体导出到 `components/shell/original-icon-glyphs.ts`（单色内联 SVG，不加载字体；未收录的名字才回落 `sf-vector-glyphs`；导出脚本 `tools/export-original-icon-glyphs.py`）。取代 D-50 第 3 条里「统一手画 SF 图标」的部分。② 章末「继续阅读与思考」两卡去掉插画，只留图标（指南针 / 书架）+ 标题 + 简介，与原生 App 旧版主题图标卡一致；D-49 的两卡结构不变。
-- **为什么**：JOSHUA「这几个图标不好看，原来的图标还好看」「其他页面的图标也换回原来的」「这2个图我们APP已经没有用了，现在保持多端都是对齐的」。原生壳已统一加载同一份 app-pack，改网页即五端对齐。
-- **日期**：2026-12-01
-
-## D-270 设置只留一处、页面标题统一令牌、原生壳外链交给系统（2026-12-01）
-- **决定了什么**：① 去掉 `ScriptureChrome` 右上齿轮（删 `hideTypographyControl`），探索 / 目录 / 搜索 / 收藏 / 计划 / 隐私等页的设置只留左上抽屉一处（抽屉已有字号、圣经版本、语言、金句停顿）；章节页 `Aa` 胶囊与读经首页译本胶囊保留，它们是阅读现场的专用设置。② 页面标题只准用两档：`.ab-page-title`（主 Tab / 栏目页，26px/700 衬线）与 `.ab-doc-title`（关于 / 反馈 / 隐私 / 信经等说明页），规格只在 `kernel/src/tokens/tokens.css` 的 `--ab-title-*`，类在 `kernel/src/tokens/page-titles.css`；13 个页面 h1 已改挂类名。③ iOS `AppPackWebView` 补 `decidePolicyFor` + `createWebViewWith`，Android `WebViewClient` 补 `shouldOverrideUrlLoading`：主框架导航只要不是自身容器（iOS `askbible-pack://`、Android `pack.askbible.local`）或 about/blob/data，一律交给系统打开（含 JS 赋值 `location.href`、`_blank`、`intent://`、`tingdao:`/`chadao:`）；子框架（视频嵌入）照常。④ 原生 `/local-db/xrefs`、`/local-db/info-edition` 网页端参数改为 `b/c`（与 `/local-db/chapter` 一致），xrefs 兼容原生返回的数组格式；回归测试 `lib/read/local-db-params.native.test.ts`。⑤ 听到安卓下载死链 `my-class-media.joshlabs.app` 换 `td-media.askbible.me`（代码、原生内置 json、R2 `sibling-apps/apps.json` 同步）。
-- **为什么**：JOSHUA「探索里面的设置不应该在左右上角都有」「保持统一的一套 UI，各页面去调用风格与配色」「检查听到、查到、陪你探索能不能打开」。审查实测：原生壳里外链在 iOS 点了没反应、在安卓会把 App 自己的页面换掉；章末「陪你探索」与交叉引用在原生壳一律 400，只能联网兜底，离线为空。
-- **日期**：2026-12-01
-
-## D-271 二级页统一返回键、卡片圆角令牌、全站去 Emoji 图标（2026-12-01）
-- **决定了什么**（JOSHUA「全部你决定」，按推荐直接做，未出样稿）：① 底栏五个一级页（首页 / 全景 / 今日 / 圣经 / 探索）及关于、反馈等左上显示菜单；`/panorama`、`/read/plan-play` 补进一级页名单。其余二级页一律在同一位置显示壳层返回键 `ShellSecondaryBackButton`（44px，`arrow_back_ios_new` 单色图标），目标由 `shellSecondaryBackHref()` 按路径固定算出（/explore/* → /explore，/read/plans/:id → /read/plans，/read/* → /read 等），不用 history.back()，深链冷启动也能回对栏目。章节页、选译本浮层、/verse、/tv、/welcome 自带顶栏不加。删掉印鉴墙、收藏、探索占位页各自画的 `‹ ←` 返回键。② 卡片唯一圆角 `--ab-radius-card: 18px`，原 18/20px 的内容卡片改用令牌（App 图标方块不动）。③ 关于 / 反馈 / 隐私三页正文与卡片底色改用主题令牌，深色模式不再深底深字。④ 关于页、欢迎页、读经完成、今日勾选、全景、经文搜索里的 Emoji 与裸符号（📖🕯🌱🍃📅🎉✨☑☐✓✦⌕♡）全部换成单色 MDI 图标或语义色点；`tools/check-contracts.mjs` 的图标门禁从只扫 `kernel/src` 扩到 `components/`、`app/`。⑤ 新增 `tools/check-page-titles.mjs`（`npm run check:titles`，已进 `npm run check`）：`<h1>` 禁写死字号 / 颜色，存量 9 个文件冻结只减不增。
-- **为什么**：二级页原来有的有返回、有的没有，且用裸 Unicode 字符；圆角各页 12–20px 不一；原图标门禁漏扫业务组件，导致 Emoji 残留。
-- **日期**：2026-12-01
-
-## D-272 固定色板令牌收编手抄色值（第 1 步，2026-12-01）
-- **决定了什么**（JOSHUA「开始做第 1 步」）：`lib/theme-palette.ts` 新增 `STATIC_PALETTE_TOKENS`（23 个 `--ab-c-*`，明暗主题同值，生成进 `app/tokens.css` 的 `:root`），把存量文件里用了 10 次以上的 23 个色值，在**安全写法**里机械替换成 `var(--ab-c-*)`：Tailwind 任意值类（`text-[#C1660B]` → `text-[var(--ab-c-ember)]`，不带 `/透明度` 的）和 CSS 声明。共 545 处 / 35 个文件，写死色值 2145 → 1600，冻结水位线同步下调。替换前后 15 个页面 × 明暗两套逐元素比对计算色值，确认零视觉变化。
-- **没动的**：JS 字符串里的色值（可能进 canvas / 图片导出 / 计算，`var()` 会失效）、`rgba(…, 透明度)`、带 `/透明度` 的类，以及只用几次的长尾色——留给第 2 步逐页处理（O-42）。
-- **为什么**：调色板本身只有一二十个颜色，却被各页手抄两千多遍；先集中到一处，以后改色只改令牌。
-- **日期**：2026-12-01
-
-## D-273 固定色板第 2 步：近似色与带透明度写法收编（2026-12-01）
-- **决定了什么**（JOSHUA「开始做」）：色板加 RGB 通道令牌 `--ab-c-*-rgb` 与 Tailwind 颜色名 `ab-*`（`text-ab-ember`、`bg-ab-paper-50/90`、`border-ab-parch-400/[0.5]`，都由 `lib/theme-palette.ts` 生成，`tailwind.config.ts` 引用同一份）。存量文件里与色板色差 ΔE < 2（肉眼不可辨）的颜色，在 Tailwind 类、CSS 声明（`rgba(…, a)` → `rgb(var(--ab-c-*-rgb) / a)`）、内联 `style` 色值里替换为色板，361 处 / 52 文件，写死色值 1600 → 1239。分享卡片画布文件、JS 常量与数据表不动。
-- **没动的**：Tailwind 不认的透明度档位（`/12 /14 /16 /18 /88 /92`）现存 29 个类本来就不生效，保持原样，见 O-43。
-- **日期**：2026-12-01
-
 ## D-274 原生壳回落取数的只读路径统一放行 CORS（2026-12-02）
 - **决定了什么**：`workers/askbible-edge/src/index.js` 新增 `CORS_PUBLIC_READ_PREFIXES`（`/scripture/ /xrefs/ /data/ /read/companion/ /read/info-edition/ /verse-timings/`），这些静态 JSON 一律带 `Access-Control-Allow-Origin: *`；`workers/askbible-edge/test/edge.test.mjs` 读 `kernel/src/shims/native-api-shim.ts` 的原生转发清单逐条对拍，漏一条测试就红。
 - **为什么**：JOSHUA「圣经页，陪你探索 听到 查到 手机这些还是打不开」。实测网页版三块都正常；App 壳里垫片把这些请求转到 askbible.me，但 Worker 只给 `/scripture/ /xrefs/ /data/` 发了 CORS 头，查到 / 听到卡（`/read/companion/`）和本地库未下载时的陪你探索（`/read/info-edition/`）被 WebView 拦下，内容空白。服务端修复，不用发新版 App。外链跳转（点「去查到看完整讲义」等）仍按 O-39：安卓 1.0.72 已修，iOS 等下一版。
@@ -461,4 +435,11 @@
 - **决定了什么**：① 网页 SW（`kernel/public/sw.js`）对 `/api-static/`、`/data/` 及其他非哈希的 `.json/.webmanifest/.html/.js` 改为网络优先（离线才用缓存）；原来 `/api-static/` 是「先给旧缓存、后台取新」，`/endpoints.json` 等是缓存优先永不更新。② 新增 `npm run check:upgrade`（`scripts/check-sw-upgrade.mjs`，只用 SW 源文件在 Chromium 里模拟老用户：缓存旧版 → 服务器换新版 → 重开第 1 次必须拿到新内容），`deploy-direct.sh` 构建前跑。③ 新增 `npm run check:pack`（`scripts/check-pack-live.mjs`，用安卓 HttpURLConnection 真实请求头 `Accept: text/html, …`、Dalvik UA 逐文件核对 media / askbible / xd 三个域名的 v4 热更包 sha），`deploy-direct.sh` 部署后跑（stable 通道，要求 bundleId = 本次）。两个脚本是通用版，查到 / 唱到 / 看到同一份。
 - **为什么**：听到 12-12 真机查实 Cloudflare 网页分析（RUM）对 `Accept: text/html` 的请求往 HTML 末尾插统计脚本、邮箱混淆改写 mailto，安卓壳 sha 不符整包拒收；curl 默认请求头测不出。核查寻到：v4 新轨三个域名 176 个文件全部一致（包文件走 `application/octet-stream`，不被改写）；但根目录 `/pack-manifest.json`（旧网页用）里的 `index.html` 在 xd 被插脚本、在 askbible.me 根已是总站页——新旧原生壳都不读这条，暂不处理。旧 SW 门禁对改前版本报 4 处卡旧、改后全过。
 - **补充（同日，发布后门禁当场查出）**：`media.askbible.me` 的 R2 对象没有 Cache-Control，Cloudflare 边缘把 `v4/app-pack/sw.js` 按默认规则缓存成旧版（4922/5876 字节），新包上线后 media 上这一个文件 sha 不符；安卓壳会换 askbible.me 重下，所以不致拒收，但属隐患。`tools/upload-app-pack-r2.mjs` 改为上传时写缓存头：清单 `no-store`，带哈希的 `assets/*` 长期 `immutable`，其余 `max-age=0, must-revalidate`，全部 `no-transform`。令牌无清缓存权限，这次的旧缓存等边缘过期自愈（O-78 一并请 JOSHUA 加「Cache Purge」权限）。
+- **日期**：2026-12-12
+
+### D-379 章末「听到讲道 / 查到提问」取数不再一次失败就整卷空着（2026-12-12）
+
+- **决定了什么**：① `lib/read/companion-modules-prefs.ts` 的 `loadBookCompanionChapter` 改为两路：远程按卷分片 `/read/companion/{BOOK}.json`（6 秒超时）为准，取不到时原生壳用安装包自带的整份伴读索引（`/local-db/info-edition?b=&c=` 带回的 `companion`，iOS / 安卓都已有）；取数失败不再缓存，下次翻章重取。② `deploy-direct.sh` 快路径不再拷本机 `public/read/companion`（本机没有就漏、过期就旧），改为每次按已提交的 `data/companion/companion-index.json` 现拆。
+- **为什么**：JOSHUA 安卓真机使徒行传第 2 章，「查到查经」「听到讲道」都勾了，但查到卡没出、听到卡只剩「按书卷与专题查看讲道」——两张卡同时空＝整份本卷伴读数据没取到，不是使徒行传缺讲道（索引里使徒行传 28 章章章有讲道）。旧代码把失败的取数记成 null，整卷当次一直空；原生壳明明自带同一份索引却从不用。
+- **全书核对**：66 卷 1189 章，510 章有讲道（新约 260 章全有）；按卷分片与总索引逐章一致，讲道音频链接全是 https。没有讲道的章在旧约（诗篇 131、出埃及 36、民数 36、历代下 36、约伯 42 等），是听到目录里本来就没有对应单章讲道；索引 12-02 生成，听到之后新加的讲道要在 Mac 上重跑 `node scripts/gen-companion-index.mjs` 才会进来。
 - **日期**：2026-12-12

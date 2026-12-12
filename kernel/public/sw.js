@@ -6,7 +6,7 @@ const DEFAULT_BUCKET = `${CACHE_PREFIX}shell-v3`;
 const SCRIPTURE_BUCKET = "askbible-scripture-v1";
 const DATA_BUCKET = "askbible-data-v1";
 const CORE_PRECACHE = ["/web", "/manifest.webmanifest"];
-const DATA_PREFIXES = ["/api-static/", "/xrefs/", "/read/info-edition/", "/read/companion/", "/data/"];
+const DATA_PREFIXES = ["/xrefs/", "/read/info-edition/", "/read/companion/"];
 
 function isBypassPath(pathname) {
   return (
@@ -46,6 +46,30 @@ async function cacheFirst(req, bucket) {
   } catch {
     return cached || Response.error();
   }
+}
+
+// 热更配置与小数据（首页模块、自然场景设置、endpoints 等）：网络优先，离线才用缓存。
+// 缓存优先 / 先旧后新会让老用户在新页面上拿到上一版配置（听到 D-317 同类问题，寻到 D-377）。
+async function networkFirst(req, bucket) {
+  const cache = await caches.open(bucket);
+  try {
+    const res = await fetch(req, { cache: "no-cache" });
+    if (res.ok && res.status === 200) {
+      void cache.put(req, res.clone());
+    }
+    return res;
+  } catch {
+    const cached = await cache.match(req, { ignoreSearch: true });
+    return (cached && cached.status === 200 ? cached : null) || Response.error();
+  }
+}
+
+function isMutableConfigPath(pathname) {
+  return (
+    pathname.startsWith("/api-static/") ||
+    pathname.startsWith("/data/") ||
+    /\.(json|webmanifest|html|js)$/.test(pathname)
+  );
 }
 
 async function staleWhileRevalidate(req, bucket) {
@@ -155,6 +179,11 @@ self.addEventListener("fetch", (event) => {
 
   if (DATA_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
     event.respondWith(staleWhileRevalidate(req, DATA_BUCKET));
+    return;
+  }
+
+  if (isMutableConfigPath(url.pathname)) {
+    event.respondWith(networkFirst(req, DATA_BUCKET));
     return;
   }
 

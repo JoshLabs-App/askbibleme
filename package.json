@@ -37,6 +37,8 @@
     "ship:pack:promote": "node tools/upload-app-pack-r2.mjs --promote-preview",
     "gate": "node scripts/release-gate.mjs",
     "check:reading": "node scripts/check-reading-webkit.mjs",
+    "check:pack": "node scripts/check-pack-live.mjs https://media.askbible.me/v4/app-pack/pack-manifest.signed.json https://askbible.me/v4/app-pack/pack-manifest.signed.json https://xd.askbible.me/v4/app-pack/pack-manifest.signed.json",
+    "check:upgrade": "node scripts/check-sw-upgrade.mjs --sw kernel/public/sw.js --probe /api-static/explore-home.json --probe /api-static/explore-modules.json --probe /api-static/nature-settings.json --probe /endpoints.json --probe /data/sibling-apps.json --nav /web --nav /",
     "check:shell": "node scripts/check-reading-webkit.mjs",
     "test:ios:pack": "bash apps/askbible-ios/Tests/run-pack-store-tests.sh",
     "verify:ios:smoke": "bash scripts/verify-ios-smoke.sh",

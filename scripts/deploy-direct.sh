@@ -58,6 +58,8 @@ fi
 
 # 门禁：多端一致 + 查重 + U-9 视口 + T-9 场景动效（在本次发布的同一份代码上查，先于构建，快速失败）
 node scripts/release-gate.mjs --repo "$TMP" --only parity,dupes,viewport,motion
+# 门禁：老用户升级（D-377，同听到 D-317）——老用户的 Service Worker 不许把配置 / 数据卡在旧版本
+npm run -s check:upgrade
 
 export NEXT_PUBLIC_APP_BUILD_ID="$SHA"
 export NODE_ENV=production
@@ -153,6 +155,11 @@ for pass in 1 2 3; do
   fi
 done
 [ "$DEPLOYED" = "1" ] || exit 1
+
+# 发布后门禁（D-377，同听到 D-315/D-318）：用安卓真实请求头逐文件核对线上热更包（Cloudflare 改写 HTML 会让安卓整包拒收）
+if [ "$PACK_CHANNEL" = stable ]; then
+  EXPECT_BUNDLE_ID="$STAMP" npm run -s check:pack
+fi
 
 # D-308 安卓安装包随发布自动上线：build.gradle 的 versionName 比线上 version.json 新时，
 # 用本次发布的同一份代码打包上传（deploy_android.py），版本没变就跳过（网页改动靠应用内后台更新，不用重出安装包）。

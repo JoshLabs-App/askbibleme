@@ -7,18 +7,6 @@
 
 ## 决定
 
-### D-329 宽屏伴读栏的模块改为切换标签（2026-12-08）
-
-- **决定了什么**（JOSHUA 2026-12-08）：宽屏伴读栏顶部的「发现 / 讲解 / 查到 / 听到 / 看到」是切换标签，一次只显示一个，点哪个就切到哪个，内容全文展开；记住上次看的标签。手机 / 窄屏仍是叠加开关，不变。补充 D-327。
-- **为什么**：大屏伴读栏是对照工具，叠加多个模块会变成长列表，切换更清楚。
-- **日期**：2026-12-08
-
-### D-327 宽屏读经：伴读是独立一栏，可拖宽，内容全部展开（2026-12-08）
-
-- **决定了什么**（JOSHUA 2026-12-08）：凡宽屏（≥1024，iPad 横竖屏、电脑网页通用）读经页，右侧伴读是与经文并排的独立一栏，默认打开；左边线可左右拖动调宽（300 ~ 屏宽 62%，经文栏至少留 420），松手记住，双击恢复默认。栏内各模块（发现 / 讲解 / 查到提问 / 听到讲道）直接全部展开，不先露一部分再点「展开更多」；查到完整讲义、听到讲道在栏内就地打开。作废当天上午做的「展开讲义时自动拉宽到半屏」。
-- **为什么**：大屏空间够，边读经文边对照伴读是主要用法；先折叠再点开是手机思路。栏宽由人决定，不由程序猜。
-- **日期**：2026-12-08
-
 ### D-299 五款圣经应用统一通行证、一处登录全矩阵互通与共享读经计划（2026-12-04）
 
 - **决定了什么**（JOSHUA 2026-12-04 拍板）：① **账号全量合一**：AskBible、看到（`kd.askbible.me`）、查到（`cd.askbible.me`）、听到（`td.askbible.me`）、诗歌 TovCore（`tovcore.com`）五款应用共用 `askbible-sync` 统一邮箱通行证（听到 7 人、诗歌 8 人按邮箱无损并入 `askbible-sync` 用户库至 39 人；`tingdao-sync` 与 `tovcore-sync` 通过 Service Binding 委托认证并按邮箱绑定原本地用户 ID，零历史进度丢失）。② **三层无感同登同退**：网页 `*.askbible.me` 共享根域 `Domain=.askbible.me` HttpOnly Cookie（`GET /v1/auth/sso`）秒通；跨域名 `tovcore.com` 与系列软件互跳附 60 秒单次即焚票据（`#sso=` + `/v1/auth/sso/authorize`）；五款 iOS 应用启用同团队（`AJ2998VZH6`）共享钥匙串 `$(AppIdentifierPrefix)me.askbible.shared`（随下一版 iOS 审核生效）。③ **共用同一套读经计划**：`askbible-sync` 新增权威计划摘要 `GET /v1/sync/reading/summary` 与单章打卡 `POST /v1/sync/reading/complete-chapter`；AskBible 与「看到」读完/听完双向自动打卡，查到与听到首页同步展示今日读经计划与一键跳读，不自动勾已读。
@@ -467,3 +455,9 @@
 - 决定：总站首屏 = 标题 + 五个应用图标切换 + 居中手机框（实时网页版）+ 名字一句话 + 下载按钮（网页版 / iPhone / Android，访客设备排第一）；通行证缩成一串图标加一句话。
 - 为什么：JOSHUA 要像旧版一样用手机框看到真实画面；A（左右分栏）/B（居中画廊）两版样稿中选了 B，手机框最醒目；原页缺下载入口、描述过长。
 - 日期：2026-12-11
+
+### D-377 兄弟 App 热更包防 Cloudflare 改写 + 老用户升级门禁（2026-12-12，照听到 D-315/D-317/D-318）
+
+- **决定了什么**：① 网页 SW（`kernel/public/sw.js`）对 `/api-static/`、`/data/` 及其他非哈希的 `.json/.webmanifest/.html/.js` 改为网络优先（离线才用缓存）；原来 `/api-static/` 是「先给旧缓存、后台取新」，`/endpoints.json` 等是缓存优先永不更新。② 新增 `npm run check:upgrade`（`scripts/check-sw-upgrade.mjs`，只用 SW 源文件在 Chromium 里模拟老用户：缓存旧版 → 服务器换新版 → 重开第 1 次必须拿到新内容），`deploy-direct.sh` 构建前跑。③ 新增 `npm run check:pack`（`scripts/check-pack-live.mjs`，用安卓 HttpURLConnection 真实请求头 `Accept: text/html, …`、Dalvik UA 逐文件核对 media / askbible / xd 三个域名的 v4 热更包 sha），`deploy-direct.sh` 部署后跑（stable 通道，要求 bundleId = 本次）。两个脚本是通用版，查到 / 唱到 / 看到同一份。
+- **为什么**：听到 12-12 真机查实 Cloudflare 网页分析（RUM）对 `Accept: text/html` 的请求往 HTML 末尾插统计脚本、邮箱混淆改写 mailto，安卓壳 sha 不符整包拒收；curl 默认请求头测不出。核查寻到：v4 新轨三个域名 176 个文件全部一致（包文件走 `application/octet-stream`，不被改写）；但根目录 `/pack-manifest.json`（旧网页用）里的 `index.html` 在 xd 被插脚本、在 askbible.me 根已是总站页——新旧原生壳都不读这条，暂不处理。旧 SW 门禁对改前版本报 4 处卡旧、改后全过。
+- **日期**：2026-12-12

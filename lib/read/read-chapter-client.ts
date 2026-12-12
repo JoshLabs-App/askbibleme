@@ -22,6 +22,7 @@ import {
   pickFallbackTranslationId,
   type ReadChapterFallbackInfo,
 } from "@/lib/read/read-chapter-format";
+import { isNativePackRuntime } from "@/lib/read/native-pack-runtime";
 
 /**
  * 网页读经章页的浏览器端取数。
@@ -131,16 +132,6 @@ async function loadViaApi(translationId: string, bookId: string, chapter: number
   }
 }
 
-function isNativePackRuntime(): boolean {
-  if (typeof window === "undefined") return false;
-  const proto = window.location.protocol;
-  const host = window.location.hostname;
-  return (
-    Boolean((window as unknown as { __ASKBIBLE_NATIVE_SHELL__?: boolean }).__ASKBIBLE_NATIVE_SHELL__) ||
-    proto === "askbible-pack:" ||
-    host === "appassets.androidplatform.net"
-  );
-}
 
 async function loadViaNativeLocalDb(
   meta: TranslationMeta,

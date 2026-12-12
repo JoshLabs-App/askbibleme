@@ -24,8 +24,8 @@ export function getCompanionModuleItems(
   return [
     {
       key: "guide",
-      optInLabel: en ? "Discover" : zhText("发现"),
-      toolbarLabel: en ? "Discover" : zhText("发现"),
+      optInLabel: en ? "Discover" : zhText("探索"),
+      toolbarLabel: en ? "Discover" : zhText("探索"),
     },
     {
       key: "info",
@@ -34,23 +34,23 @@ export function getCompanionModuleItems(
     },
     {
       key: "chadao",
-      optInLabel: en ? "Chadao Questions" : zhText("查到查经"),
-      toolbarLabel: en ? "Chadao" : zhText("查到查经"),
+      optInLabel: en ? "Chadao Questions" : zhText("查经"),
+      toolbarLabel: en ? "Chadao" : zhText("查经"),
     },
     {
       key: "tingdao",
-      optInLabel: en ? "Tingdao Sermons" : zhText("听到讲道"),
-      toolbarLabel: en ? "Tingdao" : zhText("听到讲道"),
+      optInLabel: en ? "Tingdao Sermons" : zhText("讲道"),
+      toolbarLabel: en ? "Tingdao" : zhText("讲道"),
     },
     {
       key: "kandao",
-      optInLabel: en ? "SeeBible 3D Atlas" : zhText("看到地图"),
-      toolbarLabel: en ? "SeeBible" : zhText("看到地图"),
+      optInLabel: en ? "SeeBible 3D Atlas" : zhText("地图"),
+      toolbarLabel: en ? "SeeBible" : zhText("地图"),
     },
   ];
 }
 
-/** 「发现 资料 | 查到查经 听到讲道 看到地图」：本应用内容与兄弟 App 之间的分组竖线，画在这一项前面 */
+/** 「探索 资料 | 查经 讲道 地图」：本应用内容与兄弟 App 之间的分组竖线，画在这一项前面 */
 export function isCompanionGroupStart(key: CompanionModuleKey) {
   return key === "chadao";
 }

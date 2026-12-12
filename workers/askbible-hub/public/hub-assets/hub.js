@@ -99,4 +99,69 @@
       applyLocale(btn.getAttribute("data-lang"));
     });
   });
+  // 手机框：显示选中那款的真网页版（390×844 排版再缩进框里，只看不能点，点屏幕进网页版）
+  var screen = document.getElementById("hub-screen");
+  var poster = document.getElementById("hub-poster");
+  var openWeb = document.getElementById("hub-open-web");
+  var openIntro = document.getElementById("hub-open-intro");
+  var saveData = !!(navigator.connection && navigator.connection.saveData);
+  var frame = null;
+  var revealTimer = 0;
+
+  function fit() {
+    if (frame && screen) frame.style.transform = "scale(" + screen.clientWidth / 390 + ")";
+  }
+
+  function mountLive(url) {
+    if (!screen || saveData) return;
+    clearTimeout(revealTimer);
+    if (frame) frame.remove();
+    poster.style.opacity = "1";
+    frame = document.createElement("iframe");
+    frame.src = url;
+    frame.width = "390";
+    frame.height = "844";
+    frame.tabIndex = -1;
+    frame.setAttribute("aria-hidden", "true");
+    frame.setAttribute("loading", "lazy");
+    var mine = frame;
+    frame.addEventListener("load", function () {
+      revealTimer = setTimeout(function () {
+        if (mine !== frame) return;
+        mine.setAttribute("data-ready", "1");
+        poster.style.opacity = "0";
+      }, 1200);
+    });
+    screen.appendChild(frame);
+    fit();
+  }
+
+  function select(row) {
+    document.querySelectorAll(".hub-app").forEach(function (r) {
+      r.setAttribute("aria-current", r === row ? "true" : "false");
+    });
+    var id = row.getAttribute("data-app");
+    var web = row.getAttribute("data-web");
+    screen.href = web;
+    openWeb.href = web;
+    openIntro.href = row.getAttribute("data-intro");
+    poster.src = "/hub-assets/screen-" + id + ".webp";
+    mountLive(web);
+  }
+
+  document.querySelectorAll(".hub-app").forEach(function (row) {
+    row.querySelector(".hub-app-pick").addEventListener("click", function () {
+      if (row.getAttribute("aria-current") !== "true") select(row);
+      // 手机上列表在手机框下面，点了把框滚回视野
+      if (window.innerWidth < 900) screen.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  });
+
+  if (screen) {
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(screen);
+    setTimeout(function () {
+      var cur = document.querySelector('.hub-app[aria-current="true"]');
+      if (cur) mountLive(cur.getAttribute("data-web"));
+    }, 600);
+  }
 })();

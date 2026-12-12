@@ -33,124 +33,84 @@
       </header>
 
       <main>
-        <section class="hub-hero">
-          <p class="hub-eyebrow" data-i18n="eyebrow">ASKBIBLE.ME · 圣经与信仰应用矩阵</p>
-          <div class="hub-rule" aria-hidden="true"></div>
-          <h1 class="hub-title" data-i18n="title">安静地，回到圣经。</h1>
-          <p class="hub-sub" data-i18n="sub">五款围绕圣经的纯净应用：读经、听道、查经、3D 圣地与诗歌。免费、零广告，一个通行证全部互通。</p>
-        </section>
+        <div class="hub-stage">
+          <section class="hub-hero">
+            <p class="hub-eyebrow" data-i18n="eyebrow">ASKBIBLE.ME · 圣经与信仰应用矩阵</p>
+            <div class="hub-rule" aria-hidden="true"></div>
+            <h1 class="hub-title" data-i18n="title">安静地，回到圣经。</h1>
+            <p class="hub-sub" data-i18n="sub">五款围绕圣经的纯净应用：读经、听道、查经、3D 圣地与诗歌。免费、零广告，一个通行证全部互通。</p>
+          </section>
 
-        <section class="hub-grid" aria-label="Applications">
-          <article class="hub-card">
-            <a class="hub-card-main" href="https://xd.askbible.me/">
-              <img class="hub-card-icon" src="/hub-assets/icon-askbible.png" width="52" height="52" alt="" />
-              <div class="hub-card-copy">
-                <div class="hub-card-head">
-                  <h2 class="hub-card-name" data-app-id="xd" data-app-field="name">寻到 · AskBible</h2>
-                  <span class="hub-card-domain">xd.askbible.me</span>
-                </div>
-                <p class="hub-card-desc" data-app-id="xd" data-app-field="desc">安静读经、章节朗读、读经计划、人物馆与救赎全景。提供网页版、iPhone、iPad 与 Android。</p>
-              </div>
-            </a>
-            <div class="hub-card-actions">
-              <a class="hub-btn-primary" href="https://xd.askbible.me/web">
+          <ul class="hub-apps" aria-label="Applications">
+            <li class="hub-app" data-app="xd" data-web="https://xd.askbible.me/web" data-intro="https://xd.askbible.me/" aria-current="true">
+              <button type="button" class="hub-app-pick">
+                <img class="hub-app-icon" src="/hub-assets/icon-askbible.png" width="44" height="44" alt="" />
+                <span class="hub-app-copy">
+                  <span class="hub-app-name" data-app-id="xd" data-app-field="name">寻到 · AskBible</span>
+                  <span class="hub-app-desc" data-app-id="xd" data-app-field="desc">安静读经、章节朗读、读经计划、人物馆与救赎全景。提供网页版、iPhone、iPad 与 Android。</span>
+                </span>
+              </button>
+              <a class="hub-app-go" href="https://xd.askbible.me/web" aria-label="寻到 · AskBible"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></a>
+            </li>
+            <li class="hub-app" data-app="td" data-web="https://td.askbible.me/web/" data-intro="https://td.askbible.me/" aria-current="false">
+              <button type="button" class="hub-app-pick">
+                <img class="hub-app-icon" src="/hub-assets/icon-tingdao.png" width="44" height="44" alt="" />
+                <span class="hub-app-copy">
+                  <span class="hub-app-name" data-app-id="td" data-app-field="name">听到 · Tingdao</span>
+                  <span class="hub-app-desc" data-app-id="td" data-app-field="desc">按圣经书卷编排的中文查经与主日讲道，可边听边看文字稿，支持后台与锁屏连播。</span>
+                </span>
+              </button>
+              <a class="hub-app-go" href="https://td.askbible.me/web/" aria-label="听到 · Tingdao"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></a>
+            </li>
+            <li class="hub-app" data-app="cd" data-web="https://cd.askbible.me/web/" data-intro="https://cd.askbible.me/" aria-current="false">
+              <button type="button" class="hub-app-pick">
+                <img class="hub-app-icon" src="/hub-assets/icon-chadao.png" width="44" height="44" alt="" />
+                <span class="hub-app-copy">
+                  <span class="hub-app-name" data-app-id="cd" data-app-field="name">查到 · ChaDao</span>
+                  <span class="hub-app-desc" data-app-id="cd" data-app-field="desc">给小组长与个人使用的归纳法查经工具，一章一课：观察、解释、神学综合与应用。</span>
+                </span>
+              </button>
+              <a class="hub-app-go" href="https://cd.askbible.me/web/" aria-label="查到 · ChaDao"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></a>
+            </li>
+            <li class="hub-app" data-app="kd" data-web="https://kd.askbible.me/web" data-intro="https://kd.askbible.me/" aria-current="false">
+              <button type="button" class="hub-app-pick">
+                <img class="hub-app-icon" src="/hub-assets/icon-kandao.png" width="44" height="44" alt="" />
+                <span class="hub-app-copy">
+                  <span class="hub-app-name" data-app-id="kd" data-app-field="name">看到 · SeeBible</span>
+                  <span class="hub-app-desc" data-app-id="kd" data-app-field="desc">真实 3D 圣地高程、全圣经 32 条历史路线与 7 大时代微缩实景，跟着经文走进现场。</span>
+                </span>
+              </button>
+              <a class="hub-app-go" href="https://kd.askbible.me/web" aria-label="看到 · SeeBible"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></a>
+            </li>
+            <li class="hub-app" data-app="sg" data-web="https://sg.askbible.me/web/" data-intro="https://sg.askbible.me/" aria-current="false">
+              <button type="button" class="hub-app-pick">
+                <img class="hub-app-icon" src="/hub-assets/icon-tovcore.png" width="44" height="44" alt="" />
+                <span class="hub-app-copy">
+                  <span class="hub-app-name" data-app-id="sg" data-app-field="name">诗歌 · TovCore</span>
+                  <span class="hub-app-desc" data-app-id="sg" data-app-field="desc">像电影评级一样看一首诗歌的神学；精选电台、歌谱、专辑与主日诗歌推荐（兼容 tovcore.com）。</span>
+                </span>
+              </button>
+              <a class="hub-app-go" href="https://sg.askbible.me/web/" aria-label="诗歌 · TovCore"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></a>
+            </li>
+          </ul>
+
+          <aside class="hub-device" aria-label="Live preview">
+            <div class="hub-phone">
+              <a class="hub-screen" id="hub-screen" href="https://xd.askbible.me/web">
+                <img id="hub-poster" src="/hub-assets/screen-xd.webp" width="390" height="844" alt="" decoding="async" />
+              </a>
+            </div>
+            <div class="hub-device-actions">
+              <a class="hub-btn-primary" id="hub-open-web" href="https://xd.askbible.me/web">
                 <span data-i18n="enterWeb">网页版直接使用</span>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
               </a>
-              <a class="hub-btn-secondary" href="https://xd.askbible.me/">
+              <a class="hub-btn-secondary" id="hub-open-intro" href="https://xd.askbible.me/">
                 <span data-i18n="enterIntro">项目说明</span>
               </a>
             </div>
-          </article>
-
-          <article class="hub-card">
-            <a class="hub-card-main" href="https://td.askbible.me/">
-              <img class="hub-card-icon" src="/hub-assets/icon-tingdao.png" width="52" height="52" alt="" />
-              <div class="hub-card-copy">
-                <div class="hub-card-head">
-                  <h2 class="hub-card-name" data-app-id="td" data-app-field="name">听到 · Tingdao</h2>
-                  <span class="hub-card-domain">td.askbible.me</span>
-                </div>
-                <p class="hub-card-desc" data-app-id="td" data-app-field="desc">按圣经书卷编排的中文查经与主日讲道，可边听边看文字稿，支持后台与锁屏连播。</p>
-              </div>
-            </a>
-            <div class="hub-card-actions">
-              <a class="hub-btn-primary" href="https://td.askbible.me/web/">
-                <span data-i18n="enterWeb">网页版直接使用</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
-              </a>
-              <a class="hub-btn-secondary" href="https://td.askbible.me/">
-                <span data-i18n="enterIntro">项目说明</span>
-              </a>
-            </div>
-          </article>
-
-          <article class="hub-card">
-            <a class="hub-card-main" href="https://cd.askbible.me/">
-              <img class="hub-card-icon" src="/hub-assets/icon-chadao.png" width="52" height="52" alt="" />
-              <div class="hub-card-copy">
-                <div class="hub-card-head">
-                  <h2 class="hub-card-name" data-app-id="cd" data-app-field="name">查到 · ChaDao</h2>
-                  <span class="hub-card-domain">cd.askbible.me</span>
-                </div>
-                <p class="hub-card-desc" data-app-id="cd" data-app-field="desc">给小组长与个人使用的归纳法查经工具，一章一课：观察、解释、神学综合与应用。</p>
-              </div>
-            </a>
-            <div class="hub-card-actions">
-              <a class="hub-btn-primary" href="https://cd.askbible.me/web/">
-                <span data-i18n="enterWeb">网页版直接使用</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
-              </a>
-              <a class="hub-btn-secondary" href="https://cd.askbible.me/">
-                <span data-i18n="enterIntro">项目说明</span>
-              </a>
-            </div>
-          </article>
-
-          <article class="hub-card">
-            <a class="hub-card-main" href="https://kd.askbible.me/">
-              <img class="hub-card-icon" src="/hub-assets/icon-kandao.png" width="52" height="52" alt="" />
-              <div class="hub-card-copy">
-                <div class="hub-card-head">
-                  <h2 class="hub-card-name" data-app-id="kd" data-app-field="name">看到 · SeeBible</h2>
-                  <span class="hub-card-domain">kd.askbible.me</span>
-                </div>
-                <p class="hub-card-desc" data-app-id="kd" data-app-field="desc">真实 3D 圣地高程、全圣经 32 条历史路线与 7 大时代微缩实景，跟着经文走进现场。</p>
-              </div>
-            </a>
-            <div class="hub-card-actions">
-              <a class="hub-btn-primary" href="https://kd.askbible.me/web">
-                <span data-i18n="enterWeb">网页版直接使用</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
-              </a>
-              <a class="hub-btn-secondary" href="https://kd.askbible.me/">
-                <span data-i18n="enterIntro">项目说明</span>
-              </a>
-            </div>
-          </article>
-
-          <article class="hub-card">
-            <a class="hub-card-main" href="https://sg.askbible.me/">
-              <img class="hub-card-icon" src="/hub-assets/icon-tovcore.png" width="52" height="52" alt="" />
-              <div class="hub-card-copy">
-                <div class="hub-card-head">
-                  <h2 class="hub-card-name" data-app-id="sg" data-app-field="name">诗歌 · TovCore</h2>
-                  <span class="hub-card-domain">sg.askbible.me · tovcore.com</span>
-                </div>
-                <p class="hub-card-desc" data-app-id="sg" data-app-field="desc">像电影评级一样看一首诗歌的神学；精选电台、歌谱、专辑与主日诗歌推荐（兼容 tovcore.com）。</p>
-              </div>
-            </a>
-            <div class="hub-card-actions">
-              <a class="hub-btn-primary" href="https://sg.askbible.me/web/">
-                <span data-i18n="enterWeb">网页版直接使用</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
-              </a>
-              <a class="hub-btn-secondary" href="https://sg.askbible.me/">
-                <span data-i18n="enterIntro">项目说明</span>
-              </a>
-            </div>
-          </article>
-        </section>
+          </aside>
+        </div>
 
         <section class="hub-passport">
           <h2 class="hub-passport-title" data-i18n="passportTitle">一个通行证，五款应用互通</h2>

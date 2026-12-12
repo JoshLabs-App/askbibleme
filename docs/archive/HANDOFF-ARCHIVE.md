@@ -21,3 +21,7 @@
 ## 2026-12-10 从 HANDOFF 挪出
 - **2026-12-08 查重旧账还掉大半（D-331）**：基线 114 对 / 2555 行 → 71 对 / 1007 行，`scripts/dupes-baseline.json` 已收紧。新共用件清单见 D-331；**新代码先搜这些共用件再写**。安卓 Kotlin 改动（播放键 / SHA-256 / 底部卡片）已编译通过，随下一版 APK 生效。剩下的重复（import 清单、地图、Worker、Swift）留在基线，碰到那个文件时顺手合并。
 - **2026-12-08 宽屏读经（iPad / 电脑通用，D-327/D-329）**：≥1024 用宽屏读经器（原生壳也启用；iPad 四向转屏 `OrientationGate`）。右侧伴读独立栏默认打开（关闭记 `askbible.read.wide.companionPinned`），左边线 `ReadWideSidebarResizer` 拖宽（记 `companionWidth`，双击复原），模块为切换标签（`useCompanionSidebarTab`，记 `companionTab`），内容全展开，查到讲义 / 听到讲道栏内就地打开（`CompanionSheetPanel`）。宽屏关掉左右滑切页（`AppShellScrollArea` ≤1023 才生效）。手机端均不变。
+
+## 2026-12-11 从 HANDOFF 挪出
+- 2026-12-02 D-283：播放栏三端以 iPhone 为准对齐——网页已上线；安卓两处数字已改未发版（O-50，随下一版 APK）。外壳 `phone-frame.html` 开章时画原生播放坞（实际高 118）。
+- 2026-12-02 D-284：iPhone 底栏图标由 SF Symbols 改 Material（与安卓同一套），已构建未发版（O-50）；网页「探索」已改指南针，三端底栏图标一致（O-51 已关）。外壳图标改用 App 真实字体，资源在 `kernel/phone-frame-assets/`（同样只在本机、不进 git）。

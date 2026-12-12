@@ -180,10 +180,6 @@ a {
   .hub-sub {
     margin-left: 0;
   }
-
-  .hub-apps {
-    margin-top: 24px;
-  }
 }
 
 /* 应用列表：点一行，右边手机换成那款 */
@@ -504,4 +500,10 @@ a {
   gap: 4px;
   font-size: 14px;
   color: var(--hub-accent);
+}
+
+@media (min-width: 900px) {
+  .hub-apps {
+    margin-top: 24px;
+  }
 }

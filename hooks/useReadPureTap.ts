@@ -22,7 +22,7 @@ function notifyNativeChromeHidden(hidden: boolean) {
 
 /**
  * 纯读模式（2026-12-05 美化）：轻点经文空白处给 <html> 切 `data-read-pure`，
- * CSS 据此淡出顶栏、播放坞、底栏与节号。双击（收藏）与长按 / 划选不触发；离开章页自动复原。
+ * CSS 据此淡出顶栏、底栏与节号（播放坞常驻，D-378）。双击（收藏）与长按 / 划选不触发；离开章页自动复原。
  */
 export function useReadPureTap(disabled: boolean) {
   const timerRef = useRef<number | null>(null);

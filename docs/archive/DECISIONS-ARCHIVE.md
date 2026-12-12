@@ -1693,3 +1693,13 @@ Play 要求**所有轨道**（正式 / 测试）上的包都不能再声明 `USE
 - **决定了什么**（JOSHUA 2026-12-08）：凡宽屏（≥1024，iPad 横竖屏、电脑网页通用）读经页，右侧伴读是与经文并排的独立一栏，默认打开；左边线可左右拖动调宽（300 ~ 屏宽 62%，经文栏至少留 420），松手记住，双击恢复默认。栏内各模块（发现 / 讲解 / 查到提问 / 听到讲道）直接全部展开，不先露一部分再点「展开更多」；查到完整讲义、听到讲道在栏内就地打开。作废当天上午做的「展开讲义时自动拉宽到半屏」。
 - **为什么**：大屏空间够，边读经文边对照伴读是主要用法；先折叠再点开是手机思路。栏宽由人决定，不由程序猜。
 - **日期**：2026-12-08
+
+### D-52 askbible-sync 承接查到账号层：独立同步表 + Apple audience（2026-12-01）
+- **决定**：查到（JOSHUA 选方案 A，查到 D-46）不再直连 Supabase，登录 / 资料 / 注销走 askbible-sync；新增 `GET|PUT /v1/sync/chadao`（表 `chadao_sync_docs`，客户端合并后整份写回、最后写入为准，2MB 上限），账号注销同批删除；`APPLE_AUDIENCES` 加 `app.joshlabs.chadao`。
+- **为什么**：查到没有自有后台，复用 askbible-sync 才能用上邮件确认登录 + 三选一配对；同步数据结构与 AskBible 读经文档不同，独立表不混用、不走 `mergeSyncBlobs`。
+- **验证**：`lib/member-reading-sync/email-link-login.test.ts` 新增 2 例；Worker 版本 c1bafb07。
+
+## D-269 图标恢复原版造型；章末两卡去插画（2026-12-01）
+- **决定了什么**：① 全站图标换回 1.0.68 之前的原版造型——`ShellMaterialIcon` 用 Google Material Icons 实心版、`ShellMaterialCommunityIcon` 用 MDI，路径从两套字体导出到 `components/shell/original-icon-glyphs.ts`（单色内联 SVG，不加载字体；未收录的名字才回落 `sf-vector-glyphs`；导出脚本 `tools/export-original-icon-glyphs.py`）。取代 D-50 第 3 条里「统一手画 SF 图标」的部分。② 章末「继续阅读与思考」两卡去掉插画，只留图标（指南针 / 书架）+ 标题 + 简介，与原生 App 旧版主题图标卡一致；D-49 的两卡结构不变。
+- **为什么**：JOSHUA「这几个图标不好看，原来的图标还好看」「其他页面的图标也换回原来的」「这2个图我们APP已经没有用了，现在保持多端都是对齐的」。原生壳已统一加载同一份 app-pack，改网页即五端对齐。
+- **日期**：2026-12-01

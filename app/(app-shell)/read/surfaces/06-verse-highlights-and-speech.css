@@ -407,11 +407,12 @@
   color: color-mix(in srgb, var(--ab-c-cream-200) 72%, transparent);
 }
 
-/* 纯读模式（2026-12-05 美化）：轻点经文切换，顶栏、播放坞、底栏、节号淡出，只剩经文 */
-:is(.read-chapter-top-actions, .read-scripture-dock, .home-bottom-nav__bar) {
+/* 纯读模式（2026-12-05 美化）：轻点经文切换，顶栏、底栏、节号淡出。
+   播放坞不淡出（D-378）：JOSHUA 要读经页播放栏一直在，轻点经文不该把它藏掉 */
+:is(.read-chapter-top-actions, .home-bottom-nav__bar) {
   transition: opacity var(--ab-dur-fade) var(--ab-ease);
 }
-html[data-read-pure] :is(.read-chapter-top-actions, .read-scripture-dock, .home-bottom-nav__bar, .read-chapter-verse-inline-num, .read-chapter-verse-num) {
+html[data-read-pure] :is(.read-chapter-top-actions, .home-bottom-nav__bar, .read-chapter-verse-inline-num, .read-chapter-verse-num) {
   opacity: 0;
   pointer-events: none;
 }

@@ -9,6 +9,10 @@ type ScrollReadChapterVerseOpts = {
   bottomInsetPx?: number;
   audioDockVisible?: boolean;
   behavior?: ScrollBehavior;
+  /** 按这几个元素的合并区域居中（例如跟读时正在读的那一句），不传就按整节 */
+  focusEls?: readonly HTMLElement[];
+  /** 目标与当前位置差不到这么多像素就不动，免得逐句微抖 */
+  minDeltaPx?: number;
 };
 
 function defaultTopInsetPx(): number {
@@ -42,6 +46,9 @@ function findReadChapterScrollContainer(from: HTMLElement): HTMLElement | null {
   return null;
 }
 
+/** 用户手滑后多久内不自动居中（跟读 D-378：12 秒太久，改 6 秒后自动回到正在读的那句） */
+export const READ_VERSE_MANUAL_SCROLL_PAUSE_MS = 6_000;
+
 let lastUserManualScrollAt = 0;
 let manualListenersInstalled = false;
 
@@ -55,19 +62,25 @@ function ensureManualScrollListeners() {
   window.addEventListener("wheel", mark, { passive: true });
 }
 
-/** 将经节滚到羊皮卷可读区垂直中心（避开顶栏与底栏音频条；用户手滑屏幕后 12 秒内自动让位不抢手）。 */
+/** 距离手滑让位结束还剩多少毫秒；0 = 可以自动居中 */
+export function readVerseManualScrollPauseRemainingMs(): number {
+  ensureManualScrollListeners();
+  return Math.max(0, lastUserManualScrollAt + READ_VERSE_MANUAL_SCROLL_PAUSE_MS - Date.now());
+}
+
+/** 将经节滚到羊皮卷可读区垂直中心（避开顶栏与底栏音频条；用户手滑屏幕后 6 秒内自动让位不抢手）。 */
 export function scrollReadChapterVerseIntoView(
   verseEl: HTMLElement,
   opts?: ScrollReadChapterVerseOpts,
 ): void {
   ensureManualScrollListeners();
   const behavior = opts?.behavior ?? "smooth";
-  if (behavior === "smooth" && Date.now() - lastUserManualScrollAt < 12_000) {
+  if (behavior === "smooth" && readVerseManualScrollPauseRemainingMs() > 0) {
     return;
   }
   const container = findReadChapterScrollContainer(verseEl);
   if (!container) {
-    verseEl.scrollIntoView({ block: "center", inline: "nearest", behavior });
+    (opts?.focusEls?.[0] ?? verseEl).scrollIntoView({ block: "center", inline: "nearest", behavior });
     return;
   }
 
@@ -80,12 +93,17 @@ export function scrollReadChapterVerseIntoView(
   });
 
   const containerRect = container.getBoundingClientRect();
-  const verseRect = verseEl.getBoundingClientRect();
+  const rects = (opts?.focusEls?.length ? opts.focusEls : [verseEl]).map((el) =>
+    el.getBoundingClientRect(),
+  );
+  const focusTop = Math.min(...rects.map((r) => r.top));
+  const focusBottom = Math.max(...rects.map((r) => r.bottom));
   const verseCenter =
-    verseRect.top - containerRect.top + container.scrollTop + verseRect.height / 2;
+    (focusTop + focusBottom) / 2 - containerRect.top + container.scrollTop;
   const targetScrollTop = verseCenter - container.clientHeight * focusRatio;
   const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
   const next = Math.max(0, Math.min(targetScrollTop, maxScroll));
+  if (Math.abs(next - container.scrollTop) < (opts?.minDeltaPx ?? 0)) return;
 
   container.scrollTo({ top: next, behavior });
 }
